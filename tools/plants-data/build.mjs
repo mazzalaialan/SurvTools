@@ -65,7 +65,15 @@ for (const f of files) {
       copyFileSync(join(dir, 'listas', `${sp.id}.webp`), join(out, `${sp.id}.webp`));
       image = `${sp.id}.webp`;
     }
-    const c = credits[sp.id];
+    let c = credits[sp.id];
+    let images = extras(sp.id);
+    // Sin foto principal propia (p. ej. el tasi comestible, que compartía id con el venenoso): la primera foto extra pasa a ser la principal.
+    if (!image && images?.length) {
+      const [first, ...rest] = images;
+      image = first.image;
+      c = { credit: first.credit.author, license: first.credit.license, url: first.credit.url };
+      images = rest.length ? rest : undefined;
+    }
     const txt = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.join(' ') : v && typeof v === 'object' ? Object.values(v).filter((x) => typeof x === 'string').join(' ') : '');
     species.push({
       id: sp.id,
@@ -81,7 +89,7 @@ for (const f of files) {
       image,
       imageCredit: c ? { author: cleanAuthor(c.credit), license: c.license, url: c.url } : undefined,
       // Fotos extra (fruto, flor, hojas) para el deslizador de la ficha y la pantalla grande.
-      images: extras(sp.id),
+      images,
       presence: presence?.species?.[sp.id]?.depts,
     });
   }

@@ -40,6 +40,12 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.getByTestId('plants-kind-poison').click();
   await page.getByTestId('plants-poison').getByRole('link').first().click();
   await expect(page.getByTestId('plant-poison')).toContainText('0800-333-0160');
+  // Deslizador de fotos: el ricino tiene foto principal y fotos de partes (fruto, flor, hojas).
+  await page.goto('/#/plants/ricino');
+  await expect(page.getByTestId('plant-photos')).toBeVisible();
+  const firstSrc = await page.getByTestId('plant-photos').locator('img').getAttribute('src');
+  await page.getByTestId('plant-photo-part-1').click();
+  await expect(page.getByTestId('plant-photos').locator('img')).not.toHaveAttribute('src', firstSrc!);
 
   // En mi zona: usa los límites del paquete de Fauna (se ofrece bajarlo).
   await page.goto('/#/plants/zone');
@@ -49,6 +55,12 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.getByTestId('zone-gallery-open').click();
   await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
   const first = await page.getByTestId('gallery-title').textContent();
+  // En la pantalla grande, las partes se cambian con botones (deslizar pasa de planta).
+  if (await page.getByTestId('gallery-part-1').isVisible()) {
+    const src0 = await page.getByTestId('gallery').locator('.gallery-photo img').getAttribute('src');
+    await page.getByTestId('gallery-part-1').click();
+    await expect(page.getByTestId('gallery').locator('.gallery-photo img')).not.toHaveAttribute('src', src0!);
+  }
   await page.getByTestId('gallery-next').click();
   await expect(page.getByTestId('gallery-count')).toHaveText(/^2 de /);
   await expect(page.getByTestId('gallery-title')).not.toHaveText(first!);
