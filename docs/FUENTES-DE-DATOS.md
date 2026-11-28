@@ -309,3 +309,7 @@ Se usan para el asistente «Armar botiquín» (`app/src/modules/firstAid/kitTemp
 - La Dirección Provincial de Pesca (Ministerio de Desarrollo Agrario) respondió la consulta formal: la **Disp. 217/07** es la norma vigente de la pesca deportiva marítima (cupos, tallas y clasificación de especies). Vedas, licencias y valores, en https://www.gba.gob.ar/desarrollo_agrario/pesca.
 - Pidieron destacar que pescar sin licencia es infracción (Ley 11.477) y sumaron concursos (Res. 36/00), carnadas (Disp. 468/99) y pesqueros deportivos (Res. 30/99): van en la tarjeta del permiso de Buenos Aires (`legal` en `tools/fishing-data/permits.json`).
 - Copia de la respuesta y de las cuatro normas adjuntas en `~/vikarg-fishing-work/mar/respuestas/`.
+
+## Fotos de los cultivos de Huerta (2026-11-28)
+
+43 fotos de Wikimedia Commons (`tools/garden-data/photos.mjs`, créditos en `app/src/modules/garden/crop-photos.json`, visibles debajo de cada foto): 4 dominio público, 1 CC0, 12 CC BY y 26 CC BY-SA. **CC BY-SA aceptada para estas fotos** por decisión del dueño (2026-11-28), como las de Fauna, Pesca y Granja: se muestran con autor, licencia y enlace a la página original, y quien las reutilice debe compartirlas con la misma licencia.
