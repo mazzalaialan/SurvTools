@@ -1,3 +1,4 @@
+import { CropPhoto } from './CropPhoto';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router-dom';
 import { cropCalendar } from './calendar';
@@ -28,6 +29,7 @@ export function CropPage() {
       <h1 className="page-title">
         <span className="garden-dot" style={{ background: FAMILY_COLOR[crop.family] }} aria-hidden /> {cropName(crop, lang)}
       </h1>
+      <CropPhoto id={crop.id} alt={cropName(crop, lang)} />
 
       <section className="card stack">
         <h2 className="section-title" style={{ margin: 0 }}>{t('garden.inZone', { zone: t(`garden.zones.${zone}`) })}</h2>

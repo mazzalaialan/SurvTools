@@ -67,6 +67,8 @@ test('huerta: calendario por zona, canteros con waypoint, grilla, avisos por lug
   await shot(page, '39-garden-calendar', p);
   await page.getByRole('link', { name: /^Tomate/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Tomate' })).toBeVisible();
+  // Foto del cultivo con su crédito (Wikimedia Commons).
+  await expect(page.getByTestId('crop-photo')).toContainText('Foto:');
   await expect(page.getByText('Se lleva bien con')).toBeVisible();
   await shot(page, '40-garden-crop', p);
 

@@ -1,3 +1,4 @@
+import { CropThumb, hasCropPhoto } from './CropPhoto';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { placeWaypointOf } from '@/modules/inventory/domain/locations';
@@ -187,7 +188,7 @@ export function BedPage() {
               return (
                 <li key={p.id}>
                   <button className="list-row" type="button" onClick={() => setOpenPlanting(p.id)}>
-                    <span className="garden-dot" style={{ background: crop ? FAMILY_COLOR[crop.family] : undefined }} aria-hidden />
+                    {crop && hasCropPhoto(crop.id) ? <CropThumb id={crop.id} /> : <span className="garden-dot" style={{ background: crop ? FAMILY_COLOR[crop.family] : undefined }} aria-hidden />}
                     <span className="list-main">
                       <span className="list-title">
                         {crop ? cropName(crop, lang) : p.cropId}
@@ -226,7 +227,7 @@ export function BedPage() {
             {recs.slice(0, 10).map((r) => (
               <li key={r.crop.id}>
                 <Link className="list-row" to={`/garden/crops/${r.crop.id}`}>
-                  <span className="garden-dot" style={{ background: FAMILY_COLOR[r.crop.family] }} aria-hidden />
+                  {hasCropPhoto(r.crop.id) ? <CropThumb id={r.crop.id} /> : <span className="garden-dot" style={{ background: FAMILY_COLOR[r.crop.family] }} aria-hidden />}
                   <span className="list-main">
                     <span className="list-title">{cropName(r.crop, lang)}</span>
                     <span className="list-sub">

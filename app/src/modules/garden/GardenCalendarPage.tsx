@@ -1,3 +1,4 @@
+import { CropThumb } from './CropPhoto';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -75,6 +76,7 @@ export function GardenCalendarPage() {
           {all.map((c) => (
             <Link key={c.crop.id} to={`/garden/crops/${c.crop.id}`} className="garden-year-row">
               <span className="garden-year-name">
+                <CropThumb id={c.crop.id} />
                 {cropName(c.crop, i18n.language)}
                 {c.cover && ' *'}
               </span>

@@ -7854,3 +7854,6 @@ figure.fauna-map {
 .farm-herd-name { font-weight: 700; font-size: var(--fs-md, 1rem); overflow-wrap: anywhere; }
 .farm-herd-row .farm-total { flex: none; }
 .farm-herd-main .farm-week { align-self: flex-start; }
+
+/* Huerta: miniatura del cultivo (calendario, canteros). */
+.crop-thumb { width: 48px; height: 32px; object-fit: cover; border-radius: 4px; flex: none; vertical-align: middle; margin-right: var(--sp-2); }
