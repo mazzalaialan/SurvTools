@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Apple, Images, Leaf, Skull } from 'lucide-react';
-import { PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
+import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
 import { Collapsible } from '@/ui/Collapsible';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
 import { Gate, ZoneMap } from '@/modules/fauna/FaunaPages';
@@ -34,6 +34,23 @@ interface Plant {
 const PLANTS = (data as unknown as { species: Plant[] }).species;
 const GROUPS: Group[] = ['poison', 'edible', 'fruit'];
 const ICON = { poison: Skull, edible: Leaf, fruit: Apple };
+
+/** Una planta para el visor a pantalla completa. */
+function plantItem(p: Plant, lang: string, t: (k: string, o?: Record<string, unknown>) => string, extra?: ReactNode): GalleryItem {
+  return {
+    id: p.id,
+    title: nameOf(p, lang),
+    image: p.image ? `${import.meta.env.BASE_URL}plants/${p.image}` : undefined,
+    href: `/plants/${p.id}`,
+    badges: p.group === 'poison' ? <span className="fauna-banned">{t('plants.poisonBadge')}</span> : <span className="pill">{t(`plants.group.${p.group}`)}</span>,
+    subtitle: (
+      <>
+        <i>{p.scientific}</i>
+        {extra && <> · {extra}</>}
+      </>
+    ),
+  };
+}
 
 const nameOf = (p: Plant, lang: string) => (lang.startsWith('en') ? p.name.en : lang.startsWith('pt') ? p.name.pt : undefined) ?? p.name.es;
 const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -94,6 +111,7 @@ export function PlantsListPage() {
         if (!list.length) return null;
         return (
           <Collapsible key={`${g}-${kind}-${!!query}`} id={`plants-${g}`} testId={`plants-${g}`} title={t(`plants.group.${g}`)} defaultOpen={kind !== 'all' || !!query} summary={<span className="muted small">{t('plants.count', { count: list.length })}</span>}>
+            <GalleryButton items={list.map((p) => plantItem(p, i18n.language, t))} testId={`gallery-open-${g}`} />
             <ul className="fish-grid">
               {list.map((p) => (
                 <Card key={p.id} p={p} lang={i18n.language} />
@@ -232,18 +250,8 @@ function ZonePlants({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; d
   const sorted = (g: Group) => list.filter((p) => p.group === g).sort((a, b) => recordsIn(b, prov, dept) - recordsIn(a, prov, dept) || nameOf(a, lang).localeCompare(nameOf(b, lang), 'es'));
   // Visor a pantalla completa: todas, en el orden de la lista (venenosas primero).
   const ordered = GROUPS.flatMap(sorted);
-  const items: GalleryItem[] = ordered.map((p) => ({
-    id: p.id,
-    title: nameOf(p, lang),
-    image: p.image ? `${import.meta.env.BASE_URL}plants/${p.image}` : undefined,
-    href: `/plants/${p.id}`,
-    badges: p.group === 'poison' ? <span className="fauna-banned">{t('plants.poisonBadge')}</span> : <span className="pill">{t(`plants.group.${p.group}`)}</span>,
-    subtitle: (
-      <>
-        <i>{p.scientific}</i> · {recordsIn(p, prov, dept) > 0 ? t('plants.here') : t('plants.near', { list: near(p).slice(0, 3).join(', ') })}
-      </>
-    ),
-  }));
+  const where = (p: Plant) => (recordsIn(p, prov, dept) > 0 ? t('plants.here') : t('plants.near', { list: near(p).slice(0, 3).join(', ') }));
+  const items: GalleryItem[] = ordered.map((p) => plantItem(p, lang, t, where(p)));
   return (
     <div className="stack" data-testid="plants-zone-list">
       <button type="button" className="btn zone-gallery-btn" onClick={() => setGallery(0)} data-testid="zone-gallery-open">
@@ -255,6 +263,7 @@ function ZonePlants({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; d
         if (!items.length) return null;
         return (
           <Collapsible key={g} id={`plants-zone-${g}`} testId={`plants-zone-${g}`} title={t(`plants.group.${g}`)} defaultOpen={g === 'poison'} summary={<span className="muted small">{t('plants.count', { count: items.length })}</span>}>
+            <GalleryButton items={items.map((p) => plantItem(p, lang, t, where(p)))} testId={`gallery-open-zone-${g}`} />
             <ul className="list list-flat">
               {items.map((p) => (
                 <li key={p.id}>

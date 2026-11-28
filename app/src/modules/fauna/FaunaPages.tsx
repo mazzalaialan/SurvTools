@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
 import { AlertTriangle, Bug, Images, Loader2, PawPrint, Skull } from 'lucide-react';
-import { PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
+import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
 import { useSettings } from '@/core/settings/settings';
@@ -443,6 +443,31 @@ function SpeciesCard({ sp, lang }: { sp: FaunaSpecies; lang: string }) {
 }
 
 /** Lista de especies cazables (mamíferos y aves) con buscador. */
+/** Un animal para el visor a pantalla completa (foto grande, nombre, etiquetas y una línea opcional). */
+function faunaGalleryItem(sp: FaunaSpecies, lang: string, t: (k: string, o?: Record<string, unknown>) => string, subtitle?: ReactNode): GalleryItem {
+  return {
+    id: sp.id,
+    title: faunaName(sp, sp.id, lang),
+    image: sp.image ? `${import.meta.env.BASE_URL}fauna/${sp.image}` : undefined,
+    href: `/fauna/species/${sp.id}`,
+    badges: (
+      <>
+        {sp.venomous && (
+          <span className="fauna-venomous">
+            <Skull size={14} aria-hidden /> {t('fauna.venomous')}
+          </span>
+        )}
+        {sp.vector && (
+          <span className="fauna-vector">
+            <Bug size={14} aria-hidden /> {t('fauna.vectorBadge')}
+          </span>
+        )}
+      </>
+    ),
+    subtitle: subtitle ?? <i>{sp.cientifico}</i>,
+  };
+}
+
 export function FaunaSpeciesPage() {
   const { t, i18n } = useTranslation();
   const [q, setQ] = useState('');
@@ -474,6 +499,7 @@ export function FaunaSpeciesPage() {
                 const open = kind !== 'all' || !!q.trim();
                 return list.length ? (
                   <Collapsible key={`${g}-${open}`} id={`fauna-group-${g}`} testId={`fauna-group-${g}`} title={t(`fauna.group.${g}`)} summary={t('fauna.speciesCount', { count: list.length })} defaultOpen={open}>
+                    <GalleryButton items={list.map((sp) => faunaGalleryItem(sp, i18n.language, t))} testId={`gallery-open-${g}`} />
                     <ul className="fish-grid" data-testid={`fauna-${g}s`}>
                       {list.map((sp) => (
                         <SpeciesCard key={sp.id} sp={sp} lang={i18n.language} />
@@ -1104,6 +1130,7 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
       {gallery !== null && <PhotoGallery items={galleryItems} start={gallery} onClose={() => setGallery(null)} />}
       {danger.length > 0 && (
         <Collapsible id="fauna-zone-danger" testId="fauna-zone-danger" title={t('fauna.zone.danger')} summary={t('fauna.speciesCount', { count: danger.length })} defaultOpen>
+          <GalleryButton items={danger.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId="gallery-open-danger" />
           <ul className="list">{danger.map(row)}</ul>
         </Collapsible>
       )}
@@ -1111,6 +1138,7 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
         const items = rest.filter((sp) => sp.group === g).sort(byName);
         return items.length ? (
           <Collapsible key={g} id={`fauna-zone-group-${g}`} testId={`fauna-zone-group-${g}`} title={t(`fauna.group.${g}`)} summary={t('fauna.speciesCount', { count: items.length })}>
+            <GalleryButton items={items.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId={`gallery-open-zone-${g}`} />
             <ul className="list">{items.map(row)}</ul>
           </Collapsible>
         ) : null;

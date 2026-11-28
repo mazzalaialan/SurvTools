@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 import { pushBack } from './backStack';
 
 /**
@@ -84,5 +84,20 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
         </div>
       </div>
     </div>
+  );
+}
+
+/** Botón «Ver en pantalla grande (N)» que abre el visor con esos elementos (uno por categoría o por lista). */
+export function GalleryButton({ items, testId = 'gallery-open' }: { items: GalleryItem[]; testId?: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState<number | null>(null);
+  if (!items.length) return null;
+  return (
+    <>
+      <button type="button" className="btn zone-gallery-btn" onClick={() => setOpen(0)} data-testid={testId}>
+        <Images size={18} aria-hidden /> {t('gallery.show')} ({items.length})
+      </button>
+      {open !== null && <PhotoGallery items={items} start={open} onClose={() => setOpen(null)} />}
+    </>
   );
 }

@@ -23,6 +23,10 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.getByTestId('plants-kind-poison').click();
   await expect(page.getByTestId('plants-poison').getByRole('link').first()).toBeVisible();
   await expect(page.getByTestId('plants-edible')).toHaveCount(0);
+  // Pantalla grande por categoría (también fuera de «mi zona»).
+  await page.getByTestId('gallery-open-poison').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
+  await page.getByTestId('gallery-close').click();
   await page.getByTestId('plants-kind-all').click();
   await page.getByTestId('plants-search').fill('calafate');
   await expect(page.getByRole('link', { name: /Calafate/ })).toBeVisible();
@@ -50,6 +54,11 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await expect(page.getByTestId('gallery')).toHaveCount(0);
 
   // Lo mismo en «Fauna en mi zona».
+  await page.goto('/#/fauna/species');
+  await page.getByTestId('fauna-group-mammal-toggle').click();
+  await page.getByTestId('gallery-open-mammal').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
+  await page.getByTestId('gallery-close').click();
   await page.goto('/#/fauna/zone');
   await page.getByTestId('zone-gallery-open').click();
   await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
