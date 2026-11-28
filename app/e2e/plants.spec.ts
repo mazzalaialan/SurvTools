@@ -37,4 +37,20 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.goto('/#/plants/zone');
   await page.getByTestId('fauna-pack-get').click();
   await expect(page.getByTestId('plants-zone-list')).toBeVisible({ timeout: 30000 });
+  // Pantalla grande: foto y «pasar página».
+  await page.getByTestId('zone-gallery-open').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
+  const first = await page.getByTestId('gallery-title').textContent();
+  await page.getByTestId('gallery-next').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^2 de /);
+  await expect(page.getByTestId('gallery-title')).not.toHaveText(first!);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByTestId('gallery-title')).toHaveText(first!);
+  await page.getByTestId('gallery-close').click();
+  await expect(page.getByTestId('gallery')).toHaveCount(0);
+
+  // Lo mismo en «Fauna en mi zona».
+  await page.goto('/#/fauna/zone');
+  await page.getByTestId('zone-gallery-open').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
 });

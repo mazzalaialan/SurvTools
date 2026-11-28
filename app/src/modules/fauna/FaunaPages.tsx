@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
-import { AlertTriangle, Bug, Loader2, PawPrint, Skull } from 'lucide-react';
+import { AlertTriangle, Bug, Images, Loader2, PawPrint, Skull } from 'lucide-react';
+import { PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
 import { useSettings } from '@/core/settings/settings';
@@ -1029,6 +1030,30 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
   const venom = danger.filter((sp) => sp.venomous).length;
   const vector = danger.filter((sp) => sp.vector).length;
   const place = neighbors.length ? t('fauna.zone.around', { dept }) : dept;
+  // Visor a pantalla completa: todos los de la zona, en el mismo orden que la lista (peligrosas primero, después por grupo).
+  const [gallery, setGallery] = useState<number | null>(null);
+  const ordered = [...danger, ...(['mammal', 'bird', 'reptile', 'amphibian', 'arthropod', 'shellfish'] as const).flatMap((g) => rest.filter((sp) => sp.group === g).sort(byName))];
+  const galleryItems: GalleryItem[] = ordered.map((sp) => ({
+    id: sp.id,
+    title: faunaName(sp, sp.id, lang),
+    image: sp.image ? `${import.meta.env.BASE_URL}fauna/${sp.image}` : undefined,
+    href: `/fauna/species/${sp.id}`,
+    badges: (
+      <>
+        {sp.venomous && (
+          <span className="fauna-venomous">
+            <Skull size={14} aria-hidden /> {t('fauna.venomous')}
+          </span>
+        )}
+        {sp.vector && (
+          <span className="fauna-vector">
+            <Bug size={14} aria-hidden /> {t('fauna.vectorBadge')}
+          </span>
+        )}
+      </>
+    ),
+    subtitle: here(sp) > 0 ? t('fauna.zone.hereLevel', { level: t(`fauna.zone.level.${LEVEL_KEY[rangeLevel(here(sp))]}`) }) : t('fauna.zone.nearIn', { list: near(sp).slice(0, 3).join(', ') }),
+  }));
   const row = (sp: FaunaSpecies) => (
     <li key={sp.id}>
       <Link className="list-row fauna-zone-row" to={`/fauna/species/${sp.id}`}>
@@ -1070,7 +1095,13 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
             ? t('fauna.zone.summary', { place, venom, vector })
             : t('fauna.zone.noDanger', { place })}
         </p>
+        {ordered.length > 0 && (
+          <button type="button" className="btn zone-gallery-btn" onClick={() => setGallery(0)} data-testid="zone-gallery-open">
+            <Images size={18} aria-hidden /> {t('gallery.show')} ({ordered.length})
+          </button>
+        )}
       </section>
+      {gallery !== null && <PhotoGallery items={galleryItems} start={gallery} onClose={() => setGallery(null)} />}
       {danger.length > 0 && (
         <Collapsible id="fauna-zone-danger" testId="fauna-zone-danger" title={t('fauna.zone.danger')} summary={t('fauna.speciesCount', { count: danger.length })} defaultOpen>
           <ul className="list">{danger.map(row)}</ul>

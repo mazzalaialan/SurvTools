@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { pushBack } from './backStack';
+
+/**
+ * Visor a pantalla completa para recorrer una lista con fotos (los animales o las plantas de mi zona): foto grande, nombre, datos clave
+ * y «pasar página» con las flechas, deslizando el dedo o con el teclado (← →, Esc). El botón «Ver ficha» abre la ficha completa.
+ */
+export interface GalleryItem {
+  id: string;
+  title: string;
+  subtitle?: ReactNode;
+  /** Etiquetas destacadas (venenosa, transmite enfermedades…). */
+  badges?: ReactNode;
+  image?: string;
+  href: string;
+}
+
+export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; start: number; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [i, setI] = useState(Math.min(Math.max(0, start), items.length - 1));
+  const touch = useRef<number | null>(null);
+  const it = items[i]!;
+  const go = (d: number) => setI((x) => (x + d + items.length) % items.length);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 'Escape') onCloseRef.current();
+    };
+    window.addEventListener('keydown', key);
+    // El botón «atrás» de la app nativa cierra el visor.
+    const off = pushBack(() => onCloseRef.current());
+    return () => {
+      window.removeEventListener('keydown', key);
+      off();
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div
+      className="gallery"
+      role="dialog"
+      aria-modal="true"
+      aria-label={it.title}
+      data-testid="gallery"
+      onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? null)}
+      onTouchEnd={(e) => {
+        const x0 = touch.current;
+        const x1 = e.changedTouches[0]?.clientX;
+        touch.current = null;
+        if (x0 == null || x1 == null || Math.abs(x1 - x0) < 50) return;
+        go(x1 < x0 ? 1 : -1);
+      }}
+    >
+      <div className="gallery-top">
+        <span className="gallery-count" data-testid="gallery-count">
+          {t('gallery.count', { n: i + 1, total: items.length })}
+        </span>
+        <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={onClose} data-testid="gallery-close">
+          <X size={24} aria-hidden />
+        </button>
+      </div>
+      <div className="gallery-photo">{it.image ? <img src={it.image} alt={it.title} /> : <span className="muted">{t('gallery.noPhoto')}</span>}</div>
+      <div className="gallery-info">
+        <h2 className="gallery-title" data-testid="gallery-title">
+          {it.title}
+        </h2>
+        {it.badges && <div className="gallery-badges">{it.badges}</div>}
+        {it.subtitle && <p className="gallery-sub">{it.subtitle}</p>}
+        <div className="gallery-nav">
+          <button type="button" className="btn gallery-arrow" aria-label={t('gallery.prev')} onClick={() => go(-1)} data-testid="gallery-prev">
+            <ChevronLeft size={28} aria-hidden />
+          </button>
+          <Link className="btn btn-primary" to={it.href} onClick={onClose}>
+            {t('gallery.open')}
+          </Link>
+          <button type="button" className="btn gallery-arrow" aria-label={t('gallery.next')} onClick={() => go(1)} data-testid="gallery-next">
+            <ChevronRight size={28} aria-hidden />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
