@@ -50,6 +50,8 @@ export interface ModuleDef {
   icon: LucideIcon;
   /** Ruta de la pantalla del módulo. */
   path?: string;
+  /** Grupo dentro de la sección (título en la portada de la sección; ver `moduleGroups` en los textos). */
+  group?: string;
   /** `true` cuando el módulo ya tiene pantalla. */
   implemented: boolean;
   /** Se oculta cuando este interruptor de Ajustes está apagado (por ejemplo, el equipo de Entrenamiento en copias que no usan el Inventario). */
@@ -115,8 +117,8 @@ export const MODULES: ModuleDef[] = [
   { id: 'farmCalendar', section: 'farm', icon: CalendarDays, implemented: true, path: '/farm/calendar' },
   { id: 'farmVet', section: 'farm', icon: Stethoscope, implemented: true, path: '/farm/vet' },
   { id: 'farmRules', section: 'farm', icon: Scale, implemented: true, path: '/farm/rules' },
-  { id: 'gardenCalendar', section: 'garden', icon: CalendarDays, implemented: true, path: '/garden/calendar' },
-  { id: 'gardenBeds', section: 'garden', icon: Sprout, implemented: true, path: '/garden/beds' },
+  { id: 'gardenCalendar', section: 'garden', group: 'garden', icon: CalendarDays, implemented: true, path: '/garden/calendar' },
+  { id: 'gardenBeds', section: 'garden', group: 'garden', icon: Sprout, implemented: true, path: '/garden/beds' },
   { id: 'libraryBooks', section: 'library', icon: BookOpen, implemented: true, path: '/library/books' },
   { id: 'librarySearch', section: 'library', icon: Search, implemented: true, path: '/library/search' },
 ];

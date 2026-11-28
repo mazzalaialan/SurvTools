@@ -24,9 +24,27 @@ export function ModuleGrid({ section }: { section: Section }) {
     }
   }
 
+  const list = MODULES.filter((m) => m.section === section && !(m.hideWhenOff && !settings[m.hideWhenOff]));
+  // Módulos agrupados (p. ej. Plantas: «Huerta» y «Plantas silvestres»): un título y una grilla por grupo, en el orden en que aparecen.
+  const groups = [...new Set(list.map((m) => m.group ?? ''))];
+  if (groups.length > 1 || groups[0]) {
+    return (
+      <>
+        {groups.map((g) => (
+          <section key={g} className="stack" style={{ gap: 'var(--sp-2)' }}>
+            {g && <h2 className="section-title">{t(`moduleGroups.${g}`)}</h2>}
+            {grid(list.filter((m) => (m.group ?? '') === g))}
+          </section>
+        ))}
+      </>
+    );
+  }
+  return grid(list);
+
+  function grid(mods: typeof list) {
   return (
     <div className="module-grid" data-section={section}>
-      {MODULES.filter((m) => m.section === section && !(m.hideWhenOff && !settings[m.hideWhenOff])).map((m) => {
+      {mods.map((m) => {
         // Mientras se detectan las capacidades, se asume que están para no parpadear a "no disponible".
         const status: ModuleStatus = caps
           ? moduleStatus(m, caps)
@@ -59,4 +77,5 @@ export function ModuleGrid({ section }: { section: Section }) {
       })}
     </div>
   );
+  }
 }

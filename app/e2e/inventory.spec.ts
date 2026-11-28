@@ -44,7 +44,7 @@ test('configuración inicial, ubicaciones, artículo con lote y alerta', async (
   await page.getByRole('link', { name: 'Meteo' }).click();
   await expect(page.getByRole('heading', { name: 'Meteorología' })).toBeVisible();
   await expect(page.getByText('Sol y luna')).toBeVisible();
-  // En el celular, Inventario, Huerta y Biblioteca están en "Más"; en pantallas anchas, en el riel.
+  // En el celular, Inventario, Plantas y Biblioteca están en "Más"; en pantallas anchas, en el riel.
   const more = page.getByRole('button', { name: 'Más' });
   if (await more.isVisible()) {
     await more.click();
@@ -56,9 +56,9 @@ test('configuración inicial, ubicaciones, artículo con lote y alerta', async (
   await expect(page.getByRole('heading', { name: 'Inventario' })).toBeVisible();
   if (await more.isVisible()) {
     await more.click();
-    await page.getByRole('dialog').getByRole('link', { name: 'Huerta y cultivo' }).click();
+    await page.getByRole('dialog').getByRole('link', { name: 'Plantas: huerta y silvestres' }).click();
   } else {
-    await page.getByRole('link', { name: 'Huerta' }).click();
+    await page.getByRole('link', { name: 'Plantas', exact: true }).click();
   }
   await expect(page.getByRole('link', { name: /Calendario de siembra/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Mis canteros/ })).toBeVisible();

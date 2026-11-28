@@ -11,10 +11,10 @@ test('cabuyería: buscar por uso (rappel → Machard), ficha, práctica, aprendi
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
 
-  // En Inicio, Cabuyería va antes de Huerta.
+  // En Inicio, Cabuyería va antes de Plantas.
   const titles = await page.locator('h2.section-title').allTextContents();
   expect(titles.indexOf('Cabuyería y anclajes')).toBeGreaterThan(-1);
-  expect(titles.indexOf('Cabuyería y anclajes')).toBeLessThan(titles.indexOf('Huerta y cultivo'));
+  expect(titles.indexOf('Cabuyería y anclajes')).toBeLessThan(titles.indexOf('Plantas: huerta y silvestres'));
 
   await page.getByRole('link', { name: /Guía de nudos/ }).click();
   await expect(page.getByTestId('knots-progress')).toHaveText('Aprendiste 0 de 50 nudos.');
