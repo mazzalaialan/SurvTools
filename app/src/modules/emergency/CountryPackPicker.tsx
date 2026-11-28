@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Fish, Loader2, Map as MapIcon, MapPin, PawPrint, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Fish, Loader2, Map as MapIcon, MapPin, PawPrint, Leaf, RefreshCw, Trash2 } from 'lucide-react';
 import { CONTINENTS, useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { confirmAction } from '@/ui/confirm';
 import { filesToDelete } from './countryDelete';
@@ -26,7 +26,7 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
   const { t, i18n } = useTranslation();
   const country = useSettings((s) => s.settings.country);
   const update = useSettings((s) => s.update);
-  const { packs, sectors, fish, busyFish, fauna, busyFauna, busy, busySector, download, downloadSector, downloadFish, downloadFauna, remove, removeFish, removeFauna, removeSector } = useCountryPacks();
+  const { packs, sectors, fish, busyFish, fauna, busyFauna, plants, busyPlants, busy, busySector, download, downloadSector, downloadFish, downloadFauna, downloadPlants, remove, removeFish, removeFauna, removePlants, removeSector } = useCountryPacks();
   const [mapOpen, setMapOpen] = useState(false);
   /** Los sectores de Brasil se muestran al tocar Brasil (y se esconden al volver a tocarlo). */
   const [brOpen, setBrOpen] = useState(false);
@@ -253,6 +253,46 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
                           <PawPrint size={16} aria-hidden />
                           {f.state === 'outdated' ? <RefreshCw size={14} aria-hidden /> : <ArrowDownToLine size={14} aria-hidden />}
                           <span className="country-pack-size">{faunaSize}</span>
+                        </button>
+                      );
+                    })()}
+                    {/* Plantas silvestres: descarga aparte, con una hoja (venenosas, comestibles y frutales). */}
+                    {manage && plants[c] && (() => {
+                      const f = plants[c]!;
+                      const plantsName = t('country.pack.plantsName', { country: name });
+                      const plantsSize = formatBytes(f.state === 'missing' ? f.total : f.bytes || f.total, i18n.language);
+                      if (busyPlants === c)
+                        return (
+                          <span className="country-pack-icon country-pack-fish country-pack-fauna country-pack-plants" role="img" aria-label={t('country.pack.downloading', { country: plantsName })} title={t('country.pack.downloading', { country: plantsName })}>
+                            <Loader2 size={16} className="spin" aria-hidden />
+                          </span>
+                        );
+                      if (f.state === 'ready')
+                        return (
+                          <button
+                            type="button"
+                            className="country-pack-icon country-pack-fish country-pack-fauna country-pack-plants country-pack-ready"
+                            data-testid={`country-plants-del-${c}`}
+                            aria-label={`${t('country.pack.ready', { country: plantsName })}. ${t('country.pack.delete', { country: plantsName })}`}
+                            title={`${t('country.pack.ready', { country: plantsName })}. ${t('country.pack.delete', { country: plantsName })}`}
+                            onClick={() => void askRemove(plantsName, f.total, () => removePlants(c))}
+                          >
+                            <Leaf size={16} aria-hidden />
+                            <Check size={14} aria-hidden />
+                          </button>
+                        );
+                      return (
+                        <button
+                          type="button"
+                          className="country-pack-icon country-pack-fish country-pack-fauna country-pack-plants country-pack-get"
+                          data-testid={`country-plants-get-${c}`}
+                          aria-label={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: plantsName })} (${plantsSize})`}
+                          title={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: plantsName })} (${plantsSize})`}
+                          onClick={() => void downloadPlants(c)}
+                        >
+                          <Leaf size={16} aria-hidden />
+                          {f.state === 'outdated' ? <RefreshCw size={14} aria-hidden /> : <ArrowDownToLine size={14} aria-hidden />}
+                          <span className="country-pack-size">{plantsSize}</span>
                         </button>
                       );
                     })()}

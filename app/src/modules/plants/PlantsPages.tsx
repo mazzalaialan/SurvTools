@@ -7,31 +7,75 @@ import { Collapsible } from '@/ui/Collapsible';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
 import { Gate, ZoneMap } from '@/modules/fauna/FaunaPages';
 import { locateDept, type FaunaData } from '@/modules/fauna/fauna';
-import data from './plants-AR.json';
+import { Loader2 } from 'lucide-react';
+import { createContext, useContext } from 'react';
+import { useSettings } from '@/core/settings/settings';
+import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
+import { formatBytes } from '@/modules/emergency/countryDownload';
+import { PLANTS_COUNTRIES, hasPlantsData, loadPlantsData, type Plant, type PlantGroup, type PlantsData } from './plants';
 
 /**
  * Plantas silvestres (docs/PLANTAS.md): para identificar venenosas, comestibles silvestres y frutales. Los datos van dentro de la app
- * (tools/plants-data/build.mjs). «Plantas en mi zona» usa los registros de GBIF por departamento y los límites del paquete de Fauna.
+
+ * en un paquete aparte (plants-<PAÍS>.json, tools/plants-data/build.mjs), que se baja desde la sección o Ajustes → País. «Plantas en mi zona» usa los registros de GBIF por departamento y los límites del paquete de Fauna.
  * Las venenosas llevan siempre el aviso de qué hacer y el Centro Nacional de Intoxicaciones; las comestibles, con qué se confunden.
  */
 
-type Group = 'poison' | 'edible' | 'fruit';
-interface Plant {
-  id: string;
-  group: Group;
-  name: { es: string; en?: string; pt?: string };
-  aka?: string[];
-  scientific?: string;
-  family?: string;
-  origin?: string;
-  fields: [string, string][];
-  sources: { org?: string; title?: string; url?: string; date?: string }[];
-  confidence?: string;
-  image?: string;
-  imageCredit?: { author?: string; license?: string; url?: string };
-  presence?: Record<string, Record<string, number>>;
+type Group = PlantGroup;
+
+// Los datos vienen del paquete de plantas (descarga aparte): cada pantalla los recibe de <PlantsGate>.
+const PlantsCtx = createContext<PlantsData | null>(null);
+const usePlantsData = () => useContext(PlantsCtx)!;
+
+type GateState = { status: 'loading' } | { status: 'none' } | { status: 'missing' } | { status: 'notDownloaded' } | { status: 'ready'; data: PlantsData };
+
+/** Lee el paquete de plantas del país; si no está guardado, ofrece bajarlo (como Fauna y Pesca). */
+function PlantsGate({ children }: { children: ReactNode }) {
+  const { t, i18n } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
+  const { plants, busyPlants, downloadPlants, check } = useCountryPackStore();
+  const version = useCountryPackStore((s) => (s.busyPlants ? -1 : JSON.stringify(s.plants[country] ?? null)));
+  const [state, setState] = useState<GateState>({ status: 'loading' });
+  useEffect(() => {
+    void check();
+  }, [check]);
+  useEffect(() => {
+    if (!PLANTS_COUNTRIES.includes(country)) {
+      setState({ status: 'none' });
+      return;
+    }
+    let alive = true;
+    void hasPlantsData(country).then(async (stored) => {
+      if (!stored) {
+        if (alive) setState({ status: 'notDownloaded' });
+        return;
+      }
+      const d = await loadPlantsData(country);
+      if (alive) setState(d ? { status: 'ready', data: d } : { status: 'missing' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [country, version]);
+  if (state.status === 'loading') return <p className="muted">{t('plants.loading')}</p>;
+  if (state.status === 'none') return <p className="muted">{t('plants.noCountry')}</p>;
+  if (state.status === 'ready') return <PlantsCtx.Provider value={state.data}>{children}</PlantsCtx.Provider>;
+  const f = plants[country];
+  const busy = busyPlants === country;
+  const size = f ? formatBytes(f.state === 'missing' ? f.total : f.bytes || f.total, i18n.language) : '';
+  return (
+    <div className="card stack" data-testid="plants-pack-offer">
+      <p>{navigator.onLine ? t('plants.pack.offer', { country: t(`country.${country}`) }) : t('plants.missing')}</p>
+      <div>
+        <button className="btn btn-primary" type="button" disabled={busy || !navigator.onLine} onClick={() => void downloadPlants(country)} data-testid="plants-pack-get">
+          {busy ? <Loader2 size={18} className="spin" aria-hidden /> : <Leaf size={18} aria-hidden />} {busy ? t('plants.pack.downloading') : t('plants.pack.get')}
+          {size && !busy ? ` (${size})` : ''}
+        </button>
+      </div>
+      <p className="muted small">{t('plants.pack.hint')}</p>
+    </div>
+  );
 }
-const PLANTS = (data as unknown as { species: Plant[] }).species;
 const GROUPS: Group[] = ['poison', 'edible', 'fruit'];
 const ICON = { poison: Skull, edible: Leaf, fruit: Apple };
 
@@ -89,14 +133,26 @@ function Card({ p, lang }: { p: Plant; lang: string }) {
 
 /** Lista con buscador y filtros (todas, venenosas, comestibles, frutales); sin filtro ni búsqueda, cada grupo empieza cerrado. */
 export function PlantsListPage() {
+  const { t } = useTranslation();
+  return (
+    <div className="stack">
+      <h1 className="page-title">{t('modules.plantsWild.title')}</h1>
+      <PlantsGate>
+        <PlantsList />
+      </PlantsGate>
+    </div>
+  );
+}
+
+function PlantsList() {
   const { t, i18n } = useTranslation();
+  const PLANTS = usePlantsData().species;
   const [kind, setKind] = useState<Group | 'all'>('all');
   const [q, setQ] = useState('');
   const query = norm(q.trim());
   const hits = PLANTS.filter((p) => (kind === 'all' || p.group === kind) && (!query || [nameOf(p, i18n.language), p.scientific ?? '', ...(p.aka ?? [])].some((x) => norm(x).includes(query))));
   return (
-    <div className="stack">
-      <h1 className="page-title">{t('modules.plantsWild.title')}</h1>
+    <>
       <PlantsNotice />
       <input className="input" type="search" placeholder={t('plants.search')} aria-label={t('plants.search')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="plants-search" />
       <div className="chips" role="group" aria-label={t('plants.kind')}>
@@ -120,14 +176,22 @@ export function PlantsListPage() {
         );
       })}
       {!hits.length && <p className="muted">{t('plants.none')}</p>}
-    </div>
+    </>
   );
 }
 
 export function PlantDetailPage() {
+  return (
+    <PlantsGate>
+      <PlantDetail />
+    </PlantsGate>
+  );
+}
+
+function PlantDetail() {
   const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
-  const p = PLANTS.find((x) => x.id === id);
+  const p = usePlantsData().species.find((x) => x.id === id);
   if (!p) return <Navigate to="/plants" replace />;
   const name = nameOf(p, i18n.language);
   return (
@@ -209,6 +273,7 @@ export function PlantsZonePage() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.plantsZone.title')}</h1>
+      <PlantsGate>
       <PlantsNotice />
       <Gate>
         {(geo: FaunaData) => {
@@ -231,13 +296,20 @@ export function PlantsZonePage() {
           );
         }}
       </Gate>
-      <p className="muted small">{t('plants.zoneNote', { date: (data as { presenceSource?: { date?: string } }).presenceSource?.date ?? '' })}</p>
+      <ZoneNote />
+      </PlantsGate>
     </div>
   );
 }
 
+function ZoneNote() {
+  const { t } = useTranslation();
+  return <p className="muted small">{t('plants.zoneNote', { date: usePlantsData().presenceSource?.date ?? '' })}</p>;
+}
+
 function ZonePlants({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; dept: string; lang: string }) {
   const { t } = useTranslation();
+  const PLANTS = usePlantsData().species;
   const neighbors = useMemo(() => {
     const d = geo.provinces.find((p) => p.name === prov)?.departments?.find((x) => x.name === dept);
     return (d?.neighbors ?? []).map((n) => n.split('|') as [string, string]);

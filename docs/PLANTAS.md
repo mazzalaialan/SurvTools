@@ -9,6 +9,6 @@ La sección «Huerta» pasa a ser **«Plantas»** (las rutas `/garden/...` y los
    - **Frutales y plantas con frutos comestibles** (higuera, níspero, membrillo, morera, cítricos…).
    - **Plantas en mi zona**: registros de GBIF por departamento (como «Fauna en mi zona»), con el mismo aviso de que no es un mapa exacto.
 
-Datos de trabajo en `~/vikarg-fishing-work/plantas/` (`especies-venenosas.json`, `especies-comestibles.json`, fotos en `listas/`). Fuentes: Ministerio de Salud, SIB, Flora Argentina (Darwinion), INTA, universidades; los libros de la biblioteca (`~/vikarg-library/books/`) se usan como referencia y se citan, con texto propio (casi todos con derechos reservados). Fotos CC0, CC BY o CC BY-SA con crédito.
+**Descarga aparte** (como Fauna y Pesca): `app/public/data/plants-AR.json`, con su botón con una hoja en Ajustes → País y la oferta de bajarlo al entrar a la sección. Datos de trabajo en `~/vikarg-fishing-work/plantas/` (`especies-venenosas.json`, `especies-comestibles.json`, fotos en `listas/`). Fuentes: Ministerio de Salud, SIB, Flora Argentina (Darwinion), INTA, universidades; los libros de la biblioteca (`~/vikarg-library/books/`) se usan como referencia y se citan, con texto propio (casi todos con derechos reservados). Fotos CC0, CC BY o CC BY-SA con crédito.
 
 **Más adelante: hongos**, siempre aclarando que NO son fáciles de identificar y que una confusión puede matar (en la biblioteca está «Fungi Austral»).

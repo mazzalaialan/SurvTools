@@ -1,10 +1,11 @@
 import { useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { forgetLoadedCountry, prefetchCountry } from './country';
-import { deletableFiles, faunaFiles, fishFiles } from './countryDownload';
+import { deletableFiles, faunaFiles, fishFiles, plantsFiles } from './countryDownload';
 import { forgetLoadedParks } from './data';
 import { forgetDataFile, loadDataFile, refreshStored } from './dataFile';
 import { forgetLoadedFish } from '@/modules/fishing/fishing';
 import { forgetLoadedFauna } from '@/modules/fauna/fauna';
+import { forgetLoadedPlants } from '@/modules/plants/plants';
 import { sectorFiles } from './sectors';
 import { forgetLoadedService, SERVICE_CATEGORIES } from './services';
 
@@ -72,4 +73,17 @@ export async function downloadFaunaPack(country: Country): Promise<void> {
 export async function deleteFaunaPack(country: Country): Promise<void> {
   await forget(faunaFiles(country));
   forgetLoadedFauna();
+}
+
+/** Baja (o actualiza) el paquete de plantas silvestres del país (botón con una hoja en Ajustes). */
+export async function downloadPlantsPack(country: Country): Promise<void> {
+  for (const f of plantsFiles(country)) await loadDataFile(f);
+  await refreshStored(plantsFiles(country), true).catch(() => 0);
+  forgetLoadedPlants();
+}
+
+/** Borra el paquete de plantas del país. */
+export async function deletePlantsPack(country: Country): Promise<void> {
+  await forget(plantsFiles(country));
+  forgetLoadedPlants();
 }

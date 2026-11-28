@@ -64,6 +64,21 @@ export async function faunaPackState(country: Country, force = false): Promise<{
   return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0), total: all.reduce((n, f) => n + fileBytes(f), 0) };
 }
 
+/** Plantas silvestres (venenosas, comestibles y frutales): otra descarga aparte, con su botón con una hoja. */
+export function plantsFiles(country: Country): string[] {
+  return fileBytes(`plants-${country}.json`) > 0 ? [`plants-${country}.json`] : [];
+}
+
+/** Cómo está el paquete de plantas de un país (null si el país no tiene). */
+export async function plantsPackState(country: Country, force = false): Promise<{ state: PackState; bytes: number; total: number } | null> {
+  const all = plantsFiles(country);
+  if (!all.length) return null;
+  const states = await fileStates(all, force);
+  const files = all.filter((f) => states[f] !== 'ok');
+  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length ? 'outdated' : 'ready';
+  return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0), total: all.reduce((n, f) => n + fileBytes(f), 0) };
+}
+
 const SIZES = sizes as Record<string, number>;
 export const fileBytes = (file: string): number => SIZES[file] ?? 0;
 

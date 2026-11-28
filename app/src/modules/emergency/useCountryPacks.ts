@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { COUNTRIES, useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { downloadCountryPack } from './country';
-import { deleteCountryPack, deleteFaunaPack, deleteFishPack, deleteSector, downloadFaunaPack, downloadFishPack, downloadSector } from './countryDelete';
-import { countryPackState, faunaPackState, fishPackState, sectorPackState, type PackState } from './countryDownload';
+import { deleteCountryPack, deleteFaunaPack, deleteFishPack, deletePlantsPack, deleteSector, downloadFaunaPack, downloadFishPack, downloadPlantsPack, downloadSector } from './countryDelete';
+import { countryPackState, faunaPackState, fishPackState, plantsPackState, sectorPackState, type PackState } from './countryDownload';
 import { BR_SECTOR_IDS } from './sectors';
 
 export interface Pack {
@@ -28,6 +28,11 @@ interface PacksState {
   busyFauna: Country | null;
   downloadFauna: (c: Country) => Promise<void>;
   removeFauna: (c: Country) => Promise<void>;
+  /** Paquete de plantas silvestres de cada país que lo tiene (descarga aparte, con una hoja). */
+  plants: Partial<Record<Country, SectorPack>>;
+  busyPlants: Country | null;
+  downloadPlants: (c: Country) => Promise<void>;
+  removePlants: (c: Country) => Promise<void>;
   sectors: Partial<Record<BrSector, SectorPack>>;
   busy: Country | null;
   busySector: BrSector | null;
@@ -45,6 +50,8 @@ export const useCountryPackStore = create<PacksState>((set, get) => ({
   busyFish: null,
   fauna: {},
   busyFauna: null,
+  plants: {},
+  busyPlants: null,
   sectors: {},
   busy: null,
   busySector: null,
@@ -59,6 +66,8 @@ export const useCountryPackStore = create<PacksState>((set, get) => ({
       if (f) set((prev) => ({ fish: { ...prev.fish, [c]: f } }));
       const a = await faunaPackState(c, force).catch(() => null);
       if (a) set((prev) => ({ fauna: { ...prev.fauna, [c]: a } }));
+      const pl = await plantsPackState(c, force).catch(() => null);
+      if (pl) set((prev) => ({ plants: { ...prev.plants, [c]: pl } }));
     }
     for (const id of BR_SECTOR_IDS) {
       const p = await sectorPackState(id, force).catch(() => null);
@@ -107,6 +116,24 @@ export const useCountryPackStore = create<PacksState>((set, get) => ({
       await deleteFaunaPack(c);
     } finally {
       set({ busyFauna: null });
+      void get().check(true);
+    }
+  },
+  async downloadPlants(c) {
+    set({ busyPlants: c });
+    try {
+      await downloadPlantsPack(c);
+    } finally {
+      set({ busyPlants: null });
+      void get().check(true);
+    }
+  },
+  async removePlants(c) {
+    set({ busyPlants: c });
+    try {
+      await deletePlantsPack(c);
+    } finally {
+      set({ busyPlants: null });
       void get().check(true);
     }
   },

@@ -70,8 +70,8 @@ for (const f of files) {
     });
   }
 }
-const file = here('../../app/src/modules/plants/plants-AR.json');
-mkdirSync(here('../../app/src/modules/plants/'), { recursive: true });
+// Paquete aparte (como Fauna y Pesca): se baja desde Ajustes → País o desde la sección.
+const file = here('../../app/public/data/plants-AR.json');
 writeFileSync(file, JSON.stringify({ date: new Date().toISOString().slice(0, 10), presenceSource: presence ? { name: presence.source, date: presence.date } : undefined, species }));
 const by = (g) => species.filter((s) => s.group === g).length;
 console.log(`${species.length} plantas (venenosas ${by('poison')}, comestibles ${by('edible')}, frutales ${by('fruit')}) → ${file} (${Math.round(readFileSync(file).length / 1024)} KB)`);

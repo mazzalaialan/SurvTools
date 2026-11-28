@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openContinent } from './countryPicker';
 
 const PASSWORD = 'prueba-segura-123';
 test.use({ geolocation: { latitude: -34.6037, longitude: -58.3816 }, permissions: ['geolocation'] });
@@ -18,6 +19,9 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await expect(page.getByRole('heading', { name: 'Plantas silvestres', level: 2 })).toBeVisible();
   await page.locator('main').getByRole('link', { name: /Identificar plantas/ }).click();
 
+  // Las plantas son una descarga aparte (como Fauna y Pesca): la sección ofrece bajarlas.
+  await expect(page.getByTestId('plants-pack-offer')).toBeVisible();
+  await page.getByTestId('plants-pack-get').click();
   // Lista: aviso fijo, filtro de venenosas y búsqueda.
   await expect(page.getByTestId('plants-notice')).toBeVisible();
   await page.getByTestId('plants-kind-poison').click();
@@ -62,4 +66,12 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.goto('/#/fauna/zone');
   await page.getByTestId('zone-gallery-open').click();
   await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
+  await page.getByTestId('gallery-close').click();
+
+  // Ajustes → País: Argentina con su botón de plantas (hoja), ya bajado.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/settings');
+  await openContinent(page);
+  await expect(page.getByTestId('country-plants-del-AR')).toBeVisible();
+  await expect(page.getByTestId('country-pack-AR')).toContainText('País actual');
 });

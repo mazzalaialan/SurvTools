@@ -7892,3 +7892,22 @@ figure.fauna-map {
 .collapsible-head.with-action > .collapsible-toggle { flex: 1; min-width: 0; }
 .collapsible-action { flex: none; padding-right: var(--sp-2); }
 .gallery-icon-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 var(--sp-2); font-variant-numeric: tabular-nums; }
+
+/* Con cuatro botones al costado (datos, pesca, fauna y plantas) no entran en el celular junto al nombre: el nombre va en su propia fila
+   (con la leyenda «País actual» de nuevo a la vista) y los cuatro botones debajo, alineados a la derecha. */
+@media (max-width: 520px) {
+  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) .country-pack-main {
+    flex: 1 1 100%;
+  }
+  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) .country-pack-now {
+    display: inline;
+  }
+  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) .country-pack-icon {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
