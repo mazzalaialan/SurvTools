@@ -225,7 +225,11 @@ export function PlantingDialog({ plantingId, onClose }: { plantingId: string; on
 }
 
 /** Elegir un cultivo: los recomendados primero, después todos. */
-export function CropSelect({ id, value, onChange, preferred }: { id: string; value: string; onChange: (v: string) => void; preferred?: string[] }) {
+/**
+ * Selector de cultivo. `groups`: recomendados separados por qué hacer (sembrar directo, almácigo, trasplantar), cada uno en su grupo;
+ * `preferred`: una sola lista de recomendados (donde no importa la acción).
+ */
+export function CropSelect({ id, value, onChange, preferred, groups }: { id: string; value: string; onChange: (v: string) => void; preferred?: string[]; groups?: { label: string; ids: string[] }[] }) {
   const { t, i18n } = useTranslation();
   const sorted = [...CROPS].sort((a, b) => cropName(a, i18n.language).localeCompare(cropName(b, i18n.language)));
   const pref = (preferred ?? []).map((x) => CROP_BY_ID.get(x)).filter((c) => !!c);
@@ -234,6 +238,15 @@ export function CropSelect({ id, value, onChange, preferred }: { id: string; val
       <option value="" disabled>
         {t('garden.chooseCrop')}
       </option>
+      {groups?.filter((g) => g.ids.length).map((g) => (
+        <optgroup key={g.label} label={g.label}>
+          {g.ids.map((x) => CROP_BY_ID.get(x)).filter((c) => !!c).map((c) => (
+            <option key={`g-${g.label}-${c!.id}`} value={c!.id}>
+              {cropName(c!, i18n.language)}
+            </option>
+          ))}
+        </optgroup>
+      ))}
       {pref.length > 0 && (
         <optgroup label={t('garden.recommendedNow')}>
           {pref.map((c) => (

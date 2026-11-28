@@ -102,9 +102,16 @@ test('huerta: calendario por zona, canteros con waypoint, grilla, avisos por lug
   await expect(page.getByTestId('bed-recs-list').locator('h3').first()).toBeVisible();
   await page.getByTestId('bed-others-toggle').click();
   await expect(page.getByTestId('bed-others').getByRole('link').first()).toBeVisible();
+  // Buscador: filtra las dos listas (sin tildes).
+  await page.getByTestId('bed-recs-search').fill('zanahoria');
+  await expect(page.locator('section[aria-labelledby="bed-recs"]').getByRole('link', { name: /Zanahoria/ }).first()).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="bed-recs"]').getByRole('link', { name: /^Tomate/ })).toHaveCount(0);
+  await page.getByTestId('bed-recs-search').fill('');
   // Una planta que no está en la lista (aromática, decorativa…): «Otra planta» con su nombre.
   await page.getByTestId('cell-3').click();
   await page.getByTestId('plant-here').click();
+  // El selector separa los recomendados por qué hacer.
+  await expect(page.getByRole('dialog').locator('optgroup[label^="Recomendados ahora: sembrar directo"]')).toHaveCount(1);
   await page.getByRole('dialog').getByLabel('Cultivo').selectOption({ label: 'Otra planta (aromática, decorativa, frutal…)' });
   await expect(page.getByTestId('save-planting')).toBeDisabled();
   await page.getByRole('dialog').getByLabel('Nombre de la planta').fill('Romero');

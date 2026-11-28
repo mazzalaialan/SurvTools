@@ -12,7 +12,7 @@ import { today as todayIso } from '@/modules/inventory/domain/dates';
 import { useWaypoints } from '@/modules/waypoints/store';
 import { Dialog } from '@/ui/Dialog';
 import { BedDialog } from './BedDialog';
-import { CROP_BY_ID, CROPS, OTHER_CROP_ID, cropName, plantingName } from './crops';
+import { CROP_BY_ID, CROPS, OTHER_CROP_ID, cropName, plantingName, type Crop } from './crops';
 import { cellOwners, gridSize, plantsFor, recommendForBed } from './logic';
 import { LayoutPlanner } from './LayoutPlanner';
 import { FAMILY_COLOR } from './parts';
@@ -50,10 +50,15 @@ export function BedPage() {
   const all = useMemo(() => [...plantings.values()], [plantings]);
   const owners = useMemo(() => (bed ? cellOwners(bed, all) : new Map()), [bed, all]);
   const recs = useMemo(() => (bed ? recommendForBed(bed, all, { zone, today, lastFrost }) : []), [bed, all, zone, today, lastFrost]);
+  // Buscador: filtra las recomendaciones y «Otros cultivos» por nombre (sin importar tildes ni mayúsculas).
+  const [q, setQ] = useState('');
+  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const matches = (c: Crop) => !q.trim() || norm(cropName(c, lang)).includes(norm(q.trim()));
   const others = useMemo(() => {
     const shown = new Set(recs.map((r) => r.crop.id));
     return CROPS.filter((c) => !shown.has(c.id)).sort((a, b) => cropName(a, lang).localeCompare(cropName(b, lang), lang));
   }, [recs, lang]);
+  const othersShown = others.filter((c) => matches(c));
   if (!loaded) return null;
   if (!bed) return <Navigate to="/garden/beds" replace />;
 
@@ -224,6 +229,7 @@ export function BedPage() {
       <section className="card stack" aria-labelledby="bed-recs">
         <h2 id="bed-recs" className="section-title" style={{ margin: 0 }}>{t('garden.recommendations')}</h2>
         <p className="hint" style={{ margin: 0 }}>{t('garden.recommendationsHint', { zone: t(`garden.zones.${zone}`) })}</p>
+        <input className="input" type="search" placeholder={t('garden.searchCrop')} aria-label={t('garden.searchCrop')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="bed-recs-search" />
         {recs.length === 0 ? (
           <p className="hint">{t('garden.noRecommendations')}</p>
         ) : (
@@ -231,7 +237,7 @@ export function BedPage() {
           // ocupa el lugar del punto de color, así que la acción tiene que verse en el grupo.
           <div className="stack" data-testid="bed-recs-list">
             {(['sow', 'nursery', 'transplant'] as const).map((action) => {
-              const group = recs.filter((r) => r.action === action).slice(0, 8);
+              const group = recs.filter((r) => r.action === action && matches(r.crop)).slice(0, q.trim() ? 50 : 8);
               if (!group.length) return null;
               return (
                 <div key={action} className="stack" data-testid={`bed-recs-${action}`} style={{ gap: 4 }}>
@@ -263,10 +269,10 @@ export function BedPage() {
           </div>
         )}
         {/* Lo que no se recomienda ahora (fuera de temporada, helada, sol): igual se puede plantar con «Agregar un cultivo». */}
-        <Collapsible inline id="bed-others" testId="bed-others" title={t('garden.othersTitle')} summary={<span className="muted small">{t('garden.othersCount', { count: others.length })}</span>}>
+        <Collapsible key={q.trim() ? 'q' : 'all'} defaultOpen={!!q.trim()} inline id="bed-others" testId="bed-others" title={t('garden.othersTitle')} summary={<span className="muted small">{t('garden.othersCount', { count: othersShown.length })}</span>}>
           <p className="hint" style={{ margin: 0 }}>{t('garden.othersHint')}</p>
           <ul className="list list-flat">
-            {others.map((c) => (
+            {othersShown.map((c) => (
               <li key={c.id}>
                 <Link className="list-row" to={`/garden/crops/${c.id}`}>
                   {hasCropPhoto(c.id) ? <CropThumb id={c.id} /> : <span className="garden-dot" style={{ background: FAMILY_COLOR[c.family] }} aria-hidden />}
@@ -330,7 +336,16 @@ export function BedPage() {
         >
           <div className="field">
             <label htmlFor="plant-crop">{t('garden.crop')}</label>
-            <CropSelect id="plant-crop" value={planting.cropId} onChange={(cropId) => setPlanting({ ...planting, cropId })} preferred={recs.slice(0, 8).map((r) => r.crop.id)} />
+            <CropSelect
+              id="plant-crop"
+              value={planting.cropId}
+              onChange={(cropId) => {
+                // Si es un recomendado para trasplantar, propone «con plantines»; para sembrar, directo.
+                const rec = recs.find((r) => r.crop.id === cropId);
+                setPlanting({ ...planting, cropId, method: rec ? (rec.action === 'transplant' ? 'nursery' : 'direct') : planting.method });
+              }}
+              groups={(['sow', 'nursery', 'transplant'] as const).map((a) => ({ label: `${t('garden.recommendedNow')}: ${t(`garden.recsGroup.${a}`).toLowerCase()}`, ids: recs.filter((r) => r.action === a).map((r) => r.crop.id) }))}
+            />
           </div>
           {chosenCrop && <p className="hint" style={{ margin: 0 }}>{t('garden.plantsFit', { count: plantsFor(chosenCrop, selected.size) })}</p>}
           <div className="field">
