@@ -32,16 +32,17 @@ test('pesca: portada, mapa con un pez elegido, ficha del pez con carnadas y fich
   await expect(page.getByTestId('fish-map').locator('[data-fishing]')).toHaveAttribute('data-fishing', '3');
   await page.getByTestId('fish-chip-perca').click();
   await expect(page.getByTestId('fish-count')).toHaveText('1 tramo con Perca criolla');
-  // Al elegir el pez el mapa vuela al tramo; si el toque cae justo durante ese vuelo, se vuelve a intentar.
+  // Al elegir el pez el mapa vuela al tramo y la hoja se vuelve a dibujar (el enlace se reemplaza en el DOM): abrir la lista, tocar el
+  // tramo y confirmar que se abrió su ficha, todo dentro del reintento, para que un toque que cae durante el vuelo se repita entero.
   await expect(async () => {
+    if (await page.getByTestId('fish-sector-page').isVisible()) return;
     const btn = page.getByRole('button', { name: 'Ver lista' });
-    if (await btn.isVisible()) await btn.click();
-    await expect(page.getByTestId('fish-sheet').getByRole('link', { name: /Río Aluminé/ })).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 15000 });
-  await page.getByTestId('fish-sheet').getByRole('link', { name: /Río Aluminé/ }).click();
+    if (await btn.isVisible()) await btn.click({ timeout: 2000 });
+    await page.getByTestId('fish-sheet').getByRole('link', { name: /Río Aluminé/ }).click({ timeout: 2000 });
+    await expect(page.getByTestId('fish-sector-page')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 30000 });
 
   // Ficha del tramo: peces con sus reglas.
-  await expect(page.getByTestId('fish-sector-page')).toBeVisible();
   await expect(page.getByTestId('fish-sector-species')).toContainText('Cupo: 2 por día · Talla mínima: 30 cm');
   // Colores: verde la perca (cupo), y el texto que nombra a los salmónidos los aclara.
   await expect(page.getByTestId('fish-sector-species').getByRole('link', { name: /Perca criolla/ })).toHaveAttribute('data-rule', 'keep');
