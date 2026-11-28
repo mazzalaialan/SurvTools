@@ -2,6 +2,7 @@
  * Dónde se encuentra cada especie de Fauna: registros de GBIF (gbif.org) por departamento de Argentina.
  *
  * Uso: `node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/fauna`
+ * Plantas (mismo cálculo, otro reino y otros archivos): `node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/plantas Plantae`
  *
  * Para cada ficha (por su nombre científico) busca la especie en GBIF y cuenta los registros con coordenadas válidas en Argentina
  * desde 1990, agrupados por departamento (GADM nivel 2, que GBIF asigna a cada registro). Los nombres GADM se traducen a los del
@@ -12,7 +13,7 @@
  * con crédito a GBIF.org y la fecha de la consulta. Es un mapa de registros (dónde alguien lo vio y lo cargó), no de distribución
  * exacta: donde no hay registros puede igual haber.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const work = process.argv[2];
@@ -54,7 +55,8 @@ async function gadmName(gid) {
 }
 
 // Nombres del IGN por provincia, para traducir los de GADM.
-const ign = read(join(work, 'ign', 'nombres.json'));
+// Nombres de departamentos del IGN: los de la carpeta de fauna (las plantas usan los mismos).
+const ign = read(existsSync(join(work, 'ign', 'nombres.json')) ? join(work, 'ign', 'nombres.json') : join(work, '..', 'fauna', 'ign', 'nombres.json'));
 const norm = (s) =>
   s
     .normalize('NFD')
@@ -101,20 +103,22 @@ function toIgn(prov, dept) {
   return hit ? [Object.keys(ign).find((k) => ign[k] === list), hit] : null;
 }
 
-const files = ['especies-mamiferos.json', 'especies-aves.json', 'especies-protegidas.json', 'especies-reptiles.json', 'especies-artropodos.json', 'especies-comunes.json', 'especies-marinas.json'];
+// Plantas: `Plantae` como segundo argumento; se leen todos los especies-*.json de la carpeta.
+const KINGDOM = process.argv[3] ?? 'Animalia';
+const files = KINGDOM !== 'Animalia' ? readdirSync(work).filter((f) => /^especies-.*\.json$/.test(f)) : ['especies-mamiferos.json', 'especies-aves.json', 'especies-protegidas.json', 'especies-reptiles.json', 'especies-artropodos.json', 'especies-comunes.json', 'especies-marinas.json'];
 const alias = existsSync(join(work, 'alias.json')) ? read(join(work, 'alias.json')) : {};
 // Las fichas vienen como lista (`especies`) o como objeto por id (las aves).
 const listOf = (d) => (Array.isArray(d.especies) ? d.especies : Object.values(d).filter((x) => x && typeof x === 'object' && x.id));
 const species = files.flatMap((f) => (existsSync(join(work, f)) ? listOf(read(join(work, f))) : [])).filter((s) => !alias[s.id]);
 // Crustáceos y moluscos (carpeta hermana de la de fauna).
-if (existsSync(join(work, '..', 'invertebrados', 'especies.json'))) species.push(...read(join(work, '..', 'invertebrados', 'especies.json')).especies);
+if (KINGDOM === 'Animalia' && existsSync(join(work, '..', 'invertebrados', 'especies.json'))) species.push(...read(join(work, '..', 'invertebrados', 'especies.json')).especies);
 const out = { source: 'GBIF.org, registros con coordenadas en Argentina desde 1990, por departamento (GADM nivel 2)', date: new Date().toISOString().slice(0, 10), species: {} };
 const unmatched = new Set();
 for (const sp of species) {
   // El nombre científico puede traer aclaraciones («Pecari tajacu (sinónimos: …)»): se usan las dos primeras palabras.
   const name = String(sp.nombre_gbif ?? sp.cientifico ?? '').replace(/[()]/g, ' ').split(/\s+/).slice(0, 2).join(' ');
   if (!name) continue;
-  const m = await get(`${API}/species/match?${new URLSearchParams({ name, kingdom: 'Animalia' })}`);
+  const m = await get(`${API}/species/match?${new URLSearchParams({ name, kingdom: KINGDOM })}`);
   await sleep(150);
   if (!m.usageKey || m.matchType === 'NONE' || m.matchType === 'HIGHERRANK') {
     console.warn(`${sp.id}: sin coincidencia en GBIF para «${name}»`);

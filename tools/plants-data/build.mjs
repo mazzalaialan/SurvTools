@@ -1,0 +1,76 @@
+/**
+ * Plantas silvestres (docs/PLANTAS.md): venenosas, comestibles silvestres y frutales, para identificar. Arma el archivo que va dentro
+ * de la app (anda sin descargar nada) y copia las fotos. Datos de trabajo en ~/vikarg-fishing-work/plantas/ (especies-*.json,
+ * imagenes-*.json, listas/<id>.webp) y los registros de GBIF por departamento en gbif/presencia.json (tools/fauna-data/occurrences.mjs
+ * con «Plantae»).
+ *
+ * Uso: node tools/plants-data/build.mjs ~/vikarg-fishing-work/plantas
+ *
+ * Licencias: textos propios con sus fuentes (Ministerio de Salud, SIB, INTA, universidades y libros de la biblioteca, que se citan sin
+ * copiar); fotos de Wikimedia Commons con autor y licencia; registros de GBIF.org solo como cantidades por zona.
+ */
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = (f) => fileURLToPath(new URL(f, import.meta.url));
+const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
+const dir = process.argv[2];
+if (!dir || !existsSync(dir)) {
+  console.error('Uso: node tools/plants-data/build.mjs <carpeta de plantas>');
+  process.exit(1);
+}
+const files = readdirSync(dir).filter((f) => /^especies-.*\.json$/.test(f));
+const credits = Object.assign({}, ...readdirSync(dir).filter((f) => /^imagenes-.*\.json$/.test(f)).map((f) => read(join(dir, f))));
+const presence = existsSync(join(dir, 'gbif', 'presencia.json')) ? read(join(dir, 'gbif', 'presencia.json')) : null;
+const out = here('../../app/public/plants/');
+mkdirSync(out, { recursive: true });
+
+/** Campos de texto de cada ficha, en el orden en que se muestran (los que no tiene una ficha se omiten). */
+const FIELDS = ['como_reconocerla', 'partes_toxicas', 'sintomas', 'que_hacer', 'toxica_para_animales', 'partes_comestibles', 'como_se_come', 'precaucion', 'habitat_distribucion', 'temporada', 'en_supervivencia'];
+/** Autor de la foto, limpio: sin enlaces ni mails (regla del proyecto). */
+const cleanAuthor = (x) =>
+  String(x ?? '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\s*(I.d |I would|appreciate|please|mail me|e-?mail)[\s\S]*$/i, '')
+    .replace(/\S+@\S+/g, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80) || 'Wikimedia Commons';
+
+const seen = new Set();
+const species = [];
+for (const f of files) {
+  for (const sp of read(join(dir, f)).especies ?? []) {
+    if (seen.has(sp.id)) continue; // una especie en dos listas (p. ej. el tasi): queda la primera
+    seen.add(sp.id);
+    let image;
+    if (existsSync(join(dir, 'listas', `${sp.id}.webp`))) {
+      copyFileSync(join(dir, 'listas', `${sp.id}.webp`), join(out, `${sp.id}.webp`));
+      image = `${sp.id}.webp`;
+    }
+    const c = credits[sp.id];
+    const txt = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.join(' ') : v && typeof v === 'object' ? Object.values(v).filter((x) => typeof x === 'string').join(' ') : '');
+    species.push({
+      id: sp.id,
+      group: sp.grupo === 'venenosa' ? 'poison' : sp.grupo === 'frutal' ? 'fruit' : 'edible',
+      name: sp.nombre,
+      aka: Array.isArray(sp.otros_nombres) ? (sp.otros_nombres.length ? sp.otros_nombres : undefined) : sp.otros_nombres ? String(sp.otros_nombres).split(/[,;]\s*/) : undefined,
+      scientific: sp.cientifico,
+      family: sp.familia,
+      origin: sp.origen,
+      fields: FIELDS.map((k) => [k, txt(sp[k])]).filter(([, v]) => v),
+      sources: (sp.fuentes ?? []).map((s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha })),
+      confidence: typeof sp.confianza === 'string' ? sp.confianza : undefined,
+      image,
+      imageCredit: c ? { author: cleanAuthor(c.credit), license: c.license, url: c.url } : undefined,
+      presence: presence?.species?.[sp.id]?.depts,
+    });
+  }
+}
+const file = here('../../app/src/modules/plants/plants-AR.json');
+mkdirSync(here('../../app/src/modules/plants/'), { recursive: true });
+writeFileSync(file, JSON.stringify({ date: new Date().toISOString().slice(0, 10), presenceSource: presence ? { name: presence.source, date: presence.date } : undefined, species }));
+const by = (g) => species.filter((s) => s.group === g).length;
+console.log(`${species.length} plantas (venenosas ${by('poison')}, comestibles ${by('edible')}, frutales ${by('fruit')}) → ${file} (${Math.round(readFileSync(file).length / 1024)} KB)`);

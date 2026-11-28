@@ -87,7 +87,7 @@ export function FaunaPackOffer() {
   );
 }
 
-function Gate({ children }: { children: (data: FaunaData) => ReactNode }) {
+export function Gate({ children }: { children: (data: FaunaData) => ReactNode }) {
   const { t } = useTranslation();
   const state = useFaunaData();
   if (state.status === 'loading') return <p className="muted">{t('fauna.loading')}</p>;
@@ -943,7 +943,7 @@ export function FaunaZonePage() {
 }
 
 /** Mapa de la provincia con el departamento elegido; tocar otro lo elige. Debajo, la misma elección en una lista (sin mapa). */
-function ZoneMap({ province, dept, onPick }: { province: HuntProvince; dept: string; onPick: (d: string) => void }) {
+export function ZoneMap({ province, dept, onPick }: { province: HuntProvince; dept: string; onPick: (d: string) => void }) {
   const { t } = useTranslation();
   const depts = province.departments ?? [];
   const box = useMemo(() => {
