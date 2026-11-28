@@ -23,6 +23,8 @@ export const FAMILY_COLOR: Record<Family, string> = {
   gourd: '#e3a43a',
   asparagus: '#6e9e58',
   oxalis: '#b07cc6',
+  // «Otra planta» (nombrada por el usuario): gris neutro.
+  other: '#8a8f98',
 };
 
 export const MONTHS_SHORT = (lang: string) =>

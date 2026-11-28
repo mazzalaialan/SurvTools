@@ -10,7 +10,7 @@ import { WaypointField } from '@/modules/waypoints/WaypointField';
 import { Dialog } from '@/ui/Dialog';
 import { numToInput, parseNum } from '@/ui/numbers';
 import { SinglePhoto } from '@/ui/SinglePhoto';
-import { CROP_BY_ID, CROPS, cropName, text } from './crops';
+import { CROP_BY_ID, CROPS, OTHER_CROP_ID, cropName, plantingName, text } from './crops';
 import { harvestEnd, harvestStart, plantsFor } from './logic';
 import { harvestLocation, newPlanting, useGarden } from './store';
 import { confirmAction } from '@/ui/confirm';
@@ -40,7 +40,7 @@ function HarvestForm({ planting }: { planting: Planting }) {
     setBusy(true);
     try {
       const locId = locationId || (await harvestLocation(t('garden.pantry'))).id;
-      const name = `${cropName(crop, i18n.language)}${planting.variety ? ` ${planting.variety}` : ''} (${t('garden.fromGarden')})`;
+      const name = `${planting.cropId === OTHER_CROP_ID ? plantingName(planting, i18n.language) : `${cropName(crop, i18n.language)}${planting.variety ? ` ${planting.variety}` : ''}`} (${t('garden.fromGarden')})`;
       await addHarvest(planting.id, { date, quantity: q!, unit }, toInventory ? { locationId: locId, itemName: name } : null);
       setQty('');
     } finally {
@@ -124,7 +124,7 @@ export function PlantingDialog({ plantingId, onClose }: { plantingId: string; on
 
   return (
     <Dialog
-      title={`${name}${planting.variety ? ` · ${planting.variety}` : ''}`}
+      title={plantingName(planting, i18n.language)}
       onClose={onClose}
       footer={
         <button
@@ -167,7 +167,7 @@ export function PlantingDialog({ plantingId, onClose }: { plantingId: string; on
           </>
         )}
       </dl>
-      <p className="hint" style={{ margin: 0 }}>{text(crop.harvest, i18n.language)}</p>
+      {text(crop.harvest, i18n.language) && <p className="hint" style={{ margin: 0 }}>{text(crop.harvest, i18n.language)}</p>}
 
       {planting.status === 'nursery' && <NurseryPlace value={planting.nurseryWaypointId ?? null} onChange={(id) => set({ nurseryWaypointId: id })} name={cropName(crop, i18n.language)} />}
       {planting.status === 'nursery' && (
@@ -249,6 +249,9 @@ export function CropSelect({ id, value, onChange, preferred }: { id: string; val
             {cropName(c, i18n.language)}
           </option>
         ))}
+      </optgroup>
+      <optgroup label={t('garden.otherGroup')}>
+        <option value={OTHER_CROP_ID}>{t('garden.otherPlant')}</option>
       </optgroup>
     </select>
   );

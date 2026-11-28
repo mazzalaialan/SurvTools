@@ -1,6 +1,6 @@
 import type { GardenBed, IsoDay, Planting, SoilKind } from '@/core/model/types';
 import { cropCalendar, type Zone } from './calendar';
-import { CELL_CM, CROP_BY_ID, CROPS, type Crop, type RootDepth } from './crops';
+import { CELL_CM, CROP_BY_ID, CROPS, type Crop, type RootDepth, OTHER_CROP_ID } from './crops';
 
 /** Lógica de la huerta sin pantalla (ARQUITECTURA §10.1). */
 
@@ -73,7 +73,8 @@ export function plantingTasks(plantings: Iterable<Planting>): GardenTask[] {
   const out: GardenTask[] = [];
   for (const p of plantings) {
     const crop = CROP_BY_ID.get(p.cropId);
-    if (!crop || p.status === 'done' || p.deletedAt) continue;
+    // «Otra planta»: no se sabe cuándo se cosecha ni cuánto dura: sin tareas.
+    if (!crop || p.status === 'done' || p.deletedAt || p.cropId === OTHER_CROP_ID) continue;
     const base = { planting: p, crop };
     if (p.status === 'nursery') {
       out.push({ ...base, id: `${p.id}:transplant`, kind: 'transplant', date: addDays(p.sownOn, crop.nurseryDays?.[0] ?? 30) });

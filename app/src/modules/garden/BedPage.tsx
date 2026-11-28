@@ -1,3 +1,4 @@
+import { Collapsible } from '@/ui/Collapsible';
 import { CropThumb, hasCropPhoto } from './CropPhoto';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,7 @@ import { today as todayIso } from '@/modules/inventory/domain/dates';
 import { useWaypoints } from '@/modules/waypoints/store';
 import { Dialog } from '@/ui/Dialog';
 import { BedDialog } from './BedDialog';
-import { CROP_BY_ID, cropName } from './crops';
+import { CROP_BY_ID, CROPS, OTHER_CROP_ID, cropName, plantingName } from './crops';
 import { cellOwners, gridSize, plantsFor, recommendForBed } from './logic';
 import { LayoutPlanner } from './LayoutPlanner';
 import { FAMILY_COLOR } from './parts';
@@ -49,6 +50,10 @@ export function BedPage() {
   const all = useMemo(() => [...plantings.values()], [plantings]);
   const owners = useMemo(() => (bed ? cellOwners(bed, all) : new Map()), [bed, all]);
   const recs = useMemo(() => (bed ? recommendForBed(bed, all, { zone, today, lastFrost }) : []), [bed, all, zone, today, lastFrost]);
+  const others = useMemo(() => {
+    const shown = new Set(recs.map((r) => r.crop.id));
+    return CROPS.filter((c) => !shown.has(c.id)).sort((a, b) => cropName(a, lang).localeCompare(cropName(b, lang), lang));
+  }, [recs, lang]);
   if (!loaded) return null;
   if (!bed) return <Navigate to="/garden/beds" replace />;
 
@@ -143,7 +148,7 @@ export function BedPage() {
             const owner = owners.get(cell);
             const crop = owner ? CROP_BY_ID.get(owner.cropId) : undefined;
             const isSel = selected.has(cell);
-            const label = crop ? cropName(crop, lang) : t('garden.emptyCell');
+            const label = owner && crop ? plantingName(owner, lang) : t('garden.emptyCell');
             return (
               <button
                 key={cell}
@@ -155,7 +160,7 @@ export function BedPage() {
                 aria-label={`${t('garden.cell', { row: Math.floor(cell / cols) + 1, col: (cell % cols) + 1 })}: ${label}`}
                 data-testid={`cell-${cell}`}
               >
-                {crop ? abbr(cropName(crop, lang)) : ''}
+                {owner && crop ? abbr(owner.cropId === OTHER_CROP_ID ? plantingName(owner, lang) : cropName(crop, lang)) : ''}
               </button>
             );
           })}
@@ -191,8 +196,7 @@ export function BedPage() {
                     {crop && hasCropPhoto(crop.id) ? <CropThumb id={crop.id} /> : <span className="garden-dot" style={{ background: crop ? FAMILY_COLOR[crop.family] : undefined }} aria-hidden />}
                     <span className="list-main">
                       <span className="list-title">
-                        {crop ? cropName(crop, lang) : p.cropId}
-                        {p.variety ? ` · ${p.variety}` : ''}
+                        {plantingName(p, lang)}
                       </span>
                       <span className="list-sub">
                         {t(`garden.status.${p.status}`)} · {crop ? t('garden.plantsFit', { count: plantsFor(crop, p.cells.length) }) : ''}
@@ -223,15 +227,26 @@ export function BedPage() {
         {recs.length === 0 ? (
           <p className="hint">{t('garden.noRecommendations')}</p>
         ) : (
-          <ul className="list list-flat" data-testid="bed-recs-list">
-            {recs.slice(0, 10).map((r) => (
+          // Separadas por qué hacer (sembrar, almácigo, trasplantar), con el color de cada acción en el encabezado: la foto del cultivo
+          // ocupa el lugar del punto de color, así que la acción tiene que verse en el grupo.
+          <div className="stack" data-testid="bed-recs-list">
+            {(['sow', 'nursery', 'transplant'] as const).map((action) => {
+              const group = recs.filter((r) => r.action === action).slice(0, 8);
+              if (!group.length) return null;
+              return (
+                <div key={action} className="stack" data-testid={`bed-recs-${action}`} style={{ gap: 4 }}>
+                  <h3 className="garden-recs-head">
+                    <span className={`garden-bar on garden-bar-${action}`} aria-hidden /> {t(`garden.recsGroup.${action}`)}
+                  </h3>
+                  <ul className="list list-flat">
+                    {group.map((r) => (
               <li key={r.crop.id}>
                 <Link className="list-row" to={`/garden/crops/${r.crop.id}`}>
                   {hasCropPhoto(r.crop.id) ? <CropThumb id={r.crop.id} /> : <span className="garden-dot" style={{ background: FAMILY_COLOR[r.crop.family] }} aria-hidden />}
                   <span className="list-main">
                     <span className="list-title">{cropName(r.crop, lang)}</span>
                     <span className="list-sub">
-                      {t(`garden.action.${r.action}`)} {r.when === 0 ? t('garden.now') : t('garden.nextMonthShort')}
+                      {r.when === 0 ? t('garden.now') : t('garden.nextMonthShort')}
                       {r.friends.length > 0 && ` · ${t('garden.goesWith', { list: r.friends.map((c) => cropName(c, lang)).join(', ') })}`}
                       {r.foes.length > 0 && ` · ${t('garden.clashesWith', { list: r.foes.map((c) => cropName(c, lang)).join(', ') })}`}
                       {r.sameFamilyRecently && ` · ${t('garden.sameFamily')}`}
@@ -241,8 +256,28 @@ export function BedPage() {
                 </Link>
               </li>
             ))}
-          </ul>
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
         )}
+        {/* Lo que no se recomienda ahora (fuera de temporada, helada, sol): igual se puede plantar con «Agregar un cultivo». */}
+        <Collapsible inline id="bed-others" testId="bed-others" title={t('garden.othersTitle')} summary={<span className="muted small">{t('garden.othersCount', { count: others.length })}</span>}>
+          <p className="hint" style={{ margin: 0 }}>{t('garden.othersHint')}</p>
+          <ul className="list list-flat">
+            {others.map((c) => (
+              <li key={c.id}>
+                <Link className="list-row" to={`/garden/crops/${c.id}`}>
+                  {hasCropPhoto(c.id) ? <CropThumb id={c.id} /> : <span className="garden-dot" style={{ background: FAMILY_COLOR[c.family] }} aria-hidden />}
+                  <span className="list-main">
+                    <span className="list-title">{cropName(c, lang)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Collapsible>
       </section>
 
       {history.length > 0 && (
@@ -288,7 +323,7 @@ export function BedPage() {
           title={t('garden.plantHere')}
           onClose={() => setPlanting(null)}
           footer={
-            <button className="btn btn-primary" type="button" disabled={!planting.cropId} onClick={() => void plant()} data-testid="save-planting">
+            <button className="btn btn-primary" type="button" disabled={!planting.cropId || (planting.cropId === OTHER_CROP_ID && !planting.variety.trim())} onClick={() => void plant()} data-testid="save-planting">
               {t('common.save')}
             </button>
           }
@@ -299,8 +334,8 @@ export function BedPage() {
           </div>
           {chosenCrop && <p className="hint" style={{ margin: 0 }}>{t('garden.plantsFit', { count: plantsFor(chosenCrop, selected.size) })}</p>}
           <div className="field">
-            <label htmlFor="plant-variety">{t('garden.variety')}</label>
-            <input id="plant-variety" className="input" value={planting.variety} onChange={(e) => setPlanting({ ...planting, variety: e.target.value })} maxLength={80} />
+            <label htmlFor="plant-variety">{planting.cropId === OTHER_CROP_ID ? t('garden.otherName') : t('garden.variety')}</label>
+            <input id="plant-variety" className="input" value={planting.variety} placeholder={planting.cropId === OTHER_CROP_ID ? t('garden.otherExample') : undefined} onChange={(e) => setPlanting({ ...planting, variety: e.target.value })} maxLength={80} />
           </div>
           <div className="field">
             <label htmlFor="plant-method">{t('garden.how')}</label>

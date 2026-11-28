@@ -3312,7 +3312,7 @@
     "planted": "Planted",
     "plantsFit_one": "{{count}} plant fits",
     "plantsFit_other": "{{count}} plants fit",
-    "recommendations": "What to plant",
+    "othersTitle": "Other crops", "othersHint": "Not the best choice for this bed right now (season, frost, sun or what it had before), but you can still plant them: pick them in «Add a crop» on the grid.", "othersCount_one": "{{count}} crop", "othersCount_other": "{{count}} crops", "otherGroup": "Other", "otherPlant": "Other plant (herb, ornamental, fruit tree…)", "otherName": "Plant name", "otherExample": "E.g.: rosemary, rose, lemon tree", "recsGroup": {"sow": "Sow directly", "nursery": "Start seedlings", "transplant": "Transplant"}, "recommendations": "What to plant",
     "recommendationsHint": "Based on the zone ({{zone}}), the bed's sun, frost, what it has now and what it had before.",
     "noRecommendations": "Nothing for this month or next with the sun this bed gets.",
     "action": {

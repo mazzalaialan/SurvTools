@@ -4781,7 +4781,7 @@
   "planted": "Plantado",
   "plantsFit_one": "cabe {{count}} planta",
   "plantsFit_other": "cabem {{count}} plantas",
-  "recommendations": "O que convém plantar",
+  "othersTitle": "Outros cultivos", "othersHint": "Agora não são os mais recomendados para este canteiro (fora de época, geada, sol ou o que teve antes), mas você pode plantá-los: escolha em «Adicionar um cultivo» na grade.", "othersCount_one": "{{count}} cultivo", "othersCount_other": "{{count}} cultivos", "otherGroup": "Outra", "otherPlant": "Outra planta (aromática, ornamental, frutífera…)", "otherName": "Nome da planta", "otherExample": "Ex.: alecrim, roseira, limoeiro", "recsGroup": {"sow": "Semear direto", "nursery": "Fazer sementeira", "transplant": "Transplantar"}, "recommendations": "O que convém plantar",
   "recommendationsHint": "Segundo a zona ({{zone}}), o sol do canteiro, a geada, o que ele já tem e o que teve antes.",
   "noRecommendations": "Nada para este mês nem para o próximo com o sol que este canteiro tem.",
   "action": {

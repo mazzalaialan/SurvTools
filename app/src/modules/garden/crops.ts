@@ -26,7 +26,8 @@ export type Family =
   | 'rose' // Rosáceas (frutilla)
   | 'gourd' // Cucurbitáceas
   | 'asparagus' // Asparagáceas
-  | 'oxalis'; // Oxalidáceas (oca)
+  | 'oxalis' // Oxalidáceas (oca)
+  | 'other'; // «Otra planta» que el usuario nombra (aromática, decorativa, comestible que no es de huerta)
 
 /** Grupo para la rotación clásica de la huerta: hojas, raíces, bulbos, frutos, legumbres. */
 export type CropGroup = 'leaf' | 'root' | 'bulb' | 'fruit' | 'legume';
@@ -1122,7 +1123,45 @@ export const CROPS: Crop[] = [
   },
 ];
 
-export const CROP_BY_ID = new Map(CROPS.map((c) => [c.id, c]));
+/**
+ * «Otra planta»: algo que no está en la lista (una aromática, una decorativa, un frutal o una comestible que no es de huerta). El nombre
+ * lo pone el usuario en la variedad de la siembra. No está en CROPS (no aparece en el calendario ni en las recomendaciones); ocupa
+ * cuadros en el cantero, entra en el riego con un coeficiente medio y no genera tareas ni aviso de helada (no se sabe cuál le toca).
+ */
+export const OTHER_CROP_ID = 'otra';
+export const OTHER_CROP: Crop = {
+  id: OTHER_CROP_ID,
+  name: { es: 'Otra planta', en: 'Other plant' },
+  family: 'other',
+  group: 'leaf',
+  frost: 'hardy',
+  shade: true,
+  container: true,
+  sowing: 'direct',
+  spacingCm: 30,
+  rowCm: 30,
+  daysToHarvest: [60, 90],
+  harvestMonths: 12,
+  perennial: true,
+  rootDepth: 'medium',
+  kc: [0.7, 0.7, 0.7],
+  companions: [],
+  avoid: [],
+  rotateAfter: [],
+  waterCritical: { es: '', en: '' },
+  yield: { es: '', en: '' },
+  harvest: { es: '', en: '' },
+  harvestUnit: 'u',
+};
+
+export const CROP_BY_ID = new Map([...CROPS, OTHER_CROP].map((c) => [c.id, c]));
+
+/** Nombre de una siembra: el que le puso el usuario si es «Otra planta»; si no, el del cultivo con la variedad. */
+export function plantingName(p: { cropId: string; variety: string }, lang: string): string {
+  if (p.cropId === OTHER_CROP_ID) return p.variety.trim() || cropName(OTHER_CROP, lang);
+  const c = CROP_BY_ID.get(p.cropId);
+  return c ? `${cropName(c, lang)}${p.variety ? ` · ${p.variety}` : ''}` : p.cropId;
+}
 
 export function cropName(c: Crop, lang: string): string {
   return lang.startsWith('en') ? c.name.en : c.name.es;

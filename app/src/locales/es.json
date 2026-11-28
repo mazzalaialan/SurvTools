@@ -3311,7 +3311,7 @@
     "planted": "Plantado",
     "plantsFit_one": "entra {{count}} planta",
     "plantsFit_other": "entran {{count}} plantas",
-    "recommendations": "Qué conviene plantar",
+    "othersTitle": "Otros cultivos", "othersHint": "Ahora no son los más recomendables para este cantero (fuera de temporada, helada, sol o lo que tuvo antes), pero igual podés plantarlos: elegilos en «Agregar un cultivo» de la grilla.", "othersCount_one": "{{count}} cultivo", "othersCount_other": "{{count}} cultivos", "otherGroup": "Otra", "otherPlant": "Otra planta (aromática, decorativa, frutal…)", "otherName": "Nombre de la planta", "otherExample": "Ej.: romero, rosal, limonero", "recsGroup": {"sow": "Sembrar directo", "nursery": "Hacer almácigo", "transplant": "Trasplantar"}, "recommendations": "Qué conviene plantar",
     "recommendationsHint": "Según la zona ({{zone}}), el sol del cantero, la helada, lo que ya tiene y lo que tuvo antes.",
     "noRecommendations": "Nada para este mes ni el que viene con el sol que tiene este cantero.",
     "action": {
