@@ -95,8 +95,8 @@ test('huerta: calendario por zona, canteros con waypoint, grilla, avisos por lug
   }
   await plant([0, 1], 'Lechuga');
   await plant([2], 'Tomate');
-  await expect(page.getByTestId('cell-0')).toHaveText('Le');
-  await expect(page.getByTestId('cell-2')).toHaveText('To');
+  await expect(page.getByTestId('cell-0')).toContainText('Lechuga');
+  await expect(page.getByTestId('cell-2')).toContainText('Tomate');
   await expect(page.getByTestId('bed-recs-list')).toBeVisible();
   // Recomendaciones separadas por qué hacer, y el resto de los cultivos en «Otros cultivos».
   await expect(page.getByTestId('bed-recs-list').locator('h3').first()).toBeVisible();
@@ -116,7 +116,7 @@ test('huerta: calendario por zona, canteros con waypoint, grilla, avisos por lug
   await expect(page.getByTestId('save-planting')).toBeDisabled();
   await page.getByRole('dialog').getByLabel('Nombre de la planta').fill('Romero');
   await page.getByTestId('save-planting').click();
-  await expect(page.getByTestId('cell-3')).toHaveText('Ro');
+  await expect(page.getByTestId('cell-3')).toContainText('Romero');
   await shot(page, '41-garden-bed', p);
 
   // Cantero 2 en el mismo lugar (otro waypoint a metros) y un invernadero sin ubicación.
@@ -181,7 +181,7 @@ test('huerta: calendario por zona, canteros con waypoint, grilla, avisos por lug
   await expect(page.getByTestId('transplant-banner')).toBeVisible();
   await page.getByTestId('cell-3').click();
   await page.getByTestId('place-transplant').click();
-  await expect(page.getByTestId('cell-3')).toHaveText('To');
+  await expect(page.getByTestId('cell-3')).toContainText('Tomate');
   await expect(page.getByTestId('transplant-banner')).toHaveCount(0);
   await page.goto('/#/garden/beds');
   await expect(page.getByTestId('garden-tasks')).toHaveCount(0);

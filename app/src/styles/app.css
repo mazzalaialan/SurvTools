@@ -7860,3 +7860,15 @@ figure.fauna-map {
 
 .garden-recs-head { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0 0; font-size: var(--fs-md, 1rem); font-weight: 700; }
 .garden-recs-head .garden-bar { width: 28px; height: 10px; border-radius: 5px; flex: none; }
+
+/* Cuadros del cantero con la foto del cultivo y su nombre (el nombre entero si el cuadro alcanza; si no, las letras). */
+.garden-cell { container-type: inline-size; position: relative; overflow: hidden; padding: 2px; }
+.garden-cell.with-photo { background-size: cover; background-position: center; border-width: 3px; }
+.garden-cell.with-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.05) 70%); pointer-events: none; }
+.garden-cell-name, .garden-cell-abbr { position: relative; z-index: 1; text-shadow: 0 1px 2px rgb(0 0 0 / 0.8); }
+.garden-cell-name { display: none; font-size: 0.72rem; line-height: 1.1; font-weight: 700; overflow-wrap: anywhere; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.garden-cell.with-photo { display: flex; align-items: flex-end; justify-content: center; text-align: center; }
+@container (min-width: 56px) {
+  .garden-cell-name { display: -webkit-box; }
+  .garden-cell-abbr { display: none; }
+}

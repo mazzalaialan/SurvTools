@@ -9,6 +9,8 @@ type Photo = { image: string; author?: string; license?: string; url?: string };
 const PHOTOS = photos as Record<string, Photo>;
 
 export const hasCropPhoto = (id: string) => !!PHOTOS[id];
+/** URL de la foto (para usarla de fondo, p. ej. en los cuadros del cantero), o null. */
+export const cropPhotoUrl = (id: string) => (PHOTOS[id] ? `${import.meta.env.BASE_URL}garden/${PHOTOS[id].image}` : null);
 
 export function CropThumb({ id }: { id: string }) {
   const p = PHOTOS[id];

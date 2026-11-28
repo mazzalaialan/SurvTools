@@ -1,5 +1,5 @@
 import { Collapsible } from '@/ui/Collapsible';
-import { CropThumb, hasCropPhoto } from './CropPhoto';
+import { CropThumb, cropPhotoUrl, hasCropPhoto } from './CropPhoto';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { placeWaypointOf } from '@/modules/inventory/domain/locations';
@@ -154,18 +154,33 @@ export function BedPage() {
             const crop = owner ? CROP_BY_ID.get(owner.cropId) : undefined;
             const isSel = selected.has(cell);
             const label = owner && crop ? plantingName(owner, lang) : t('garden.emptyCell');
+            const photo = crop && owner ? cropPhotoUrl(owner.cropId) : null;
+            const short = owner && crop ? (owner.cropId === OTHER_CROP_ID ? plantingName(owner, lang) : cropName(crop, lang)) : '';
             return (
               <button
                 key={cell}
                 type="button"
-                className={`garden-cell${isSel ? ' selected' : ''}${owner ? ' taken' : ''}`}
-                style={crop ? { background: FAMILY_COLOR[crop.family] } : undefined}
+                className={`garden-cell${isSel ? ' selected' : ''}${owner ? ' taken' : ''}${photo ? ' with-photo' : ''}`}
+                // Con foto: la foto de fondo y el borde del color de la familia; sin foto, el color de la familia.
+                style={crop ? (photo ? { backgroundImage: `url(${photo})`, borderColor: FAMILY_COLOR[crop.family] } : { background: FAMILY_COLOR[crop.family] }) : undefined}
                 onClick={() => tap(cell)}
                 aria-pressed={owner ? undefined : isSel}
                 aria-label={`${t('garden.cell', { row: Math.floor(cell / cols) + 1, col: (cell % cols) + 1 })}: ${label}`}
                 data-testid={`cell-${cell}`}
               >
-                {owner && crop ? abbr(owner.cropId === OTHER_CROP_ID ? plantingName(owner, lang) : cropName(crop, lang)) : ''}
+                {owner && crop ? (
+                  <>
+                    {/* El nombre entero si el cuadro es ancho; si no, las letras (lo decide el CSS por el ancho del cuadro). */}
+                    <span className="garden-cell-name" aria-hidden>
+                      {short}
+                    </span>
+                    <span className="garden-cell-abbr" aria-hidden>
+                      {abbr(short)}
+                    </span>
+                  </>
+                ) : (
+                  ''
+                )}
               </button>
             );
           })}
