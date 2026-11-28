@@ -20,7 +20,8 @@ if (!dir || !existsSync(dir)) {
   console.error('Uso: node tools/plants-data/build.mjs <carpeta de plantas>');
   process.exit(1);
 }
-const files = readdirSync(dir).filter((f) => /^especies-.*\.json$/.test(f));
+// Las venenosas primero: si una especie está en dos listas (el tasi), gana la ficha de venenosa (lo más prudente).
+const files = readdirSync(dir).filter((f) => /^especies-.*\.json$/.test(f)).sort((a, b) => (b.includes('venenosas') ? 1 : 0) - (a.includes('venenosas') ? 1 : 0));
 const credits = Object.assign({}, ...readdirSync(dir).filter((f) => /^imagenes-.*\.json$/.test(f)).map((f) => read(join(dir, f))));
 const presence = existsSync(join(dir, 'gbif', 'presencia.json')) ? read(join(dir, 'gbif', 'presencia.json')) : null;
 const out = here('../../app/public/plants/');
