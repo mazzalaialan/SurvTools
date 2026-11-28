@@ -124,6 +124,30 @@ const gardenPlaceSchema = {
   },
 } as const;
 
+const farmLimits = { type: 'array', maxItems: 20, items: { type: 'object', required: ['name', 'threshold'], properties: { name: { type: 'string', maxLength: 80 }, threshold: { type: 'number', minimum: -60, maximum: 120 } } } } as const;
+const farmPlaceSchema = {
+  type: 'object',
+  required: ['id', 'lat', 'lon', 'heat', 'cold', 'ith'],
+  properties: {
+    id: { type: 'string', maxLength: 64 },
+    label: { type: ['string', 'null'], maxLength: 300 },
+    lat: { type: 'number', minimum: -90, maximum: 90 },
+    lon: { type: 'number', minimum: -180, maximum: 180 },
+    heat: farmLimits,
+    cold: farmLimits,
+    ith: farmLimits,
+  },
+} as const;
+interface FarmPlaceInput {
+  id: string;
+  label?: string | null;
+  lat: number;
+  lon: number;
+  heat: { name: string; threshold: number }[];
+  cold: { name: string; threshold: number }[];
+  ith: { name: string; threshold: number }[];
+}
+
 const gardenTaskSchema = {
   type: 'object',
   required: ['id', 'text', 'date'],
@@ -351,6 +375,49 @@ export function deviceRoutes(app: FastifyInstance, db: Db, push: PushSender, lim
    * todo; se conserva lo ya avisado (misma helada, mismo episodio de riego,
    * misma tarea) para no repetir.
    */
+  /**
+   * Granja: un lugar por corral con lugar y, por especie, solo el nombre y los límites de calor, frío e ITH (farm/watch.ts). Se reemplaza
+   * todo; se conserva qué día ya se avisó cada cosa si el lugar es el mismo, para no repetir.
+   */
+  app.put<{ Params: { id: string }; Body: { places: FarmPlaceInput[] } }>(
+    '/api/devices/:id/farm',
+    { schema: { body: { type: 'object', required: ['places'], properties: { places: { type: 'array', maxItems: 20, items: farmPlaceSchema } } } } },
+    async (req, reply) => {
+      if (!authorize(req)) return reply.code(401).send({ error: 'unauthorized' });
+      const { id } = req.params;
+      db.exec('BEGIN');
+      try {
+        const old = new Map(
+          (db.prepare('SELECT place_id, lat, lon, heat_notified_date, cold_notified_date, ith_notified_date FROM farm_places WHERE device_id = ?').all(id) as unknown as {
+            place_id: string;
+            lat: number;
+            lon: number;
+            heat_notified_date: string | null;
+            cold_notified_date: string | null;
+            ith_notified_date: string | null;
+          }[]).map((r) => [r.place_id, r]),
+        );
+        db.prepare('DELETE FROM farm_places WHERE device_id = ?').run(id);
+        const insert = db.prepare(
+          `INSERT INTO farm_places (device_id, place_id, label, lat, lon, heat, cold, ith, heat_notified_date, cold_notified_date, ith_notified_date)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        );
+        for (const p of [...new Map(req.body.places.map((x) => [x.id, x])).values()]) {
+          const lat = coarse(p.lat);
+          const lon = coarse(p.lon);
+          const before = old.get(p.id);
+          const same = before && Math.abs(before.lat - lat) < 0.02 && Math.abs(before.lon - lon) < 0.02;
+          insert.run(id, p.id, p.label ?? null, lat, lon, JSON.stringify(p.heat), JSON.stringify(p.cold), JSON.stringify(p.ith), same ? before.heat_notified_date : null, same ? before.cold_notified_date : null, same ? before.ith_notified_date : null);
+        }
+        db.exec('COMMIT');
+      } catch (err) {
+        db.exec('ROLLBACK');
+        throw err;
+      }
+      return reply.code(204).send();
+    },
+  );
+
   app.put<{ Params: { id: string }; Body: { places: GardenPlaceInput[]; tasks: GardenTaskInput[] } }>(
     '/api/devices/:id/garden',
     {

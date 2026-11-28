@@ -153,6 +153,22 @@ const MIGRATIONS = [
      notified_count INTEGER NOT NULL DEFAULT 0,
      last_notified INTEGER
    );`,
+  // Granja (opcional, farm/watch.ts): un lugar por corral con lugar (~1 km), con el nombre de cada especie y sus límites de calor,
+  // frío e ITH; y qué día ya se avisó cada cosa (para no repetir).
+  `CREATE TABLE IF NOT EXISTS farm_places (
+     device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+     place_id TEXT NOT NULL,
+     label TEXT,
+     lat REAL NOT NULL,
+     lon REAL NOT NULL,
+     heat TEXT NOT NULL,
+     cold TEXT NOT NULL,
+     ith TEXT NOT NULL,
+     heat_notified_date TEXT,
+     cold_notified_date TEXT,
+     ith_notified_date TEXT,
+     PRIMARY KEY (device_id, place_id)
+   );`,
 ];
 
 export type Db = DatabaseSync;

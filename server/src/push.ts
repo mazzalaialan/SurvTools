@@ -10,7 +10,11 @@ export interface PushSubscriptionJson {
 export type GardenPush =
   | { kind: 'frost'; placeId: string; label: string | null; date: string; min: number; crops: string[] }
   | { kind: 'water'; placeId: string; label: string | null; mm: number; rain: number }
-  | { kind: 'tasks'; tasks: string[] };
+  | { kind: 'tasks'; tasks: string[] }
+  // Granja (farm/watch.ts): calor o frío de mañana en un corral, o índice temperatura-humedad alto para las vacas.
+  | { kind: 'farmHeat'; placeId: string; label: string | null; date: string; temp: number; species: string[] }
+  | { kind: 'farmCold'; placeId: string; label: string | null; date: string; temp: number; species: string[] }
+  | { kind: 'farmIth'; placeId: string; label: string | null; date: string; ith: number; species: string[] };
 
 /** Contenido de la notificación; la app la arma en el idioma del usuario (ver app/src/sw.ts). */
 export interface PushPayload {

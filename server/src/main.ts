@@ -20,6 +20,7 @@ import { runOutingWatch } from './outings/watch.ts';
 import { fetchGdacs, fetchQuakes, type HazardEvent } from './hazards/sources.ts';
 import { HAZARD_DEFAULTS, runHazardWatch } from './hazards/watch.ts';
 import { openMeteoGarden, runGardenWatch } from './garden/watch.ts';
+import { openMeteoFarm, runFarmWatch } from './farm/watch.ts';
 import { createOfficialStore } from './official/store.ts';
 import { createOfficialCache, FEEDS, fetchOfficial } from './official/sources.ts';
 import { OFFICIAL_DEFAULTS, runOfficialWatch } from './official/watch.ts';
@@ -416,12 +417,20 @@ const officialTimer = setInterval(() => void officialTick(), 10 * 60_000);
 void officialTick();
 
 const gardenWeather = openMeteoGarden(config.weatherUrl, weatherFetch);
+const farmWeather = openMeteoFarm(config.weatherUrl, weatherFetch);
 async function gardenTick() {
   try {
     const { sent, removed } = await runGardenWatch(db, push, gardenWeather);
     if (sent || removed) app.log.info({ sent, removed }, 'avisos de la huerta enviados');
   } catch (err) {
     app.log.error(err, 'fallaron los avisos de la huerta');
+  }
+  // Granja: en la misma vuelta (cada 15 minutos), calor, frío e ITH de mañana por corral.
+  try {
+    const { sent, removed } = await runFarmWatch(db, push, farmWeather);
+    if (sent || removed) app.log.info({ sent, removed }, 'avisos de la granja enviados');
+  } catch (err) {
+    app.log.error(err, 'fallaron los avisos de la granja');
   }
 }
 // Hora límite de regreso de una salida: cada minuto (una consulta a una tabla chica, sin red).

@@ -79,6 +79,10 @@ const TEXT = {
     gardenFrost: (when: string, min: number) => `Helada ${when}: mínima de ${min} °C`,
     gardenFrostBody: (crops: string, place: string | null) => `Tapá ${crops}${place ? ` (${place})` : ''}.`,
     gardenTonight: 'esta noche',
+    farmHeat: (place: string | null, temp: number) => `Calor mañana${place ? ` en ${place}` : ''}: ${temp} °C`,
+    farmCold: (place: string | null, temp: number) => `Frío mañana${place ? ` en ${place}` : ''}: ${temp} °C`,
+    farmIth: (place: string | null, v: number) => `Estrés por calor mañana${place ? ` en ${place}` : ''}: ITH ${v}`,
+    farmBody: (species: string) => `Pasa el límite de: ${species}. Aviso informativo, según el pronóstico. Tocá para ver qué hacer.`,
     gardenWater: (place: string | null) => `Hay que regar la huerta${place ? ` · ${place}` : ''}`,
     gardenWaterBody: (mm: number, rain: number) => `Al suelo le faltan unos ${mm} mm (llovieron ${rain} mm en 10 días).`,
     gardenTasks: (n: number) => (n === 1 ? 'Huerta: 1 tarea para hoy' : `Huerta: ${n} tareas para hoy`),
@@ -142,6 +146,10 @@ const TEXT = {
     gardenFrost: (when: string, min: number) => `Frost ${when}: low of ${min} °C`,
     gardenFrostBody: (crops: string, place: string | null) => `Cover ${crops}${place ? ` (${place})` : ''}.`,
     gardenTonight: 'tonight',
+    farmHeat: (place: string | null, temp: number) => `Heat tomorrow${place ? ` at ${place}` : ''}: ${temp} °C`,
+    farmCold: (place: string | null, temp: number) => `Cold tomorrow${place ? ` at ${place}` : ''}: ${temp} °C`,
+    farmIth: (place: string | null, v: number) => `Heat stress tomorrow${place ? ` at ${place}` : ''}: THI ${v}`,
+    farmBody: (species: string) => `Over the limit for: ${species}. Informative warning, based on the forecast. Tap to see what to do.`,
     gardenWater: (place: string | null) => `Time to water the garden${place ? ` · ${place}` : ''}`,
     gardenWaterBody: (mm: number, rain: number) => `The soil is short about ${mm} mm (${rain} mm of rain in 10 days).`,
     gardenTasks: (n: number) => (n === 1 ? 'Garden: 1 task for today' : `Garden: ${n} tasks for today`),
@@ -205,6 +213,10 @@ const TEXT = {
     gardenFrost: (when: string, min: number) => `Geada ${when}: mínima de ${min} °C`,
     gardenFrostBody: (crops: string, place: string | null) => `Cubra ${crops}${place ? ` (${place})` : ''}.`,
     gardenTonight: 'esta noite',
+    farmHeat: (place: string | null, temp: number) => `Calor amanhã${place ? ` em ${place}` : ''}: ${temp} °C`,
+    farmCold: (place: string | null, temp: number) => `Frio amanhã${place ? ` em ${place}` : ''}: ${temp} °C`,
+    farmIth: (place: string | null, v: number) => `Estresse por calor amanhã${place ? ` em ${place}` : ''}: ITU ${v}`,
+    farmBody: (species: string) => `Passa do limite de: ${species}. Aviso informativo, segundo a previsão. Toque para ver o que fazer.`,
     gardenWater: (place: string | null) => `Hora de regar a horta${place ? ` · ${place}` : ''}`,
     gardenWaterBody: (mm: number, rain: number) => `Ao solo faltam cerca de ${mm} mm (choveram ${rain} mm em 10 dias).`,
     gardenTasks: (n: number) => (n === 1 ? 'Horta: 1 tarefa para hoje' : `Horta: ${n} tarefas para hoje`),
@@ -483,7 +495,10 @@ export function rainNotification(rain: RainPush, lang: Lang, now = Date.now(), c
 export type GardenPush =
   | { kind: 'frost'; placeId: string; label: string | null; date: string; min: number; crops: string[] }
   | { kind: 'water'; placeId: string; label: string | null; mm: number; rain: number }
-  | { kind: 'tasks'; tasks: string[] };
+  | { kind: 'tasks'; tasks: string[] }
+  | { kind: 'farmHeat'; placeId: string; label: string | null; date: string; temp: number; species: string[] }
+  | { kind: 'farmCold'; placeId: string; label: string | null; date: string; temp: number; species: string[] }
+  | { kind: 'farmIth'; placeId: string; label: string | null; date: string; ith: number; species: string[] };
 
 export function gardenNotification(g: GardenPush, lang: Lang): { title: string; body: string } {
   const tx = TEXT[lang];
@@ -492,6 +507,9 @@ export function gardenNotification(g: GardenPush, lang: Lang): { title: string; 
     return { title: tx.gardenFrost(tx.gardenTonight, g.min), body: tx.gardenFrostBody(g.crops.join(', '), g.label) };
   }
   if (g.kind === 'water') return { title: tx.gardenWater(g.label), body: tx.gardenWaterBody(g.mm, g.rain) };
+  // Granja: calor, frío o ITH de mañana en un corral (server/src/farm/watch.ts).
+  if (g.kind === 'farmHeat' || g.kind === 'farmCold') return { title: (g.kind === 'farmHeat' ? tx.farmHeat : tx.farmCold)(g.label, g.temp), body: tx.farmBody(g.species.join(', ')) };
+  if (g.kind === 'farmIth') return { title: tx.farmIth(g.label, g.ith), body: tx.farmBody(g.species.join(', ')) };
   const lines = g.tasks.slice(0, MAX_LISTED);
   if (g.tasks.length > MAX_LISTED) lines.push(tx.more(g.tasks.length - MAX_LISTED));
   return { title: tx.gardenTasks(g.tasks.length), body: lines.join('\n') };

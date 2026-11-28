@@ -1,3 +1,4 @@
+import { useFarmServerSync } from '@/modules/farm/serverSync';
 import { IncomingFileHandler } from './IncomingFileHandler';
 import { Suspense } from 'react';
 import { useState } from 'react';
@@ -67,6 +68,7 @@ export function Shell() {
   usePressureWatcher();
   useRainServerSync();
   useGardenServerSync();
+  useFarmServerSync();
   useStockServerSync();
   useZoneForecastRefresh();
   useLiveSender();
