@@ -7911,3 +7911,11 @@ figure.fauna-map {
     min-width: 0;
   }
 }
+
+.gallery-parts { justify-content: center; margin-top: var(--sp-2); }
+/* Deslizador de fotos de una planta (ficha): foto, botones de parte (Planta, Fruto, Flor, Hojas) y crédito de la que se ve. */
+.photo-slider { position: relative; }
+.photo-slider img { width: 100%; display: block; border-radius: var(--radius-ctl); }
+.photo-slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); min-width: 44px; min-height: 44px; border-radius: 50%; background: rgb(0 0 0 / 0.45); color: #fff; border: 0; display: flex; align-items: center; justify-content: center; }
+.photo-slider-arrow.prev { left: 6px; }
+.photo-slider-arrow.next { right: 6px; }

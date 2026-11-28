@@ -19,6 +19,8 @@ export interface Plant {
   confidence?: string;
   image?: string;
   imageCredit?: { author?: string; license?: string; url?: string };
+  /** Fotos extra por parte (fruto, flor, hojas), además de la principal. */
+  images?: { image: string; part: 'fruit' | 'flower' | 'leaves'; credit?: { author?: string; license?: string; url?: string } }[];
   presence?: Record<string, Record<string, number>>;
 }
 export interface PlantsData {

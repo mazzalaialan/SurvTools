@@ -15,6 +15,8 @@ export interface GalleryItem {
   /** Etiquetas destacadas (venenosa, transmite enfermedades…). */
   badges?: ReactNode;
   image?: string;
+  /** Varias fotos (p. ej. planta, fruto, flor, hojas): se cambian con los botones de abajo de la foto (deslizar pasa de elemento). */
+  images?: { src: string; label: string }[];
   href: string;
 }
 
@@ -23,7 +25,13 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
   const [i, setI] = useState(Math.min(Math.max(0, start), items.length - 1));
   const touch = useRef<number | null>(null);
   const it = items[i]!;
-  const go = (d: number) => setI((x) => (x + d + items.length) % items.length);
+  const [part, setPart] = useState(0);
+  const go = (d: number) => {
+    setPart(0);
+    setI((x) => (x + d + items.length) % items.length);
+  };
+  const photos = it.images?.length ? it.images : it.image ? [{ src: it.image, label: '' }] : [];
+  const shown = photos[Math.min(part, photos.length - 1)];
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   useEffect(() => {
@@ -64,7 +72,16 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
           <X size={24} aria-hidden />
         </button>
       </div>
-      <div className="gallery-photo">{it.image ? <img src={it.image} alt={it.title} /> : <span className="muted">{t('gallery.noPhoto')}</span>}</div>
+      <div className="gallery-photo">{shown ? <img src={shown.src} alt={`${it.title}${shown.label ? ` (${shown.label})` : ''}`} /> : <span className="muted">{t('gallery.noPhoto')}</span>}</div>
+      {photos.length > 1 && (
+        <div className="chips gallery-parts" role="group" aria-label={t('gallery.parts')}>
+          {photos.map((ph, k) => (
+            <button key={k} type="button" className="chip" aria-pressed={k === part} onClick={() => setPart(k)} data-testid={`gallery-part-${k}`}>
+              {ph.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="gallery-info">
         <h2 className="gallery-title" data-testid="gallery-title">
           {it.title}

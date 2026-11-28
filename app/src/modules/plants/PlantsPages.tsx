@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { AlertTriangle, Apple, Images, Leaf, Skull } from 'lucide-react';
+import { AlertTriangle, Apple, ChevronLeft, ChevronRight, Images, Leaf, Skull } from 'lucide-react';
 import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
 import { Collapsible } from '@/ui/Collapsible';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
@@ -80,11 +80,79 @@ const GROUPS: Group[] = ['poison', 'edible', 'fruit'];
 const ICON = { poison: Skull, edible: Leaf, fruit: Apple };
 
 /** Una planta para el visor a pantalla completa. */
+/** Todas las fotos de una planta: la principal y las de fruto, flor y hojas (si hay), con la etiqueta de cada una. */
+function plantPhotos(p: Plant, t: (k: string) => string) {
+  const base = import.meta.env.BASE_URL;
+  const list = p.image ? [{ src: `${base}plants/${p.image}`, label: t('plants.part.main'), credit: p.imageCredit }] : [];
+  for (const x of p.images ?? []) list.push({ src: `${base}plants/${x.image}`, label: t(`plants.part.${x.part}`), credit: x.credit });
+  return list;
+}
+
+/** Deslizador de la ficha: deslizar el dedo, las flechas o los botones de parte cambian la foto; abajo, el crédito de la que se ve. */
+function PlantPhotos({ p, name }: { p: Plant; name: string }) {
+  const { t } = useTranslation();
+  const photos = plantPhotos(p, t);
+  const [k, setK] = useState(0);
+  const touch = useRef<number | null>(null);
+  if (!photos.length) return null;
+  const ph = photos[Math.min(k, photos.length - 1)]!;
+  const go = (d: number) => setK((x) => (x + d + photos.length) % photos.length);
+  return (
+    <figure className="fauna-photo stack" data-testid="plant-photos" style={{ gap: 'var(--sp-2)' }}>
+      <div
+        className="photo-slider"
+        onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? null)}
+        onTouchEnd={(e) => {
+          const x0 = touch.current;
+          const x1 = e.changedTouches[0]?.clientX;
+          touch.current = null;
+          if (x0 != null && x1 != null && Math.abs(x1 - x0) > 50) go(x1 < x0 ? 1 : -1);
+        }}
+      >
+        <img src={ph.src} alt={`${name} (${ph.label})`} />
+        {photos.length > 1 && (
+          <>
+            <button type="button" className="photo-slider-arrow prev" aria-label={t('gallery.prev')} onClick={() => go(-1)}>
+              <ChevronLeft size={24} aria-hidden />
+            </button>
+            <button type="button" className="photo-slider-arrow next" aria-label={t('gallery.next')} onClick={() => go(1)} data-testid="plant-photo-next">
+              <ChevronRight size={24} aria-hidden />
+            </button>
+          </>
+        )}
+      </div>
+      {photos.length > 1 && (
+        <div className="chips" role="group" aria-label={t('gallery.parts')}>
+          {photos.map((x, i) => (
+            <button key={i} type="button" className="chip" aria-pressed={i === k} onClick={() => setK(i)} data-testid={`plant-photo-part-${i}`}>
+              {x.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {ph.credit && (
+        <figcaption className="muted">
+          {t('fauna.photo')}{' '}
+          {ph.credit.url ? (
+            <a href={ph.credit.url} target="_blank" rel="noreferrer">
+              {ph.credit.author}
+            </a>
+          ) : (
+            ph.credit.author
+          )}
+          {ph.credit.license && `, ${ph.credit.license}`}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 function plantItem(p: Plant, lang: string, t: (k: string, o?: Record<string, unknown>) => string, extra?: ReactNode): GalleryItem {
   return {
     id: p.id,
     title: nameOf(p, lang),
     image: p.image ? `${import.meta.env.BASE_URL}plants/${p.image}` : undefined,
+    images: plantPhotos(p, t).map(({ src, label }) => ({ src, label })),
     href: `/plants/${p.id}`,
     badges: p.group === 'poison' ? <span className="fauna-banned">{t('plants.poisonBadge')}</span> : <span className="pill">{t(`plants.group.${p.group}`)}</span>,
     subtitle: (
@@ -213,24 +281,7 @@ function PlantDetail() {
       ) : (
         <PlantsNotice />
       )}
-      {p.image && (
-        <figure className="fauna-photo">
-          <img src={`${import.meta.env.BASE_URL}plants/${p.image}`} alt={name} />
-          {p.imageCredit && (
-            <figcaption className="muted">
-              {t('fauna.photo')}{' '}
-              {p.imageCredit.url ? (
-                <a href={p.imageCredit.url} target="_blank" rel="noreferrer">
-                  {p.imageCredit.author}
-                </a>
-              ) : (
-                p.imageCredit.author
-              )}
-              {p.imageCredit.license && `, ${p.imageCredit.license}`}
-            </figcaption>
-          )}
-        </figure>
-      )}
+      <PlantPhotos p={p} name={name} />
       {p.fields.map(([k, v]) => (
         <section key={k} className={`card stack${k === 'que_hacer' ? ' fauna-survival' : ''}`}>
           <h2 className="section-title">{t(`plants.field.${k}`)}</h2>

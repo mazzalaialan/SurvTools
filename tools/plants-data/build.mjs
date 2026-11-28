@@ -40,6 +40,20 @@ const cleanAuthor = (x) =>
     .trim()
     .slice(0, 80) || 'Wikimedia Commons';
 
+const extra = existsSync(join(dir, 'imagenes-extra.json')) ? read(join(dir, 'imagenes-extra.json')) : {};
+const PARTS = ['fruto', 'flor', 'hojas'];
+function extras(id) {
+  const list = (extra[id] ?? [])
+    .filter((x) => PARTS.includes(x.parte) && existsSync(join(dir, x.file)))
+    .sort((a, b) => PARTS.indexOf(a.parte) - PARTS.indexOf(b.parte))
+    .map((x) => {
+      const name = x.file.split('/').pop();
+      copyFileSync(join(dir, x.file), join(out, name));
+      return { image: name, part: { fruto: 'fruit', flor: 'flower', hojas: 'leaves' }[x.parte], credit: { author: cleanAuthor(x.credit), license: x.license, url: x.url } };
+    });
+  return list.length ? list : undefined;
+}
+
 const seen = new Set();
 const species = [];
 for (const f of files) {
@@ -66,6 +80,8 @@ for (const f of files) {
       confidence: typeof sp.confianza === 'string' ? sp.confianza : undefined,
       image,
       imageCredit: c ? { author: cleanAuthor(c.credit), license: c.license, url: c.url } : undefined,
+      // Fotos extra (fruto, flor, hojas) para el deslizador de la ficha y la pantalla grande.
+      images: extras(sp.id),
       presence: presence?.species?.[sp.id]?.depts,
     });
   }
