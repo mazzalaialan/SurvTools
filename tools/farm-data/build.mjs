@@ -146,6 +146,8 @@ console.log(`${species.length} especies, ${rules.length} normas → ${file} (${M
 
 // Etapa 2: calculadora (cuántos animales para N personas) y calendario de tareas por mes y región. Archivo aparte, que solo cargan esas
 // pantallas. Solo números con fuente: lo que no tiene, queda null y la calculadora no lo usa.
+const COMFORT_ONLY = new Set(['oveja', 'caballo', 'codorniz', 'llama', 'alpaca']);
+const NO_ALERT = new Set(['abeja', 'peces-estanque', ...COMFORT_ONLY]);
 const calc = opt('calculadora.json');
 const cal = opt('calendario.json');
 if (calc || cal) {
@@ -165,6 +167,8 @@ if (calc || cal) {
               spaceM2: num(s.espacio_m2),
               feedKgDay: num(s.alimento_kg_dia),
               waterLDay: num(s.agua_l_dia),
+              milkLDay: num(s.leche_l_por_dia),
+              meatPerAnimal: num(s.carne_kg_por_novillo),
               note: s.nota,
             },
           ]),
@@ -172,12 +176,15 @@ if (calc || cal) {
       : {},
     omitted: calc?.omitidos,
     // Umbrales de aire para los avisos por corral (abeja: dentro de la colmena; peces: agua: no se comparan con el pronóstico).
+    // Oveja, caballo, codorniz, llama y alpaca: lo que hay con fuente es su zona de confort (p. ej. 5 a 25 °C), no un umbral de alarma
+    // (con 25 °C avisaría casi todo el verano): se guarda como `comfort` y no dispara avisos.
     stress: Object.fromEntries(
       Object.entries(opt('etapa3.json')?.estres ?? {}).map(([id, x]) => [
         id,
         {
-          heat: id === 'abeja' || id === 'peces-estanque' ? undefined : num(x.calor_c),
-          cold: id === 'abeja' || id === 'peces-estanque' ? undefined : num(x.frio_c),
+          heat: NO_ALERT.has(id) ? undefined : num(x.calor_c),
+          cold: NO_ALERT.has(id) ? undefined : num(x.frio_c),
+          comfort: COMFORT_ONLY.has(id) ? { heat: num(x.calor_c), cold: num(x.frio_c) } : undefined,
           heatNote: x.calor_c?.nota,
           heatDo: x.que_hacer_calor?.v,
           coldDo: x.que_hacer_frio?.v,

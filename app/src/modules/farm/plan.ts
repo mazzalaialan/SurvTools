@@ -17,6 +17,10 @@ interface PlanSpecies {
   perYear?: PlanNum;
   meatYield?: PlanNum;
   cycleDays?: PlanNum;
+  /** Litros de leche por día de un animal en ordeñe (cría familiar). */
+  milkLDay?: PlanNum;
+  /** Kg de carne (res) por animal faenado (vaca: novillo). */
+  meatPerAnimal?: PlanNum;
   note?: string;
 }
 export interface FarmTask {
@@ -54,7 +58,7 @@ interface PlanData {
 }
 export const farmPlan = plan as PlanData;
 
-export type Product = 'eggs' | 'meat' | 'honey';
+export type Product = 'eggs' | 'meat' | 'milk' | 'honey';
 
 /**
  * Lo que da un animal por año, en la unidad del consumo (huevos o kg de carne o de miel), y qué representa «un animal» en la cuenta.
@@ -73,6 +77,10 @@ export interface Yield {
 export function yields(data: PlanData = farmPlan): Yield[] {
   const out: Yield[] = [];
   for (const [id, s] of Object.entries(data.species)) {
+    // Leche: animales en ordeñe, con los litros por día de cría familiar (la cuenta va por día, no por año).
+    if (s.milkLDay && s.milkLDay.value > 0) out.push({ species: id, product: 'milk', perUnit: s.milkLDay.value, unit: 'keep', sources: [s.milkLDay] });
+    // Vaca: kg de res por novillo faenado.
+    if (s.meatPerAnimal && s.meatPerAnimal.value > 0) out.push({ species: id, product: 'meat', perUnit: s.meatPerAnimal.value, unit: 'raise', sources: [s.meatPerAnimal] });
     const y = s.perYear;
     if (!y) continue;
     if (s.product === 'huevos') out.push({ species: id, product: 'eggs', perUnit: y.value, unit: 'keep', sources: [y] });
@@ -98,6 +106,8 @@ export function yearlyNeed(product: Product, data: PlanData = farmPlan): PlanNum
     return w && { ...w, value: w.value * 52 };
   }
   if (product === 'meat') return c.carne_kg_por_persona_por_anio;
+  // Leche: por día (se compara con los litros por día de cada animal en ordeñe).
+  if (product === 'milk') return c.leche_l_por_persona_por_dia;
   return c.miel_kg_por_persona_por_anio;
 }
 

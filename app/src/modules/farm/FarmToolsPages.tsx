@@ -53,7 +53,7 @@ function useLocal<T>(key: string, initial: T): [T, (v: T) => void] {
 
 // ——— Calculadora ———
 
-const PRODUCTS: Product[] = ['eggs', 'meat', 'honey'];
+const PRODUCTS: Product[] = ['eggs', 'meat', 'milk', 'honey'];
 
 export function FarmPlanPage() {
   const { t, i18n } = useTranslation();
@@ -97,7 +97,7 @@ export function FarmPlanPage() {
                 return (
                   <li key={y.species} data-testid={`farm-plan-${y.species}`}>
                     <strong>
-                      {speciesName(y.species, i18n.language)}: {t(y.unit === 'keep' ? 'farm.plan.keep' : 'farm.plan.raise', { count: n })}
+                      {speciesName(y.species, i18n.language)}: {t(y.product === 'milk' ? 'farm.plan.milking' : y.unit === 'keep' ? 'farm.plan.keep' : 'farm.plan.raise', { count: n })}
                     </strong>
                     {unsure && <span className="fauna-regulated"> {t('farm.unconfirmed')}</span>}
                     <div className="muted small">
