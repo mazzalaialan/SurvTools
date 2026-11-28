@@ -11,7 +11,17 @@ export interface FarmDay {
   date: string;
   max: number;
   min: number;
+  /** ITH máximo del día (temperatura y humedad de cada hora); falta en lo guardado antes de tenerlo. */
+  ith?: number | null;
 }
+
+/**
+ * Índice temperatura-humedad (Thom adaptada, la de la UNL): ITH = 1,8·T + 32 − (0,55 − 0,55·HR)·(1,8·T − 26), T en °C y HR en %/100.
+ * Confort de la vaca lechera hasta 72; de carne, 76 (INTA/UNL). ⚠ La misma cuenta está en server/src/farm/watch.ts.
+ */
+export const ith = (tempC: number, rhPct: number) => 1.8 * tempC + 32 - (0.55 - 0.55 * (rhPct / 100)) * (1.8 * tempC - 26);
+/** ITH de aviso para las vacas (el de la lechera: se avisa antes). */
+export const COW_ITH = 72;
 export interface FarmWeather {
   fetchedAt: string;
   lat: number;
@@ -24,22 +34,36 @@ export const FARM_WEATHER_STALE_MS = 3 * 3_600_000;
 const MAX_PLACES = 8;
 export const farmWeatherKey = (lat: number, lon: number) => `${lat.toFixed(2)},${lon.toFixed(2)}`;
 
-export function parseFarmWeather(data: { daily?: { time?: unknown[]; temperature_2m_max?: unknown[]; temperature_2m_min?: unknown[] } }, lat: number, lon: number, now = new Date()): FarmWeather {
+export function parseFarmWeather(
+  data: { daily?: { time?: unknown[]; temperature_2m_max?: unknown[]; temperature_2m_min?: unknown[] }; hourly?: { time?: unknown[]; temperature_2m?: unknown[]; relative_humidity_2m?: unknown[] } },
+  lat: number,
+  lon: number,
+  now = new Date(),
+): FarmWeather {
   const d = data.daily;
   if (!d || !Array.isArray(d.time)) throw new Error('bad response');
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const ithByDay = new Map<string, number>();
+  const h = data.hourly;
+  h?.time?.forEach((t, i) => {
+    const temp = num(h.temperature_2m?.[i]);
+    const rh = num(h.relative_humidity_2m?.[i]);
+    if (typeof t !== 'string' || temp === null || rh === null) return;
+    const day = t.slice(0, 10);
+    ithByDay.set(day, Math.max(ithByDay.get(day) ?? -Infinity, ith(temp, rh)));
+  });
   const days: FarmDay[] = [];
   d.time.forEach((date, i) => {
     const max = num(d.temperature_2m_max?.[i]);
     const min = num(d.temperature_2m_min?.[i]);
-    if (typeof date === 'string' && max !== null && min !== null) days.push({ date, max, min });
+    if (typeof date === 'string' && max !== null && min !== null) days.push({ date, max, min, ith: ithByDay.get(date) ?? null });
   });
   if (!days.length) throw new Error('empty');
   return { fetchedAt: now.toISOString(), lat, lon, days };
 }
 
 export async function fetchFarmWeather(base: string, lat: number, lon: number): Promise<FarmWeather> {
-  const params = new URLSearchParams({ latitude: lat.toFixed(2), longitude: lon.toFixed(2), daily: 'temperature_2m_max,temperature_2m_min', timezone: 'auto', forecast_days: '4' });
+  const params = new URLSearchParams({ latitude: lat.toFixed(2), longitude: lon.toFixed(2), daily: 'temperature_2m_max,temperature_2m_min', hourly: 'temperature_2m,relative_humidity_2m', timezone: 'auto', forecast_days: '4' });
   const res = await omFetch(`${base.replace(/\/+$/, '')}/v1/forecast?${params}`, { signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return parseFarmWeather(await res.json(), lat, lon);

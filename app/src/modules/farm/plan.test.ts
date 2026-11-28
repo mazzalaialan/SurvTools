@@ -46,3 +46,12 @@ describe('avisos de calor y frío del corral', () => {
     expect(stressDays(days, '2026-12-03', 36, 5)).toEqual({ heat: [], cold: [] });
   });
 });
+
+import { ith, parseFarmWeather } from './weather';
+describe('ITH de las vacas (app)', () => {
+  it('misma cuenta que el servidor y el máximo del día sale de las horas', () => {
+    expect(ith(30, 60)).toBeCloseTo(79.84, 2);
+    const w = parseFarmWeather({ daily: { time: ['2026-12-01'], temperature_2m_max: [31], temperature_2m_min: [18] }, hourly: { time: ['2026-12-01T09:00', '2026-12-01T15:00'], temperature_2m: [22, 30], relative_humidity_2m: [80, 60] } }, -34.9, -57.9);
+    expect(w.days[0]!.ith).toBeCloseTo(ith(30, 60), 5);
+  });
+});

@@ -14,7 +14,7 @@ import { useWaypoints } from '@/modules/waypoints/store';
 import { useSettings } from '@/core/settings/settings';
 import { Collapsible } from '@/ui/Collapsible';
 import type { FarmPen } from '@/core/model/types';
-import { FARM_WEATHER_STALE_MS, cachedFarmWeather, farmWeatherKey, fetchFarmWeather, stressDays, storeFarmWeather, type FarmWeather } from './weather';
+import { COW_ITH, FARM_WEATHER_STALE_MS, cachedFarmWeather, farmWeatherKey, fetchFarmWeather, stressDays, storeFarmWeather, type FarmWeather } from './weather';
 
 /**
  * Etapa 2 de Granja (docs/GRANJA.md): calculadora «cuántos animales para N personas», calendario de tareas por mes y región, y el
@@ -276,6 +276,11 @@ export function PenAlerts({ penId }: { penId?: string }) {
       const out = [];
       if (r.heat.length) out.push({ key: `${pen.id}-${sid}-h`, pen, sid, kind: 'heat' as const, day: r.heat[0]!, temp: Math.max(...r.heat.map((d) => d.max)), limit: st.heat!, todo: st.heatDo });
       if (r.cold.length) out.push({ key: `${pen.id}-${sid}-c`, pen, sid, kind: 'cold' as const, day: r.cold[0]!, temp: Math.min(...r.cold.map((d) => d.min)), limit: st.cold!, todo: st.coldDo });
+      // Vacas: además, el índice temperatura-humedad (con humedad alta sufren con menos temperatura).
+      if (sid === 'vaca') {
+        const hot = days.filter((d) => d.date >= today && typeof d.ith === 'number' && d.ith >= COW_ITH);
+        if (hot.length) out.push({ key: `${pen.id}-${sid}-i`, pen, sid, kind: 'ith' as const, day: hot[0]!, temp: Math.round(Math.max(...hot.map((d) => d.ith!))), limit: { value: COW_ITH, source: st.heat?.source, confidence: 'oficial' }, todo: st.heatDo });
+      }
       return out;
     });
   });
@@ -283,9 +288,9 @@ export function PenAlerts({ penId }: { penId?: string }) {
   return (
     <div className="stack" data-testid="farm-alerts">
       {alerts.map((a) => (
-        <div key={a.key} className="fauna-warning" data-status={a.kind === 'heat' ? 'prohibida' : undefined} data-kind={a.kind}>
+        <div key={a.key} className="fauna-warning" data-status={a.kind === 'cold' ? undefined : 'prohibida'} data-kind={a.kind}>
           <strong>
-            {t(a.kind === 'heat' ? 'farm.alerts.heat' : 'farm.alerts.cold', { pen: a.pen.name, species: speciesName(a.sid, i18n.language), when: when(a.day.date), temp: Math.round(a.temp), limit: a.limit.value })}
+            {t(a.kind === 'heat' ? 'farm.alerts.heat' : a.kind === 'ith' ? 'farm.alerts.ith' : 'farm.alerts.cold', { pen: a.pen.name, species: speciesName(a.sid, i18n.language), when: when(a.day.date), temp: Math.round(a.temp), limit: a.limit.value })}
           </strong>
           {a.todo && (
             <details className="farm-todo">
