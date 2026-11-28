@@ -110,8 +110,7 @@ export function PlantsListPage() {
         const list = hits.filter((p) => p.group === g).sort((a, b) => nameOf(a, i18n.language).localeCompare(nameOf(b, i18n.language), 'es'));
         if (!list.length) return null;
         return (
-          <Collapsible key={`${g}-${kind}-${!!query}`} id={`plants-${g}`} testId={`plants-${g}`} title={t(`plants.group.${g}`)} defaultOpen={kind !== 'all' || !!query} summary={<span className="muted small">{t('plants.count', { count: list.length })}</span>}>
-            <GalleryButton items={list.map((p) => plantItem(p, i18n.language, t))} testId={`gallery-open-${g}`} />
+          <Collapsible key={`${g}-${kind}-${!!query}`} id={`plants-${g}`} testId={`plants-${g}`} title={t(`plants.group.${g}`)} defaultOpen={kind !== 'all' || !!query} summary={<span className="muted small">{t('plants.count', { count: list.length })}</span>} action={<GalleryButton compact items={list.map((p) => plantItem(p, i18n.language, t))} testId={`gallery-open-${g}`} />}>
             <ul className="fish-grid">
               {list.map((p) => (
                 <Card key={p.id} p={p} lang={i18n.language} />
@@ -262,8 +261,7 @@ function ZonePlants({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; d
         const items = sorted(g);
         if (!items.length) return null;
         return (
-          <Collapsible key={g} id={`plants-zone-${g}`} testId={`plants-zone-${g}`} title={t(`plants.group.${g}`)} defaultOpen={g === 'poison'} summary={<span className="muted small">{t('plants.count', { count: items.length })}</span>}>
-            <GalleryButton items={items.map((p) => plantItem(p, lang, t, where(p)))} testId={`gallery-open-zone-${g}`} />
+          <Collapsible key={g} id={`plants-zone-${g}`} testId={`plants-zone-${g}`} title={t(`plants.group.${g}`)} defaultOpen={g === 'poison'} summary={<span className="muted small">{t('plants.count', { count: items.length })}</span>} action={<GalleryButton compact items={items.map((p) => plantItem(p, lang, t, where(p)))} testId={`gallery-open-zone-${g}`} />}>
             <ul className="list list-flat">
               {items.map((p) => (
                 <li key={p.id}>

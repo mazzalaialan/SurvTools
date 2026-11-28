@@ -7886,3 +7886,9 @@ figure.fauna-map {
 .gallery-nav { display: grid; grid-template-columns: 56px 1fr 56px; gap: var(--sp-2); align-items: stretch; }
 .gallery-arrow { min-height: 56px; padding: 0; display: flex; align-items: center; justify-content: center; }
 .zone-gallery-btn { align-self: flex-start; }
+
+/* Acción al lado del encabezado de un desplegable (a la vista aunque esté cerrado). */
+.collapsible-head.with-action { display: flex; align-items: center; gap: var(--sp-2); }
+.collapsible-head.with-action > .collapsible-toggle { flex: 1; min-width: 0; }
+.collapsible-action { flex: none; padding-right: var(--sp-2); }
+.gallery-icon-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 var(--sp-2); font-variant-numeric: tabular-nums; }

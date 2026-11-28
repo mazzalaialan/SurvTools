@@ -88,15 +88,22 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
 }
 
 /** Botón «Ver en pantalla grande (N)» que abre el visor con esos elementos (uno por categoría o por lista). */
-export function GalleryButton({ items, testId = 'gallery-open' }: { items: GalleryItem[]; testId?: string }) {
+/** `compact`: solo el ícono y la cantidad, para el encabezado de un desplegable (el texto completo queda como nombre accesible). */
+export function GalleryButton({ items, testId = 'gallery-open', compact = false }: { items: GalleryItem[]; testId?: string; compact?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<number | null>(null);
   if (!items.length) return null;
   return (
     <>
-      <button type="button" className="btn zone-gallery-btn" onClick={() => setOpen(0)} data-testid={testId}>
-        <Images size={18} aria-hidden /> {t('gallery.show')} ({items.length})
-      </button>
+      {compact ? (
+        <button type="button" className="btn gallery-icon-btn" onClick={() => setOpen(0)} data-testid={testId} aria-label={`${t('gallery.show')} (${items.length})`} title={t('gallery.show')}>
+          <Images size={18} aria-hidden /> <span aria-hidden>{items.length}</span>
+        </button>
+      ) : (
+        <button type="button" className="btn zone-gallery-btn" onClick={() => setOpen(0)} data-testid={testId}>
+          <Images size={18} aria-hidden /> {t('gallery.show')} ({items.length})
+        </button>
+      )}
       {open !== null && <PhotoGallery items={items} start={open} onClose={() => setOpen(null)} />}
     </>
   );

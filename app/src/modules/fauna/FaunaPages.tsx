@@ -498,8 +498,7 @@ export function FaunaSpeciesPage() {
                 // La `key` cambia con el filtro para que el desplegable vuelva a su estado inicial.
                 const open = kind !== 'all' || !!q.trim();
                 return list.length ? (
-                  <Collapsible key={`${g}-${open}`} id={`fauna-group-${g}`} testId={`fauna-group-${g}`} title={t(`fauna.group.${g}`)} summary={t('fauna.speciesCount', { count: list.length })} defaultOpen={open}>
-                    <GalleryButton items={list.map((sp) => faunaGalleryItem(sp, i18n.language, t))} testId={`gallery-open-${g}`} />
+                  <Collapsible key={`${g}-${open}`} id={`fauna-group-${g}`} testId={`fauna-group-${g}`} title={t(`fauna.group.${g}`)} summary={t('fauna.speciesCount', { count: list.length })} defaultOpen={open} action={<GalleryButton compact items={list.map((sp) => faunaGalleryItem(sp, i18n.language, t))} testId={`gallery-open-${g}`} />}>
                     <ul className="fish-grid" data-testid={`fauna-${g}s`}>
                       {list.map((sp) => (
                         <SpeciesCard key={sp.id} sp={sp} lang={i18n.language} />
@@ -1129,16 +1128,14 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
       </section>
       {gallery !== null && <PhotoGallery items={galleryItems} start={gallery} onClose={() => setGallery(null)} />}
       {danger.length > 0 && (
-        <Collapsible id="fauna-zone-danger" testId="fauna-zone-danger" title={t('fauna.zone.danger')} summary={t('fauna.speciesCount', { count: danger.length })} defaultOpen>
-          <GalleryButton items={danger.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId="gallery-open-danger" />
+        <Collapsible id="fauna-zone-danger" testId="fauna-zone-danger" title={t('fauna.zone.danger')} summary={t('fauna.speciesCount', { count: danger.length })} defaultOpen action={<GalleryButton compact items={danger.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId="gallery-open-danger" />}>
           <ul className="list">{danger.map(row)}</ul>
         </Collapsible>
       )}
       {(['mammal', 'bird', 'reptile', 'amphibian', 'arthropod', 'shellfish'] as const).map((g) => {
         const items = rest.filter((sp) => sp.group === g).sort(byName);
         return items.length ? (
-          <Collapsible key={g} id={`fauna-zone-group-${g}`} testId={`fauna-zone-group-${g}`} title={t(`fauna.group.${g}`)} summary={t('fauna.speciesCount', { count: items.length })}>
-            <GalleryButton items={items.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId={`gallery-open-zone-${g}`} />
+          <Collapsible key={g} id={`fauna-zone-group-${g}`} testId={`fauna-zone-group-${g}`} title={t(`fauna.group.${g}`)} summary={t('fauna.speciesCount', { count: items.length })} action={<GalleryButton compact items={items.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId={`gallery-open-zone-${g}`} />}>
             <ul className="list">{items.map(row)}</ul>
           </Collapsible>
         ) : null;

@@ -55,7 +55,7 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
 
   // Lo mismo en «Fauna en mi zona».
   await page.goto('/#/fauna/species');
-  await page.getByTestId('fauna-group-mammal-toggle').click();
+  // Sin desplegar: el botón está en el encabezado del grupo.
   await page.getByTestId('gallery-open-mammal').click();
   await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
   await page.getByTestId('gallery-close').click();
