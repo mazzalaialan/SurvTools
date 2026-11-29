@@ -19,6 +19,9 @@ test('hongos: aviso fijo, mortales primero con qué hacer, comestibles con qué 
 
   // El aviso va siempre arriba, aun antes de bajar el paquete (que es el mismo de las plantas silvestres).
   await expect(page.getByTestId('fungi-notice')).toContainText('nunca comas uno por una foto');
+  // «¿Alguien comió un hongo?» anda sin el paquete: pasos y el botón para llamar.
+  await expect(page.getByTestId('fungi-emergency')).toContainText('Aunque se sienta bien');
+  await expect(page.getByTestId('fungi-call-cni')).toHaveAttribute('href', 'tel:08003330160');
   await expect(page.getByTestId('fungi-pack-offer')).toBeVisible();
   await page.getByTestId('fungi-pack-get').click();
 
@@ -37,10 +40,13 @@ test('hongos: aviso fijo, mortales primero con qué hacer, comestibles con qué 
   await expect(page.getByTestId('fungus-danger')).toContainText('0800-333-0160');
   await expect(page.getByTestId('fungus-call-cni')).toHaveAttribute('href', 'tel:08003330160');
   await expect(page.getByTestId('fungus-field-latencia')).toBeVisible();
+  // En un mortal, «Qué hacer» va primero; los datos de consulta, plegados.
+  await expect(page.getByTestId('fungus-page').locator('section.card').first()).toHaveAttribute('data-testid', 'fungus-field-que_hacer');
 
   // Ficha de un comestible: el aviso general y «Con qué se confunde» antes que cualquier otro dato.
   await page.goto('/#/fungi/suillus-luteus');
   await expect(page.getByTestId('fungi-notice')).toBeVisible();
+  await expect(page.getByTestId('fungi-emergency')).toBeVisible();
   const first = page.getByTestId('fungus-page').locator('section.card').first();
   await expect(first).toHaveAttribute('data-testid', 'fungus-field-se_confunde_con');
 

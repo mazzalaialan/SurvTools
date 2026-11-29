@@ -75,7 +75,7 @@ const ICON = { deadly: Skull, toxic: TriangleAlert, edible: Utensils };
 const photoSrc = (f: Fungus) => (f.image ? `${import.meta.env.BASE_URL}fungi/${f.image}` : undefined);
 const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** Aviso fijo de toda la sección (arriba en cada pantalla). */
+/** Aviso fijo de toda la sección (arriba en cada pantalla): corto, con el porqué en un desplegable (revisión de UX, 2026-11-29). */
 export function FungiNotice() {
   const { t } = useTranslation();
   return (
@@ -83,8 +83,39 @@ export function FungiNotice() {
       <strong className="fauna-bite-title">
         <AlertTriangle size={18} aria-hidden /> {t('fungi.noticeTitle')}
       </strong>
-      <p>{t('fungi.notice')}</p>
+      <p>{t('fungi.noticeShort')}</p>
+      <Collapsible inline id="fungi-notice-why" title={t('fungi.noticeWhy')}>
+        <p>{t('fungi.notice')}</p>
+      </Collapsible>
     </div>
+  );
+}
+
+/**
+ * «¿Alguien comió un hongo?»: pasos cortos y los botones para llamar. Va en todas las pantallas de la sección, también en las fichas de
+ * comestibles (el caso más peligroso: alguien creyó que era comestible), y NO depende del paquete: anda aunque no se haya bajado nada.
+ */
+export function FungiEmergency() {
+  const { t } = useTranslation();
+  return (
+    <section className="fauna-warning fungi-emergency" data-status="prohibida" aria-labelledby="fungi-emergency-title" data-testid="fungi-emergency">
+      <h2 id="fungi-emergency-title" className="fauna-bite-title">
+        <Skull size={18} aria-hidden /> {t('fungi.emergency.title')}
+      </h2>
+      <ol className="fungi-emergency-steps">
+        {(['call', 'early', 'keep', 'others'] as const).map((k) => (
+          <li key={k}>{t(`fungi.emergency.${k}`)}</li>
+        ))}
+      </ol>
+      <div className="farm-actions">
+        <a className="btn btn-primary" href="tel:08003330160" data-testid="fungi-call-cni">
+          {t('plants.callCni')}
+        </a>
+        <a className="btn" href="tel:107">
+          {t('plants.call107')}
+        </a>
+      </div>
+    </section>
   );
 }
 
@@ -138,7 +169,7 @@ function GeneralPoints({ open }: { open?: boolean }) {
   const general = useFungiData().general;
   if (!general.length) return null;
   return (
-    <Collapsible id="fungi-general" testId="fungi-general" title={t('fungi.generalTitle')} defaultOpen={open}>
+    <Collapsible id="fungi-general" testId="fungi-general" title={t('fungi.generalTitle')} defaultOpen={open} summary={<span className="muted small">{t('fungi.generalCount', { count: general.length })}</span>}>
       <ul className="stack">
         {general.map((p, i) => (
           <li key={i}>
@@ -174,6 +205,7 @@ export function FungiListPage() {
     <div className="stack">
       <h1 className="page-title">{t('modules.fungi.title')}</h1>
       <FungiNotice />
+      <FungiEmergency />
       <FungiGate>
         <FungiList />
       </FungiGate>
@@ -241,8 +273,11 @@ function FungusDetail() {
   if (!f) return <Navigate to="/fungi" replace />;
   const name = fungusName(f, i18n.language);
   const src = photoSrc(f);
-  // En los comestibles, «con qué se confunde» va primero, antes que cualquier otra cosa.
-  const fields = f.group === 'edible' ? [...f.fields.filter(([k]) => k === 'se_confunde_con'), ...f.fields.filter(([k]) => k !== 'se_confunde_con')] : f.fields;
+  // Orden de la ficha: en los comestibles, «con qué se confunde» primero; en mortales y tóxicos, lo que sirve en una urgencia (qué hacer,
+  // cuándo aparecen los síntomas, cuáles son) antes que cómo reconocerlo. Los datos de consulta van plegados al final.
+  const first = f.group === 'edible' ? EDIBLE_FIRST : DANGER_FIRST;
+  const open = f.fields.filter(([k]) => !FOLDED.has(k)).sort(([a], [b]) => rank(first, a) - rank(first, b));
+  const folded = f.fields.filter(([k]) => FOLDED.has(k));
   return (
     <div className="stack" data-testid="fungus-page">
       <h1 className="page-title">{name}</h1>
@@ -252,13 +287,14 @@ function FungusDetail() {
         {f.origin && <span className="muted"> · {f.origin}</span>}
       </p>
       {f.aka && <p className="muted small">{t('fauna.aka', { names: f.aka.join(', ') })}</p>}
+      <FungiNotice />
       {f.group === 'edible' ? (
-        <FungiNotice />
+        <FungiEmergency />
       ) : (
-        <div className="fauna-warning" data-status="prohibida" role="note" data-testid="fungus-danger">
-          <strong className="fauna-bite-title">
+        <section className="fauna-warning" data-status="prohibida" aria-labelledby="fungus-danger-title" data-testid="fungus-danger">
+          <h2 id="fungus-danger-title" className="fauna-bite-title">
             <Skull size={18} aria-hidden /> {t(`fungi.dangerTitle.${f.group}`)}
-          </strong>
+          </h2>
           <p>{t('fungi.dangerCall')}</p>
           <div className="farm-actions">
             <a className="btn btn-primary" href="tel:08003330160" data-testid="fungus-call-cni">
@@ -268,27 +304,17 @@ function FungusDetail() {
               {t('plants.call107')}
             </a>
           </div>
-        </div>
+        </section>
       )}
-      {src && (
-        <figure className="fauna-photo stack" style={{ gap: 'var(--sp-2)' }}>
-          <img src={src} alt={name} />
-          {f.imageCredit && (
-            <figcaption className="muted">
-              {t('fauna.photo')}{' '}
-              {f.imageCredit.url ? (
-                <a href={f.imageCredit.url} target="_blank" rel="noreferrer">
-                  {f.imageCredit.author}
-                </a>
-              ) : (
-                f.imageCredit.author
-              )}
-              {f.imageCredit.license && `, ${f.imageCredit.license}`}
-            </figcaption>
-          )}
-        </figure>
+      {src && f.group !== 'edible' && <FungusPhoto f={f} name={name} src={src} />}
+      {f.group === 'edible' && open[0] && (
+        <section className="card stack fungi-key" data-testid={`fungus-field-${open[0][0]}`}>
+          <h2 className="section-title">{t(`fungi.field.${open[0][0]}`)}</h2>
+          <p>{open[0][1]}</p>
+        </section>
       )}
-      {fields.map(([k, v]) => (
+      {src && f.group === 'edible' && <FungusPhoto f={f} name={name} src={src} />}
+      {(f.group === 'edible' ? open.slice(1) : open).map(([k, v]) => (
         <section
           key={k}
           className={`card stack${k === 'que_hacer' ? ' fauna-survival' : ''}${k === 'se_confunde_con' || k === 'latencia' ? ' fungi-key' : ''}`}
@@ -297,6 +323,11 @@ function FungusDetail() {
           <h2 className="section-title">{t(`fungi.field.${k}`)}</h2>
           <p>{v}</p>
         </section>
+      ))}
+      {folded.map(([k, v]) => (
+        <Collapsible key={k} inline id={`fungus-${k}`} testId={`fungus-field-${k}`} title={t(`fungi.field.${k}`)}>
+          <p>{v}</p>
+        </Collapsible>
       ))}
       {f.sources.length > 0 && (
         <Collapsible inline id="fungus-sources" title={t('fauna.sources')}>
@@ -323,6 +354,35 @@ function FungusDetail() {
   );
 }
 
+/** Orden de los campos abiertos de la ficha (los que no figuran van después, en el orden de los datos). */
+const DANGER_FIRST = ['que_hacer', 'latencia', 'sintomas', 'sindrome', 'como_reconocerlo', 'se_confunde_con'];
+const EDIBLE_FIRST = ['se_confunde_con', 'como_reconocerlo', 'precaucion', 'como_se_come'];
+const rank = (order: string[], k: string) => (order.includes(k) ? order.indexOf(k) : order.length);
+/** Datos de consulta: van plegados al final de la ficha (los textos de los investigadores son largos). */
+const FOLDED = new Set(['donde_crece', 'distribucion', 'temporada', 'normas', 'toxico_para_animales', 'en_supervivencia']);
+
+function FungusPhoto({ f, name, src }: { f: Fungus; name: string; src: string }) {
+  const { t } = useTranslation();
+  return (
+    <figure className="fauna-photo stack" style={{ gap: 'var(--sp-2)' }}>
+      <img src={src} alt={name} />
+      {f.imageCredit && (
+        <figcaption className="muted">
+          {t('fauna.photo')}{' '}
+          {f.imageCredit.url ? (
+            <a href={f.imageCredit.url} target="_blank" rel="noreferrer">
+              {f.imageCredit.author}
+            </a>
+          ) : (
+            f.imageCredit.author
+          )}
+          {f.imageCredit.license && `, ${f.imageCredit.license}`}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 const recordsIn = (f: Fungus, prov: string, dept: string) => f.presence?.[prov]?.[dept] ?? 0;
 
 /** «Hongos en mi zona»: lo registrado en el departamento del lugar y en sus vecinos (GBIF), con los mortales primero. */
@@ -336,6 +396,7 @@ export function FungiZonePage() {
     <div className="stack">
       <h1 className="page-title">{t('modules.fungiZone.title')}</h1>
       <FungiNotice />
+      <FungiEmergency />
       <FungiGate>
         <Gate>
           {(geo: FaunaData) => {

@@ -7990,3 +7990,11 @@ figure.fauna-map {
 .fungi-key {
   border-left: 4px solid var(--danger);
 }
+
+/* Hongos: pasos de «¿Alguien comió un hongo?» con aire entre líneas (se leen bajo estrés). */
+.fungi-emergency-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--sp-1);
+}
