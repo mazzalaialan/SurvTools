@@ -83,12 +83,13 @@ for (const f of files) {
       continue;
     }
     seen.add(sp.id);
+    const c = credits[sp.id];
     let image;
-    if (existsSync(join(dir, 'listas', `${sp.id}.webp`))) {
+    // Una foto sin crédito (autor y licencia) no entra: no se puede mostrar sin atribución.
+    if (existsSync(join(dir, 'listas', `${sp.id}.webp`)) && c?.license) {
       copyFileSync(join(dir, 'listas', `${sp.id}.webp`), join(out, `${sp.id}.webp`));
       image = `${sp.id}.webp`;
-    }
-    const c = credits[sp.id];
+    } else if (existsSync(join(dir, 'listas', `${sp.id}.webp`))) console.warn(`  ${sp.id}: foto sin crédito, no se usa`);
     species.push({
       id: sp.id,
       group,
