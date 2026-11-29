@@ -21,6 +21,17 @@ android {
         // Con número de compilación (0.88.0+14) si hay un APK de prueba: lo escribe scripts/generate-android-icons.mjs junto con la cinta del ícono.
         versionName(file('version-name.txt').exists() ? file('version-name.txt').text.trim() : appVersion)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Solo procesadores de celular (ARM de 64 y de 32 bits). La biblioteca de Vosk pesa ~10 MB por procesador y venía para 6
+        // (x86, x86_64, mips: emuladores y algunas Chromebooks), lo que sumaba ~41 MB a la APK.
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+        // Las bibliotecas nativas van comprimidas en la APK (descarga más chica; Android las descomprime al instalar).
+        packaging {
+            jniLibs {
+                useLegacyPackaging true
+            }
+        }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
