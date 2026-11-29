@@ -1,5 +1,29 @@
 # Pendientes de VikArg
 
+## RELEVO (2026-11-29, tanda programada; publicada 0.133.0, esto SIN publicar): LEER PRIMERO
+
+**Publicado el 2026-11-29: 0.133.0** (respuesta por voz con Vosk en la guía de primeros auxilios, ver el relevo siguiente). **Sin publicar, en la rama `worktree-hongos`:**
+
+- **Hongos (sección nueva, `docs/HONGOS.md`):** 31 fichas de Argentina (2 mortales, 13 tóxicos, 16 comestibles), todas con foto, fuente por dato y confianza; 13 puntos generales con fuente («Antes de juntar hongos»); «Hongos en mi zona» con GBIF por departamento. Aviso fijo de que no se identifican por una foto; «¿Alguien comió un hongo?» con pasos y llamada en toda la sección (sin depender del paquete); mortales con «Qué hacer» primero; comestibles con «Con qué se confunde» primero. Paquete `fungi-AR.json` que se baja con las plantas silvestres (botón de la hoja, ahora «Plantas y hongos»). Revisión de UX aplicada (`vikarg-ux`).
+- **Granja:** WhatsApp de notificación de SENASA confirmado (11 5700 5704, dos notas oficiales de 2026); normas nuevas de tilapia (uso controlado, Res. 109/2021), RENACUA para la familia (la Ley 27.231 la exceptúa y la guía la incluye: se muestran las dos), carne de burro (sin norma que la habilite para el mercado interno), aftosa (calendario 2027 sin publicar; Res. SENASA 201/2026: veterinario privado desde 2027) y CITES de guanaco, vicuña y ñandú.
+- **Fauna:** categorías nacional (Res. 316/2021 y 795-E/2017) y UICN vigentes en las 20 fichas marinas (pingüino magallánico «No amenazada»/LC, elefante marino «No amenazada»/VU 2026, playero rojizo «En peligro»/NT…); **Tucumán en veda hasta el 18/05/2027 salvo la paloma mediana** (Res. 377/2026); Ley XI N° 92 de Chubut (elefante marino, 50 m); CITES de los yacarés (Apéndice II).
+- **Plantas:** fuentes argentinas para los 9 frutales (Código Alimentario art. 888, Res. Conjunta 36/2025). «Palo amarillo»: no hay ninguna ficha con ese nombre (es el nombre de varias plantas, ninguna venenosa): se saca de pendientes.
+- **Herramientas:** `tools/fungi-data/build.mjs`; `tools/fauna-data/occurrences.mjs` busca las fichas de género («Morchella spp.») por el género; `tools/farm-data/build.mjs` lee `normas-extra3.json`.
+
+**Decisiones del dueño que hacen falta:**
+1. **Flora del Cono Sur (Darwinion), CC BY-NC-SA 4.0:** ahora se puede consultar (`app.floraargentina.edu.ar/cono-sur/`) y da las provincias de 33 venenosas (`~/vikarg-fishing-work/plantas/faltantes-2026-11-29/distribucion.json`). NC se acepta mientras la app sea gratis; **SA es decisión del dueño**. Sin cargar. Alternativa: el pedido de permiso a Darwinion (redactado).
+2. **Ciruelo:** la ficha dice *Prunus cerasifera*, pero el Código Alimentario y el cultivo hablan de *P. domestica* y *P. salicina*: ¿renombrar?
+3. **Ramaria flava (changle):** casi sin registros en Argentina y datos de Chile, confianza baja: ¿dejarla o sacarla?
+
+**Falta (siguiente tanda):**
+- **Pesca de Tierra del Fuego:** Res. 259/2026, temporada del 30/10/2026 al 02/05/2027 con valores nuevos (`~/vikarg-fishing-work/fauna/faltantes-2026-11-29/resultados.json`, punto 7): cargar en el paquete de pesca.
+- **Fotos candidatas (sin bajar, revisar a ojo con `vikarg-critico-dibujos` o a mano):** Granja (alpaca, pavo, cabra, caballo, ganso de Argentina o la región: `granja/faltantes-2026-11-29/fotos-candidatas.json`), Plantas (frutos de 56 comestibles y reemplazos de las 13 dudosas: `plantas/faltantes-2026-11-29/fotos-candidatas.json`; confirmar la versión de la licencia en iNaturalist), Fauna (24 de iNaturalist para aves marinas, pulpito, navaja y berberecho: `fauna/faltantes-2026-11-29/fotos-candidatas.json`).
+- **Insectos:** se proponen bicho moro, gusanera y langosta (fuente oficial floja) y fuentes nuevas para Lonomia y abeja africanizada (`fauna/faltantes-2026-11-29/insectos.json`).
+- **Sin fuente todavía:** umbral de alarma de calor/frío de burro, mula, pato, ganso, pavo y calor de llama y alpaca (siguen sin avisos); caza de Mendoza (vale la Res. 1307/2019; mendoza.gov.ar da 403 desde acá) y de Formosa (2012, zonas contradictorias); zonas de Tucumán por departamento; provincias de 11 venenosas de jardín; vigencia del 103 de Chubut (hay una línea nueva de Ambiente, 280-4670760); prohibición provincial de la tilapia (no encontrada).
+- **Pedidos formales redactados, NADA enviado** (todos desde contacto.vikarg@gmail.com): Hongos (`hongos/pedidos.md`, `pedidos-comestibles.md`: «Micetismos», cifras al Centro Nacional de Intoxicaciones, Servicio de Identificación de Hongos Tóxicos de la UBA, toxicólogo, normas de recolección de Neuquén, Río Negro, Chubut y Parques Nacionales, CIEFAP); Granja (`granja/faltantes-2026-11-29/pedidos.md`: CITES, Acuicultura, SENASA, INTA); Plantas (`plantas/faltantes-2026-11-29/pedidos.md`: IADIZA/CONICET Mendoza y UBA, cuyos sitios fallan por certificado TLS, Darwinion, Ministerio de Salud); Fauna (`fauna/faltantes-2026-11-29/pedidos.md`: Chubut, Mendoza, Tucumán, Formosa, CITES, SIB).
+- **Validaciones de personas:** micología (Hongos), botánica (Plantas), toxicología («no provocar el vómito» en Plantas y Hongos, contra el Manual de 2002).
+- **Voz (Vosk):** alojar el modelo en el servidor propio (falta decidir el ancho de banda); inglés y portugués.
+
 ## RELEVO (2026-11-28, versión publicada 0.132.0): LEER PRIMERO
 
 **Publicado:** 0.129.0 → 0.132.0 (producción al día, APK en el teléfono del dueño). Pruebas al publicar la 0.132.0: app 1226, servidor 329, e2e 192, sin fallas.
