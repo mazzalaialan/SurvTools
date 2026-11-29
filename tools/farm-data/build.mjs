@@ -22,7 +22,7 @@ if (!dir || !existsSync(join(dir, 'especies.json'))) {
 const opt = (f) => (existsSync(join(dir, f)) ? read(join(dir, f)) : null);
 // Las especies que se suman después (abejas, peces, burro) vienen en archivos «-extra» con la misma forma.
 const sp = read(join(dir, 'especies.json'));
-const EXTRA = ['-extra', '-extra2'];
+const EXTRA = ['-extra', '-extra2', '-extra3'];
 for (const x of EXTRA) {
   const more = opt(`especies${x}.json`);
   if (more) {
