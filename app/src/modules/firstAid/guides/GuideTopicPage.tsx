@@ -2,7 +2,7 @@ import { CprMetronome } from './CprMetronome';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Ban, Check, ChevronRight, LocateFixed, Mic, MicOff, Repeat, RotateCcw, Undo2, Volume2, VolumeX, X } from 'lucide-react';
+import { Ban, Check, ChevronRight, LocateFixed, Mic, MicOff, SkipForward, Repeat, RotateCcw, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { speak, stopSpeaking, useSpeechVoice } from '@/core/speech/speech';
 import { useSettings } from '@/core/settings/settings';
 import { useCountry } from '@/modules/emergency/currentCountry';
@@ -35,21 +35,23 @@ export function GuideTopicPage() {
   // Lo que se lee del paso actual: título, instrucciones, pregunta y opciones.
   const spoken = useRef<string[]>([]);
   const fillText = (text: string) => fillGuideText(text, country, lang);
+  // La pregunta y sus opciones: cada opción en su propia frase y numerada («Opción 1. Sí, es seguro.»), así se oye dónde termina una y
+  // empieza la otra (antes iban todas en una frase separadas por comas, y las comas de adentro de cada opción las mezclaban).
+  const spokenQuestion = node
+    ? [
+        node.question ? fillText(node.question[lang]) : '',
+        ...(node.options && node.options.length > 1
+          ? node.options.map((o, i) => t('guides.optionSpoken', { n: i + 1, label: fillText(o.label[lang]).replace(/[.:;,\s]+$/, '') }))
+          : []),
+      ].filter(Boolean)
+    : [];
   spoken.current = node
     ? [
         fillText(node.title[lang]),
         ...node.steps.filter((s) => !s.env || s.env === env).map((s) => (s.dont ? `${t('guides.dontSpoken')} ` : '') + fillText(s.text[lang])),
-        node.question ? fillText(node.question[lang]) : '',
-        node.options && node.options.length > 1
-          ? t('guides.optionsSpoken', {
-              options: node.options.map((o) => fillText(o.label[lang])).join(', '),
-            })
-          : '',
+        ...spokenQuestion,
       ]
     : [];
-
-  // Solo la pregunta y sus opciones («pregunta» / «saltear» al responder por voz).
-  const spokenQuestion = spoken.current.slice(-2).filter(Boolean);
 
   // El recorrido de pasos de esta evaluación (en el estado de la navegación): permite «Volver al paso anterior» si se eligió mal, aunque se haya
   // pasado a otra guía, sin depender del botón «atrás» del teléfono. Al llegar de otro lado (la lista, un enlace) no hay recorrido y no se ofrece.
@@ -157,6 +159,17 @@ export function GuideTopicPage() {
               <span>
                 {t('guides.voice')}: <strong>{voiceOn ? t('guides.toggleOn') : t('guides.toggleOff')}</strong>
               </span>
+            </button>
+          )}
+          {voice && voiceOn && spokenQuestion.length > 0 && (
+            <button
+              className="btn guide-toggle"
+              type="button"
+              data-testid="guide-skip-to-question"
+              onClick={() => (va.active ? va.skipToQuestion() : speak(spokenQuestion, voice, voiceRate, { volume: voiceVolume }))}
+            >
+              <SkipForward size={20} aria-hidden />
+              <span>{t('guides.skipToQuestion')}</span>
             </button>
           )}
           {va.supported && (

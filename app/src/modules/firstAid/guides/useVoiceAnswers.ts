@@ -7,6 +7,7 @@ import {
   grammarList,
   interpret,
   RATES,
+  skipGrammar,
   step,
   Vosk,
   VOLUMES,
@@ -61,16 +62,30 @@ export function useVoiceAnswers(p: Props) {
   const misses = useRef(0);
   /** Se sube con cada paso nuevo: lo que quedó en camino del paso anterior no hace nada. */
   const gen = useRef(0);
+  /** Qué se está escuchando: «skip» mientras la app lee (solo «saltear» / «pregunta»), «main» la respuesta, «confirm» la confirmación. */
+  const mode = useRef<'skip' | 'main' | 'confirm'>('main');
+  /** La app está leyendo (para seguir escuchando «saltear» solo mientras lee). */
+  const reading = useRef(false);
 
   const active = supported && on && ready;
 
-  const listen = useCallback((g: Map<string, VoiceMeaning>) => {
+  const listen = useCallback((g: Map<string, VoiceMeaning>, m: 'main' | 'confirm' = 'main') => {
     const my = gen.current;
     grammar.current = g;
+    mode.current = m;
     setPhase((ph) => (ph === 'confirm' ? ph : 'listening'));
     Vosk.start({ lang: live.current.lang, grammar: grammarList(g), timeoutMs: 8000 }).catch((e: { code?: string }) => {
       if (my !== gen.current) return;
       setPhase(e?.code === 'NO_MIC' ? 'noMic' : 'error');
+    });
+  }, []);
+
+  const listenSkip = useCallback(() => {
+    const my = gen.current;
+    mode.current = 'skip';
+    Vosk.start({ lang: live.current.lang, grammar: grammarList(skipGrammar()), timeoutMs: 120000 }).catch(() => {
+      /* sin micrófono: igual queda el botón «Ir a la pregunta» */
+      void my;
     });
   }, []);
 
@@ -81,16 +96,20 @@ export function useVoiceAnswers(p: Props) {
       void Vosk.stop();
       const { voice, ttsOn: speakOn, rate: r, volume: v } = live.current;
       const next = () => {
+        reading.current = false;
         if (my !== gen.current) return;
         if (confirming) setPhase('confirm');
-        listen(then);
+        listen(then, confirming ? 'confirm' : 'main');
       };
       if (voice && speakOn) {
         if (!confirming) setPhase('speaking');
+        reading.current = true;
         speak(lines, voice, r, { volume: v, onDone: next });
+        // Mientras lee, se puede cortar con «saltear» o «pregunta» (pocas frases: el texto leído casi nunca las dice).
+        if (!confirming) listenSkip();
       } else next();
     },
-    [listen],
+    [listen, listenSkip],
   );
 
   const mainGrammar = useCallback(() => buildGrammar(live.current.options), []);
@@ -111,8 +130,17 @@ export function useVoiceAnswers(p: Props) {
 
   const handle = useCallback(
     (text: string, conf: number) => {
-      const m = interpret(text, conf, grammar.current);
       const st = live.current;
+      if (mode.current === 'skip') {
+        if (!reading.current) return;
+        if (interpret(text, conf, skipGrammar())) {
+          reading.current = false;
+          stopSpeaking();
+          say(st.spokenQuestion, mainGrammar());
+        } else listenSkip();
+        return;
+      }
+      const m = interpret(text, conf, grammar.current);
       if (!m) {
         misses.current += 1;
         if (misses.current < MAX_MISSES) listen(grammar.current);
@@ -168,7 +196,7 @@ export function useVoiceAnswers(p: Props) {
           listen(g);
       }
     },
-    [listen, say, doConfirm, doCancel, update, t],
+    [listen, listenSkip, say, mainGrammar, doConfirm, doCancel, update, t],
   );
 
   // ¿Ya está el modelo? (al abrir la guía con la función prendida).
@@ -247,11 +275,19 @@ export function useVoiceAnswers(p: Props) {
     }
   }, [on, p.lang, update, t]);
 
+  /** «Ir a la pregunta»: corta la lectura y lee solo la pregunta con sus opciones. */
+  const skipToQuestion = useCallback(() => {
+    reading.current = false;
+    stopSpeaking();
+    say(live.current.spokenQuestion, mainGrammar());
+  }, [say, mainGrammar]);
+
   /** «Hablar»: vuelve a escuchar cuando quedó quieto. */
   const listenAgain = useCallback(() => {
     misses.current = 0;
-    listen(live.current.pending ? confirmGrammar() : mainGrammar());
+    if (live.current.pending) listen(confirmGrammar(), 'confirm');
+    else listen(mainGrammar());
   }, [listen, mainGrammar]);
 
-  return { supported, on, active, phase, percent, pending, toggle, listenAgain, confirm: doConfirm, cancel: doCancel };
+  return { supported, on, active, phase, percent, pending, toggle, listenAgain, skipToQuestion, confirm: doConfirm, cancel: doCancel };
 }

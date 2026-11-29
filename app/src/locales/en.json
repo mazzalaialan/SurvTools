@@ -2606,6 +2606,8 @@
   "guides": {
     "voice": "Read the steps aloud",
     "voiceRepeat": "Repeat aloud",
+    "optionSpoken": "{{n}}. {{label}}.",
+    "skipToQuestion": "Go to the question",
     "toggleOn": "on",
     "toggleOff": "off",
     "voiceAnswer": {

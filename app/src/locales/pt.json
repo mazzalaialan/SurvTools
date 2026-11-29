@@ -3960,6 +3960,8 @@
  "guides": {
   "voice": "Ler os passos em voz alta",
   "voiceRepeat": "Repetir em voz alta",
+  "optionSpoken": "{{n}}. {{label}}.",
+  "skipToQuestion": "Ir para a pergunta",
   "toggleOn": "ativado",
   "toggleOff": "desativado",
   "voiceAnswer": {

@@ -70,18 +70,65 @@ export interface VoiceOption {
 /** Frase → qué significa, para una pantalla. */
 export type VoiceMeaning = { kind: 'command'; command: VoiceCommand } | { kind: 'option'; index: number };
 
+/** Palabras que solas no distinguen una opción de otra. */
+const STOPWORDS_ES = new Set(
+  'el la los las un una unos unas de del al a o y e u en con sin por para que se su sus es lo le les me te mi tu ya muy hay está son'.split(' '),
+);
+
+/** Partes de una opción que sirven como respuesta parcial: palabras sueltas (de 4 letras o más) y tramos de hasta 3 palabras que no
+ * terminan en una palabra vacía («es seguro», «brazo o pierna»). Si la opción empieza con «sí» o «no», eso solo también vale. */
+function partials(label: string): string[] {
+  const w = label.split(' ').filter(Boolean);
+  const out = new Set<string>();
+  if (w[0] === 'sí' || w[0] === 'si' || w[0] === 'no') out.add(w[0] === 'si' ? 'sí' : w[0]);
+  for (let i = 0; i < w.length; i++)
+    for (let n = 1; n <= 3 && i + n <= w.length; n++) {
+      const part = w.slice(i, i + n);
+      // Puede empezar con una palabra vacía («es seguro») pero no terminar en una («a la» metía «la» y se confundía con «no»).
+      if (STOPWORDS_ES.has(part[n - 1]!)) continue;
+      if (n === 1 && part[0]!.length < 4) continue;
+      out.add(part.join(' '));
+    }
+  return [...out];
+}
+
+/**
+ * Frases que valen en una pantalla: los comandos, cada opción completa, sus partes que no están en otra opción (respuesta parcial:
+ * «seguro» por «Sí, es seguro»), «sí» / «no» en las respuestas marcadas y «opción uno», «opción dos»…
+ */
 export function buildGrammar(options: VoiceOption[]): Map<string, VoiceMeaning> {
   const m = new Map<string, VoiceMeaning>();
   for (const [phrase, command] of Object.entries(COMMANDS_ES)) m.set(phrase, { kind: 'command', command });
+  const labels = options.map((o) => normalize(o.label));
   options.forEach((o, index) => {
-    const label = normalize(o.label);
+    const label = labels[index]!;
     if (label && !m.has(label)) m.set(label, { kind: 'option', index });
     if (o.answer === 'yes' && !m.has('sí')) m.set('sí', { kind: 'option', index });
     if (o.answer === 'no' && !m.has('no')) m.set('no', { kind: 'option', index });
-    // Con más de dos opciones también vale «opción dos» (las opciones largas son difíciles de decir igual).
-    if (options.length > 2 && index < NUMBERS_ES.length) m.set(`opción ${NUMBERS_ES[index]}`, { kind: 'option', index });
+    // Las opciones se leen numeradas («1. Sí, es seguro.»): vale el número solo o «opción uno».
+    if (options.length > 1 && index < NUMBERS_ES.length) {
+      m.set(`opción ${NUMBERS_ES[index]}`, { kind: 'option', index });
+      if (!m.has(NUMBERS_ES[index]!)) m.set(NUMBERS_ES[index]!, { kind: 'option', index });
+    }
   });
+  // Respuestas parciales: solo las partes de UNA opción (si está en dos, no se sabe cuál es) y que no choquen con un comando.
+  const owners = new Map<string, Set<number>>();
+  labels.forEach((label, index) => {
+    for (const part of partials(label)) {
+      if (!owners.has(part)) owners.set(part, new Set());
+      owners.get(part)!.add(index);
+    }
+  });
+  for (const [part, who] of owners) if (who.size === 1 && !m.has(part)) m.set(part, { kind: 'option', index: [...who][0]! });
   return m;
+}
+
+/** Mientras la app lee: solo se escucha para cortar e ir a la pregunta (pocas frases: el propio texto leído casi nunca las dice). */
+export function skipGrammar(): Map<string, VoiceMeaning> {
+  return new Map<string, VoiceMeaning>([
+    ['saltear', { kind: 'command', command: 'question' }],
+    ['pregunta', { kind: 'command', command: 'question' }],
+  ]);
 }
 
 /** Gramática para confirmar: solo confirmar o cancelar (y «sí» / «no» como sinónimos). */

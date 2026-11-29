@@ -282,7 +282,9 @@ test('guía en voz alta: lee cada paso, se corta al llamar y se repite', async (
   await expect.poll(spoken).toContain('¿El lugar es seguro?');
   const first = await spoken();
   expect(first).toContain('¿Podés acercarte sin ponerte en peligro?');
-  expect(first).toContain('Opciones, Sí, es seguro, No.');
+  // Cada opción en su propia frase y numerada: se oye dónde termina una y empieza la otra.
+  expect(first).toContain('1. Sí, es seguro.');
+  expect(first).toContain('2. No.');
 
   // Los «No hacer» se leen con el aviso delante (si no, la voz los diría como una instrucción más). La síntesis cambia «:» por una pausa («,»).
   await page.goto('/#/first-aid/guides/unconscious');

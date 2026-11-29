@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGrammar, confirmGrammar, grammarList, interpret, normalize, RATES, step, VOLUMES } from './voiceAnswer';
+import { buildGrammar, confirmGrammar, grammarList, interpret, normalize, RATES, skipGrammar, step, VOLUMES } from './voiceAnswer';
 
 describe('responder por voz', () => {
   const g = buildGrammar([
@@ -24,6 +24,35 @@ describe('responder por voz', () => {
     expect(list).toContain('[unk]');
     expect(list).not.toContain('a la pregunta');
     expect(list).toContain('pregunta');
+  });
+
+  it('acepta respuestas parciales que distinguen una sola opción', () => {
+    const g2 = buildGrammar([
+      { label: 'Sí, es seguro', answer: 'yes' },
+      { label: 'No', answer: 'no' },
+    ]);
+    expect(interpret('seguro', 0.9, g2)).toEqual({ kind: 'option', index: 0 });
+    expect(interpret('es seguro', 0.9, g2)).toEqual({ kind: 'option', index: 0 });
+    expect(interpret('sí', 0.9, g2)).toEqual({ kind: 'option', index: 0 });
+    expect(interpret('opción dos', 0.9, g2)).toEqual({ kind: 'option', index: 1 });
+    expect(interpret('uno', 0.9, g2)).toEqual({ kind: 'option', index: 0 });
+    expect(grammarList(g2)).not.toContain('es');
+    // Una palabra que está en dos opciones no sirve para elegir.
+    const g3 = buildGrammar([{ label: 'Sangra poco' }, { label: 'Sangra mucho' }, { label: 'No sangra' }]);
+    expect(interpret('sangra', 0.9, g3)).toBeNull();
+    expect(interpret('poco', 0.9, g3)).toEqual({ kind: 'option', index: 0 });
+    expect(grammarList(buildGrammar([{ label: 'Con sol' }, { label: 'Sin luz' }]))).not.toContain('sol'); // menos de 4 letras sola
+    expect(grammarList(buildGrammar([{ label: 'Con sol' }, { label: 'Sin luz' }]))).not.toContain('con');
+    expect(interpret('sangra poco', 0.9, g3)).toEqual({ kind: 'option', index: 0 });
+    expect(interpret('mucho', 0.9, g3)).toEqual({ kind: 'option', index: 1 });
+    expect(interpret('no', 0.9, g3)).toEqual({ kind: 'option', index: 2 });
+  });
+
+  it('mientras lee, solo se puede saltear a la pregunta', () => {
+    const s = skipGrammar();
+    expect(interpret('saltear', 0.9, s)).toEqual({ kind: 'command', command: 'question' });
+    expect(interpret('pregunta', 0.9, s)).toEqual({ kind: 'command', command: 'question' });
+    expect(interpret('sí', 0.9, s)).toBeNull();
   });
 
   it('con más de dos opciones vale «opción N»', () => {

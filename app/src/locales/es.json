@@ -2605,6 +2605,8 @@
   "guides": {
     "voice": "Leer los pasos en voz alta",
     "voiceRepeat": "Repetir en voz alta",
+    "optionSpoken": "{{n}}. {{label}}.",
+    "skipToQuestion": "Ir a la pregunta",
     "toggleOn": "activado",
     "toggleOff": "desactivado",
     "voiceAnswer": {
@@ -2623,7 +2625,7 @@
       "volumeMax": "Ya está al máximo. Subí el volumen del teléfono.",
       "noMic": "Sin permiso de micrófono: dalo en los Ajustes de Android para responder por voz.",
       "error": "No se pudo escuchar.",
-      "help": "Decí la respuesta, «más rápido», «más lento», «pregunta», «más fuerte», «más bajo», «repetir» o «atrás». Experimental: los botones siempre andan."
+      "help": "Decí la respuesta (o su número: «uno», «dos»), «saltear» para ir a la pregunta, «más rápido», «más lento», «más fuerte», «más bajo», «repetir» o «atrás». Experimental: los botones siempre andan."
     },
     "cprMetronome": {
       "title": "Metrónomo de compresiones",
