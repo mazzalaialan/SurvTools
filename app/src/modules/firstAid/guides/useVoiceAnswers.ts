@@ -27,6 +27,18 @@ type Pending = { kind: 'option'; index: number; label: string } | { kind: 'back'
  * pronuncia «confirmo» mientras el micrófono lo está escuchando). */
 let confirmTaught = false;
 
+/** Pausa entre que la voz termina y el micrófono empieza (eco de la última palabra). */
+const ECHO_GAP_MS = 400;
+/** El mismo comando de la herramienta dentro de este tiempo se ignora (era el eco de la propia voz, no la persona). */
+const TOOL_REPEAT_MS = 2500;
+let lastTool = { action: '', at: 0 };
+function repeatedTool(action: string): boolean {
+  const now = Date.now();
+  const repeated = lastTool.action === action && now - lastTool.at < TOOL_REPEAT_MS;
+  lastTool = { action, at: now };
+  return repeated;
+}
+
 /** Cuántas veces seguidas se vuelve a escuchar sin entender nada antes de dejar el micrófono quieto (batería y ruido). */
 const MAX_MISSES = 3;
 
@@ -101,7 +113,7 @@ export function useVoiceAnswers(p: Props) {
 
   /** Dice algo (si la lectura está activada) y después escucha con la gramática dada. Nunca escucha mientras habla. */
   const say = useCallback(
-    (lines: string[], then: Map<string, VoiceMeaning>, confirming = false, barge = false) => {
+    (lines: string[], then: Map<string, VoiceMeaning>, confirming = false, barge = false, quiet = false) => {
       const my = gen.current;
       void Vosk.stop();
       const { voice, ttsOn: speakOn, rate: r, volume: v } = live.current;
@@ -109,14 +121,16 @@ export function useVoiceAnswers(p: Props) {
         reading.current = false;
         if (my !== gen.current) return;
         if (confirming) setPhase('confirm');
-        listen(then, confirming ? 'confirm' : 'main');
+        // Una pausa corta antes de escuchar: la voz de Android a veces avisa que terminó un poco antes de callarse, y el micrófono
+        // tomaba la última palabra (al decir «pitido», la app decía «Pitido» y se lo volvía a pedir a sí misma).
+        setTimeout(() => my === gen.current && listen(then, confirming ? 'confirm' : 'main'), ECHO_GAP_MS);
       };
       if (voice && speakOn) {
         if (!confirming) setPhase('speaking');
         reading.current = true;
         speak(lines, voice, r, { volume: v, onDone: next });
         // Mientras lee, se puede cortar con «saltear» o «pregunta» (pocas frases: el texto leído casi nunca las dice).
-        if (!confirming) listenSkip();
+        if (!confirming && !quiet) listenSkip();
         // Mientras pide la confirmación, ya se puede decir «confirmo» o «cancelar» sin esperar a que termine. Solo esas dos: «sí» y «no»
         // recién al terminar, porque la propia voz repite la opción («Entendí: no») y el micrófono la podría tomar.
         // (No la primera vez: la explicación larga sí dice «confirmo».)
@@ -154,7 +168,7 @@ export function useVoiceAnswers(p: Props) {
         const sm = interpret(text, conf, skipGrammar(st.toolPhrases));
         if (sm?.kind === 'tool') {
           // Mientras lee: se hace sin cortar la lectura (p. ej. «empezar» el metrónomo apenas se oye el paso).
-          st.runTool?.(sm.action);
+          if (!repeatedTool(sm.action)) st.runTool?.(sm.action);
           listenSkip();
         } else if (sm) {
           reading.current = false;
@@ -179,8 +193,13 @@ export function useVoiceAnswers(p: Props) {
       }
       const g = grammar.current;
       if (m.kind === 'tool') {
+        if (repeatedTool(m.action)) {
+          listen(g);
+          return;
+        }
         const msg = st.runTool?.(m.action) ?? '';
-        if (msg) say([msg], g);
+        // `quiet`: mientras dice lo elegido («Pitido») no se escucha, o la app se oiría a sí misma y lo volvería a pedir.
+        if (msg) say([msg], g, false, false, true);
         else listen(g);
         return;
       }
