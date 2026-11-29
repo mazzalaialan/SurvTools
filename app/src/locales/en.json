@@ -2917,6 +2917,15 @@
     "restoreHint": "Notices you hid with \"Got it\" (safety, radio, knots, etc.) show up again."
   },
   "settings": {
+    "voiceModel": {
+      "title": "Voice pack",
+      "name": "Voice in {{lang}}",
+      "download": "Download the “{{name}}” pack",
+      "delete": "Ready. Tap to delete the “{{name}}” pack",
+      "deleteAsk": "Delete the {{lang}} voice pack ({{mb}} MB)? You will need to download it again to answer by voice.",
+      "hint": "To answer the first-aid guide by voice, offline (experimental). Spanish only for now.",
+      "error": "Could not download the voice pack. Try again with a connection."
+    },
     "verifyCountryMissing": "The chosen country ({{country}}) is not complete on this phone: {{count}} files are missing ({{size}}).",
     "verifyCountryStale": "The chosen country ({{country}}) has newer data to update ({{count}} files, {{size}}).",
     "verifyCountryDo": "Download what is missing",

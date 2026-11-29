@@ -2916,6 +2916,15 @@
     "restoreHint": "Los avisos que ocultaste con «Entendido» (seguridad, radio, nudos, etc.) vuelven a aparecer."
   },
   "settings": {
+    "voiceModel": {
+      "title": "Paquete de voz",
+      "name": "Voz en {{lang}}",
+      "download": "Bajar el paquete «{{name}}»",
+      "delete": "Listo. Tocá para borrar el paquete «{{name}}»",
+      "deleteAsk": "¿Borrar el paquete de voz en {{lang}} ({{mb}} MB)? Para responder por voz hay que volver a bajarlo.",
+      "hint": "Para responder por voz la guía de primeros auxilios, sin conexión (experimental). Por ahora solo en español.",
+      "error": "No se pudo bajar el paquete de voz. Probá de nuevo con conexión."
+    },
     "verifyCountryMissing": "El país elegido ({{country}}) no está completo en este teléfono: faltan {{count}} archivos ({{size}}).",
     "verifyCountryStale": "El país elegido ({{country}}) tiene datos más nuevos para actualizar ({{count}} archivos, {{size}}).",
     "verifyCountryDo": "Bajar lo que falta",

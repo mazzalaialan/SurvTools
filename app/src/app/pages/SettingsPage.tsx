@@ -29,6 +29,7 @@ import { roundForDusk } from '@/core/settings/theme';
 import { serverIsDown, serverMaps, type MapSourceMode, type ServerMaps } from '@/modules/maps/sources';
 import { CountryPackPicker } from '@/modules/emergency/CountryPackPicker';
 import { Segmented } from '@/ui/Segmented';
+import { VoiceModelField } from '@/modules/firstAid/guides/VoiceModelField';
 import { Collapsible } from '@/ui/Collapsible';
 import { gpsErrorText } from '@/core/geo/gpsText';
 import { NewPasswordForm } from '@/ui/NewPasswordForm';
@@ -101,6 +102,8 @@ export function SettingsPage() {
             void update({ language });
           }}
         />
+        {/* Paquete de voz por idioma (responder la guía de primeros auxilios por voz): descarga aparte, solo en la APK. */}
+        <VoiceModelField />
         <CountryPackPicker />
         <p className="hint" style={{ margin: 0 }}>{t('country.hint')}</p>
         <Segmented

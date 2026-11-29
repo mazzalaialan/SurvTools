@@ -5,6 +5,7 @@ import {
   buildGrammar,
   bargeConfirmGrammar,
   confirmGrammar,
+  downloadVoiceModel,
   grammarList,
   interpret,
   normalize,
@@ -357,12 +358,7 @@ export function useVoiceAnswers(p: Props) {
         if (!window.confirm(t('guides.voiceAnswer.downloadAsk', { mb: model.mb }))) return;
         setPercent(0);
         setPhase('downloading');
-        const h = await Vosk.addListener('progress', (r) => setPercent(r.percent));
-        try {
-          await Vosk.download({ lang, url: model.url });
-        } finally {
-          void h.remove();
-        }
+        await downloadVoiceModel(lang, setPercent);
       }
       setReady(true);
       await update({ guideVoiceAnswer: true });

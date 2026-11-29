@@ -42,6 +42,15 @@ function visit(name, from) {
 
 const app = pkgOf(root);
 for (const dep of Object.keys(app.dependencies ?? {})) visit(dep, root);
+// Lo que viaja en la APK sin pasar por npm (dependencias de Gradle) y lo que se baja aparte: se cargan a mano, con el texto de la
+// Apache-2.0 que ya trae otro paquete (es el mismo texto para todos).
+const apache = [...seen.values()].find((p) => p.license === 'Apache-2.0' && p.text.length > 5000)?.text ?? 'Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0';
+const NATIVE = [
+  { name: 'vosk-android (reconocimiento de voz sin conexión, APK)', version: '0.3.75', license: 'Apache-2.0', url: 'https://github.com/alphacep/vosk-api', copyright: 'Copyright 2019-2025 Alpha Cephei Inc.' },
+  { name: 'JNA (Java Native Access, APK)', version: '5.18.1', license: 'Apache-2.0 OR LGPL-2.1', url: 'https://github.com/java-native-access/jna', copyright: 'Copyright (c) 2007-2025 Timothy Wall and JNA contributors. Se usa bajo la Apache-2.0.' },
+  { name: 'Modelo de voz vosk-model-small-es-0.42 (descarga aparte)', version: '0.42', license: 'Apache-2.0', url: 'https://alphacephei.com/vosk/models', copyright: 'Copyright Alpha Cephei Inc. Consultado el 2026-11-28.' },
+];
+for (const n of NATIVE) seen.set(n.name, { name: n.name, version: n.version, license: n.license, url: n.url, text: `${n.copyright}\n\n${apache}` });
 const list = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(join(root, 'src/core/third-party-licenses.json'), JSON.stringify(list));
 console.log(`${list.length} paquetes; sin texto de licencia: ${list.filter((p) => !p.text).map((p) => p.name).join(', ') || 'ninguno'}`);

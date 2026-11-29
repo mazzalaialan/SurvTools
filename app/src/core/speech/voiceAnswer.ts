@@ -30,6 +30,19 @@ export const VOSK_MODELS = {
 } as const;
 export type VoiceLang = keyof typeof VOSK_MODELS;
 
+/** Baja el modelo de un idioma (descarga aparte, decisión del dueño), avisando el avance de 0 a 100. */
+export async function downloadVoiceModel(lang: VoiceLang, onProgress: (percent: number) => void): Promise<void> {
+  const h = await Vosk.addListener('progress', (r) => onProgress(r.percent));
+  try {
+    await Vosk.download({ lang, url: VOSK_MODELS[lang].url });
+  } finally {
+    void h.remove();
+  }
+}
+
+/** ¿Hay reconocimiento de voz en esta plataforma? (solo la APK de Android). */
+export const voiceModelsAvailable = () => Capacitor.getPlatform() === 'android';
+
 /** ¿Se puede responder por voz en este idioma y plataforma? (solo la APK de Android y, por ahora, español). */
 export function voiceAnswerSupported(lang: string): lang is VoiceLang {
   return Capacitor.getPlatform() === 'android' && lang in VOSK_MODELS;

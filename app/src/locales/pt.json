@@ -4319,6 +4319,15 @@
   "restoreHint": "Os avisos que você ocultou com «Entendi» (segurança, rádio, nós, etc.) voltam a aparecer."
  },
  "settings": {
+  "voiceModel": {
+   "title": "Pacote de voz",
+   "name": "Voz em {{lang}}",
+   "download": "Baixar o pacote «{{name}}»",
+   "delete": "Pronto. Toque para apagar o pacote «{{name}}»",
+   "deleteAsk": "Apagar o pacote de voz em {{lang}} ({{mb}} MB)? Para responder por voz será preciso baixá-lo de novo.",
+   "hint": "Para responder ao guia de primeiros socorros por voz, sem conexão (experimental). Por enquanto só em espanhol.",
+   "error": "Não foi possível baixar o pacote de voz. Tente de novo com conexão."
+  },
   "verifyCountryMissing": "O país escolhido ({{country}}) não está completo neste celular: faltam {{count}} arquivos ({{size}}).",
   "verifyCountryStale": "O país escolhido ({{country}}) tem dados mais novos para atualizar ({{count}} arquivos, {{size}}).",
   "verifyCountryDo": "Baixar o que falta",

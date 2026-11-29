@@ -313,3 +313,10 @@ Se usan para el asistente «Armar botiquín» (`app/src/modules/firstAid/kitTemp
 ## Fotos de los cultivos de Huerta (2026-11-28)
 
 43 fotos de Wikimedia Commons (`tools/garden-data/photos.mjs`, créditos en `app/src/modules/garden/crop-photos.json`, visibles debajo de cada foto): 4 dominio público, 1 CC0, 12 CC BY y 26 CC BY-SA. **CC BY-SA aceptada para estas fotos** por decisión del dueño (2026-11-28), como las de Fauna, Pesca y Granja: se muestran con autor, licencia y enlace a la página original, y quien las reutilice debe compartirlas con la misma licencia.
+
+## Reconocimiento de voz de la guía de primeros auxilios (Vosk, 2026-11-28)
+
+- **Biblioteca:** `com.alphacephei:vosk-android` 0.3.75 (Maven Central, Apache-2.0) y JNA 5.18.1 (Apache-2.0 o LGPL-2.1; se usa bajo la Apache-2.0). Van dentro de la APK, solo procesadores ARM (~7 MB).
+- **Modelo de español:** `vosk-model-small-es-0.42` (39 MB, Apache-2.0), <https://alphacephei.com/vosk/models>, consultado el 2026-11-28. **Descarga aparte por idioma** (decisión del dueño): Ajustes → Idioma → «Paquete de voz», o al activar «Responder por voz» en la guía. Hoy se baja del sitio de Alpha Cephei; **pendiente: alojarlo en el servidor propio** con el sitio oficial como respaldo.
+- **Crédito:** los tres figuran en «Licencias y créditos» (`scripts/third-party-licenses.mjs`, lista `NATIVE`).
+- **Medición:** `tools/voz-vosk/` (voces de Piper es_AR-daniela-high, CC BY-SA, y es_ES-davefx-medium, solo para generar audio de prueba; no van en la app). Resultados en `docs/investigaciones/guia-respuesta-por-voz.md`.
