@@ -1,5 +1,26 @@
 # Pendientes de VikArg
 
+## RELEVO (2026-11-28, versión publicada 0.132.0): LEER PRIMERO
+
+**Publicado:** 0.129.0 → 0.132.0 (producción al día, APK en el teléfono del dueño). Pruebas al publicar la 0.132.0: app 1226, servidor 329, e2e 192, sin fallas.
+
+**Hecho del 2026-11-27 al 2026-11-28:**
+- **Fauna:** 20 fichas de fauna marina y costera (con qué hacer ante un animal varado), ardillas (vientre rojo invasora, Yungas y misionera), arreglo de GBIF (descarta coincidencias de rango superior), «Ver en pantalla grande» por zona y por categoría (botón a la vista en la barra plegada), fichas grandes en «Fauna en mi zona», Especies primero, permiso arriba y mapa por departamentos plegado con selector.
+- **Animales de granja (sección nueva, `docs/GRANJA.md`):** 18 especies con fuente por dato, «Dónde se crían» (existencias oficiales por departamento), calculadora (huevos, carne, leche, miel), calendario (84 tareas), «Mis animales» con corrales y grupos de animales (rediseñado con UX), producción sincronizada con el inventario y «Deshacer», avisos de calor, frío e ITH de vacas en la app y con la app cerrada (servidor, tabla `farm_places`), «En la huerta», urgencias veterinarias (primera tarjeta).
+- **Plantas (antes Huerta, `docs/PLANTAS.md`):** grupos Huerta y Plantas silvestres; fotos de los 43 cultivos (ficha, calendario y cuadros del cantero con nombre); «Qué conviene plantar» por acción, con buscador, «Otros cultivos» y «Otra planta» con nombre propio; canteros y corrales con ubicación del Inventario (el waypoint propio es la alternativa); aviso de última helada; Plantas silvestres como descarga aparte (`plants-AR.json`, botón de hoja en Ajustes → País): 120 venenosas, comestibles y frutales con deslizador de fotos (planta, fruto, flor, hojas), «Plantas en mi zona», llamar al Centro de Intoxicaciones con un toque.
+- **Pesca:** e2e inestable arreglada, selector de peces con buscador en el mapa, GPS solo al tocar «Mi ubicación», permiso arriba en el tramo, etiqueta de regla con texto en cada pez, marea roja plegada en la lista.
+- **Revisión de UX (dos agentes) aplicada en las cuatro secciones**, con las decisiones del dueño (Urgencias primera, aviso de Granja solo en portada y fichas, nombres unificados «Especies», etc.).
+
+**Lo que falta (en orden sugerido):**
+1. **Hongos** (sección nueva, siempre aclarando que no son fáciles de identificar).
+2. **Plantas:** validación de un botánico (fichas silvestres) y de alguien de salud («no provocar el vómito» contra el Manual de 2002); distribución de 42 venenosas sin confirmar; 9 frutales sin fuente; «palo amarillo» sin identificar; pedir acceso a las guías de tóxicas de la UBA y CONICET Mendoza (anti-bot); frutos de comestibles y fotos dudosas (azalea, mil-hombres, tejo, cizania, mío-mío…); fotos flojas de Huerta (achicoria, maíz amiláceo…). Idea a revisar: «Mi refugio».
+3. **Granja:** límites de burro, mula, pato, ganso, pavo y calor de llama/alpaca; WhatsApp de SENASA, notificables vigentes, tilapia, RENACUA familiar, carne de burro, calendario de aftosa 2027; fotos de otro país.
+4. **Fauna y Pesca:** leyes de Chubut (prensa), categorías que no coinciden, CITES de ñandú/vicuña/guanaco y yacaré, norma de Mendoza, insectos, zonas de Tucumán y Formosa, fotos flojas; respuestas de Río Negro, Chubut, Santa Cruz y Tierra del Fuego.
+5. **Revisar** si el script de pausa de la e2e incluye el conversor de la biblioteca.
+6. **De antes:** nudos y datos de cultivos, validación médica de primeros auxilios, guía por voz, Supervivencia (trampas) y Fuego, MIDI del metrónomo de RCP, revisión de la biblioteca, países nuevos, hidroponía.
+
+El detalle de cada punto está más abajo (notas fechadas) y en `docs/GRANJA.md` y `docs/PLANTAS.md`.
+
 ## RELEVO (2026-11-21, versión publicada 0.103.0): LEER PRIMERO
 
 **Publicado y en producción: 0.103.0** (release `v0.103.0` con su APK; el aviso de actualización NO se mandó). Pruebas: servidor 293, app 1150, e2e 182 (3 saltadas por diseño) y 6 de actualización (`--workers=1`). **Qué trae desde la 0.102.0:** (1) **Ajustes**: Notificaciones y Copia de seguridad/transferencia en desplegables cerrados con el estado a la vista; «Conectado al servidor» sin la URL salvo que se abran las Conexiones (7 toques a la versión); Rojo nocturno automático y Eliminar mi cuenta en desplegables; (2) **altura y desnivel de los recorridos solo con el GPS alisado** (media recortada a ±100 m, saldo cerrado, altura mínima y máxima de la serie alisada; los recorridos grabados se recalculan una vez, `elevationV = 5`): una caminata llana real pasó de +121/−126 m a +21/−24 m; ver la decisión final y sus límites en la nota «Desnivel inflado por el ruido del GPS» más abajo (el mapa de terreno NO se usa para poner valores). La nota siguiente describe la 0.102.0, base de esta.
