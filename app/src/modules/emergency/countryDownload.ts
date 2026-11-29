@@ -64,9 +64,12 @@ export async function faunaPackState(country: Country, force = false): Promise<{
   return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0), total: all.reduce((n, f) => n + fileBytes(f), 0) };
 }
 
-/** Plantas silvestres (venenosas, comestibles y frutales): otra descarga aparte, con su botón con una hoja. */
+/**
+ * Plantas silvestres (venenosas, comestibles y frutales) y hongos (mortales, tóxicos y comestibles): otra descarga aparte, con su botón
+ * con una hoja. Los hongos van en su propio archivo pero se bajan y se borran junto con las plantas (comparten zona, avisos y fuente).
+ */
 export function plantsFiles(country: Country): string[] {
-  return fileBytes(`plants-${country}.json`) > 0 ? [`plants-${country}.json`] : [];
+  return [`plants-${country}.json`, `fungi-${country}.json`].filter((f) => fileBytes(f) > 0);
 }
 
 /** Cómo está el paquete de plantas de un país (null si el país no tiene). */

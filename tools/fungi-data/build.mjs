@@ -1,0 +1,123 @@
+/**
+ * Hongos (docs/HONGOS.md): mortales, tóxicos y comestibles de Argentina, para reconocerlos (nunca para comerlos por una foto). Arma el
+ * paquete aparte app/public/data/fungi-AR.json (se baja junto con las plantas silvestres, botón de la hoja en Ajustes → País) y copia las
+ * fotos a app/public/fungi/. Datos de trabajo en ~/vikarg-fishing-work/hongos/ (especies-*.json, imagenes-*.json, listas/<id>.webp,
+ * generalidades.json) y los registros de GBIF por departamento en gbif/presencia.json
+ * (`node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/hongos Fungi`).
+ *
+ * Uso: node tools/fungi-data/build.mjs ~/vikarg-fishing-work/hongos
+ *
+ * Licencias: textos propios con sus fuentes (Ministerio de Salud, CIEFAP, INTA, CONICET, universidades), que se citan sin copiar;
+ * fotos de Wikimedia Commons o iNaturalist (CC0, dominio público, CC BY o CC BY-SA) con autor y licencia; registros de GBIF.org solo
+ * como cantidades por zona.
+ */
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = (f) => fileURLToPath(new URL(f, import.meta.url));
+const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
+const dir = process.argv[2];
+if (!dir || !existsSync(dir)) {
+  console.error('Uso: node tools/fungi-data/build.mjs <carpeta de hongos>');
+  process.exit(1);
+}
+// Los tóxicos primero: si una especie está en las dos listas, gana la ficha de tóxico (lo más prudente).
+const files = readdirSync(dir)
+  .filter((f) => /^especies-.*\.json$/.test(f))
+  .sort((a, b) => (b.includes('toxic') ? 1 : 0) - (a.includes('toxic') ? 1 : 0));
+const credits = Object.assign({}, ...readdirSync(dir).filter((f) => /^imagenes-.*\.json$/.test(f)).map((f) => read(join(dir, f))));
+const presence = existsSync(join(dir, 'gbif', 'presencia.json')) ? read(join(dir, 'gbif', 'presencia.json')) : null;
+const general = existsSync(join(dir, 'generalidades.json')) ? read(join(dir, 'generalidades.json')) : null;
+const out = here('../../app/public/fungi/');
+mkdirSync(out, { recursive: true });
+
+/** Campos de cada ficha, en el orden en que se muestran (los que no tiene una ficha se omiten). */
+export const FIELDS = [
+  'como_reconocerlo',
+  'se_confunde_con',
+  'sindrome',
+  'latencia',
+  'sintomas',
+  'que_hacer',
+  'toxico_para_animales',
+  'como_se_come',
+  'precaucion',
+  'donde_crece',
+  'distribucion',
+  'temporada',
+  'normas',
+  'en_supervivencia',
+];
+/** Autor de la foto, limpio: sin enlaces ni mails (regla del proyecto). */
+const cleanAuthor = (x) =>
+  String(x ?? '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\s*(I.d |I would|appreciate|please|mail me|e-?mail)[\s\S]*$/i, '')
+    .replace(/\S+@\S+/g, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80) || 'Wikimedia Commons';
+/** Un campo puede venir como texto, lista u objeto (según el investigador): queda en texto. */
+const txt = (v) =>
+  typeof v === 'string'
+    ? v
+    : Array.isArray(v)
+      ? v.map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? Object.values(x).filter((y) => typeof y === 'string').join(': ') : '')).filter(Boolean).join(' ')
+      : v && typeof v === 'object'
+        ? Object.values(v).filter((x) => typeof x === 'string').join(' ')
+        : '';
+const confidence = (c) => (typeof c === 'string' ? c : c && typeof c === 'object' ? Object.entries(c).map(([k, v]) => `${k}: ${v}`).join(' · ') : undefined);
+const GROUP = { mortal: 'deadly', toxico: 'toxic', tóxico: 'toxic', comestible: 'edible' };
+const sources = (list) => (list ?? []).map((s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha, license: s.licencia }));
+
+const seen = new Set();
+const species = [];
+for (const f of files) {
+  for (const sp of read(join(dir, f)).especies ?? []) {
+    if (seen.has(sp.id)) continue;
+    const group = GROUP[String(sp.grupo ?? '').toLowerCase()];
+    if (!group) {
+      console.warn(`  ${sp.id}: grupo desconocido «${sp.grupo}», se omite`);
+      continue;
+    }
+    seen.add(sp.id);
+    let image;
+    if (existsSync(join(dir, 'listas', `${sp.id}.webp`))) {
+      copyFileSync(join(dir, 'listas', `${sp.id}.webp`), join(out, `${sp.id}.webp`));
+      image = `${sp.id}.webp`;
+    }
+    const c = credits[sp.id];
+    species.push({
+      id: sp.id,
+      group,
+      name: sp.nombre,
+      aka: Array.isArray(sp.otros_nombres) ? (sp.otros_nombres.length ? sp.otros_nombres : undefined) : sp.otros_nombres ? String(sp.otros_nombres).split(/[,;]\s*/) : undefined,
+      scientific: sp.cientifico,
+      family: sp.familia,
+      origin: sp.origen,
+      fields: FIELDS.map((k) => [k, txt(sp[k])]).filter(([, v]) => v),
+      sources: sources(sp.fuentes),
+      confidence: confidence(sp.confianza),
+      image,
+      imageCredit: c ? { author: cleanAuthor(c.credit), license: c.license, url: c.url } : undefined,
+      presence: presence?.species?.[sp.id]?.depts,
+    });
+  }
+}
+const generalPoints = (general?.puntos ?? []).map((p) => ({ topic: p.tema, text: txt(p.texto), sources: sources(p.fuentes) })).filter((p) => p.text);
+// Paquete aparte: se baja junto con las plantas silvestres (Ajustes → País, botón de la hoja).
+const file = here('../../app/public/data/fungi-AR.json');
+writeFileSync(
+  file,
+  JSON.stringify({
+    date: new Date().toISOString().slice(0, 10),
+    presenceSource: presence ? { name: presence.source, date: presence.date } : undefined,
+    general: generalPoints,
+    species,
+  }),
+);
+const by = (g) => species.filter((s) => s.group === g).length;
+const photos = species.filter((s) => s.image).length;
+console.log(`${species.length} hongos (mortales ${by('deadly')}, tóxicos ${by('toxic')}, comestibles ${by('edible')}; ${photos} con foto; ${generalPoints.length} puntos generales) → ${file} (${Math.round(readFileSync(file).length / 1024)} KB)`);

@@ -113,6 +113,9 @@ const FishSurvivalPage = page(() => import('@/modules/fishing/FishSurvivalPage')
 const PlantsListPage = page(() => import('@/modules/plants/PlantsPages').then((m) => ({ default: m.PlantsListPage })));
 const PlantDetailPage = page(() => import('@/modules/plants/PlantsPages').then((m) => ({ default: m.PlantDetailPage })));
 const PlantsZonePage = page(() => import('@/modules/plants/PlantsPages').then((m) => ({ default: m.PlantsZonePage })));
+const FungiListPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiListPage })));
+const FungusDetailPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungusDetailPage })));
+const FungiZonePage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiZonePage })));
 const FarmHomePage = page(() => import('@/modules/farm/FarmPages').then((m) => ({ default: m.FarmHomePage })));
 const FarmSpeciesPage = page(() => import('@/modules/farm/FarmPages').then((m) => ({ default: m.FarmSpeciesPage })));
 const FarmSpeciesDetailPage = page(() => import('@/modules/farm/FarmPages').then((m) => ({ default: m.FarmSpeciesDetailPage })));
@@ -244,6 +247,9 @@ const router = createHashRouter([
       { path: '/plants', element: <PlantsListPage /> },
       { path: '/plants/zone', element: <PlantsZonePage /> },
       { path: '/plants/:id', element: <PlantDetailPage /> },
+      { path: '/fungi', element: <FungiListPage /> },
+      { path: '/fungi/zone', element: <FungiZonePage /> },
+      { path: '/fungi/:id', element: <FungusDetailPage /> },
       { path: '/farm', element: <FarmHomePage /> },
       { path: '/farm/species', element: <FarmSpeciesPage /> },
       { path: '/farm/species/:id', element: <FarmSpeciesDetailPage /> },

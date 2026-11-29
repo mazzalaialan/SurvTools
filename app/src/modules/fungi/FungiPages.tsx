@@ -1,0 +1,409 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { AlertTriangle, Images, Loader2, Skull, Sprout, TriangleAlert, Utensils } from 'lucide-react';
+import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
+import { Collapsible } from '@/ui/Collapsible';
+import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
+import { Gate, ZoneMap } from '@/modules/fauna/FaunaPages';
+import { locateDept, type FaunaData } from '@/modules/fauna/fauna';
+import { useSettings } from '@/core/settings/settings';
+import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
+import { formatBytes } from '@/modules/emergency/countryDownload';
+import { FUNGI_COUNTRIES, FUNGUS_GROUPS, fungusName, hasFungiData, loadFungiData, type FungiData, type Fungus, type FungusGroup } from './fungi';
+
+/**
+ * Hongos (docs/HONGOS.md): mortales, tóxicos y comestibles de Argentina, para RECONOCERLOS. La regla de toda la sección: los hongos no
+ * son fáciles de identificar y no se comen por una foto. El aviso va arriba en todas las pantallas; los mortales y tóxicos llevan qué
+ * hacer y el Centro Nacional de Intoxicaciones; los comestibles, primero con qué se confunden.
+ * Los datos vienen en fungi-<PAÍS>.json, que se baja junto con las plantas silvestres (Ajustes → País, botón de la hoja).
+ */
+
+const FungiCtx = createContext<FungiData | null>(null);
+const useFungiData = () => useContext(FungiCtx)!;
+type GateState = { status: 'loading' } | { status: 'none' } | { status: 'missing' } | { status: 'notDownloaded' } | { status: 'ready'; data: FungiData };
+
+/** Lee el paquete de hongos del país; si no está guardado, ofrece bajarlo (es el mismo paquete que las plantas silvestres). */
+function FungiGate({ children }: { children: ReactNode }) {
+  const { t, i18n } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
+  const { plants, busyPlants, downloadPlants, check } = useCountryPackStore();
+  const version = useCountryPackStore((s) => (s.busyPlants ? -1 : JSON.stringify(s.plants[country] ?? null)));
+  const [state, setState] = useState<GateState>({ status: 'loading' });
+  useEffect(() => {
+    void check();
+  }, [check]);
+  useEffect(() => {
+    if (!FUNGI_COUNTRIES.includes(country)) {
+      setState({ status: 'none' });
+      return;
+    }
+    let alive = true;
+    void hasFungiData(country).then(async (stored) => {
+      if (!stored) {
+        if (alive) setState({ status: 'notDownloaded' });
+        return;
+      }
+      const d = await loadFungiData(country);
+      if (alive) setState(d ? { status: 'ready', data: d } : { status: 'missing' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [country, version]);
+  if (state.status === 'loading') return <p className="muted">{t('fungi.loading')}</p>;
+  if (state.status === 'none') return <p className="muted">{t('fungi.noCountry')}</p>;
+  if (state.status === 'ready') return <FungiCtx.Provider value={state.data}>{children}</FungiCtx.Provider>;
+  const f = plants[country];
+  const busy = busyPlants === country;
+  const size = f ? formatBytes(f.state === 'missing' ? f.total : f.bytes || f.total, i18n.language) : '';
+  return (
+    <div className="card stack" data-testid="fungi-pack-offer">
+      <p>{navigator.onLine ? t('fungi.pack.offer', { country: t(`country.${country}`) }) : t('fungi.missing')}</p>
+      <div>
+        <button className="btn btn-primary" type="button" disabled={busy || !navigator.onLine} onClick={() => void downloadPlants(country)} data-testid="fungi-pack-get">
+          {busy ? <Loader2 size={18} className="spin" aria-hidden /> : <Sprout size={18} aria-hidden />} {busy ? t('plants.pack.downloading') : t('fungi.pack.get')}
+          {size && !busy ? ` (${size})` : ''}
+        </button>
+      </div>
+      <p className="muted small">{t('fungi.pack.hint')}</p>
+    </div>
+  );
+}
+
+const ICON = { deadly: Skull, toxic: TriangleAlert, edible: Utensils };
+const photoSrc = (f: Fungus) => (f.image ? `${import.meta.env.BASE_URL}fungi/${f.image}` : undefined);
+const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** Aviso fijo de toda la sección (arriba en cada pantalla). */
+export function FungiNotice() {
+  const { t } = useTranslation();
+  return (
+    <div className="fauna-warning" data-status="prohibida" role="note" data-testid="fungi-notice">
+      <strong className="fauna-bite-title">
+        <AlertTriangle size={18} aria-hidden /> {t('fungi.noticeTitle')}
+      </strong>
+      <p>{t('fungi.notice')}</p>
+    </div>
+  );
+}
+
+/** Etiqueta de grupo: «Mortal» y «Tóxico» en rojo; «Comestible» siempre con el recordatorio de que se confunde. */
+function GroupBadge({ g }: { g: FungusGroup }) {
+  const { t } = useTranslation();
+  return g === 'edible' ? <span className="pill">{t('fungi.badge.edible')}</span> : <span className="fauna-banned">{t(`fungi.badge.${g}`)}</span>;
+}
+
+function fungusItem(f: Fungus, lang: string, extra?: ReactNode): GalleryItem {
+  const src = photoSrc(f);
+  return {
+    id: f.id,
+    title: fungusName(f, lang),
+    image: src,
+    images: src ? [{ src, label: fungusName(f, lang) }] : [],
+    href: `/fungi/${f.id}`,
+    badges: <GroupBadge g={f.group} />,
+    subtitle: (
+      <>
+        <i>{f.scientific}</i>
+        {extra && <> · {extra}</>}
+      </>
+    ),
+  };
+}
+
+function Card({ f, lang, where }: { f: Fungus; lang: string; where?: string }) {
+  const Icon = ICON[f.group];
+  const src = photoSrc(f);
+  return (
+    <li>
+      <Link className="fish-card" to={`/fungi/${f.id}`} data-group={f.group}>
+        <span className="fish-card-img">{src ? <img src={src} alt="" loading="lazy" /> : <Icon size={36} aria-hidden />}</span>
+        <span>
+          <span className="list-main">{fungusName(f, lang)}</span>
+          <span className="list-sub">
+            <i>{f.scientific}</i>
+          </span>
+          <GroupBadge g={f.group} />
+          {where && <span className="list-sub fauna-zone-where">{where}</span>}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** «Antes de juntar hongos»: las generalidades con fuente (sin trucos, la latencia, qué llevar a la guardia). */
+function GeneralPoints({ open }: { open?: boolean }) {
+  const { t } = useTranslation();
+  const general = useFungiData().general;
+  if (!general.length) return null;
+  return (
+    <Collapsible id="fungi-general" testId="fungi-general" title={t('fungi.generalTitle')} defaultOpen={open}>
+      <ul className="stack">
+        {general.map((p, i) => (
+          <li key={i}>
+            <strong>{p.topic}</strong>
+            <p style={{ margin: 0 }}>{p.text}</p>
+            {p.sources.length > 0 && (
+              <p className="muted small" style={{ margin: 0 }}>
+                {p.sources.map((s, k) => (
+                  <span key={k}>
+                    {k > 0 && ' · '}
+                    {s.url ? (
+                      <a href={s.url} target="_blank" rel="noreferrer">
+                        {s.org}
+                      </a>
+                    ) : (
+                      s.org
+                    )}
+                  </span>
+                ))}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Collapsible>
+  );
+}
+
+/** Lista con buscador y filtros; los mortales arriba y abiertos. */
+export function FungiListPage() {
+  const { t } = useTranslation();
+  return (
+    <div className="stack">
+      <h1 className="page-title">{t('modules.fungi.title')}</h1>
+      <FungiNotice />
+      <FungiGate>
+        <FungiList />
+      </FungiGate>
+    </div>
+  );
+}
+
+function FungiList() {
+  const { t, i18n } = useTranslation();
+  const ALL = useFungiData().species;
+  const [kind, setKind] = useState<FungusGroup | 'all'>('all');
+  const [q, setQ] = useState('');
+  const query = norm(q.trim());
+  const hits = ALL.filter((f) => (kind === 'all' || f.group === kind) && (!query || [fungusName(f, i18n.language), f.scientific ?? '', ...(f.aka ?? [])].some((x) => norm(x).includes(query))));
+  return (
+    <>
+      <GeneralPoints />
+      <input className="input" type="search" placeholder={t('fungi.search')} aria-label={t('fungi.search')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="fungi-search" />
+      <div className="chips" role="group" aria-label={t('fungi.kind')}>
+        {(['all', ...FUNGUS_GROUPS] as const).map((k) => (
+          <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)} data-testid={`fungi-kind-${k}`}>
+            {t(`fungi.group.${k}`)}
+          </button>
+        ))}
+      </div>
+      {FUNGUS_GROUPS.map((g) => {
+        const list = hits.filter((f) => f.group === g).sort((a, b) => fungusName(a, i18n.language).localeCompare(fungusName(b, i18n.language), 'es'));
+        if (!list.length) return null;
+        return (
+          <Collapsible
+            key={`${g}-${kind}-${!!query}`}
+            id={`fungi-${g}`}
+            testId={`fungi-${g}`}
+            title={t(`fungi.group.${g}`)}
+            defaultOpen={kind !== 'all' || !!query || g === 'deadly'}
+            summary={<span className="muted small">{t('fungi.count', { count: list.length })}</span>}
+            action={<GalleryButton compact items={list.map((f) => fungusItem(f, i18n.language))} testId={`gallery-open-fungi-${g}`} />}
+          >
+            {g === 'edible' && <p className="muted small">{t('fungi.edibleHint')}</p>}
+            <ul className="fish-grid">
+              {list.map((f) => (
+                <Card key={f.id} f={f} lang={i18n.language} />
+              ))}
+            </ul>
+          </Collapsible>
+        );
+      })}
+      {!hits.length && <p className="muted">{t('fungi.none')}</p>}
+    </>
+  );
+}
+
+export function FungusDetailPage() {
+  return (
+    <FungiGate>
+      <FungusDetail />
+    </FungiGate>
+  );
+}
+
+function FungusDetail() {
+  const { t, i18n } = useTranslation();
+  const { id = '' } = useParams();
+  const f = useFungiData().species.find((x) => x.id === id);
+  if (!f) return <Navigate to="/fungi" replace />;
+  const name = fungusName(f, i18n.language);
+  const src = photoSrc(f);
+  // En los comestibles, «con qué se confunde» va primero, antes que cualquier otra cosa.
+  const fields = f.group === 'edible' ? [...f.fields.filter(([k]) => k === 'se_confunde_con'), ...f.fields.filter(([k]) => k !== 'se_confunde_con')] : f.fields;
+  return (
+    <div className="stack" data-testid="fungus-page">
+      <h1 className="page-title">{name}</h1>
+      <p>
+        <i>{f.scientific}</i>
+        {f.family && <span className="muted"> · {f.family}</span>}
+        {f.origin && <span className="muted"> · {f.origin}</span>}
+      </p>
+      {f.aka && <p className="muted small">{t('fauna.aka', { names: f.aka.join(', ') })}</p>}
+      {f.group === 'edible' ? (
+        <FungiNotice />
+      ) : (
+        <div className="fauna-warning" data-status="prohibida" role="note" data-testid="fungus-danger">
+          <strong className="fauna-bite-title">
+            <Skull size={18} aria-hidden /> {t(`fungi.dangerTitle.${f.group}`)}
+          </strong>
+          <p>{t('fungi.dangerCall')}</p>
+          <div className="farm-actions">
+            <a className="btn btn-primary" href="tel:08003330160" data-testid="fungus-call-cni">
+              {t('plants.callCni')}
+            </a>
+            <a className="btn" href="tel:107">
+              {t('plants.call107')}
+            </a>
+          </div>
+        </div>
+      )}
+      {src && (
+        <figure className="fauna-photo stack" style={{ gap: 'var(--sp-2)' }}>
+          <img src={src} alt={name} />
+          {f.imageCredit && (
+            <figcaption className="muted">
+              {t('fauna.photo')}{' '}
+              {f.imageCredit.url ? (
+                <a href={f.imageCredit.url} target="_blank" rel="noreferrer">
+                  {f.imageCredit.author}
+                </a>
+              ) : (
+                f.imageCredit.author
+              )}
+              {f.imageCredit.license && `, ${f.imageCredit.license}`}
+            </figcaption>
+          )}
+        </figure>
+      )}
+      {fields.map(([k, v]) => (
+        <section
+          key={k}
+          className={`card stack${k === 'que_hacer' ? ' fauna-survival' : ''}${k === 'se_confunde_con' || k === 'latencia' ? ' fungi-key' : ''}`}
+          data-testid={`fungus-field-${k}`}
+        >
+          <h2 className="section-title">{t(`fungi.field.${k}`)}</h2>
+          <p>{v}</p>
+        </section>
+      ))}
+      {f.sources.length > 0 && (
+        <Collapsible inline id="fungus-sources" title={t('fauna.sources')}>
+          <ul className="stack">
+            {f.sources.map((s, i) => (
+              <li key={i} className="small">
+                {s.url ? (
+                  <a href={s.url} target="_blank" rel="noreferrer">
+                    {s.org}
+                  </a>
+                ) : (
+                  s.org
+                )}
+                {s.title && ` — ${s.title}`}
+                {s.date && ` (${s.date})`}
+                {s.license && <span className="muted"> · {s.license}</span>}
+              </li>
+            ))}
+          </ul>
+          {f.confidence && <p className="muted small">{f.confidence}</p>}
+        </Collapsible>
+      )}
+    </div>
+  );
+}
+
+const recordsIn = (f: Fungus, prov: string, dept: string) => f.presence?.[prov]?.[dept] ?? 0;
+
+/** «Hongos en mi zona»: lo registrado en el departamento del lugar y en sus vecinos (GBIF), con los mortales primero. */
+export function FungiZonePage() {
+  const { t, i18n } = useTranslation();
+  const { place, picker } = usePlacePicker(undefined, { report: false });
+  const [manual, setManual] = useState<{ prov: string; dept: string } | null>(null);
+  const placeKey = place ? `${place.lat.toFixed(4)},${place.lon.toFixed(4)}` : '';
+  useEffect(() => setManual(null), [placeKey]);
+  return (
+    <div className="stack">
+      <h1 className="page-title">{t('modules.fungiZone.title')}</h1>
+      <FungiNotice />
+      <FungiGate>
+        <Gate>
+          {(geo: FaunaData) => {
+            const located = place ? locateDept(geo, place.lat, place.lon) : null;
+            const sel = manual ?? (located ? { prov: located.province.name, dept: located.dept } : null);
+            const province = sel ? geo.provinces.find((p) => p.name === sel.prov) : undefined;
+            return (
+              <>
+                <section className="card stack" data-testid="fungi-zone-place">
+                  {picker}
+                  {place && !located && !manual && <p className="muted">{t('fauna.finder.outside')}</p>}
+                </section>
+                {province && sel && (
+                  <>
+                    <ZoneMap province={province} dept={sel.dept} onPick={(dept) => setManual({ prov: province.name, dept })} />
+                    <ZoneFungi geo={geo} prov={province.name} dept={sel.dept} lang={i18n.language} />
+                  </>
+                )}
+              </>
+            );
+          }}
+        </Gate>
+        <ZoneNote />
+      </FungiGate>
+    </div>
+  );
+}
+
+function ZoneNote() {
+  const { t } = useTranslation();
+  const date = useFungiData().presenceSource?.date;
+  return date ? <p className="muted small">{t('fungi.zoneNote', { date })}</p> : <p className="muted small">{t('fungi.zoneNoData')}</p>;
+}
+
+function ZoneFungi({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; dept: string; lang: string }) {
+  const { t } = useTranslation();
+  const ALL = useFungiData().species;
+  const neighbors = useMemo(() => {
+    const d = geo.provinces.find((p) => p.name === prov)?.departments?.find((x) => x.name === dept);
+    return (d?.neighbors ?? []).map((n) => n.split('|') as [string, string]);
+  }, [geo, prov, dept]);
+  const near = (f: Fungus) => neighbors.filter(([pv, dn]) => recordsIn(f, pv, dn) > 0).map(([, dn]) => dn);
+  const list = ALL.filter((f) => recordsIn(f, prov, dept) > 0 || near(f).length > 0);
+  const [gallery, setGallery] = useState<number | null>(null);
+  if (!list.length) return <p className="muted">{t('fungi.zoneNone', { dept })}</p>;
+  const sorted = (g: FungusGroup) => list.filter((f) => f.group === g).sort((a, b) => recordsIn(b, prov, dept) - recordsIn(a, prov, dept) || fungusName(a, lang).localeCompare(fungusName(b, lang), 'es'));
+  const ordered = FUNGUS_GROUPS.flatMap(sorted);
+  const where = (f: Fungus) => (recordsIn(f, prov, dept) > 0 ? t('fungi.here') : t('fungi.near', { list: near(f).slice(0, 3).join(', ') }));
+  const items = ordered.map((f) => fungusItem(f, lang, where(f)));
+  return (
+    <div className="stack" data-testid="fungi-zone-list">
+      <button type="button" className="btn zone-gallery-btn" onClick={() => setGallery(0)} data-testid="fungi-zone-gallery-open">
+        <Images size={18} aria-hidden /> {t('gallery.showAll')} ({ordered.length})
+      </button>
+      {gallery !== null && <PhotoGallery items={items} start={gallery} onClose={() => setGallery(null)} />}
+      {FUNGUS_GROUPS.map((g) => {
+        const group = sorted(g);
+        if (!group.length) return null;
+        return (
+          <Collapsible key={g} id={`fungi-zone-${g}`} testId={`fungi-zone-${g}`} title={t(`fungi.group.${g}`)} defaultOpen={g === 'deadly'} summary={<span className="muted small">{t('fungi.count', { count: group.length })}</span>}>
+            <ul className="fish-grid">
+              {group.map((f) => (
+                <Card key={f.id} f={f} lang={lang} where={where(f)} />
+              ))}
+            </ul>
+          </Collapsible>
+        );
+      })}
+    </div>
+  );
+}

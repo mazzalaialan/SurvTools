@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { Mushroom } from '@/ui/icons/Mushroom';
 import {
   Activity,
   PawPrint,
@@ -123,6 +124,9 @@ export const MODULES: ModuleDef[] = [
   { id: 'plantsWild', section: 'garden', group: 'wild', icon: Leaf, implemented: true, path: '/plants' },
   { id: 'plantsZone', section: 'garden', group: 'wild', icon: MapPin, implemented: true, path: '/plants/zone' },
   { id: 'gardenBeds', section: 'garden', group: 'garden', icon: Sprout, implemented: true, path: '/garden/beds' },
+  // Hongos (docs/HONGOS.md): en Plantas, con su propio grupo; mismo paquete que las plantas silvestres.
+  { id: 'fungi', section: 'garden', group: 'fungi', icon: Mushroom, implemented: true, path: '/fungi' },
+  { id: 'fungiZone', section: 'garden', group: 'fungi', icon: MapPin, implemented: true, path: '/fungi/zone' },
   { id: 'libraryBooks', section: 'library', icon: BookOpen, implemented: true, path: '/library/books' },
   { id: 'librarySearch', section: 'library', icon: Search, implemented: true, path: '/library/search' },
 ];

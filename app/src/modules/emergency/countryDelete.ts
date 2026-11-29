@@ -6,6 +6,7 @@ import { forgetDataFile, loadDataFile, refreshStored } from './dataFile';
 import { forgetLoadedFish } from '@/modules/fishing/fishing';
 import { forgetLoadedFauna } from '@/modules/fauna/fauna';
 import { forgetLoadedPlants } from '@/modules/plants/plants';
+import { forgetLoadedFungi } from '@/modules/fungi/fungi';
 import { sectorFiles } from './sectors';
 import { forgetLoadedService, SERVICE_CATEGORIES } from './services';
 
@@ -80,10 +81,12 @@ export async function downloadPlantsPack(country: Country): Promise<void> {
   for (const f of plantsFiles(country)) await loadDataFile(f);
   await refreshStored(plantsFiles(country), true).catch(() => 0);
   forgetLoadedPlants();
+  forgetLoadedFungi();
 }
 
 /** Borra el paquete de plantas del país. */
 export async function deletePlantsPack(country: Country): Promise<void> {
   await forget(plantsFiles(country));
   forgetLoadedPlants();
+  forgetLoadedFungi();
 }

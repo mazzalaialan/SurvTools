@@ -1,0 +1,64 @@
+import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
+import type { Country } from '@/core/settings/settings';
+
+/**
+ * Hongos de cada país (mortales, tóxicos y comestibles, con los registros de GBIF): docs/HONGOS.md. Van en un archivo aparte
+ * (fungi-<PAÍS>.json, tools/fungi-data/build.mjs) que se baja JUNTO con las plantas silvestres (el mismo botón de la hoja en
+ * Ajustes → País; ver plantsFiles en emergency/countryDownload.ts).
+ *
+ * Regla de la sección: los hongos NO son fáciles de identificar y no se comen por una foto. Los comestibles se muestran para
+ * reconocerlos y siempre con qué mortales se confunden.
+ */
+export type FungusGroup = 'deadly' | 'toxic' | 'edible';
+export interface Fungus {
+  id: string;
+  group: FungusGroup;
+  name: { es: string; en?: string; pt?: string };
+  aka?: string[];
+  scientific?: string;
+  family?: string;
+  origin?: string;
+  fields: [string, string][];
+  sources: { org?: string; title?: string; url?: string; date?: string; license?: string }[];
+  confidence?: string;
+  image?: string;
+  imageCredit?: { author?: string; license?: string; url?: string };
+  presence?: Record<string, Record<string, number>>;
+}
+export interface FungiData {
+  date: string;
+  presenceSource?: { name: string; date: string };
+  /** Generalidades con fuente: por qué no hay «trucos», la latencia, qué llevar a la guardia… */
+  general: { topic: string; text: string; sources: Fungus['sources'] }[];
+  species: Fungus[];
+}
+
+export const FUNGI_COUNTRIES: Country[] = ['AR'];
+export const fungiFile = (country: Country) => `fungi-${country}.json`;
+
+/** Los que pueden matar primero; después los tóxicos y al final los comestibles. */
+export const FUNGUS_GROUPS: FungusGroup[] = ['deadly', 'toxic', 'edible'];
+
+const cache = new Map<string, Promise<FungiData | null>>();
+export function forgetLoadedFungi(): void {
+  cache.clear();
+}
+export async function hasFungiData(country: Country): Promise<boolean> {
+  return FUNGI_COUNTRIES.includes(country) && hasDataFile(fungiFile(country));
+}
+export function loadFungiData(country: Country): Promise<FungiData | null> {
+  if (!FUNGI_COUNTRIES.includes(country)) return Promise.resolve(null);
+  const file = fungiFile(country);
+  let p = cache.get(file);
+  if (!p) {
+    p = loadDataFile<FungiData>(file).catch(() => {
+      cache.delete(file);
+      return null;
+    });
+    cache.set(file, p);
+  }
+  return p;
+}
+
+/** Nombre en el idioma de la app (si la ficha no lo tiene, el castellano). */
+export const fungusName = (f: Fungus, lang: string) => (lang.startsWith('en') ? f.name.en : lang.startsWith('pt') ? f.name.pt : undefined) ?? f.name.es;

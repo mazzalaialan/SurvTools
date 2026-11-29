@@ -7985,3 +7985,8 @@ figure.fauna-map {
   min-height: 44px;
   gap: 6px;
 }
+
+/* Hongos: «con qué se confunde» y «cuándo aparecen los síntomas» resaltados (son lo que salva). */
+.fungi-key {
+  border-left: 4px solid var(--danger);
+}
