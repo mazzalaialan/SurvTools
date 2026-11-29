@@ -113,6 +113,11 @@ export interface Settings {
   trackDrawingRotate: boolean;
   /** Leer en voz alta los pasos de las guías de primeros auxilios. */
   guideVoice: boolean;
+  /** Responder la guía por voz (micrófono, sin conexión; experimental, solo en la APK y en español). */
+  guideVoiceAnswer: boolean;
+  /** Velocidad y volumen de la voz de la guía (se cambian con «más rápido», «más fuerte»…). */
+  guideVoiceRate: number;
+  guideVoiceVolume: number;
   /** Entorno de la guía de primeros auxilios: con ayuda cerca o lejos. */
   firstAidEnv: FirstAidEnv;
   /** País: define los números de emergencia y de la guía. */
@@ -330,6 +335,9 @@ export const DEFAULT_SETTINGS: Settings = {
   firstStepsDone: false,
   trackDrawingRotate: false,
   guideVoice: false,
+  guideVoiceAnswer: false,
+  guideVoiceRate: 0.95,
+  guideVoiceVolume: 1,
   firstAidEnv: 'city',
   country: detectCountry(),
   gardenZone: null,

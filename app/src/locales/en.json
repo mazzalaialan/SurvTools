@@ -2606,6 +2606,26 @@
   "guides": {
     "voice": "Read the steps aloud",
     "voiceRepeat": "Repeat aloud",
+    "toggleOn": "on",
+    "toggleOff": "off",
+    "voiceAnswer": {
+      "toggle": "Answer by voice",
+      "downloadAsk": "To answer by voice, the voice model must be downloaded ({{mb}} MB, works offline). Download it now?",
+      "downloading": "Downloading the voice model: {{n}} %",
+      "speaking": "Reading…",
+      "listening": "Listening…",
+      "confirmOption": "I heard: {{label}}. Say “confirm” or “cancel”.",
+      "confirmBack": "Go back to the previous step? Say “confirm” or “cancel”.",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "cancelled": "Cancelled.",
+      "talk": "Talk",
+      "volume": "Volume at {{n}} percent.",
+      "volumeMax": "Already at maximum. Turn up the phone volume.",
+      "noMic": "No microphone permission: allow it in Android Settings to answer by voice.",
+      "error": "Could not listen.",
+      "help": "Say the answer or a command. Experimental: the buttons always work."
+    },
     "cprMetronome": {
       "title": "Compression metronome",
       "intro": "One beep per compression at the tempo of the chosen song (no melody or lyrics). Tap the button and push down on every beep.",

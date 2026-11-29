@@ -63,21 +63,27 @@ export function forSpeech(text: string): string {
     .trim();
 }
 
-/** Lee las frases en orden, con una pausa natural entre cada una. Corta lo que se estuviera leyendo. */
-export function speak(lines: string[], voice: SpeechSynthesisVoice, rate = 0.95): void {
+/**
+ * Lee las frases en orden, con una pausa natural entre cada una. Corta lo que se estuviera leyendo.
+ * `onDone` avisa cuando terminó la última frase (no si se cortó): lo usa la respuesta por voz para escuchar recién cuando la app se calla.
+ */
+export function speak(lines: string[], voice: SpeechSynthesisVoice, rate = 0.95, opts: { volume?: number; onDone?: () => void } = {}): void {
   const s = synth();
   if (!s) return;
   s.cancel();
+  const texts = lines.filter((t) => t.trim());
   // Chrome en Android a veces descarta lo que se encola justo después de cancelar.
   setTimeout(() => {
-    for (const text of lines) {
-      if (!text.trim()) continue;
+    if (texts.length === 0) opts.onDone?.();
+    texts.forEach((text, i) => {
       const u = new SpeechSynthesisUtterance(forSpeech(text));
       u.voice = voice;
       u.lang = voice.lang;
       u.rate = rate;
+      if (opts.volume !== undefined) u.volume = opts.volume;
+      if (i === texts.length - 1 && opts.onDone) u.onend = () => opts.onDone?.();
       s.speak(u);
-    }
+    });
   }, 60);
 }
 

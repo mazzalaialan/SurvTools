@@ -1,0 +1,257 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { speak, stopSpeaking } from '@/core/speech/speech';
+import {
+  buildGrammar,
+  confirmGrammar,
+  grammarList,
+  interpret,
+  RATES,
+  step,
+  Vosk,
+  VOLUMES,
+  VOSK_MODELS,
+  voiceAnswerSupported,
+  type VoiceMeaning,
+  type VoiceOption,
+} from '@/core/speech/voiceAnswer';
+import { useSettings } from '@/core/settings/settings';
+
+/** En qué anda la respuesta por voz (se muestra en el panel de respuestas). */
+export type VoicePhase = 'off' | 'checking' | 'downloading' | 'speaking' | 'listening' | 'confirm' | 'idle' | 'noMic' | 'error';
+type Pending = { kind: 'option'; index: number; label: string } | { kind: 'back' };
+
+/** Cuántas veces seguidas se vuelve a escuchar sin entender nada antes de dejar el micrófono quieto (batería y ruido). */
+const MAX_MISSES = 3;
+
+interface Props {
+  lang: string;
+  voice: SpeechSynthesisVoice | null | undefined;
+  /** Clave del paso (cambia al avanzar): reinicia la lectura y la escucha. */
+  nodeKey: string;
+  spokenAll: string[];
+  spokenQuestion: string[];
+  options: VoiceOption[];
+  canGoBack: boolean;
+  onOption: (index: number) => void;
+  onBack: () => void;
+}
+
+/**
+ * Responder la guía en voz alta (prototipo, solo APK y español; reglas en src/core/speech/voiceAnswer.ts).
+ * Lee el paso (si la lectura está activada), recién cuando termina escucha unos segundos, y una respuesta solo avanza con «confirmo».
+ */
+export function useVoiceAnswers(p: Props) {
+  const { t } = useTranslation();
+  const on = useSettings((s) => s.settings.guideVoiceAnswer);
+  const ttsOn = useSettings((s) => s.settings.guideVoice);
+  const rate = useSettings((s) => s.settings.guideVoiceRate);
+  const volume = useSettings((s) => s.settings.guideVoiceVolume);
+  const update = useSettings((s) => s.update);
+  const supported = voiceAnswerSupported(p.lang);
+  const [phase, setPhase] = useState<VoicePhase>('off');
+  const [percent, setPercent] = useState(0);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [ready, setReady] = useState(false);
+
+  // Lo último de todo, para los avisos del plugin (que llegan fuera de React).
+  const live = useRef({ ...p, ttsOn, rate, volume, pending });
+  live.current = { ...p, ttsOn, rate, volume, pending };
+  const grammar = useRef<Map<string, VoiceMeaning>>(new Map());
+  const misses = useRef(0);
+  /** Se sube con cada paso nuevo: lo que quedó en camino del paso anterior no hace nada. */
+  const gen = useRef(0);
+
+  const active = supported && on && ready;
+
+  const listen = useCallback((g: Map<string, VoiceMeaning>) => {
+    const my = gen.current;
+    grammar.current = g;
+    setPhase((ph) => (ph === 'confirm' ? ph : 'listening'));
+    Vosk.start({ lang: live.current.lang, grammar: grammarList(g), timeoutMs: 8000 }).catch((e: { code?: string }) => {
+      if (my !== gen.current) return;
+      setPhase(e?.code === 'NO_MIC' ? 'noMic' : 'error');
+    });
+  }, []);
+
+  /** Dice algo (si la lectura está activada) y después escucha con la gramática dada. Nunca escucha mientras habla. */
+  const say = useCallback(
+    (lines: string[], then: Map<string, VoiceMeaning>, confirming = false) => {
+      const my = gen.current;
+      void Vosk.stop();
+      const { voice, ttsOn: speakOn, rate: r, volume: v } = live.current;
+      const next = () => {
+        if (my !== gen.current) return;
+        if (confirming) setPhase('confirm');
+        listen(then);
+      };
+      if (voice && speakOn) {
+        if (!confirming) setPhase('speaking');
+        speak(lines, voice, r, { volume: v, onDone: next });
+      } else next();
+    },
+    [listen],
+  );
+
+  const mainGrammar = useCallback(() => buildGrammar(live.current.options), []);
+
+  const doConfirm = useCallback(() => {
+    const pd = live.current.pending;
+    setPending(null);
+    if (!pd) return;
+    void Vosk.stop();
+    if (pd.kind === 'option') live.current.onOption(pd.index);
+    else live.current.onBack();
+  }, []);
+
+  const doCancel = useCallback(() => {
+    setPending(null);
+    say([t('guides.voiceAnswer.cancelled'), ...live.current.spokenQuestion], mainGrammar());
+  }, [say, mainGrammar, t]);
+
+  const handle = useCallback(
+    (text: string, conf: number) => {
+      const m = interpret(text, conf, grammar.current);
+      const st = live.current;
+      if (!m) {
+        misses.current += 1;
+        if (misses.current < MAX_MISSES) listen(grammar.current);
+        else setPhase(st.pending ? 'confirm' : 'idle');
+        return;
+      }
+      misses.current = 0;
+      if (st.pending) {
+        if (m.kind === 'command' && m.command === 'confirm') doConfirm();
+        else if (m.kind === 'command' && m.command === 'cancel') doCancel();
+        else listen(grammar.current);
+        return;
+      }
+      const g = grammar.current;
+      if (m.kind === 'option') {
+        const label = st.options[m.index]?.label ?? '';
+        setPending({ kind: 'option', index: m.index, label });
+        setPhase('confirm');
+        say([t('guides.voiceAnswer.confirmOption', { label })], confirmGrammar(), true);
+        return;
+      }
+      switch (m.command) {
+        case 'faster':
+        case 'slower': {
+          const r = step(RATES, st.rate, m.command === 'faster' ? 1 : -1);
+          live.current.rate = r;
+          void update({ guideVoiceRate: r });
+          say(st.spokenAll, g);
+          break;
+        }
+        case 'louder':
+        case 'quieter': {
+          const v = step(VOLUMES, st.volume, m.command === 'louder' ? 1 : -1);
+          live.current.volume = v;
+          void update({ guideVoiceVolume: v });
+          say([t(v === 1 && m.command === 'louder' ? 'guides.voiceAnswer.volumeMax' : 'guides.voiceAnswer.volume', { n: Math.round(v * 100) }), ...st.spokenQuestion], g);
+          break;
+        }
+        case 'question':
+          say(st.spokenQuestion, g);
+          break;
+        case 'repeat':
+          say(st.spokenAll, g);
+          break;
+        case 'back':
+          if (st.canGoBack) {
+            setPending({ kind: 'back' });
+            setPhase('confirm');
+            say([t('guides.voiceAnswer.confirmBack')], confirmGrammar(), true);
+          } else listen(g);
+          break;
+        default:
+          listen(g);
+      }
+    },
+    [listen, say, doConfirm, doCancel, update, t],
+  );
+
+  // ¿Ya está el modelo? (al abrir la guía con la función prendida).
+  useEffect(() => {
+    if (!supported || !on) {
+      setReady(false);
+      return;
+    }
+    let alive = true;
+    setPhase('checking');
+    Vosk.status({ lang: p.lang })
+      .then((s) => alive && (setReady(s.downloaded), !s.downloaded && setPhase('off')))
+      .catch(() => alive && setPhase('error'));
+    return () => {
+      alive = false;
+    };
+  }, [supported, on, p.lang]);
+
+  // Avisos del plugin.
+  useEffect(() => {
+    if (!active) return;
+    const hs = [
+      Vosk.addListener('result', (r) => handle(r.text, r.conf)),
+      Vosk.addListener('timeout', () => handle('', 0)),
+      Vosk.addListener('stopped', () => setPhase((ph) => (ph === 'confirm' ? ph : 'idle'))),
+      Vosk.addListener('error', () => setPhase('error')),
+    ];
+    return () => {
+      hs.forEach((h) => void h.then((x) => x.remove()));
+      void Vosk.stop();
+    };
+  }, [active, handle]);
+
+  // Cada paso nuevo: se lee y después se escucha.
+  useEffect(() => {
+    if (!active) return;
+    gen.current += 1;
+    misses.current = 0;
+    setPending(null);
+    say(live.current.spokenAll, mainGrammar());
+    return () => {
+      gen.current += 1;
+      void Vosk.stop();
+      stopSpeaking();
+    };
+  }, [active, p.nodeKey, say, mainGrammar]);
+
+  /** El botón del micrófono: prende (bajando el modelo si falta, con su peso a la vista) o apaga. */
+  const toggle = useCallback(async () => {
+    if (on) {
+      gen.current += 1;
+      void Vosk.stop();
+      setPhase('off');
+      await update({ guideVoiceAnswer: false });
+      return;
+    }
+    const lang = p.lang as keyof typeof VOSK_MODELS;
+    const model = VOSK_MODELS[lang];
+    try {
+      const s = await Vosk.status({ lang });
+      if (!s.downloaded) {
+        if (!window.confirm(t('guides.voiceAnswer.downloadAsk', { mb: model.mb }))) return;
+        setPercent(0);
+        setPhase('downloading');
+        const h = await Vosk.addListener('progress', (r) => setPercent(r.percent));
+        try {
+          await Vosk.download({ lang, url: model.url });
+        } finally {
+          void h.remove();
+        }
+      }
+      setReady(true);
+      await update({ guideVoiceAnswer: true });
+    } catch {
+      setPhase('error');
+    }
+  }, [on, p.lang, update, t]);
+
+  /** «Hablar»: vuelve a escuchar cuando quedó quieto. */
+  const listenAgain = useCallback(() => {
+    misses.current = 0;
+    listen(live.current.pending ? confirmGrammar() : mainGrammar());
+  }, [listen, mainGrammar]);
+
+  return { supported, on, active, phase, percent, pending, toggle, listenAgain, confirm: doConfirm, cancel: doCancel };
+}

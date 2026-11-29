@@ -2,7 +2,7 @@ import { CprMetronome } from './CprMetronome';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Ban, Check, ChevronRight, LocateFixed, Repeat, RotateCcw, Undo2, Volume2, VolumeX, X } from 'lucide-react';
+import { Ban, Check, ChevronRight, LocateFixed, Mic, MicOff, Repeat, RotateCcw, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { speak, stopSpeaking, useSpeechVoice } from '@/core/speech/speech';
 import { useSettings } from '@/core/settings/settings';
 import { useCountry } from '@/modules/emergency/currentCountry';
@@ -11,6 +11,7 @@ import { resolveNext, TOPIC_BY_ID } from './content';
 import { EnvSwitch, TOPIC_ICON, useLang } from './parts';
 import { CALLS, fillGuideText } from './types';
 import { Notice } from '@/ui/Notice';
+import { useVoiceAnswers } from './useVoiceAnswers';
 
 /** Un tema de la guía, paso a paso: cada respuesta lleva al paso siguiente (y "volver" deshace). */
 export function GuideTopicPage() {
@@ -23,6 +24,8 @@ export function GuideTopicPage() {
   const env = useSettings((s) => s.settings.firstAidEnv);
   const country = useCountry();
   const voiceOn = useSettings((s) => s.settings.guideVoice);
+  const voiceRate = useSettings((s) => s.settings.guideVoiceRate);
+  const voiceVolume = useSettings((s) => s.settings.guideVoiceVolume);
   const update = useSettings((s) => s.update);
   const voice = useSpeechVoice(lang);
   const topic = topicId ? TOPIC_BY_ID.get(topicId) : undefined;
@@ -45,12 +48,49 @@ export function GuideTopicPage() {
       ]
     : [];
 
-  // Al llegar a un paso, se lee (si está activado y la app está a la vista).
+  // Solo la pregunta y sus opciones («pregunta» / «saltear» al responder por voz).
+  const spokenQuestion = spoken.current.slice(-2).filter(Boolean);
+
+  // El recorrido de pasos de esta evaluación (en el estado de la navegación): permite «Volver al paso anterior» si se eligió mal, aunque se haya
+  // pasado a otra guía, sin depender del botón «atrás» del teléfono. Al llegar de otro lado (la lista, un enlace) no hay recorrido y no se ofrece.
+  const stateTrail = (location.state as { trail?: unknown } | null)?.trail;
+  const trail = Array.isArray(stateTrail) ? stateTrail.filter((x): x is string => typeof x === 'string') : [];
+  const here = `${location.pathname}${location.search}`;
+  const go = (next: string) => {
+    if (!topic) return;
+    const target = resolveNext(topic.id, next);
+    const startOfTopic = TOPIC_BY_ID.get(target.topic)?.start;
+    navigate(`/first-aid/guides/${target.topic}${target.node === startOfTopic ? '' : `?paso=${target.node}`}`, {
+      state: { trail: [...trail, here].slice(-40) },
+    });
+  };
+  const goBack = () => {
+    const previous = trail.at(-1);
+    if (previous) navigate(previous, { state: { trail: trail.slice(0, -1) } });
+  };
+
+  // Responder por voz (prototipo, APK y español): cuando está activa, ella lee el paso y escucha al terminar.
+  const va = useVoiceAnswers({
+    lang,
+    voice,
+    nodeKey: `${topicId}/${nodeId}/${env}/${lang}`,
+    spokenAll: spoken.current,
+    spokenQuestion,
+    options: (node?.options ?? []).map((o) => ({ label: fillText(o.label[lang]), answer: o.answer })),
+    canGoBack: trail.length > 0,
+    onOption: (i) => {
+      const o = node?.options?.[i];
+      if (o) go(o.next);
+    },
+    onBack: goBack,
+  });
+
+  // Al llegar a un paso, se lee (si está activado y la app está a la vista). Con la respuesta por voz activa, lee ella.
   useEffect(() => {
-    if (!voiceOn || !voice || document.visibilityState !== 'visible') return;
-    speak(spoken.current, voice);
+    if (va.active || !voiceOn || !voice || document.visibilityState !== 'visible') return;
+    speak(spoken.current, voice, voiceRate, { volume: voiceVolume });
     return stopSpeaking;
-  }, [voiceOn, voice, topicId, nodeId, env, lang]);
+  }, [voiceOn, voice, topicId, nodeId, env, lang, va.active]);
 
   // Si la app pasa a segundo plano (se abrió el marcador, otra app) se corta, y al volver no sigue sola.
   useEffect(() => {
@@ -75,22 +115,6 @@ export function GuideTopicPage() {
     );
   }
 
-  // El recorrido de pasos de esta evaluación (en el estado de la navegación): permite «Volver al paso anterior» si se eligió mal, aunque se haya
-  // pasado a otra guía, sin depender del botón «atrás» del teléfono. Al llegar de otro lado (la lista, un enlace) no hay recorrido y no se ofrece.
-  const stateTrail = (location.state as { trail?: unknown } | null)?.trail;
-  const trail = Array.isArray(stateTrail) ? stateTrail.filter((x): x is string => typeof x === 'string') : [];
-  const here = `${location.pathname}${location.search}`;
-  const go = (next: string) => {
-    const target = resolveNext(topic.id, next);
-    const startOfTopic = TOPIC_BY_ID.get(target.topic)?.start;
-    navigate(`/first-aid/guides/${target.topic}${target.node === startOfTopic ? '' : `?paso=${target.node}`}`, {
-      state: { trail: [...trail, here].slice(-40) },
-    });
-  };
-  const goBack = () => {
-    const previous = trail.at(-1);
-    if (previous) navigate(previous, { state: { trail: trail.slice(0, -1) } });
-  };
   const steps = node.steps.filter((s) => !s.env || s.env === env);
   const fill = fillText;
   // Los números del país, sin repetir (en Uruguay casi todo es el 911).
@@ -106,29 +130,52 @@ export function GuideTopicPage() {
           <button
             className="icon-btn"
             type="button"
-            onClick={() => speak(spoken.current, voice)}
+            onClick={() => speak(spoken.current, voice, voiceRate, { volume: voiceVolume })}
             aria-label={t('guides.voiceRepeat')}
             title={t('guides.voiceRepeat')}
           >
             <Repeat size={20} />
           </button>
         )}
-        {voice && (
-          <button
-            className="icon-btn"
-            type="button"
-            aria-pressed={voiceOn}
-            onClick={() => {
-              if (voiceOn) stopSpeaking();
-              void update({ guideVoice: !voiceOn });
-            }}
-            aria-label={t('guides.voice')}
-            title={t('guides.voice')}
-          >
-            {voiceOn ? <Volume2 size={20} /> : <VolumeX size={20} />}
-          </button>
-        )}
       </div>
+
+      {/* Interruptores con texto: el ícono solo (parlante tachado) no decía si estaba prendido o qué hacía al tocarlo. */}
+      {(voice || va.supported) && (
+        <div className="guide-toggles" data-testid="guide-toggles">
+          {voice && (
+            <button
+              className="btn guide-toggle"
+              type="button"
+              aria-pressed={voiceOn}
+              data-testid="guide-voice-toggle"
+              onClick={() => {
+                if (voiceOn) stopSpeaking();
+                void update({ guideVoice: !voiceOn });
+              }}
+            >
+              {voiceOn ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
+              <span>
+                {t('guides.voice')}: <strong>{voiceOn ? t('guides.toggleOn') : t('guides.toggleOff')}</strong>
+              </span>
+            </button>
+          )}
+          {va.supported && (
+            <button
+              className="btn guide-toggle"
+              type="button"
+              aria-pressed={va.on}
+              data-testid="guide-mic-toggle"
+              disabled={va.phase === 'downloading'}
+              onClick={() => void va.toggle()}
+            >
+              {va.on ? <Mic size={20} aria-hidden /> : <MicOff size={20} aria-hidden />}
+              <span>
+                {t('guides.voiceAnswer.toggle')}: <strong>{va.on ? t('guides.toggleOn') : t('guides.toggleOff')}</strong>
+              </span>
+            </button>
+          )}
+        </div>
+      )}
 
       <EnvSwitch compact />
 
@@ -179,6 +226,49 @@ export function GuideTopicPage() {
           <div className={`guide-answers${node.options && node.options.length > 6 ? ' many' : ''}`} data-testid="guide-answers">
             <div className="guide-answers-scroll">
               {node.question && <p className="guide-question">{fill(node.question[lang])}</p>}
+              {(va.active || va.phase === 'downloading' || va.phase === 'noMic' || va.phase === 'error') && (
+                <div className="guide-voice-status" role="status" data-testid="guide-voice-status">
+                  {va.phase === 'downloading' && <span>{t('guides.voiceAnswer.downloading', { n: va.percent })}</span>}
+                  {va.phase === 'speaking' && <span>{t('guides.voiceAnswer.speaking')}</span>}
+                  {va.phase === 'listening' && (
+                    <span>
+                      <Mic size={16} aria-hidden /> {t('guides.voiceAnswer.listening')}
+                    </span>
+                  )}
+                  {va.phase === 'confirm' && va.pending && (
+                    <>
+                      <span>
+                        {va.pending.kind === 'option'
+                          ? t('guides.voiceAnswer.confirmOption', { label: va.pending.label })
+                          : t('guides.voiceAnswer.confirmBack')}
+                      </span>
+                      <span className="guide-voice-actions">
+                        <button className="btn btn-primary" type="button" onClick={va.confirm}>
+                          {t('guides.voiceAnswer.confirm')}
+                        </button>
+                        <button className="btn" type="button" onClick={va.cancel}>
+                          {t('guides.voiceAnswer.cancel')}
+                        </button>
+                      </span>
+                    </>
+                  )}
+                  {(va.phase === 'idle' || va.phase === 'checking') && (
+                    <button className="btn" type="button" onClick={va.listenAgain}>
+                      <Mic size={16} aria-hidden /> {t('guides.voiceAnswer.talk')}
+                    </button>
+                  )}
+                  {va.phase === 'noMic' && <span>{t('guides.voiceAnswer.noMic')}</span>}
+                  {va.phase === 'error' && (
+                    <>
+                      <span>{t('guides.voiceAnswer.error')}</span>
+                      <button className="btn" type="button" onClick={va.listenAgain}>
+                        <Mic size={16} aria-hidden /> {t('guides.voiceAnswer.talk')}
+                      </button>
+                    </>
+                  )}
+                  {va.active && <span className="hint">{t('guides.voiceAnswer.help')}</span>}
+                </div>
+              )}
               {node.options && (
                 <div className={`guide-options${node.options.length > 6 ? ' many' : ''}`} data-testid="guide-options">
                   {node.options.map((o) => {

@@ -7935,3 +7935,37 @@ figure.fauna-map {
 .fish-chips-count { pointer-events: none; font-variant-numeric: tabular-nums; border-style: dashed; }
 /* La fila de peces se desplaza de costado: un degradado en el borde derecho avisa que hay más. */
 .fish-chips { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+
+/* Guía de primeros auxilios: interruptores con texto (leer en voz alta, responder por voz). Marcados = activado (.btn[aria-pressed='true']). */
+.guide-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2, 8px);
+}
+.guide-toggle {
+  min-height: 44px;
+  gap: var(--sp-2, 8px);
+}
+.guide-voice-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2, 8px);
+  margin: var(--sp-2, 8px) 0;
+}
+.guide-voice-status > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.guide-voice-actions {
+  display: flex;
+  gap: var(--sp-2, 8px);
+}
+.guide-voice-actions .btn {
+  min-height: 44px;
+}
+.guide-voice-status .hint {
+  flex-basis: 100%;
+}

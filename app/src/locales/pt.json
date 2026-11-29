@@ -3960,6 +3960,26 @@
  "guides": {
   "voice": "Ler os passos em voz alta",
   "voiceRepeat": "Repetir em voz alta",
+  "toggleOn": "ativado",
+  "toggleOff": "desativado",
+  "voiceAnswer": {
+   "toggle": "Responder por voz",
+   "downloadAsk": "Para responder por voz é preciso baixar o modelo de voz ({{mb}} MB, funciona sem conexão). Baixar agora?",
+   "downloading": "Baixando o modelo de voz: {{n}} %",
+   "speaking": "Lendo…",
+   "listening": "Estou ouvindo…",
+   "confirmOption": "Entendi: {{label}}. Diga «confirmo» ou «cancelar».",
+   "confirmBack": "Voltar ao passo anterior? Diga «confirmo» ou «cancelar».",
+   "confirm": "Confirmo",
+   "cancel": "Cancelar",
+   "cancelled": "Cancelado.",
+   "talk": "Falar",
+   "volume": "Volume em {{n}} por cento.",
+   "volumeMax": "Já está no máximo. Aumente o volume do telefone.",
+   "noMic": "Sem permissão de microfone: conceda nos Ajustes do Android para responder por voz.",
+   "error": "Não foi possível ouvir.",
+   "help": "Diga a resposta ou um comando. Experimental: os botões sempre funcionam."
+  },
   "cprMetronome": {
    "title": "Metrônomo de compressões",
    "intro": "Um bipe por compressão, no ritmo da música escolhida (sem melodia nem letra). Toque no botão e comprima o peito a cada bipe.",

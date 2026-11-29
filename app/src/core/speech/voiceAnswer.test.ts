@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { buildGrammar, confirmGrammar, grammarList, interpret, normalize, RATES, step, VOLUMES } from './voiceAnswer';
+
+describe('responder por voz', () => {
+  const g = buildGrammar([
+    { label: 'Sí, respira', answer: 'yes' },
+    { label: 'No', answer: 'no' },
+  ]);
+
+  it('acepta solo frases exactas con confianza alta', () => {
+    expect(interpret('sí', 0.95, g)).toEqual({ kind: 'option', index: 0 });
+    expect(interpret('sí respira', 0.9, g)).toEqual({ kind: 'option', index: 0 });
+    expect(interpret('no', 0.9, g)).toEqual({ kind: 'option', index: 1 });
+    expect(interpret('más rápido', 0.9, g)).toEqual({ kind: 'command', command: 'faster' });
+    // Secuencias sueltas y palabras desconocidas no se toman (en la prueba, «no saltear» salía de «no sé qué hacer»).
+    expect(interpret('no saltear', 0.99, g)).toBeNull();
+    expect(interpret('[unk] sí', 0.99, g)).toBeNull();
+    expect(interpret('sí', 0.5, g)).toBeNull();
+    expect(interpret('', 1, g)).toBeNull();
+  });
+
+  it('no mete palabras cortas sueltas en la gramática', () => {
+    const list = grammarList(g);
+    expect(list).toContain('[unk]');
+    expect(list).not.toContain('a la pregunta');
+    expect(list).toContain('pregunta');
+  });
+
+  it('con más de dos opciones vale «opción N»', () => {
+    const g3 = buildGrammar([{ label: 'Brazo o pierna' }, { label: 'Cabeza' }, { label: 'Pecho o panza (abdomen)' }]);
+    expect(interpret('opción tres', 0.9, g3)).toEqual({ kind: 'option', index: 2 });
+    expect(interpret('brazo o pierna', 0.9, g3)).toEqual({ kind: 'option', index: 0 });
+    expect(normalize('Pecho o panza (abdomen)')).toBe('pecho o panza abdomen');
+  });
+
+  it('confirmar y cancelar', () => {
+    const c = confirmGrammar();
+    expect(interpret('confirmo', 0.9, c)).toEqual({ kind: 'command', command: 'confirm' });
+    expect(interpret('no', 0.9, c)).toEqual({ kind: 'command', command: 'cancel' });
+    expect(interpret('más rápido', 0.9, c)).toBeNull();
+  });
+
+  it('velocidad y volumen de a pasos, sin pasarse', () => {
+    expect(step(RATES, 0.95, 1)).toBe(1.2);
+    expect(step(RATES, 1.5, 1)).toBe(1.5);
+    expect(step(RATES, 0.8, -1)).toBe(0.8);
+    expect(step(VOLUMES, 1, -1)).toBe(0.7);
+    expect(step(RATES, 1, 1)).toBe(1.2);
+  });
+});

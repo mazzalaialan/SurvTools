@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         // Los plugins propios de la app se registran antes de que arranque el puente de Capacitor.
         registerPlugin(SystemColorPlugin.class);
         registerPlugin(IncomingFilePlugin.class);
+        registerPlugin(VoskPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

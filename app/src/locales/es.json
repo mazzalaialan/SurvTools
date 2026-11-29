@@ -2605,6 +2605,26 @@
   "guides": {
     "voice": "Leer los pasos en voz alta",
     "voiceRepeat": "Repetir en voz alta",
+    "toggleOn": "activado",
+    "toggleOff": "desactivado",
+    "voiceAnswer": {
+      "toggle": "Responder por voz",
+      "downloadAsk": "Para responder por voz hay que bajar el modelo de voz en español ({{mb}} MB, funciona sin conexión). ¿Lo bajo ahora?",
+      "downloading": "Bajando el modelo de voz: {{n}} %",
+      "speaking": "Leyendo…",
+      "listening": "Te escucho…",
+      "confirmOption": "Entendí: {{label}}. Decí «confirmo» o «cancelar».",
+      "confirmBack": "¿Volver al paso anterior? Decí «confirmo» o «cancelar».",
+      "confirm": "Confirmo",
+      "cancel": "Cancelar",
+      "cancelled": "Cancelado.",
+      "talk": "Hablar",
+      "volume": "Volumen al {{n}} por ciento.",
+      "volumeMax": "Ya está al máximo. Subí el volumen del teléfono.",
+      "noMic": "Sin permiso de micrófono: dalo en los Ajustes de Android para responder por voz.",
+      "error": "No se pudo escuchar.",
+      "help": "Decí la respuesta, «más rápido», «más lento», «pregunta», «más fuerte», «más bajo», «repetir» o «atrás». Experimental: los botones siempre andan."
+    },
     "cprMetronome": {
       "title": "Metrónomo de compresiones",
       "intro": "Un pitido por compresión, al ritmo de la canción elegida (sin melodía ni letra). Apretá el botón y hundí el pecho con cada pitido.",
