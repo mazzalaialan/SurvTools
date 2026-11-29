@@ -13,6 +13,7 @@ import { CALLS, fillGuideText } from './types';
 import { Notice } from '@/ui/Notice';
 import { useVoiceAnswers } from './useVoiceAnswers';
 import { CPR_PHRASES_ES, cprControls, type CprAction } from './cprVoice';
+import { callPhrasesEs } from './callVoice';
 
 /** Un tema de la guía, paso a paso: cada respuesta lleva al paso siguiente (y "volver" deshace). */
 export function GuideTopicPage() {
@@ -72,6 +73,12 @@ export function GuideTopicPage() {
     if (previous) navigate(previous, { state: { trail: trail.slice(0, -1) } });
   };
 
+  // Los números del país, sin repetir (en Uruguay casi todo es el 911).
+  const calls = (node?.calls ?? [])
+    .map((k) => ({ key: k, number: CALLS[country][k] }))
+    .filter((c, i, all): c is { key: typeof c.key; number: string } => !!c.number && all.findIndex((x) => x.number === c.number) === i);
+  const isCpr = node?.tool === 'cprMetronome';
+
   // Responder por voz (prototipo, APK y español): cuando está activa, ella lee el paso y escucha al terminar.
   const va = useVoiceAnswers({
     lang,
@@ -86,14 +93,11 @@ export function GuideTopicPage() {
       if (o) go(o.next);
     },
     onBack: goBack,
-    // Paso con metrónomo de RCP: «empezar», «parar», «cambiar ritmo», «pitido»… (las manos están en el pecho).
-    ...(node?.tool === 'cprMetronome'
-      ? {
-          toolPhrases: CPR_PHRASES_ES,
-          runTool: (a: string) => cprControls()?.run(a as CprAction) ?? '',
-          toolBusy: () => cprControls()?.isOn() ?? false,
-        }
-      : {}),
+    // «llamar 911», «llamar ambulancia»… (solo los números de este paso; siempre con «confirmo») y, en el paso con metrónomo de RCP,
+    // «empezar», «parar», «cambiar ritmo», «pitido»… (las manos están en el pecho).
+    toolPhrases: { ...callPhrasesEs(calls), ...(isCpr ? CPR_PHRASES_ES : {}) },
+    runTool: (a: string) => (isCpr ? (cprControls()?.run(a as CprAction) ?? '') : ''),
+    toolBusy: () => isCpr && (cprControls()?.isOn() ?? false),
   });
 
   // Al llegar a un paso, se lee (si está activado y la app está a la vista). Con la respuesta por voz activa, lee ella.
@@ -128,10 +132,6 @@ export function GuideTopicPage() {
 
   const steps = node.steps.filter((s) => !s.env || s.env === env);
   const fill = fillText;
-  // Los números del país, sin repetir (en Uruguay casi todo es el 911).
-  const calls = (node.calls ?? [])
-    .map((k) => ({ key: k, number: CALLS[country][k] }))
-    .filter((c, i, all): c is { key: typeof c.key; number: string } => !!c.number && all.findIndex((x) => x.number === c.number) === i);
 
   return (
     <div className="stack guide" onClickCapture={stopOnCall}>
@@ -262,7 +262,9 @@ export function GuideTopicPage() {
                       <span>
                         {va.pending.kind === 'option'
                           ? t('guides.voiceAnswer.confirmOption', { label: va.pending.label })
-                          : t('guides.voiceAnswer.confirmBack')}
+                          : va.pending.kind === 'call'
+                            ? t('guides.voiceAnswer.confirmCall', { number: va.pending.number })
+                            : t('guides.voiceAnswer.confirmBack')}
                       </span>
                       <span className="guide-voice-actions">
                         <button className="btn btn-primary" type="button" onClick={va.confirm}>

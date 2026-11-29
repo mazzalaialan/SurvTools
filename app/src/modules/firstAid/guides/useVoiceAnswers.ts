@@ -19,10 +19,11 @@ import {
   type VoiceOption,
 } from '@/core/speech/voiceAnswer';
 import { useSettings } from '@/core/settings/settings';
+import { CALL_PREFIX } from './callVoice';
 
 /** En qué anda la respuesta por voz (se muestra en el panel de respuestas). */
 export type VoicePhase = 'off' | 'checking' | 'downloading' | 'speaking' | 'listening' | 'confirm' | 'idle' | 'noMic' | 'error';
-type Pending = { kind: 'option'; index: number; label: string } | { kind: 'back' };
+type Pending = { kind: 'option'; index: number; label: string } | { kind: 'back' } | { kind: 'call'; number: string };
 
 /** La explicación larga de cómo confirmar se dice una sola vez por sesión; después, solo «Entendí: …» (más corto, y así la app nunca
  * pronuncia «confirmo» mientras el micrófono lo está escuchando). */
@@ -157,7 +158,11 @@ export function useVoiceAnswers(p: Props) {
     stopSpeaking();
     void Vosk.stop();
     if (pd.kind === 'option') live.current.onOption(pd.index);
-    else live.current.onBack();
+    else if (pd.kind === 'call') {
+      // Abre el marcador del teléfono con el número (como el botón «Llamar»): la llamada la hace la persona con un toque.
+      window.location.href = `tel:${pd.number.replace(/[^\d+]/g, '')}`;
+      setPhase('idle');
+    } else live.current.onBack();
   }, []);
 
   const doCancel = useCallback(() => {
@@ -167,13 +172,28 @@ export function useVoiceAnswers(p: Props) {
     say([t('guides.voiceAnswer.cancelled'), ...live.current.spokenQuestion], mainGrammar());
   }, [say, mainGrammar, t]);
 
+  /** «llamar 911»: nunca marca sin «confirmo» (llamar a emergencias por error es justo lo que hay que evitar). */
+  const askCall = useCallback(
+    (number: string) => {
+      setPending({ kind: 'call', number });
+      setPhase('confirm');
+      say([t(confirmTaught ? 'guides.voiceAnswer.confirmCallShort' : 'guides.voiceAnswer.confirmCall', { number })], confirmGrammar(), true, confirmTaught);
+      confirmTaught = true;
+    },
+    [say, t],
+  );
+
   const handle = useCallback(
     (text: string, conf: number) => {
       const st = live.current;
       if (mode.current === 'skip') {
         if (!reading.current) return;
         const sm = interpret(text, conf, skipGrammar(st.toolPhrases));
-        if (sm?.kind === 'tool') {
+        if (sm?.kind === 'tool' && sm.action.startsWith(CALL_PREFIX)) {
+          reading.current = false;
+          stopSpeaking();
+          askCall(sm.action.slice(CALL_PREFIX.length));
+        } else if (sm?.kind === 'tool') {
           // Mientras lee: se hace sin cortar la lectura (p. ej. «empezar» el metrónomo apenas se oye el paso).
           if (!repeatedTool(sm.action)) st.runTool?.(sm.action);
           listenSkip();
@@ -199,6 +219,10 @@ export function useVoiceAnswers(p: Props) {
         return;
       }
       const g = grammar.current;
+      if (m.kind === 'tool' && m.action.startsWith(CALL_PREFIX)) {
+        askCall(m.action.slice(CALL_PREFIX.length));
+        return;
+      }
       if (m.kind === 'tool') {
         if (repeatedTool(m.action)) {
           listen(g);
@@ -253,7 +277,7 @@ export function useVoiceAnswers(p: Props) {
           listen(g);
       }
     },
-    [listen, listenSkip, say, mainGrammar, doConfirm, doCancel, update, t],
+    [listen, listenSkip, say, mainGrammar, doConfirm, doCancel, askCall, update, t],
   );
 
   // ¿Ya está el modelo? (al abrir la guía con la función prendida).

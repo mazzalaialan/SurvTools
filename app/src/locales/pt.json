@@ -3971,6 +3971,8 @@
    "speaking": "Lendo…",
    "listening": "Estou ouvindo…",
    "confirmOption": "Entendi: {{label}}. Diga «confirmo» ou «cancelar».",
+   "confirmCall": "Ligar para {{number}}? Diga «confirmo» ou «cancelar».",
+   "confirmCallShort": "Ligar para {{number}}?",
    "confirmOptionShort": "Entendi: {{label}}.",
    "confirmBackShort": "Voltar ao passo anterior?",
    "confirmBack": "Voltar ao passo anterior? Diga «confirmo» ou «cancelar».",

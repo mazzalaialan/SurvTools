@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bargeConfirmGrammar, buildGrammar, confirmGrammar, grammarList, interpret, normalize, RATES, skipGrammar, step, VOLUMES } from './voiceAnswer';
+import { bargeConfirmGrammar, buildGrammar, numberPhrasesEs, confirmGrammar, grammarList, interpret, normalize, RATES, skipGrammar, step, VOLUMES } from './voiceAnswer';
 
 describe('responder por voz', () => {
   const g = buildGrammar([
@@ -92,5 +92,16 @@ describe('responder por voz', () => {
     expect(step(RATES, 0.8, -1)).toBe(0.8);
     expect(step(VOLUMES, 1, -1)).toBe(0.7);
     expect(step(RATES, 1, 1)).toBe(1.2);
+  });
+});
+
+describe('números de teléfono dichos en voz', () => {
+  it('con palabras y cifra por cifra', () => {
+    expect(numberPhrasesEs('911')).toEqual(['novecientos once', 'nueve uno uno']);
+    expect(numberPhrasesEs('107')).toEqual(['ciento siete', 'uno cero siete']);
+    expect(numberPhrasesEs('100')).toEqual(['cien', 'uno cero cero']);
+    expect(numberPhrasesEs('132')).toEqual(['ciento treinta y dos', 'uno tres dos']);
+    expect(numberPhrasesEs('1722')).toEqual(['uno siete dos dos']);
+    expect(numberPhrasesEs('0800-333-0160')).toEqual([]);
   });
 });

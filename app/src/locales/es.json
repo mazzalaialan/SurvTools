@@ -2616,6 +2616,8 @@
       "speaking": "Leyendo…",
       "listening": "Te escucho…",
       "confirmOption": "Entendí: {{label}}. Decí «confirmo» o «cancelar».",
+      "confirmCall": "¿Llamar al {{number}}? Decí «confirmo» o «cancelar».",
+      "confirmCallShort": "¿Llamar al {{number}}?",
       "confirmOptionShort": "Entendí: {{label}}.",
       "confirmBackShort": "¿Volver al paso anterior?",
       "confirmBack": "¿Volver al paso anterior? Decí «confirmo» o «cancelar».",
@@ -2627,7 +2629,7 @@
       "volumeMax": "Ya está al máximo. Subí el volumen del teléfono.",
       "noMic": "Sin permiso de micrófono: dalo en los Ajustes de Android para responder por voz.",
       "error": "No se pudo escuchar.",
-      "help": "Decí la respuesta (o su número: «uno», «dos»), «saltear» para ir a la pregunta, «más rápido», «más lento», «más fuerte», «más bajo», «repetir» o «atrás». Experimental: los botones siempre andan."
+      "help": "Decí la respuesta (o su número: «uno», «dos»), «llamar 911» o «llamar ambulancia», «saltear» para ir a la pregunta, «más rápido», «más lento», «más fuerte», «más bajo», «repetir» o «atrás». Experimental: los botones siempre andan."
     },
     "cprMetronome": {
       "title": "Metrónomo de compresiones",

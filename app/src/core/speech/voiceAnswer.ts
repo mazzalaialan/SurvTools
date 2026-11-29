@@ -180,3 +180,33 @@ export function step(list: number[], current: number, dir: 1 | -1): number {
   if (i < 0) i = 0;
   return list[Math.max(0, Math.min(list.length - 1, i + dir))]!;
 }
+
+const UNITS_ES = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+const TEENS_ES = ['diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'];
+const TWENTIES_ES = ['veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+const TENS_ES = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+const HUNDREDS_ES = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+
+function under100Es(n: number): string {
+  if (n < 10) return UNITS_ES[n]!;
+  if (n < 20) return TEENS_ES[n - 10]!;
+  if (n < 30) return TWENTIES_ES[n - 20]!;
+  const u = n % 10;
+  return TENS_ES[Math.floor(n / 10)]! + (u ? ` y ${UNITS_ES[u]}` : '');
+}
+
+/**
+ * Cómo se puede decir un número de teléfono corto en español: con palabras («novecientos once», «ciento siete», «cien») y cifra por cifra
+ * («nueve uno uno»). Los de más de 4 cifras devuelven nada: se piden por su nombre («llamar toxicología»).
+ */
+export function numberPhrasesEs(number: string): string[] {
+  const digits = number.replace(/\D/g, '');
+  if (!digits || digits.length > 4) return [];
+  const out = [digits.split('').map((d) => UNITS_ES[Number(d)]!).join(' ')];
+  if (digits.length === 3 && digits[0] !== '0') {
+    const n = Number(digits);
+    const rest = n % 100;
+    out.unshift(n === 100 ? 'cien' : [HUNDREDS_ES[Math.floor(n / 100)]!, rest ? under100Es(rest) : ''].filter(Boolean).join(' '));
+  }
+  return out;
+}
