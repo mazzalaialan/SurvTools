@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
@@ -202,7 +202,7 @@ export function PlantingDialog({ plantingId, onClose }: { plantingId: string; on
                   {h.lotId ? ` · ${t('garden.inInventory')}` : ''}
                 </span>
               </span>
-              <button className="icon-btn" type="button" onClick={() => void removeHarvest(planting.id, h.id)} aria-label={t('garden.removeHarvest')}>
+              <button className="icon-btn" type="button" onClick={async () => { if (await confirmAction(t(h.lotId ? 'garden.removeHarvestInv' : 'garden.removeHarvestAsk'))) await removeHarvest(planting.id, h.id); }} aria-label={t('garden.removeHarvest')}>
                 <Trash2 size={18} />
               </button>
             </li>
@@ -218,6 +218,7 @@ export function PlantingDialog({ plantingId, onClose }: { plantingId: string; on
       <div className="field">
         <label htmlFor="planting-notes">{t('garden.notes')}</label>
         <textarea id="planting-notes" className="textarea" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== planting.notes && set({ notes })} />
+        <NotesAutosave notes={notes} saved={planting.notes} save={(n) => set({ notes: n })} />
       </div>
       <SinglePhoto photo={photo} alt={name} onSet={(img) => setPhoto(planting.id, img)} onRemove={() => removePhoto(planting.id)} testId="planting-photo" />
     </Dialog>
@@ -327,4 +328,23 @@ export function NurseryDialog({ onClose }: { onClose: () => void }) {
       <NurseryPlace value={placeId} onChange={setPlaceId} name={CROP_BY_ID.get(cropId) ? cropName(CROP_BY_ID.get(cropId)!, i18n.language) : ''} />
     </Dialog>
   );
+}
+
+/** Guarda las notas medio segundo después de dejar de escribir (y al cerrar el diálogo): no se pierden si se cierra con Escape o «atrás». */
+function NotesAutosave({ notes, saved, save }: { notes: string; saved: string; save: (n: string) => void }) {
+  const latest = useRef({ notes, saved, save });
+  latest.current = { notes, saved, save };
+  useEffect(() => {
+    if (notes === saved) return;
+    const timer = setTimeout(() => save(notes), 500);
+    return () => clearTimeout(timer);
+  }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(
+    () => () => {
+      const l = latest.current;
+      if (l.notes !== l.saved) l.save(l.notes);
+    },
+    [],
+  );
+  return null;
 }

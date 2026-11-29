@@ -180,7 +180,8 @@ function PlantsNotice() {
   );
 }
 
-function Card({ p, lang }: { p: Plant; lang: string }) {
+/** Ficha chica de una planta. `where`: una línea extra (en «Plantas en mi zona», si se registró acá o cerca). */
+function Card({ p, lang, where }: { p: Plant; lang: string; where?: string }) {
   const { t } = useTranslation();
   const Icon = ICON[p.group];
   return (
@@ -193,6 +194,7 @@ function Card({ p, lang }: { p: Plant; lang: string }) {
             <i>{p.scientific}</i>
           </span>
           {p.group === 'poison' && <span className="fauna-banned">{t('plants.poisonBadge')}</span>}
+          {where && <span className="list-sub fauna-zone-where">{where}</span>}
         </span>
       </Link>
     </li>
@@ -234,7 +236,7 @@ function PlantsList() {
         const list = hits.filter((p) => p.group === g).sort((a, b) => nameOf(a, i18n.language).localeCompare(nameOf(b, i18n.language), 'es'));
         if (!list.length) return null;
         return (
-          <Collapsible key={`${g}-${kind}-${!!query}`} id={`plants-${g}`} testId={`plants-${g}`} title={t(`plants.group.${g}`)} defaultOpen={kind !== 'all' || !!query} summary={<span className="muted small">{t('plants.count', { count: list.length })}</span>} action={<GalleryButton compact items={list.map((p) => plantItem(p, i18n.language, t))} testId={`gallery-open-${g}`} />}>
+          <Collapsible key={`${g}-${kind}-${!!query}`} id={`plants-${g}`} testId={`plants-${g}`} title={t(`plants.group.${g}`)} defaultOpen={kind !== 'all' || !!query || g === 'poison'} summary={<span className="muted small">{t('plants.count', { count: list.length })}</span>} action={<GalleryButton compact items={list.map((p) => plantItem(p, i18n.language, t))} testId={`gallery-open-${g}`} />}>
             <ul className="fish-grid">
               {list.map((p) => (
                 <Card key={p.id} p={p} lang={i18n.language} />
@@ -277,6 +279,14 @@ function PlantDetail() {
             <Skull size={18} aria-hidden /> {t('plants.poisonTitle')}
           </strong>
           <p>{t('plants.poisonCall')}</p>
+          <div className="farm-actions">
+            <a className="btn btn-primary" href="tel:08003330160" data-testid="plant-call-cni">
+              {t('plants.callCni')}
+            </a>
+            <a className="btn" href="tel:107">
+              {t('plants.call107')}
+            </a>
+          </div>
         </div>
       ) : (
         <PlantsNotice />
@@ -385,17 +395,9 @@ function ZonePlants({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; d
         if (!items.length) return null;
         return (
           <Collapsible key={g} id={`plants-zone-${g}`} testId={`plants-zone-${g}`} title={t(`plants.group.${g}`)} defaultOpen={g === 'poison'} summary={<span className="muted small">{t('plants.count', { count: items.length })}</span>} action={<GalleryButton compact items={items.map((p) => plantItem(p, lang, t, where(p)))} testId={`gallery-open-zone-${g}`} />}>
-            <ul className="list list-flat">
+            <ul className="fish-grid">
               {items.map((p) => (
-                <li key={p.id}>
-                  <Link className="list-row" to={`/plants/${p.id}`}>
-                    {p.image ? <img className="crop-thumb" src={`${import.meta.env.BASE_URL}plants/${p.image}`} alt="" loading="lazy" /> : null}
-                    <span className="list-main">
-                      <span className="list-title">{nameOf(p, lang)}</span>
-                      <span className="list-sub">{recordsIn(p, prov, dept) > 0 ? t('plants.here') : t('plants.near', { list: near(p).slice(0, 3).join(', ') })}</span>
-                    </span>
-                  </Link>
-                </li>
+                <Card key={p.id} p={p} lang={lang} where={where(p)} />
               ))}
             </ul>
           </Collapsible>

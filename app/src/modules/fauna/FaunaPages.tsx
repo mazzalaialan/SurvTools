@@ -93,7 +93,8 @@ export function Gate({ children }: { children: (data: FaunaData) => ReactNode })
   const state = useFaunaData();
   if (state.status === 'loading') return <p className="muted">{t('fauna.loading')}</p>;
   if (state.status === 'none') return <p className="card" data-testid="fauna-none">{t('fauna.noCountry')}</p>;
-  if (state.status === 'missing') return <p className="card">{t('fauna.missing')}</p>;
+  // Sin los datos guardados (se borraron o no se terminaron de bajar): el mismo botón para bajarlos, no solo un texto.
+  if (state.status === 'missing') return <FaunaPackOffer />;
   if (state.status === 'notDownloaded') return <FaunaPackOffer />;
   return <>{children(state.data)}</>;
 }
@@ -328,14 +329,14 @@ export function FaunaProvincePage() {
               </p>
             )}
             {p.status === 'vieja' && <p className="fish-stale">{t('fauna.oldNorm')}</p>}
-            <DeptMap province={p} />
+            {/* Orden: zonas (cupos y temporadas), permiso a la vista y el mapa por departamentos plegado si hay zonas. */}
             {p.zones
               .filter((z) => z.species.length || z.season?.from || z.closed)
               .map((z) => (
                 <ZoneCard key={z.id} zone={z} data={data} lang={i18n.language} />
               ))}
             {p.permit && (
-              <Collapsible id="fauna-permit" title={t('fauna.permit')} summary={p.permit.prices?.[0] ? `${p.permit.prices[0].type}: ${p.permit.prices[0].price}` : p.permit.requirements?.length ? t('fauna.reqCount', { count: p.permit.requirements.length }) : undefined}>
+              <Collapsible id="fauna-permit" defaultOpen title={t('fauna.permit')} summary={p.permit.prices?.[0] ? `${p.permit.prices[0].type}: ${p.permit.prices[0].price}` : p.permit.requirements?.length ? t('fauna.reqCount', { count: p.permit.requirements.length }) : undefined}>
                 {p.permit.requirements?.length ? (
                   <ul>
                     {p.permit.requirements.map((r) => (
@@ -363,6 +364,8 @@ export function FaunaProvincePage() {
                 )}
               </Collapsible>
             )}
+            <DeptMap province={p} open={!p.zones.some((z) => z.species.length || z.season?.from || z.closed)} />
+
             {(p.protected.length > 0 || p.protectedSpecies?.length) && (
               <Collapsible id="fauna-protected" title={t('fauna.protected')} defaultOpen={!!p.protectedSpecies?.length} summary={t('fauna.placesCount', { count: p.protected.length + (p.protectedSpecies?.length ?? 0) })}>
                 {p.protectedSpecies?.map((x) => (
@@ -410,7 +413,8 @@ export function FaunaProvincePage() {
   );
 }
 
-function SpeciesCard({ sp, lang }: { sp: FaunaSpecies; lang: string }) {
+/** Ficha chica de un animal (foto, nombre, etiquetas). `where`: una línea extra (en «Fauna en mi zona», si se registró acá o cerca). */
+function SpeciesCard({ sp, lang, where }: { sp: FaunaSpecies; lang: string; where?: string }) {
   const { t } = useTranslation();
   return (
     <li>
@@ -436,6 +440,7 @@ function SpeciesCard({ sp, lang }: { sp: FaunaSpecies; lang: string }) {
           {sp.redTide && <span className="fauna-banned">{t('fishing.shellfish.redTideBadge')}</span>}
           {isBanned(sp) && <span className="fauna-banned">{bannedText(t, sp)}</span>}
           {!isBanned(sp) && sp.regulated && <span className="fauna-regulated">{t('fauna.regulated')}</span>}
+          {where && <span className="list-sub fauna-zone-where">{where}</span>}
         </span>
       </Link>
     </li>
@@ -492,6 +497,7 @@ export function FaunaSpeciesPage() {
                   </button>
                 ))}
               </div>
+              {!data.species.some(match) && <p className="muted" data-testid="fauna-none-match">{t('fauna.noMatch')}</p>}
               {(['mammal', 'bird', 'reptile', 'amphibian', 'arthropod', 'shellfish'] as const).map((g) => {
                 const list = data.species.filter((s) => s.group === g && match(s)).sort((a, b) => faunaName(a, a.id, i18n.language).localeCompare(faunaName(b, b.id, i18n.language), 'es'));
                 // En «Todas» y sin buscar, cada grupo empieza cerrado (son muchas especies); al filtrar o buscar, abierto.
@@ -672,7 +678,7 @@ const DEPT_FILL: Record<DeptState, string> = {
  * sin dato. Ninguna provincia publica coordenadas de sus zonas: lo que se pinta sale de los departamentos que nombra la norma; las
  * partes cortadas por rutas no se dibujan exactas (van rayadas, con el texto de la norma al tocarlas).
  */
-function DeptMap({ province }: { province: HuntProvince }) {
+function DeptMap({ province, open = true }: { province: HuntProvince; open?: boolean }) {
   const { t } = useTranslation();
   // Solo las zonas que pintan algo (las de «solo en cotos» no nombran departamentos y quedarían todas en gris).
   const zones = province.zones.filter((z) => province.departments?.some((d) => deptState(z, d.name).state !== 'unknown'));
@@ -709,7 +715,7 @@ function DeptMap({ province }: { province: HuntProvince }) {
   // En Buenos Aires la división se llama «partido».
   const deptKey = province.name === 'Buenos Aires' ? 'fauna.deptBA' : 'fauna.dept';
   return (
-    <Collapsible id="fauna-dept-map" title={t(province.name === 'Buenos Aires' ? 'fauna.deptMapBA' : 'fauna.deptMap')} defaultOpen summary={picked ? t(province.name === 'Buenos Aires' ? 'fauna.partyOf' : 'fauna.deptOf', { name: picked }) : undefined}>
+    <Collapsible id="fauna-dept-map" title={t(province.name === 'Buenos Aires' ? 'fauna.deptMapBA' : 'fauna.deptMap')} defaultOpen={open} summary={picked ? t(province.name === 'Buenos Aires' ? 'fauna.partyOf' : 'fauna.deptOf', { name: picked }) : undefined}>
     <figure ref={mapRef} className="stack fauna-dept-map" data-testid="fauna-dept-map">
       {zones.length > 1 && (
         <div className="fauna-zone-pick" role="radiogroup" aria-label={t('fauna.deptZone')}>
@@ -778,6 +784,15 @@ function DeptMap({ province }: { province: HuntProvince }) {
             </span>
           ))}
         </span>
+        {/* El mismo dato sin tocar el mapa (teclado, lector de pantalla o dedos con guantes). */}
+        <select className="select" aria-label={t(province.name === 'Buenos Aires' ? 'fauna.pickParty' : 'fauna.pickDept')} value={picked ?? ''} onChange={(e) => setPicked(e.target.value || null)} data-testid="fauna-dept-select">
+          <option value="">{t(province.name === 'Buenos Aires' ? 'fauna.pickParty' : 'fauna.pickDept')}</option>
+          {[...depts].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((d) => (
+            <option key={d.name} value={d.name}>
+              {d.name}
+            </option>
+          ))}
+        </select>
         {picked && sel && (
           <div className="fauna-dept-picked" data-state={sel.state} data-testid="fauna-dept-picked" role="status">
             <strong className="fauna-dept-picked-name">
@@ -1079,29 +1094,9 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
     ),
     subtitle: here(sp) > 0 ? t('fauna.zone.hereLevel', { level: t(`fauna.zone.level.${LEVEL_KEY[rangeLevel(here(sp))]}`) }) : t('fauna.zone.nearIn', { list: near(sp).slice(0, 3).join(', ') }),
   }));
-  const row = (sp: FaunaSpecies) => (
-    <li key={sp.id}>
-      <Link className="list-row fauna-zone-row" to={`/fauna/species/${sp.id}`}>
-        <span className="fauna-zone-thumb">{sp.image ? <img src={`${import.meta.env.BASE_URL}fauna/${sp.image}`} alt="" loading="lazy" /> : <PawPrint size={22} aria-hidden />}</span>
-        <span className="list-main">
-          <span className="list-title">{faunaName(sp, sp.id, lang)}</span>
-          <span className="list-sub">
-            {sp.venomous && (
-              <span className="fauna-venomous">
-                <Skull size={14} aria-hidden /> {t('fauna.venomous')}
-              </span>
-            )}
-            {sp.vector && (
-              <span className="fauna-vector">
-                <Bug size={14} aria-hidden /> {t('fauna.vectorBadge')}
-              </span>
-            )}{' '}
-            {here(sp) > 0 ? t('fauna.zone.hereLevel', { level: t(`fauna.zone.level.${LEVEL_KEY[rangeLevel(here(sp))]}`) }) : t('fauna.zone.nearIn', { list: near(sp).slice(0, 3).join(', ') })}
-          </span>
-        </span>
-      </Link>
-    </li>
-  );
+  // Las mismas fichas grandes (con foto) que en Especies, con una línea de si se registró acá o cerca.
+  const whereOf = (sp: FaunaSpecies) => (here(sp) > 0 ? t('fauna.zone.hereLevel', { level: t(`fauna.zone.level.${LEVEL_KEY[rangeLevel(here(sp))]}`) }) : t('fauna.zone.nearIn', { list: near(sp).slice(0, 3).join(', ') }));
+  const row = (sp: FaunaSpecies) => <SpeciesCard key={sp.id} sp={sp} lang={lang} where={whereOf(sp)} />;
   return (
     <>
       <p className="notice-unofficial" role="note">
@@ -1129,14 +1124,14 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
       {gallery !== null && <PhotoGallery items={galleryItems} start={gallery} onClose={() => setGallery(null)} />}
       {danger.length > 0 && (
         <Collapsible id="fauna-zone-danger" testId="fauna-zone-danger" title={t('fauna.zone.danger')} summary={t('fauna.speciesCount', { count: danger.length })} defaultOpen action={<GalleryButton compact items={danger.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId="gallery-open-danger" />}>
-          <ul className="list">{danger.map(row)}</ul>
+          <ul className="fish-grid">{danger.map(row)}</ul>
         </Collapsible>
       )}
       {(['mammal', 'bird', 'reptile', 'amphibian', 'arthropod', 'shellfish'] as const).map((g) => {
         const items = rest.filter((sp) => sp.group === g).sort(byName);
         return items.length ? (
           <Collapsible key={g} id={`fauna-zone-group-${g}`} testId={`fauna-zone-group-${g}`} title={t(`fauna.group.${g}`)} summary={t('fauna.speciesCount', { count: items.length })} action={<GalleryButton compact items={items.map((sp) => galleryItems.find((x) => x.id === sp.id)!)} testId={`gallery-open-zone-${g}`} />}>
-            <ul className="list">{items.map(row)}</ul>
+            <ul className="fish-grid">{items.map(row)}</ul>
           </Collapsible>
         ) : null;
       })}

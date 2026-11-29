@@ -70,7 +70,7 @@ function HerdList({ list }: { list: FarmHerd[] }) {
                   {sub && <span className="list-sub">{sub}</span>}
                   <WeekChips week={recentProduction(h, today)} />
                 </span>
-                <span className="farm-total" aria-label={t('farm.herd.animals', { count: h.count })}>
+                <span className="farm-total" role="img" aria-label={t('farm.herd.animals', { count: h.count })}>
                   <span className="farm-total-n">{h.count}</span>
                   <span className="farm-total-l" aria-hidden>
                     {t('farm.herd.animalsWord', { count: h.count })}
@@ -428,7 +428,7 @@ export function FarmHerdPage() {
             {[h.name !== speciesName(h.speciesId, i18n.language) ? speciesName(h.speciesId, i18n.language) : null, pen?.name].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <span className="farm-total" aria-label={t('farm.herd.animals', { count: h.count })}>
+        <span className="farm-total" role="img" aria-label={t('farm.herd.animals', { count: h.count })}>
           <span className="farm-total-n" data-testid="herd-count">
             {h.count}
           </span>
@@ -516,7 +516,7 @@ export function FarmHerdPage() {
           <label htmlFor="herd-event-note">{t('farm.herd.note')}</label>
           <input id="herd-event-note" className="input" value={eventNote} onChange={(e) => setEventNote(e.target.value)} />
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => void saveEvent()} data-testid="herd-add-event">
+        <button type="button" className={products.length ? 'btn' : 'btn btn-primary'} onClick={() => void saveEvent()} data-testid="herd-add-event">
           {t('farm.herd.addEvent')}
         </button>
         <p className="muted small">{t('farm.herd.eventHint')}</p>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Minus, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { isUnlocked } from '@/core/security/session';
 import { today as todayIso } from '@/modules/inventory/domain/dates';
 import { useInventory } from '@/modules/inventory/store';
@@ -161,15 +161,20 @@ export function FarmCalendarPage() {
         </div>
         <div className="row" style={{ alignItems: 'center', gap: 8 }}>
           <button type="button" className="icon-btn" aria-label={t('farm.calendar.prev')} onClick={() => setMonth(month === 1 ? 12 : month - 1)}>
-            <Minus size={20} aria-hidden />
+            <ChevronLeft size={22} aria-hidden />
           </button>
           <strong style={{ flex: 1, textAlign: 'center', textTransform: 'capitalize' }} data-testid="farm-month">
             {monthName(month)}
           </strong>
           <button type="button" className="icon-btn" aria-label={t('farm.calendar.next')} onClick={() => setMonth(month === 12 ? 1 : month + 1)}>
-            <Plus size={20} aria-hidden />
+            <ChevronRight size={22} aria-hidden />
           </button>
         </div>
+        {month !== new Date().getMonth() + 1 && (
+          <button type="button" className="btn" onClick={() => setMonth(new Date().getMonth() + 1)}>
+            {t('farm.calendar.thisMonth')}
+          </button>
+        )}
         {mine.length > 0 && (
           <label className="check">
             <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} />
@@ -293,7 +298,7 @@ export function PenAlerts({ penId }: { penId?: string }) {
             {t(a.kind === 'heat' ? 'farm.alerts.heat' : a.kind === 'ith' ? 'farm.alerts.ith' : 'farm.alerts.cold', { pen: a.pen.name, species: speciesName(a.sid, i18n.language), when: when(a.day.date), temp: Math.round(a.temp), limit: a.limit.value })}
           </strong>
           {a.todo && (
-            <details className="farm-todo">
+            <details className="farm-todo" open>
               <summary>{t('farm.alerts.what')}</summary>
               <p style={{ margin: '4px 0' }}>{a.todo}</p>
             </details>
@@ -342,7 +347,7 @@ export function FarmVetPage() {
         const list = urgent[g];
         if (!list?.length) return null;
         return (
-          <Collapsible key={g} id={`farm-vet-${g}`} testId={`farm-vet-${g}`} title={t(`farm.group.${g}`)} summary={<span className="muted small">{t('farm.vet.signs', { count: list.length })}</span>}>
+          <Collapsible key={g} id={`farm-vet-${g}`} testId={`farm-vet-${g}`} defaultOpen={list.some((u) => u.level === 'ya' || u.level === 'senasa')} title={t(`farm.group.${g}`)} summary={<span className="muted small">{t('farm.vet.signs', { count: list.length })}</span>}>
             <ul className="stack">
               {list.map((u, i) => (
                 <li key={i} className={u.level === 'ya' || u.level === 'senasa' ? 'fauna-warning' : 'card'} data-level={u.level}>

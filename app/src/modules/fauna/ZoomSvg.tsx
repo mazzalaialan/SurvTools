@@ -132,7 +132,7 @@ export function ZoomSvg({ viewBox, initial, label, children, testId }: { viewBox
       <svg
         ref={ref}
         viewBox={vb.map((n) => n.toFixed(1)).join(' ')}
-        role="img"
+        role="group"
         aria-label={label}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -157,6 +157,8 @@ export function ZoomSvg({ viewBox, initial, label, children, testId }: { viewBox
           <Maximize2 size={16} aria-hidden />
         </button>
       </div>
+      {/* Cómo se usa (pellizcar, + y −, arrastrar): una línea chica, porque el gesto no se descubre solo. */}
+      <p className="muted small zoom-svg-hint">{t('fauna.zoom.hint')}</p>
     </div>
   );
 }

@@ -39,6 +39,7 @@ function ZoneSpecies({ data, lang }: { data: FishData; lang: string }) {
           <SpeciesRow key={sp.id} sp={sp} data={data} lang={lang} zone={z.zone} />
         ))}
       </ul>
+      {!list.length && <p className="muted" data-testid="fish-none">{t('fishing.noSpecies')}</p>}
     </>
   );
 }
@@ -139,7 +140,10 @@ export function FishSpeciesPage() {
       <h1 className="page-title">{t('modules.fishingSpecies.title')}</h1>
       <FishDataGate state={state}>
         {(data) => (
-          <ZoneSpecies data={data} lang={i18n.language} />
+          <>
+            <RulesNotice data={data} />
+            <ZoneSpecies data={data} lang={i18n.language} />
+          </>
         )}
       </FishDataGate>
     </div>
@@ -353,6 +357,7 @@ export function FishWatersPage() {
       <FishDataGate state={state}>
         {(data) => (
           <>
+            <RulesNotice data={data} />
             <button className="btn btn-block" type="button" onClick={() => setNear(true)} data-testid="fish-near">
               <LocateFixed size={20} aria-hidden /> {t('fishing.nearMe')}
             </button>
@@ -414,6 +419,8 @@ function SectorRules({ data, s }: { data: FishData; s: FishSector }) {
           <strong>{sectorClosure(s)!.note ?? t('fishing.season.closed')}</strong>
         </p>
       )}
+      {/* El permiso arriba: pescar sin licencia es infracción (antes quedaba al final, después de todas las especies). */}
+      {!s.closed && <PermitCard region={region} />}
       {(s.modality?.length || s.catchAndRelease) && (
         <p>
           {[...(s.modality ?? []).map((m) => t(`fishing.modality.${m}`)), ...(s.catchAndRelease ? [t('fishing.rules.release')] : [])].join(' · ')}
@@ -439,7 +446,9 @@ function SectorRules({ data, s }: { data: FishData; s: FishSector }) {
             <li key={x.id}>
               <Link className="list-row fish-rule" data-rule={keepRule(x, s)} to={`/fishing/fish/${x.id}`}>
                 <span className="list-main">
-            <span className="list-title">{sp ? speciesName(sp, i18n.language) : x.id}</span>
+            <span className="list-title">
+              {sp ? speciesName(sp, i18n.language) : x.id} <span className="fish-rule-tag">{t(`fishing.ruleTag.${keepRule(x, s)}`)}</span>
+            </span>
             {rules.length > 0 && <span className="list-sub">{rules.join(' · ')}</span>}
                 </span>
               </Link>
@@ -455,7 +464,6 @@ function SectorRules({ data, s }: { data: FishData; s: FishSector }) {
           <GroupHint text={s.notes} />
         </section>
       )}
-      {!s.closed && <PermitCard region={region} />}
     </>
   );
 }
@@ -491,9 +499,6 @@ export function FishSectorPage() {
               <SectorRules data={data} s={s} />
             )}
             {s.marine && <SectorTides sector={s} />}
-            <Link className="btn btn-block" to={`/fishing/map?sector=${s.id}`}>
-              <MapIcon size={20} aria-hidden /> {t('fishing.seeOnMap')}
-            </Link>
           </div>
         );
       }}

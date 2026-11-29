@@ -7840,7 +7840,7 @@ figure.fauna-map {
 .farm-total { display: flex; flex-direction: column; align-items: center; line-height: 1; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--control-border); border-radius: var(--radius-ctl); min-width: 4.5rem; }
 .farm-total-n { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .farm-total-l { font-size: var(--fs-sm, 0.8rem); color: var(--text-muted); margin-top: 2px; }
-.farm-todo summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 600; }
+.farm-todo summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 
 /* Waypoint propio: alternativa a la ubicación del Inventario (cantero, corral). */
 .place-alt { border-left: 3px solid var(--control-border); padding-left: var(--sp-3); }
@@ -7919,3 +7919,19 @@ figure.fauna-map {
 .photo-slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); min-width: 44px; min-height: 44px; border-radius: 50%; background: rgb(0 0 0 / 0.45); color: #fff; border: 0; display: flex; align-items: center; justify-content: center; }
 .photo-slider-arrow.prev { left: 6px; }
 .photo-slider-arrow.next { right: 6px; }
+
+/* Cuadros del cantero de al menos 44 px (con guantes): si no entran, la grilla se desplaza de costado. */
+.garden-grid { overflow-x: auto; }
+.garden-cell { min-height: 44px; min-width: 44px; }
+/* Barra «N cuadros · Plantar acá» pegada al pie mientras hay cuadros elegidos (en un cantero largo quedaba fuera de pantalla). */
+.garden-select-bar { position: sticky; bottom: calc(var(--sp-2) + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--radius-ctl); padding: var(--sp-2); box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); }
+/* Controles del zoom de los mapas y chips de ambiente de Pesca: 44 px. */
+.zoom-svg-controls .icon-btn { width: 44px; height: 44px; min-height: 44px; }
+.fish-sheet .fish-habitat .chip { min-height: 44px; }
+
+/* Etiqueta corta de la regla de cada pez (no solo el color). */
+.fish-rule-tag { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.85; white-space: nowrap; }
+
+.fish-chips-count { pointer-events: none; font-variant-numeric: tabular-nums; border-style: dashed; }
+/* La fila de peces se desplaza de costado: un degradado en el borde derecho avisa que hay más. */
+.fish-chips { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Feature, FeatureCollection } from 'geojson';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Layers, Loader2, Locate, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Layers, Loader2, Locate, X, LocateOff } from 'lucide-react';
 import { useGeolocation } from '@/core/geo/useGeolocation';
 import { useSettings } from '@/core/settings/settings';
 import { MapView, type ViewState } from '@/modules/maps/MapView';
@@ -214,7 +214,7 @@ function FishingMap({ data }: { data: FishData }) {
   // Al cambiar de zona (o de tramo elegido) el mapa vuela a lo nuevo; si no, los ríos de la zona quedaban fuera de la vista.
   const [fly, setFly] = useState<(ViewState & { key: number }) | null>(null);
   // Mi ubicación: el punto azul en el mapa y el botón para ir a ella (como en el mapa sin conexión).
-  const { fix } = useGeolocation();
+  const { fix, error: geoError } = useGeolocation();
   const hereLoc = useMemo(() => (fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy } : null), [fix]);
   const target = focus ? focus.id : `zone:${z.zone ?? 'all'}`;
   const lastTarget = useRef(target);
@@ -282,11 +282,14 @@ function FishingMap({ data }: { data: FishData }) {
         className="icon-btn maps-locate fish-locate"
         type="button"
         data-testid="fish-locate"
-        aria-label={fix ? t('maps.goHere') : t('fishing.locating')}
-        aria-busy={!fix}
+        aria-label={fix ? t('maps.goHere') : geoError ? t('fishing.noLocation') : t('fishing.locating')}
+        aria-busy={!fix && !geoError}
+        disabled={!fix && !!geoError}
+        title={!fix && geoError ? t('fishing.noLocation') : undefined}
         onClick={() => fix && setFly({ lat: fix.lat, lon: fix.lon, zoom: Math.max(view.zoom, 11), key: Date.now() })}
       >
-        {fix ? <Locate size={20} aria-hidden /> : <Loader2 size={20} className="spin" aria-hidden />}
+        {/* Sin permiso o sin GPS: el ícono tachado (antes giraba para siempre). */}
+        {fix ? <Locate size={20} aria-hidden /> : geoError ? <LocateOff size={20} aria-hidden /> : <Loader2 size={20} className="spin" aria-hidden />}
       </button>
       <button className="icon-btn fish-layers-btn" type="button" aria-expanded={layersOpen} aria-label={t('fishing.layers.title')} data-testid="fish-layers" onClick={() => setLayersOpen(!layersOpen)}>
         <Layers size={20} aria-hidden />
@@ -305,6 +308,12 @@ function FishingMap({ data }: { data: FishData }) {
         <button type="button" className="chip" aria-pressed={!chosen.length} onClick={() => setChosen([])}>
           {t('fishing.all')}
         </button>
+        {/* Cuántos se eligieron del máximo: con el tope, los demás se deshabilitan y se explica por qué. */}
+        {chosen.length > 0 && (
+          <span className="chip fish-chips-count" aria-live="polite" data-testid="fish-chips-count">
+            {chosen.length >= MAX_FISH ? t('fishing.chipsFull', { max: MAX_FISH }) : `${chosen.length}/${MAX_FISH}`}
+          </span>
+        )}
         {chipSpecies.map((sp) => {
           const i = chosen.indexOf(sp.id);
           const style = i >= 0 ? FISH_STYLES[i] : undefined;

@@ -187,7 +187,7 @@ export function BedPage() {
         </div>
         <p className="hint" style={{ margin: 0 }}>{selected.size ? t('garden.selectedCells', { count: selected.size }) : t('garden.gridTapHint')}</p>
         {selected.size > 0 && (
-          <div className="row-end" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <div className="row-end garden-select-bar" style={{ gap: 8, flexWrap: "wrap" }}>
             <button className="btn" type="button" onClick={() => setSelected(new Set())}>
               {t('common.cancel')}
             </button>

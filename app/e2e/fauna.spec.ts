@@ -22,7 +22,7 @@ test('fauna: se baja aparte, mapa por provincia con Entre Ríos judicializada y 
   await expect(page.getByTestId('fauna-provinces')).toBeVisible();
   await expect(page.locator('path[data-province="Entre Ríos"]')).toBeVisible();
   // Zoom: el botón + acerca el mapa (cambia el encuadre) y CABA se puede tocar.
-  const svg = page.getByTestId('fauna-country-map').locator('svg[role="img"]');
+  const svg = page.getByTestId('fauna-country-map').locator('svg[role="group"]');
   const before = await svg.getAttribute('viewBox');
   await page.getByTestId('fauna-country-map').getByTestId('zoom-in').click();
   await expect(svg).not.toHaveAttribute('viewBox', before!);
@@ -30,7 +30,9 @@ test('fauna: se baja aparte, mapa por provincia con Entre Ríos judicializada y 
   // Entre Ríos: aviso de judicializada.
   await page.getByTestId('fauna-provinces').getByRole('link', { name: /Entre Ríos/ }).click();
   await expect(page.getByTestId('fauna-warning')).toContainText('judicializada');
-  // Mapa por departamentos: tocar uno rayado muestra qué dice la norma.
+  // Mapa por departamentos (plegado cuando hay zonas, debajo del permiso): tocar uno rayado muestra qué dice la norma.
+  const deptToggle = page.getByTestId('fauna-dept-map-toggle');
+  if ((await deptToggle.getAttribute('aria-expanded')) !== 'true') await deptToggle.click();
   await page.getByTestId('fauna-dept-map').locator('path[data-dept="Diamante"]').click();
   await expect(page.getByTestId('fauna-dept-picked')).toContainText('Se caza solo en una parte');
 

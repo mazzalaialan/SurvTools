@@ -155,7 +155,10 @@ export function ShellfishPage() {
           if (!list.length) return <p className="muted">{t('fishing.shellfish.none')}</p>;
           return (
             <>
-              <RedTide data={data} />
+              {/* En la lista, la marea roja plegada con el aviso a la vista (el bloque completo está en la ficha de cada molusco). */}
+              <Collapsible id="red-tide-list" testId="red-tide-list" title={t('fishing.shellfish.redTideTitle')} summary={<span className="muted small">{t('fishing.shellfish.redTideSummary')}</span>}>
+                <RedTide data={data} />
+              </Collapsible>
               {(['dulce', 'mar'] as const).map((w) => {
                 const items = list.filter((sp) => sp.agua === w || sp.agua === 'ambas').sort((a, b) => name(a, i18n.language).localeCompare(name(b, i18n.language), 'es'));
                 return items.length ? (

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { AlertTriangle, Bird, Rabbit } from 'lucide-react';
+import { AlertTriangle, Bird, Bug, Fish, PawPrint, Rabbit } from 'lucide-react';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { ZoomSvg } from '@/modules/fauna/ZoomSvg';
@@ -89,7 +89,7 @@ export function FarmSpeciesPage() {
                 <li key={sp.id}>
                   <Link className="fish-card" to={`/farm/species/${sp.id}`}>
                     <span className="fish-card-img">
-                      {sp.image ? <img src={`${import.meta.env.BASE_URL}farm/${sp.image}`} alt="" loading="lazy" /> : g === 'conejos' ? <Rabbit size={36} aria-hidden /> : <Bird size={36} aria-hidden />}
+                      {sp.image ? <img src={`${import.meta.env.BASE_URL}farm/${sp.image}`} alt="" loading="lazy" /> : g === 'conejos' ? <Rabbit size={36} aria-hidden /> : g === 'aves' ? <Bird size={36} aria-hidden /> : g === 'abejas' ? <Bug size={36} aria-hidden /> : g === 'peces' ? <Fish size={36} aria-hidden /> : <PawPrint size={36} aria-hidden />}
                     </span>
                     <span className="list-main">{nameOf(sp, i18n.language)}</span>
                   </Link>

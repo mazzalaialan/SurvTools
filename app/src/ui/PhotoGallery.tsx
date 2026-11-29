@@ -24,6 +24,7 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
   const { t } = useTranslation();
   const [i, setI] = useState(Math.min(Math.max(0, start), items.length - 1));
   const touch = useRef<number | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const it = items[i]!;
   const [part, setPart] = useState(0);
   const go = (d: number) => {
@@ -41,11 +42,15 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
       else if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', key);
+    // Foco al botón de cerrar al abrir, y de vuelta a donde estaba al cerrar (lector de pantalla y teclado).
+    const before = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
     // El botón «atrás» de la app nativa cierra el visor.
     const off = pushBack(() => onCloseRef.current());
     return () => {
       window.removeEventListener('keydown', key);
       off();
+      before?.focus?.();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -53,7 +58,7 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
       className="gallery"
       role="dialog"
       aria-modal="true"
-      aria-label={it.title}
+      aria-label={t('gallery.label')}
       data-testid="gallery"
       onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? null)}
       onTouchEnd={(e) => {
@@ -65,10 +70,10 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
       }}
     >
       <div className="gallery-top">
-        <span className="gallery-count" data-testid="gallery-count">
+        <span className="gallery-count" data-testid="gallery-count" aria-live="polite">
           {t('gallery.count', { n: i + 1, total: items.length })}
         </span>
-        <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={onClose} data-testid="gallery-close">
+        <button ref={closeRef} type="button" className="icon-btn" aria-label={t('common.close')} onClick={onClose} data-testid="gallery-close">
           <X size={24} aria-hidden />
         </button>
       </div>
