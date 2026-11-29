@@ -17,6 +17,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import org.json.JSONArray;
@@ -40,6 +42,11 @@ public class VoskPlugin extends Plugin {
     private Model model;
     private String modelLang;
     private SpeechService service;
+    /** La escucha vigente: solo ella avisa a la app. Una que se cortó a propósito (al empezar otra) no avisa nada. */
+    private Listener current;
+    /** Los arranques van de a uno, en orden: antes cada uno iba en su hilo y a veces quedaban dos reconocedores a la vez (cada «pregunta»
+     * sumaba otro y la app leía la pregunta una vez por cada uno). */
+    private final ExecutorService starter = Executors.newSingleThreadExecutor();
 
     private File dir(String lang) {
         return new File(new File(getContext().getFilesDir(), "vosk"), lang.replaceAll("[^a-z]", ""));
@@ -135,8 +142,9 @@ public class VoskPlugin extends Plugin {
         JSArray grammar = call.getArray("grammar");
         int timeout = call.getInt("timeoutMs", 8000);
         if (!ready(lang)) { call.reject("falta el modelo", "NO_MODEL"); return; }
-        new Thread(() -> {
+        starter.execute(() -> {
             try {
+                synchronized (this) {
                 stopService();
                 if (model == null || !lang.equals(modelLang)) {
                     closeModel();
@@ -148,12 +156,14 @@ public class VoskPlugin extends Plugin {
                     : new Recognizer(model, 16000.0f);
                 rec.setWords(true);
                 service = new SpeechService(rec, 16000.0f);
-                service.startListening(new Listener(), timeout);
+                current = new Listener();
+                service.startListening(current, timeout);
+                }
                 call.resolve();
             } catch (Exception ex) {
                 call.reject(ex.getMessage() == null ? "no se pudo escuchar" : ex.getMessage());
             }
-        }).start();
+        });
     }
 
     @PluginMethod
@@ -164,6 +174,7 @@ public class VoskPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        starter.shutdownNow();
         stopService();
         closeModel();
     }
@@ -175,6 +186,8 @@ public class VoskPlugin extends Plugin {
     }
 
     private synchronized void stopService() {
+        // Primero se calla la escucha: al cortarse, Vosk manda su resultado final y eso NO es una respuesta ni un «se terminó el tiempo».
+        if (current != null) { current.sent = true; current = null; }
         if (service != null) {
             try { service.stop(); service.shutdown(); } catch (Exception ignored) { }
             service = null;
@@ -186,7 +199,7 @@ public class VoskPlugin extends Plugin {
     }
 
     private class Listener implements RecognitionListener {
-        private boolean sent = false;
+        volatile boolean sent = false;
         private void emit(String json) {
             if (sent) return;
             try {
@@ -210,7 +223,7 @@ public class VoskPlugin extends Plugin {
         @Override public void onPartialResult(String hypothesis) { }
         @Override public void onResult(String hypothesis) { emit(hypothesis); }
         @Override public void onFinalResult(String hypothesis) { emit(hypothesis); if (!sent) { sent = true; notifyListeners("timeout", new JSObject()); } }
-        @Override public void onError(Exception e) { stopService(); JSObject r = new JSObject(); r.put("message", String.valueOf(e.getMessage())); notifyListeners("error", r); }
+        @Override public void onError(Exception e) { if (sent) return; sent = true; stopService(); JSObject r = new JSObject(); r.put("message", String.valueOf(e.getMessage())); notifyListeners("error", r); }
         @Override public void onTimeout() { if (!sent) { sent = true; stopService(); notifyListeners("timeout", new JSObject()); } }
     }
 
