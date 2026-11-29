@@ -67,6 +67,8 @@ export function FarmHomePage() {
     <div className="stack">
       <h1 className="page-title">{t('sections.farm')}</h1>
       <p className="muted">{t('farm.intro')}</p>
+      {/* El aviso va en la portada y en cada ficha (decisión del dueño: no repetirlo en todas las pantallas). */}
+      <FarmNotice />
       <ModuleGrid section="farm" />
     </div>
   );
@@ -77,7 +79,6 @@ export function FarmSpeciesPage() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.farmSpecies.title')}</h1>
-      <FarmNotice />
       {GROUPS.map((g) => {
         const list = farm.species.filter((s) => s.group === g);
         if (!list.length) return null;
@@ -203,7 +204,6 @@ export function FarmRulesPage() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.farmRules.title')}</h1>
-      <FarmNotice />
       {/* Son muchas (36): cada norma plegada con su tema a la vista. */}
       <div className="stack" data-testid="farm-rules">
         {farm.rules.map((r, i) => (

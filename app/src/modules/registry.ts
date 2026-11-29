@@ -112,11 +112,12 @@ export const MODULES: ModuleDef[] = [
   { id: 'faunaZone', section: 'fauna', icon: MapPin, implemented: true, path: '/fauna/zone' },
   { id: 'faunaProvinces', section: 'fauna', icon: MapIcon, implemented: true, path: '/fauna/provinces' },
   { id: 'faunaSpecies', section: 'fauna', icon: PawPrint, implemented: true, path: '/fauna/species' },
+  // Urgencias primero (decisión del dueño): con un animal enfermo de noche es lo que se busca.
+  { id: 'farmVet', section: 'farm', icon: Stethoscope, implemented: true, path: '/farm/vet' },
   { id: 'farmSpecies', section: 'farm', icon: Egg, implemented: true, path: '/farm/species' },
   { id: 'farmHerd', section: 'farm', icon: ClipboardList, implemented: true, path: '/farm/herd' },
   { id: 'farmPlan', section: 'farm', icon: Calculator, implemented: true, path: '/farm/plan' },
   { id: 'farmCalendar', section: 'farm', icon: CalendarDays, implemented: true, path: '/farm/calendar' },
-  { id: 'farmVet', section: 'farm', icon: Stethoscope, implemented: true, path: '/farm/vet' },
   { id: 'farmRules', section: 'farm', icon: Scale, implemented: true, path: '/farm/rules' },
   { id: 'gardenCalendar', section: 'garden', group: 'garden', icon: CalendarDays, implemented: true, path: '/garden/calendar' },
   { id: 'plantsWild', section: 'garden', group: 'wild', icon: Leaf, implemented: true, path: '/plants' },

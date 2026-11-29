@@ -17,7 +17,7 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.goto('/#/garden');
   await expect(page.getByRole('heading', { name: 'Huerta', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Plantas silvestres', level: 2 })).toBeVisible();
-  await page.locator('main').getByRole('link', { name: /Identificar plantas/ }).click();
+  await page.locator('main').getByRole('link', { name: /Venenosas, comestibles silvestres/ }).click();
 
   // Las plantas son una descarga aparte (como Fauna y Pesca): la sección ofrece bajarlas.
   await expect(page.getByTestId('plants-pack-offer')).toBeVisible();

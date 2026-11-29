@@ -241,6 +241,14 @@ export function BedPage() {
         }}
       />
 
+      {/* Sin la fecha de la última helada, las recomendaciones usan la de la zona: se avisa con un enlace para cargarla. */}
+      {!lastFrost && (
+        <p className="notice-unofficial" role="note" data-testid="bed-no-frost">
+          <span>
+            {t('garden.noLastFrost')} <Link to="/garden/beds?settings=1">{t('garden.setLastFrost')}</Link>
+          </span>
+        </p>
+      )}
       <section className="card stack" aria-labelledby="bed-recs">
         <h2 id="bed-recs" className="section-title" style={{ margin: 0 }}>{t('garden.recommendations')}</h2>
         <p className="hint" style={{ margin: 0 }}>{t('garden.recommendationsHint', { zone: t(`garden.zones.${zone}`) })}</p>

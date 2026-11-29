@@ -12,8 +12,10 @@ test('granja: sección aparte con fichas (sin descargar nada), aviso fijo, sanid
   await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
 
   await page.goto('/#/farm');
-  await page.locator('main').getByRole('link', { name: /Especies/ }).click();
+  // El aviso va en la portada (y en cada ficha); Urgencias veterinarias es la primera tarjeta.
   await expect(page.getByTestId('farm-notice')).toBeVisible();
+  await expect(page.locator('main .module-card').first()).toContainText('Urgencias veterinarias');
+  await page.locator('main').getByRole('link', { name: /Especies/ }).click();
   await expect(page.getByTestId('farm-aves').getByRole('link')).toHaveCount(6);
   await page.screenshot({ path: 'test-results/farm-list.png', fullPage: true });
   await page.getByTestId('farm-conejos').getByRole('link').first().click();

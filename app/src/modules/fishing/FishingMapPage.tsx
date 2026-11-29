@@ -9,6 +9,7 @@ import { MapView, type ViewState } from '@/modules/maps/MapView';
 import { outlineFeatures } from '@/modules/maps/outline';
 import { loadGeoData } from '@/modules/weathermap/geo';
 import { FullscreenStage } from '@/ui/FullscreenStage';
+import { Dialog } from '@/ui/Dialog';
 import { sectorsInZone, sectorsWithSpecies, speciesById, speciesInZone, speciesName, zoneName, matchesHabitat, type FishData, type FishSector } from './fishing';
 import { useFishZone } from './useFishZone';
 import { FISH_STYLES, FishDataGate, HabitatPicker, MAX_FISH, SectorSeasonBadge, useHabitatFilter, ZonePicker } from './parts';
@@ -214,8 +215,18 @@ function FishingMap({ data }: { data: FishData }) {
   // Al cambiar de zona (o de tramo elegido) el mapa vuela a lo nuevo; si no, los ríos de la zona quedaban fuera de la vista.
   const [fly, setFly] = useState<(ViewState & { key: number }) | null>(null);
   // Mi ubicación: el punto azul en el mapa y el botón para ir a ella (como en el mapa sin conexión).
-  const { fix, error: geoError } = useGeolocation();
+  // El GPS se prende recién al tocar «Mi ubicación» (decisión del dueño: no gasta batería ni pide permiso al abrir el mapa).
+  const [wantLoc, setWantLoc] = useState(false);
+  const pendingFly = useRef(false);
+  const { fix, error: geoError } = useGeolocation(wantLoc);
   const hereLoc = useMemo(() => (fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy } : null), [fix]);
+  // Llegó la ubicación después de tocar el botón: el mapa va hasta ahí una vez.
+  useEffect(() => {
+    if (fix && pendingFly.current) {
+      pendingFly.current = false;
+      setFly({ lat: fix.lat, lon: fix.lon, zoom: 11, key: Date.now() });
+    }
+  }, [fix]);
   const target = focus ? focus.id : `zone:${z.zone ?? 'all'}`;
   const lastTarget = useRef(target);
   useEffect(() => {
@@ -234,22 +245,16 @@ function FishingMap({ data }: { data: FishData }) {
     return { view: { lat: (b[1] + b[3]) / 2, lon: (b[0] + b[2]) / 2, zoom: 7 }, bounds: b };
   });
 
-  // Peces de lo que se ve: los que tienen algún tramo dentro del área visible (calculada con el centro y el zoom); los elegidos siempre.
   const [view, setView] = useState<ViewState>(start.view);
   const [habitat, setHabitat] = useHabitatFilter();
-  const chipSpecies = useMemo(() => {
-    const span = (360 / 2 ** view.zoom) * 2; // ~ 512 px de ancho de mapa
-    const box = [view.lon - span, view.lat - span * 0.9, view.lon + span, view.lat + span * 0.9];
-    const visible = zoneSectors.filter((s) => {
-      const b = boundsOf([s]);
-      return b && b[0] <= box[2]! && b[2] >= box[0]! && b[1] <= box[3]! && b[3] >= box[1]!;
-    });
-    const count = (id: string) => visible.filter((s) => s.species.some((x) => x.id === id)).length;
-    const here = data.species.filter((sp) => count(sp.id) > 0).sort((a, b) => speciesName(a, lang).localeCompare(speciesName(b, lang), lang));
-    const list = (here.length ? here : speciesInZone(data, z.zone)).filter((sp) => matchesHabitat(sp, habitat));
-    return [...chosen.map((id) => speciesById(data, id)!).filter((sp) => !list.includes(sp)), ...list];
-  }, [data, view.lat, view.lon, view.zoom, z.zone, chosen.join(','), zoneSectors, habitat]);
 
+  const [picking, setPicking] = useState(false);
+  const [pickQ, setPickQ] = useState('');
+  const pickNorm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const pickList = speciesInZone(data, z.zone)
+    .filter((sp) => matchesHabitat(sp, habitat))
+    .filter((sp) => !pickQ.trim() || pickNorm(`${speciesName(sp, lang)} ${sp.scientific} ${(sp.aka ?? []).join(' ')}`).includes(pickNorm(pickQ.trim())))
+    .sort((a, b) => speciesName(a, lang).localeCompare(speciesName(b, lang), lang));
   const pickedSectors = picked.map((id) => data.sectors.find((s) => s.id === id)).filter((s): s is FishSector => !!s);
   const title = chosen.length === 1 ? speciesName(speciesById(data, chosen[0]!)!, lang) : null;
 
@@ -282,14 +287,19 @@ function FishingMap({ data }: { data: FishData }) {
         className="icon-btn maps-locate fish-locate"
         type="button"
         data-testid="fish-locate"
-        aria-label={fix ? t('maps.goHere') : geoError ? t('fishing.noLocation') : t('fishing.locating')}
-        aria-busy={!fix && !geoError}
-        disabled={!fix && !!geoError}
-        title={!fix && geoError ? t('fishing.noLocation') : undefined}
-        onClick={() => fix && setFly({ lat: fix.lat, lon: fix.lon, zoom: Math.max(view.zoom, 11), key: Date.now() })}
+        aria-label={fix || !wantLoc ? t('maps.goHere') : geoError ? t('fishing.noLocation') : t('fishing.locating')}
+        aria-busy={wantLoc && !fix && !geoError}
+        title={wantLoc && !fix && geoError ? t('fishing.noLocation') : undefined}
+        onClick={() => {
+          if (fix) setFly({ lat: fix.lat, lon: fix.lon, zoom: Math.max(view.zoom, 11), key: Date.now() });
+          else {
+            pendingFly.current = true;
+            setWantLoc(true);
+          }
+        }}
       >
         {/* Sin permiso o sin GPS: el ícono tachado (antes giraba para siempre). */}
-        {fix ? <Locate size={20} aria-hidden /> : geoError ? <LocateOff size={20} aria-hidden /> : <Loader2 size={20} className="spin" aria-hidden />}
+        {fix || !wantLoc ? <Locate size={20} aria-hidden /> : geoError ? <LocateOff size={20} aria-hidden /> : <Loader2 size={20} className="spin" aria-hidden />}
       </button>
       <button className="icon-btn fish-layers-btn" type="button" aria-expanded={layersOpen} aria-label={t('fishing.layers.title')} data-testid="fish-layers" onClick={() => setLayersOpen(!layersOpen)}>
         <Layers size={20} aria-hidden />
@@ -304,35 +314,44 @@ function FishingMap({ data }: { data: FishData }) {
           ))}
         </div>
       )}
+      {/* Peces elegidos (con su color) y el botón para elegir con buscador entre todos los de la zona (decisión del dueño: la fila que
+          cambiaba al mover el mapa era difícil de usar con guantes). */}
       <div className="fish-chips" role="group" aria-label={t('fishing.chooseFish')} data-testid="fish-chips">
         <button type="button" className="chip" aria-pressed={!chosen.length} onClick={() => setChosen([])}>
           {t('fishing.all')}
         </button>
-        {/* Cuántos se eligieron del máximo: con el tope, los demás se deshabilitan y se explica por qué. */}
-        {chosen.length > 0 && (
-          <span className="chip fish-chips-count" aria-live="polite" data-testid="fish-chips-count">
-            {chosen.length >= MAX_FISH ? t('fishing.chipsFull', { max: MAX_FISH }) : `${chosen.length}/${MAX_FISH}`}
-          </span>
-        )}
-        {chipSpecies.map((sp) => {
-          const i = chosen.indexOf(sp.id);
-          const style = i >= 0 ? FISH_STYLES[i] : undefined;
-          return (
-            <button
-              key={sp.id}
-              type="button"
-              className="chip"
-              aria-pressed={i >= 0}
-              disabled={i < 0 && chosen.length >= MAX_FISH}
-              onClick={() => toggle(sp.id)}
-              data-testid={`fish-chip-${sp.id}`}
-            >
-              {style && <span className={`fish-swatch fish-swatch-${style.dash}`} style={{ color: style.color }} aria-hidden />}
-              {speciesName(sp, lang)}
+        {chosen.map((id, i) => {
+          const sp = speciesById(data, id);
+          const style = FISH_STYLES[i]!;
+          return sp ? (
+            <button key={id} type="button" className="chip" aria-pressed onClick={() => toggle(id)} data-testid={`fish-chip-${id}`} aria-label={t('fishing.removeFish', { name: speciesName(sp, lang) })}>
+              <span className={`fish-swatch fish-swatch-${style.dash}`} style={{ color: style.color }} aria-hidden />
+              {speciesName(sp, lang)} <X size={14} aria-hidden />
             </button>
-          );
+          ) : null;
         })}
+        <button type="button" className="chip fish-choose" onClick={() => setPicking(true)} data-testid="fish-choose">
+          {t('fishing.chooseFishBtn', { n: chosen.length, max: MAX_FISH })}
+        </button>
       </div>
+      {picking && (
+        <Dialog title={t('fishing.chooseFish')} onClose={() => setPicking(false)} footer={<button type="button" className="btn btn-primary" onClick={() => setPicking(false)} data-testid="fish-choose-done">{t('fishing.chooseDone')}</button>}>
+          <div className="stack">
+            <input className="input" type="search" autoFocus value={pickQ} onChange={(e) => setPickQ(e.target.value)} placeholder={t('fishing.searchFish')} aria-label={t('fishing.searchFish')} data-testid="fish-choose-search" />
+            <p className="muted small" aria-live="polite">{chosen.length >= MAX_FISH ? t('fishing.chipsFull', { max: MAX_FISH }) : t('fishing.chooseHint', { max: MAX_FISH })}</p>
+            <div className="chips">
+              {pickList.map((sp) => {
+                const i = chosen.indexOf(sp.id);
+                return (
+                  <button key={sp.id} type="button" className="chip" aria-pressed={i >= 0} disabled={i < 0 && chosen.length >= MAX_FISH} onClick={() => toggle(sp.id)} data-testid={`fish-pick-${sp.id}`}>
+                    {speciesName(sp, lang)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Dialog>
+      )}
       {/* El panel de zona y tramos se puede ocultar para ver el mapa entero; queda un botón chico para volver a mostrarlo. */}
       {sheetHidden && !pickedSectors.length ? (
         <button type="button" className="btn btn-small fish-sheet-show" onClick={() => setSheetHidden(false)} data-testid="fish-sheet-show">

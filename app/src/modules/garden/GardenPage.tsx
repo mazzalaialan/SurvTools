@@ -122,6 +122,8 @@ function GardenSettings() {
   const place = useZonePlace();
   const [frost, setFrost] = useState<{ state: 'idle' | 'loading' | 'error' } | { state: 'done'; dates: FrostDates }>({ state: 'idle' });
   const fmt = (mmdd: string | null) => (mmdd ? `${mmdd.slice(3, 5)}/${mmdd.slice(0, 2)}` : '—');
+  const [params] = useSearchParams();
+  const openSettings = params.get('settings') === '1';
   async function calcFrost() {
     if (!place) return;
     setFrost({ state: 'loading' });
@@ -135,7 +137,8 @@ function GardenSettings() {
     }
   }
   return (
-    <details className="card" data-testid="garden-settings">
+    // Con ?settings=1 (enlace «Cargarla» del cantero) se abre y se muestra.
+    <details className="card" data-testid="garden-settings" open={openSettings || undefined} ref={(el) => { if (el && openSettings) el.scrollIntoView({ block: 'center' }); }}>
       <summary>{t('garden.settings')}</summary>
       <div className="stack" style={{ marginTop: 12 }}>
         <div className="field">

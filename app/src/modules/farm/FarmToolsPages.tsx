@@ -5,7 +5,6 @@ import { isUnlocked } from '@/core/security/session';
 import { today as todayIso } from '@/modules/inventory/domain/dates';
 import { useInventory } from '@/modules/inventory/store';
 import { parseNum } from '@/ui/numbers';
-import { FarmNotice } from './FarmPages';
 import data from './farm-AR.json';
 import { REGIONS, animalsFor, farmPlan, tasksFor, yearlyNeed, yields, type Product } from './plan';
 import { useHerds } from './herd';
@@ -64,7 +63,6 @@ export function FarmPlanPage() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.farmPlan.title')}</h1>
-      <FarmNotice />
       <div className="card stack">
         <div className="field">
           <label htmlFor="farm-people">{t('farm.plan.people')}</label>
@@ -147,7 +145,6 @@ export function FarmCalendarPage() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.farmCalendar.title')}</h1>
-      <FarmNotice />
       <div className="card stack">
         <div className="field">
           <label htmlFor="farm-region">{t('farm.calendar.region')}</label>

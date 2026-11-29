@@ -1117,7 +1117,7 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
         </p>
         {ordered.length > 0 && (
           <button type="button" className="btn zone-gallery-btn" onClick={() => setGallery(0)} data-testid="zone-gallery-open">
-            <Images size={18} aria-hidden /> {t('gallery.show')} ({ordered.length})
+            <Images size={18} aria-hidden /> {t('gallery.showAll')} ({ordered.length})
           </button>
         )}
       </section>

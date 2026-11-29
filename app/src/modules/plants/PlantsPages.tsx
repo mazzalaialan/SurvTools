@@ -387,7 +387,7 @@ function ZonePlants({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; d
   return (
     <div className="stack" data-testid="plants-zone-list">
       <button type="button" className="btn zone-gallery-btn" onClick={() => setGallery(0)} data-testid="zone-gallery-open">
-        <Images size={18} aria-hidden /> {t('gallery.show')} ({ordered.length})
+        <Images size={18} aria-hidden /> {t('gallery.showAll')} ({ordered.length})
       </button>
       {gallery !== null && <PhotoGallery items={items} start={gallery} onClose={() => setGallery(null)} />}
       {GROUPS.map((g) => {

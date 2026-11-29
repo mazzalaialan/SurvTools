@@ -30,7 +30,16 @@ test('pesca: portada, mapa con un pez elegido, ficha del pez con carnadas y fich
   await page.getByTestId('fish-open-map').click();
   await expect(page.getByTestId('fish-count')).toHaveText('3 tramos');
   await expect(page.getByTestId('fish-map').locator('[data-fishing]')).toHaveAttribute('data-fishing', '3');
-  await page.getByTestId('fish-chip-perca').click();
+  // Elegir peces: un selector con buscador (todos los de la zona, sin depender de lo que se ve en el mapa).
+  // El mapa todavía puede estar volando a la zona: abrir, buscar y elegir van juntos dentro del reintento.
+  await expect(async () => {
+    if (!(await page.getByTestId('fish-choose-search').isVisible())) await page.getByTestId('fish-choose').click({ timeout: 2000 });
+    await page.getByTestId('fish-choose-search').fill('perca', { timeout: 2000 });
+    await page.getByTestId('fish-pick-perca').click({ timeout: 2000 });
+    await expect(page.getByTestId('fish-pick-perca')).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
+  }).toPass({ timeout: 30000 });
+  await page.getByTestId('fish-choose-done').click();
+  await expect(page.getByTestId('fish-chip-perca')).toBeVisible();
   await expect(page.getByTestId('fish-count')).toHaveText('1 tramo con Perca criolla');
   // Al elegir el pez el mapa vuela al tramo y la hoja se vuelve a dibujar (el enlace se reemplaza en el DOM): abrir la lista, tocar el
   // tramo y confirmar que se abrió su ficha, todo dentro del reintento, para que un toque que cae durante el vuelo se repita entero.
