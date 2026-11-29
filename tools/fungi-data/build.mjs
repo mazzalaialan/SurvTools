@@ -106,7 +106,8 @@ for (const f of files) {
     });
   }
 }
-const generalPoints = (general?.puntos ?? []).map((p) => ({ topic: p.tema, text: txt(p.texto), sources: sources(p.fuentes) })).filter((p) => p.text);
+// Los puntos marcados «(para el equipo)» son notas internas de los investigadores: no van a la app.
+const generalPoints = (general?.puntos ?? []).filter((p) => !/para el equipo/i.test(p.tema ?? '')).map((p) => ({ topic: p.tema, text: txt(p.texto), sources: sources(p.fuentes) })).filter((p) => p.text);
 // Paquete aparte: se baja junto con las plantas silvestres (Ajustes → País, botón de la hoja).
 const file = here('../../app/public/data/fungi-AR.json');
 writeFileSync(

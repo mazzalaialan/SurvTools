@@ -116,11 +116,15 @@ const out = { source: 'GBIF.org, registros con coordenadas en Argentina desde 19
 const unmatched = new Set();
 for (const sp of species) {
   // El nombre científico puede traer aclaraciones («Pecari tajacu (sinónimos: …)»): se usan las dos primeras palabras.
-  const name = String(sp.nombre_gbif ?? sp.cientifico ?? '').replace(/[()]/g, ' ').split(/\s+/).slice(0, 2).join(' ');
+  // Una ficha de género («Morchella spp.», las morillas) se busca por el género y acepta esa coincidencia; en las demás, una
+  // coincidencia de rango superior se descarta (sumaría los registros de todo el género).
+  const raw = String(sp.nombre_gbif ?? sp.cientifico ?? '').replace(/[()]/g, ' ').trim();
+  const genusOnly = /^\S+\s+spp?\.?(\s|$)/i.test(raw);
+  const name = genusOnly ? raw.split(/\s+/)[0] : raw.split(/\s+/).slice(0, 2).join(' ');
   if (!name) continue;
-  const m = await get(`${API}/species/match?${new URLSearchParams({ name, kingdom: KINGDOM })}`);
+  const m = await get(`${API}/species/match?${new URLSearchParams({ name, kingdom: KINGDOM, ...(genusOnly ? { rank: 'GENUS' } : {}) })}`);
   await sleep(150);
-  if (!m.usageKey || m.matchType === 'NONE' || m.matchType === 'HIGHERRANK') {
+  if (!m.usageKey || m.matchType === 'NONE' || (m.matchType === 'HIGHERRANK' && !(genusOnly && m.rank === 'GENUS'))) {
     console.warn(`${sp.id}: sin coincidencia en GBIF para «${name}»`);
     continue;
   }
