@@ -2616,6 +2616,8 @@
       "speaking": "Leyendo…",
       "listening": "Te escucho…",
       "confirmOption": "Entendí: {{label}}. Decí «confirmo» o «cancelar».",
+      "confirmOptionShort": "Entendí: {{label}}.",
+      "confirmBackShort": "¿Volver al paso anterior?",
       "confirmBack": "¿Volver al paso anterior? Decí «confirmo» o «cancelar».",
       "confirm": "Confirmo",
       "cancel": "Cancelar",

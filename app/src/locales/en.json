@@ -2617,6 +2617,8 @@
       "speaking": "Reading…",
       "listening": "Listening…",
       "confirmOption": "I heard: {{label}}. Say “confirm” or “cancel”.",
+      "confirmOptionShort": "I heard: {{label}}.",
+      "confirmBackShort": "Go back to the previous step?",
       "confirmBack": "Go back to the previous step? Say “confirm” or “cancel”.",
       "confirm": "Confirm",
       "cancel": "Cancel",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { speak, stopSpeaking } from '@/core/speech/speech';
 import {
   buildGrammar,
+  bargeConfirmGrammar,
   confirmGrammar,
   grammarList,
   interpret,
@@ -21,6 +22,10 @@ import { useSettings } from '@/core/settings/settings';
 /** En qué anda la respuesta por voz (se muestra en el panel de respuestas). */
 export type VoicePhase = 'off' | 'checking' | 'downloading' | 'speaking' | 'listening' | 'confirm' | 'idle' | 'noMic' | 'error';
 type Pending = { kind: 'option'; index: number; label: string } | { kind: 'back' };
+
+/** La explicación larga de cómo confirmar se dice una sola vez por sesión; después, solo «Entendí: …» (más corto, y así la app nunca
+ * pronuncia «confirmo» mientras el micrófono lo está escuchando). */
+let confirmTaught = false;
 
 /** Cuántas veces seguidas se vuelve a escuchar sin entender nada antes de dejar el micrófono quieto (batería y ruido). */
 const MAX_MISSES = 3;
@@ -96,7 +101,7 @@ export function useVoiceAnswers(p: Props) {
 
   /** Dice algo (si la lectura está activada) y después escucha con la gramática dada. Nunca escucha mientras habla. */
   const say = useCallback(
-    (lines: string[], then: Map<string, VoiceMeaning>, confirming = false) => {
+    (lines: string[], then: Map<string, VoiceMeaning>, confirming = false, barge = false) => {
       const my = gen.current;
       void Vosk.stop();
       const { voice, ttsOn: speakOn, rate: r, volume: v } = live.current;
@@ -112,6 +117,10 @@ export function useVoiceAnswers(p: Props) {
         speak(lines, voice, r, { volume: v, onDone: next });
         // Mientras lee, se puede cortar con «saltear» o «pregunta» (pocas frases: el texto leído casi nunca las dice).
         if (!confirming) listenSkip();
+        // Mientras pide la confirmación, ya se puede decir «confirmo» o «cancelar» sin esperar a que termine. Solo esas dos: «sí» y «no»
+        // recién al terminar, porque la propia voz repite la opción («Entendí: no») y el micrófono la podría tomar.
+        // (No la primera vez: la explicación larga sí dice «confirmo».)
+        else if (barge) listen(bargeConfirmGrammar(), 'confirm');
       } else next();
     },
     [listen, listenSkip],
@@ -123,12 +132,16 @@ export function useVoiceAnswers(p: Props) {
     const pd = live.current.pending;
     setPending(null);
     if (!pd) return;
+    reading.current = false;
+    stopSpeaking();
     void Vosk.stop();
     if (pd.kind === 'option') live.current.onOption(pd.index);
     else live.current.onBack();
   }, []);
 
   const doCancel = useCallback(() => {
+    reading.current = false;
+    stopSpeaking();
     setPending(null);
     say([t('guides.voiceAnswer.cancelled'), ...live.current.spokenQuestion], mainGrammar());
   }, [say, mainGrammar, t]);
@@ -175,7 +188,8 @@ export function useVoiceAnswers(p: Props) {
         const label = st.options[m.index]?.label ?? '';
         setPending({ kind: 'option', index: m.index, label });
         setPhase('confirm');
-        say([t('guides.voiceAnswer.confirmOption', { label })], confirmGrammar(), true);
+        say([t(confirmTaught ? 'guides.voiceAnswer.confirmOptionShort' : 'guides.voiceAnswer.confirmOption', { label })], confirmGrammar(), true, confirmTaught);
+        confirmTaught = true;
         return;
       }
       switch (m.command) {
@@ -205,7 +219,8 @@ export function useVoiceAnswers(p: Props) {
           if (st.canGoBack) {
             setPending({ kind: 'back' });
             setPhase('confirm');
-            say([t('guides.voiceAnswer.confirmBack')], confirmGrammar(), true);
+            say([t(confirmTaught ? 'guides.voiceAnswer.confirmBackShort' : 'guides.voiceAnswer.confirmBack')], confirmGrammar(), true, confirmTaught);
+            confirmTaught = true;
           } else listen(g);
           break;
         default:

@@ -139,6 +139,14 @@ export function skipGrammar(extra: Record<string, string> = {}): Map<string, Voi
   return m;
 }
 
+/** Mientras la app pide la confirmación: solo «confirmo» y «cancelar» (las palabras que la voz corta nunca dice). */
+export function bargeConfirmGrammar(): Map<string, VoiceMeaning> {
+  return new Map<string, VoiceMeaning>([
+    ['confirmo', { kind: 'command', command: 'confirm' }],
+    ['cancelar', { kind: 'command', command: 'cancel' }],
+  ]);
+}
+
 /** Gramática para confirmar: solo confirmar o cancelar (y «sí» / «no» como sinónimos). */
 export function confirmGrammar(): Map<string, VoiceMeaning> {
   return new Map<string, VoiceMeaning>([

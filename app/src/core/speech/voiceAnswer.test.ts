@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGrammar, confirmGrammar, grammarList, interpret, normalize, RATES, skipGrammar, step, VOLUMES } from './voiceAnswer';
+import { bargeConfirmGrammar, buildGrammar, confirmGrammar, grammarList, interpret, normalize, RATES, skipGrammar, step, VOLUMES } from './voiceAnswer';
 
 describe('responder por voz', () => {
   const g = buildGrammar([
@@ -69,6 +69,14 @@ describe('responder por voz', () => {
     expect(interpret('opción tres', 0.9, g3)).toEqual({ kind: 'option', index: 2 });
     expect(interpret('brazo o pierna', 0.9, g3)).toEqual({ kind: 'option', index: 0 });
     expect(normalize('Pecho o panza (abdomen)')).toBe('pecho o panza abdomen');
+  });
+
+  it('mientras pide la confirmación solo valen «confirmo» y «cancelar» (no «sí» / «no», que la voz repite)', () => {
+    const b = bargeConfirmGrammar();
+    expect(interpret('confirmo', 0.9, b)).toEqual({ kind: 'command', command: 'confirm' });
+    expect(interpret('cancelar', 0.9, b)).toEqual({ kind: 'command', command: 'cancel' });
+    expect(interpret('no', 0.9, b)).toBeNull();
+    expect(interpret('sí', 0.9, b)).toBeNull();
   });
 
   it('confirmar y cancelar', () => {
