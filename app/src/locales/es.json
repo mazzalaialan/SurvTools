@@ -2629,6 +2629,10 @@
     },
     "cprMetronome": {
       "title": "Metrónomo de compresiones",
+      "stoppedSpoken": "Metrónomo parado.",
+      "vibrateOnSpoken": "Vibración activada.",
+      "vibrateOffSpoken": "Vibración desactivada.",
+      "voiceHint": "Por voz: «empezar», «parar», «cambiar ritmo» (o «ciento diez», «ciento tres», «mínimo», «máximo»), «cambiar sonido» (o «pitido», «base», «los dos», «sin sonido») y «vibrar».",
       "intro": "Un pitido por compresión, al ritmo de la canción elegida (sin melodía ni letra). Apretá el botón y hundí el pecho con cada pitido.",
       "rhythm": "Ritmo",
       "queen": "Queen · 110",

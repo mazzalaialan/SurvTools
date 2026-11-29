@@ -3984,6 +3984,10 @@
   },
   "cprMetronome": {
    "title": "Metrônomo de compressões",
+   "stoppedSpoken": "Metrônomo parado.",
+   "vibrateOnSpoken": "Vibração ativada.",
+   "vibrateOffSpoken": "Vibração desativada.",
+   "voiceHint": "Por voz (por enquanto só em espanhol).",
    "intro": "Um bipe por compressão, no ritmo da música escolhida (sem melodia nem letra). Toque no botão e comprima o peito a cada bipe.",
    "rhythm": "Ritmo",
    "queen": "Queen · 110",

@@ -12,6 +12,7 @@ import { EnvSwitch, TOPIC_ICON, useLang } from './parts';
 import { CALLS, fillGuideText } from './types';
 import { Notice } from '@/ui/Notice';
 import { useVoiceAnswers } from './useVoiceAnswers';
+import { CPR_PHRASES_ES, cprControls, type CprAction } from './cprVoice';
 
 /** Un tema de la guía, paso a paso: cada respuesta lleva al paso siguiente (y "volver" deshace). */
 export function GuideTopicPage() {
@@ -85,6 +86,14 @@ export function GuideTopicPage() {
       if (o) go(o.next);
     },
     onBack: goBack,
+    // Paso con metrónomo de RCP: «empezar», «parar», «cambiar ritmo», «pitido»… (las manos están en el pecho).
+    ...(node?.tool === 'cprMetronome'
+      ? {
+          toolPhrases: CPR_PHRASES_ES,
+          runTool: (a: string) => cprControls()?.run(a as CprAction) ?? '',
+          toolBusy: () => cprControls()?.isOn() ?? false,
+        }
+      : {}),
   });
 
   // Al llegar a un paso, se lee (si está activado y la app está a la vista). Con la respuesta por voz activa, lee ella.

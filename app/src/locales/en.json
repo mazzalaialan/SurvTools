@@ -2630,6 +2630,10 @@
     },
     "cprMetronome": {
       "title": "Compression metronome",
+      "stoppedSpoken": "Metronome stopped.",
+      "vibrateOnSpoken": "Vibration on.",
+      "vibrateOffSpoken": "Vibration off.",
+      "voiceHint": "By voice (Spanish only for now).",
       "intro": "One beep per compression at the tempo of the chosen song (no melody or lyrics). Tap the button and push down on every beep.",
       "rhythm": "Tempo",
       "queen": "Queen · 110",

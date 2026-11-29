@@ -5,6 +5,9 @@ import { useWakeLock } from '@/core/power/useWakeLock';
 import { Segmented } from '@/ui/Segmented';
 import { audioContext, beep, buzz } from '@/modules/training/cues';
 import { scheduleGrooveBeat } from './cprGroove';
+import { setCprControls, type CprAction } from './cprVoice';
+import { useSettings } from '@/core/settings/settings';
+import { voiceAnswerSupported } from '@/core/speech/voiceAnswer';
 
 /** Ritmos para las compresiones de la RCP (por minuto): dos canciones conocidas y los extremos del rango recomendado (100 a 120). */
 export const CPR_RHYTHMS = { queen: 110, beegees: 103, min: 100, max: 120 } as const;
@@ -21,7 +24,8 @@ const SOUNDS: CprSound[] = ['beep', 'groove', 'both', 'off'];
  * prendida. Si el sonido está bloqueado o apagado, queda la vibración y la cuenta en pantalla.
  */
 export function CprMetronome() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const voiceAnswer = useSettings((s) => s.settings.guideVoiceAnswer);
   const [rhythm, setRhythm] = useState<CprRhythm>('queen');
   const [on, setOn] = useState(false);
   const [count, setCount] = useState(0);
@@ -32,6 +36,42 @@ export function CprMetronome() {
   const live = useRef({ bpm, sound, vibrate });
   live.current = { bpm, sound, vibrate };
   useWakeLock(on);
+
+  // Controles para la respuesta por voz («empezar», «parar», «cambiar ritmo», «pitido»…): ver cprVoice.ts.
+  const state = useRef({ on, rhythm, sound, vibrate });
+  state.current = { on, rhythm, sound, vibrate };
+  useEffect(() => {
+    const rhythms = Object.keys(CPR_RHYTHMS) as CprRhythm[];
+    const rhythmName = (r: CprRhythm) => t(`guides.cprMetronome.${r}`).replace(/\s*·\s*/g, ', ');
+    const soundName = (s: CprSound) => t(`guides.cprMetronome.mode${s[0]!.toUpperCase()}${s.slice(1)}`);
+    setCprControls({
+      isOn: () => state.current.on,
+      run: (action: CprAction) => {
+        const s = state.current;
+        if (action === 'start') {
+          setOn(true);
+          return ''; // los pitidos ya avisan
+        }
+        if (action === 'stop') {
+          setOn(false);
+          return t('guides.cprMetronome.stoppedSpoken');
+        }
+        if (action === 'vibrate') {
+          setVibrate(!s.vibrate);
+          return t(s.vibrate ? 'guides.cprMetronome.vibrateOffSpoken' : 'guides.cprMetronome.vibrateOnSpoken');
+        }
+        if (action === 'nextRhythm' || action.startsWith('rhythm:')) {
+          const r = action === 'nextRhythm' ? rhythms[(rhythms.indexOf(s.rhythm) + 1) % rhythms.length]! : (action.slice(7) as CprRhythm);
+          setRhythm(r);
+          return rhythmName(r);
+        }
+        const m = action === 'nextSound' ? SOUNDS[(SOUNDS.indexOf(s.sound) + 1) % SOUNDS.length]! : (action.slice(6) as CprSound);
+        setSound(m);
+        return soundName(m);
+      },
+    });
+    return () => setCprControls(null);
+  }, [t]);
 
   useEffect(() => {
     if (!on) {
@@ -65,6 +105,11 @@ export function CprMetronome() {
       <p className="hint" style={{ margin: 0 }}>
         {t('guides.cprMetronome.intro')}
       </p>
+      {voiceAnswer && voiceAnswerSupported(i18n.language.slice(0, 2)) && (
+        <p className="hint" style={{ margin: 0 }} data-testid="cpr-voice-hint">
+          {t('guides.cprMetronome.voiceHint')}
+        </p>
+      )}
       <Segmented<CprRhythm>
         label={t('guides.cprMetronome.rhythm')}
         value={rhythm}

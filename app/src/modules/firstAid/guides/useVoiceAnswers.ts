@@ -36,6 +36,11 @@ interface Props {
   canGoBack: boolean;
   onOption: (index: number) => void;
   onBack: () => void;
+  /** Herramienta de la pantalla (el metrónomo de RCP): sus frases, qué hacer con cada una (devuelve qué decir) y si está andando
+   * (mientras anda se sigue escuchando sin límite de intentos, para poder decir «parar» en cualquier momento). */
+  toolPhrases?: Record<string, string>;
+  runTool?: (action: string) => string;
+  toolBusy?: () => boolean;
 }
 
 /**
@@ -83,7 +88,7 @@ export function useVoiceAnswers(p: Props) {
   const listenSkip = useCallback(() => {
     const my = gen.current;
     mode.current = 'skip';
-    Vosk.start({ lang: live.current.lang, grammar: grammarList(skipGrammar()), timeoutMs: 120000 }).catch(() => {
+    Vosk.start({ lang: live.current.lang, grammar: grammarList(skipGrammar(live.current.toolPhrases)), timeoutMs: 120000 }).catch(() => {
       /* sin micrófono: igual queda el botón «Ir a la pregunta» */
       void my;
     });
@@ -112,7 +117,7 @@ export function useVoiceAnswers(p: Props) {
     [listen, listenSkip],
   );
 
-  const mainGrammar = useCallback(() => buildGrammar(live.current.options), []);
+  const mainGrammar = useCallback(() => buildGrammar(live.current.options, live.current.toolPhrases), []);
 
   const doConfirm = useCallback(() => {
     const pd = live.current.pending;
@@ -133,7 +138,12 @@ export function useVoiceAnswers(p: Props) {
       const st = live.current;
       if (mode.current === 'skip') {
         if (!reading.current) return;
-        if (interpret(text, conf, skipGrammar())) {
+        const sm = interpret(text, conf, skipGrammar(st.toolPhrases));
+        if (sm?.kind === 'tool') {
+          // Mientras lee: se hace sin cortar la lectura (p. ej. «empezar» el metrónomo apenas se oye el paso).
+          st.runTool?.(sm.action);
+          listenSkip();
+        } else if (sm) {
           reading.current = false;
           stopSpeaking();
           say(st.spokenQuestion, mainGrammar());
@@ -143,7 +153,7 @@ export function useVoiceAnswers(p: Props) {
       const m = interpret(text, conf, grammar.current);
       if (!m) {
         misses.current += 1;
-        if (misses.current < MAX_MISSES) listen(grammar.current);
+        if (misses.current < MAX_MISSES || st.toolBusy?.()) listen(grammar.current);
         else setPhase(st.pending ? 'confirm' : 'idle');
         return;
       }
@@ -155,6 +165,12 @@ export function useVoiceAnswers(p: Props) {
         return;
       }
       const g = grammar.current;
+      if (m.kind === 'tool') {
+        const msg = st.runTool?.(m.action) ?? '';
+        if (msg) say([msg], g);
+        else listen(g);
+        return;
+      }
       if (m.kind === 'option') {
         const label = st.options[m.index]?.label ?? '';
         setPending({ kind: 'option', index: m.index, label });

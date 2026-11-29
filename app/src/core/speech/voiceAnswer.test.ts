@@ -48,6 +48,15 @@ describe('responder por voz', () => {
     expect(interpret('no', 0.9, g3)).toEqual({ kind: 'option', index: 2 });
   });
 
+  it('las frases de una herramienta (metrónomo) valen en la pantalla y mientras lee, sin pisar los comandos', () => {
+    const tool = { empezar: 'start', parar: 'stop', 'cambiar ritmo': 'nextRhythm', repetir: 'pisado' };
+    const gt = buildGrammar([{ label: 'Sí', answer: 'yes' }, { label: 'No', answer: 'no' }], tool);
+    expect(interpret('empezar', 0.9, gt)).toEqual({ kind: 'tool', action: 'start' });
+    expect(interpret('cambiar ritmo', 0.9, gt)).toEqual({ kind: 'tool', action: 'nextRhythm' });
+    expect(interpret('repetir', 0.9, gt)).toEqual({ kind: 'command', command: 'repeat' });
+    expect(interpret('parar', 0.9, skipGrammar(tool))).toEqual({ kind: 'tool', action: 'stop' });
+  });
+
   it('mientras lee, solo se puede saltear a la pregunta', () => {
     const s = skipGrammar();
     expect(interpret('saltear', 0.9, s)).toEqual({ kind: 'command', command: 'question' });

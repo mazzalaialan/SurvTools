@@ -68,7 +68,11 @@ export interface VoiceOption {
 }
 
 /** Frase → qué significa, para una pantalla. */
-export type VoiceMeaning = { kind: 'command'; command: VoiceCommand } | { kind: 'option'; index: number };
+export type VoiceMeaning =
+  | { kind: 'command'; command: VoiceCommand }
+  | { kind: 'option'; index: number }
+  /** Una herramienta de la pantalla (hoy el metrónomo de RCP): sus frases las pone ella (`extra` en buildGrammar). */
+  | { kind: 'tool'; action: string };
 
 /** Palabras que solas no distinguen una opción de otra. */
 const STOPWORDS_ES = new Set(
@@ -96,9 +100,10 @@ function partials(label: string): string[] {
  * Frases que valen en una pantalla: los comandos, cada opción completa, sus partes que no están en otra opción (respuesta parcial:
  * «seguro» por «Sí, es seguro»), «sí» / «no» en las respuestas marcadas y «opción uno», «opción dos»…
  */
-export function buildGrammar(options: VoiceOption[]): Map<string, VoiceMeaning> {
+export function buildGrammar(options: VoiceOption[], extra: Record<string, string> = {}): Map<string, VoiceMeaning> {
   const m = new Map<string, VoiceMeaning>();
   for (const [phrase, command] of Object.entries(COMMANDS_ES)) m.set(phrase, { kind: 'command', command });
+  for (const [phrase, action] of Object.entries(extra)) if (!m.has(phrase)) m.set(phrase, { kind: 'tool', action });
   const labels = options.map((o) => normalize(o.label));
   options.forEach((o, index) => {
     const label = labels[index]!;
@@ -124,11 +129,14 @@ export function buildGrammar(options: VoiceOption[]): Map<string, VoiceMeaning> 
 }
 
 /** Mientras la app lee: solo se escucha para cortar e ir a la pregunta (pocas frases: el propio texto leído casi nunca las dice). */
-export function skipGrammar(): Map<string, VoiceMeaning> {
-  return new Map<string, VoiceMeaning>([
+export function skipGrammar(extra: Record<string, string> = {}): Map<string, VoiceMeaning> {
+  const m = new Map<string, VoiceMeaning>([
     ['saltear', { kind: 'command', command: 'question' }],
     ['pregunta', { kind: 'command', command: 'question' }],
   ]);
+  // Las de la herramienta también valen mientras lee («empezar» el metrónomo sin esperar a que termine de leer el paso).
+  for (const [phrase, action] of Object.entries(extra)) if (!m.has(phrase)) m.set(phrase, { kind: 'tool', action });
+  return m;
 }
 
 /** Gramática para confirmar: solo confirmar o cancelar (y «sí» / «no» como sinónimos). */
