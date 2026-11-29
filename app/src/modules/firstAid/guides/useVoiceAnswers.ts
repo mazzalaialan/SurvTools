@@ -7,6 +7,7 @@ import {
   confirmGrammar,
   grammarList,
   interpret,
+  normalize,
   RATES,
   skipGrammar,
   step,
@@ -38,6 +39,10 @@ function repeatedTool(action: string): boolean {
   lastTool = { action, at: now };
   return repeated;
 }
+
+/** Con el metrónomo andando, lo que se va oyendo vale si es exactamente una frase y se mantiene igual este tiempo (los pitidos no dejan
+ * que la frase se cierre sola por silencio). */
+const PARTIAL_STABLE_MS = 600;
 
 /** Cuántas veces seguidas se vuelve a escuchar sin entender nada antes de dejar el micrófono quieto (batería y ruido). */
 const MAX_MISSES = 3;
@@ -88,6 +93,8 @@ export function useVoiceAnswers(p: Props) {
   const mode = useRef<'skip' | 'main' | 'confirm'>('main');
   /** La app está leyendo (para seguir escuchando «saltear» solo mientras lee). */
   const reading = useRef(false);
+  /** Lo último que se oyó a medias y desde cuándo (ver PARTIAL_STABLE_MS). */
+  const partial = useRef({ text: '', since: 0 });
 
   const active = supported && on && ready;
 
@@ -271,6 +278,21 @@ export function useVoiceAnswers(p: Props) {
     const hs = [
       Vosk.addListener('result', (r) => handle(r.text, r.conf)),
       Vosk.addListener('timeout', () => handle('', 0)),
+      Vosk.addListener('partial', (r) => {
+        if (!live.current.toolBusy?.()) return;
+        const text = normalize(r.text);
+        const now = Date.now();
+        if (!text || text !== partial.current.text) {
+          partial.current = { text, since: now };
+          return;
+        }
+        const g = mode.current === 'skip' ? skipGrammar(live.current.toolPhrases) : grammar.current;
+        if (now - partial.current.since >= PARTIAL_STABLE_MS && g.has(text)) {
+          partial.current = { text: '', since: 0 };
+          void Vosk.stop();
+          handle(text, 1);
+        }
+      }),
       Vosk.addListener('stopped', () => setPhase((ph) => (ph === 'confirm' ? ph : 'idle'))),
       Vosk.addListener('error', () => setPhase('error')),
     ];

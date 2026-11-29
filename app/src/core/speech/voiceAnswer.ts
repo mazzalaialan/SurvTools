@@ -19,6 +19,7 @@ export interface VoskPlugin {
   addListener(ev: 'timeout' | 'stopped', fn: () => void): Promise<PluginListenerHandle>;
   addListener(ev: 'error', fn: (r: { message: string }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'progress', fn: (r: { percent: number }) => void): Promise<PluginListenerHandle>;
+  addListener(ev: 'partial', fn: (r: { text: string }) => void): Promise<PluginListenerHandle>;
 }
 
 export const Vosk = registerPlugin<VoskPlugin>('Vosk');

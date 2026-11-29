@@ -220,7 +220,17 @@ public class VoskPlugin extends Plugin {
                 notifyListeners("result", r);
             } catch (Exception ignored) { }
         }
-        @Override public void onPartialResult(String hypothesis) { }
+        /** Lo que va oyendo, antes de que termine la frase: con los pitidos del metrónomo nunca hay silencio y la frase no se cierra sola,
+         * así que la app decide con esto (ver useVoiceAnswers, «partial»). */
+        @Override public void onPartialResult(String hypothesis) {
+            if (sent) return;
+            try {
+                String text = new JSONObject(hypothesis).optString("partial", "").trim();
+                JSObject r = new JSObject();
+                r.put("text", text);
+                notifyListeners("partial", r);
+            } catch (Exception ignored) { }
+        }
         @Override public void onResult(String hypothesis) { emit(hypothesis); }
         @Override public void onFinalResult(String hypothesis) { emit(hypothesis); if (!sent) { sent = true; notifyListeners("timeout", new JSObject()); } }
         @Override public void onError(Exception e) { if (sent) return; sent = true; stopService(); JSObject r = new JSObject(); r.put("message", String.valueOf(e.getMessage())); notifyListeners("error", r); }
