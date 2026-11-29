@@ -11,10 +11,13 @@ test('cabuyería: buscar por uso (rappel → Machard), ficha, práctica, aprendi
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
 
-  // En Inicio, Cabuyería va antes de Plantas.
+  // En Inicio, Cabuyería va antes de Plantas (que va sin título: se mira su tarjeta «Calendario de siembra»).
   const titles = await page.locator('h2.section-title').allTextContents();
   expect(titles.indexOf('Cabuyería y anclajes')).toBeGreaterThan(-1);
-  expect(titles.indexOf('Cabuyería y anclajes')).toBeLessThan(titles.indexOf('Plantas: huerta y silvestres'));
+  expect(titles).not.toContain('Plantas: huerta y silvestres');
+  const knotsTop = (await page.getByRole('link', { name: /Guía de nudos/ }).boundingBox())!.y;
+  const gardenTop = (await page.getByRole('link', { name: /Calendario de siembra/ }).first().boundingBox())!.y;
+  expect(knotsTop).toBeLessThan(gardenTop);
 
   await page.getByRole('link', { name: /Guía de nudos/ }).click();
   await expect(page.getByTestId('knots-progress')).toHaveText('Aprendiste 0 de 50 nudos.');

@@ -133,7 +133,8 @@ export function HomePage() {
       <AlertSummary />
       {SECTIONS.map((section) => (
         <Fragment key={section}>
-          <h2 className="section-title">{t(`sections.${section}`)}</h2>
+          {/* Plantas va sin título en el inicio (pedido del dueño, 2026-11-29): sus tarjetas ya dicen qué son. */}
+          {section !== 'garden' && <h2 className="section-title">{t(`sections.${section}`)}</h2>}
           <ModuleGrid section={section} />
         </Fragment>
       ))}
