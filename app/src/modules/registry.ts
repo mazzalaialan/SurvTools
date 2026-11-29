@@ -109,9 +109,9 @@ export const MODULES: ModuleDef[] = [
   { id: 'fishingRules', section: 'fishing', icon: ListChecks, implemented: true, path: '/fishing/rules' },
   { id: 'fishingShellfish', section: 'fishing', icon: Shell, implemented: true, path: '/fishing/shellfish' },
   { id: 'fishingSurvival', section: 'fishing', icon: LifeBuoy, implemented: true, path: '/fishing/survival' },
+  { id: 'faunaSpecies', section: 'fauna', icon: PawPrint, implemented: true, path: '/fauna/species' },
   { id: 'faunaZone', section: 'fauna', icon: MapPin, implemented: true, path: '/fauna/zone' },
   { id: 'faunaProvinces', section: 'fauna', icon: MapIcon, implemented: true, path: '/fauna/provinces' },
-  { id: 'faunaSpecies', section: 'fauna', icon: PawPrint, implemented: true, path: '/fauna/species' },
   // Urgencias primero (decisión del dueño): con un animal enfermo de noche es lo que se busca.
   { id: 'farmVet', section: 'farm', icon: Stethoscope, implemented: true, path: '/farm/vet' },
   { id: 'farmSpecies', section: 'farm', icon: Egg, implemented: true, path: '/farm/species' },
