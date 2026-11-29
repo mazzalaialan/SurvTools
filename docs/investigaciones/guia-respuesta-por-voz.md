@@ -32,3 +32,32 @@ Es útil justo cuando las manos están ocupadas (RCP, presionar una herida, sost
 - Ambiente ruidoso o con viento: probablemente no será perfecto; solo se sabe probando.
 - Tamaño del modelo en la APK/descarga y consumo de batería: a medir.
 - Licencias: Vosk es Apache-2.0; verificar la licencia de cada modelo de idioma antes de redistribuirlo (anotar fuente, licencia y fecha según CLAUDE.md).
+
+## Actualización 2026-11-28: datos verificados y comandos de voz
+
+**Modelos chicos de Vosk** (fuente: <https://alphacephei.com/vosk/models>, consultada el 2026-11-28; todos **Apache-2.0**, «lightweight wideband model for Android and RPi», con vocabulario reconfigurable en tiempo de ejecución, o sea que admiten **gramática cerrada**):
+
+| Idioma | Modelo | Tamaño | Error de palabras (WER) publicado |
+|---|---|---|---|
+| Español | `vosk-model-small-es-0.42` | 39 MB | 16,0 (Common Voice), 16,7 (mTEDx), 11,2 (MLS) |
+| Inglés | `vosk-model-small-en-us-0.15` | 40 MB | 9,9 (LibriSpeech clean), 10,4 (TED-LIUM) |
+| Portugués | `vosk-model-small-pt-0.3` | 31 MB | 32,6 (Common Voice), **68,9 (CORAA, habla espontánea de Brasil)** |
+
+**Conclusión:** los tres son redistribuibles (Apache-2.0, crédito en Fuentes) y entran como descarga por idioma (~30 a 40 MB). Con **gramática cerrada** (solo las palabras de la pantalla: «sí», «no», los textos de las opciones y los comandos) el error baja mucho respecto de esas cifras de dictado libre, porque el reconocedor elige entre pocas frases. **El portugués es el riesgo**: con habla espontánea brasileña falla en 2 de cada 3 palabras en dictado libre. **Recomendación: empezar por español** (como pide el dueño), sumar inglés casi sin costo extra y dejar el portugués para cuando haya prueba real con hablantes de Brasil.
+
+**Lo que ya existe y se reutiliza** (`app/src/core/speech/`): `speak(lines, voice, rate)` lee la pantalla por líneas, y la versión nativa (`nativeSpeech.ts`, `@capacitor-community/text-to-speech`) acepta `rate` y `volume`. Los comandos salen casi gratis:
+
+| Comando (es) | en / pt | Qué hace | Cómo |
+|---|---|---|---|
+| «más rápido» / «más lento» | faster, slower / mais rápido, mais devagar | cambia la velocidad (0,8 → 1,0 → 1,25 → 1,5) y la recuerda | `rate` de `speak` |
+| «a la pregunta» / «saltear» | skip / pular | corta la lectura y lee solo la pregunta con sus opciones | `stopSpeaking()` + `speak([última línea + opciones])` |
+| «más fuerte» / «más bajo» | louder, quieter / mais alto, mais baixo | volumen de la voz | `volume` en la APK; en la web solo la voz, no el volumen del teléfono |
+| «repetir» | repeat / repetir | vuelve a leer la pantalla | `speak` |
+| «atrás» | back / voltar | el botón «Volver al paso anterior» | ya existe |
+| respuesta («sí», «no», texto de una opción) | | **no avanza solo**: dice «Entendí: sí. ¿Confirmás?» y espera «confirmo» (o «sí» otra vez) o «no» | estado «por confirmar» con 8 s de espera; si no hay respuesta, vuelve a preguntar una vez y después espera el toque |
+
+**Reglas para el ruido:** escuchar solo mientras la app no habla (el micrófono capta la propia voz de la app); descartar resultados con confianza baja (Vosk da `conf` por palabra); si se entiende una palabra que no está en la gramática, Vosk devuelve `[unk]` y no se hace nada; los botones siguen andando siempre (la voz es un agregado, nunca reemplaza el toque).
+
+**Integración:** APK con `com.alphacephei:vosk-android` (Maven, Apache-2.0) detrás de un plugin Capacitor propio y chico (`start(grammar)`, `stop()`, evento `result`); web con `vosk-browser` (WASM) más adelante, porque pesa más y anda peor en celulares bajos. **Verificar antes de usar:** la versión vigente de ambas bibliotecas y que corran en la CPU de esta máquina para las pruebas (no tiene AVX). Modelo como paquete descargable (como los de país), con su peso a la vista y botón para borrarlo; función **experimental, apagada por defecto** en Ajustes.
+
+**Plan por etapas:** (1) comandos de lectura (rápido, saltear, volumen, repetir) **a botón** en la guía, sin micrófono: sirven ya y no dependen de Vosk (~medio día); (2) prototipo de Vosk en español en la APK con gramática por pantalla y confirmación, probado en el Motorola con ruido (radio o calle) (~2 días); (3) inglés; (4) portugués solo con prueba real.
