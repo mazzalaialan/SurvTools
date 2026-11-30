@@ -23,7 +23,7 @@ Sección nueva dentro de Plantas, con su propio grupo en el inicio: **Hongos** (
 
 ## Falta
 
-- De la revisión de UX quedaron sin hacer (baja prioridad): etiquetas de grupo más grandes, títulos de grupo más visibles y una etiqueta visible en el buscador.
+- Detalles de baja prioridad de la revisión de UX: hechos el 2026-11-30 (etiquetas con ícono, títulos de grupo más visibles, etiqueta visible en el buscador).
 
 - Validación de alguien que sepa de micología (las fichas son de fuentes leídas, no de un experto).
 - Otros países.
