@@ -12,6 +12,12 @@ test('hongos: aviso fijo, mortales primero con qué hacer, comestibles con qué 
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
 
+  // Una ficha abierta directo, sin el paquete: el aviso y «¿Alguien comió un hongo?» igual (revisión de QA, 2026-11-30).
+  await page.goto('/#/fungi/amanita-phalloides');
+  await expect(page.getByTestId('fungi-notice')).toBeVisible();
+  await expect(page.getByTestId('fungi-emergency')).toBeVisible();
+  await expect(page.getByTestId('fungi-pack-offer')).toBeVisible();
+
   // Portada de Plantas: el grupo Hongos con su tarjeta.
   await page.goto('/#/garden');
   await expect(page.getByRole('heading', { name: 'Hongos', exact: true, level: 2 })).toBeVisible();

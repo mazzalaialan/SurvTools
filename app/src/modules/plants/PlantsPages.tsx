@@ -37,6 +37,7 @@ function PlantsGate({ children }: { children: ReactNode }) {
   const { plants, busyPlants, downloadPlants, check } = useCountryPackStore();
   const version = useCountryPackStore((s) => (s.busyPlants ? -1 : JSON.stringify(s.plants[country] ?? null)));
   const [state, setState] = useState<GateState>({ status: 'loading' });
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     void check();
   }, [check]);
@@ -68,11 +69,25 @@ function PlantsGate({ children }: { children: ReactNode }) {
     <div className="card stack" data-testid="plants-pack-offer">
       <p>{navigator.onLine ? t('plants.pack.offer', { country: t(`country.${country}`) }) : t('plants.missing')}</p>
       <div>
-        <button className="btn btn-primary" type="button" disabled={busy || !navigator.onLine} onClick={() => void downloadPlants(country)} data-testid="plants-pack-get">
+        <button
+          className="btn btn-primary"
+          type="button"
+          disabled={busy || !navigator.onLine}
+          onClick={() => {
+            setFailed(false);
+            downloadPlants(country).catch(() => setFailed(true));
+          }}
+          data-testid="plants-pack-get"
+        >
           {busy ? <Loader2 size={18} className="spin" aria-hidden /> : <Leaf size={18} aria-hidden />} {busy ? t('plants.pack.downloading') : t('plants.pack.get')}
           {size && !busy ? ` (${size})` : ''}
         </button>
       </div>
+      {failed && (
+        <p className="error" role="alert" data-testid="plants-pack-error">
+          {t('fungi.pack.error')}
+        </p>
+      )}
       <p className="muted small">{t('plants.pack.hint')}</p>
     </div>
   );

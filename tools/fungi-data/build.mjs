@@ -93,7 +93,8 @@ for (const f of files) {
     species.push({
       id: sp.id,
       group,
-      name: sp.nombre,
+      // Los investigadores marcan «(sin confirmar)» en el nombre en inglés o portugués: en la app iba pegado al título, en castellano.
+      name: Object.fromEntries(Object.entries(sp.nombre ?? {}).map(([k, v]) => [k, k === 'es' ? v : String(v).replace(/\s*\((sin confirmar|orientativo)[^)]*\)/gi, '').trim()])),
       aka: Array.isArray(sp.otros_nombres) ? (sp.otros_nombres.length ? sp.otros_nombres : undefined) : sp.otros_nombres ? String(sp.otros_nombres).split(/[,;]\s*/) : undefined,
       scientific: sp.cientifico,
       family: sp.familia,

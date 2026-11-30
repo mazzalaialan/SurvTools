@@ -24,12 +24,13 @@ const useFungiData = () => useContext(FungiCtx)!;
 type GateState = { status: 'loading' } | { status: 'none' } | { status: 'missing' } | { status: 'notDownloaded' } | { status: 'ready'; data: FungiData };
 
 /** Lee el paquete de hongos del país; si no está guardado, ofrece bajarlo (es el mismo paquete que las plantas silvestres). */
-function FungiGate({ children }: { children: ReactNode }) {
+function FungiGate({ children, before }: { children: ReactNode; before?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const country = useSettings((s) => s.settings.country);
   const { plants, busyPlants, downloadPlants, check } = useCountryPackStore();
   const version = useCountryPackStore((s) => (s.busyPlants ? -1 : JSON.stringify(s.plants[country] ?? null)));
   const [state, setState] = useState<GateState>({ status: 'loading' });
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     void check();
   }, [check]);
@@ -58,16 +59,33 @@ function FungiGate({ children }: { children: ReactNode }) {
   const busy = busyPlants === country;
   const size = f ? formatBytes(f.state === 'missing' ? f.total : f.bytes || f.total, i18n.language) : '';
   return (
+    <>
+    {before}
     <div className="card stack" data-testid="fungi-pack-offer">
       <p>{navigator.onLine ? t('fungi.pack.offer', { country: t(`country.${country}`) }) : t('fungi.missing')}</p>
       <div>
-        <button className="btn btn-primary" type="button" disabled={busy || !navigator.onLine} onClick={() => void downloadPlants(country)} data-testid="fungi-pack-get">
+        <button
+          className="btn btn-primary"
+          type="button"
+          disabled={busy || !navigator.onLine}
+          onClick={() => {
+            setFailed(false);
+            downloadPlants(country).catch(() => setFailed(true));
+          }}
+          data-testid="fungi-pack-get"
+        >
           {busy ? <Loader2 size={18} className="spin" aria-hidden /> : <Sprout size={18} aria-hidden />} {busy ? t('plants.pack.downloading') : t('fungi.pack.get')}
           {size && !busy ? ` (${size})` : ''}
         </button>
       </div>
+      {failed && (
+        <p className="error" role="alert" data-testid="fungi-pack-error">
+          {t('fungi.pack.error')}
+        </p>
+      )}
       <p className="muted small">{t('fungi.pack.hint')}</p>
     </div>
+    </>
   );
 }
 
@@ -242,7 +260,7 @@ function FungiList() {
       </div>
       <div className="stack fungi-groups">
       {FUNGUS_GROUPS.map((g) => {
-        const list = hits.filter((f) => f.group === g).sort((a, b) => fungusName(a, i18n.language).localeCompare(fungusName(b, i18n.language), 'es'));
+        const list = hits.filter((f) => f.group === g).sort((a, b) => fungusName(a, i18n.language).localeCompare(fungusName(b, i18n.language), i18n.language));
         if (!list.length) return null;
         return (
           <Collapsible
@@ -271,7 +289,14 @@ function FungiList() {
 
 export function FungusDetailPage() {
   return (
-    <FungiGate>
+    <FungiGate
+      before={
+        <>
+          <FungiNotice />
+          <FungiEmergency />
+        </>
+      }
+    >
       <FungusDetail />
     </FungiGate>
   );
@@ -453,7 +478,7 @@ function ZoneFungi({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; de
   const list = ALL.filter((f) => recordsIn(f, prov, dept) > 0 || near(f).length > 0);
   const [gallery, setGallery] = useState<number | null>(null);
   if (!list.length) return <p className="muted">{t('fungi.zoneNone', { dept })}</p>;
-  const sorted = (g: FungusGroup) => list.filter((f) => f.group === g).sort((a, b) => recordsIn(b, prov, dept) - recordsIn(a, prov, dept) || fungusName(a, lang).localeCompare(fungusName(b, lang), 'es'));
+  const sorted = (g: FungusGroup) => list.filter((f) => f.group === g).sort((a, b) => recordsIn(b, prov, dept) - recordsIn(a, prov, dept) || fungusName(a, lang).localeCompare(fungusName(b, lang), lang));
   const ordered = FUNGUS_GROUPS.flatMap(sorted);
   const where = (f: Fungus) => (recordsIn(f, prov, dept) > 0 ? t('fungi.here') : t('fungi.near', { list: near(f).slice(0, 3).join(', ') }));
   const items = ordered.map((f) => fungusItem(f, lang, where(f)));

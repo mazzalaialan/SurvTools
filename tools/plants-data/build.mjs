@@ -81,7 +81,8 @@ for (const f of files) {
     species.push({
       id: sp.id,
       group: sp.grupo === 'venenosa' ? 'poison' : sp.grupo === 'frutal' ? 'fruit' : 'edible',
-      name: sp.nombre,
+      // La marca «(sin confirmar)» del nombre en inglés o portugués no va al título (quedaba en castellano dentro del nombre).
+      name: Object.fromEntries(Object.entries(sp.nombre ?? {}).map(([k, v]) => [k, k === 'es' ? v : String(v).replace(/\s*\((sin confirmar|orientativo)[^)]*\)/gi, '').trim()])),
       aka: Array.isArray(sp.otros_nombres) ? (sp.otros_nombres.length ? sp.otros_nombres : undefined) : sp.otros_nombres ? String(sp.otros_nombres).split(/[,;]\s*/) : undefined,
       scientific: sp.cientifico,
       family: sp.familia,
