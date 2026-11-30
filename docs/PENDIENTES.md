@@ -1,6 +1,10 @@
 # Pendientes de VikArg
 
-## RELEVO (2026-11-30, versión publicada 0.134.0): LEER PRIMERO
+## RELEVO (2026-11-30, versión publicada 0.135.0): LEER PRIMERO
+
+**Publicado el 2026-11-30: 0.135.0** (commit `f9849f17`, release `v0.135.0` con APK de 39,2 MB, antes 79,8; producción sana; los cuatro ZIP de fotos y las fotos sueltas responden en GitHub Pages y en producción). Pruebas al publicar: app 1247, servidor 335, e2e 196 (3 saltadas por diseño). El aviso de actualización NO se mandó. Entró todo lo de abajo marcado «sin publicar» (Pesca, revisión en el celular, Hongos en/pt, recomendación de la APK, fotos con su paquete, por diferencias y desde el servidor propio). **Falta probar en el celular** que al bajar un paquete vengan las fotos (y que quien tenía los paquetes las reciba con Wi-Fi).
+
+### Antes (0.134.0)
 
 **Publicado el 2026-11-30: 0.134.0** (commit `d0857571`, release `v0.134.0` con APK de 79,8 MB, instalada en el Motorola del dueño; producción sana; `/api/voice/index.json` ofrece el modelo de voz). Pruebas al publicar: app 1239, servidor 335, e2e 193 (3 saltadas por diseño). El aviso de actualización NO se mandó.
 
