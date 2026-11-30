@@ -10,10 +10,10 @@
 - **Plantas:** fuentes argentinas para los 9 frutales (Código Alimentario art. 888, Res. Conjunta 36/2025). «Palo amarillo»: no hay ninguna ficha con ese nombre (es el nombre de varias plantas, ninguna venenosa): se saca de pendientes.
 - **Herramientas:** `tools/fungi-data/build.mjs`; `tools/fauna-data/occurrences.mjs` busca las fichas de género («Morchella spp.») por el género; `tools/farm-data/build.mjs` lee `normas-extra3.json`.
 
-**Decisiones del dueño que hacen falta:**
-1. **Flora del Cono Sur (Darwinion), CC BY-NC-SA 4.0:** ahora se puede consultar (`app.floraargentina.edu.ar/cono-sur/`) y da las provincias de 33 venenosas (`~/vikarg-fishing-work/plantas/faltantes-2026-11-29/distribucion.json`). NC se acepta mientras la app sea gratis; **SA es decisión del dueño**. Sin cargar. Alternativa: el pedido de permiso a Darwinion (redactado).
-2. **Ciruelo:** la ficha dice *Prunus cerasifera*, pero el Código Alimentario y el cultivo hablan de *P. domestica* y *P. salicina*: ¿renombrar?
-3. **Ramaria flava (changle):** casi sin registros en Argentina y datos de Chile, confianza baja: ¿dejarla o sacarla?
+**Decisiones del dueño (2026-11-29), ya aplicadas:**
+1. **Flora del Cono Sur (Darwinion), CC BY-NC-SA 4.0: se usa.** Las 47 venenosas tienen «En qué provincias está registrada» (campo aparte, oculto en una copia paga; CLAUDE.md y `docs/FUENTES-DE-DATOS.md` actualizados).
+2. **Ciruelo renombrado** a *Prunus domestica* y *P. salicina* (ciruela europea y japonesa, Código Alimentario art. 888); se sacó la foto de flor, que era de *P. cerasifera*.
+3. **Changle (*Ramaria flava*): queda con confianza baja**, con la aclaración de que puede servir en la cordillera cerca de Chile.
 
 **Falta (siguiente tanda):**
 - **Pesca de Tierra del Fuego:** Res. 259/2026, temporada del 30/10/2026 al 02/05/2027 con valores nuevos (`~/vikarg-fishing-work/fauna/faltantes-2026-11-29/resultados.json`, punto 7): cargar en el paquete de pesca.

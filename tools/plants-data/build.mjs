@@ -41,6 +41,9 @@ const cleanAuthor = (x) =>
     .slice(0, 80) || 'Wikimedia Commons';
 
 const extra = existsSync(join(dir, 'imagenes-extra.json')) ? read(join(dir, 'imagenes-extra.json')) : {};
+// Provincias del Catálogo de las Plantas Vasculares del Cono Sur (Darwinion, CC BY-NC-SA 4.0; uso aceptado por el dueño el 2026-11-29):
+// van en un campo aparte marcado no comercial, que la app oculta en una copia paga (COMMERCIAL_BUILD).
+const conoSur = existsSync(join(dir, 'distribucion-cono-sur.json')) ? read(join(dir, 'distribucion-cono-sur.json')) : {};
 const PARTS = ['fruto', 'flor', 'hojas'];
 function extras(id) {
   const list = (extra[id] ?? [])
@@ -83,8 +86,14 @@ for (const f of files) {
       scientific: sp.cientifico,
       family: sp.familia,
       origin: sp.origen,
-      fields: FIELDS.map((k) => [k, txt(sp[k])]).filter(([, v]) => v),
-      sources: (sp.fuentes ?? []).map((s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha })),
+      fields: [...FIELDS.map((k) => [k, txt(sp[k])]), ...(conoSur[sp.id]?.distribucion ? [['provincias', conoSur[sp.id].distribucion]] : [])].filter(([, v]) => v),
+      nonCommercialFields: conoSur[sp.id]?.distribucion ? ['provincias'] : undefined,
+      sources: [
+        ...(sp.fuentes ?? []).map((s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha })),
+        ...(conoSur[sp.id]?.fuentes ?? [])
+          .filter((s) => /Darwinion|Cono Sur/.test(s.organismo ?? ''))
+          .map((s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha, license: 'CC BY-NC-SA 4.0', nonCommercial: true })),
+      ],
       confidence: typeof sp.confianza === 'string' ? sp.confianza : undefined,
       image,
       imageCredit: c ? { author: cleanAuthor(c.credit), license: c.license, url: c.url } : undefined,

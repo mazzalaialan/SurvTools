@@ -15,7 +15,9 @@ export interface Plant {
   family?: string;
   origin?: string;
   fields: [string, string][];
-  sources: { org?: string; title?: string; url?: string; date?: string }[];
+  sources: { org?: string; title?: string; url?: string; date?: string; license?: string; nonCommercial?: boolean }[];
+  /** Campos que salen de una fuente de uso no comercial (las provincias del catálogo del Cono Sur): se ocultan en una copia paga. */
+  nonCommercialFields?: string[];
   confidence?: string;
   image?: string;
   imageCredit?: { author?: string; license?: string; url?: string };

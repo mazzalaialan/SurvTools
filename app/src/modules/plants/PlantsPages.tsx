@@ -12,6 +12,7 @@ import { createContext, useContext } from 'react';
 import { useSettings } from '@/core/settings/settings';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
+import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 import { PLANTS_COUNTRIES, hasPlantsData, loadPlantsData, type Plant, type PlantGroup, type PlantsData } from './plants';
 
 /**
@@ -292,7 +293,7 @@ function PlantDetail() {
         <PlantsNotice />
       )}
       <PlantPhotos p={p} name={name} />
-      {p.fields.map(([k, v]) => (
+      {p.fields.filter(([k]) => !(COMMERCIAL_BUILD && p.nonCommercialFields?.includes(k))).map(([k, v]) => (
         <section key={k} className={`card stack${k === 'que_hacer' ? ' fauna-survival' : ''}`}>
           <h2 className="section-title">{t(`plants.field.${k}`)}</h2>
           <p>{v}</p>
@@ -301,7 +302,7 @@ function PlantDetail() {
       {p.sources.length > 0 && (
         <Collapsible inline id="plant-sources" title={t('fauna.sources')}>
           <ul className="stack">
-            {p.sources.map((s, i) => (
+            {p.sources.filter((s) => !(COMMERCIAL_BUILD && s.nonCommercial)).map((s, i) => (
               <li key={i} className="small">
                 {s.url ? (
                   <a href={s.url} target="_blank" rel="noreferrer">
@@ -312,6 +313,7 @@ function PlantDetail() {
                 )}
                 {s.title && ` — ${s.title}`}
                 {s.date && ` (${s.date})`}
+                {s.license && <span className="muted"> · {s.license}</span>}
               </li>
             ))}
           </ul>

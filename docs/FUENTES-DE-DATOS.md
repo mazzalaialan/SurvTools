@@ -331,3 +331,9 @@ Se usan para el asistente «Armar botiquín» (`app/src/modules/firstAid/kitTemp
 - **Fotos:** 31 de Wikimedia Commons e iNaturalist (CC0, dominio público, CC BY o CC BY-SA), con autor y licencia debajo de cada una; el generador descarta la foto que no tenga crédito.
 - **Zona:** recuentos de GBIF.org por departamento desde 1990 (`tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/hongos Fungi`; las fichas de género, como *Morchella* spp., se buscan por el género).
 - **Pedidos formales pendientes** (borradores en `pedidos.md` y `pedidos-comestibles.md`, nada enviado): serie «Micetismos» (Acta Bioquímica Clínica Latinoamericana, Redalyc caído desde acá), cifras nacionales al Centro Nacional de Intoxicaciones y a Epidemiología, contacto del Servicio de Identificación de Hongos Tóxicos (Exactas UBA), revisión de un toxicólogo, normas de recolección a Neuquén, Río Negro y Chubut y a Parques Nacionales, y crédito a CIEFAP.
+
+## Provincias de las plantas venenosas: Flora del Cono Sur (2026-11-29)
+
+- **Fuente:** Catálogo de las Plantas Vasculares del Cono Sur (Instituto de Botánica Darwinion, CONICET y ANCEFN), <https://app.floraargentina.edu.ar/cono-sur/>, búsqueda pública del sitio (sin clave ni anti-bot), leído el 2026-11-29. **Licencia: CC BY-NC-SA 4.0** (pie del sitio).
+- **Decisión del dueño (2026-11-29): se usa.** NC: mientras la app sea gratuita y sin publicidad; SA: aceptado para este conjunto. Va en un campo aparte de cada ficha («En qué provincias está registrada», `nonCommercialFields` en `plants-AR.json`) con la fuente y su licencia a la vista; en una copia paga (`VITE_COMMERCIAL=1`) ese campo y esa fuente no se muestran.
+- **Cobertura:** 47 venenosas (33 con provincias del catálogo; el resto con GBIF y Valerio et al. 2022, con confianza baja en 10). Datos de trabajo en `~/vikarg-fishing-work/plantas/distribucion-cono-sur.json` (copia de `faltantes-2026-11-29/distribucion.json`).
