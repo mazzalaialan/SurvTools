@@ -6,7 +6,32 @@
 
 **Sin publicar (rama `worktree-hongos`):** Pesca con «Especies» primero y «Crustáceos y moluscos» segundo en la portada (commit `97091ed0`, pedido del dueño).
 
-**Programada para el 2026-11-30 a las 4:03:** revisión de las pantallas simulando el celular con evaluadores (`vikarg-ux`, `vikarg-grafico`, `vikarg-qa`); lo que valga la pena se aplica y el resto queda en «Mejoras propuestas, a revisar con el dueño» (abajo).
+**Revisión de las pantallas en el celular (HECHA el 2026-11-30, 4 a. m., sin publicar):** `vikarg-ux`, `vikarg-grafico` y `vikarg-qa`, de a uno, con capturas reales en 390x844 y 360x640 y los tres temas. **Aplicado** (commits `45be6589` y `8ccd08d6`): la ficha de un hongo sin el paquete muestra igual el aviso y «¿Alguien comió un hongo?» (e2e nueva); aviso cuando falla la descarga de plantas y hongos; íconos de los avisos de Plantas, Granja y Hongos con el color de advertencia o peligro (eran verdes, el de «animal venenoso»; en rojo nocturno, rojos); blancos de 44 px en «Primeros pasos», el pie del inicio y la casilla del metrónomo; fuentes con direcciones largas que cortan la línea (la gusanera desbordaba 55 px a 360 px); nombres en inglés y portugués sin «(sin confirmar)» pegado (13 hongos y 3 plantas); orden alfabético según el idioma en Hongos; textos más cortos en el buscador de plantas y el botón de bajar pesca.
+
+### Mejoras propuestas, a revisar con el dueño (2026-11-30)
+
+Cada una: prioridad · pantalla · problema · propuesta · quién la propuso. Ninguna está hecha.
+
+- **Alta** · Guía de primeros auxilios (paso de RCP con el DEA) · el panel fijo de respuestas tapa parte del paso («Llamá al 107 o al 911…» se corta en 390 px) · poner la pregunta dentro del paso o dejar relleno abajo para que el texto suba por encima del panel (el panel fijo fue una decisión anterior) · `vikarg-ux`
+- **Alta** · Barra inferior · «Emergencia» y «Orientación» casi se pegan en 390 px (peor en 360) · rótulos más cortos o letra un poco menor por debajo de 360 px · `vikarg-ux`
+- **Alta** · Tema rojo nocturno · los rellenos de lo seleccionado (chips, segmentos, botón 107) son los puntos más brillantes de la pantalla · relleno oscuro con texto rojo y aro de 2 px; el 107 se revisa sin tocar la llamada · `vikarg-grafico`
+- **Media** · Encabezado de todas las pantallas · el nombre de la app ocupa tres líneas y deja ~150 px al título; el candado no dice qué hace · título corto «VikArg» en el encabezado (el nombre completo en Acerca de) y rótulo para el candado · `vikarg-ux`
+- **Media** · Plantas silvestres · el aviso «Identificar plantas no es seguro con una foto» ocupa ~620 de 844 px: buscador y plantas quedan abajo · aviso corto con «Por qué» plegado, como en Hongos · `vikarg-ux`
+- **Media** · Avisos «no es información oficial» de Granja, Fauna, Plantas y Pesca · cada sección usa un estilo y tamaño distinto · un solo componente de aviso igual en todas · `vikarg-ux`
+- **Media** · Tema rojo nocturno · `--text` sobre `--surface-2` da 4,45:1 (menos de 4,5); `--ok` e `--info` no llegan como texto · subir un poco `--text` u oscurecer `--surface-2`; `--ok` e `--info` solo como borde o ícono · `vikarg-grafico`
+- **Media** · Tema rojo nocturno · las fotos de plantas, hongos y fauna quedan casi monocromas (filtro `brightness(0.6)`) y cuesta identificar · filtro más suave en las fotos de especies (o sin filtro dentro de un marco rojo), igual en íconos y mapas · `vikarg-grafico`
+- **Media** · Tema claro · las tarjetas blancas sobre crema se separan solo por un borde de 1,6:1: a pleno sol se pierden · un borde de tarjeta de ~3:1 (token aparte) · `vikarg-grafico`
+- **Media** · Ajustes → Tema · los rótulos («Ahorro de batería», «Rojo nocturno») ocupan de una a tres líneas · rótulos cortos o ícono más rótulo, misma altura · `vikarg-ux`
+- **Media** · Ajustes → País · «Ver en el mapa» y la tarjeta del país actual compiten como acción principal · una sola destacada · `vikarg-ux`
+- **Media** · Inicio, tarjeta «Alertas» · el ícono va centrado y el título arriba: queda una columna vacía · ícono arriba y título y texto en la misma columna · `vikarg-grafico`
+- **Media** · Fichas (Ricino) y portada de Granja · 28 a 30 px de aire entre título, nombre científico y «También le dicen» · márgenes de 8 y 16 px · `vikarg-grafico`
+- **Media** · Fauna y Pesca · si falla la descarga del paquete no se avisa (en Plantas y Hongos ya se arregló) · el mismo aviso de error · `vikarg-qa`
+- **Media** · Portada de Fauna · «Especies» con un borde más claro que las demás sin motivo visible; «Caza por provincia» con alto de más · igualar a `.card` y alto por contenido · `vikarg-grafico`
+- **Baja** · Fichas de hongos en inglés y portugués · los textos de las fichas quedan en castellano (los títulos y avisos sí están traducidos) · avisar «contenido solo en castellano» o traducir · `vikarg-qa`
+- **Baja** · Plantas silvestres, filtros · los chips quedan en filas de anchos distintos · grilla de dos columnas o desplazamiento horizontal · `vikarg-ux`
+- **Baja** · Biblioteca · dos tarjetas y 60 % de la pantalla vacía · una línea de estado (libros bajados) o un buscador arriba · `vikarg-ux`
+- **Baja** · Inicio, «Grabar recorrido» · el ícono de círculo vacío parece un botón de opción · ícono de grabar (punto dentro de un círculo) · `vikarg-grafico`
+- **Baja** · Pesca, resumen · «689 tramos» se parte en dos líneas · espacio no separable entre número y unidad · `vikarg-grafico`
 
 **Qué trae la 0.134.0** (todo lo de esta tanda):
 - **Voz:** el modelo de Vosk se baja del servidor propio (`/api/voice/…`, límite de 3 descargas por IP y por día y 3000 MB por día; respaldo en el sitio oficial; sha256 verificado).
