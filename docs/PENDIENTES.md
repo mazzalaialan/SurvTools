@@ -6,7 +6,7 @@
 
 **Sin publicar (rama `worktree-hongos`):** Pesca con «Especies» primero y «Crustáceos y moluscos» segundo en la portada (commit `97091ed0`, pedido del dueño).
 
-**En curso (2026-11-30):** revisión de las pantallas simulando el celular con evaluadores (`vikarg-ux`, `vikarg-grafico`, `vikarg-qa`); lo que valga la pena se aplica y el resto queda en «Mejoras propuestas, a revisar con el dueño» (abajo).
+**Programada para el 2026-11-30 a las 4:03:** revisión de las pantallas simulando el celular con evaluadores (`vikarg-ux`, `vikarg-grafico`, `vikarg-qa`); lo que valga la pena se aplica y el resto queda en «Mejoras propuestas, a revisar con el dueño» (abajo).
 
 **Qué trae la 0.134.0** (todo lo de esta tanda):
 - **Voz:** el modelo de Vosk se baja del servidor propio (`/api/voice/…`, límite de 3 descargas por IP y por día y 3000 MB por día; respaldo en el sitio oficial; sha256 verificado).
