@@ -4,6 +4,12 @@
 
 **Publicado el 2026-11-30: 0.135.0** (commit `f9849f17`, release `v0.135.0` con APK de 39,2 MB, antes 79,8; producción sana; los cuatro ZIP de fotos y las fotos sueltas responden en GitHub Pages y en producción). Pruebas al publicar: app 1247, servidor 335, e2e 196 (3 saltadas por diseño). El aviso de actualización NO se mandó. Entró todo lo de abajo marcado «sin publicar» (Pesca, revisión en el celular, Hongos en/pt, recomendación de la APK, fotos con su paquete, por diferencias y desde el servidor propio). **Falta probar en el celular** que al bajar un paquete vengan las fotos (y que quien tenía los paquetes las reciba con Wi-Fi).
 
+**Lista de pendientes revisada con el dueño (2026-11-30):**
+- **Ya no son pendientes:** el mapa topográfico A4 para imprimir (hecho y en uso) y la grabación de recorridos en segundo plano en la APK (anda bien, confirmado por el dueño; la prueba de una semana ya no hace falta). Del punto de datos: provincias de las venenosas (las 47, Flora del Cono Sur), fuentes de los 9 frutales, «palo amarillo» (no hay ficha con ese nombre) y fotos de los 18 animales de Granja (todas tienen).
+- **Siguen abiertos (datos):** umbral de calor y frío de burro, mula, pato, ganso y pavo, y de calor de llama y alpaca (el texto dice «límite climático: no encontrado»); caza de Mendoza (vale la Res. 1307/2019, la web oficial da 403) y de Formosa (Disposición 28/2012, vigencia sin confirmar); zonas de Tucumán sin coordenadas (descriptas por rutas); revisar a ojo las fotos candidatas de frutos de comestibles.
+- **Siguen abiertos (personas):** validaciones de micología, botánica, toxicología, primeros auxilios y de las traducciones de Hongos; pedidos formales redactados sin enviar (los decide el dueño).
+- **Lo próximo, decisión del dueño:** **Supervivencia: trampas**, **Fuego** e **hidroponía**. Después, la revisión de nudos y datos de cultivos.
+
 ### Antes (0.134.0)
 
 **Publicado el 2026-11-30: 0.134.0** (commit `d0857571`, release `v0.134.0` con APK de 79,8 MB, instalada en el Motorola del dueño; producción sana; `/api/voice/index.json` ofrece el modelo de voz). Pruebas al publicar: app 1239, servidor 335, e2e 193 (3 saltadas por diseño). El aviso de actualización NO se mandó.
