@@ -10,6 +10,7 @@ import { formatDuration, useStartRecording } from './Recording';
 import { trackFromBytes } from './importTrack';
 import { useTracks } from './store';
 import { confirmAction } from '@/ui/confirm';
+import { AndroidAppHint } from '@/ui/AndroidAppHint';
 
 type Kind = 'imported' | 'mine';
 /** La pestaña que se estaba viendo, para volver a ella al reabrir la pantalla. */
@@ -73,6 +74,8 @@ export function TracksPage() {
         </button>
       </div>
       <p className="hint" style={{ margin: 0 }}>{t('tracks.importFormats')}</p>
+      {/* En el navegador de un Android: la app graba con la pantalla apagada, el navegador no. */}
+      <AndroidAppHint variant="line" />
       <input
         ref={file}
         type="file"

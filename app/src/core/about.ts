@@ -45,3 +45,6 @@ export function mailtoUrl(subject: string, body: string): string | null {
   if (!CONTACT_EMAIL) return null;
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+/** La APK de esta misma versión (cada release de GitHub lleva su VikArg-X.Y.Z.apk; ver scripts/publish-apk.sh). */
+export const apkUrl = (version: string): string => `${REPO_URL}/releases/download/v${version}/VikArg-${version}.apk`;

@@ -8183,3 +8183,9 @@ li.small .muted {
 .library-status > svg {
   flex: none;
 }
+
+/* Recomendación de la app para Android (solo en el navegador de un Android). */
+.android-app-line svg,
+#android-app-title svg {
+  vertical-align: -3px;
+}

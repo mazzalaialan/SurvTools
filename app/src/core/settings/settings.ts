@@ -109,6 +109,8 @@ export interface Settings {
   followSound: boolean;
   /** Ya descartó la tarjeta de primeros pasos del inicio. */
   firstStepsDone: boolean;
+  /** Ya descartó la recomendación de bajar la app para Android (solo se muestra en el navegador de un Android). */
+  androidAppHintDone: boolean;
   /** El dibujo del track gira con la brújula (lo que tenés adelante, arriba); si no, el norte va arriba. */
   trackDrawingRotate: boolean;
   /** Leer en voz alta los pasos de las guías de primeros auxilios. */
@@ -333,6 +335,7 @@ export const DEFAULT_SETTINGS: Settings = {
   gotoView: null,
   followSound: true,
   firstStepsDone: false,
+  androidAppHintDone: false,
   trackDrawingRotate: false,
   guideVoice: false,
   guideVoiceAnswer: false,

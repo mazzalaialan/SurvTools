@@ -21,3 +21,11 @@ export const isNativePlatform = (): boolean => currentPlatform() !== 'web';
 
 /** Solo la app de Android: lo que depende de un plugin propio en Java, de un APK o de cómo Android guarda los archivos (en iPhone no existe o es distinto). */
 export const isAndroid = (): boolean => currentPlatform() === 'android';
+
+/**
+ * ¿Es el navegador de un teléfono Android (no la APK)? Ahí conviene recomendar la app nativa: graba el recorrido con la pantalla apagada
+ * o la app en segundo plano, cosa que el navegador no puede (pedido del dueño, 2026-11-30).
+ */
+export function isAndroidBrowser(ua: string = typeof navigator !== 'undefined' ? navigator.userAgent : ''): boolean {
+  return currentPlatform() === 'web' && /Android/i.test(ua);
+}
