@@ -245,7 +245,7 @@ function PlantsList() {
     <>
       <PlantsNotice />
       <input className="input" type="search" placeholder={t('plants.search')} aria-label={t('plants.search')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="plants-search" />
-      <div className="chips" role="group" aria-label={t('plants.kind')}>
+      <div className="chips chips-grid" role="group" aria-label={t('plants.kind')}>
         {(['all', ...GROUPS] as const).map((k) => (
           <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)} data-testid={`plants-kind-${k}`}>
             {t(`plants.group.${k}`)}

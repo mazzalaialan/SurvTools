@@ -8162,3 +8162,24 @@ li.small .muted {
   margin-left: auto;
   font-size: var(--fs-sm);
 }
+
+/* Filtros de cuatro opciones (Plantas silvestres, Hongos): grilla de dos columnas parejas (revisión en el celular, 2026-11-30). */
+.chips.chips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.chips.chips-grid .chip {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+/* Biblioteca: cuántos libros hay bajados, arriba de las tarjetas. */
+.library-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+}
+.library-status > svg {
+  flex: none;
+}

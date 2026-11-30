@@ -1,4 +1,5 @@
 {
+  "libraryStatus": {"status_one": "{{count}} livro baixado · {{size}} neste dispositivo", "status_other": "{{count}} livros baixados · {{size}} neste dispositivo", "empty": "Você ainda não baixou livros: toque em «Livros» para escolher quais ler sem conexão."},
  "backupReminder": {
   "title": "Faça um backup",
   "never": "Você ainda não fez nenhum backup. Seus dados estão só neste celular: se você o perder ou trocar, eles se perdem com ele.",

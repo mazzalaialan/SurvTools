@@ -1,4 +1,5 @@
 {
+  "libraryStatus": {"status_one": "{{count}} book downloaded · {{size}} on this device", "status_other": "{{count}} books downloaded · {{size}} on this device", "empty": "No books downloaded yet: tap “Books” to choose which to read offline."},
   "backupReminder": {
     "title": "Make a backup",
     "never": "You have not made any backup yet. Your data is only on this phone: if you lose it or change it, the data is lost with it.",

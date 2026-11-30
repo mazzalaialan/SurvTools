@@ -251,7 +251,7 @@ function FungiList() {
         {t('fungi.search')}
       </label>
       <input id="fungi-search-input" className="input" type="search" placeholder={t('fungi.searchExample')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="fungi-search" />
-      <div className="chips" role="group" aria-label={t('fungi.kind')}>
+      <div className="chips chips-grid" role="group" aria-label={t('fungi.kind')}>
         {(['all', ...FUNGUS_GROUPS] as const).map((k) => (
           <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)} data-testid={`fungi-kind-${k}`}>
             {t(`fungi.group.${k}`)}
