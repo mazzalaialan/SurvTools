@@ -70,18 +70,20 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
       {manage && (
         <>
           <label id="country-pack-label">{t('country.label')}</label>
-          <div>
-            <button className="btn" type="button" onClick={() => setMapOpen(true)} data-testid="country-pack-map-open">
-              <MapIcon size={18} aria-hidden /> {t('country.map.open')}
-            </button>
-          </div>
         </>
       )}
-      {/* El país actual siempre a la vista, aunque todos los continentes estén cerrados. */}
+      {/* El país actual siempre a la vista, aunque todos los continentes estén cerrados. En Ajustes, el mapa es un enlace dentro de la
+          misma tarjeta (antes era otro botón que competía con ella; decisión del dueño, 2026-11-30): primero en qué país estás, después
+          cómo cambiarlo (el mapa o la lista de continentes de abajo). */}
       <p className="country-current" data-testid="country-current">
         <MapPin size={18} aria-hidden />
         <span className="country-current-label">{t('country.map.legendMain')}</span>
         <strong>{t(`country.${country}`)}</strong>
+        {manage && (
+          <button className="btn-link country-current-map" type="button" onClick={() => setMapOpen(true)} data-testid="country-pack-map-open">
+            <MapIcon size={16} aria-hidden /> {t('country.map.choose')}
+          </button>
+        )}
       </p>
       {CONTINENTS.map((continent) => (
         <fieldset key={continent.id} className="country-continent" data-testid={`country-continent-${continent.id}`}>

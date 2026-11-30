@@ -3857,7 +3857,7 @@
   },
   "label": "País",
   "map": {
-   "legendMain": "País atual",
+   "choose": "Escolher no mapa", "legendMain": "País atual",
    "mainShort": "país atual",
    "open": "Ver no mapa",
    "title": "Países no mapa",

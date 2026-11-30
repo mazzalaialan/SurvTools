@@ -8150,3 +8150,15 @@ li.small .muted {
 .farm-home > p {
   margin: 0;
 }
+
+/* Ajustes → País: «Elegir en el mapa» dentro de la tarjeta del país actual, a la derecha (baja de renglón si no entra). */
+[data-area='country-picker'] .country-current {
+  flex-wrap: wrap;
+}
+[data-area='country-picker'] .country-current-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--fs-sm);
+}
