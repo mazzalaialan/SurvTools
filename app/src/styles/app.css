@@ -8090,3 +8090,15 @@ li.small .muted {
   box-shadow: inset 0 0 0 3px var(--text);
   font-weight: 800;
 }
+
+/* Barra inferior en celulares angostos (pedido del dueño, 2026-11-30): «Emergencia» y «Orientación» casi se tocaban a 390 px. Se
+   mantienen los mismos nombres y siempre a la vista; solo baja un poco la letra, se aprieta apenas el espacio entre letras y cada solapa
+   deja un margen mínimo a los costados, así las palabras no se pegan. */
+@media (max-width: 399px) {
+  .bottomnav a,
+  .bottomnav .nav-more {
+    font-size: clamp(0.64rem, 2.75vw, 0.72rem);
+    letter-spacing: -0.015em;
+    padding-inline: 2px;
+  }
+}
