@@ -117,24 +117,28 @@ function Tipi() {
   return (
     <g>
       <Ground y={y0} />
-      {/* capa interior fina; el lado del viento queda abierto */}
+      {/* capa interior fina, simétrica */}
       {(
         [
-          [48, 114, 42],
-          [172, 122, 40],
-          [160, 124, 37],
-          [150, 123, 36],
+          [66, 118, 40],
+          [82, 121, 37],
+          [96, 122, 36],
+          [174, 122, 40],
+          [158, 119, 37],
+          [144, 118, 36],
         ] as [number, number, number][]
       ).map(([x, tx, ty], i) => (
         <Stick key={i} x1={x} y1={y0 + 1} x2={tx} y2={ty} w={2.6} />
       ))}
       <Nest x={120} y={y0 - 5} rx={15} ry={7} />
       <Flame x={120} y={y0 - 8} s={1.15} />
-      {/* capa exterior, más gruesa */}
+      {/* capa exterior, más gruesa, simétrica; el claro queda en la base, entre los dos palos del medio */}
+      <Stick x1={52} y1={y0 + 2} x2={115} y2={48} w={6.5} />
+      <Stick x1={72} y1={y0 + 3} x2={124} y2={44} w={6.5} />
       <Stick x1={188} y1={y0 + 2} x2={125} y2={48} w={6.5} />
-      <Stick x1={170} y1={y0 + 3} x2={116} y2={44} w={6.5} />
-      <Stick x1={98} y1={y0 + 3} x2={119} y2={44} w={6.5} />
-      <Arrow x1={26} y1={110} x2={56} y2={110} />
+      <Stick x1={168} y1={y0 + 3} x2={116} y2={44} w={6.5} />
+      {/* el viento entra por el claro de la base */}
+      <Arrow x1={34} y1={116} x2={100} y2={116} />
     </g>
   );
 }
@@ -273,11 +277,15 @@ function Apoyada() {
   return (
     <g>
       <Ground y={y0} />
-      <Nest x={116} y={y0 - 5} rx={16} ry={7} />
-      {/* astillas paralelas: arriba apoyadas en el palo, abajo en el suelo del lado contrario al viento */}
+      {/* yesca debajo del palo, donde hay luz, con su llamita */}
+      <Nest x={78} y={y0 - 5} rx={14} ry={6} />
+      <Flame x={74} y={y0 - 8} s={0.65} />
+      {/* astillas empinadas (~55°): arriba sobre el palo, abajo en el suelo del otro lado de la yesca */}
       {[0, 1, 2, 3, 4, 5].map((i) => {
-        const tx = 70 + i * 9;
-        return <Stick key={i} x1={tx - 28} y1={y0 + 1} x2={tx} y2={poleY(tx) + 5} w={2.8} />;
+        const tx = 86 + i * 9;
+        const ty = poleY(tx) + 3;
+        const gx = tx + (y0 + 1 - ty) / 1.43;
+        return <Stick key={i} x1={gx} y1={y0 + 1} x2={tx} y2={ty} w={2.8} />;
       })}
       {/* palo clavado a unos 30 grados */}
       <Stick x1={30} y1={y0 + 2} x2={200} y2={y0 - 97} w={7} />
@@ -525,15 +533,17 @@ function Pedernal() {
       <Ground y={y0} />
       {/* piedra con el borde filoso hacia arriba y la tela carbonizada encima */}
       <path d="M52,126 L58,92 L120,88 L134,112 L124,126 Z" fill={G} stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" />
-      <rect x={72} y={80} width={28} height={9} rx={2} fill="currentColor" fillOpacity={0.85} stroke="currentColor" strokeWidth={1.6} />
-      {/* eslabón: aro chico de acero con los dedos pasados por adentro */}
-      <Hand x={116} y={52} w={56} h={14} />
-      <rect x={100} y={46} width={36} height={26} rx={11} fill="none" stroke="currentColor" strokeWidth={11} />
-      <rect x={100} y={46} width={36} height={26} rx={11} fill="none" stroke={G} strokeWidth={7.6} />
-      <Arrow x1={78} y1={44} x2={78} y2={70} />
+      <rect x={86} y={80} width={28} height={9} rx={2} fill="currentColor" fillOpacity={0.85} stroke="currentColor" strokeWidth={1.6} />
+      {/* eslabón clásico en C abierta, con los extremos enrollados hacia adentro; el lomo golpea el filo */}
+      <g transform="translate(0 6) rotate(-45 124 60)">
+        <Hand x={122} y={54} w={70} h={12} />
+        <path d="M132,48 H116 Q100,48 100,60 Q100,72 116,72 H132 M132,48 q7,0 7,6 M132,72 q7,0 7,-6" fill="none" stroke="currentColor" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M132,48 H116 Q100,48 100,60 Q100,72 116,72 H132 M132,48 q7,0 7,6 M132,72 q7,0 7,-6" fill="none" stroke={G} strokeWidth={5.4} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <Arrow x1={64} y1={46} x2={74} y2={70} />
       <Spark x={104} y={84} />
-      <Spark x={110} y={78} />
-      <Spark x={96} y={78} />
+      <Spark x={118} y={80} />
+      <Spark x={94} y={76} />
       {/* nido de yesca con un punto rojo ya prendido */}
       <Nest x={196} y={y0 - 8} rx={22} ry={8} />
       <circle cx={196} cy={y0 - 13} r={3.4} fill={F} stroke="currentColor" strokeWidth={1.4} />
