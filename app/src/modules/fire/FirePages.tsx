@@ -6,11 +6,19 @@ import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { useSettings } from '@/core/settings/settings';
 import { currentPosition } from '@/core/geo/useGeolocation';
-import raw from './fire-AR.json';
+import es from './fire-AR.json';
+import en from './fire-en.json';
+import pt from './fire-pt.json';
 import { boilMinutes, regionOf, type Confidence, type FireData, type Item, type Phone, type Technique } from './fire';
 import { FireFigure } from './FireFigure';
 
-const data = raw as unknown as FireData;
+const BY_LANG = { es, en, pt } as unknown as Record<'es' | 'en' | 'pt', FireData>;
+/** Los datos en el idioma de la app (inglés y portugués: traducción automática pendiente de revisión, con aviso). */
+function useFireData(): FireData {
+  const { i18n } = useTranslation();
+  const l = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('pt') ? 'pt' : 'es';
+  return BY_LANG[l];
+}
 
 /** «103 (Protección Civil)» → «tel:103». */
 const telOf = (n: string) => `tel:${(n.match(/^[\d\s()+-]+/)?.[0] ?? n).replace(/[^\d+]/g, '')}`;
@@ -27,6 +35,7 @@ function ConfChip({ c }: { c: Confidence }) {
 /** Fuentes de lo que se muestra en la pantalla (sin repetir), al pie. */
 function Sources({ ids }: { ids: string[] }) {
   const { t } = useTranslation();
+  const data = useFireData();
   const list = data.sources.filter((s) => ids.includes(s.id));
   if (!list.length) return null;
   return (
@@ -57,9 +66,16 @@ function Items({ items, testId }: { items: Item[]; testId?: string }) {
 
 /** Aviso fijo de la sección: antes de encender, fijate si está prohibido. */
 export function FireNotice() {
+  const { t, i18n } = useTranslation();
+  const data = useFireData();
   return (
     <div className="fauna-warning" data-status="vieja" role="note" data-testid="fire-notice">
       <TriangleAlert size={18} aria-hidden /> {data.notice}
+      {!i18n.language.startsWith('es') && (
+        <p className="hint" data-testid="fire-translation">
+          {t('fire.translationPending')}
+        </p>
+      )}
     </div>
   );
 }
@@ -67,6 +83,7 @@ export function FireNotice() {
 /** Elegir la provincia (para sus reglas y teléfonos); se recuerda en Ajustes. */
 function ProvincePicker() {
   const { t } = useTranslation();
+  const data = useFireData();
   const value = useSettings((s) => s.settings.fireProvince);
   const update = useSettings((s) => s.update);
   const ids = Object.keys(data.provinces).sort((a, b) => data.provinces[a]!.name.localeCompare(data.provinces[b]!.name, 'es'));
@@ -105,6 +122,7 @@ function PhoneList({ phones, testId }: { phones: Phone[]; testId?: string }) {
 /** Botón grande «Incendio: llamá» (100 y 911) y los teléfonos de tu provincia, si la elegiste. */
 export function FireCall() {
   const { t } = useTranslation();
+  const data = useFireData();
   const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
   return (
     <section className="fauna-warning fungi-emergency" data-status="prohibida" aria-labelledby="fire-call-title" data-testid="fire-call">
@@ -161,6 +179,7 @@ function Page({ title, children, src }: { title: string; children: ReactNode; sr
 /** Lista de técnicas (formas de armar la fogata o de encender), con su dibujo chico. */
 function TechniqueList({ kind }: { kind: 'lays' | 'methods' }) {
   const { t } = useTranslation();
+  const data = useFireData();
   const list = data[kind];
   return (
     <Page title={t(`modules.${kind === 'lays' ? 'fireLays' : 'fireLighting'}.title`)} src={srcOf(list)}>
@@ -224,6 +243,7 @@ function TechniqueBody({ x }: { x: Technique }) {
 
 export function FireTechniquePage() {
   const { t } = useTranslation();
+  const data = useFireData();
   const { kind, id } = useParams();
   const x = (kind === 'methods' ? data.methods : data.lays).find((y) => y.id === id);
   if (!x) return <p className="muted">{t('fire.notFound')}</p>;
@@ -239,6 +259,7 @@ export function FireTechniquePage() {
 /** Antes de encender: si se puede (provincia, parques, temporada), el lugar, el triángulo del fuego y los materiales. */
 export function FireBeforePage() {
   const { t } = useTranslation();
+  const data = useFireData();
   const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
   const season = prov ? data.seasons.find((s) => s.provinces.includes(prov.name)) : null;
   const items = [data.triangle, ...data.place, ...data.law, ...data.parks, ...(prov?.rules ?? [])];
@@ -294,6 +315,7 @@ export function FireBeforePage() {
 /** Lluvia, viento, nieve y altura; mantener el fuego, guardar brasas y llevarlo. */
 export function FireConditionsPage() {
   const { t } = useTranslation();
+  const data = useFireData();
   const all = [...data.conditions.flatMap((c) => c.tips), ...data.keep];
   return (
     <Page title={t('modules.fireConditions.title')} src={[...srcOf(all), ...data.bank.src, ...data.carry.src]}>
@@ -318,6 +340,7 @@ export function FireConditionsPage() {
 /** Leña y yesca de tu región (según la provincia elegida) y qué no quemar. */
 export function FireWoodPage() {
   const { t } = useTranslation();
+  const data = useFireData();
   const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
   const [pick, setPick] = useState<string>('');
   const auto = regionOf(data.regions, prov?.name ?? null);
@@ -368,6 +391,7 @@ export function FireWoodPage() {
 /** Apagar bien: lista para tildar (no se guarda: es para el momento), lo que nunca hay que hacer y los errores comunes. */
 export function FireOutPage() {
   const { t } = useTranslation();
+  const data = useFireData();
   const [done, setDone] = useState<Set<number>>(new Set());
   const all = [...data.out.steps, ...data.out.never, ...data.mistakes];
   const ready = done.size === data.out.steps.length;
@@ -413,6 +437,7 @@ export function FireOutPage() {
 /** Hervir agua (minutos según la altura: la del GPS si la tocás), cocinar, señales, calor y carbón para filtrar. */
 export function FireUsesPage() {
   const { t } = useTranslation();
+  const data = useFireData();
   const [alt, setAlt] = useState<number | null>(null);
   const [altState, setAltState] = useState<'idle' | 'busy' | 'none'>('idle');
   const minutes = boilMinutes(data.boil.byAltitude, alt);
@@ -462,6 +487,7 @@ export function FireUsesPage() {
 /** Si se escapa tu fuego o te alcanza un incendio: lo oficial, y lo complementario con aviso de que no lo revisó un brigadista. */
 export function FireEmergencyPage() {
   const { t } = useTranslation();
+  const data = useFireData();
   const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
   const all = [...data.escaped, ...data.wildfire.official, ...data.wildfire.unreviewed, ...data.nationalPhones];
   const phones = useMemo(() => data.nationalPhones, []);

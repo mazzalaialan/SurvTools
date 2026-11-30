@@ -40,4 +40,11 @@ test('fuego: aviso y llamada, provincia con sus teléfonos, una fogata paso a pa
   await page.goto('/#/fire/emergency');
   await expect(page.getByTestId('fire-unreviewed')).toBeVisible();
   await expect(page.getByTestId('fire-national-phones')).toContainText('911');
+
+  // En portugués: el contenido traducido, con el aviso de traducción automática pendiente de revisión.
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Português', exact: true }).click();
+  await page.goto('/#/fire/out');
+  await expect(page.getByTestId('fire-translation')).toContainText('Tradução automática');
+  await expect(page.getByTestId('fire-out-steps')).toContainText('água');
 });
