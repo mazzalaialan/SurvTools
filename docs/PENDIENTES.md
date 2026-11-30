@@ -1,8 +1,18 @@
 # Pendientes de VikArg
 
-## RELEVO (2026-11-29, tanda programada; publicada 0.133.0, esto SIN publicar): LEER PRIMERO
+## RELEVO (2026-11-30, versión publicada 0.134.0): LEER PRIMERO
 
-**Publicado el 2026-11-29: 0.133.0** (respuesta por voz con Vosk en la guía de primeros auxilios, ver el relevo siguiente). **Sin publicar, en la rama `worktree-hongos`:**
+**Publicado el 2026-11-30: 0.134.0** (commit `d0857571`, release `v0.134.0` con APK de 79,8 MB, instalada en el Motorola del dueño; producción sana; `/api/voice/index.json` ofrece el modelo de voz). Pruebas al publicar: app 1239, servidor 335, e2e 193 (3 saltadas por diseño). El aviso de actualización NO se mandó.
+
+**Sin publicar (rama `worktree-hongos`):** Pesca con «Especies» primero y «Crustáceos y moluscos» segundo en la portada (commit `97091ed0`, pedido del dueño).
+
+**En curso (2026-11-30):** revisión de las pantallas simulando el celular con evaluadores (`vikarg-ux`, `vikarg-grafico`, `vikarg-qa`); lo que valga la pena se aplica y el resto queda en «Mejoras propuestas, a revisar con el dueño» (abajo).
+
+**Qué trae la 0.134.0** (todo lo de esta tanda):
+- **Voz:** el modelo de Vosk se baja del servidor propio (`/api/voice/…`, límite de 3 descargas por IP y por día y 3000 MB por día; respaldo en el sitio oficial; sha256 verificado).
+- **Fauna, insectos nuevos:** bicho moro, gusanera y langosta, con registros por zona de GBIF; fuentes leídas nuevas para Lonomia y abeja africanizada.
+- **Pesca, Tierra del Fuego:** río Rasmussen y lagunas Palacios y Bombilla en el mapa.
+- **Plantas:** provincias de las 47 venenosas (Flora del Cono Sur, CC BY-NC-SA, oculto en copia paga), ciruelo renombrado, changle con confianza baja.
 
 - **Hongos (sección nueva, `docs/HONGOS.md`):** 31 fichas de Argentina (2 mortales, 13 tóxicos, 16 comestibles), todas con foto, fuente por dato y confianza; 13 puntos generales con fuente («Antes de juntar hongos»); «Hongos en mi zona» con GBIF por departamento. Aviso fijo de que no se identifican por una foto; «¿Alguien comió un hongo?» con pasos y llamada en toda la sección (sin depender del paquete); mortales con «Qué hacer» primero; comestibles con «Con qué se confunde» primero. Paquete `fungi-AR.json` que se baja con las plantas silvestres (botón de la hoja, ahora «Plantas y hongos»). Revisión de UX aplicada (`vikarg-ux`).
 - **Granja:** WhatsApp de notificación de SENASA confirmado (11 5700 5704, dos notas oficiales de 2026); normas nuevas de tilapia (uso controlado, Res. 109/2021), RENACUA para la familia (la Ley 27.231 la exceptúa y la guía la incluye: se muestran las dos), carne de burro (sin norma que la habilite para el mercado interno), aftosa (calendario 2027 sin publicar; Res. SENASA 201/2026: veterinario privado desde 2027) y CITES de guanaco, vicuña y ñandú.
