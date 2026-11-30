@@ -30,8 +30,8 @@ Cada una: prioridad · pantalla · problema · propuesta · quién la propuso. N
 - **Baja** · Fichas de hongos en inglés y portugués · los textos de las fichas quedan en castellano (los títulos y avisos sí están traducidos) · avisar «contenido solo en castellano» o traducir · `vikarg-qa`
 - **Baja** · Plantas silvestres, filtros · los chips quedan en filas de anchos distintos · grilla de dos columnas o desplazamiento horizontal · `vikarg-ux`
 - **Baja** · Biblioteca · dos tarjetas y 60 % de la pantalla vacía · una línea de estado (libros bajados) o un buscador arriba · `vikarg-ux`
-- **Baja** · Inicio, «Grabar recorrido» · el ícono de círculo vacío parece un botón de opción · ícono de grabar (punto dentro de un círculo) · `vikarg-grafico`
-- **Baja** · Pesca, resumen · «689 tramos» se parte en dos líneas · espacio no separable entre número y unidad · `vikarg-grafico`
+- **HECHO (2026-11-30).** Antes: **Baja** · Inicio, «Grabar recorrido» · el ícono de círculo vacío parece un botón de opción · ícono de grabar (punto dentro de un círculo) · `vikarg-grafico`
+- **HECHO (2026-11-30).** Antes: **Baja** · Pesca, resumen · «689 tramos» se parte en dos líneas · espacio no separable entre número y unidad · `vikarg-grafico`
 
 **Qué trae la 0.134.0** (todo lo de esta tanda):
 - **Voz:** el modelo de Vosk se baja del servidor propio (`/api/voice/…`, límite de 3 descargas por IP y por día y 3000 MB por día; respaldo en el sitio oficial; sha256 verificado).
