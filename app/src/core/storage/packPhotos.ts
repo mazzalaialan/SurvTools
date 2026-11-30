@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { unzipSync } from 'fflate';
 import { PUBLIC_APP_URL } from '@/core/appUrl';
 import { isNativePlatform } from '@/core/platform';
+import { useSettings } from '@/core/settings/settings';
 import SIZES from '@/modules/emergency/data-sizes.json';
 import MANIFEST from './pack-photos.json';
 
@@ -61,36 +62,66 @@ const typeOf = (name: string) => (name.endsWith('.webp') ? 'image/webp' : name.e
 const putPhoto = (cache: Cache, dir: PackPhotoDir, name: string, bytes: Uint8Array) =>
   cache.put(photoUrl(dir, name), new Response(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: typeOf(name) }), { headers: { 'content-type': typeOf(name) } }));
 
-/** Los bytes del ZIP: de la propia app (web) o de la web publicada (la APK no los trae). */
-async function fetchZip(file: string): Promise<Uint8Array> {
-  const urls = [new URL(`${base()}data/${file}`, location.href).href, ...(isNativePlatform() ? [`${PUBLIC_APP_URL}data/${file}`] : [])];
-  for (const url of urls) {
-    try {
-      const res = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(120_000) });
-      if (!res.ok) continue;
-      const buf = new Uint8Array(await res.arrayBuffer());
-      // Capacitor puede contestar la página de inicio a un archivo que no existe: un ZIP empieza con «PK».
-      if (buf[0] === 0x50 && buf[1] === 0x4b) return buf;
-    } catch {
-      /* se prueba la siguiente */
-    }
-  }
-  throw new Error('photos-unavailable');
+/**
+ * El servidor propio, si hay uno configurado: sirve la app compilada (APP_DIR, ver server/src/app.ts), así que tiene las mismas fotos y
+ * los mismos ZIP que la web (filosofía: lo propio primero; la web publicada queda de respaldo). Puede tener otra versión de la app: por
+ * eso lo que viene de él se verifica (el peso del ZIP, la huella de cada foto) y, si no coincide, se pide a la web.
+ */
+const serverBase = () => useSettings.getState().settings.serverUrl?.trim().replace(/\/+$/, '') || null;
+
+async function sha12(bytes: Uint8Array): Promise<string> {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-1', bytes as Uint8Array<ArrayBuffer>));
+  return [...h].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
 }
 
-/** Una foto suelta: de la propia app (web) o de la web publicada (la APK no las trae). */
-async function fetchPhoto(dir: PackPhotoDir, name: string): Promise<Uint8Array> {
-  const urls = isNativePlatform() ? [`${PUBLIC_APP_URL}${dir}/${name}`] : [photoUrl(dir, name)];
-  for (const url of urls) {
+/** Pide un archivo a cada dirección en orden y devuelve el primero que pase `ok`. */
+async function firstOk(urls: { url: string; ok: (res: Response, bytes: Uint8Array) => boolean | Promise<boolean> }[], ms: number): Promise<Uint8Array | null> {
+  for (const { url, ok } of urls) {
     try {
-      const res = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(60_000) });
-      // Capacitor puede contestar la página de inicio a un archivo que no existe: tiene que ser una imagen.
-      if (res.ok && (res.headers.get('content-type') ?? '').startsWith('image/')) return new Uint8Array(await res.arrayBuffer());
+      const res = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(ms) });
+      if (!res.ok) continue;
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (await ok(res, bytes)) return bytes;
     } catch {
       /* se prueba la siguiente */
     }
   }
-  throw new Error('photo-unavailable');
+  return null;
+}
+
+/** Los bytes del ZIP: del servidor propio, de la propia app (web) o de la web publicada (la APK no los trae). */
+async function fetchZip(dir: PackPhotoDir): Promise<Uint8Array> {
+  const file = photosZip(dir);
+  // Capacitor puede contestar la página de inicio a un archivo que no existe: un ZIP empieza con «PK».
+  const isZip = (_: Response, b: Uint8Array) => b[0] === 0x50 && b[1] === 0x4b;
+  const server = serverBase();
+  const bytes = await firstOk(
+    [
+      ...(server ? [{ url: `${server}/data/${file}`, ok: (r: Response, b: Uint8Array) => isZip(r, b) && b.length === zipBytes(dir) }] : []),
+      ...(isNativePlatform() ? [] : [{ url: new URL(`${base()}data/${file}`, location.href).href, ok: isZip }]),
+      ...(isNativePlatform() ? [{ url: `${PUBLIC_APP_URL}data/${file}`, ok: isZip }] : []),
+    ],
+    120_000,
+  );
+  if (!bytes) throw new Error('photos-unavailable');
+  return bytes;
+}
+
+/** Una foto suelta: del servidor propio, de la propia app (web) o de la web publicada (la APK no las trae). */
+async function fetchPhoto(dir: PackPhotoDir, name: string): Promise<Uint8Array> {
+  // Tiene que ser una imagen (Capacitor o un servidor pueden contestar la página de inicio a un archivo que no existe).
+  const isImage = (r: Response) => (r.headers.get('content-type') ?? '').startsWith('image/');
+  const want = currentPhotos(dir)[name]?.[0];
+  const server = serverBase();
+  const bytes = await firstOk(
+    [
+      ...(server ? [{ url: `${server}/${dir}/${name}`, ok: async (r: Response, b: Uint8Array) => isImage(r) && !!want && (await sha12(b)) === want }] : []),
+      { url: isNativePlatform() ? `${PUBLIC_APP_URL}${dir}/${name}` : photoUrl(dir, name), ok: isImage },
+    ],
+    60_000,
+  );
+  if (!bytes) throw new Error('photo-unavailable');
+  return bytes;
 }
 
 /**
@@ -106,7 +137,7 @@ export async function syncPackPhotos(dir: PackPhotoDir): Promise<number> {
   const list = await storedPhotos(dir);
   let n = 0;
   if (p.full) {
-    const files = unzipSync(await fetchZip(photosZip(dir)));
+    const files = unzipSync(await fetchZip(dir));
     for (const [name, bytes] of Object.entries(files)) {
       if (!bytes.length || name.endsWith('/')) continue;
       await putPhoto(cache, dir, name, bytes);

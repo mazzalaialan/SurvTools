@@ -5,6 +5,8 @@ import { zipSync } from 'fflate';
 const manifest: { fauna: Record<string, [string, number]> } = { fauna: {} };
 vi.mock('./pack-photos.json', () => ({ default: manifest }));
 vi.mock('@/modules/emergency/data-sizes.json', () => ({ default: { 'fauna-fotos.zip': 3000 } }));
+const settings = { serverUrl: '' };
+vi.mock('@/core/settings/settings', () => ({ useSettings: { getState: () => ({ settings }) } }));
 
 /** Cache Storage mínimo en memoria. */
 function fakeCaches() {
@@ -45,6 +47,7 @@ describe('fotos de un paquete: solo lo que falta', () => {
     vi.resetModules();
     vi.stubGlobal('location', { href: 'https://app.test/' });
     vi.stubGlobal('Capacitor', undefined);
+    settings.serverUrl = '';
   });
 
   it('la primera vez baja el ZIP; después, solo la foto que cambió y borra la que ya no está', async () => {
@@ -84,5 +87,33 @@ describe('fotos de un paquete: solo lo que falta', () => {
     const asked = fakeNet(net);
     expect(await syncPackPhotos('fauna')).toBe(2);
     expect(asked).toHaveLength(2);
+  });
+
+  it('con servidor propio, la foto sale de él si es de esta versión; si es de otra, de la web', async () => {
+    const { createHash } = await import('node:crypto');
+    const h = (v: string) => createHash('sha1').update(v).digest('hex').slice(0, 12);
+    const store = fakeCaches();
+    manifest.fauna = { 'a.webp': ['h1', 100] };
+    fakeNet({ 'a.webp': 'A' });
+    const { syncPackPhotos } = await import('./packPhotos');
+    await syncPackPhotos('fauna');
+    settings.serverUrl = 'https://srv.test/';
+    manifest.fauna = { 'a.webp': ['h1', 100], 'b.webp': [h('B-nueva'), 7], 'c.webp': [h('C'), 1] };
+    const asked: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        asked.push(url);
+        const img = (v: string) => new Response(v, { headers: { 'content-type': 'image/webp' } });
+        if (url === 'https://srv.test/fauna/b.webp') return img('B-vieja'); // el servidor tiene otra versión de esta
+        if (url === 'https://srv.test/fauna/c.webp') return img('C');
+        if (url.endsWith('/fauna/b.webp')) return img('B-nueva');
+        return new Response('no', { status: 404 });
+      }),
+    );
+    expect(await syncPackPhotos('fauna')).toBe(2);
+    expect(asked).toEqual(['https://srv.test/fauna/b.webp', photo('b.webp'), 'https://srv.test/fauna/c.webp']);
+    expect(store.get(photo('b.webp'))).toBe('B-nueva');
+    expect(store.get(photo('c.webp'))).toBe('C');
   });
 });
