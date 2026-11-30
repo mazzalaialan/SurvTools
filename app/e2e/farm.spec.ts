@@ -17,6 +17,13 @@ test('granja: sección aparte con fichas (sin descargar nada), aviso fijo, sanid
   await expect(page.locator('main .module-card').first()).toContainText('Urgencias veterinarias');
   await page.locator('main').getByRole('link', { name: /Especies/ }).click();
   await expect(page.getByTestId('farm-aves').getByRole('link')).toHaveCount(6);
+  // Pantalla grande: todas (18) y por grupo (aves, 6).
+  await page.getByTestId('farm-gallery-open-all').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de 18$/);
+  await page.getByTestId('gallery-close').click();
+  await page.getByTestId('farm-gallery-open-aves').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de 6$/);
+  await page.getByTestId('gallery-close').click();
   await page.screenshot({ path: 'test-results/farm-list.png', fullPage: true });
   await page.getByTestId('farm-conejos').getByRole('link').first().click();
   await expect(page.getByTestId('farm-species')).toBeVisible();

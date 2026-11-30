@@ -248,6 +248,8 @@ function PlantsList() {
           </button>
         ))}
       </div>
+      {/* Todas las de la lista en pantalla grande (además del botón de cada grupo), con el filtro y la búsqueda aplicados. */}
+      <GalleryButton all testId="gallery-open-all" items={GROUPS.flatMap((g) => hits.filter((p) => p.group === g).sort((a, b) => nameOf(a, i18n.language).localeCompare(nameOf(b, i18n.language), 'es')).map((p) => plantItem(p, i18n.language, t)))} />
       {GROUPS.map((g) => {
         const list = hits.filter((p) => p.group === g).sort((a, b) => nameOf(a, i18n.language).localeCompare(nameOf(b, i18n.language), 'es'));
         if (!list.length) return null;

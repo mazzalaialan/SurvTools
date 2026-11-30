@@ -34,6 +34,10 @@ test('hongos: aviso fijo, mortales primero con qué hacer, comestibles con qué 
   // Mortales primero y abiertos; los comestibles con su recordatorio.
   await expect(page.getByTestId('fungi-deadly').getByRole('link').first()).toBeVisible();
   await expect(page.getByTestId('fungi-general')).toBeVisible();
+  // Todos en pantalla grande (31) además del botón de cada grupo.
+  await page.getByTestId('gallery-open-fungi-all').click();
+  await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de 31$/);
+  await page.getByTestId('gallery-close').click();
   await page.getByTestId('fungi-kind-edible').click();
   await expect(page.getByTestId('fungi-edible')).toContainText('no para juntarlos');
   await expect(page.getByTestId('fungi-deadly')).toHaveCount(0);

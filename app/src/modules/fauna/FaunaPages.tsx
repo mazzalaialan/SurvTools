@@ -498,6 +498,17 @@ export function FaunaSpeciesPage() {
                 ))}
               </div>
               {!data.species.some(match) && <p className="muted" data-testid="fauna-none-match">{t('fauna.noMatch')}</p>}
+              {/* Todas las de la lista en pantalla grande (además del botón de cada grupo), con el filtro y la búsqueda aplicados. */}
+              <GalleryButton
+                all
+                testId="gallery-open-all"
+                items={(['mammal', 'bird', 'reptile', 'amphibian', 'arthropod', 'shellfish'] as const).flatMap((g) =>
+                  data.species
+                    .filter((s) => s.group === g && match(s))
+                    .sort((a, b) => faunaName(a, a.id, i18n.language).localeCompare(faunaName(b, b.id, i18n.language), 'es'))
+                    .map((sp) => faunaGalleryItem(sp, i18n.language, t)),
+                )}
+              />
               {(['mammal', 'bird', 'reptile', 'amphibian', 'arthropod', 'shellfish'] as const).map((g) => {
                 const list = data.species.filter((s) => s.group === g && match(s)).sort((a, b) => faunaName(a, a.id, i18n.language).localeCompare(faunaName(b, b.id, i18n.language), 'es'));
                 // En «Todas» y sin buscar, cada grupo empieza cerrado (son muchas especies); al filtrar o buscar, abierto.

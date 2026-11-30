@@ -111,7 +111,8 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
 
 /** Botón «Ver en pantalla grande (N)» que abre el visor con esos elementos (uno por categoría o por lista). */
 /** `compact`: solo el ícono y la cantidad, para el encabezado de un desplegable (el texto completo queda como nombre accesible). */
-export function GalleryButton({ items, testId = 'gallery-open', compact = false }: { items: GalleryItem[]; testId?: string; compact?: boolean }) {
+/** `all`: el botón de «todas» de la lista (no el de un grupo): dice «Ver todas en pantalla grande». */
+export function GalleryButton({ items, testId = 'gallery-open', compact = false, all = false }: { items: GalleryItem[]; testId?: string; compact?: boolean; all?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<number | null>(null);
   if (!items.length) return null;
@@ -123,7 +124,7 @@ export function GalleryButton({ items, testId = 'gallery-open', compact = false 
         </button>
       ) : (
         <button type="button" className="btn zone-gallery-btn" onClick={() => setOpen(0)} data-testid={testId}>
-          <Images size={18} aria-hidden /> {t('gallery.show')} ({items.length})
+          <Images size={18} aria-hidden /> {t(all ? 'gallery.showAll' : 'gallery.show')} ({items.length})
         </button>
       )}
       {open !== null && <PhotoGallery items={items} start={open} onClose={() => setOpen(null)} />}

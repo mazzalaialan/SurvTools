@@ -11,6 +11,7 @@ import { isStale, sectorClosure, sectorSeason, sectorsInZone, sectorsNear, speci
 import { FishDataGate, FishPackOffer, GroupHint, HabitatPicker, useHabitatFilter, keepRule, PermitCard, RulesNotice, SeasonBadge, SectorSeasonBadge, speciesRules, ZonePicker } from './parts';
 import { useFishZone } from './useFishZone';
 import { useFishData } from './useFishData';
+import { GalleryButton } from '@/ui/PhotoGallery';
 
 const NEAR_RADIUS_M = 300_000;
 const NEAR_COUNT = 8;
@@ -33,6 +34,22 @@ function ZoneSpecies({ data, lang }: { data: FishData; lang: string }) {
       <ZonePicker data={data} {...z} />
       <HabitatPicker value={habitat} onChange={setHabitat} />
       <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('fishing.searchFish')} aria-label={t('fishing.searchFish')} />
+      {/* «Ver en pantalla grande», como en Fauna (pedido del dueño, 2026-11-30): los peces de la lista, con su foto, uno por pantalla. */}
+      <GalleryButton
+        all
+        testId="fish-gallery-open"
+        items={list.map((sp) => ({
+          id: sp.id,
+          title: speciesName(sp, lang),
+          image: sp.image ? `${import.meta.env.BASE_URL}fish/${sp.image.file}` : undefined,
+          href: `/fishing/fish/${sp.id}`,
+          subtitle: (
+            <>
+              <i>{sp.scientific}</i> · {sp.native ? t('fishing.native') : t('fishing.introduced')}
+            </>
+          ),
+        }))}
+      />
       {/* Cuadrícula con la imagen de cada pez (en la compu entran varios por fila; en el celular, uno abajo del otro). */}
       <ul className="fish-grid" data-testid="fish-species-list">
         {list.map((sp) => (

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { GalleryButton } from '@/ui/PhotoGallery';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Bird, Bug, Fish, PawPrint, Rabbit } from 'lucide-react';
@@ -79,12 +80,35 @@ export function FarmSpeciesPage() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.farmSpecies.title')}</h1>
+      {/* Todas en pantalla grande, además del botón de cada grupo (pedido del dueño, 2026-11-30). */}
+      <GalleryButton
+        all
+        testId="farm-gallery-open-all"
+        items={GROUPS.flatMap((g) =>
+          farm.species
+            .filter((s) => s.group === g)
+            .map((sp) => ({ id: sp.id, title: nameOf(sp, i18n.language), image: sp.image ? `${import.meta.env.BASE_URL}farm/${sp.image}` : undefined, href: `/farm/species/${sp.id}` })),
+        )}
+      />
       {GROUPS.map((g) => {
         const list = farm.species.filter((s) => s.group === g);
         if (!list.length) return null;
         return (
           <section key={g} className="stack">
-            <h2 className="section-title">{t(`farm.group.${g}`)}</h2>
+            {/* «Ver en pantalla grande» por grupo, como en Fauna (pedido del dueño, 2026-11-30). */}
+            <div className="fish-water-head">
+              <h2 className="section-title">{t(`farm.group.${g}`)}</h2>
+              <GalleryButton
+                compact
+                testId={`farm-gallery-open-${g}`}
+                items={list.map((sp) => ({
+                  id: sp.id,
+                  title: nameOf(sp, i18n.language),
+                  image: sp.image ? `${import.meta.env.BASE_URL}farm/${sp.image}` : undefined,
+                  href: `/farm/species/${sp.id}`,
+                }))}
+              />
+            </div>
             <ul className="fish-grid" data-testid={`farm-${g}`}>
               {list.map((sp) => (
                 <li key={sp.id}>

@@ -258,6 +258,8 @@ function FungiList() {
           </button>
         ))}
       </div>
+      {/* Todos los de la lista en pantalla grande (además del botón de cada grupo), mortales primero. */}
+      <GalleryButton all testId="gallery-open-fungi-all" items={FUNGUS_GROUPS.flatMap((g) => hits.filter((f) => f.group === g).sort((a, b) => fungusName(a, i18n.language).localeCompare(fungusName(b, i18n.language), i18n.language)).map((f) => fungusItem(f, i18n.language)))} />
       <div className="stack fungi-groups">
       {FUNGUS_GROUPS.map((g) => {
         const list = hits.filter((f) => f.group === g).sort((a, b) => fungusName(a, i18n.language).localeCompare(fungusName(b, i18n.language), i18n.language));
