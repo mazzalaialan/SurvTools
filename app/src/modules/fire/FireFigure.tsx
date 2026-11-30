@@ -91,7 +91,7 @@ function Hand({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return (
     <g fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round">
       <rect x={x} y={y} width={w} height={h} rx={Math.min(w, h) / 2.4} />
-      <ellipse cx={x + w * 0.3} cy={y + h} rx={w * 0.22} ry={h * 0.18} />
+      <rect x={x + 3} y={y - h * 0.45} width={w * 0.28} height={h * 0.7} rx={h * 0.2} />
     </g>
   );
 }
@@ -117,12 +117,10 @@ function Tipi() {
   return (
     <g>
       <Ground y={y0} />
-      {/* capa interior fina */}
+      {/* capa interior fina; el lado del viento queda abierto */}
       {(
         [
-          [68, 118, 40],
-          [80, 121, 37],
-          [90, 122, 36],
+          [48, 114, 42],
           [172, 122, 40],
           [160, 124, 37],
           [150, 123, 36],
@@ -132,12 +130,11 @@ function Tipi() {
       ))}
       <Nest x={120} y={y0 - 5} rx={15} ry={7} />
       <Flame x={120} y={y0 - 8} s={1.15} />
-      {/* capa exterior, más gruesa (el hueco del medio queda libre) */}
-      <Stick x1={52} y1={y0 + 2} x2={115} y2={48} w={6.5} />
-      <Stick x1={70} y1={y0 + 3} x2={124} y2={44} w={6.5} />
+      {/* capa exterior, más gruesa */}
       <Stick x1={188} y1={y0 + 2} x2={125} y2={48} w={6.5} />
       <Stick x1={170} y1={y0 + 3} x2={116} y2={44} w={6.5} />
-      <Arrow x1={8} y1={118} x2={100} y2={120} />
+      <Stick x1={98} y1={y0 + 3} x2={119} y2={44} w={6.5} />
+      <Arrow x1={26} y1={110} x2={56} y2={110} />
     </g>
   );
 }
@@ -147,24 +144,21 @@ function Cabana() {
   return (
     <g>
       <Ground y={y0} />
-      {/* adentro: cono de astillas, yesca y llama (se ven por el hueco) */}
-      <Stick x1={106} y1={y0 - 2} x2={120} y2={86} w={3} />
-      <Stick x1={134} y1={y0 - 2} x2={121} y2={86} w={3} />
-      <Stick x1={114} y1={y0 - 2} x2={120} y2={90} w={3} />
-      <Nest x={120} y={y0 - 5} rx={14} ry={5} />
-      <Flame x={120} y={y0 - 7} s={1.25} />
+      {/* adentro, en el hueco del primer nivel: cono de astillas bajo, yesca y llama */}
+      <Stick x1={108} y1={y0 - 1} x2={120} y2={114} w={2.8} />
+      <Stick x1={132} y1={y0 - 1} x2={121} y2={114} w={2.8} />
+      <Nest x={120} y={y0 - 4} rx={13} ry={4} />
+      <Flame x={120} y={y0 - 6} s={0.8} />
       <LogEnd x={70} y={119} r={9} />
       <LogEnd x={170} y={119} r={9} />
-      {/* nivel 2: dos tramos con la ventana al medio (corte) */}
-      <Stick x1={64} y1={103} x2={100} y2={103} w={13} />
-      <Stick x1={140} y1={103} x2={176} y2={103} w={13} />
+      <Stick x1={64} y1={103} x2={176} y2={103} w={13} />
       <LogEnd x={70} y={88} r={8} />
       <LogEnd x={170} y={88} r={8} />
       <Stick x1={64} y1={74} x2={176} y2={74} w={12} />
       <LogEnd x={70} y={60} r={7.5} />
       <LogEnd x={170} y={60} r={7.5} />
       <Stick x1={64} y1={47} x2={176} y2={47} w={10} />
-      <Arrow x1={8} y1={118} x2={50} y2={118} />
+      <Arrow x1={8} y1={120} x2={56} y2={120} />
     </g>
   );
 }
@@ -279,37 +273,37 @@ function Apoyada() {
   return (
     <g>
       <Ground y={y0} />
-      <Nest x={70} y={y0 - 5} rx={17} ry={7} />
+      <Nest x={116} y={y0 - 5} rx={16} ry={7} />
+      {/* astillas paralelas: arriba apoyadas en el palo, abajo en el suelo del lado contrario al viento */}
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const tx = 70 + i * 9;
+        return <Stick key={i} x1={tx - 28} y1={y0 + 1} x2={tx} y2={poleY(tx) + 5} w={2.8} />;
+      })}
       {/* palo clavado a unos 30 grados */}
       <Stick x1={30} y1={y0 + 2} x2={200} y2={y0 - 97} w={7} />
-      {/* astillas juntas, apoyadas sobre el palo y cruzándolo, como techo de una sola agua */}
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-        const tx = 54 + i * 5;
-        return <Stick key={i} x1={tx + 44} y1={y0 + 1} x2={tx} y2={poleY(tx) - 7} w={2.8} />;
-      })}
       <Arrow x1={222} y1={34} x2={206} y2={62} />
     </g>
   );
 }
 
 function Cruz() {
+  const cx = 120;
+  const cy = 80;
   return (
     <g>
-      <ellipse cx={120} cy={88} rx={108} ry={64} fill={G} stroke="currentColor" strokeWidth={2.5} />
-      {/* los dos surcos hundidos: piso oscuro y la pared del fondo sombreada */}
-      <path d="M40,80 L200,80 L206,100 L34,100 Z" fill="currentColor" fillOpacity={0.35} stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" />
-      <path d="M40,80 L200,80 L199,86 L41,86 Z" fill="currentColor" fillOpacity={0.55} />
-      <path d="M110,44 L130,44 L142,134 L98,134 Z" fill="currentColor" fillOpacity={0.35} stroke="currentColor" strokeWidth={2.2} strokeLinejoin="round" />
-      <path d="M110,44 L116,44 L116,134 L98,134 Z" fill="currentColor" fillOpacity={0.55} />
-      {/* el aire corre por el surco y pasa bajo la yesca */}
-      <Arrow x1={14} y1={94} x2={110} y2={94} />
-      {/* yesca en el cruce, algo elevada, y pirámide de astillas */}
-      <Nest x={120} y={84} rx={19} ry={7} />
-      <Stick x1={106} y1={86} x2={121} y2={48} w={3.2} />
-      <Stick x1={136} y1={86} x2={123} y2={48} w={3.2} />
-      <Stick x1={113} y1={88} x2={119} y2={52} w={3.2} />
-      <Stick x1={129} y1={88} x2={124} y2={52} w={3.2} />
-      <Flame x={122} y={54} s={1.0} />
+      <circle cx={cx} cy={cy} r={74} fill={G} stroke="currentColor" strokeWidth={2.5} />
+      {/* cuatro brazos iguales, hundidos */}
+      <rect x={cx - 48} y={cy - 6} width={96} height={12} fill="currentColor" fillOpacity={0.4} stroke="currentColor" strokeWidth={2.2} />
+      <rect x={cx - 6} y={cy - 48} width={12} height={96} fill="currentColor" fillOpacity={0.4} stroke="currentColor" strokeWidth={2.2} />
+      <rect x={cx - 6} y={cy - 6} width={12} height={12} fill={G} />
+      {/* el aire corre por el brazo del lado del viento hasta el centro */}
+      <Arrow x1={cx - 46} y1={cy} x2={cx - 18} y2={cy} />
+      {/* yesca en el cruce y astillas en estrella vistas desde arriba */}
+      <circle cx={cx} cy={cy} r={15} fill={T} stroke="currentColor" strokeWidth={2} />
+      {[0, 60, 120, 180, 240, 300].map((a) => (
+        <Stick key={a} x1={cx} y1={cy} x2={cx + 13 * Math.cos((a * Math.PI) / 180)} y2={cy + 13 * Math.sin((a * Math.PI) / 180)} w={2.6} />
+      ))}
+      <Flame x={cx} y={cy + 6} s={0.8} />
     </g>
   );
 }
@@ -353,15 +347,12 @@ function Encendedor() {
       <Stick x1={188} y1={y0 + 1} x2={204} y2={96} w={3} />
       <Stick x1={222} y1={y0 + 1} x2={206} y2={96} w={3} />
       <Stick x1={198} y1={y0 + 1} x2={205} y2={100} w={3} />
-      {/* encendedor inclinado, con la llama sobre la yesca */}
-      <g transform="rotate(40 80 124)">
+      {/* encendedor inclinado: la llama toca el borde de abajo de la yesca */}
+      <g transform="translate(14 8) rotate(40 80 124)">
         <rect x={72} y={92} width={16} height={34} rx={4} fill="currentColor" fillOpacity={0.2} stroke="currentColor" strokeWidth={2.4} />
         <rect x={75} y={86} width={10} height={7} fill="currentColor" fillOpacity={0.5} stroke="currentColor" strokeWidth={2} />
       </g>
-      <Flame x={110} y={106} s={1.2} />
-      <Hand x={50} y={102} w={30} h={20} />
-      {/* la otra mano hace techo contra el viento */}
-      <path d="M96,86 Q116,56 140,86 Z" fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" />
+      <Flame x={126} y={118} s={1.2} />
     </g>
   );
 }
@@ -377,10 +368,9 @@ function Fosforos() {
       <Stick x1={150} y1={y0 + 1} x2={161} y2={86} w={3} />
       <Nest x={162} y={y0 - 6} rx={20} ry={7} />
       {/* fósforo inclinado, cabeza hacia abajo, llama acercándose desde abajo */}
-      <Stick x1={50} y1={52} x2={118} y2={104} w={3} />
+      <Stick x1={40} y1={46} x2={118} y2={104} w={3} />
       <circle cx={120} cy={106} r={4} fill={F} stroke="currentColor" strokeWidth={1.8} />
       <Flame x={126} y={116} s={1.0} />
-      <Hand x={26} y={34} w={30} h={22} />
       {/* caja con raspador y frasco con tapa */}
       <rect x={10} y={110} width={34} height={18} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2.2} />
       <rect x={10} y={110} width={34} height={5} fill="currentColor" fillOpacity={0.4} />
@@ -400,36 +390,60 @@ function Ferrocerio() {
       <Nest x={170} y={y0 - 7} rx={20} ry={7} />
       {/* barra con la punta apoyada en la hoja */}
       <Bar x1={30} y1={84} x2={150} y2={122} w={8} />
-      {/* cuchillo con el lomo contra la barra, tirando hacia atrás */}
+      {/* cuchillo con el lomo contra la barra */}
       <Bar x1={112} y1={112} x2={84} y2={66} w={5} />
       <Stick x1={84} y1={66} x2={72} y2={46} w={9} />
-      <Hand x={48} y={24} w={30} h={20} />
       <Spark x={140} y={112} />
       <Spark x={150} y={105} />
       <Spark x={156} y={114} />
-      <Arrow x1={104} y1={52} x2={62} y2={72} />
+      {/* se tira hacia atrás: paralela a la barra, alejándose de la yesca */}
+      <Arrow x1={104} y1={116} x2={60} y2={102} />
     </g>
   );
 }
 
 function Lupa() {
   const y0 = 128;
+  // sol, lente y punto de luz sobre una sola diagonal
+  const sx = 210;
+  const sy = 22;
+  const px = 92;
+  const py = 114;
+  const dx = px - sx;
+  const dy = py - sy;
+  const len = Math.hypot(dx, dy);
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy; // perpendicular a los rayos
+  const ny = ux;
+  const cx = sx + dx * 0.55;
+  const cy = sy + dy * 0.55;
+  const ang = (Math.atan2(ny, nx) * 180) / Math.PI - 90;
+  const ks = [-14, 0, 14];
+  const hx = cx + nx * 20;
+  const hy = cy + ny * 20;
   return (
     <g>
       <Ground y={y0} />
-      {/* el sol y sus rayos hacia la lupa */}
-      <circle cx={208} cy={26} r={11} fill={F} stroke="currentColor" strokeWidth={2.2} />
-      <path d="M208,6 v-0 M226,10 l4,-4 M232,26 h6 M190,10 l-4,-4 M226,42 l4,4" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" />
-      <path d="M196,36 L150,56 M200,40 L158,78 M204,42 L164,84" stroke={F} strokeWidth={2.2} strokeLinecap="round" />
-      {/* lupa con la mano, a 10 o 15 cm de la yesca */}
-      <Bar x1={100} y1={82} x2={76} y2={104} w={6} />
-      <Hand x={44} y={100} w={32} h={18} />
-      <circle cx={124} cy={60} r={26} fill="currentColor" fillOpacity={0.1} stroke="currentColor" strokeWidth={3} />
-      {/* los rayos convergen en un punto sobre la yesca */}
-      <path d="M108,84 L128,114 M124,86 L128,114 M142,80 L128,114" stroke={F} strokeWidth={2.2} strokeLinecap="round" />
-      <Nest x={128} y={y0 - 6} rx={24} ry={8} />
-      <circle cx={128} cy={y0 - 12} r={3.5} fill={F} stroke="currentColor" strokeWidth={1.6} />
-      <path d="M130,112 q-6,-8 0,-14 q6,-6 0,-12" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+      <circle cx={sx} cy={sy} r={10} fill={F} stroke="currentColor" strokeWidth={2.2} />
+      <path d="M228,8 l5,-4 M236,24 h6 M190,6 l-4,-4 M228,40 l5,4 M210,4 v-5" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" />
+      {/* tres rayos paralelos que entran y tres que salen convergiendo */}
+      {ks.map((k) => {
+        const lx = cx + nx * k;
+        const ly = cy + ny * k;
+        return (
+          <g key={k} stroke={F} strokeWidth={2.2} strokeLinecap="round">
+            <line x1={lx - ux * 84} y1={ly - uy * 84} x2={lx} y2={ly} />
+            <line x1={lx} y1={ly} x2={px} y2={py} />
+          </g>
+        );
+      })}
+      {/* mango y lente de canto */}
+      <Bar x1={hx} y1={hy} x2={hx + nx * 22} y2={hy + ny * 22} w={5} />
+      <rect x={cx - 4} y={cy - 20} width={8} height={40} rx={4} transform={`rotate(${ang} ${cx} ${cy})`} fill="currentColor" fillOpacity={0.18} stroke="currentColor" strokeWidth={2.6} />
+      <Nest x={px} y={y0 - 6} rx={24} ry={8} />
+      <circle cx={px} cy={py} r={3.5} fill={F} stroke="currentColor" strokeWidth={1.6} />
+      <path d="M94,110 q-6,-8 0,-14 q6,-6 0,-12" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
     </g>
   );
 }
@@ -439,48 +453,67 @@ function PilaLana() {
   return (
     <g>
       <Ground y={y0} />
-      <Nest x={120} y={y0 - 7} rx={30} ry={8} />
-      {/* pila de 9 V con los dos bornes tocando la lana de acero */}
-      <rect x={102} y={28} width={36} height={52} rx={4} fill="currentColor" fillOpacity={0.2} stroke="currentColor" strokeWidth={2.6} />
-      <rect x={108} y={80} width={9} height={8} fill="currentColor" fillOpacity={0.5} stroke="currentColor" strokeWidth={2} />
-      <circle cx={131} cy={85} r={5} fill="currentColor" fillOpacity={0.5} stroke="currentColor" strokeWidth={2} />
-      <Hand x={94} y={22} w={52} h={20} />
-      {/* bola de lana de acero */}
-      <circle cx={120} cy={101} r={15} fill={G} stroke="currentColor" strokeWidth={2.4} />
-      <path d="M108,98 q12,-8 24,2 M107,106 q14,-6 26,0 M112,112 q8,-6 18,-2" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
-      <circle cx={122} cy={92} r={3.5} fill={F} stroke="currentColor" strokeWidth={1.4} />
-      <Spark x={100} y={90} />
-      <Spark x={140} y={94} />
-      <Spark x={106} y={84} />
+      <Nest x={110} y={y0 - 6} rx={34} ry={8} />
+      {/* pila de 9 V: bornes salidos (uno hexagonal y otro redondo) tocando la lana */}
+      <rect x={90} y={22} width={40} height={50} rx={4} fill="currentColor" fillOpacity={0.2} stroke="currentColor" strokeWidth={2.6} />
+      <rect x={95} y={72} width={8} height={14} fill="currentColor" fillOpacity={0.5} stroke="currentColor" strokeWidth={2} />
+      <rect x={117} y={72} width={8} height={14} fill="currentColor" fillOpacity={0.5} stroke="currentColor" strokeWidth={2} />
+      <polygon points="99,80 106,84 106,92 99,96 92,92 92,84" transform="translate(0 0)" fill={W} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />
+      <circle cx={121} cy={91} r={6.5} fill="currentColor" fillOpacity={0.6} stroke="currentColor" strokeWidth={2} />
+      {/* lana de acero: mata irregular y estirada */}
+      <path
+        d="M72,108 Q76,96 90,98 Q96,90 108,96 Q120,88 132,98 Q146,94 148,106 Q154,116 140,118 Q130,124 118,118 Q104,124 92,118 Q76,122 72,108 Z"
+        fill={G}
+        stroke="currentColor"
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <path d="M80,108 q8,-8 16,0 t16,-2 t16,2 t14,-1 M84,114 q10,-6 20,0 t22,0 M92,102 q8,6 16,0 t18,2" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" />
+      <circle cx={104} cy={98} r={3.4} fill={F} stroke="currentColor" strokeWidth={1.4} />
+      <Spark x={86} y={92} />
+      <Spark x={138} y={92} />
+      <Spark x={112} y={90} />
+      {/* advertencia: la pila de auto, tachada */}
+      <rect x={186} y={100} width={34} height={22} rx={2} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2.2} />
+      <rect x={192} y={95} width={6} height={5} fill="currentColor" />
+      <rect x={208} y={95} width={6} height={5} fill="currentColor" />
+      <path d="M180,92 L226,128 M226,92 L180,128" stroke={F} strokeWidth={3.4} strokeLinecap="round" />
     </g>
   );
 }
 
 function ArcoTaladro() {
   const y0 = 128;
+  const dx = 136;
   return (
     <g>
       <Ground y={y0} />
-      {/* tabla de fuego con la muesca y el corte en V; el pie arriba de la tabla */}
-      <rect x={30} y={y0 - 8} width={120} height={8} fill={W} stroke="currentColor" strokeWidth={2.2} />
-      <path d="M118,128 L124,120 L130,128" fill="none" stroke="currentColor" strokeWidth={2} />
-      <path d="M28,124 L28,104 Q28,98 38,98 L76,98 L76,120 L28,124 Z" fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" />
-      {/* polvo humeante bajo la V, sobre una hoja */}
-      <ellipse cx={139} cy={y0 - 3} rx={9} ry={3} fill="currentColor" fillOpacity={0.7} stroke="currentColor" strokeWidth={1.6} />
-      <circle cx={139} cy={y0 - 6} r={2.4} fill={F} />
-      <path d="M140,118 q-5,-7 0,-12 q5,-5 0,-10" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
-      {/* arco: palo curvo y cuerda tensa con una vuelta al taladro */}
-      <path d="M52,90 Q124,56 200,90" fill="none" stroke={W} strokeWidth={5} strokeLinecap="round" />
-      <path d="M52,90 Q124,56 200,90" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeDasharray="0.1 9999" />
-      <line x1={52} y1={90} x2={200} y2={90} stroke="currentColor" strokeWidth={2} />
-      <Hand x={196} y={82} w={28} h={18} />
-      {/* taladro vertical y cabezal */}
-      <Stick x1={120} y1={46} x2={120} y2={y0 - 8} w={6} />
-      <ellipse cx={120} cy={90} rx={7} ry={3} fill="none" stroke="currentColor" strokeWidth={2} />
-      <rect x={108} y={38} width={24} height={9} rx={3} fill="currentColor" fillOpacity={0.3} stroke="currentColor" strokeWidth={2.2} />
-      <Hand x={104} y={14} w={32} h={20} />
+      {/* tabla de fuego; la muesca y el corte en V en el borde */}
+      <rect x={40} y={y0 - 8} width={110} height={8} fill={W} stroke="currentColor" strokeWidth={2.2} />
+      <path d="M142,128 L148,120 L154,128" fill={G} stroke="currentColor" strokeWidth={2} />
+      {/* bota pisando la tabla al lado del taladro */}
+      <path d="M78,82 L96,82 L98,102 L112,106 Q120,108 120,114 L120,118 L78,118 Z" fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={2.4} strokeLinejoin="round" />
+      <rect x={76} y={118} width={46} height={3} fill="currentColor" />
+      <rect x={76} y={118} width={12} height={6} fill="currentColor" />
+      {/* hoja con la brasa y el polvo humeante, debajo de la muesca en V */}
+      <ellipse cx={160} cy={y0 - 2} rx={14} ry={3} fill={T} stroke="currentColor" strokeWidth={1.8} />
+      <ellipse cx={156} cy={y0 - 4} rx={5} ry={2.2} fill="currentColor" fillOpacity={0.7} />
+      <circle cx={156} cy={y0 - 6} r={2.2} fill={F} />
+      <path d="M157,118 q-5,-7 0,-12 q5,-5 0,-10" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+      {/* arco: palo curvo y cuerda tensa */}
+      <path d={`M60,90 Q${dx},52 212,90`} fill="none" stroke="currentColor" strokeWidth={7} strokeLinecap="round" />
+      <path d={`M60,90 Q${dx},52 212,90`} fill="none" stroke={W} strokeWidth={4.4} strokeLinecap="round" />
+      <line x1={60} y1={90} x2={dx - 9} y2={86} stroke="currentColor" strokeWidth={2} />
+      <line x1={212} y1={90} x2={dx + 9} y2={94} stroke="currentColor" strokeWidth={2} />
+      <Hand x={208} y={84} w={24} h={14} />
+      {/* taladro vertical, vuelta de la cuerda con cruce, y cabezal */}
+      <Stick x1={dx} y1={46} x2={dx} y2={y0 - 8} w={6} />
+      <ellipse cx={dx} cy={90} rx={10} ry={6} fill="none" stroke="currentColor" strokeWidth={2.2} />
+      <path d={`M${dx - 9},86 L${dx + 9},94 M${dx - 9},94 L${dx + 9},86`} stroke="currentColor" strokeWidth={2} />
+      <rect x={dx - 12} y={38} width={24} height={9} rx={3} fill="currentColor" fillOpacity={0.3} stroke="currentColor" strokeWidth={2.2} />
+      <Hand x={dx - 16} y={16} w={32} h={16} />
       {/* nido de yesca esperando */}
-      <Nest x={196} y={y0 - 5} rx={18} ry={6} />
+      <Nest x={212} y={y0 - 5} rx={15} ry={6} />
     </g>
   );
 }
@@ -490,18 +523,17 @@ function Pedernal() {
   return (
     <g>
       <Ground y={y0} />
-      {/* piedra con el borde filoso hacia arriba, entre los dedos, y la tela carbonizada encima */}
-      <path d="M62,108 L72,84 L112,80 L126,100 L118,112 Z" fill={G} stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" />
-      <rect x={82} y={76} width={22} height={7} rx={2} fill="currentColor" fillOpacity={0.85} stroke="currentColor" strokeWidth={1.6} />
-      <Hand x={52} y={104} w={36} h={20} />
-      {/* eslabón de acero curvado golpeando hacia abajo */}
-      <path d="M176,44 Q150,44 108,72" fill="none" stroke="currentColor" strokeWidth={11} strokeLinecap="round" />
-      <path d="M176,44 Q150,44 108,72" fill="none" stroke={G} strokeWidth={8} strokeLinecap="round" />
-      <Hand x={174} y={28} w={32} h={22} />
-      <Spark x={98} y={68} />
-      <Spark x={112} y={64} />
-      <Spark x={90} y={74} />
-      <Spark x={106} y={58} />
+      {/* piedra con el borde filoso hacia arriba y la tela carbonizada encima */}
+      <path d="M52,126 L58,92 L120,88 L134,112 L124,126 Z" fill={G} stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" />
+      <rect x={72} y={80} width={28} height={9} rx={2} fill="currentColor" fillOpacity={0.85} stroke="currentColor" strokeWidth={1.6} />
+      {/* eslabón: aro chico de acero con los dedos pasados por adentro */}
+      <Hand x={116} y={52} w={56} h={14} />
+      <rect x={100} y={46} width={36} height={26} rx={11} fill="none" stroke="currentColor" strokeWidth={11} />
+      <rect x={100} y={46} width={36} height={26} rx={11} fill="none" stroke={G} strokeWidth={7.6} />
+      <Arrow x1={78} y1={44} x2={78} y2={70} />
+      <Spark x={104} y={84} />
+      <Spark x={110} y={78} />
+      <Spark x={96} y={78} />
       {/* nido de yesca con un punto rojo ya prendido */}
       <Nest x={196} y={y0 - 8} rx={22} ry={8} />
       <circle cx={196} cy={y0 - 13} r={3.4} fill={F} stroke="currentColor" strokeWidth={1.4} />
