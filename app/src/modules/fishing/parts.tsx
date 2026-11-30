@@ -288,6 +288,7 @@ export function FishPackOffer({ offline = false, compact = false }: { offline?: 
   const { t, i18n } = useTranslation();
   const country = useSettings((s) => s.settings.country);
   const { fish, busyFish, downloadFish, check } = useCountryPackStore();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     void check();
   }, [check]);
@@ -300,12 +301,20 @@ export function FishPackOffer({ offline = false, compact = false }: { offline?: 
     <div className={compact ? 'fish-pack-offer fish-pack-compact' : 'card stack fish-pack-offer'} data-testid={compact ? 'fish-pack-update' : 'fish-pack-offer'}>
       <p>{compact ? t('fishing.pack.outdated', { country: name }) : offline && !navigator.onLine ? t('fishing.missing') : t('fishing.pack.offer', { country: name })}</p>
       <div>
-        <button className={compact ? 'btn btn-small' : 'btn btn-primary'} type="button" disabled={busy || !navigator.onLine} onClick={() => void downloadFish(country)} data-testid="fish-pack-get">
+        <button className={compact ? 'btn btn-small' : 'btn btn-primary'} type="button" disabled={busy || !navigator.onLine} onClick={() => {
+          setFailed(false);
+          downloadFish(country).catch(() => setFailed(true));
+        }} data-testid="fish-pack-get">
           {busy ? <Loader2 size={18} className="spin" aria-hidden /> : <Fish size={18} aria-hidden />}{' '}
           {busy ? t('fishing.pack.downloading') : f?.state === 'outdated' ? t('fishing.pack.update') : t('fishing.pack.get')}
           {size && !busy ? ` (${size})` : ''}
         </button>
       </div>
+      {failed && (
+        <p className="error" role="alert" data-testid="fish-pack-error">
+          {t('fungi.pack.error')}
+        </p>
+      )}
       {!compact && <p className="muted small">{t('fishing.pack.hint')}</p>}
     </div>
   );

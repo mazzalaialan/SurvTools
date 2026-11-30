@@ -1107,8 +1107,11 @@ a.module-card {
   text-decoration: none;
 }
 
-a.module-card:hover {
-  border-color: var(--control-border);
+/* Solo con mouse: en el celular el «hover» queda pegado después de tocar (en Fauna, «Especies» quedaba con el borde más claro). */
+@media (hover: hover) {
+  a.module-card:hover {
+    border-color: var(--control-border);
+  }
 }
 
 /* Feedback inmediato al toque (con guantes no se ve el dedo). */
@@ -8114,4 +8117,36 @@ li.small .muted {
   .topbar-title-short {
     display: inline;
   }
+}
+
+/* Revisión en el celular, segunda tanda (decisiones del dueño, 2026-11-30). */
+/* Tema claro: las tarjetas blancas sobre el crema se separaban solo por un borde de 1,6:1 (a pleno sol se perdían): 3,2:1. */
+:root[data-theme='light'] .card,
+:root[data-theme='light'] .module-card {
+  border-color: #9c8e76;
+}
+/* Rojo nocturno: las fotos de especies (plantas, hongos, fauna, peces, granja) quedaban casi negras con el filtro general de
+   brightness 0.6 y costaba identificarlas. Siguen en rojo (visión nocturna), pero más claras y con más contraste. */
+:root[data-theme='red'] .fish-card-img img,
+:root[data-theme='red'] .fauna-photo img,
+:root[data-theme='red'] .photo-slider img,
+:root[data-theme='red'] .gallery-photo img {
+  filter: grayscale(1) sepia(1) saturate(4) hue-rotate(-50deg) brightness(0.85) contrast(1.1);
+}
+/* Inicio, tarjeta de Alertas sin pendientes: el ícono arriba, junto al título (antes centrado, con una columna vacía). */
+.card.summary {
+  align-items: flex-start;
+}
+.card.summary > svg {
+  margin-top: 2px;
+}
+.card.summary h2 {
+  margin: 0;
+}
+/* Fichas de plantas y hongos, y la portada de Granja: sin el margen de los párrafos entre el título, el nombre científico y «También
+   le dicen» (quedaban 28-30 px de aire); el espacio lo da el apilado. */
+[data-testid='plant-page'] > p,
+[data-testid='fungus-page'] > p,
+.farm-home > p {
+  margin: 0;
 }

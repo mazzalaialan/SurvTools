@@ -191,7 +191,11 @@ function PlantsNotice() {
       <strong className="fauna-bite-title">
         <AlertTriangle size={18} aria-hidden /> {t('plants.noticeTitle')}
       </strong>
-      <p>{t('plants.notice')}</p>
+      {/* Corto arriba, con el porqué plegado: el aviso entero ocupaba 620 de 844 px y tapaba el buscador (revisión, 2026-11-30). */}
+      <p>{t('plants.noticeShort')}</p>
+      <Collapsible inline id="plants-notice-why" title={t('plants.noticeWhy')}>
+        <p>{t('plants.notice')}</p>
+      </Collapsible>
     </div>
   );
 }

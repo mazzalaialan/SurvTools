@@ -53,19 +53,20 @@ const nameOf = (sp: FarmSpecies, lang: string) => (lang.startsWith('en') ? sp.na
 export function FarmNotice() {
   const { t } = useTranslation();
   return (
-    <div className="fauna-warning" role="note" data-testid="farm-notice">
-      <strong className="fauna-bite-title">
-        <AlertTriangle size={18} aria-hidden /> {t('farm.noticeTitle')}
-      </strong>
-      <p>{t('farm.notice', { date: farm.date })}</p>
-    </div>
+    // El mismo aviso compacto que Fauna y Pesca (revisión en el celular, 2026-11-30: cada sección tenía uno distinto).
+    <p className="notice-unofficial" role="note" data-testid="farm-notice">
+      <AlertTriangle size={18} aria-hidden className="notice-unofficial-icon" />
+      <span>
+        <strong>{t('farm.noticeTitle')}</strong> {t('farm.notice', { date: farm.date })}
+      </span>
+    </p>
   );
 }
 
 export function FarmHomePage() {
   const { t } = useTranslation();
   return (
-    <div className="stack">
+    <div className="stack farm-home">
       <h1 className="page-title">{t('sections.farm')}</h1>
       <p className="muted">{t('farm.intro')}</p>
       {/* El aviso va en la portada y en cada ficha (decisión del dueño: no repetirlo en todas las pantallas). */}

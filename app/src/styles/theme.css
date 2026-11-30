@@ -155,7 +155,7 @@
   color-scheme: dark;
   --bg: #000000;
   --surface: #120202;
-  --surface-2: #1d0404;
+  --surface-2: #160303; /* 4,55:1 con --text (antes #1d0404, 4,45:1: debajo de AA). */
   --border: #8a1f16;
   --control-border: #b8301f;
   --text: #e0382a;
@@ -163,8 +163,8 @@
   --accent: #ff3b24;
   --accent-strong: #ff5a45;
   --on-accent: #000000;
-  --ok: #c93222;
-  --info: #b02a1c;
+  --ok: #e0402c; /* 4,77:1 sobre --surface (antes 3,83). */
+  --info: #de3e2c; /* 4,67:1 sobre --surface (antes 3,09). */
   --warn: #e04a2c;
   --danger: #ff2a12;
   --on-danger: #000000;

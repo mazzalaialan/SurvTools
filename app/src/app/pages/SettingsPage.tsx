@@ -66,7 +66,8 @@ export function SettingsPage() {
         <Segmented
           label={t('settings.theme')}
           value={settings.theme}
-          options={THEMES.map((th) => ({ value: th, label: t(`theme.${th}`) }))}
+          // Rótulos cortos, todos de una línea y la misma altura (revisión, 2026-11-30): «Ahorro de batería» ocupaba tres.
+          options={THEMES.map((th) => ({ value: th, label: t(`theme.short.${th}`), name: t(`theme.${th}`) }))}
           onChange={(theme) => void update({ theme })}
         />
         {settings.theme === 'saver' && <p className="hint" data-testid="saver-hint">{t('settings.saverHint')}</p>}

@@ -68,6 +68,7 @@ export function FaunaPackOffer() {
   const { t, i18n } = useTranslation();
   const country = useSettings((s) => s.settings.country);
   const { fauna, busyFauna, downloadFauna, check } = useCountryPackStore();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     void check();
   }, [check]);
@@ -78,11 +79,19 @@ export function FaunaPackOffer() {
     <div className="card stack" data-testid="fauna-pack-offer">
       <p>{navigator.onLine ? t('fauna.pack.offer', { country: t(`country.${country}`) }) : t('fauna.missing')}</p>
       <div>
-        <button className="btn btn-primary" type="button" disabled={busy || !navigator.onLine} onClick={() => void downloadFauna(country)} data-testid="fauna-pack-get">
+        <button className="btn btn-primary" type="button" disabled={busy || !navigator.onLine} onClick={() => {
+            setFailed(false);
+            downloadFauna(country).catch(() => setFailed(true));
+          }} data-testid="fauna-pack-get">
           {busy ? <Loader2 size={18} className="spin" aria-hidden /> : <PawPrint size={18} aria-hidden />} {busy ? t('fauna.pack.downloading') : t('fauna.pack.get')}
           {size && !busy ? ` (${size})` : ''}
         </button>
       </div>
+      {failed && (
+        <p className="error" role="alert" data-testid="fauna-pack-error">
+          {t('fungi.pack.error')}
+        </p>
+      )}
       <p className="muted small">{t('fauna.pack.hint')}</p>
     </div>
   );
