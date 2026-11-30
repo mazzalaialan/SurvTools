@@ -29,6 +29,8 @@ const files = readdirSync(dir)
 const credits = Object.assign({}, ...readdirSync(dir).filter((f) => /^imagenes-.*\.json$/.test(f)).map((f) => read(join(dir, f))));
 const presence = existsSync(join(dir, 'gbif', 'presencia.json')) ? read(join(dir, 'gbif', 'presencia.json')) : null;
 const general = existsSync(join(dir, 'generalidades.json')) ? read(join(dir, 'generalidades.json')) : null;
+// Traducciones de los textos (inglés y portugués): automáticas, pendientes de revisión por una persona (la app lo avisa).
+const translations = Object.fromEntries(['en', 'pt'].map((l) => [l, existsSync(join(dir, `traduccion-${l}.json`)) ? read(join(dir, `traduccion-${l}.json`)) : null]));
 const out = here('../../app/public/fungi/');
 mkdirSync(out, { recursive: true });
 
@@ -105,6 +107,11 @@ for (const f of files) {
       image,
       imageCredit: c ? { author: cleanAuthor(c.credit), license: c.license, url: c.url } : undefined,
       presence: presence?.species?.[sp.id]?.depts,
+      i18n: Object.fromEntries(
+        Object.entries(translations)
+          .filter(([, tr]) => tr?.species?.[sp.id])
+          .map(([l, tr]) => [l, { fields: tr.species[sp.id].fields ?? {}, origin: tr.species[sp.id].origin ?? null }]),
+      ),
     });
   }
 }
@@ -118,6 +125,12 @@ writeFileSync(
     date: new Date().toISOString().slice(0, 10),
     presenceSource: presence ? { name: presence.source, date: presence.date } : undefined,
     general: generalPoints,
+    // Los puntos generales traducidos, en el mismo orden (solo si coinciden en cantidad: si no, se muestra el castellano).
+    generalI18n: Object.fromEntries(
+      Object.entries(translations)
+        .filter(([, tr]) => Array.isArray(tr?.general) && tr.general.length === generalPoints.length)
+        .map(([l, tr]) => [l, tr.general.map((g) => ({ topic: g.topic, text: g.text }))]),
+    ),
     species,
   }),
 );

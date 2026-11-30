@@ -10,7 +10,7 @@ import { locateDept, type FaunaData } from '@/modules/fauna/fauna';
 import { useSettings } from '@/core/settings/settings';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
-import { FUNGI_COUNTRIES, FUNGUS_GROUPS, fungusName, hasFungiData, loadFungiData, type FungiData, type Fungus, type FungusGroup } from './fungi';
+import { dataLang, FUNGI_COUNTRIES, FUNGUS_GROUPS, fungusFields, fungusName, hasFungiData, loadFungiData, type FungiData, type Fungus, type FungusGroup } from './fungi';
 
 /**
  * Hongos (docs/HONGOS.md): mortales, tóxicos y comestibles de Argentina, para RECONOCERLOS. La regla de toda la sección: los hongos no
@@ -189,8 +189,11 @@ function Card({ f, lang, where }: { f: Fungus; lang: string; where?: string }) {
 
 /** «Antes de juntar hongos»: las generalidades con fuente (sin trucos, la latencia, qué llevar a la guardia). */
 function GeneralPoints({ open }: { open?: boolean }) {
-  const { t } = useTranslation();
-  const general = useFungiData().general;
+  const { t, i18n } = useTranslation();
+  const data = useFungiData();
+  // En inglés o portugués, el texto traducido (mismo orden); las fuentes son las del original.
+  const tr = dataLang(i18n.language) ? data.generalI18n?.[dataLang(i18n.language)!] : undefined;
+  const general = data.general.map((p, i) => (tr?.[i] ? { ...p, topic: tr[i]!.topic, text: tr[i]!.text } : p));
   if (!general.length) return null;
   return (
     <Collapsible id="fungi-general" testId="fungi-general" title={t('fungi.generalTitle')} defaultOpen={open} summary={<span className="muted small">{t('fungi.generalCount', { count: general.length })}</span>}>
@@ -314,17 +317,28 @@ function FungusDetail() {
   // Orden de la ficha: en los comestibles, «con qué se confunde» primero; en mortales y tóxicos, lo que sirve en una urgencia (qué hacer,
   // cuándo aparecen los síntomas, cuáles son) antes que cómo reconocerlo. Los datos de consulta van plegados al final.
   const first = f.group === 'edible' ? EDIBLE_FIRST : DANGER_FIRST;
-  const open = f.fields.filter(([k]) => !FOLDED.has(k)).sort(([a], [b]) => rank(first, a) - rank(first, b));
-  const folded = f.fields.filter(([k]) => FOLDED.has(k));
+  // Textos en el idioma de la app (inglés y portugués: traducción automática pendiente de revisión; lo que falte, en castellano).
+  const lang = dataLang(i18n.language);
+  const translated = !!(lang && f.i18n?.[lang]);
+  const texts = fungusFields(f, i18n.language);
+  const origin = (lang && f.i18n?.[lang]?.origin) || f.origin;
+  const open = texts.filter(([k]) => !FOLDED.has(k)).sort(([a], [b]) => rank(first, a) - rank(first, b));
+  const folded = texts.filter(([k]) => FOLDED.has(k));
   return (
     <div className="stack" data-testid="fungus-page">
       <h1 className="page-title">{name}</h1>
       <p>
         <i>{f.scientific}</i>
         {f.family && <span className="muted"> · {f.family}</span>}
-        {f.origin && <span className="muted"> · {f.origin}</span>}
+        {origin && <span className="muted"> · {origin}</span>}
       </p>
       {f.aka && <p className="muted small">{t('fauna.aka', { names: f.aka.join(', ') })}</p>}
+      {/* Contenido de seguridad traducido por máquina: el aviso no se puede ocultar (como la guía de primeros auxilios en portugués). */}
+      {lang && (
+        <p className="hint" data-testid="fungus-translation">
+          {t(translated ? 'fungi.translationPending' : 'fungi.onlySpanish')}
+        </p>
+      )}
       <FungiNotice />
       {f.group === 'edible' ? (
         <FungiEmergency />

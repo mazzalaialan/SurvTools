@@ -60,6 +60,15 @@ test('hongos: aviso fijo, mortales primero con qué hacer, comestibles con qué 
   const first = page.getByTestId('fungus-page').locator('section.card').first();
   await expect(first).toHaveAttribute('data-testid', 'fungus-field-se_confunde_con');
 
+  // En portugués: la ficha traducida, con el aviso de que es traducción automática pendiente de revisión.
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Português', exact: true }).click();
+  await page.goto('/#/fungi/amanita-phalloides');
+  await expect(page.getByTestId('fungus-translation')).toContainText('Tradução automática');
+  await expect(page.getByTestId('fungus-field-que_hacer')).toContainText('Ligue');
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Español', exact: true }).click();
+
   // En mi zona (Bariloche): usa los límites del paquete de Fauna (se ofrece bajarlo).
   await page.goto('/#/fungi/zone');
   await expect(page.getByTestId('fungi-notice')).toBeVisible();

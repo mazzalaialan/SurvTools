@@ -24,12 +24,16 @@ export interface Fungus {
   image?: string;
   imageCredit?: { author?: string; license?: string; url?: string };
   presence?: Record<string, Record<string, number>>;
+  /** Traducción de los textos de la ficha (inglés, portugués): automática, pendiente de revisión por una persona. */
+  i18n?: Partial<Record<'en' | 'pt', { fields: Record<string, string>; origin?: string | null }>>;
 }
 export interface FungiData {
   date: string;
   presenceSource?: { name: string; date: string };
   /** Generalidades con fuente: por qué no hay «trucos», la latencia, qué llevar a la guardia… */
   general: { topic: string; text: string; sources: Fungus['sources'] }[];
+  /** Los mismos puntos generales traducidos, en el mismo orden. */
+  generalI18n?: Partial<Record<'en' | 'pt', { topic: string; text: string }[]>>;
   species: Fungus[];
 }
 
@@ -62,3 +66,12 @@ export function loadFungiData(country: Country): Promise<FungiData | null> {
 
 /** Nombre en el idioma de la app (si la ficha no lo tiene, el castellano). */
 export const fungusName = (f: Fungus, lang: string) => (lang.startsWith('en') ? f.name.en : lang.startsWith('pt') ? f.name.pt : undefined) ?? f.name.es;
+
+/** Idioma de traducción de los datos para el idioma de la app (null = castellano, el original). */
+export const dataLang = (lang: string): 'en' | 'pt' | null => (lang.startsWith('en') ? 'en' : lang.startsWith('pt') ? 'pt' : null);
+
+/** Los campos de la ficha en el idioma de la app; lo que no esté traducido queda en castellano. */
+export function fungusFields(f: Fungus, lang: string): [string, string][] {
+  const tr = dataLang(lang) ? f.i18n?.[dataLang(lang)!] : undefined;
+  return f.fields.map(([k, v]) => [k, tr?.fields[k] || v]);
+}
