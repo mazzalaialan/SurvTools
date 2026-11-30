@@ -47,3 +47,6 @@ __pycache__/
 
 # Modelos de voz de Vosk que sirve el servidor (se bajan aparte, ver docs/SERVIDOR.md)
 deploy/voice-models/
+
+# Fotos de los paquetes que se bajan aparte: se arman al compilar (app/scripts/pack-photos.mjs)
+app/public/data/*-fotos.zip

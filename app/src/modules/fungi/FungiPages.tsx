@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PackImg } from '@/ui/PackImg';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Images, Loader2, Skull, Sprout, TriangleAlert, Utensils } from 'lucide-react';
 import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
@@ -173,7 +174,7 @@ function Card({ f, lang, where }: { f: Fungus; lang: string; where?: string }) {
   return (
     <li>
       <Link className="fish-card" to={`/fungi/${f.id}`} data-group={f.group}>
-        <span className="fish-card-img">{src ? <img src={src} alt="" loading="lazy" /> : <Icon size={36} aria-hidden />}</span>
+        <span className="fish-card-img">{src ? <PackImg src={src} alt="" loading="lazy" /> : <Icon size={36} aria-hidden />}</span>
         <span>
           <span className="list-main">{fungusName(f, lang)}</span>
           <span className="list-sub">
@@ -417,7 +418,7 @@ function FungusPhoto({ f, name, src }: { f: Fungus; name: string; src: string })
   const { t } = useTranslation();
   return (
     <figure className="fauna-photo stack" style={{ gap: 'var(--sp-2)' }}>
-      <img src={src} alt={name} />
+      <PackImg src={src} alt={name} />
       {f.imageCredit && (
         <figcaption className="muted">
           {t('fauna.photo')}{' '}

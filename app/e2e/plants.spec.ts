@@ -43,6 +43,9 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   // Deslizador de fotos: el ricino tiene foto principal y fotos de partes (fruto, flor, hojas).
   await page.goto('/#/plants/ricino');
   await expect(page.getByTestId('plant-photos')).toBeVisible();
+  // Las fotos vinieron con el paquete (plantas y hongos) y se muestran desde el teléfono, no desde la app ni desde internet.
+  await expect(page.getByTestId('plant-photos').locator('img')).toHaveAttribute('src', /^blob:/);
+  expect(await page.evaluate(async () => (await (await caches.open('vikarg-photos')).keys()).length)).toBeGreaterThan(330);
   const firstSrc = await page.getByTestId('plant-photos').locator('img').getAttribute('src');
   await page.getByTestId('plant-photo-part-1').click();
   await expect(page.getByTestId('plant-photos').locator('img')).not.toHaveAttribute('src', firstSrc!);

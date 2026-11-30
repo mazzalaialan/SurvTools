@@ -31,8 +31,29 @@ export function pruneNativeData(dir) {
   return { removed, kept, freed };
 }
 
+/**
+ * Las fotos de los paquetes que se bajan aparte (Plantas silvestres, Hongos, Fauna, Pesca) tampoco van dentro de la APK: vienen con su
+ * paquete (src/core/storage/packPhotos.ts). Eran 41 de los 80 MB (decisión del dueño, 2026-11-30).
+ */
+export const PACK_PHOTO_DIRS = ['plants', 'fungi', 'fauna', 'fish'];
+export function prunePackPhotos(publicDir) {
+  let freed = 0;
+  for (const d of PACK_PHOTO_DIRS) {
+    const path = join(publicDir, d);
+    try {
+      for (const f of readdirSync(path)) freed += statSync(join(path, f)).size;
+      rmSync(path, { recursive: true });
+    } catch {
+      /* no estaba */
+    }
+  }
+  return freed;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const dir = process.argv[2] ?? 'android/app/src/main/assets/public/data';
   const { removed, kept, freed } = pruneNativeData(dir);
   console.log(`datos de la app nativa: quedan ${kept} archivos (Argentina y compartidos), se sacaron ${removed} (${(freed / 1048576).toFixed(1)} MB sin comprimir)`);
+  const photos = prunePackPhotos(join(dir, '..'));
+  console.log(`fotos de los paquetes fuera de la app nativa: ${(photos / 1048576).toFixed(1)} MB`);
 }

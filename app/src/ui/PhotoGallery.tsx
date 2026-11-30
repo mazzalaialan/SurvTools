@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PackImg } from '@/ui/PackImg';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 import { pushBack } from './backStack';
@@ -77,7 +78,7 @@ export function PhotoGallery({ items, start, onClose }: { items: GalleryItem[]; 
           <X size={24} aria-hidden />
         </button>
       </div>
-      <div className="gallery-photo">{shown ? <img src={shown.src} alt={`${it.title}${shown.label ? ` (${shown.label})` : ''}`} /> : <span className="muted">{t('gallery.noPhoto')}</span>}</div>
+      <div className="gallery-photo">{shown ? <PackImg src={shown.src} alt={`${it.title}${shown.label ? ` (${shown.label})` : ''}`} /> : <span className="muted">{t('gallery.noPhoto')}</span>}</div>
       {photos.length > 1 && (
         <div className="chips gallery-parts" role="group" aria-label={t('gallery.parts')}>
           {photos.map((ph, k) => (

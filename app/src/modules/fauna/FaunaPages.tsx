@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PackImg } from '@/ui/PackImg';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
 import { AlertTriangle, Bug, Images, Loader2, PawPrint, Skull } from 'lucide-react';
@@ -428,7 +429,7 @@ function SpeciesCard({ sp, lang, where }: { sp: FaunaSpecies; lang: string; wher
   return (
     <li>
       <Link className="fish-card" data-threatened={isBanned(sp) ? '' : undefined} to={`/fauna/species/${sp.id}`}>
-        <span className="fish-card-img">{sp.image ? <img src={`${import.meta.env.BASE_URL}fauna/${sp.image}`} alt="" loading="lazy" /> : <PawPrint size={36} aria-hidden />}</span>
+        <span className="fish-card-img">{sp.image ? <PackImg src={`${import.meta.env.BASE_URL}fauna/${sp.image}`} alt="" loading="lazy" /> : <PawPrint size={36} aria-hidden />}</span>
         <span>
           <span className="list-main">{faunaName(sp, sp.id, lang)}</span>
           {sp.cientifico && (
@@ -569,7 +570,7 @@ export function FaunaSpeciesDetailPage() {
             )}
             {sp.image && (
               <figure className="fauna-photo">
-                <img src={`${import.meta.env.BASE_URL}fauna/${sp.image}`} alt={faunaName(sp, sp.id, i18n.language)} />
+                <PackImg src={`${import.meta.env.BASE_URL}fauna/${sp.image}`} alt={faunaName(sp, sp.id, i18n.language)} />
                 {credit && (
                   <figcaption className="muted">
                     {t('fauna.photo')}{' '}

@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PackImg } from '@/ui/PackImg';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Fish, LocateFixed, Map as MapIcon } from 'lucide-react';
 import { SectorTides } from './SectorTides';
@@ -128,7 +129,7 @@ function SpeciesRow({ sp, data, lang, zone }: { sp: FishSpecies; data: FishData;
     <li>
       <Link className="fish-card" to={`/fishing/fish/${sp.id}`}>
         <span className="fish-card-img">
-          {sp.image ? <img src={`${import.meta.env.BASE_URL}fish/${sp.image.file}`} alt="" loading="lazy" /> : <Fish size={36} aria-hidden />}
+          {sp.image ? <PackImg src={`${import.meta.env.BASE_URL}fish/${sp.image.file}`} alt="" loading="lazy" /> : <Fish size={36} aria-hidden />}
         </span>
         <span className="list-main">
           <span className="list-title">{speciesName(sp, lang)}</span>
@@ -225,7 +226,7 @@ export function FishPage() {
             <RulesNotice data={data} />
             {sp.image && (
               <figure className="fish-figure" data-testid="fish-image">
-                <img src={`${import.meta.env.BASE_URL}fish/${sp.image.file}`} alt={speciesName(sp, i18n.language)} loading="lazy" />
+                <PackImg src={`${import.meta.env.BASE_URL}fish/${sp.image.file}`} alt={speciesName(sp, i18n.language)} loading="lazy" />
                 <figcaption className="muted small">
                   {sp.image.url ? (
                     <a href={sp.image.url} target="_blank" rel="noreferrer">

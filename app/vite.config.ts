@@ -29,7 +29,8 @@ export default defineConfig({
         // .mjs: el worker de MapLibre (los mapas tienen que andar sin conexión).
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,webp,woff2,json}'],
         // data/: paquetes por país (Chile, Uruguay); se bajan solo si se elige ese país.
-        globIgnores: ['sw.mjs', 'data/**', 'update-info.json'],
+        // plants, fungi, fauna, fish: fotos de los paquetes que se bajan aparte (vienen con su paquete, src/core/storage/packPhotos.ts).
+        globIgnores: ['sw.mjs', 'data/**', 'update-info.json', 'plants/**', 'fungi/**', 'fauna/**', 'fish/**'],
         // Peso de cada archivo que se guarda en el teléfono (dist/update-info.json): el service worker lo usa para decir cuánto pesa una
         // actualización antes de bajarla (src/sw.ts, src/app/UpdatePrompt.tsx). Se devuelven las entradas tal cual.
         manifestTransforms: [

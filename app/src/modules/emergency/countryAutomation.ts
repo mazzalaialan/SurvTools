@@ -5,10 +5,10 @@ import { useSettings, type BrSector, type Country } from '@/core/settings/settin
 import { distanceMeters } from '@/core/geo/geo';
 import { useMapZones } from '@/modules/maps/store';
 import { loadBorders } from './borders';
-import { countryFiles, downloadsSilently, networkInfo, sectorPackState } from './countryDownload';
+import { countryFiles, downloadPhotosOf, downloadsSilently, faunaFiles, fishFiles, networkInfo, plantsFiles, sectorPackState } from './countryDownload';
 import { downloadSector } from './countryDelete';
 import { sectorAt } from './sectors';
-import { refreshStored } from './dataFile';
+import { hasDataFile, refreshStored } from './dataFile';
 import { createCountryDetector, type DetectedCountries } from './countryDetector';
 
 /**
@@ -97,7 +97,13 @@ export async function downloadSectorFor(at: { lat: number; lon: number }): Promi
  */
 export async function updateStored(countries: Country[]): Promise<number> {
   if (!navigator.onLine || !downloadsSilently(networkInfo())) return 0;
-  return refreshStored(countries.flatMap(countryFiles));
+  const n = await refreshStored(countries.flatMap(countryFiles));
+  // Paquetes aparte ya bajados a los que les faltan las fotos (las versiones de antes de 2026-11-30 las traían dentro de la app) o que
+  // tienen fotos nuevas: con Wi-Fi se bajan solas.
+  const packs = countries.flatMap((c) => [...fishFiles(c), ...faunaFiles(c), ...plantsFiles(c)]);
+  const stored = await Promise.all(packs.map((f) => hasDataFile(f)));
+  await downloadPhotosOf(packs.filter((_, i) => stored[i])).catch(() => 0);
+  return n;
 }
 
 async function onDetected(d: DetectedCountries, at: { lat: number; lon: number }): Promise<void> {

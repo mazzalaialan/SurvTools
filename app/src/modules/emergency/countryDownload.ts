@@ -1,4 +1,5 @@
 import { COUNTRIES, useSettings, type BrSector, type Country } from '@/core/settings/settings';
+import { downloadPackPhotos, PACK_PHOTO_DIRS, photosZip, removePackPhotos, storedPhotosBytes, type PackPhotoDir } from '@/core/storage/packPhotos';
 import { sectorFiles } from './sectors';
 import { fileStates, hasDataFile } from './dataFile';
 import { SERVICE_CATEGORIES } from './services';
@@ -40,14 +41,7 @@ export function fishFiles(country: Country): string[] {
 }
 
 /** Cómo está el paquete de pesca de un país (null si el país no tiene). */
-export async function fishPackState(country: Country, force = false): Promise<{ state: PackState; bytes: number; total: number } | null> {
-  const all = fishFiles(country);
-  if (!all.length) return null;
-  const states = await fileStates(all, force);
-  const files = all.filter((f) => states[f] !== 'ok');
-  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length ? 'outdated' : 'ready';
-  return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0), total: all.reduce((n, f) => n + fileBytes(f), 0) };
-}
+export const fishPackState = (country: Country, force = false) => packState(fishFiles(country), force);
 
 /** Fauna (caza por provincia y fichas de especies): otra descarga aparte, con su botón con una huella al lado del de pesca. */
 export function faunaFiles(country: Country): string[] {
@@ -55,14 +49,7 @@ export function faunaFiles(country: Country): string[] {
 }
 
 /** Cómo está el paquete de fauna de un país (null si el país no tiene). */
-export async function faunaPackState(country: Country, force = false): Promise<{ state: PackState; bytes: number; total: number } | null> {
-  const all = faunaFiles(country);
-  if (!all.length) return null;
-  const states = await fileStates(all, force);
-  const files = all.filter((f) => states[f] !== 'ok');
-  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length ? 'outdated' : 'ready';
-  return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0), total: all.reduce((n, f) => n + fileBytes(f), 0) };
-}
+export const faunaPackState = (country: Country, force = false) => packState(faunaFiles(country), force);
 
 /**
  * Plantas silvestres (venenosas, comestibles y frutales) y hongos (mortales, tóxicos y comestibles): otra descarga aparte, con su botón
@@ -73,13 +60,47 @@ export function plantsFiles(country: Country): string[] {
 }
 
 /** Cómo está el paquete de plantas de un país (null si el país no tiene). */
-export async function plantsPackState(country: Country, force = false): Promise<{ state: PackState; bytes: number; total: number } | null> {
-  const all = plantsFiles(country);
+export const plantsPackState = (country: Country, force = false) => packState(plantsFiles(country), force);
+
+/**
+ * Las carpetas de fotos que van con estos archivos de un paquete (`plants-AR.json` → `plants`): las fotos se bajan con su paquete, no
+ * vienen dentro de la app (core/storage/packPhotos.ts). Solo las que tienen ZIP.
+ */
+export function photoDirsOf(files: string[]): PackPhotoDir[] {
+  const dirs = files.map((f) => f.split('-')[0]).filter((d): d is PackPhotoDir => (PACK_PHOTO_DIRS as readonly string[]).includes(d ?? ''));
+  return [...new Set(dirs)].filter((d) => fileBytes(photosZip(d)) > 0);
+}
+
+/**
+ * Cómo está un paquete que se baja aparte (pesca, fauna, plantas): sus archivos de datos y sus fotos. Si las fotos faltan o cambiaron
+ * (el ZIP pesa distinto), el paquete queda «para actualizar» y el peso a bajar las incluye.
+ */
+async function packState(all: string[], force: boolean): Promise<{ state: PackState; bytes: number; total: number } | null> {
   if (!all.length) return null;
   const states = await fileStates(all, force);
   const files = all.filter((f) => states[f] !== 'ok');
-  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length ? 'outdated' : 'ready';
-  return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0), total: all.reduce((n, f) => n + fileBytes(f), 0) };
+  const dirs = photoDirsOf(all);
+  const stored = await Promise.all(dirs.map((d) => storedPhotosBytes(d)));
+  const photos = dirs.filter((d, i) => stored[i] !== fileBytes(photosZip(d)));
+  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length || photos.length ? 'outdated' : 'ready';
+  const zips = (ds: PackPhotoDir[]) => ds.reduce((n, d) => n + fileBytes(photosZip(d)), 0);
+  return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0) + zips(photos), total: all.reduce((n, f) => n + fileBytes(f), 0) + zips(dirs) };
+}
+
+/** Baja las fotos de un paquete que falten o hayan cambiado. Devuelve cuántas carpetas bajó. */
+export async function downloadPhotosOf(files: string[]): Promise<number> {
+  let n = 0;
+  for (const d of photoDirsOf(files)) {
+    if ((await storedPhotosBytes(d)) === fileBytes(photosZip(d))) continue;
+    await downloadPackPhotos(d);
+    n++;
+  }
+  return n;
+}
+
+/** Borra las fotos guardadas de un paquete. */
+export async function removePhotosOf(files: string[]): Promise<void> {
+  for (const d of photoDirsOf(files)) await removePackPhotos(d);
 }
 
 const SIZES = sizes as Record<string, number>;

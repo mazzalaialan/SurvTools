@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PackImg } from '@/ui/PackImg';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Apple, ChevronLeft, ChevronRight, Images, Leaf, Skull } from 'lucide-react';
 import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
@@ -125,7 +126,7 @@ function PlantPhotos({ p, name }: { p: Plant; name: string }) {
           if (x0 != null && x1 != null && Math.abs(x1 - x0) > 50) go(x1 < x0 ? 1 : -1);
         }}
       >
-        <img src={ph.src} alt={`${name} (${ph.label})`} />
+        <PackImg src={ph.src} alt={`${name} (${ph.label})`} />
         {photos.length > 1 && (
           <>
             <button type="button" className="photo-slider-arrow prev" aria-label={t('gallery.prev')} onClick={() => go(-1)}>
@@ -207,7 +208,7 @@ function Card({ p, lang, where }: { p: Plant; lang: string; where?: string }) {
   return (
     <li>
       <Link className="fish-card" to={`/plants/${p.id}`} data-group={p.group}>
-        <span className="fish-card-img">{p.image ? <img src={`${import.meta.env.BASE_URL}plants/${p.image}`} alt="" loading="lazy" /> : <Icon size={36} aria-hidden />}</span>
+        <span className="fish-card-img">{p.image ? <PackImg src={`${import.meta.env.BASE_URL}plants/${p.image}`} alt="" loading="lazy" /> : <Icon size={36} aria-hidden />}</span>
         <span>
           <span className="list-main">{nameOf(p, lang)}</span>
           <span className="list-sub">
