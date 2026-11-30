@@ -36,4 +36,40 @@ if (errors.length) {
 }
 const out = fileURLToPath(new URL('../../app/src/modules/fire/fire-AR.json', import.meta.url));
 writeFileSync(out, JSON.stringify(d) + '\n');
+
+// Traducciones (inglés y portugués, automáticas y pendientes de revisión): misma forma que el original, mismos ids, fuentes,
+// confianzas y cifras (es contenido de seguridad: un número distinto es un error).
+const shape = (x) => (Array.isArray(x) ? x.map(shape) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)])) : typeof x);
+const KEEP = new Set(['id', 'src', 'conf', 'page', 'url', 'license', 'date', 'generatedAt', 'sci', 'number', 'upToM', 'minutes', 'provinces', 'sources']);
+const nums = (s) => (typeof s === 'string' ? (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).sort().join(' ') : '');
+function compare(a, b, path, errs) {
+  if (Array.isArray(a)) return a.forEach((x, i) => compare(x, b[i], `${path}[${i}]`, errs));
+  if (a && typeof a === 'object') {
+    for (const [k, v] of Object.entries(a)) {
+      // «provinces» es la lista de nombres en regiones y temporadas (no se traduce); el objeto de provincias sí tiene textos.
+      if (KEEP.has(k) && !(k === 'provinces' && !Array.isArray(v)) && JSON.stringify(v) !== JSON.stringify(b[k])) errs.push(`${path}.${k}: cambió (no se traduce)`);
+      else compare(v, b[k], `${path}.${k}`, errs);
+    }
+    return;
+  }
+  if (typeof a === 'string' && nums(a) !== nums(b)) errs.push(`${path}: las cifras no coinciden («${a.slice(0, 60)}»)`);
+}
+for (const lang of ['en', 'pt']) {
+  let tr;
+  try {
+    tr = JSON.parse(readFileSync(`${dir}/app/fire-${lang}.json`, 'utf8'));
+  } catch {
+    console.log(`fuego: sin traducción ${lang}`);
+    continue;
+  }
+  const errs = [];
+  if (JSON.stringify(shape(tr)) !== JSON.stringify(shape(d))) errs.push('la forma no coincide con el original');
+  else compare(d, tr, 'fire', errs);
+  if (errs.length) {
+    console.error(`fuego ${lang}:\n${errs.slice(0, 20).join('\n')}`);
+    process.exit(1);
+  }
+  writeFileSync(fileURLToPath(new URL(`../../app/src/modules/fire/fire-${lang}.json`, import.meta.url)), JSON.stringify(tr) + '\n');
+  console.log(`fuego: traducción ${lang} copiada`);
+}
 console.log(`fuego: ${d.lays.length} fogatas, ${d.methods.length} formas de encender, ${d.regions.length} regiones, ${Object.keys(d.provinces).length} provincias, ${d.sources.length} fuentes → ${out}`);

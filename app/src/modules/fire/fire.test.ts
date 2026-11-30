@@ -35,8 +35,8 @@ describe('Fuego', () => {
     expect(data.wildfire.official.length).toBeGreaterThan(0);
   });
 
-  // Se activa cuando estén los 16 dibujos (decisión del dueño: todos en la primera versión publicada).
-  it.skip('cada técnica tiene su dibujo', () => {
+  // Los 16 dibujos van en la primera versión publicada (decisión del dueño).
+  it('cada técnica tiene su dibujo', () => {
     const missing = [...data.lays, ...data.methods].map((x) => x.id).filter((id) => !hasFireFigure(id));
     expect(missing).toEqual([]);
   });
