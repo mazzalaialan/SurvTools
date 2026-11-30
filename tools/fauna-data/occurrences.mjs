@@ -105,14 +105,19 @@ function toIgn(prov, dept) {
 
 // Plantas: `Plantae` como segundo argumento; se leen todos los especies-*.json de la carpeta.
 const KINGDOM = process.argv[3] ?? 'Animalia';
-const files = KINGDOM !== 'Animalia' ? readdirSync(work).filter((f) => /^especies-.*\.json$/.test(f)) : ['especies-mamiferos.json', 'especies-aves.json', 'especies-protegidas.json', 'especies-reptiles.json', 'especies-artropodos.json', 'especies-comunes.json', 'especies-marinas.json'];
+const files = KINGDOM !== 'Animalia' ? readdirSync(work).filter((f) => /^especies-.*\.json$/.test(f)) : ['especies-mamiferos.json', 'especies-aves.json', 'especies-protegidas.json', 'especies-reptiles.json', 'especies-artropodos.json', 'especies-artropodos-nuevos.json', 'especies-comunes.json', 'especies-marinas.json'];
 const alias = existsSync(join(work, 'alias.json')) ? read(join(work, 'alias.json')) : {};
 // Las fichas vienen como lista (`especies`) o como objeto por id (las aves).
 const listOf = (d) => (Array.isArray(d.especies) ? d.especies : Object.values(d).filter((x) => x && typeof x === 'object' && x.id));
 const species = files.flatMap((f) => (existsSync(join(work, f)) ? listOf(read(join(work, f))) : [])).filter((s) => !alias[s.id]);
 // Crustáceos y moluscos (carpeta hermana de la de fauna).
 if (KINGDOM === 'Animalia' && existsSync(join(work, '..', 'invertebrados', 'especies.json'))) species.push(...read(join(work, '..', 'invertebrados', 'especies.json')).especies);
-const out = { source: 'GBIF.org, registros con coordenadas en Argentina desde 1990, por departamento (GADM nivel 2)', date: new Date().toISOString().slice(0, 10), species: {} };
+// «ONLY=id1,id2»: recalcula solo esas fichas y las suma a la presencia.json que ya hay (las demás quedan como estaban; cada una
+// recalculada lleva su propia fecha de consulta).
+const only = process.env.ONLY ? new Set(process.env.ONLY.split(',').map((x) => x.trim()).filter(Boolean)) : null;
+if (only) species.splice(0, species.length, ...species.filter((s) => only.has(s.id)));
+const prev = only && existsSync(join(dir, 'presencia.json')) ? read(join(dir, 'presencia.json')) : null;
+const out = prev ?? { source: 'GBIF.org, registros con coordenadas en Argentina desde 1990, por departamento (GADM nivel 2)', date: new Date().toISOString().slice(0, 10), species: {} };
 const unmatched = new Set();
 for (const sp of species) {
   // El nombre científico puede traer aclaraciones («Pecari tajacu (sinónimos: …)»): se usan las dos primeras palabras.
@@ -154,7 +159,7 @@ for (const sp of species) {
     const [p, dn] = hit;
     (depts[p] ??= {})[dn] = (depts[p][dn] ?? 0) + c.count;
   }
-  out.species[sp.id] = { taxonKey: m.usageKey, name: m.scientificName, total: d.count, depts };
+  out.species[sp.id] = { taxonKey: m.usageKey, name: m.scientificName, total: d.count, depts, ...(only && { date: new Date().toISOString().slice(0, 10) }) };
   console.log(`${sp.id}: ${d.count} registros, ${Object.values(depts).reduce((n, x) => n + Object.keys(x).length, 0)} departamentos`);
   writeFileSync(gadmFile, JSON.stringify(gadm));
 }
