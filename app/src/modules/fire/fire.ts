@@ -128,3 +128,44 @@ export function regionOf(regions: WoodRegion[], province: string | null): WoodRe
   const p = province.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   return regions.find((r) => r.provinces.some((x) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() === p)) ?? null;
 }
+
+/** Las 24 provincias argentinas, para elegir la tuya (aunque no tenga reglas cargadas, sirve para la región de leñas y la temporada). */
+export const AR_PROVINCES = [
+  'Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Ciudad de Buenos Aires', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja',
+  'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán',
+];
+
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Las reglas y teléfonos cargados de una provincia (por nombre), si los hay. */
+export function provinceFire(data: FireData, name: string): ProvinceFire | undefined {
+  if (!name) return undefined;
+  return Object.values(data.provinces).find((p) => fold(p.name) === fold(name));
+}
+
+/** ¿El punto está dentro del anillo? Anillo como [lon, lat, lon, lat, …] (formato del mapa base). */
+function inRing(lon: number, lat: number, r: number[]): boolean {
+  let inside = false;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const xi = r[i]!;
+    const yi = r[i + 1]!;
+    const xj = r[j]!;
+    const yj = r[j + 1]!;
+    if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * La provincia argentina donde cae un punto, con los contornos del mapa base que viene en la app (Natural Earth, sin conexión y sin
+ * paquete): `null` fuera de Argentina. Los agujeros (anillos dentro de otro) se cuentan con la regla par-impar.
+ */
+export function provinceAt(regions: { country: string; name: string; rings: number[][] }[], lat: number, lon: number): string | null {
+  for (const r of regions) {
+    if (r.country !== 'AR' || r.name === 'Islas Malvinas') continue;
+    let n = 0;
+    for (const ring of r.rings) if (inRing(lon, lat, ring)) n++;
+    if (n % 2 === 1) return r.name;
+  }
+  return null;
+}

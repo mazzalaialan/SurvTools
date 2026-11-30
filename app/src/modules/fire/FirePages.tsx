@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { Flame, Phone as PhoneIcon, TriangleAlert, MountainSnow } from 'lucide-react';
+import { Flame, LocateFixed, Phone as PhoneIcon, TriangleAlert, MountainSnow } from 'lucide-react';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { useSettings } from '@/core/settings/settings';
@@ -9,7 +9,8 @@ import { currentPosition } from '@/core/geo/useGeolocation';
 import es from './fire-AR.json';
 import en from './fire-en.json';
 import pt from './fire-pt.json';
-import { boilMinutes, regionOf, type Confidence, type FireData, type Item, type Phone, type Technique } from './fire';
+import { AR_PROVINCES, boilMinutes, provinceAt, provinceFire, regionOf, type Confidence, type FireData, type Item, type Phone, type Technique } from './fire';
+import { loadGeoData } from '@/modules/weathermap/geo';
 import { FireFigure } from './FireFigure';
 
 const BY_LANG = { es, en, pt } as unknown as Record<'es' | 'en' | 'pt', FireData>;
@@ -81,24 +82,45 @@ export function FireNotice() {
 }
 
 /** Elegir la provincia (para sus reglas y teléfonos); se recuerda en Ajustes. */
+/**
+ * Elegir la provincia (para sus reglas, teléfonos, temporada y región de leñas); se recuerda en Ajustes. «Usar mi ubicación» la busca
+ * con los contornos de provincias del mapa base que viene en la app (sin conexión y sin paquete).
+ */
 function ProvincePicker() {
   const { t } = useTranslation();
-  const data = useFireData();
   const value = useSettings((s) => s.settings.fireProvince);
   const update = useSettings((s) => s.update);
-  const ids = Object.keys(data.provinces).sort((a, b) => data.provinces[a]!.name.localeCompare(data.provinces[b]!.name, 'es'));
+  const [state, setState] = useState<'idle' | 'busy' | 'outside' | 'error'>('idle');
+  const locate = () => {
+    setState('busy');
+    void Promise.all([currentPosition(), loadGeoData()])
+      .then(([fix, geo]) => {
+        const name = provinceAt(geo.regions, fix.lat, fix.lon);
+        if (!name) return setState('outside');
+        setState('idle');
+        return update({ fireProvince: name });
+      })
+      .catch(() => setState('error'));
+  };
   return (
-    <label className="field">
-      <span>{t('fire.province')}</span>
-      <select className="select" value={value} onChange={(e) => void update({ fireProvince: e.target.value })} data-testid="fire-province">
-        <option value="">{t('fire.provinceNone')}</option>
-        {ids.map((id) => (
-          <option key={id} value={id}>
-            {data.provinces[id]!.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="stack" style={{ gap: 'var(--sp-1)' }}>
+      <label className="field">
+        <span>{t('fire.province')}</span>
+        <select className="select" value={value} onChange={(e) => void update({ fireProvince: e.target.value })} data-testid="fire-province">
+          <option value="">{t('fire.provinceNone')}</option>
+          {AR_PROVINCES.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="btn" type="button" onClick={locate} disabled={state === 'busy'} data-testid="fire-locate">
+        <LocateFixed size={16} aria-hidden /> {state === 'busy' ? t('fire.locating') : t('fire.useLocation')}
+      </button>
+      {state === 'outside' && <p className="hint">{t('fire.outside')}</p>}
+      {state === 'error' && <p className="hint">{t('fire.locateFail')}</p>}
+    </div>
   );
 }
 
@@ -123,7 +145,8 @@ function PhoneList({ phones, testId }: { phones: Phone[]; testId?: string }) {
 export function FireCall() {
   const { t } = useTranslation();
   const data = useFireData();
-  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
+  const provName = useSettings((s) => s.settings.fireProvince);
+  const prov = provinceFire(data, provName);
   return (
     <section className="fauna-warning fungi-emergency" data-status="prohibida" aria-labelledby="fire-call-title" data-testid="fire-call">
       <h2 id="fire-call-title" className="fauna-bite-title">
@@ -260,19 +283,20 @@ export function FireTechniquePage() {
 export function FireBeforePage() {
   const { t } = useTranslation();
   const data = useFireData();
-  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
-  const season = prov ? data.seasons.find((s) => s.provinces.includes(prov.name)) : null;
+  const provName = useSettings((s) => s.settings.fireProvince);
+  const prov = provinceFire(data, provName);
+  const season = provName ? data.seasons.find((s) => s.provinces.includes(provName)) : null;
   const items = [data.triangle, ...data.place, ...data.law, ...data.parks, ...(prov?.rules ?? [])];
   return (
     // Las temporadas salen del calendario del SNMF y el índice de peligro, de su mapa (sin campo de fuente propio): se acreditan acá.
     <Page title={t('modules.fireBefore.title')} src={[...srcOf(items), ...srcOf(data.materials), 'snmfcal', 'snmfmapa']}>
       <h2 className="section-title">{t('fire.canI')}</h2>
       <ProvincePicker />
-      {prov ? (
+      {provName ? (
         <>
-          {prov.rules.length > 0 ? <Items items={prov.rules} testId="fire-province-rules" /> : <p className="hint">{t('fire.noProvinceRules')}</p>}
-          {season && <p>{t('fire.season', { months: season.months, region: season.region })}</p>}
-          {prov.gaps?.map((g) => (
+          {prov && prov.rules.length > 0 ? <Items items={prov.rules} testId="fire-province-rules" /> : <p className="hint">{t('fire.noProvinceRules')}</p>}
+          {season && <p data-testid="fire-season">{t('fire.season', { months: season.months, region: season.region })}</p>}
+          {prov?.gaps?.map((g) => (
             <p key={g} className="hint">
               {g}
             </p>
@@ -341,16 +365,25 @@ export function FireConditionsPage() {
 export function FireWoodPage() {
   const { t } = useTranslation();
   const data = useFireData();
-  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
-  const [pick, setPick] = useState<string>('');
-  const auto = regionOf(data.regions, prov?.name ?? null);
+  const provName = useSettings((s) => s.settings.fireProvince);
+  const [pickFor, setPickFor] = useState<{ province: string; id: string }>({ province: '', id: '' });
+  // Una región elegida a mano vale hasta que cambie la provincia (por la ubicación o el selector).
+  const pick = pickFor.province === provName ? pickFor.id : '';
+  const setPick = (id: string) => setPickFor({ province: provName, id });
+  const auto = regionOf(data.regions, provName || null);
   const region = data.regions.find((r) => r.id === pick) ?? auto ?? data.regions[0]!;
   return (
     <Page title={t('modules.fireWood.title')} src={[...srcOf(data.woodRules), ...srcOf(region.woods), ...srcOf(region.tinder), ...srcOf(data.noBurn)]}>
       <Items items={data.woodRules} />
+      <ProvincePicker />
       <label className="field">
         <span>{t('fire.region')}</span>
-        <select className="select" value={region.id} onChange={(e) => setPick(e.target.value)} data-testid="fire-region">
+        <select
+          className="select"
+          value={region.id}
+          onChange={(e) => setPick(e.target.value)}
+          data-testid="fire-region"
+        >
           {data.regions.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
@@ -488,7 +521,8 @@ export function FireUsesPage() {
 export function FireEmergencyPage() {
   const { t } = useTranslation();
   const data = useFireData();
-  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
+  const provName = useSettings((s) => s.settings.fireProvince);
+  const prov = provinceFire(data, provName);
   const all = [...data.escaped, ...data.wildfire.official, ...data.wildfire.unreviewed, ...data.nationalPhones];
   const phones = useMemo(() => data.nationalPhones, []);
   return (

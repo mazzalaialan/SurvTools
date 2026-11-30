@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 // Sección Fuego (pedido del dueño, 2026-11-30): datos dentro de la app (sin paquete), aviso fijo y llamada, provincia elegida con sus
 // teléfonos, técnicas paso a paso, apagar como lista y el hervido según la altura.
 const PASSWORD = 'prueba-segura-123';
+// GPS simulado en Bariloche: «Usar mi ubicación» tiene que elegir Río Negro (y la región de leñas de la Patagonia andina).
+test.use({ geolocation: { latitude: -41.1335, longitude: -71.3103 }, permissions: ['geolocation'] });
 
 test('fuego: aviso y llamada, provincia con sus teléfonos, una fogata paso a paso, apagar bien e incendio con aviso', async ({ page }) => {
   await page.goto('/');
@@ -17,13 +19,21 @@ test('fuego: aviso y llamada, provincia con sus teléfonos, una fogata paso a pa
   await expect(page.getByTestId('fire-notice')).toBeVisible();
   await expect(page.getByTestId('fire-call-100')).toHaveAttribute('href', 'tel:100');
   // Con la provincia elegida aparecen sus teléfonos en la llamada (Río Negro: 103 y la central del SPLIF).
-  await page.getByTestId('fire-province').selectOption('rio-negro');
+  await page.getByTestId('fire-locate').click();
+  await expect(page.getByTestId('fire-province')).toHaveValue('Río Negro');
   await expect(page.getByTestId('fire-call-province')).toContainText('103');
 
   // Armar la fogata: el tipi con sus pasos.
   await page.locator('main').getByRole('link', { name: /Armar la fogata/ }).click();
   await page.getByTestId('fire-lays-tipi').click();
   await expect(page.getByTestId('fire-steps').locator('li').first()).toBeVisible();
+
+  // Leña y yesca: la región sale de la provincia elegida por la ubicación.
+  await page.goto('/#/fire/wood');
+  await expect(page.getByTestId('fire-region')).toHaveValue('patagonia-andina');
+  // Una provincia sin reglas cargadas igual sirve para la región (Salta → noroeste).
+  await page.getByTestId('fire-province').selectOption('Salta');
+  await expect(page.getByTestId('fire-region')).not.toHaveValue('patagonia-andina');
 
   // Apagar bien: al tildar todos los pasos, el aviso de listo.
   await page.goto('/#/fire/out');

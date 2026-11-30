@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from './fire-AR.json';
-import { boilMinutes, regionOf, type FireData } from './fire';
+import { AR_PROVINCES, boilMinutes, provinceAt, provinceFire, regionOf, type FireData } from './fire';
 import { hasFireFigure } from './FireFigure';
 
 const data = raw as unknown as FireData;
@@ -33,6 +33,19 @@ describe('Fuego', () => {
     expect(data.nationalPhones.map((p) => p.number)).toEqual(expect.arrayContaining(['911', '100']));
     // El descargo de «si te alcanza un incendio» sin revisar por un brigadista va aparte de lo oficial.
     expect(data.wildfire.official.length).toBeGreaterThan(0);
+  });
+
+  it('la provincia según la ubicación, con los contornos del mapa base (sin paquete)', async () => {
+    const geo = (await import('@/modules/weathermap/geo-data.json')).default as { regions: { country: string; name: string; rings: number[][] }[] };
+    expect(provinceAt(geo.regions, -41.1335, -71.3103)).toBe('Río Negro'); // Bariloche
+    expect(provinceAt(geo.regions, -31.4201, -64.1888)).toBe('Córdoba');
+    expect(provinceAt(geo.regions, -34.6037, -58.3816)).toBe('Ciudad de Buenos Aires');
+    expect(provinceAt(geo.regions, -34.9011, -56.1645)).toBeNull(); // Montevideo
+    // Y la región de leñas sale de ese nombre; las reglas, si la provincia las tiene.
+    expect(regionOf(data.regions, 'Río Negro')).not.toBeNull();
+    expect(provinceFire(data, 'Rio Negro')?.phones.length).toBeGreaterThan(0);
+    expect(provinceFire(data, 'Salta')).toBeUndefined();
+    expect(AR_PROVINCES).toHaveLength(24);
   });
 
   // Los 16 dibujos van en la primera versión publicada (decisión del dueño).
