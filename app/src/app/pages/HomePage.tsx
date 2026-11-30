@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { BellRing, CircleCheck, Circle, Hospital, Navigation, Siren } from 'lucide-react';
+import { BellRing, CircleCheck, CircleDot, Hospital, Navigation, Siren } from 'lucide-react';
 import { BackupReminderCard } from './BackupReminderCard';
 import { AlertList, ShortageList } from '@/modules/inventory/components/AlertList';
 import { DocumentExpiryList, useExpiringDocuments } from '@/modules/documents/DocumentExpiryList';
@@ -74,7 +74,8 @@ function QuickActions() {
   const items = [
     { to: '/first-aid/location', icon: Siren, label: t('home.quick.emergency'), danger: true },
     { to: '/first-aid/contacts/nearby', icon: Hospital, label: t('home.quick.nearby'), danger: true },
-    { to: '/orientation/tracks', icon: Circle, label: t('home.quick.record') },
+    // Punto dentro de un círculo: se lee «grabar» (el círculo vacío parecía un botón de opción; revisión, 2026-11-30).
+    { to: '/orientation/tracks', icon: CircleDot, label: t('home.quick.record') },
     { to: '/orientation/waypoints', icon: Navigation, label: t('home.quick.goTo') },
   ];
   return (
