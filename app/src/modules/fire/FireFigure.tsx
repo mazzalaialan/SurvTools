@@ -528,25 +528,32 @@ function ArcoTaladro() {
 
 function Pedernal() {
   const y0 = 128;
+  // Eslabón de encender: «C» abierta y chata vista de frente (barra recta abajo, que es la que pega, y las puntas enruladas hacia arriba),
+  // sin mano. Roza la ARISTA de la piedra (la esquina de arriba a la derecha) con un golpe de costado, hacia abajo y afuera; la tela
+  // carbonizada va justo sobre esa arista para recibir las chispas (revisión del crítico, 2026-11-30).
+  const striker = 'M136,66 H186 M136,66 q-11,0 -11,-11 q0,-9 9,-9 M186,66 q11,0 11,-11 q0,-9 -9,-9';
   return (
     <g>
       <Ground y={y0} />
-      {/* piedra con el borde filoso hacia arriba y la tela carbonizada encima */}
-      <path d="M52,126 L58,92 L120,88 L134,112 L124,126 Z" fill={G} stroke="currentColor" strokeWidth={2.6} strokeLinejoin="round" />
-      <rect x={86} y={80} width={28} height={9} rx={2} fill="currentColor" fillOpacity={0.85} stroke="currentColor" strokeWidth={1.6} />
-      {/* eslabón clásico en C abierta, con los extremos enrollados hacia adentro; el lomo golpea el filo */}
-      <g transform="translate(0 6) rotate(-45 124 60)">
-        <Hand x={122} y={54} w={70} h={12} />
-        <path d="M132,48 H116 Q100,48 100,60 Q100,72 116,72 H132 M132,48 q7,0 7,6 M132,72 q7,0 7,-6" fill="none" stroke="currentColor" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M132,48 H116 Q100,48 100,60 Q100,72 116,72 H132 M132,48 q7,0 7,6 M132,72 q7,0 7,-6" fill="none" stroke={G} strokeWidth={5.4} strokeLinecap="round" strokeLinejoin="round" />
+      {/* piedra (pedernal, cuarzo) con una arista bien marcada arriba a la derecha */}
+      <path d="M46,127 L58,98 L100,92 L128,84 L138,127 Z" fill={G} stroke="currentColor" strokeWidth={2.6} strokeLinejoin="miter" />
+      <path d="M100,92 L128,84" stroke="currentColor" strokeWidth={4} strokeLinecap="round" />
+      {/* tela carbonizada apoyada sobre la arista */}
+      <path d="M106,86 L124,80 L126,85 L108,91 Z" fill="currentColor" fillOpacity={0.9} stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
+      {/* el eslabón, inclinado, con la barra de abajo pasando por la arista */}
+      <g transform="rotate(28 136 66) translate(-6 14)">
+        <path d={striker} fill="none" stroke="currentColor" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={striker} fill="none" stroke={T} strokeOpacity={0.55} strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      <Arrow x1={64} y1={46} x2={74} y2={70} />
-      <Spark x={104} y={84} />
-      <Spark x={118} y={80} />
-      <Spark x={94} y={76} />
-      {/* nido de yesca con un punto rojo ya prendido */}
-      <Nest x={196} y={y0 - 8} rx={22} ry={8} />
-      <circle cx={196} cy={y0 - 13} r={3.4} fill={F} stroke="currentColor" strokeWidth={1.4} />
+      {/* el golpe: una curva corta que pasa rozando la arista, de arriba hacia abajo y hacia afuera */}
+      <path d="M150,44 Q150,74 140,96" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" />
+      <polyline points="134,88 140,97 146,89" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+      {/* chispas desde la arista hacia la tela */}
+      <Spark x={118} y={76} />
+      <Spark x={110} y={72} />
+      <Spark x={124} y={70} />
+      {/* nido de yesca para pasar la tela encendida */}
+      <Nest x={200} y={y0 - 8} rx={22} ry={8} />
     </g>
   );
 }
