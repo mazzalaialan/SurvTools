@@ -122,7 +122,13 @@ export function FungiEmergency() {
 /** Etiqueta de grupo: «Mortal» y «Tóxico» en rojo; «Comestible» siempre con el recordatorio de que se confunde. */
 function GroupBadge({ g }: { g: FungusGroup }) {
   const { t } = useTranslation();
-  return g === 'edible' ? <span className="pill">{t('fungi.badge.edible')}</span> : <span className="fauna-banned">{t(`fungi.badge.${g}`)}</span>;
+  // Con ícono y en negrita: el color solo no alcanza (lectura a pleno sol, daltonismo). El comestible va en tono de advertencia, no neutro.
+  const Icon = g === 'deadly' ? Skull : g === 'toxic' ? TriangleAlert : AlertTriangle;
+  return (
+    <span className={`fungi-badge fungi-badge-${g}`}>
+      <Icon size={16} aria-hidden /> {t(`fungi.badge.${g}`)}
+    </span>
+  );
 }
 
 function fungusItem(f: Fungus, lang: string, extra?: ReactNode): GalleryItem {
@@ -223,7 +229,10 @@ function FungiList() {
   return (
     <>
       <GeneralPoints />
-      <input className="input" type="search" placeholder={t('fungi.search')} aria-label={t('fungi.search')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="fungi-search" />
+      <label className="field-label" htmlFor="fungi-search-input">
+        {t('fungi.search')}
+      </label>
+      <input id="fungi-search-input" className="input" type="search" placeholder={t('fungi.searchExample')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="fungi-search" />
       <div className="chips" role="group" aria-label={t('fungi.kind')}>
         {(['all', ...FUNGUS_GROUPS] as const).map((k) => (
           <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)} data-testid={`fungi-kind-${k}`}>
@@ -231,6 +240,7 @@ function FungiList() {
           </button>
         ))}
       </div>
+      <div className="stack fungi-groups">
       {FUNGUS_GROUPS.map((g) => {
         const list = hits.filter((f) => f.group === g).sort((a, b) => fungusName(a, i18n.language).localeCompare(fungusName(b, i18n.language), 'es'));
         if (!list.length) return null;
@@ -253,6 +263,7 @@ function FungiList() {
           </Collapsible>
         );
       })}
+      </div>
       {!hits.length && <p className="muted">{t('fungi.none')}</p>}
     </>
   );

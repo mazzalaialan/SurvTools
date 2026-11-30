@@ -7998,3 +7998,25 @@ figure.fauna-map {
   display: grid;
   gap: var(--sp-1);
 }
+
+/* Hongos (revisión de UX, baja prioridad): etiquetas de grupo con ícono y en negrita, y títulos de grupo de la lista más visibles. */
+.fungi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.fungi-badge-deadly,
+.fungi-badge-toxic {
+  color: var(--danger);
+}
+.fungi-badge-edible {
+  color: var(--warn);
+}
+.fungi-groups .collapsible-title {
+  font-size: var(--fs-base);
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
