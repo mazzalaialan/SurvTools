@@ -28,8 +28,8 @@ Cada una: prioridad · pantalla · problema · propuesta · quién la propuso. N
 - **HECHO (2026-11-30, segunda tanda):** el mismo aviso de error que Plantas y Hongos. Antes: **Media** · Fauna y Pesca · si falla la descarga del paquete no se avisa (en Plantas y Hongos ya se arregló) · el mismo aviso de error · `vikarg-qa`
 - **HECHO (2026-11-30, segunda tanda):** el borde claro era el «hover» pegado después de tocar: ahora solo con mouse. El alto de «Caza por provincia» es el de la fila (grilla pareja): se deja. Antes: **Media** · Portada de Fauna · «Especies» con un borde más claro que las demás sin motivo visible; «Caza por provincia» con alto de más · igualar a `.card` y alto por contenido · `vikarg-grafico`
 - **Baja** · Fichas de hongos en inglés y portugués · los textos de las fichas quedan en castellano (los títulos y avisos sí están traducidos) · avisar «contenido solo en castellano» o traducir · `vikarg-qa`
-- **Baja** · Plantas silvestres, filtros · los chips quedan en filas de anchos distintos · grilla de dos columnas o desplazamiento horizontal · `vikarg-ux`
-- **Baja** · Biblioteca · dos tarjetas y 60 % de la pantalla vacía · una línea de estado (libros bajados) o un buscador arriba · `vikarg-ux`
+- **HECHO (2026-11-30):** grilla de dos columnas parejas (también en Hongos). Antes: **Baja** · Plantas silvestres, filtros · los chips quedan en filas de anchos distintos · grilla de dos columnas o desplazamiento horizontal · `vikarg-ux`
+- **HECHO (2026-11-30):** línea de estado con los libros bajados y cuánto ocupan (sin buscador: ya está la tarjeta «Buscar en los libros»). Antes: **Baja** · Biblioteca · dos tarjetas y 60 % de la pantalla vacía · una línea de estado (libros bajados) o un buscador arriba · `vikarg-ux`
 - **HECHO (2026-11-30).** Antes: **Baja** · Inicio, «Grabar recorrido» · el ícono de círculo vacío parece un botón de opción · ícono de grabar (punto dentro de un círculo) · `vikarg-grafico`
 - **HECHO (2026-11-30).** Antes: **Baja** · Pesca, resumen · «689 tramos» se parte en dos líneas · espacio no separable entre número y unidad · `vikarg-grafico`
 
