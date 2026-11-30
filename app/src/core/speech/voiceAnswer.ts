@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import { useSettings } from '@/core/settings/settings';
 
 /**
  * Responder la guía de primeros auxilios EN VOZ ALTA, sin conexión (Vosk; plugin nativo en android/.../VoskPlugin.java).
@@ -11,7 +12,7 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 
 export interface VoskPlugin {
   status(o: { lang: string }): Promise<{ downloaded: boolean; mic: boolean }>;
-  download(o: { lang: string; url: string }): Promise<void>;
+  download(o: { lang: string; url: string; sha256?: string }): Promise<void>;
   remove(o: { lang: string }): Promise<void>;
   start(o: { lang: string; grammar: string[]; timeoutMs?: number }): Promise<void>;
   stop(): Promise<void>;
@@ -26,15 +27,41 @@ export const Vosk = registerPlugin<VoskPlugin>('Vosk');
 
 /** Modelos por idioma (descarga aparte; https://alphacephei.com/vosk/models, Apache-2.0, consultado el 2026-11-28). */
 export const VOSK_MODELS = {
-  es: { url: 'https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip', mb: 39 },
+  es: {
+    file: 'vosk-model-small-es-0.42.zip',
+    /** Respaldo: el sitio oficial (el mismo archivo; Last-Modified 2022-08-21). */
+    url: 'https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip',
+    sha256: '09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f',
+    mb: 39,
+  },
 } as const;
 export type VoiceLang = keyof typeof VOSK_MODELS;
 
 /** Baja el modelo de un idioma (descarga aparte, decisión del dueño), avisando el avance de 0 a 100. */
+/**
+ * De dónde se baja: primero el servidor propio (`/api/voice/…`, con su límite de ancho de banda: si responde 429 o no está, falla y se
+ * pasa al siguiente) y después el sitio oficial. El plugin verifica el sha256 al terminar: un archivo cortado o distinto no se instala.
+ */
+export function voiceModelUrls(lang: VoiceLang, serverUrl: string | null | undefined): string[] {
+  const m = VOSK_MODELS[lang];
+  const base = serverUrl?.trim().replace(/\/+$/, '');
+  return [...(base ? [`${base}/api/voice/${m.file}`] : []), m.url];
+}
+
 export async function downloadVoiceModel(lang: VoiceLang, onProgress: (percent: number) => void): Promise<void> {
   const h = await Vosk.addListener('progress', (r) => onProgress(r.percent));
   try {
-    await Vosk.download({ lang, url: VOSK_MODELS[lang].url });
+    let last: unknown;
+    for (const url of voiceModelUrls(lang, useSettings.getState().settings.serverUrl)) {
+      try {
+        onProgress(0);
+        await Vosk.download({ lang, url, sha256: VOSK_MODELS[lang].sha256 });
+        return;
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
   } finally {
     void h.remove();
   }

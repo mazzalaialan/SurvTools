@@ -44,3 +44,6 @@ app/ios/App/build/
 app/ios/DerivedData/
 app/build/ios/
 __pycache__/
+
+# Modelos de voz de Vosk que sirve el servidor (se bajan aparte, ver docs/SERVIDOR.md)
+deploy/voice-models/

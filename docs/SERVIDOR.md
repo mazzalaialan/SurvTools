@@ -229,6 +229,14 @@ En `deploy/.env`: `LIBRARY_PATH=/home/usuario/vikarg-library/packages` y `LIBRAR
 
 API: `GET /api/library` (catálogo), `POST /api/library/key` (comprobar la clave; 10 intentos por IP cada 10 minutos) y `GET /api/library/books/:id` (los con derechos piden la clave en `x-library-key`).
 
+## Modelos de voz (opcional, guía de primeros auxilios por voz)
+
+La app baja el modelo de voz de cada idioma (descarga aparte, Ajustes → Idioma → «Paquete de voz») **primero de este servidor** y, si no está o se llegó al límite, del sitio oficial de Alpha Cephei. Verifica el sha256 al terminar.
+
+- **Carpeta:** `~/vikarg/deploy/voice-models/` (en el contenedor, `/voice`; `VOICE_MODELS_PATH` la cambia). Hoy: `vosk-model-small-es-0.42.zip` (39 MB, Apache-2.0, de <https://alphacephei.com/vosk/models>; sha256 `09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f`). Se baja una vez con `curl -LO` en esa carpeta.
+- **Rutas:** `GET /api/voice/index.json` (peso y sha256) y `GET /api/voice/<archivo>.zip` (con `Range` para retomar).
+- **Límite de ancho de banda** (el servidor sale por una conexión hogareña): `VOICE_PER_IP_PER_DAY` (3 por defecto) descargas que empiezan del principio por IP y por día (retomar no cuenta) y `VOICE_DAILY_MB` (3000 por defecto, unas 75 descargas) entre todos. Pasado cualquiera, 429 con `Retry-After` y la app usa el sitio oficial. Los contadores están en memoria: un reinicio los pone en cero.
+
 ## Datos que se actualizan solos (cada mes)
 
 Los parques nacionales de Argentina (APN e IGN) y las áreas de CONAF en Chile, y las comisarías, bomberos y centros de salud de Chile y Uruguay cambian de vez en cuando. El servidor los vuelve a generar dos veces por mes (si una fuente falla, queda el anterior y se reintenta en la otra corrida) con las mismas herramientas del repositorio (`tools/`), dentro de un contenedor de Node, y los ofrece en `GET /api/data/:file` (`parks-AR.json`, `parks-CL.json`, `CL.json`, `UY.json`). La app compara la fecha (`generatedAt`) y se queda con la copia más nueva, la suya o la del servidor; queda guardada para usarla sin conexión. No hace falta publicar una versión nueva de la app.

@@ -17,6 +17,7 @@ import { createOfficialStore, officialRoutes, type OfficialStore } from './offic
 import { mapRoutes } from './routes/maps.ts';
 import { libraryRoutes } from './routes/library.ts';
 import { dataRoutes } from './routes/data.ts';
+import { voiceRoutes } from './routes/voice.ts';
 import { layersRoutes } from './routes/layers.ts';
 import { osmRoutes } from './routes/osm.ts';
 import { omRoutes } from './routes/om.ts';
@@ -77,6 +78,7 @@ export async function buildApp(
   redTideRoutes(app, db);
   libraryRoutes(app, config);
   dataRoutes(app, config);
+  voiceRoutes(app, config);
   riversRoutes(app, config);
   layersRoutes(app);
   osmRoutes(app, osmIndex);

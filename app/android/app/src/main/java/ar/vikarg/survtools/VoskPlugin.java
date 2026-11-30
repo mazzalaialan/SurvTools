@@ -17,6 +17,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
@@ -69,6 +71,7 @@ public class VoskPlugin extends Plugin {
     public void download(PluginCall call) {
         String lang = call.getString("lang", "es");
         String url = call.getString("url");
+        String sha256 = call.getString("sha256");
         if (url == null) { call.reject("falta url"); return; }
         new Thread(() -> {
             File target = dir(lang);
@@ -79,9 +82,13 @@ public class VoskPlugin extends Plugin {
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                 c.setConnectTimeout(20000);
                 c.setReadTimeout(30000);
+                // Solo un 200: un 429 (el límite de ancho de banda del servidor propio) o un error hacen fallar y la app prueba el respaldo.
+                int code = c.getResponseCode();
+                if (code != 200) throw new Exception("el servidor respondió " + code);
                 long total = c.getContentLengthLong();
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
                 try (InputStream raw = c.getInputStream();
-                     CountingStream counted = new CountingStream(new BufferedInputStream(raw), total);
+                     CountingStream counted = new CountingStream(new BufferedInputStream(new DigestInputStream(raw, md)), total);
                      ZipInputStream zip = new ZipInputStream(counted)) {
                     ZipEntry e;
                     byte[] buf = new byte[65536];
@@ -100,6 +107,13 @@ public class VoskPlugin extends Plugin {
                             while ((n = zip.read(buf)) > 0) o.write(buf, 0, n);
                         }
                     }
+                    // El lector de ZIP para antes del final del archivo: se lee lo que queda para que la huella cubra todo el archivo.
+                    while (counted.read(buf) > 0) { }
+                }
+                if (sha256 != null) {
+                    StringBuilder hex = new StringBuilder();
+                    for (byte b : md.digest()) hex.append(String.format("%02x", b));
+                    if (!hex.toString().equalsIgnoreCase(sha256)) throw new Exception("El archivo bajado no coincide con el modelo esperado (huella distinta)");
                 }
                 if (!new File(tmp, "am/final.mdl").exists()) throw new Exception("El ZIP no es un modelo de Vosk");
                 closeModel();

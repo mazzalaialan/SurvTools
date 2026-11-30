@@ -69,6 +69,11 @@ export interface Config {
   libraryDir: string | null;
   /** Clave para bajar los libros con derechos (uso personal); vacía = solo se bajan los libres. */
   libraryKey: string | null;
+  /** Modelos de voz de Vosk (un ZIP por idioma, routes/voice.ts); null = no se ofrecen (la app los baja del sitio oficial). */
+  voiceModelsDir: string | null;
+  /** Límite de ancho de banda de los modelos de voz: descargas completas por IP y por día, y MB por día de todo el servidor. */
+  voicePerIpPerDay: number;
+  voiceDailyMb: number;
   /** Avisos al administrador (fuentes caídas): correo de destino y servidor SMTP (smtps://usuario:clave@host:465). Sin SMTP_URL, solo queda en el log. */
   adminEmail: string | null;
   smtpUrl: string | null;
@@ -149,5 +154,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     mapsMaxZoneMb: Number(env.MAPS_MAX_ZONE_MB ?? 1_500),
     libraryDir: env.LIBRARY_DIR?.trim() || null,
     libraryKey: env.LIBRARY_KEY?.trim() || null,
+    voiceModelsDir: env.VOICE_MODELS_DIR?.trim() || null,
+    voicePerIpPerDay: Number(env.VOICE_PER_IP_PER_DAY ?? 3),
+    voiceDailyMb: Number(env.VOICE_DAILY_MB ?? 3000),
   };
 }

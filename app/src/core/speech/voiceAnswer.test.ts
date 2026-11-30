@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bargeConfirmGrammar, buildGrammar, numberPhrasesEs, confirmGrammar, grammarList, interpret, normalize, RATES, skipGrammar, step, VOLUMES } from './voiceAnswer';
+import { bargeConfirmGrammar, buildGrammar, numberPhrasesEs, voiceModelUrls, confirmGrammar, grammarList, interpret, normalize, RATES, skipGrammar, step, VOLUMES } from './voiceAnswer';
 
 describe('responder por voz', () => {
   const g = buildGrammar([
@@ -103,5 +103,12 @@ describe('números de teléfono dichos en voz', () => {
     expect(numberPhrasesEs('132')).toEqual(['ciento treinta y dos', 'uno tres dos']);
     expect(numberPhrasesEs('1722')).toEqual(['uno siete dos dos']);
     expect(numberPhrasesEs('0800-333-0160')).toEqual([]);
+  });
+});
+
+describe('de dónde se baja el modelo de voz', () => {
+  it('primero el servidor propio, después el sitio oficial', () => {
+    expect(voiceModelUrls('es', 'https://mi.servidor/')).toEqual(['https://mi.servidor/api/voice/vosk-model-small-es-0.42.zip', 'https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip']);
+    expect(voiceModelUrls('es', null)).toEqual(['https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip']);
   });
 });

@@ -19,6 +19,8 @@ services:
       OSM_INDEX: /osm/around.sqlite
       LIBRARY_DIR: /library
       DATA_PACKS_DIR: /packs
+      # Modelos de voz de Vosk (guía de primeros auxilios por voz): un ZIP por idioma; límite de ancho de banda en docs/SERVIDOR.md.
+      VOICE_MODELS_DIR: /voice
       # Clave de la biblioteca: la misma con la que se cifraron los libros con derechos (tools/library-builder).
       LIBRARY_KEY: ${LIBRARY_KEY:-}
       # Aviso por mail cuando una fuente externa no responde (ver docs/SERVIDOR.md).
@@ -43,6 +45,8 @@ services:
       - ${LIBRARY_PATH:-./library}:/library:ro
       # Paquetes de datos que se regeneran cada mes (server/src/data/update-data.sh, por cron).
       - ${DATA_PACKS_PATH:-./data-packs}:/packs:ro
+      # Modelos de voz (vosk-model-small-es-0.42.zip, de https://alphacephei.com/vosk/models, Apache-2.0).
+      - ${VOICE_MODELS_PATH:-./voice-models}:/voice:ro
 
   # Open-Meteo propio (AGPL-3.0): sirve la API desde datos de la región bajados del bucket público de Open-Meteo. Solo lo ve el servidor
   # VikArg por la red interna (no se publica ningún puerto); la app lo usa a través de /api/om. Ver docs/SERVIDOR.md.
