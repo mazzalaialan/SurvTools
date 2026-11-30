@@ -4,12 +4,13 @@ import { Link, useParams } from 'react-router-dom';
 import { Flame, LocateFixed, Phone as PhoneIcon, TriangleAlert, MountainSnow } from 'lucide-react';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
+import { ConfChip, Items, SourcesList, srcOf } from '@/ui/Sourced';
 import { useSettings } from '@/core/settings/settings';
 import { currentPosition } from '@/core/geo/useGeolocation';
 import es from './fire-AR.json';
 import en from './fire-en.json';
 import pt from './fire-pt.json';
-import { AR_PROVINCES, boilMinutes, provinceAt, provinceFire, regionOf, type Confidence, type FireData, type Item, type Phone, type Technique } from './fire';
+import { AR_PROVINCES, boilMinutes, provinceAt, provinceFire, regionOf, type FireData, type Phone, type Technique } from './fire';
 import { loadGeoData } from '@/modules/weathermap/geo';
 import { FireFigure } from './FireFigure';
 
@@ -24,45 +25,10 @@ function useFireData(): FireData {
 /** «103 (Protección Civil)» → «tel:103». */
 const telOf = (n: string) => `tel:${(n.match(/^[\d\s()+-]+/)?.[0] ?? n).replace(/[^\d+]/g, '')}`;
 
-function ConfChip({ c }: { c: Confidence }) {
-  const { t } = useTranslation();
-  return (
-    <span className={`fire-conf fire-conf-${c}`} data-testid="fire-conf">
-      {t(`fire.conf.${c}`)}
-    </span>
-  );
-}
-
 /** Fuentes de lo que se muestra en la pantalla (sin repetir), al pie. */
 function Sources({ ids }: { ids: string[] }) {
-  const { t } = useTranslation();
   const data = useFireData();
-  const list = data.sources.filter((s) => ids.includes(s.id));
-  if (!list.length) return null;
-  return (
-    <Collapsible id="fire-sources" title={t('fire.sources')} testId="fire-sources">
-      <ul className="hint fire-sources">
-        {list.map((s) => (
-          <li key={s.id}>
-            {s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.name}</a> : s.name}. {s.license}. {t('fire.consulted', { date: s.date })}
-          </li>
-        ))}
-      </ul>
-    </Collapsible>
-  );
-}
-const srcOf = (items: { src: string[] }[]) => [...new Set(items.flatMap((i) => i.src))];
-
-function Items({ items, testId }: { items: Item[]; testId?: string }) {
-  return (
-    <ul className="fire-items" data-testid={testId}>
-      {items.map((i, n) => (
-        <li key={n}>
-          {i.text} <ConfChip c={i.conf} />
-        </li>
-      ))}
-    </ul>
-  );
+  return <SourcesList sources={data.sources} ids={ids} />;
 }
 
 /** Aviso fijo de la sección: antes de encender, fijate si está prohibido. */
