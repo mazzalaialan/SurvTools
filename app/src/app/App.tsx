@@ -113,6 +113,16 @@ const FishSurvivalPage = page(() => import('@/modules/fishing/FishSurvivalPage')
 const PlantsListPage = page(() => import('@/modules/plants/PlantsPages').then((m) => ({ default: m.PlantsListPage })));
 const PlantDetailPage = page(() => import('@/modules/plants/PlantsPages').then((m) => ({ default: m.PlantDetailPage })));
 const PlantsZonePage = page(() => import('@/modules/plants/PlantsPages').then((m) => ({ default: m.PlantsZonePage })));
+const FireHomePage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireHomePage })));
+const FireLaysPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireLaysPage })));
+const FireLightingPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireLightingPage })));
+const FireTechniquePage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireTechniquePage })));
+const FireBeforePage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireBeforePage })));
+const FireConditionsPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireConditionsPage })));
+const FireWoodPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireWoodPage })));
+const FireOutPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireOutPage })));
+const FireUsesPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireUsesPage })));
+const FireEmergencyPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireEmergencyPage })));
 const FungiListPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiListPage })));
 const FungusDetailPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungusDetailPage })));
 const FungiZonePage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiZonePage })));
@@ -260,6 +270,16 @@ const router = createHashRouter([
       { path: '/farm/herd/:id', element: <FarmHerdPage /> },
       { path: '/farm/pen/:id', element: <FarmPenPage /> },
       { path: '/farm/vet', element: <FarmVetPage /> },
+      { path: '/fire', element: <FireHomePage /> },
+      { path: '/fire/before', element: <FireBeforePage /> },
+      { path: '/fire/lays', element: <FireLaysPage /> },
+      { path: '/fire/methods', element: <FireLightingPage /> },
+      { path: '/fire/conditions', element: <FireConditionsPage /> },
+      { path: '/fire/wood', element: <FireWoodPage /> },
+      { path: '/fire/out', element: <FireOutPage /> },
+      { path: '/fire/uses', element: <FireUsesPage /> },
+      { path: '/fire/emergency', element: <FireEmergencyPage /> },
+      { path: '/fire/:kind/:id', element: <FireTechniquePage /> },
       { path: '/fauna', element: <FaunaHomePage /> },
       { path: '/fauna/zone', element: <FaunaZonePage /> },
       { path: '/fauna/provinces', element: <FaunaProvincesPage /> },

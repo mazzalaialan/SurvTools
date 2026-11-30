@@ -1,4 +1,5 @@
 {
+  "fire": {"noticeTitle": "Before lighting:", "conf": {"oficial": "Official", "tecnica": "Technical manual", "sin-confirmar": "Unconfirmed"}, "sources": "Sources", "consulted": "Consulted on {{date}}.", "province": "Your province", "provinceNone": "Choose a province", "call": {"title": "Wildfire: call", "text": "If you see a wildfire or your fire escaped, report it right away and move away from the smoke.", "firefighters": "Firefighters (100)", "emergencies": "Emergencies (911)", "inProvince": "In {{province}}:", "more": "What to do if it escapes or a wildfire reaches you"}, "methodsOrder": "Most to least reliable. Try each one at home before you need it.", "cons": "Downside:", "parts": "What you need", "steps": "Step by step", "fmPage": "FM 3-05.70 manual, page {{page}}.", "notFound": "Technique not found.", "aka": "Also: {{names}}", "back": "See all", "canI": "Can you make a fire?", "noProvinceRules": "No rules loaded for this province: ask locally.", "season": "Highest-risk season in your region ({{region}}): {{months}}.", "pickProvince": "Choose your province to see its rules and phone numbers.", "parks": "National Parks", "law": "National law and seasons", "place": "Choosing and preparing the spot", "triangle": "The fire triangle", "materials": "Tinder, kindling and fuel", "examples": "For example: {{list}}.", "cond": {"rain": "In the rain", "wind": "In the wind", "snow": "On snow", "altitude": "At altitude"}, "keep": "Keeping the fire", "region": "Region", "woods": "Firewood", "tinder": "Natural tinder", "noBurn": "What not to burn", "outReady": "Done: if you no longer feel heat with your hand close, you can leave.", "never": "Never", "mistakes": "Common mistakes", "boil": "Boiling water", "boilMinutes_one": "Rolling boil: {{count}} minute", "boilMinutes_other": "Rolling boil: {{count}} minutes", "boilNoAlt": "Without the altitude, the longest time is used.", "boilAlt": "For {{m}} m of altitude.", "boilUseGps": "Use GPS altitude", "boilGpsFail": "The GPS gave no altitude: the longest time is used.", "cook": "Cooking", "signals": "Distress signals", "warmth": "Warmth and drying clothes", "charcoal": "Charcoal to filter water", "escaped": "If your fire escapes", "wildfire": "If a wildfire reaches you", "unreviewed": "The following has not been reviewed yet by an Argentine firefighter: it is practice from other countries. Use judgment and, if you can, follow the firefighters or police.", "phones": "Phone numbers"},
   "photosUpdate": {"title": "New photos for {{packs}} ({{size}})", "hint": "The ones you have still show. On Wi-Fi they download by themselves.", "yes": "Download them", "dir": {"plants": "Wild plants", "fungi": "Mushrooms", "fauna": "Wildlife", "fish": "Fishing"}},
   "androidApp": {"title": "On Android? Get the app", "text": "In the Android app, recording keeps going with the screen off or while you use another app. In the browser, the phone may stop it. The app works offline too and uses your same backup data.", "install": "It is an APK file of about 80 MB. Android will ask for permission to install apps from the browser: allow it just for this download.", "get": "Download the Android app (APK)", "later": "Not now", "line": "To record with the screen off, use the Android app."},
   "libraryStatus": {"status_one": "{{count}} book downloaded · {{size}} on this device", "status_other": "{{count}} books downloaded · {{size}} on this device", "empty": "No books downloaded yet: tap “Books” to choose which to read offline."},
@@ -42,7 +43,7 @@
     "orientation": "Navigate",
     "training": "Training",
     "weather": "Weather",
-    "knots": "Knots", "garden": "Plants", "farm": "Farm", "fishing": "Fishing", "fauna": "Wildlife",
+    "knots": "Knots", "garden": "Plants", "farm": "Farm", "fishing": "Fishing", "fauna": "Wildlife", "fire": "Fire",
     "library": "Library",
     "more": "More",
     "settings": "Settings"
@@ -54,7 +55,7 @@
     "orientation": "Orientation",
     "training": "Training",
     "weather": "Weather",
-    "knots": "Knots, ropes and anchors", "garden": "Plants: garden and wild", "farm": "Farm animals", "fishing": "Fishing", "fauna": "Wildlife and hunting",
+    "knots": "Knots, ropes and anchors", "garden": "Plants: garden and wild", "farm": "Farm animals", "fishing": "Fishing", "fauna": "Wildlife and hunting", "fire": "Fire",
     "library": "Library"
   },
   "outingPlan": {"title": "Outing plan", "hint": "Say when you will be back, who is going and what to do if you do not make it. It is the best safety you have: past the deadline the app warns you and your family knows when to worry.", "start": "Departure", "returnBy": "Return deadline", "leader": "Leader", "members": "Members", "membersHint": "One per line", "contact": "Who to notify", "contactHint": "Name and phone", "contingency": "If I do not return or I am late", "contingencyHint": "For example: go down the same way, hut to wait at, who to call and from what time", "checkIn": "I'm OK", "extend": "+{{min}} min", "close": "I'm back", "reopen": "Reopen", "sendSms": "SMS", "sendWhatsapp": "WhatsApp", "share": "Share", "open": "See plan", "bar": "Outing in progress", "status": {"left": "{{time}} left until the deadline", "overdue": "Deadline passed {{time}} ago", "planned": "Not started yet", "closed": "Outing finished", "last": "last 'I'm OK': {{time}}"}, "notify": {"soonTitle": "{{name}}: deadline approaching", "soonBody": "{{time}} left. If you will be late, extend the deadline or let someone know.", "overdueTitle": "{{name}}: deadline passed", "overdueServerBody": "The return deadline of your outing has passed. Send an 'I'm OK' or tell whoever is waiting.",
@@ -75,6 +76,14 @@
     "seeAll": "See all"
   },
   "modules": {
+    "fireBefore": {"title": "Before lighting", "desc": "Can you make a fire where you are? The spot, the fire triangle and materials"},
+    "fireLays": {"title": "Building the fire", "desc": "Teepee, log cabin, star, reflector, Dakota hole and more: what each is for"},
+    "fireLighting": {"title": "Lighting", "desc": "From the lighter to the bow drill, most to least reliable"},
+    "fireConditions": {"title": "Rain, wind, snow and altitude", "desc": "Lighting in bad weather, keeping the fire and banking embers"},
+    "fireWood": {"title": "Firewood and tinder", "desc": "What burns well in your region and what never to burn"},
+    "fireOut": {"title": "Putting it out", "desc": "If it is warm, it is not out: steps before you leave"},
+    "fireUses": {"title": "Uses of fire", "desc": "Boiling water by altitude, cooking, distress signals, warmth and charcoal"},
+    "fireEmergency": {"title": "Wildfire", "desc": "If your fire escapes or a wildfire reaches you: what to do and who to call"},
     "libraryBooks": {"title": "Books", "desc": "Manuals to read offline: free and copyrighted (with the VikArg key)"},
     "librarySearch": {"title": "Search the books", "desc": "In the text of the books you downloaded"},
     "anchors": {"title": "Anchors", "desc": "Trees, rocks, slings, equalized anchors, pickets and deadmen"},

@@ -8189,3 +8189,100 @@ li.small .muted {
 #android-app-title svg {
   vertical-align: -3px;
 }
+
+/* Sección Fuego. */
+:root {
+  --fire-wood: #8a5a2b;
+  --fire-flame: #e8742a;
+  --fire-tinder: #c9a65a;
+  --fire-ground: #7d7466;
+}
+.fire-conf {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.fire-conf-oficial {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.fire-conf-sin-confirmar {
+  border-style: dashed;
+}
+.fire-items {
+  display: grid;
+  gap: var(--sp-2);
+  padding-left: 1.2em;
+  margin: 0;
+}
+.fire-steps,
+.fire-checklist {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.fire-checklist label {
+  display: block;
+  min-height: 44px;
+}
+.fire-phones {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.fire-tech-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+.fire-tech-card {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+.fire-tech-figure {
+  flex: 0 0 72px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+.fire-tech-text {
+  display: grid;
+  gap: 2px;
+}
+.fire-figure {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+.fire-figure:empty {
+  display: none;
+}
+.fire-svg {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+.fire-svg-small {
+  width: 72px;
+  height: 48px;
+}
+.fire-sources li {
+  overflow-wrap: anywhere;
+}
+
+.fire-phone {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}

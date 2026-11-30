@@ -111,6 +111,8 @@ export interface Settings {
   firstStepsDone: boolean;
   /** Ya descartó la recomendación de bajar la app para Android (solo se muestra en el navegador de un Android). */
   androidAppHintDone: boolean;
+  /** Provincia elegida en la sección Fuego (sus reglas y teléfonos); vacía = ninguna. */
+  fireProvince: string;
   /** El dibujo del track gira con la brújula (lo que tenés adelante, arriba); si no, el norte va arriba. */
   trackDrawingRotate: boolean;
   /** Leer en voz alta los pasos de las guías de primeros auxilios. */
@@ -336,6 +338,7 @@ export const DEFAULT_SETTINGS: Settings = {
   followSound: true,
   firstStepsDone: false,
   androidAppHintDone: false,
+  fireProvince: '',
   trackDrawingRotate: false,
   guideVoice: false,
   guideVoiceAnswer: false,

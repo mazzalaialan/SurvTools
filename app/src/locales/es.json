@@ -1,4 +1,5 @@
 {
+  "fire": {"noticeTitle": "Antes de encender:", "conf": {"oficial": "Oficial", "tecnica": "Manual técnico", "sin-confirmar": "Sin confirmar"}, "sources": "Fuentes", "consulted": "Consultado el {{date}}.", "province": "Tu provincia", "provinceNone": "Elegí una provincia", "call": {"title": "Incendio: llamá", "text": "Si ves un incendio o se te escapó el fuego, avisá enseguida y alejate del humo.", "firefighters": "Bomberos (100)", "emergencies": "Emergencias (911)", "inProvince": "En {{province}}:", "more": "Qué hacer si se escapa o te alcanza un incendio"}, "methodsOrder": "De la más a la menos confiable. Probá cada una en casa antes de necesitarla.", "cons": "Contra:", "parts": "Qué necesitás", "steps": "Paso a paso", "fmPage": "Manual FM 3-05.70, página {{page}}.", "notFound": "No se encontró esa técnica.", "aka": "También: {{names}}", "back": "Ver todas", "canI": "¿Se puede hacer fuego?", "noProvinceRules": "No hay reglas cargadas para esta provincia: consultá en el lugar.", "season": "Temporada de más riesgo en tu región ({{region}}): {{months}}.", "pickProvince": "Elegí tu provincia para ver sus reglas y teléfonos.", "parks": "Parques Nacionales", "law": "Ley nacional y temporadas", "place": "Elegir y preparar el lugar", "triangle": "El triángulo del fuego", "materials": "Yesca, astillas y leña", "examples": "Por ejemplo: {{list}}.", "cond": {"rain": "Con lluvia", "wind": "Con viento", "snow": "Sobre nieve", "altitude": "En la altura"}, "keep": "Mantener el fuego", "region": "Región", "woods": "Leñas", "tinder": "Yescas naturales", "noBurn": "Lo que no hay que quemar", "outReady": "Listo: si al acercar la mano ya no sentís calor, podés irte.", "never": "Nunca", "mistakes": "Errores comunes", "boil": "Hervir agua", "boilMinutes_one": "Hervor fuerte: {{count}} minuto", "boilMinutes_other": "Hervor fuerte: {{count}} minutos", "boilNoAlt": "Sin la altura del lugar se toma el tiempo más largo.", "boilAlt": "Para {{m}} m de altura.", "boilUseGps": "Usar la altura del GPS", "boilGpsFail": "El GPS no dio la altura: se toma el tiempo más largo.", "cook": "Cocinar", "signals": "Señales de auxilio", "warmth": "Calor y secar ropa", "charcoal": "Carbón para filtrar agua", "escaped": "Si se escapa tu fuego", "wildfire": "Si te alcanza un incendio", "unreviewed": "Lo que sigue no lo revisó todavía un brigadista argentino: es práctica de otros países. Usalo con criterio y, si podés, seguí las indicaciones de los brigadistas o la policía.", "phones": "Teléfonos"},
   "photosUpdate": {"title": "Hay fotos nuevas de {{packs}} ({{size}})", "hint": "Las que ya tenés se siguen viendo. Con Wi-Fi se bajan solas.", "yes": "Bajarlas", "dir": {"plants": "Plantas silvestres", "fungi": "Hongos", "fauna": "Fauna", "fish": "Pesca"}},
   "androidApp": {"title": "¿Usás Android? Bajá la app", "text": "En la app para Android el recorrido se sigue grabando con la pantalla apagada o mientras usás otra app. En el navegador, el teléfono lo puede cortar. La app funciona igual sin conexión y usa tus mismos datos de respaldo.", "install": "Es un archivo APK de unos 80 MB. Android te va a pedir permiso para instalar apps desde el navegador: aceptalo solo para esta descarga.", "get": "Bajar la app para Android (APK)", "later": "Ahora no", "line": "Para grabar con la pantalla apagada, usá la app para Android."},
   "libraryStatus": {"status_one": "{{count}} libro bajado · {{size}} en este dispositivo", "status_other": "{{count}} libros bajados · {{size}} en este dispositivo", "empty": "Todavía no bajaste libros: tocá «Libros» para elegir cuáles leer sin conexión."},
@@ -42,7 +43,7 @@
     "orientation": "Orientación",
     "training": "Entrena",
     "weather": "Meteo",
-    "knots": "Cabuyería", "garden": "Plantas", "farm": "Granja", "fishing": "Pesca", "fauna": "Fauna",
+    "knots": "Cabuyería", "garden": "Plantas", "farm": "Granja", "fishing": "Pesca", "fauna": "Fauna", "fire": "Fuego",
     "library": "Biblioteca",
     "more": "Más",
     "settings": "Ajustes"
@@ -54,7 +55,7 @@
     "orientation": "Orientación",
     "training": "Entrenamiento",
     "weather": "Meteorología",
-    "knots": "Cabuyería y anclajes", "garden": "Plantas: huerta y silvestres", "farm": "Animales de granja", "fishing": "Pesca", "fauna": "Fauna y caza",
+    "knots": "Cabuyería y anclajes", "garden": "Plantas: huerta y silvestres", "farm": "Animales de granja", "fishing": "Pesca", "fauna": "Fauna y caza", "fire": "Fuego",
     "library": "Biblioteca"
   },
   "outingPlan": {"title": "Plan de la salida", "hint": "Dejá dicho a qué hora volvés, quién va y qué hacer si no llegás. Es la mejor seguridad que tenés: pasada la hora límite, la app te avisa y tu familia sabe cuándo preocuparse.", "start": "Salida", "returnBy": "Hora límite de regreso", "leader": "Responsable", "members": "Integrantes", "membersHint": "Uno por línea", "contact": "A quién avisar", "contactHint": "Nombre y teléfono", "contingency": "Si no vuelvo o me demoro", "contingencyHint": "Por ejemplo: bajar por el mismo camino, refugio donde esperar, a quién llamar y desde qué hora", "checkIn": "Estoy bien", "extend": "+{{min}} min", "close": "Volví", "reopen": "Reabrir", "sendSms": "SMS", "sendWhatsapp": "WhatsApp", "share": "Compartir", "open": "Ver plan", "bar": "Salida en curso", "status": {"left": "Faltan {{time}} para la hora límite", "overdue": "Pasó la hora límite hace {{time}}", "planned": "Todavía no salió", "closed": "Salida terminada", "last": "último «estoy bien»: {{time}}"}, "notify": {"soonTitle": "{{name}}: se acerca la hora límite", "soonBody": "Faltan {{time}}. Si te vas a demorar, extendé la hora o avisá.", "overdueTitle": "{{name}}: pasó la hora límite", "overdueServerBody": "Pasó la hora límite de regreso de tu salida. Dá un «estoy bien» o avisá a quien te espera.",
@@ -75,6 +76,14 @@
     "seeAll": "Ver todas"
   },
   "modules": {
+    "fireBefore": {"title": "Antes de encender", "desc": "¿Se puede hacer fuego donde estás? El lugar, el triángulo del fuego y los materiales"},
+    "fireLays": {"title": "Armar la fogata", "desc": "Tipi, cabaña, estrella, reflector, agujero Dakota y más: para qué sirve cada una"},
+    "fireLighting": {"title": "Encender", "desc": "Del encendedor al arco y taladro, de la más a la menos confiable"},
+    "fireConditions": {"title": "Lluvia, viento, nieve y altura", "desc": "Encender con mal tiempo, mantener el fuego y guardar brasas"},
+    "fireWood": {"title": "Leña y yesca", "desc": "Qué arde bien en tu región y qué no hay que quemar nunca"},
+    "fireOut": {"title": "Apagar bien", "desc": "Si está tibio, no está apagado: los pasos para irte tranquilo"},
+    "fireUses": {"title": "Usos del fuego", "desc": "Hervir agua según la altura, cocinar, señales de auxilio, calor y carbón"},
+    "fireEmergency": {"title": "Incendio", "desc": "Si se escapa tu fuego o te alcanza un incendio: qué hacer y a quién llamar"},
     "libraryBooks": {"title": "Libros", "desc": "Manuales para leer sin conexión: libres y con derechos (con la clave VikArg)"},
     "librarySearch": {"title": "Buscar en los libros", "desc": "En el texto de los libros que bajaste"},
     "anchors": {"title": "Anclajes", "desc": "Árboles, rocas, cintas, anclajes repartidos, estacas y \"hombre muerto\""},

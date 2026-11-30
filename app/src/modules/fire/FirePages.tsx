@@ -1,0 +1,494 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useParams } from 'react-router-dom';
+import { Flame, Phone as PhoneIcon, TriangleAlert, MountainSnow } from 'lucide-react';
+import { ModuleGrid } from '@/ui/ModuleGrid';
+import { Collapsible } from '@/ui/Collapsible';
+import { useSettings } from '@/core/settings/settings';
+import { currentPosition } from '@/core/geo/useGeolocation';
+import raw from './fire-AR.json';
+import { boilMinutes, regionOf, type Confidence, type FireData, type Item, type Phone, type Technique } from './fire';
+import { FireFigure } from './FireFigure';
+
+const data = raw as unknown as FireData;
+
+/** «103 (Protección Civil)» → «tel:103». */
+const telOf = (n: string) => `tel:${(n.match(/^[\d\s()+-]+/)?.[0] ?? n).replace(/[^\d+]/g, '')}`;
+
+function ConfChip({ c }: { c: Confidence }) {
+  const { t } = useTranslation();
+  return (
+    <span className={`fire-conf fire-conf-${c}`} data-testid="fire-conf">
+      {t(`fire.conf.${c}`)}
+    </span>
+  );
+}
+
+/** Fuentes de lo que se muestra en la pantalla (sin repetir), al pie. */
+function Sources({ ids }: { ids: string[] }) {
+  const { t } = useTranslation();
+  const list = data.sources.filter((s) => ids.includes(s.id));
+  if (!list.length) return null;
+  return (
+    <Collapsible id="fire-sources" title={t('fire.sources')} testId="fire-sources">
+      <ul className="hint fire-sources">
+        {list.map((s) => (
+          <li key={s.id}>
+            {s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.name}</a> : s.name}. {s.license}. {t('fire.consulted', { date: s.date })}
+          </li>
+        ))}
+      </ul>
+    </Collapsible>
+  );
+}
+const srcOf = (items: { src: string[] }[]) => [...new Set(items.flatMap((i) => i.src))];
+
+function Items({ items, testId }: { items: Item[]; testId?: string }) {
+  return (
+    <ul className="fire-items" data-testid={testId}>
+      {items.map((i, n) => (
+        <li key={n}>
+          {i.text} <ConfChip c={i.conf} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Aviso fijo de la sección: antes de encender, fijate si está prohibido. */
+export function FireNotice() {
+  return (
+    <div className="fauna-warning" data-status="vieja" role="note" data-testid="fire-notice">
+      <TriangleAlert size={18} aria-hidden /> {data.notice}
+    </div>
+  );
+}
+
+/** Elegir la provincia (para sus reglas y teléfonos); se recuerda en Ajustes. */
+function ProvincePicker() {
+  const { t } = useTranslation();
+  const value = useSettings((s) => s.settings.fireProvince);
+  const update = useSettings((s) => s.update);
+  const ids = Object.keys(data.provinces).sort((a, b) => data.provinces[a]!.name.localeCompare(data.provinces[b]!.name, 'es'));
+  return (
+    <label className="field">
+      <span>{t('fire.province')}</span>
+      <select className="select" value={value} onChange={(e) => void update({ fireProvince: e.target.value })} data-testid="fire-province">
+        <option value="">{t('fire.provinceNone')}</option>
+        {ids.map((id) => (
+          <option key={id} value={id}>
+            {data.provinces[id]!.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function PhoneList({ phones, testId }: { phones: Phone[]; testId?: string }) {
+  return (
+    <ul className="fire-phones" data-testid={testId}>
+      {phones.map((p) => (
+        <li key={p.number + p.label} className="fire-phone">
+          <a className="btn" href={telOf(p.number)}>
+            <PhoneIcon size={16} aria-hidden /> {p.number}
+          </a>
+          <span className="hint">
+            {p.label} <ConfChip c={p.conf} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Botón grande «Incendio: llamá» (100 y 911) y los teléfonos de tu provincia, si la elegiste. */
+export function FireCall() {
+  const { t } = useTranslation();
+  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
+  return (
+    <section className="fauna-warning fungi-emergency" data-status="prohibida" aria-labelledby="fire-call-title" data-testid="fire-call">
+      <h2 id="fire-call-title" className="fauna-bite-title">
+        <Flame size={18} aria-hidden /> {t('fire.call.title')}
+      </h2>
+      <p style={{ margin: 0 }}>{t('fire.call.text')}</p>
+      <div className="farm-actions">
+        <a className="btn btn-primary" href="tel:100" data-testid="fire-call-100">
+          {t('fire.call.firefighters')}
+        </a>
+        <a className="btn" href="tel:911">
+          {t('fire.call.emergencies')}
+        </a>
+      </div>
+      {prov && prov.phones.length > 0 && (
+        <>
+          <p style={{ margin: 0 }}>
+            <strong>{t('fire.call.inProvince', { province: prov.name })}</strong>
+          </p>
+          {/* En la llamada, los dos primeros (los de denuncia); el resto, en «Incendio». */}
+          <PhoneList phones={prov.phones.slice(0, 2)} testId="fire-call-province" />
+        </>
+      )}
+      <Link to="/fire/emergency">{t('fire.call.more')}</Link>
+    </section>
+  );
+}
+
+export function FireHomePage() {
+  const { t } = useTranslation();
+  return (
+    <div className="stack">
+      <h1 className="page-title">{t('sections.fire')}</h1>
+      <FireNotice />
+      <FireCall />
+      <ProvincePicker />
+      <ModuleGrid section="fire" />
+    </div>
+  );
+}
+
+function Page({ title, children, src }: { title: string; children: ReactNode; src: string[] }) {
+  return (
+    <div className="stack">
+      <h1 className="page-title">{title}</h1>
+      <FireNotice />
+      {children}
+      <Sources ids={src} />
+    </div>
+  );
+}
+
+/** Lista de técnicas (formas de armar la fogata o de encender), con su dibujo chico. */
+function TechniqueList({ kind }: { kind: 'lays' | 'methods' }) {
+  const { t } = useTranslation();
+  const list = data[kind];
+  return (
+    <Page title={t(`modules.${kind === 'lays' ? 'fireLays' : 'fireLighting'}.title`)} src={srcOf(list)}>
+      {kind === 'methods' && <p className="hint">{t('fire.methodsOrder')}</p>}
+      <ul className="fire-tech-list" data-testid={`fire-${kind}`}>
+        {list.map((x) => (
+          <li key={x.id}>
+            <Link className="fire-tech-card card" to={`/fire/${kind}/${x.id}`} data-testid={`fire-${kind}-${x.id}`}>
+              <span className="fire-tech-figure" aria-hidden>
+                <FireFigure id={x.id} small />
+              </span>
+              <span className="fire-tech-text">
+                <strong>{x.name}</strong>
+                <span className="hint">{x.use}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Page>
+  );
+}
+export const FireLaysPage = () => <TechniqueList kind="lays" />;
+export const FireLightingPage = () => <TechniqueList kind="methods" />;
+
+function TechniqueBody({ x }: { x: Technique }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <figure className="fire-figure card" data-testid="fire-figure">
+        <FireFigure id={x.id} />
+      </figure>
+      <p>
+        {x.use} <ConfChip c={x.conf} />
+      </p>
+      {x.cons && (
+        <p>
+          <strong>{t('fire.cons')}</strong> {x.cons}
+        </p>
+      )}
+      {x.parts && x.parts.length > 0 && (
+        <>
+          <h2 className="section-title">{t('fire.parts')}</h2>
+          <ul>
+            {x.parts.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h2 className="section-title">{t('fire.steps')}</h2>
+      <ol className="fire-steps" data-testid="fire-steps">
+        {x.steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      {x.page && <p className="hint">{t('fire.fmPage', { page: x.page })}</p>}
+    </>
+  );
+}
+
+export function FireTechniquePage() {
+  const { t } = useTranslation();
+  const { kind, id } = useParams();
+  const x = (kind === 'methods' ? data.methods : data.lays).find((y) => y.id === id);
+  if (!x) return <p className="muted">{t('fire.notFound')}</p>;
+  return (
+    <Page title={x.name} src={x.src}>
+      {x.aka && <p className="hint">{t('fire.aka', { names: x.aka })}</p>}
+      <TechniqueBody x={x} />
+      <Link to={kind === 'methods' ? '/fire/methods' : '/fire/lays'}>{t('fire.back')}</Link>
+    </Page>
+  );
+}
+
+/** Antes de encender: si se puede (provincia, parques, temporada), el lugar, el triángulo del fuego y los materiales. */
+export function FireBeforePage() {
+  const { t } = useTranslation();
+  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
+  const season = prov ? data.seasons.find((s) => s.provinces.includes(prov.name)) : null;
+  const items = [data.triangle, ...data.place, ...data.law, ...data.parks, ...(prov?.rules ?? [])];
+  return (
+    // Las temporadas salen del calendario del SNMF y el índice de peligro, de su mapa (sin campo de fuente propio): se acreditan acá.
+    <Page title={t('modules.fireBefore.title')} src={[...srcOf(items), ...srcOf(data.materials), 'snmfcal', 'snmfmapa']}>
+      <h2 className="section-title">{t('fire.canI')}</h2>
+      <ProvincePicker />
+      {prov ? (
+        <>
+          {prov.rules.length > 0 ? <Items items={prov.rules} testId="fire-province-rules" /> : <p className="hint">{t('fire.noProvinceRules')}</p>}
+          {season && <p>{t('fire.season', { months: season.months, region: season.region })}</p>}
+          {prov.gaps?.map((g) => (
+            <p key={g} className="hint">
+              {g}
+            </p>
+          ))}
+        </>
+      ) : (
+        <p className="hint">{t('fire.pickProvince')}</p>
+      )}
+      <h3>{t('fire.parks')}</h3>
+      <Items items={data.parks} />
+      <Collapsible id="fire-law" title={t('fire.law')}>
+        <Items items={data.law} />
+        <ul className="hint">
+          {data.seasons.map((s) => (
+            <li key={s.region}>
+              {s.region}: {s.months}
+            </li>
+          ))}
+        </ul>
+      </Collapsible>
+      <h2 className="section-title">{t('fire.place')}</h2>
+      <Items items={data.place} testId="fire-place" />
+      <h2 className="section-title">{t('fire.triangle')}</h2>
+      <p>
+        {data.triangle.text} <ConfChip c={data.triangle.conf} />
+      </p>
+      <h2 className="section-title">{t('fire.materials')}</h2>
+      {data.materials.map((m) => (
+        <div key={m.name} className="card stack" style={{ gap: 'var(--sp-1)' }}>
+          <strong>{m.name}</strong>
+          <span>{m.what}</span>
+          <span className="hint">{m.size}</span>
+          <span className="hint">{t('fire.examples', { list: m.examples.join(', ') })}</span>
+        </div>
+      ))}
+    </Page>
+  );
+}
+
+/** Lluvia, viento, nieve y altura; mantener el fuego, guardar brasas y llevarlo. */
+export function FireConditionsPage() {
+  const { t } = useTranslation();
+  const all = [...data.conditions.flatMap((c) => c.tips), ...data.keep];
+  return (
+    <Page title={t('modules.fireConditions.title')} src={[...srcOf(all), ...data.bank.src, ...data.carry.src]}>
+      {data.conditions.map((c) => (
+        <section key={c.id} className="stack" data-testid={`fire-cond-${c.id}`}>
+          <h2 className="section-title">{t(`fire.cond.${c.id}`)}</h2>
+          <Items items={c.tips} />
+        </section>
+      ))}
+      <h2 className="section-title">{t('fire.keep')}</h2>
+      <Items items={data.keep} />
+      <Collapsible id="fire-bank" title={data.bank.name}>
+        <TechniqueBody x={data.bank} />
+      </Collapsible>
+      <Collapsible id="fire-carry" title={data.carry.name}>
+        <TechniqueBody x={data.carry} />
+      </Collapsible>
+    </Page>
+  );
+}
+
+/** Leña y yesca de tu región (según la provincia elegida) y qué no quemar. */
+export function FireWoodPage() {
+  const { t } = useTranslation();
+  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
+  const [pick, setPick] = useState<string>('');
+  const auto = regionOf(data.regions, prov?.name ?? null);
+  const region = data.regions.find((r) => r.id === pick) ?? auto ?? data.regions[0]!;
+  return (
+    <Page title={t('modules.fireWood.title')} src={[...srcOf(data.woodRules), ...srcOf(region.woods), ...srcOf(region.tinder), ...srcOf(data.noBurn)]}>
+      <Items items={data.woodRules} />
+      <label className="field">
+        <span>{t('fire.region')}</span>
+        <select className="select" value={region.id} onChange={(e) => setPick(e.target.value)} data-testid="fire-region">
+          {data.regions.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {region.context && <p className="hint">{region.context}</p>}
+      <h2 className="section-title">{t('fire.woods')}</h2>
+      <ul className="fire-items" data-testid="fire-woods">
+        {region.woods.map((w) => (
+          <li key={w.name}>
+            <strong>{w.name}</strong>
+            {w.sci && <i> ({w.sci})</i>}: {w.burn} {w.restriction && <span className="hint">{w.restriction}</span>} <ConfChip c={w.conf} />
+          </li>
+        ))}
+      </ul>
+      <h2 className="section-title">{t('fire.tinder')}</h2>
+      <ul className="fire-items">
+        {region.tinder.map((w) => (
+          <li key={w.name}>
+            <strong>{w.name}</strong>: {w.burn} {w.restriction && <span className="hint">{w.restriction}</span>} <ConfChip c={w.conf} />
+          </li>
+        ))}
+      </ul>
+      <h2 className="section-title">{t('fire.noBurn')}</h2>
+      <ul className="fire-items" data-testid="fire-noburn">
+        {data.noBurn.map((n) => (
+          <li key={n.name}>
+            <strong>{n.name}</strong>: {n.why} <ConfChip c={n.conf} />
+          </li>
+        ))}
+      </ul>
+    </Page>
+  );
+}
+
+/** Apagar bien: lista para tildar (no se guarda: es para el momento), lo que nunca hay que hacer y los errores comunes. */
+export function FireOutPage() {
+  const { t } = useTranslation();
+  const [done, setDone] = useState<Set<number>>(new Set());
+  const all = [...data.out.steps, ...data.out.never, ...data.mistakes];
+  const ready = done.size === data.out.steps.length;
+  return (
+    <Page title={t('modules.fireOut.title')} src={srcOf(all)}>
+      <p className="fire-rule">
+        <strong>{data.out.rule}</strong>
+      </p>
+      <ol className="fire-checklist" data-testid="fire-out-steps">
+        {data.out.steps.map((s, i) => (
+          <li key={i}>
+            <label>
+              <input
+                type="checkbox"
+                checked={done.has(i)}
+                onChange={() =>
+                  setDone((d) => {
+                    const n = new Set(d);
+                    if (n.has(i)) n.delete(i);
+                    else n.add(i);
+                    return n;
+                  })
+                }
+              />{' '}
+              {s.text} <ConfChip c={s.conf} />
+            </label>
+          </li>
+        ))}
+      </ol>
+      {ready && (
+        <p className="ok" role="status" data-testid="fire-out-ready">
+          {t('fire.outReady')}
+        </p>
+      )}
+      <h2 className="section-title">{t('fire.never')}</h2>
+      <Items items={data.out.never} />
+      <h2 className="section-title">{t('fire.mistakes')}</h2>
+      <Items items={data.mistakes} />
+    </Page>
+  );
+}
+
+/** Hervir agua (minutos según la altura: la del GPS si la tocás), cocinar, señales, calor y carbón para filtrar. */
+export function FireUsesPage() {
+  const { t } = useTranslation();
+  const [alt, setAlt] = useState<number | null>(null);
+  const [altState, setAltState] = useState<'idle' | 'busy' | 'none'>('idle');
+  const minutes = boilMinutes(data.boil.byAltitude, alt);
+  const all = [data.boil.rule, ...data.boil.steps, ...data.cook, ...data.signals, ...data.warmth, ...data.charcoal.steps];
+  return (
+    <Page title={t('modules.fireUses.title')} src={srcOf(all)}>
+      <h2 className="section-title">{t('fire.boil')}</h2>
+      <p>
+        {data.boil.rule.text} <ConfChip c={data.boil.rule.conf} />
+      </p>
+      <div className="card stack" data-testid="fire-boil">
+        <strong data-testid="fire-boil-minutes">{t('fire.boilMinutes', { count: minutes })}</strong>
+        <span className="hint">{alt === null ? t('fire.boilNoAlt') : t('fire.boilAlt', { m: Math.round(alt) })}</span>
+        <button
+          className="btn"
+          type="button"
+          disabled={altState === 'busy'}
+          onClick={() => {
+            setAltState('busy');
+            void currentPosition()
+              .then((f) => {
+                setAlt(f.alt);
+                setAltState(f.alt === null ? 'none' : 'idle');
+              })
+              .catch(() => setAltState('none'));
+          }}
+          data-testid="fire-boil-gps"
+        >
+          <MountainSnow size={16} aria-hidden /> {t('fire.boilUseGps')}
+        </button>
+        {altState === 'none' && <span className="hint">{t('fire.boilGpsFail')}</span>}
+      </div>
+      <Items items={data.boil.steps} />
+      <h2 className="section-title">{t('fire.cook')}</h2>
+      <Items items={data.cook} />
+      <h2 className="section-title">{t('fire.signals')}</h2>
+      <Items items={data.signals} testId="fire-signals" />
+      <h2 className="section-title">{t('fire.warmth')}</h2>
+      <Items items={data.warmth} />
+      <h2 className="section-title">{t('fire.charcoal')}</h2>
+      <p className="hint">{data.charcoal.warning}</p>
+      <Items items={data.charcoal.steps} />
+    </Page>
+  );
+}
+
+/** Si se escapa tu fuego o te alcanza un incendio: lo oficial, y lo complementario con aviso de que no lo revisó un brigadista. */
+export function FireEmergencyPage() {
+  const { t } = useTranslation();
+  const prov = data.provinces[useSettings((s) => s.settings.fireProvince)];
+  const all = [...data.escaped, ...data.wildfire.official, ...data.wildfire.unreviewed, ...data.nationalPhones];
+  const phones = useMemo(() => data.nationalPhones, []);
+  return (
+    <Page title={t('modules.fireEmergency.title')} src={srcOf(all)}>
+      <FireCall />
+      <h2 className="section-title">{t('fire.escaped')}</h2>
+      <Items items={data.escaped} testId="fire-escaped" />
+      <h2 className="section-title">{t('fire.wildfire')}</h2>
+      <Items items={data.wildfire.official} testId="fire-wildfire" />
+      <div className="fauna-warning" data-status="vieja" role="note" data-testid="fire-unreviewed">
+        <TriangleAlert size={18} aria-hidden /> {t('fire.unreviewed')}
+      </div>
+      <Items items={data.wildfire.unreviewed} />
+      <h2 className="section-title">{t('fire.phones')}</h2>
+      <PhoneList phones={phones} testId="fire-national-phones" />
+      <ProvincePicker />
+      {prov && (
+        <>
+          <PhoneList phones={prov.phones} />
+          {prov.gaps?.map((g) => (
+            <p key={g} className="hint">
+              {g}
+            </p>
+          ))}
+        </>
+      )}
+    </Page>
+  );
+}

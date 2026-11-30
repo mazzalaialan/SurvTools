@@ -39,11 +39,11 @@ import {
   ClipboardList,
   Tags,
   Triangle,
-  Warehouse, Fish, ListChecks, LifeBuoy, Scale, Shirt, Timer, Metronome, Waves, History, GitCompareArrows } from 'lucide-react';
+  Warehouse, Fish, ListChecks, LifeBuoy, Scale, Shirt, Timer, Metronome, Waves, History, GitCompareArrows, Flame, FlameKindling, CloudRain, TreePine, Droplets, Siren, ShieldCheck } from 'lucide-react';
 import type { Capability, CapabilityMap } from '@/core/capabilities/capabilities';
 
 /** En el orden en que se muestran en Inicio. */
-export const SECTIONS = ['firstAid', 'orientation', 'weather', 'training', 'documents', 'inventory', 'knots', 'garden', 'farm', 'fishing', 'fauna', 'library'] as const;
+export const SECTIONS = ['firstAid', 'orientation', 'weather', 'training', 'documents', 'inventory', 'knots', 'fire', 'garden', 'farm', 'fishing', 'fauna', 'library'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export interface ModuleDef {
@@ -104,6 +104,15 @@ export const MODULES: ModuleDef[] = [
   { id: 'ropes', section: 'knots', icon: Spool, implemented: true, path: '/knots/ropes' },
   { id: 'carabiners', section: 'knots', icon: Link2, implemented: true, path: '/knots/carabiners' },
   { id: 'knotGlossary', section: 'knots', icon: BookA, implemented: true, path: '/knots/glossary' },
+  // Fuego (sección nueva, pedido del dueño, 2026-11-30): antes de encender primero (¿se puede?), después armar, encender y apagar.
+  { id: 'fireBefore', section: 'fire', icon: ShieldCheck, implemented: true, path: '/fire/before' },
+  { id: 'fireLays', section: 'fire', icon: FlameKindling, implemented: true, path: '/fire/lays' },
+  { id: 'fireLighting', section: 'fire', icon: Flame, implemented: true, path: '/fire/methods' },
+  { id: 'fireConditions', section: 'fire', icon: CloudRain, implemented: true, path: '/fire/conditions' },
+  { id: 'fireWood', section: 'fire', icon: TreePine, implemented: true, path: '/fire/wood' },
+  { id: 'fireOut', section: 'fire', icon: Droplets, implemented: true, path: '/fire/out' },
+  { id: 'fireUses', section: 'fire', icon: CalendarDays, implemented: true, path: '/fire/uses' },
+  { id: 'fireEmergency', section: 'fire', icon: Siren, implemented: true, path: '/fire/emergency' },
   // Pesca: Especies primero y Crustáceos y moluscos segundo (pedido del dueño, 2026-11-30).
   { id: 'fishingSpecies', section: 'fishing', icon: Fish, implemented: true, path: '/fishing/species' },
   { id: 'fishingShellfish', section: 'fishing', icon: Shell, implemented: true, path: '/fishing/shellfish' },

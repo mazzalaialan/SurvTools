@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test';
+
+// Sección Fuego (pedido del dueño, 2026-11-30): datos dentro de la app (sin paquete), aviso fijo y llamada, provincia elegida con sus
+// teléfonos, técnicas paso a paso, apagar como lista y el hervido según la altura.
+const PASSWORD = 'prueba-segura-123';
+
+test('fuego: aviso y llamada, provincia con sus teléfonos, una fogata paso a paso, apagar bien e incendio con aviso', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
+
+  await page.goto('/#/fire');
+  await expect(page.getByTestId('fire-notice')).toBeVisible();
+  await expect(page.getByTestId('fire-call-100')).toHaveAttribute('href', 'tel:100');
+  // Con la provincia elegida aparecen sus teléfonos en la llamada (Río Negro: 103 y la central del SPLIF).
+  await page.getByTestId('fire-province').selectOption('rio-negro');
+  await expect(page.getByTestId('fire-call-province')).toContainText('103');
+
+  // Armar la fogata: el tipi con sus pasos.
+  await page.locator('main').getByRole('link', { name: /Armar la fogata/ }).click();
+  await page.getByTestId('fire-lays-tipi').click();
+  await expect(page.getByTestId('fire-steps').locator('li').first()).toBeVisible();
+
+  // Apagar bien: al tildar todos los pasos, el aviso de listo.
+  await page.goto('/#/fire/out');
+  const boxes = page.getByTestId('fire-out-steps').getByRole('checkbox');
+  await expect(boxes.first()).toBeVisible();
+  for (let i = 0; i < (await boxes.count()); i++) await boxes.nth(i).check();
+  await expect(page.getByTestId('fire-out-ready')).toBeVisible();
+
+  // Usos: sin altura, el hervido más largo (3 minutos).
+  await page.goto('/#/fire/uses');
+  await expect(page.getByTestId('fire-boil-minutes')).toContainText('3 minutos');
+
+  // Incendio: lo complementario va con el aviso de que no lo revisó un brigadista.
+  await page.goto('/#/fire/emergency');
+  await expect(page.getByTestId('fire-unreviewed')).toBeVisible();
+  await expect(page.getByTestId('fire-national-phones')).toContainText('911');
+});
