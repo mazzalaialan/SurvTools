@@ -2125,5 +2125,27 @@
    ]
   ],
   "approx": "río Malengüena de las cartas del IGN, dibujado como línea recta entre su naciente y su desembocadura"
+ },
+ "tdf-rasmussen-rio": {
+  "name": "Río Rasmunssen",
+  "why": "En OSM está escrito «Río Rasmunssen» (relation/10297844, wikidata Q21846446: río Bellavista en Argentina, Rasmussen en Chile), afluente del río Grande. Ubicado el 2026-11-29."
+ },
+ "tdf-palacios-laguna": {
+  "at": [
+   -68.012,
+   -54.6005
+  ],
+  "point": true,
+  "approx": true,
+  "why": "Bahía cerrada de la costa sur del lago Fagnano, la del oeste (tiene el muelle en el sector noroeste, como dice el reglamento); sin polígono en OSM. Nombre asignado por deducción (2026-11-29), confirmar con la provincia."
+ },
+ "tdf-bombilla-laguna": {
+  "at": [
+   -67.9867,
+   -54.6013
+  ],
+  "point": true,
+  "approx": true,
+  "why": "Bahía cerrada de la costa sur del lago Fagnano, la del este (boca al noroeste: «sector oeste… para acceder al Fagnano»); sin polígono en OSM. Nombre asignado por deducción (2026-11-29), confirmar con la provincia."
  }
 }
