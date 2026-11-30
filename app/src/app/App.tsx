@@ -123,6 +123,8 @@ const FireWoodPage = page(() => import('@/modules/fire/FirePages').then((m) => (
 const FireOutPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireOutPage })));
 const FireUsesPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireUsesPage })));
 const FireEmergencyPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireEmergencyPage })));
+const TrapsPage = page(() => import('@/modules/fauna/TrapsPages').then((m) => ({ default: m.TrapsPage })));
+const TrapPage = page(() => import('@/modules/fauna/TrapsPages').then((m) => ({ default: m.TrapPage })));
 const FungiListPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiListPage })));
 const FungusDetailPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungusDetailPage })));
 const FungiZonePage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiZonePage })));
@@ -281,6 +283,8 @@ const router = createHashRouter([
       { path: '/fire/emergency', element: <FireEmergencyPage /> },
       { path: '/fire/:kind/:id', element: <FireTechniquePage /> },
       { path: '/fauna', element: <FaunaHomePage /> },
+      { path: '/fauna/traps', element: <TrapsPage /> },
+      { path: '/fauna/traps/:id', element: <TrapPage /> },
       { path: '/fauna/zone', element: <FaunaZonePage /> },
       { path: '/fauna/provinces', element: <FaunaProvincesPage /> },
       { path: '/fauna/p/:slug', element: <FaunaProvincePage /> },

@@ -123,6 +123,8 @@ export const MODULES: ModuleDef[] = [
   { id: 'faunaSpecies', section: 'fauna', icon: PawPrint, implemented: true, path: '/fauna/species' },
   { id: 'faunaZone', section: 'fauna', icon: MapPin, implemented: true, path: '/fauna/zone' },
   { id: 'faunaProvinces', section: 'fauna', icon: MapIcon, implemented: true, path: '/fauna/provinces' },
+  // Trampas de supervivencia (decisión del dueño, 2026-11-30): en Fauna, junto a la caza autorizada; solo en una emergencia real.
+  { id: 'faunaTraps', section: 'fauna', icon: Lasso, implemented: true, path: '/fauna/traps' },
   // Urgencias primero (decisión del dueño): con un animal enfermo de noche es lo que se busca.
   { id: 'farmVet', section: 'farm', icon: Stethoscope, implemented: true, path: '/farm/vet' },
   { id: 'farmSpecies', section: 'farm', icon: Egg, implemented: true, path: '/farm/species' },
