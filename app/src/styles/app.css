@@ -8102,3 +8102,16 @@ li.small .muted {
     padding-inline: 2px;
   }
 }
+
+/* Encabezado: nombre corto solo en pantallas muy angostas (ver Shell.tsx). */
+.topbar-title-short {
+  display: none;
+}
+@media (max-width: 360px) {
+  .topbar-title-full {
+    display: none;
+  }
+  .topbar-title-short {
+    display: inline;
+  }
+}

@@ -121,7 +121,12 @@ export function Shell() {
           <BackButton />
           <Link className="topbar-home" to="/" data-testid="topbar-home">
             <BrandMark />
-            <p className="topbar-title">{t('app.name')}</p>
+            {/* En pantallas muy angostas (360 px o menos) va solo «VikArg»: el nombre completo ocupaba tres líneas y dejaba poco lugar
+                (revisión en el celular, 2026-11-30; en celulares comunes, como el del dueño, queda el nombre completo). */}
+            <p className="topbar-title">
+              <span className="topbar-title-full">{t('app.name')}</span>
+              <span className="topbar-title-short">{t('app.shortName')}</span>
+            </p>
           </Link>
           {/* Canal de YouTube: solo con lugar (web y tablet); en el celular está en Acerca de. */}
           <a className="icon-btn topbar-youtube" href={YOUTUBE_URL} target="_blank" rel="noreferrer" aria-label={t('about.youtube')} title={t('about.youtube')} data-testid="topbar-youtube">

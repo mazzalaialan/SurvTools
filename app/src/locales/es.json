@@ -12,6 +12,7 @@
   },
   "app": {
     "name": "Herramientas de Supervivencia por VikArg",
+    "shortName": "VikArg",
     "motto": "Hay que estar listo para que no te agarre un imprevisto"
   },
   "common": {"undo": "Deshacer", 

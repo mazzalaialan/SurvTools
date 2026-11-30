@@ -12,6 +12,7 @@
  },
  "app": {
   "name": "Ferramentas de Sobrevivência por VikArg",
+  "shortName": "VikArg",
   "motto": "É preciso estar pronto para que um imprevisto não pegue você de surpresa"
  },
  "common": {"undo": "Desfazer", 
