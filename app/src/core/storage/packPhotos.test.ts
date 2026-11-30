@@ -18,3 +18,16 @@ describe('fotos de los paquetes', () => {
     expect(photoDirsOf(['AR.json', 'parks-AR.json'])).toEqual([]);
   });
 });
+
+describe('lista de fotos de los paquetes (src/core/storage/pack-photos.json)', () => {
+  it('coincide con las fotos de public/ (si falla: `npm run data-sizes`)', async () => {
+    const { readdirSync, statSync } = await import('node:fs');
+    const list = (await import('./pack-photos.json')).default as unknown as Record<string, Record<string, [string, number]>>;
+    for (const dir of ['plants', 'fungi', 'fauna', 'fish']) {
+      const pub = new URL(`../../../public/${dir}/`, import.meta.url);
+      const real = readdirSync(pub).filter((f) => statSync(new URL(f, pub)).isFile());
+      expect(Object.keys(list[dir] ?? {}).sort(), dir).toEqual(real.sort());
+      for (const f of real) expect(list[dir]![f]![1], `${dir}/${f}`).toBe(statSync(new URL(f, pub)).size);
+    }
+  });
+});

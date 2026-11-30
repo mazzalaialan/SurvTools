@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { zipSync } from 'fflate';
+
+// Las fotos de la «versión de la app»: se cambian entre pruebas para simular una actualización.
+const manifest: { fauna: Record<string, [string, number]> } = { fauna: {} };
+vi.mock('./pack-photos.json', () => ({ default: manifest }));
+vi.mock('@/modules/emergency/data-sizes.json', () => ({ default: { 'fauna-fotos.zip': 3000 } }));
+
+/** Cache Storage mínimo en memoria. */
+function fakeCaches() {
+  const store = new Map<string, string>();
+  const cache = {
+    match: async (url: string) => (store.has(url) ? new Response(store.get(url)!) : undefined),
+    put: async (url: string, res: Response) => void store.set(url, await res.text()),
+    delete: async (url: string) => store.delete(url),
+    keys: async () => [...store.keys()].map((url) => ({ url })),
+  };
+  vi.stubGlobal('caches', { open: async () => cache });
+  return store;
+}
+
+const enc = (s: string) => new TextEncoder().encode(s);
+const photo = (name: string) => new URL(`${import.meta.env.BASE_URL}fauna/${name}`, 'https://app.test/').href;
+
+/** La red: el ZIP con las fotos dadas y cada foto suelta. Guarda qué se pidió; `failAfter` corta la conexión después de N fotos. */
+function fakeNet(photos: Record<string, string>, failAfter = Infinity) {
+  const asked: string[] = [];
+  let served = 0;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      asked.push(url);
+      if (url.endsWith('data/fauna-fotos.zip')) return new Response(zipSync(Object.fromEntries(Object.entries(photos).map(([n, v]) => [n, enc(v)]))));
+      const name = url.split('/').pop()!;
+      if (!(name in photos)) return new Response('no', { status: 404 });
+      if (served++ >= failAfter) throw new Error('sin conexión');
+      return new Response(photos[name], { headers: { 'content-type': 'image/webp' } });
+    }),
+  );
+  return asked;
+}
+
+describe('fotos de un paquete: solo lo que falta', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.stubGlobal('location', { href: 'https://app.test/' });
+    vi.stubGlobal('Capacitor', undefined);
+  });
+
+  it('la primera vez baja el ZIP; después, solo la foto que cambió y borra la que ya no está', async () => {
+    const store = fakeCaches();
+    manifest.fauna = { 'a.webp': ['h1', 1000], 'b.webp': ['h2', 1000], 'c.webp': ['h3', 1000] };
+    let asked = fakeNet({ 'a.webp': 'A', 'b.webp': 'B', 'c.webp': 'C' });
+    const { syncPackPhotos, pendingPhotos } = await import('./packPhotos');
+    expect((await pendingPhotos('fauna')).full).toBe(true);
+    expect(await syncPackPhotos('fauna')).toBe(3);
+    expect(asked).toHaveLength(1);
+    expect(store.get(photo('b.webp'))).toBe('B');
+    expect(await pendingPhotos('fauna')).toEqual({ full: false, names: [], removed: [], bytes: 0 });
+
+    // Nueva versión: cambia «b», sale «c», entra «d».
+    manifest.fauna = { 'a.webp': ['h1', 1000], 'b.webp': ['h2-nueva', 400], 'd.webp': ['h4', 300] };
+    asked = fakeNet({ 'a.webp': 'A', 'b.webp': 'B2', 'd.webp': 'D' });
+    expect(await pendingPhotos('fauna')).toEqual({ full: false, names: ['b.webp', 'd.webp'], removed: ['c.webp'], bytes: 700 });
+    expect(await syncPackPhotos('fauna')).toBe(2);
+    expect(asked.map((u) => u.split('/').pop())).toEqual(['b.webp', 'd.webp']);
+    expect(store.get(photo('b.webp'))).toBe('B2');
+    expect(store.has(photo('c.webp'))).toBe(false);
+  });
+
+  it('si se corta a la mitad, la próxima vez sigue con lo que falta', async () => {
+    fakeCaches();
+    manifest.fauna = { 'a.webp': ['h1', 100] };
+    fakeNet({ 'a.webp': 'A' });
+    const { syncPackPhotos, pendingPhotos } = await import('./packPhotos');
+    await syncPackPhotos('fauna');
+    // Entran 12 fotos nuevas chicas (menos de la mitad del ZIP): van de a una; la conexión se corta después de 10.
+    const nuevas = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`n${i}.webp`, [`x${i}`, 50] as [string, number]]));
+    manifest.fauna = { 'a.webp': ['h1', 100], ...nuevas };
+    const net = { 'a.webp': 'A', ...Object.fromEntries(Object.keys(nuevas).map((n) => [n, n])) };
+    fakeNet(net, 10);
+    await expect(syncPackPhotos('fauna')).rejects.toThrow();
+    expect((await pendingPhotos('fauna')).names).toEqual(['n10.webp', 'n11.webp']);
+    const asked = fakeNet(net);
+    expect(await syncPackPhotos('fauna')).toBe(2);
+    expect(asked).toHaveLength(2);
+  });
+});

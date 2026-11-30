@@ -1,5 +1,5 @@
 import { COUNTRIES, useSettings, type BrSector, type Country } from '@/core/settings/settings';
-import { downloadPackPhotos, PACK_PHOTO_DIRS, photosZip, removePackPhotos, storedPhotosBytes, type PackPhotoDir } from '@/core/storage/packPhotos';
+import { PACK_PHOTO_DIRS, pendingPhotos, photosZip, removePackPhotos, syncPackPhotos, type PackPhotoDir } from '@/core/storage/packPhotos';
 import { sectorFiles } from './sectors';
 import { fileStates, hasDataFile } from './dataFile';
 import { SERVICE_CATEGORIES } from './services';
@@ -72,29 +72,31 @@ export function photoDirsOf(files: string[]): PackPhotoDir[] {
 }
 
 /**
- * Cómo está un paquete que se baja aparte (pesca, fauna, plantas): sus archivos de datos y sus fotos. Si las fotos faltan o cambiaron
- * (el ZIP pesa distinto), el paquete queda «para actualizar» y el peso a bajar las incluye.
+ * Cómo está un paquete que se baja aparte (pesca, fauna, plantas): sus archivos de datos y sus fotos. Si faltan fotos o cambió alguna
+ * (por su huella, ver core/storage/packPhotos.ts), el paquete queda «para actualizar» y el peso a bajar incluye solo esas.
  */
 async function packState(all: string[], force: boolean): Promise<{ state: PackState; bytes: number; total: number } | null> {
   if (!all.length) return null;
   const states = await fileStates(all, force);
   const files = all.filter((f) => states[f] !== 'ok');
   const dirs = photoDirsOf(all);
-  const stored = await Promise.all(dirs.map((d) => storedPhotosBytes(d)));
-  const photos = dirs.filter((d, i) => stored[i] !== fileBytes(photosZip(d)));
-  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length || photos.length ? 'outdated' : 'ready';
-  const zips = (ds: PackPhotoDir[]) => ds.reduce((n, d) => n + fileBytes(photosZip(d)), 0);
-  return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0) + zips(photos), total: all.reduce((n, f) => n + fileBytes(f), 0) + zips(dirs) };
+  const photos = await pendingPhotosOf(all);
+  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length || photos.dirs.length ? 'outdated' : 'ready';
+  const zips = dirs.reduce((n, d) => n + fileBytes(photosZip(d)), 0);
+  return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0) + photos.bytes, total: all.reduce((n, f) => n + fileBytes(f), 0) + zips };
 }
 
-/** Baja las fotos de un paquete que falten o hayan cambiado. Devuelve cuántas carpetas bajó. */
+/** Las carpetas de fotos de estos archivos que tienen algo para bajar (o borrar), y cuánto pesa lo que falta. */
+export async function pendingPhotosOf(files: string[]): Promise<{ dirs: PackPhotoDir[]; bytes: number }> {
+  const dirs = photoDirsOf(files);
+  const p = await Promise.all(dirs.map((d) => pendingPhotos(d)));
+  return { dirs: dirs.filter((_, i) => p[i]!.names.length || p[i]!.removed.length), bytes: p.reduce((n, x) => n + x.bytes, 0) };
+}
+
+/** Baja las fotos de un paquete que falten o hayan cambiado (solo esas; la primera vez, el ZIP entero). Devuelve cuántas bajó. */
 export async function downloadPhotosOf(files: string[]): Promise<number> {
   let n = 0;
-  for (const d of photoDirsOf(files)) {
-    if ((await storedPhotosBytes(d)) === fileBytes(photosZip(d))) continue;
-    await downloadPackPhotos(d);
-    n++;
-  }
+  for (const d of photoDirsOf(files)) n += await syncPackPhotos(d);
   return n;
 }
 

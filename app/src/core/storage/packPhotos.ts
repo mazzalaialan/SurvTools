@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { unzipSync } from 'fflate';
 import { PUBLIC_APP_URL } from '@/core/appUrl';
 import { isNativePlatform } from '@/core/platform';
+import SIZES from '@/modules/emergency/data-sizes.json';
+import MANIFEST from './pack-photos.json';
 
 /**
  * Fotos de los paquetes que se bajan aparte (Plantas silvestres, Hongos, Fauna, Pesca): viajan en un ZIP junto con su paquete
@@ -17,18 +19,57 @@ export const photosZip = (dir: PackPhotoDir) => `${dir}-fotos.zip`;
 
 const base = () => import.meta.env.BASE_URL;
 const photoUrl = (dir: string, name: string) => new URL(`${base()}${dir}/${name}`, location.href).href;
-/** Marca de que las fotos de una carpeta están completas, con el peso del ZIP del que salieron (si cambia, hay fotos nuevas). */
-const doneUrl = (dir: PackPhotoDir) => new URL(`${base()}${dir}/.fotos-completas`, location.href).href;
+/**
+ * Lista de las fotos guardadas de una carpeta (nombre → [huella, bytes]), la misma forma que `pack-photos.json`. Se va escribiendo a
+ * medida que baja cada foto: si la descarga se corta, la próxima sigue con lo que falta.
+ */
+const storedUrl = (dir: PackPhotoDir) => new URL(`${base()}${dir}/.fotos-guardadas.json`, location.href).href;
+type PhotoList = Record<string, [string, number]>;
+/** Las fotos que tiene esta versión de la app (scripts/pack-photos.mjs). */
+export const currentPhotos = (dir: PackPhotoDir): PhotoList => (MANIFEST as unknown as Record<string, PhotoList>)[dir] ?? {};
+const zipBytes = (dir: PackPhotoDir): number => (SIZES as Record<string, number>)[photosZip(dir)] ?? 0;
+/** Si lo que falta pasa de esta parte del ZIP, conviene bajar el ZIP entero (un pedido en lugar de cientos). */
+const ZIP_WHEN = 0.6;
+
+async function storedPhotos(dir: PackPhotoDir): Promise<PhotoList> {
+  if (!('caches' in globalThis)) return {};
+  try {
+    const res = await (await caches.open(PHOTO_CACHE)).match(storedUrl(dir));
+    const d = res ? ((await res.json()) as unknown) : null;
+    return d && typeof d === 'object' && !Array.isArray(d) ? (d as PhotoList) : {};
+  } catch {
+    return {};
+  }
+}
+const saveStored = (cache: Cache, dir: PackPhotoDir, list: PhotoList) => cache.put(storedUrl(dir), new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } }));
+
+/**
+ * Qué falta bajar de una carpeta: las fotos nuevas o cambiadas (por su huella) y su peso, y las que ya no están. La primera vez, o si
+ * falta casi todo, el ZIP entero (`full`).
+ */
+export async function pendingPhotos(dir: PackPhotoDir): Promise<{ full: boolean; names: string[]; removed: string[]; bytes: number }> {
+  const cur = currentPhotos(dir);
+  const st = await storedPhotos(dir);
+  const names = Object.keys(cur).filter((n) => st[n]?.[0] !== cur[n]![0]);
+  const removed = Object.keys(st).filter((n) => !cur[n]);
+  const bytes = names.reduce((t, n) => t + cur[n]![1], 0);
+  const full = names.length > 0 && (!Object.keys(st).length || bytes > ZIP_WHEN * zipBytes(dir));
+  return { full, names, removed, bytes: full ? zipBytes(dir) : bytes };
+}
+
+const typeOf = (name: string) => (name.endsWith('.webp') ? 'image/webp' : name.endsWith('.png') ? 'image/png' : name.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream');
+const putPhoto = (cache: Cache, dir: PackPhotoDir, name: string, bytes: Uint8Array) =>
+  cache.put(photoUrl(dir, name), new Response(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: typeOf(name) }), { headers: { 'content-type': typeOf(name) } }));
 
 /** Los bytes del ZIP: de la propia app (web) o de la web publicada (la APK no los trae). */
 async function fetchZip(file: string): Promise<Uint8Array> {
   const urls = [new URL(`${base()}data/${file}`, location.href).href, ...(isNativePlatform() ? [`${PUBLIC_APP_URL}data/${file}`] : [])];
   for (const url of urls) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-      // Capacitor puede contestar la página de inicio a un archivo que no existe: un ZIP empieza con «PK».
+      const res = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(120_000) });
       if (!res.ok) continue;
       const buf = new Uint8Array(await res.arrayBuffer());
+      // Capacitor puede contestar la página de inicio a un archivo que no existe: un ZIP empieza con «PK».
       if (buf[0] === 0x50 && buf[1] === 0x4b) return buf;
     } catch {
       /* se prueba la siguiente */
@@ -37,21 +78,56 @@ async function fetchZip(file: string): Promise<Uint8Array> {
   throw new Error('photos-unavailable');
 }
 
-/** Baja y guarda las fotos de un paquete (reemplaza las que hubiera). */
-export async function downloadPackPhotos(dir: PackPhotoDir): Promise<number> {
-  if (!('caches' in globalThis)) return 0;
-  const zip = await fetchZip(photosZip(dir));
-  const files = unzipSync(zip);
-  await removePackPhotos(dir);
-  const cache = await caches.open(PHOTO_CACHE);
-  let n = 0;
-  for (const [name, bytes] of Object.entries(files)) {
-    if (!bytes.length || name.endsWith('/')) continue;
-    const type = name.endsWith('.webp') ? 'image/webp' : name.endsWith('.png') ? 'image/png' : name.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream';
-    await cache.put(photoUrl(dir, name), new Response(new Blob([bytes as Uint8Array<ArrayBuffer>], { type }), { headers: { 'content-type': type } }));
-    n++;
+/** Una foto suelta: de la propia app (web) o de la web publicada (la APK no las trae). */
+async function fetchPhoto(dir: PackPhotoDir, name: string): Promise<Uint8Array> {
+  const urls = isNativePlatform() ? [`${PUBLIC_APP_URL}${dir}/${name}`] : [photoUrl(dir, name)];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(60_000) });
+      // Capacitor puede contestar la página de inicio a un archivo que no existe: tiene que ser una imagen.
+      if (res.ok && (res.headers.get('content-type') ?? '').startsWith('image/')) return new Uint8Array(await res.arrayBuffer());
+    } catch {
+      /* se prueba la siguiente */
+    }
   }
-  await cache.put(doneUrl(dir), new Response(String(zip.length)));
+  throw new Error('photo-unavailable');
+}
+
+/**
+ * Deja al día las fotos de un paquete: la primera vez baja el ZIP entero; después, solo las fotos nuevas o cambiadas, de a una, y borra
+ * las que ya no están. Devuelve cuántas fotos bajó.
+ */
+export async function syncPackPhotos(dir: PackPhotoDir): Promise<number> {
+  if (!('caches' in globalThis)) return 0;
+  const p = await pendingPhotos(dir);
+  if (!p.names.length && !p.removed.length) return 0;
+  const cache = await caches.open(PHOTO_CACHE);
+  const cur = currentPhotos(dir);
+  const list = await storedPhotos(dir);
+  let n = 0;
+  if (p.full) {
+    const files = unzipSync(await fetchZip(photosZip(dir)));
+    for (const [name, bytes] of Object.entries(files)) {
+      if (!bytes.length || name.endsWith('/')) continue;
+      await putPhoto(cache, dir, name, bytes);
+      if (cur[name]) list[name] = cur[name];
+      n++;
+    }
+    await saveStored(cache, dir, list);
+  } else {
+    for (const name of p.names) {
+      await putPhoto(cache, dir, name, await fetchPhoto(dir, name));
+      list[name] = cur[name]!;
+      n++;
+      // Se guarda el avance foto por foto: si se corta, la próxima vez sigue desde acá.
+      await saveStored(cache, dir, list);
+    }
+  }
+  for (const name of p.removed) {
+    await cache.delete(photoUrl(dir, name));
+    delete list[name];
+  }
+  await saveStored(cache, dir, list);
   forgetResolved(dir);
   return n;
 }
@@ -63,13 +139,6 @@ export async function removePackPhotos(dir: PackPhotoDir): Promise<void> {
   const prefix = new URL(`${base()}${dir}/`, location.href).href;
   for (const req of await cache.keys()) if (req.url.startsWith(prefix)) await cache.delete(req);
   forgetResolved(dir);
-}
-
-/** Peso del ZIP del que salieron las fotos guardadas de un paquete (0 si no están guardadas). */
-export async function storedPhotosBytes(dir: PackPhotoDir): Promise<number> {
-  if (!('caches' in globalThis)) return 0;
-  const res = await (await caches.open(PHOTO_CACHE)).match(doneUrl(dir)).catch(() => undefined);
-  return res ? Number(await res.text()) || 0 : 0;
 }
 
 /** Direcciones ya resueltas (una por foto, para no crear un objeto por cada vez que se muestra). */

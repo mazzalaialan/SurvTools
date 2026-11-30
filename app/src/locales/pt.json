@@ -1,4 +1,5 @@
 {
+  "photosUpdate": {"title": "Há fotos novas de {{packs}} ({{size}})", "hint": "As que você já tem continuam aparecendo. Com Wi-Fi elas baixam sozinhas.", "yes": "Baixar", "dir": {"plants": "Plantas silvestres", "fungi": "Cogumelos", "fauna": "Fauna", "fish": "Pesca"}},
   "androidApp": {"title": "Usa Android? Baixe o app", "text": "No app para Android, a gravação do percurso continua com a tela apagada ou enquanto você usa outro app. No navegador, o telefone pode interrompê-la. O app funciona sem conexão e usa os mesmos dados de backup.", "install": "É um arquivo APK de uns 80 MB. O Android vai pedir permissão para instalar apps pelo navegador: aceite só para este download.", "get": "Baixar o app para Android (APK)", "later": "Agora não", "line": "Para gravar com a tela apagada, use o app para Android."},
   "libraryStatus": {"status_one": "{{count}} livro baixado · {{size}} neste dispositivo", "status_other": "{{count}} livros baixados · {{size}} neste dispositivo", "empty": "Você ainda não baixou livros: toque em «Livros» para escolher quais ler sem conexão."},
  "backupReminder": {

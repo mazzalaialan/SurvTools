@@ -23,7 +23,7 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await expect(page.getByTestId('plants-pack-offer')).toBeVisible();
   await page.getByTestId('plants-pack-get').click();
   // Lista: aviso fijo, filtro de venenosas y búsqueda.
-  await expect(page.getByTestId('plants-notice')).toBeVisible();
+  await expect(page.getByTestId('plants-notice')).toBeVisible({ timeout: 30_000 }); // baja también las fotos (unos 20 MB)
   await page.getByTestId('plants-kind-poison').click();
   await expect(page.getByTestId('plants-poison').getByRole('link').first()).toBeVisible();
   await expect(page.getByTestId('plants-edible')).toHaveCount(0);

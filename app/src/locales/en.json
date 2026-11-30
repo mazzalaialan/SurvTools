@@ -1,4 +1,5 @@
 {
+  "photosUpdate": {"title": "New photos for {{packs}} ({{size}})", "hint": "The ones you have still show. On Wi-Fi they download by themselves.", "yes": "Download them", "dir": {"plants": "Wild plants", "fungi": "Mushrooms", "fauna": "Wildlife", "fish": "Fishing"}},
   "androidApp": {"title": "On Android? Get the app", "text": "In the Android app, recording keeps going with the screen off or while you use another app. In the browser, the phone may stop it. The app works offline too and uses your same backup data.", "install": "It is an APK file of about 80 MB. Android will ask for permission to install apps from the browser: allow it just for this download.", "get": "Download the Android app (APK)", "later": "Not now", "line": "To record with the screen off, use the Android app."},
   "libraryStatus": {"status_one": "{{count}} book downloaded · {{size}} on this device", "status_other": "{{count}} books downloaded · {{size}} on this device", "empty": "No books downloaded yet: tap “Books” to choose which to read offline."},
   "backupReminder": {

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Download, Map as MapIcon, MapPin } from 'lucide-react';
+import { Download, Image as ImageIcon, Map as MapIcon, MapPin } from 'lucide-react';
 import { useSettings } from '@/core/settings/settings';
 import { prefetchCountry } from './country';
 import { downloadSector } from './countryDelete';
-import { declineDownload, downloadSectorFor, lastDetectedLocation, refreshOffer, useCountryNotices } from './countryAutomation';
-import { formatBytes } from './countryDownload';
+import { declineDownload, declinePhotos, downloadSectorFor, lastDetectedLocation, refreshOffer, useCountryNotices } from './countryAutomation';
+import { downloadPhotosOf, formatBytes } from './countryDownload';
 
 /**
  * Avisos arriba de la app cuando se detecta que estás en otro país: ofrecer cambiar el país de la app y, si no hay Wi-Fi seguro,
@@ -14,7 +14,7 @@ import { formatBytes } from './countryDownload';
  */
 export function CountryNotices() {
   const { t, i18n } = useTranslation();
-  const { offer, ask, mapOffer } = useCountryNotices();
+  const { offer, ask, mapOffer, photosAsk } = useCountryNotices();
   const mapDismissed = useSettings((s) => s.settings.mapOfferDismissed);
   const navigate = useNavigate();
   const country = useSettings((s) => s.settings.country);
@@ -23,7 +23,7 @@ export function CountryNotices() {
   const [busy, setBusy] = useState(false);
   const name = (c: string) => t(`country.${c}`);
 
-  if (!offer && !ask && !mapOffer) return null;
+  if (!offer && !ask && !mapOffer && !photosAsk) return null;
   return (
     <div className="rain-notices" role="status" data-testid="country-notices">
       {offer && (
@@ -127,6 +127,49 @@ export function CountryNotices() {
               useCountryNotices.setState({ ask: null });
             }}
             data-testid="country-download-no"
+          >
+            {t('countryDownload.no')}
+          </button>
+        </div>
+      )}
+      {photosAsk && (
+        <div className="rain-notice country-notice" data-testid="photos-update-ask">
+          <ImageIcon size={20} aria-hidden />
+          <span className="update-text">
+            <strong>
+              {t('photosUpdate.title', {
+                packs: [...new Set(photosAsk.dirs.map((d) => t(`photosUpdate.dir.${d}`)))].join(', '),
+                size: formatBytes(photosAsk.bytes, i18n.language),
+              })}
+            </strong>
+            <span className="hint">{t('photosUpdate.hint')}</span>
+          </span>
+          <button
+            className="btn btn-primary"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setBusy(true);
+              void downloadPhotosOf(photosAsk.files)
+                .catch(() => 0)
+                .finally(() => {
+                  setBusy(false);
+                  useCountryNotices.setState({ photosAsk: null });
+                });
+            }}
+            data-testid="photos-update-yes"
+          >
+            {busy ? t('countryDownload.busy') : t('photosUpdate.yes')}
+          </button>
+          <button
+            className="btn"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              declinePhotos(photosAsk.dirs, photosAsk.bytes);
+              useCountryNotices.setState({ photosAsk: null });
+            }}
+            data-testid="photos-update-no"
           >
             {t('countryDownload.no')}
           </button>

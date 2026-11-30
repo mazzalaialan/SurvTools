@@ -5,7 +5,8 @@ import { useSettings, type BrSector, type Country } from '@/core/settings/settin
 import { distanceMeters } from '@/core/geo/geo';
 import { useMapZones } from '@/modules/maps/store';
 import { loadBorders } from './borders';
-import { countryFiles, downloadPhotosOf, downloadsSilently, faunaFiles, fishFiles, networkInfo, plantsFiles, sectorPackState } from './countryDownload';
+import { countryFiles, downloadPhotosOf, downloadsSilently, faunaFiles, fishFiles, networkInfo, pendingPhotosOf, plantsFiles, sectorPackState } from './countryDownload';
+import type { PackPhotoDir } from '@/core/storage/packPhotos';
 import { downloadSector } from './countryDelete';
 import { sectorAt } from './sectors';
 import { hasDataFile, refreshStored } from './dataFile';
@@ -28,6 +29,8 @@ interface NoticesState {
   ask: { countries: Country[]; bytes: number; /** Brasil: el sector que se ofrece bajar (el de donde estás). */ sector?: BrSector } | null;
   /** Oferta de bajar mapas sin conexión del lugar donde llegaste. */
   mapOffer: { country: Country; lat: number; lon: number } | null;
+  /** Fotos nuevas de paquetes ya bajados, para preguntar antes de bajarlas (con datos móviles; con Wi-Fi bajan solas). */
+  photosAsk?: { files: string[]; dirs: PackPhotoDir[]; bytes: number } | null;
 }
 
 export const useCountryNotices = create<NoticesState>(() => ({ offer: null, ask: null, mapOffer: null }));
@@ -96,15 +99,27 @@ export async function downloadSectorFor(at: { lat: number; lon: number }): Promi
  * usan igual se actualizan al abrirlos, con la misma comparación).
  */
 export async function updateStored(countries: Country[]): Promise<number> {
-  if (!navigator.onLine || !downloadsSilently(networkInfo())) return 0;
-  const n = await refreshStored(countries.flatMap(countryFiles));
-  // Paquetes aparte ya bajados a los que les faltan las fotos (las versiones de antes de 2026-11-30 las traían dentro de la app) o que
-  // tienen fotos nuevas: con Wi-Fi se bajan solas.
+  if (!navigator.onLine) return 0;
+  // Paquetes aparte ya bajados (pesca, fauna, plantas y hongos): sus datos y sus fotos.
   const packs = countries.flatMap((c) => [...fishFiles(c), ...faunaFiles(c), ...plantsFiles(c)]);
   const stored = await Promise.all(packs.map((f) => hasDataFile(f)));
-  await downloadPhotosOf(packs.filter((_, i) => stored[i])).catch(() => 0);
+  const mine = packs.filter((_, i) => stored[i]);
+  if (!downloadsSilently(networkInfo())) {
+    // Con datos móviles: los datos de los paquetes se actualizan al abrir cada sección (pesan poco); las fotos nuevas se preguntan.
+    const photos = await pendingPhotosOf(mine).catch(() => ({ dirs: [], bytes: 0 }));
+    const key = `photos:${photos.dirs.join(',')}:${photos.bytes}`;
+    if (photos.dirs.length && !declined.has(key)) useCountryNotices.setState({ photosAsk: { files: mine, dirs: photos.dirs, bytes: photos.bytes } });
+    return 0;
+  }
+  // Con Wi-Fi, todo solo: los datos que cambiaron y las fotos nuevas o cambiadas (las versiones de antes del 2026-11-30 traían las fotos
+  // dentro de la app, así que a quien ya tenía los paquetes se le bajan acá).
+  const n = await refreshStored([...countries.flatMap(countryFiles), ...mine]);
+  await downloadPhotosOf(mine).catch(() => 0);
   return n;
 }
+
+/** «Ahora no» al aviso de fotos nuevas: no se vuelve a preguntar por las mismas en esta sesión. */
+export const declinePhotos = (dirs: PackPhotoDir[], bytes: number) => declined.add(`photos:${dirs.join(',')}:${bytes}`);
 
 async function onDetected(d: DetectedCountries, at: { lat: number; lon: number }): Promise<void> {
   await useSettings.getState().update({ detectedCountry: d.country, detectedNear: d.near });
