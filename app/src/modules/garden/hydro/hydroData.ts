@@ -9,6 +9,24 @@ import type { Range } from './hydro';
 
 export type { Confidence, Item };
 
+/**
+ * Fuentes de uso no comercial (INTA «ABC de la hidroponía», CC BY-NC-SA 4.0; FAO 589, uso no comercial con crédito): se usan mientras la app
+ * sea gratuita y sin publicidad (política de datos del proyecto, CLAUDE.md). En una copia paga (`COMMERCIAL_BUILD`) sale todo lo que se
+ * apoya SOLO en ellas.
+ */
+export const NON_COMMERCIAL_SOURCES = new Set(['inta-abc', 'fao-589']);
+
+/** Saca de los datos lo que se apoya solo en fuentes no comerciales (para una copia paga). */
+export function withoutNonCommercial<T>(x: T, nc: Set<string> = NON_COMMERCIAL_SOURCES): T {
+  const onlyNc = (o: unknown) => !!o && typeof o === 'object' && Array.isArray((o as { src?: unknown }).src) && (o as { src: string[] }).src.length > 0 && (o as { src: string[] }).src.every((s) => nc.has(s));
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.filter((e) => !onlyNc(e)).map(walk);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === 'sources' && Array.isArray(e) ? e.filter((s: { id: string }) => !nc.has(s.id)) : walk(e)]));
+    return v;
+  };
+  return walk(x) as T;
+}
+
 export interface HydroSystemInfo {
   id: HydroSystemKind;
   name: string;

@@ -199,7 +199,7 @@ export function GardenPage() {
   const [editing, setEditing] = useState<GardenBed | null>(null);
   const [openPlanting, setOpenPlanting] = useState<string | null>(null);
   const [newNursery, setNewNursery] = useState(false);
-  const bedList = useMemo(() => [...beds.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)), [beds]);
+  const bedList = useMemo(() => [...beds.values()].filter((b) => b.kind !== 'hydro').sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)), [beds]);
   const nursery = useMemo(() => [...plantings.values()].filter((p) => p.status === 'nursery').sort((a, b) => a.sownOn.localeCompare(b.sownOn)), [plantings]);
   const countIn = (bedId: string) => [...plantings.values()].filter((p) => p.bedId === bedId && p.status !== 'done').length;
 

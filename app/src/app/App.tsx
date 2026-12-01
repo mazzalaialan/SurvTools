@@ -125,6 +125,14 @@ const FireUsesPage = page(() => import('@/modules/fire/FirePages').then((m) => (
 const FireEmergencyPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireEmergencyPage })));
 const TrapsPage = page(() => import('@/modules/fauna/TrapsPages').then((m) => ({ default: m.TrapsPage })));
 const TrapPage = page(() => import('@/modules/fauna/TrapsPages').then((m) => ({ default: m.TrapPage })));
+const HydroHomePage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroHomePage })));
+const HydroWizardPage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroWizardPage })));
+const HydroSystemsPage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroSystemsPage })));
+const HydroSystemInfoPage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroSystemInfoPage })));
+const HydroDiagnosisPage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroDiagnosisPage })));
+const HydroGuidesPage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroGuidesPage })));
+const HydroAquaPage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroAquaPage })));
+const HydroSystemPage = page(() => import('@/modules/garden/hydro/HydroPages').then((m) => ({ default: m.HydroSystemPage })));
 const FungiListPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiListPage })));
 const FungusDetailPage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungusDetailPage })));
 const FungiZonePage = page(() => import('@/modules/fungi/FungiPages').then((m) => ({ default: m.FungiZonePage })));
@@ -244,6 +252,14 @@ const router = createHashRouter([
       { path: '/garden/crops/:id', element: <CropPage /> },
       { path: '/garden/beds', element: <GardenPage /> },
       { path: '/garden/beds/:id', element: <BedPage /> },
+      { path: '/garden/hydro', element: <HydroHomePage /> },
+      { path: '/garden/hydro/wizard', element: <HydroWizardPage /> },
+      { path: '/garden/hydro/systems', element: <HydroSystemsPage /> },
+      { path: '/garden/hydro/systems/:id', element: <HydroSystemInfoPage /> },
+      { path: '/garden/hydro/diagnosis', element: <HydroDiagnosisPage /> },
+      { path: '/garden/hydro/guides', element: <HydroGuidesPage /> },
+      { path: '/garden/hydro/aqua', element: <HydroAquaPage /> },
+      { path: '/garden/hydro/:id', element: <HydroSystemPage /> },
       // Ruta de la sección "Campo" (v0.3), dividida en Orientación y Meteorología.
       { path: '/field', element: <Navigate to="/orientation" replace /> },
       { path: '/fishing', element: <FishingHomePage /> },

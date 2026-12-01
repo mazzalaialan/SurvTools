@@ -8286,3 +8286,39 @@ li.small .muted {
   gap: 2px;
   justify-items: start;
 }
+
+/* Hidroponía: plano de macetines (una columna por torre, una fila por nivel). */
+.hydro-grid {
+  display: flex;
+  gap: var(--sp-3);
+  overflow-x: auto;
+  padding-bottom: var(--sp-1);
+}
+.hydro-tower {
+  display: grid;
+  gap: var(--sp-1);
+  align-content: start;
+}
+.hydro-level {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  max-width: calc(100vw - 48px);
+}
+.hydro-slot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px dashed var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.hydro-slot.used {
+  border-style: solid;
+  background: var(--surface-2);
+}
+.hydro-slot.selected {
+  border: 3px solid var(--accent);
+}

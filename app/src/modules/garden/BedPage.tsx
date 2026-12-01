@@ -61,6 +61,7 @@ export function BedPage() {
   const othersShown = others.filter((c) => matches(c));
   if (!loaded) return null;
   if (!bed) return <Navigate to="/garden/beds" replace />;
+  if (bed.kind === 'hydro') return <Navigate to={`/garden/hydro/${bed.id}`} replace />;
 
   const { cols, rows } = gridSize(bed);
   const here = all.filter((p) => p.bedId === bed.id);
