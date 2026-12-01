@@ -91,7 +91,7 @@ Cada una: prioridad · pantalla · problema · propuesta · quién la propuso. N
 - **Validaciones de personas:** micología (Hongos), botánica (Plantas), toxicología («no provocar el vómito» en Plantas y Hongos, contra el Manual de 2002).
 - **Voz (Vosk):** ~~alojar el modelo en el servidor propio~~ **hecho el 2026-11-29 (sin publicar):** `/api/voice/…` con límite de 3 descargas por IP y por día y 3000 MB por día entre todos (`docs/SERVIDOR.md`), respaldo en el sitio oficial y verificación del sha256; el ZIP ya está en `~/vikarg/deploy/voice-models/` (lo monta el `docker-compose` nuevo al publicar). Falta: inglés y portugués.
 
-## RELEVO (2026-11-28, versión publicada 0.132.0): LEER PRIMERO
+### (Histórico) Estado al 2026-11-28 (0.132.0)
 
 **Publicado:** 0.129.0 → 0.132.0 (producción al día, APK en el teléfono del dueño). Pruebas al publicar la 0.132.0: app 1226, servidor 329, e2e 192, sin fallas.
 
@@ -109,13 +109,7 @@ Cada una: prioridad · pantalla · problema · propuesta · quién la propuso. N
 - **Código:** `android/.../VoskPlugin.java`, `core/speech/voiceAnswer.ts`, `modules/firstAid/guides/{useVoiceAnswers.ts,cprVoice.ts,callVoice.ts,VoiceModelField.tsx}`; medición en `tools/voz-vosk/`; investigación y resultados en `docs/investigaciones/guia-respuesta-por-voz.md`; créditos en «Licencias y créditos» y `docs/FUENTES-DE-DATOS.md`.
 - **Falta:** alojar el modelo en el servidor propio (hoy se baja de alphacephei.com); inglés y portugués (repetir la medición con `tools/voz-vosk`; el modelo pt es flojo); probar en la calle y con gente hablando; llamada directa sin el último toque (requiere el permiso CALL_PHONE, que Google Play revisa: decidir); validación de la persona de salud de que la voz no cambia el contenido clínico.
 
-**Lo que falta (en orden sugerido):**
-1. **Hongos** (sección nueva, siempre aclarando que no son fáciles de identificar).
-2. **Plantas:** validación de un botánico (fichas silvestres) y de alguien de salud («no provocar el vómito» contra el Manual de 2002); distribución de 42 venenosas sin confirmar; 9 frutales sin fuente; «palo amarillo» sin identificar; pedir acceso a las guías de tóxicas de la UBA y CONICET Mendoza (anti-bot); frutos de comestibles y fotos dudosas (azalea, mil-hombres, tejo, cizania, mío-mío…); fotos flojas de Huerta (achicoria, maíz amiláceo…). Idea a revisar: «Mi refugio».
-3. **Granja:** límites de burro, mula, pato, ganso, pavo y calor de llama/alpaca; WhatsApp de SENASA, notificables vigentes, tilapia, RENACUA familiar, carne de burro, calendario de aftosa 2027; fotos de otro país.
-4. **Fauna y Pesca:** leyes de Chubut (prensa), categorías que no coinciden, CITES de ñandú/vicuña/guanaco y yacaré, norma de Mendoza, insectos, zonas de Tucumán y Formosa, fotos flojas; respuestas de Río Negro, Chubut, Santa Cruz y Tierra del Fuego.
-5. ~~Revisar si el script de pausa de la e2e incluye el conversor de la biblioteca.~~ **Resuelto (2026-11-28):** `app/scripts/heavy-containers.sh` (lo llama `app/scripts/e2e-full.sh`) ya pausa el conversor (imagen `vikarg-library-builder` y `auto-convert.sh`) y `nomad_ollama`; `nomad_calibreweb` es solo el Calibre-Web, inactivo, no hace falta pausarlo.
-6. **De antes:** nudos y datos de cultivos, validación médica de primeros auxilios, guía por voz (prototipo en español hecho, ver arriba), Supervivencia (trampas) y Fuego, MIDI del metrónomo de RCP, revisión de la biblioteca, países nuevos, hidroponía.
+**Lo que faltaba entonces: ya NO vale** (revisado el 2026-12-01). Hechos después: Hongos, Fuego, trampas, hidroponía y acuaponía, voz (modelo desde el servidor), provincias de las 47 venenosas, fuentes de los 9 frutales, «palo amarillo» (descartado), fotos de Granja, WhatsApp de SENASA, tilapia, RENACUA, carne de burro, aftosa 2027, CITES de ñandú, vicuña, guanaco y yacarés, categorías de la fauna marina, Tucumán (Res. 377/2026), Chubut (Ley XI N° 92), mapa topográfico y grabación en segundo plano. **Lo vigente está en el RELEVO de arriba.**
 
 El detalle de cada punto está más abajo (notas fechadas) y en `docs/GRANJA.md` y `docs/PLANTAS.md`.
 
