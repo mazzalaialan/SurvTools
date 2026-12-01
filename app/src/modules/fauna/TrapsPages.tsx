@@ -3,17 +3,32 @@ import { Link, useParams } from 'react-router-dom';
 import { TriangleAlert } from 'lucide-react';
 import { Collapsible } from '@/ui/Collapsible';
 import { ConfChip, Items, SourcesList, srcOf } from '@/ui/Sourced';
-import raw from './traps-AR.json';
+import es from './traps-AR.json';
+import en from './traps-en.json';
+import pt from './traps-pt.json';
 import type { Trap, TrapsData } from './traps';
 import { TrapFigure } from './TrapFigure';
 
-const data = raw as unknown as TrapsData;
+const BY_LANG = { es, en, pt } as unknown as Record<'es' | 'en' | 'pt', TrapsData>;
+/** Los datos en el idioma de la app (inglés y portugués: traducción automática pendiente de revisión, con aviso). */
+function useTrapsData(): TrapsData {
+  const { i18n } = useTranslation();
+  const l = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('pt') ? 'pt' : 'es';
+  return BY_LANG[l];
+}
 
 /** Aviso fijo: solo en una emergencia real (hoy está prohibido y penado). */
 function TrapsNotice() {
+  const { t, i18n } = useTranslation();
+  const data = useTrapsData();
   return (
     <div className="fauna-warning" data-status="prohibida" role="note" data-testid="traps-notice">
       <TriangleAlert size={18} aria-hidden /> {data.notice}
+      {!i18n.language.startsWith('es') && (
+        <p className="hint" data-testid="traps-translation">
+          {t('fire.translationPending')}
+        </p>
+      )}
     </div>
   );
 }
@@ -21,6 +36,7 @@ function TrapsNotice() {
 /** Trampas de supervivencia: lo legal, las reglas de la emergencia, leer el terreno, cebos, las trampas, la salud y qué animales sí y no. */
 export function TrapsPage() {
   const { t } = useTranslation();
+  const data = useTrapsData();
   const general = [...data.law, ...data.rules, ...data.signs, ...data.bait, ...data.health, ...data.animals.ok, ...data.animals.never];
   return (
     <div className="stack">
@@ -111,6 +127,7 @@ function TrapBody({ x }: { x: Trap }) {
 
 export function TrapPage() {
   const { t } = useTranslation();
+  const data = useTrapsData();
   const { id } = useParams();
   const x = data.traps.find((y) => y.id === id);
   if (!x) return <p className="muted">{t('fire.notFound')}</p>;

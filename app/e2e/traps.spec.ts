@@ -24,4 +24,11 @@ test('trampas: desde Fauna, aviso y ley, una trampa con pasos y cuidados, y salu
   await page.goto('/#/fauna/traps');
   await page.getByTestId('traps-health').getByRole('button').first().click();
   await expect(page.getByTestId('traps-health')).toContainText(/hantavirus/i);
+
+  // En inglés: el contenido traducido, con el aviso de traducción automática pendiente de revisión.
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await page.goto('/#/fauna/traps');
+  await expect(page.getByTestId('traps-translation')).toContainText('Automatic translation');
+  await expect(page.getByTestId('traps-list')).toContainText(/snare/i);
 });
