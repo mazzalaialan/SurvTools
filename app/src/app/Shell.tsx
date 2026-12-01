@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Egg, BookOpen, CloudSun, Compass, Ellipsis, FileText, Fish, House, Lasso, Lock, Package, PawPrint, Settings, Siren, Sprout, Activity , Flame } from 'lucide-react';
+import { Egg, BookOpen, CloudSun, Compass, Ellipsis, FileText, Fish, House, Lasso, Lock, Package, PawPrint, Settings, Siren, Sprout, Activity , Flame, Tent } from 'lucide-react';
 import { useVault } from '@/core/security/useVault';
 import { useEmergencyCardSync } from '@/modules/firstAid/emergencyCard';
 import { YOUTUBE_URL } from '@/core/about';
@@ -45,6 +45,7 @@ const MORE = [
   { to: '/inventory', key: 'inventory', icon: Package },
   { to: '/knots', key: 'knots', icon: Lasso },
   { to: '/fire', key: 'fire', icon: Flame },
+  { to: '/shelter', key: 'shelter', icon: Tent },
   { to: '/garden', key: 'garden', icon: Sprout },
   { to: '/farm', key: 'farm', icon: Egg },
   { to: '/fishing', key: 'fishing', icon: Fish },

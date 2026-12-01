@@ -8322,3 +8322,58 @@ li.small .muted {
 .hydro-slot.selected {
   border: 3px solid var(--accent);
 }
+
+/* Sección Refugios (usa las tarjetas, pasos y fuentes de Fuego). */
+:root {
+  --shelter-tarp: #4f7a5a;
+  /* En los temas oscuros, la nieve en un tono medio: casi blanca se confunde con el contorno claro. */
+  --shelter-snow: #7f93a3;
+}
+:root[data-theme='light'] {
+  --shelter-snow: #dfe8ef;
+}
+.shelter-cold {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+.shelter-thanks {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: flex-start;
+  border-left: 3px solid var(--accent);
+}
+.shelter-thanks svg {
+  flex: 0 0 auto;
+  color: var(--accent);
+  margin-top: 2px;
+}
+.shelter-author-tag {
+  font-style: italic;
+}
+.shelter-protection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.shelter-level {
+  display: inline-block;
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+.shelter-level-alta {
+  border-color: var(--ok);
+  border-width: 2px;
+}
+.shelter-level-baja {
+  border-style: dashed;
+  color: var(--muted);
+}
+:root[data-theme='red'] {
+  --shelter-tarp: #7a1a12;
+  --shelter-snow: #3a0806;
+}

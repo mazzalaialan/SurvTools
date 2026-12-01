@@ -1,13 +1,13 @@
 // Datos con respaldo que van dentro de la app (Fuego, trampas): valida y copia `<carpeta de trabajo>/app/<nombre>-AR.json` (y sus
 // traducciones `<nombre>-en.json` y `<nombre>-pt.json`) a la carpeta del módulo. Cada texto trae confianza (`conf`) y fuentes (`src`).
-// Lo usan tools/fire-data/build.mjs y tools/traps-data/build.mjs.
+// Lo usan tools/fire-data/build.mjs, tools/traps-data/build.mjs y tools/shelter-data/build.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const CONF = new Set(['oficial', 'tecnica', 'sin-confirmar']);
 /** Notas internas de la investigación que no van en la app. */
 const INTERNAL = ['medida de referencia', 'convención común', 'según lo que encontré', 'vikarg-fishing-work', '(FM p.'];
 /** Campos que no se traducen (ids, fuentes, confianzas, cifras). `provinces` solo cuando es una lista de nombres. */
-const KEEP = new Set(['id', 'src', 'conf', 'page', 'url', 'license', 'date', 'generatedAt', 'sci', 'number', 'upToM', 'minutes', 'provinces', 'sources', 'species', 'kind', 'difficulty']);
+const KEEP = new Set(['id', 'src', 'conf', 'page', 'url', 'license', 'date', 'generatedAt', 'sci', 'number', 'upToM', 'minutes', 'provinces', 'sources', 'species', 'kind', 'difficulty', 'author', 'knot', 'protection']);
 
 function validate(d) {
   const errors = [];
@@ -39,12 +39,16 @@ function compare(a, b, path, errs) {
   if (typeof a === 'string' && nums(a) !== nums(b)) errs.push(`${path}: las cifras no coinciden («${a.slice(0, 60)}»)`);
 }
 
+/** Saca campos de trabajo que no van en la app (por ejemplo la descripción para el ilustrador), en cualquier nivel. */
+const dropKeys = (x, keys) =>
+  !keys.length ? x : Array.isArray(x) ? x.map((y) => dropKeys(y, keys)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).filter(([k]) => !keys.includes(k)).map(([k, v]) => [k, dropKeys(v, keys)])) : x;
+
 /**
- * Valida y copia. `check(d)` agrega controles propios del conjunto (devuelve una lista de errores). Sale con error si algo falla:
+ * Valida y copia. `strip`: campos que se sacan antes (no van en la app). `check(d)` agrega controles propios del conjunto (devuelve una lista de errores). Sale con error si algo falla:
  * es contenido de seguridad (un número distinto en una traducción es un error).
  */
-export function buildSourced({ dir, name, outDir, check = () => [] }) {
-  const d = JSON.parse(readFileSync(`${dir}/app/${name}-AR.json`, 'utf8'));
+export function buildSourced({ dir, name, outDir, check = () => [], strip = [] }) {
+  const d = dropKeys(JSON.parse(readFileSync(`${dir}/app/${name}-AR.json`, 'utf8')), strip);
   const errors = [...validate(d), ...check(d)];
   if (errors.length) {
     console.error(errors.join('\n'));
@@ -54,7 +58,7 @@ export function buildSourced({ dir, name, outDir, check = () => [] }) {
   for (const lang of ['en', 'pt']) {
     let tr;
     try {
-      tr = JSON.parse(readFileSync(`${dir}/app/${name}-${lang}.json`, 'utf8'));
+      tr = dropKeys(JSON.parse(readFileSync(`${dir}/app/${name}-${lang}.json`, 'utf8')), strip);
     } catch {
       console.log(`${name}: sin traducción ${lang}`);
       continue;

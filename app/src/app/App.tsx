@@ -122,6 +122,13 @@ const FireConditionsPage = page(() => import('@/modules/fire/FirePages').then((m
 const FireWoodPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireWoodPage })));
 const FireOutPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireOutPage })));
 const FireUsesPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireUsesPage })));
+const ShelterHomePage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterHomePage })));
+const ShelterTarpPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterTarpPage })));
+const ShelterSnowPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterSnowPage })));
+const ShelterOtherPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterOtherPage })));
+const ShelterBeforePage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterBeforePage })));
+const ShelterThanksPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterThanksPage })));
+const ShelterDetailPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterDetailPage })));
 const FireEmergencyPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireEmergencyPage })));
 const TrapsPage = page(() => import('@/modules/fauna/TrapsPages').then((m) => ({ default: m.TrapsPage })));
 const TrapPage = page(() => import('@/modules/fauna/TrapsPages').then((m) => ({ default: m.TrapPage })));
@@ -298,6 +305,13 @@ const router = createHashRouter([
       { path: '/fire/uses', element: <FireUsesPage /> },
       { path: '/fire/emergency', element: <FireEmergencyPage /> },
       { path: '/fire/:kind/:id', element: <FireTechniquePage /> },
+      { path: '/shelter', element: <ShelterHomePage /> },
+      { path: '/shelter/tarp', element: <ShelterTarpPage /> },
+      { path: '/shelter/snow', element: <ShelterSnowPage /> },
+      { path: '/shelter/other', element: <ShelterOtherPage /> },
+      { path: '/shelter/before', element: <ShelterBeforePage /> },
+      { path: '/shelter/thanks', element: <ShelterThanksPage /> },
+      { path: '/shelter/:kind/:id', element: <ShelterDetailPage /> },
       { path: '/fauna', element: <FaunaHomePage /> },
       { path: '/fauna/traps', element: <TrapsPage /> },
       { path: '/fauna/traps/:id', element: <TrapPage /> },
