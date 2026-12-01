@@ -39,7 +39,7 @@ import {
   ClipboardList,
   Tags,
   Triangle,
-  Warehouse, Fish, ListChecks, LifeBuoy, Scale, Shirt, Timer, Metronome, Waves, History, GitCompareArrows, Flame, FlameKindling, CloudRain, TreePine, Droplets, Siren, ShieldCheck, Tent, Snowflake, Heart } from 'lucide-react';
+  Warehouse, Fish, ListChecks, LifeBuoy, Scale, Shirt, Timer, Metronome, Waves, History, GitCompareArrows, Flame, FlameKindling, CloudRain, TreePine, Droplets, Siren, ShieldCheck, Tent, Snowflake } from 'lucide-react';
 import type { Capability, CapabilityMap } from '@/core/capabilities/capabilities';
 
 /** En el orden en que se muestran en Inicio. */
@@ -113,12 +113,12 @@ export const MODULES: ModuleDef[] = [
   { id: 'fireOut', section: 'fire', icon: Droplets, implemented: true, path: '/fire/out' },
   { id: 'fireUses', section: 'fire', icon: CalendarDays, implemented: true, path: '/fire/uses' },
   { id: 'fireEmergency', section: 'fire', icon: Siren, implemented: true, path: '/fire/emergency' },
-  // Refugios (sección nueva, pedido del dueño, 2026-12-01): con tarp primero (lo más usado), nieve, otros, el lugar y los autores.
+  // Refugios (sección nueva, pedido del dueño, 2026-12-01): con tarp primero (lo más usado), nieve, otros y el lugar. Los autores se
+  // agradecen dentro de cada refugio (decisión del dueño: sin pantalla de agradecimientos).
   { id: 'shelterTarp', section: 'shelter', icon: Tent, implemented: true, path: '/shelter/tarp' },
   { id: 'shelterSnow', section: 'shelter', icon: Snowflake, implemented: true, path: '/shelter/snow' },
   { id: 'shelterOther', section: 'shelter', icon: TreePine, implemented: true, path: '/shelter/other' },
   { id: 'shelterBefore', section: 'shelter', icon: ShieldCheck, implemented: true, path: '/shelter/before' },
-  { id: 'shelterThanks', section: 'shelter', icon: Heart, implemented: true, path: '/shelter/thanks' },
   // Pesca: Especies primero y Crustáceos y moluscos segundo (pedido del dueño, 2026-11-30).
   { id: 'fishingSpecies', section: 'fishing', icon: Fish, implemented: true, path: '/fishing/species' },
   { id: 'fishingShellfish', section: 'fishing', icon: Shell, implemented: true, path: '/fishing/shellfish' },

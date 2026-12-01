@@ -24,10 +24,14 @@ const d = buildSourced({
         seen.add(s.id);
         if (!s.steps?.length) errors.push(`${k}.${s.id}: sin pasos`);
         if (s.author && !authors.has(s.author)) errors.push(`${k}.${s.id}: autor «${s.author}» que no está en authors`);
+        for (const c of s.credits ?? []) if (!authors.has(c)) errors.push(`${k}.${s.id}: crédito «${c}» que no está en authors`);
         if (![1, 2, 3].includes(s.difficulty)) errors.push(`${k}.${s.id}: dificultad ${s.difficulty}`);
         for (const p of ['wind', 'rain', 'warmth']) if (!LEVELS.has(s.protection?.[p])) errors.push(`${k}.${s.id}: protección ${p} «${s.protection?.[p]}»`);
       }
     }
+    // Cada autor se agradece dentro de sus refugios (decisión del dueño, 2026-12-01: no hay pantalla de agradecimientos aparte).
+    const used = new Set(['tarp', 'snow', 'other'].flatMap((k) => x[k].flatMap((s) => [s.author, ...(s.credits ?? [])])));
+    for (const a of x.authors) if (!used.has(a.id)) errors.push(`autor «${a.id}» sin ningún refugio donde agradecerle`);
     for (const n of x.tarpBasics.knots) if (!KNOTS.has(n.knot)) errors.push(`nudo «${n.knot}» que no está en la app`);
     return errors;
   },

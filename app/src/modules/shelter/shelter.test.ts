@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from './shelter-AR.json';
-import { byAuthor, KINDS, type ShelterData } from './shelter';
+import { KINDS, type ShelterData } from './shelter';
 import { hasShelterFigure } from './ShelterFigure';
 import { KNOT_BY_ID } from '@/modules/knots/knots';
 import { criticalSnow } from './ShelterPages';
@@ -25,11 +25,11 @@ describe('Refugios', () => {
     expect(data.snowSafety.length).toBeGreaterThan(0);
   });
 
-  it('el JJ Shelter 2 está y le agradece a su autor (decisión del dueño)', () => {
-    const jj = data.tarp.find((x) => /jj/i.test(x.id));
-    expect(jj?.author).toBeTruthy();
-    const thanks = byAuthor(data).find((a) => a.author.id === jj!.author);
-    expect(thanks?.shelters.map((s) => s.shelter.id)).toContain(jj!.id);
+  it('el JJ Shelter 2 le agradece a su autor y cada autor está en algún refugio (decisión del dueño: sin pantalla aparte)', () => {
+    const jj = data.tarp.find((x) => x.id === 'jj-shelter-2');
+    expect(data.authors.find((a) => a.id === jj?.author)?.url).toMatch(/youtube/);
+    const used = new Set(KINDS.flatMap((k) => data[k].flatMap((x) => [x.author, ...(x.credits ?? [])])));
+    for (const a of data.authors) expect(used.has(a.id), a.id).toBe(true);
   });
 
   it('cada refugio tiene su dibujo', () => {

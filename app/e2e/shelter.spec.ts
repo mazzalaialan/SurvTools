@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test';
 
 // Sección Refugios (pedido del dueño, 2026-12-01): datos dentro de la app (sin paquete), aviso fijo, acceso a la guía de hipotermia,
 // refugios con tarp con lo básico y los nudos, el JJ Shelter 2 con el agradecimiento a su autor, la seguridad en la nieve siempre a la
-// vista y la pantalla de agradecimientos.
+// vista y los créditos dentro de cada refugio.
 const PASSWORD = 'prueba-segura-123';
 
-test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la seguridad y agradecimientos', async ({ page }) => {
+test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la seguridad y créditos en cada refugio', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Repetir contraseña').fill(PASSWORD);
@@ -38,9 +38,9 @@ test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la s
   await page.getByTestId('shelter-snow').getByRole('link').first().click();
   await expect(page.getByTestId('shelter-detail-snow-safety')).toContainText('fuego');
 
-  // Agradecimientos: el autor del JJ Shelter 2 con su refugio.
-  await page.goto('/#/shelter/thanks');
-  await expect(page.getByTestId('shelter-thanks')).toContainText(/JJ/);
+  // Los créditos van dentro de cada refugio (sin pantalla de agradecimientos): la tienda Holden acredita a Macpherson.
+  await page.goto('/#/shelter/tarp/holden');
+  await expect(page.getByTestId('shelter-credits')).toContainText('Macpherson');
 
   // En inglés: el contenido traducido, con el aviso de traducción automática pendiente de revisión.
   await page.goto('/#/settings');

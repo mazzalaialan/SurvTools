@@ -278,13 +278,23 @@ const SobreHamaca = () => (
 const JjShelter2 = () => (
   <g>
     <Ground />
-    <Trunk x={176} top={26} y={118} w={9} />
-    <Prism ax={72} ay={48} hw={50} bx={176} by={40} bhw={34} bgy={118} closed />
-    <path d="M60,128 L72,98 L84,128 Z" fill="var(--shelter-snow)" fillOpacity={0.5} stroke={INK} strokeWidth={1.8} strokeLinejoin="round" />
-    <line x1={64} y1={124} x2={80} y2={124} stroke={WOOD} strokeWidth={3} strokeLinecap="round" />
-    <Cords list={[[22, 128, 8, 128], [122, 128, 136, 130], [210, 118, 224, 120]]} />
-    <Trunk x={72} top={22} y={50} w={10} />
-    <Wind x={2} y={34} />
+    <Tarp points={pts([160, 32], [30, 124], [210, 110])} shade />
+    <polygon points={pts([160, 32], [176, 128], [210, 110])} fill="var(--shelter-snow)" fillOpacity={0.45} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+    <line x1={182} y1={122} x2={206} y2={112} stroke={WOOD} strokeWidth={3} strokeLinecap="round" />
+    <g strokeLinecap="round">
+      <circle cx={186} cy={94} r={5} fill="var(--shelter-snow)" stroke={INK} strokeWidth={1.8} />
+      <path d="M186,100 L186,116 L198,116" stroke={INK} strokeWidth={8} fill="none" />
+      <path d="M186,100 L186,116 L198,116" stroke="var(--shelter-snow)" strokeWidth={4.6} fill="none" />
+    </g>
+    <Tarp points={pts([160, 32], [30, 124], [132, 128])} />
+    <Tarp points={pts([160, 32], [132, 128], [178, 128])} shade />
+    <line x1={160} y1={32} x2={160} y2={128} stroke={INK} strokeWidth={5} strokeLinecap="round" />
+    <line x1={160} y1={32} x2={160} y2={128} stroke={WOOD} strokeWidth={3} strokeLinecap="round" />
+    <Cord x1={160} y1={30} x2={226} y2={126} />
+    <Stake x={226} y={128} lean={3} />
+    <Stake x={178} y={129} lean={2} />
+    <Cords list={[[30, 124, 14, 128]]} />
+    <Wind x={4} y={50} />
   </g>
 );
 

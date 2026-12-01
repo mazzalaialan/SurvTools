@@ -9,7 +9,7 @@ import { KNOT_BY_ID } from '@/modules/knots/knots';
 import es from './shelter-AR.json';
 import en from './shelter-en.json';
 import pt from './shelter-pt.json';
-import { byAuthor, KINDS, type Author, type Shelter, type ShelterData, type ShelterKind } from './shelter';
+import { KINDS, type Author, type Shelter, type ShelterData, type ShelterKind } from './shelter';
 import { ShelterFigure } from './ShelterFigure';
 
 const BY_LANG = { es, en, pt } as unknown as Record<'es' | 'en' | 'pt', ShelterData>;
@@ -259,8 +259,9 @@ export function ShelterDetailPage() {
   const x = isKind(kind) ? data[kind].find((y) => y.id === id) : undefined;
   if (!x || !isKind(kind)) return <p className="muted">{t('shelter.notFound')}</p>;
   const a = data.authors.find((y) => y.id === x.author);
+  const credits = data.authors.filter((y) => x.credits?.includes(y.id));
   return (
-    <Page title={x.name} src={[...x.src, ...(a?.src ?? [])]}>
+    <Page title={x.name} src={[...x.src, ...(a?.src ?? []), ...credits.flatMap((c) => c.src)]}>
       <figure className="fire-figure card" data-testid="shelter-figure">
         <ShelterFigure id={x.id} />
       </figure>
@@ -306,43 +307,28 @@ export function ShelterDetailPage() {
       )}
       {x.aka && <p className="hint">{t('fire.aka', { names: x.aka })}</p>}
       {a && <AuthorThanks a={a} />}
+      {credits.length > 0 && (
+        <aside className="card shelter-credits" data-testid="shelter-credits">
+          <strong>{t('shelter.credits')}</strong>
+          <ul className="fire-items">
+            {credits.map((c) => (
+              <li key={c.id}>
+                {c.url ? (
+                  <a href={c.url} target="_blank" rel="noreferrer">
+                    {c.name}
+                  </a>
+                ) : (
+                  c.name
+                )}
+                : {c.thanks}
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
       <Link className="btn shelter-back" to={`/shelter/${kind}`}>
         {t('shelter.backTo', { group: t(`modules.${GROUP_MODULE[kind]}.title`) })}
       </Link>
-    </Page>
-  );
-}
-
-/** Agradecimientos: quienes crearon o difundieron los refugios que mostramos, con el enlace a su trabajo. */
-export function ShelterThanksPage() {
-  const { t } = useTranslation();
-  const { data } = useShelterData();
-  return (
-    <Page title={t('modules.shelterThanks.title')} src={srcOf(data.authors)}>
-      <p>{t('shelter.thanksIntro')}</p>
-      <ul className="fire-tech-list" data-testid="shelter-thanks">
-        {byAuthor(data).map(({ author, shelters }) => (
-          <li key={author.id} className="card stack" style={{ gap: 'var(--sp-1)' }}>
-            <strong>{author.name}</strong>
-            <span>{author.thanks}</span>
-            {shelters.length > 0 && (
-              <span className="hint">
-                {shelters.map(({ kind, shelter }, i) => (
-                  <span key={shelter.id}>
-                    {i > 0 && ', '}
-                    <Link to={`/shelter/${kind}/${shelter.id}`}>{shelter.name}</Link>
-                  </span>
-                ))}
-              </span>
-            )}
-            {author.url && (
-              <a href={author.url} target="_blank" rel="noreferrer">
-                {t('shelter.original')}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
     </Page>
   );
 }

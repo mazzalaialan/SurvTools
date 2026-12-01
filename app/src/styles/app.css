@@ -8409,3 +8409,8 @@ li.small .muted {
   margin-top: var(--sp-3);
   min-height: 44px;
 }
+.shelter-credits {
+  display: grid;
+  gap: var(--sp-1);
+  font-size: 0.9rem;
+}

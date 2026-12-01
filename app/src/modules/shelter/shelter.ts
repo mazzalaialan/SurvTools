@@ -3,7 +3,7 @@
  * ramas, el auto), cómo elegir el lugar y aislarse del suelo. Los datos van dentro de la app (`shelter-AR.json`, pesa poco y tiene
  * que estar siempre, sin conexión); los arma `tools/shelter-data/build.mjs` desde la investigación en `~/vikarg-fishing-work/refugios/`.
  * Cada texto trae su confianza y sus fuentes, como Fuego. Los refugios con un autor conocido (por ejemplo el JJ Shelter 2) lo muestran
- * como agradecimiento (decisión del dueño).
+ * como agradecimiento dentro de su ficha, con los créditos de quien lo reunió o dibujó (decisión del dueño: sin pantalla aparte).
  */
 import type { Confidence, FireSource, Item } from '@/modules/fire/fire';
 
@@ -28,8 +28,10 @@ export interface Shelter {
   id: string;
   name: string;
   aka?: string;
-  /** Id de `authors`, si tiene un autor conocido. */
+  /** Id de `authors`, si tiene un autor conocido (se le agradece en la ficha). */
   author?: string;
+  /** Otros a quienes se acredita (quien reunió o dibujó el armado), ids de `authors`. */
+  credits?: string[];
   use: string;
   cons?: string;
   /** Tamaño mínimo del tarp (solo los de tarp). */
@@ -65,11 +67,3 @@ export const KINDS: ShelterKind[] = ['tarp', 'snow', 'other'];
 
 /** Los refugios de un grupo. */
 export const sheltersOf = (d: ShelterData, kind: ShelterKind): Shelter[] => d[kind];
-
-/** Los refugios de cada autor (para la pantalla de agradecimientos). */
-export function byAuthor(d: ShelterData): { author: Author; shelters: { kind: ShelterKind; shelter: Shelter }[] }[] {
-  return d.authors.map((author) => ({
-    author,
-    shelters: KINDS.flatMap((kind) => d[kind].filter((s) => s.author === author.id).map((shelter) => ({ kind, shelter }))),
-  }));
-}
