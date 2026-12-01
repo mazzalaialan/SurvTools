@@ -1,6 +1,8 @@
 # Pendientes de VikArg
 
-## RELEVO (2026-12-01, versión 0.136.0): LEER PRIMERO
+## RELEVO (2026-12-01, versión publicada 0.136.0): LEER PRIMERO
+
+**Publicado el 2026-12-01: 0.136.0** (commit `bcf8f2c0`, release `v0.136.0` con APK de 39,4 MB, instalada en el Motorola del dueño; producción sana: GDACS con una falla por timeout al reiniciar). Pruebas al publicar: app 1269, servidor 335, e2e 199 (3 saltadas por diseño). El aviso de actualización NO se mandó. Falta probar en el teléfono los recordatorios de hidroponía con la app cerrada.
 
 **Qué entra en la 0.136.0** (todo lo hecho desde la 0.135.0, detalle en los bloques de abajo):
 - **Fuego** (sección nueva): antes de encender, armar la fogata (9), encender (7), lluvia/viento/nieve/altura, leña y yesca por región, apagar bien, usos e incendio; provincia por ubicación; 16 dibujos propios aprobados por el crítico; en/pt.
