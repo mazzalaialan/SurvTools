@@ -56,6 +56,48 @@ function Hare({ x, y }: { x: number; y: number }) {
   );
 }
 
+function LazoResorte() {
+  const y0 = 126;
+  return (
+    <g>
+      <Ground y={y0} />
+      <Tuft x={10} y={y0} />
+      <Tuft x={92} y={y0} h={7} />
+      <Tuft x={226} y={y0} />
+      {/* el arbolito enderezado, como quedaría si saltara (punteado) */}
+      <path d="M30,122 Q34,64 46,8" fill="none" stroke={INK} strokeWidth={3} strokeDasharray="5 5" strokeLinecap="round" opacity={0.55} />
+      {/* arbolito doblado sobre la senda: arco con tensión, sin ramitas ni hojas */}
+      <path d="M30,127 C24,62 62,26 112,30 C152,32 178,50 188,68" fill="none" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+      <path d="M30,127 C24,62 62,26 112,30 C152,32 178,50 188,68" fill="none" stroke={W} strokeWidth={6.4} strokeLinecap="round" />
+      {/* cuerda de la punta a la horqueta de arriba */}
+      <Wire d="M188,68 L186,86" w={3.2} />
+      {/* horqueta de abajo: pata larga clavada y pata corta cortada paralela al suelo */}
+      <Stick x1={168} y1={y0 + 3} x2={168} y2={98} w={5} />
+      <Stick x1={168} y1={106} x2={183} y2={106} w={4.4} />
+      {/* horqueta de arriba: la pata corta se traba debajo de la de abajo */}
+      <Stick x1={186} y1={84} x2={186} y2={113} w={4.4} />
+      <Stick x1={186} y1={113} x2={171} y2={113} w={4.4} />
+      {/* lazo colgando sobre la senda, a la altura de la cabeza */}
+      <Wire d="M188,66 Q202,60 214,66" w={3.2} />
+      <Loop cx={214} cy={82} rx={7} ry={15} />
+      {/* huellas por la senda */}
+      <ellipse cx={200} cy={y0 + 10} rx={5} ry={3} fill={INK} fillOpacity={0.5} />
+      <ellipse cx={216} cy={y0 + 16} rx={5} ry={3} fill={INK} fillOpacity={0.5} />
+      {/* advertencia: hacia dónde salta el arbolito al soltarse */}
+      <path d="M200,60 Q222,22 150,8" fill="none" stroke="var(--danger)" strokeWidth={3} strokeLinecap="round" />
+      <polyline points="162,0 148,8 160,18" fill="none" stroke="var(--danger)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+      {/* detalle: el encastre de las dos patas cortas */}
+      <Inset id="lr" cx={100} cy={84} r={30}>
+        <Stick x1={-12} y1={34} x2={-12} y2={-12} w={6} />
+        <Stick x1={-12} y1={0} x2={14} y2={0} w={5} />
+        <Stick x1={14} y1={-34} x2={14} y2={12} w={5} />
+        <Stick x1={14} y1={12} x2={-6} y2={12} w={5} />
+        <Arrow x1={26} y1={-4} x2={26} y2={-22} />
+      </Inset>
+    </g>
+  );
+}
+
 /** Lazo de alambre de canto (elipse angosta) con su ojal. */
 function Loop({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
   return (
@@ -284,6 +326,7 @@ const FIGURES: Record<string, () => ReactElement> = {
   'lazo-sendero': LazoSendero,
   'lazo-cueva': LazoCueva,
   'lazo-arrastre': LazoArrastre,
+  'lazo-resorte': LazoResorte,
   'figura-4': Figura4,
   paiute: Paiute,
 };
