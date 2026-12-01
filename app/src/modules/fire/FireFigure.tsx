@@ -10,13 +10,13 @@
 import type { ReactElement } from 'react';
 
 /* ---- Piezas comunes (para que las figuras se vean como una familia) ---- */
-const W = 'var(--fire-wood)';
-const T = 'var(--fire-tinder)';
-const F = 'var(--fire-flame)';
-const G = 'var(--fire-ground)';
+export const W = 'var(--fire-wood)';
+export const T = 'var(--fire-tinder)';
+export const F = 'var(--fire-flame)';
+export const G = 'var(--fire-ground)';
 
 /** Palo con borde: el contorno con `currentColor` separa los palos aunque todo sea rojo. */
-function Stick({ x1, y1, x2, y2, w }: { x1: number; y1: number; x2: number; y2: number; w: number }) {
+export function Stick({ x1, y1, x2, y2, w }: { x1: number; y1: number; x2: number; y2: number; w: number }) {
   return (
     <g strokeLinecap="round">
       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={w + 2.6} />
@@ -26,7 +26,7 @@ function Stick({ x1, y1, x2, y2, w }: { x1: number; y1: number; x2: number; y2: 
 }
 
 /** Tronco visto de punta (círculo con anillo). */
-function LogEnd({ x, y, r }: { x: number; y: number; r: number }) {
+export function LogEnd({ x, y, r }: { x: number; y: number; r: number }) {
   return (
     <g>
       <circle cx={x} cy={y} r={r} fill={W} stroke="currentColor" strokeWidth={2.2} />
@@ -35,7 +35,7 @@ function LogEnd({ x, y, r }: { x: number; y: number; r: number }) {
   );
 }
 
-function Flame({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+export function Flame({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <path
       transform={`translate(${x} ${y}) scale(${s})`}
@@ -49,7 +49,7 @@ function Flame({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
 }
 
 /** Nido de yesca: puñado de fibras. */
-function Nest({ x, y, rx = 16, ry = 8 }: { x: number; y: number; rx?: number; ry?: number }) {
+export function Nest({ x, y, rx = 16, ry = 8 }: { x: number; y: number; rx?: number; ry?: number }) {
   return (
     <g>
       <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={T} stroke="currentColor" strokeWidth={2} />
@@ -64,7 +64,7 @@ function Nest({ x, y, rx = 16, ry = 8 }: { x: number; y: number; rx?: number; ry
   );
 }
 
-function Arrow({ x1, y1, x2, y2, color = 'currentColor' }: { x1: number; y1: number; x2: number; y2: number; color?: string }) {
+export function Arrow({ x1, y1, x2, y2, color = 'currentColor' }: { x1: number; y1: number; x2: number; y2: number; color?: string }) {
   const a = Math.atan2(y2 - y1, x2 - x1);
   const h = (d: number) => `${x2 - 9 * Math.cos(a + d)},${y2 - 9 * Math.sin(a + d)}`;
   return (
@@ -76,7 +76,7 @@ function Arrow({ x1, y1, x2, y2, color = 'currentColor' }: { x1: number; y1: num
 }
 
 /** Suelo visto de costado: franja con borde superior. */
-function Ground({ y }: { y: number }) {
+export function Ground({ y }: { y: number }) {
   return (
     <g>
       <rect x={0} y={y} width={240} height={160 - y} fill={G} />
