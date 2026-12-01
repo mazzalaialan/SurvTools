@@ -213,6 +213,8 @@ function plantedIn(beds: Map<string, GardenBed>, plantings: Iterable<Planting>, 
     if (!p.bedId) continue;
     const bed = beds.get(p.bedId);
     if (!bed || bed.deletedAt || bed.greenhouse !== greenhouse) continue;
+    // La hidroponía no se riega por la lluvia ni el suelo: sus avisos son los de la solución (modules/garden/hydro).
+    if (bed.kind === 'hydro') continue;
     out.push({ planting: p, crop, soil: bed.soil, ...(bed.kind === 'pot' && { pot: true }) });
   }
   return out;

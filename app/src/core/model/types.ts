@@ -484,6 +484,50 @@ export type SoilKind = 'sandy' | 'loam' | 'clay';
 
 export type BedSide = 'front' | 'back' | 'left' | 'right';
 
+/**
+ * Hidroponía y acuaponía (pedido del dueño, 2026-11-30): un sistema es un cantero de tipo `hydro`. No usa la grilla de superficie: sus
+ * lugares son macetines (torres × niveles × macetines por nivel, o una bandeja con una cantidad), y cada siembra ocupa macetines
+ * (`Planting.cells` = índice del macetín). Las fichas, rangos y fórmulas están en modules/garden/hydro.
+ */
+export type HydroSystemKind = 'kratky' | 'raiz-flotante' | 'raiz-flotante-aireada' | 'sustrato' | 'nft' | 'goteo' | 'torre' | 'acuaponia';
+
+/** Una anotación del sistema: medición, reposición, cambio completo de la solución o, en acuaponía, del agua y los peces. */
+export interface HydroLogEntry {
+  id: Id;
+  on: IsoDay;
+  kind: 'measure' | 'topup' | 'change' | 'fish';
+  /** pH medido. */
+  ph?: number | null;
+  /** Conductividad eléctrica, mS/cm. */
+  ec?: number | null;
+  /** Temperatura del agua, °C. */
+  waterC?: number | null;
+  /** Acuaponía: amoníaco, nitritos y nitratos (mg/L). */
+  ammonia?: number | null;
+  nitrite?: number | null;
+  nitrate?: number | null;
+  /** Litros agregados (reposición) o del cambio. */
+  liters?: number | null;
+  notes: string;
+}
+
+export interface HydroSetup {
+  system: HydroSystemKind;
+  /** Torres o caños (1 en una bandeja o un cajón). */
+  towers: number;
+  /** Niveles por torre (1 en una bandeja). */
+  levels: number;
+  /** Macetines por nivel. Total de lugares = torres × niveles × macetines. */
+  slotsPerLevel: number;
+  /** Litros del tanque o la bandeja (para la calculadora de la solución). */
+  tankLiters: number;
+  /** Horas de sol o de luz por nivel (los de abajo reciben menos), opcional. */
+  levelLightHours?: number[];
+  /** Acuaponía: los peces. */
+  fish?: { species: string; count: number; tankLiters: number } | null;
+  log: HydroLogEntry[];
+}
+
 /** Algo que tapa el sol entre dos rumbos, hasta cierta altura sobre el horizonte. */
 export interface SunObstacle {
   id: Id;
@@ -497,7 +541,9 @@ export interface SunObstacle {
 /** Cantero o maceta de la huerta (ARQUITECTURA §10.1). Se dibuja como grilla de cuadros de 30 cm. */
 export interface GardenBed extends BaseEntity {
   name: string;
-  kind: 'bed' | 'pot';
+  kind: 'bed' | 'pot' | 'hydro';
+  /** Solo en `kind: 'hydro'`: el sistema hidropónico o acuapónico. */
+  hydro?: HydroSetup;
   /** En invernadero: no cuenta para el aviso de helada ni para el riego por lluvia. */
   greenhouse: boolean;
   widthCm: number;
