@@ -265,7 +265,8 @@ self.addEventListener('push', (event) => {
           // Una sola notificación por lugar (helada o riego) y una para las tareas.
           tag: g.kind === 'tasks' ? 'garden-tasks' : `garden-${g.kind}-${g.placeId}`,
           ...(g.kind === 'frost' ? { renotify: true, vibrate: [300, 150, 300] } : {}),
-          data: { url: g.kind.startsWith('farm') ? '#/farm/herd' : '#/garden/beds' },
+          // Un sistema de hidroponía (lugar `hydro:<id>`, garden/hydro/reminders.ts) abre su página.
+          data: { url: 'placeId' in g && g.placeId.startsWith('hydro:') ? `#/garden/hydro/${g.placeId.slice(6)}` : g.kind.startsWith('farm') ? '#/farm/herd' : '#/garden/beds' },
         } as NotificationOptions);
       } else if (payload.type === 'outing' && payload.outing) {
         // Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma.

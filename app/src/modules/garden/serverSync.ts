@@ -83,6 +83,12 @@ export async function syncGarden(): Promise<void> {
   const garden = useGarden.getState();
   if (!push || !navigator.onLine || !garden.loaded) return;
   const body = gardenServerBody(withPlaces(garden.beds, useInventory.getState().locations), garden.plantings, useWaypoints.getState().waypoints, useSettings.getState().settings, i18n.language, (k, o) => i18n.t(k, o) as string);
+  // Hidroponía: los recordatorios de medir y de cambiar la solución van como tareas (garden/hydro/reminders.ts). Sus datos se cargan solo acá.
+  if ([...garden.beds.values()].some((b) => b.kind === 'hydro' && !b.deletedAt)) {
+    const [{ hydroTasks }, hydro] = await Promise.all([import('./hydro/reminders'), import('./hydro/hydro-AR.json')]);
+    const extra = hydroTasks(garden.beds.values(), hydro.default as unknown as import('./hydro/hydroData').HydroData, (k, o) => i18n.t(k, o) as string);
+    body.tasks = [...body.tasks, ...extra].slice(0, MAX_TASKS);
+  }
   const res = await fetch(`${push.serverUrl}/api/devices/${push.deviceId}/garden`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${push.token}` },

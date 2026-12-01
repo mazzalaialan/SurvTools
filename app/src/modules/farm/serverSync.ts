@@ -7,6 +7,7 @@ import { placeWaypointOf } from '@/modules/inventory/domain/locations';
 import { useInventory } from '@/modules/inventory/store';
 import { useWaypoints } from '@/modules/waypoints/store';
 import { useHerds } from './herd';
+import { useGarden } from '@/modules/garden/store';
 
 /**
  * Avisos de la granja con la app cerrada, desde el servidor propio (si hay uno registrado en Notificaciones): por cada corral con lugar
@@ -62,11 +63,23 @@ export function farmServerBody(
 /** Manda los corrales al servidor. Sin servidor registrado, o sin la granja cargada, no hace nada. */
 export async function syncFarm(): Promise<void> {
   const { push } = await readNotificationState();
+  if (!push || !navigator.onLine) return;
+  // Los sistemas de hidroponía con lugar van por el mismo aviso de calor y frío (garden/hydro/reminders.ts). Como el envío reemplaza todo,
+  // hacen falta los corrales cargados: si hay sistemas y la granja no se cargó todavía, se carga.
+  const garden = useGarden.getState();
+  const hasHydro = garden.loaded && [...garden.beds.values()].some((b) => b.kind === 'hydro' && b.waypointId && !b.deletedAt);
+  if (!useHerds.getState().loaded && hasHydro) await useHerds.getState().load();
   const farm = useHerds.getState();
-  if (!push || !navigator.onLine || !farm.loaded) return;
+  if (!farm.loaded) return;
   // Los límites y los nombres vienen con los datos de Granja: se cargan solo acá (no van en el paquete principal de la app).
   const [{ farmPlan }, { speciesName }] = await Promise.all([import('./plan'), import('./FarmToolsPages')]);
   const body = farmServerBody(farm.pens, farm.herds, useInventory.getState().locations, useWaypoints.getState().waypoints, farmPlan.stress ?? {}, (id) => speciesName(id, i18n.language));
+  if (hasHydro) {
+    const [{ hydroFarmPlaces }, hydro] = await Promise.all([import('@/modules/garden/hydro/reminders'), import('@/modules/garden/hydro/hydro-AR.json')]);
+    const extra = hydroFarmPlaces(garden.beds.values(), useWaypoints.getState().waypoints, hydro.default as unknown as import('@/modules/garden/hydro/hydroData').HydroData, i18n.t('hydro.push.water') as string);
+    // El servidor acepta hasta 20 lugares: primero los corrales.
+    body.places = [...body.places, ...extra].slice(0, 20);
+  }
   const res = await fetch(`${push.serverUrl}/api/devices/${push.deviceId}/farm`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${push.token}` },
@@ -84,9 +97,10 @@ export function useFarmServerSync() {
   const locations = useInventory((s) => s.locations);
   const notificationsEnabled = useSettings((s) => s.settings.notificationsEnabled);
   const language = useSettings((s) => s.settings.language);
+  // Los sistemas de hidroponía también van por acá (calor y helada del agua).
+  const beds = useGarden((s) => s.beds);
   useEffect(() => {
-    if (!loaded) return;
     const timer = setTimeout(() => void syncFarm(), 2000);
     return () => clearTimeout(timer);
-  }, [pens, herds, loaded, waypoints, locations, notificationsEnabled, language]);
+  }, [pens, herds, loaded, waypoints, locations, notificationsEnabled, language, beds]);
 }
