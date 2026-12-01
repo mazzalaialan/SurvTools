@@ -3,6 +3,7 @@ import raw from './shelter-AR.json';
 import { byAuthor, KINDS, type ShelterData } from './shelter';
 import { hasShelterFigure } from './ShelterFigure';
 import { KNOT_BY_ID } from '@/modules/knots/knots';
+import { criticalSnow } from './ShelterPages';
 
 const data = raw as unknown as ShelterData;
 
@@ -34,5 +35,12 @@ describe('Refugios', () => {
   it('cada refugio tiene su dibujo', () => {
     const missing = KINDS.flatMap((k) => data[k].map((x) => x.id)).filter((id) => !hasShelterFigure(id));
     expect(missing).toEqual([]);
+  });
+
+  it('los tres puntos críticos de la nieve (siempre a la vista): ventilar, nunca fuego adentro y avalanchas', () => {
+    const [vent, fire, aval] = criticalSnow(data).map((x) => x.text);
+    expect(vent).toMatch(/^Ventilación/);
+    expect(fire).toMatch(/fuego/);
+    expect(aval).toMatch(/^Avalanchas/);
   });
 });

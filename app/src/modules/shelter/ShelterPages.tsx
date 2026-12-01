@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { Heart, Snowflake, Thermometer, TriangleAlert } from 'lucide-react';
+import { ExternalLink, Heart, Snowflake, Thermometer, TriangleAlert } from 'lucide-react';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { ConfChip, Items, SourcesList, srcOf } from '@/ui/Sourced';
@@ -20,12 +20,30 @@ function useShelterData(): { data: ShelterData; lang: 'es' | 'en' | 'pt' } {
   return { data: BY_LANG[lang], lang };
 }
 
+const GROUP_MODULE = { tarp: 'shelterTarp', snow: 'shelterSnow', other: 'shelterOther' } as const;
 const isKind = (k: string | undefined): k is ShelterKind => KINDS.includes(k as ShelterKind);
 
-/** Aviso fijo de la sección (y el de la traducción automática, fuera del castellano). */
-export function ShelterNotice() {
+/**
+ * Aviso fijo de la sección (y el de la traducción automática, fuera del castellano). Completo en la portada; en las demás pantallas,
+ * una línea que se despliega (revisión de UX, 2026-12-01: repetido entero empujaba el dibujo y los pasos fuera de la pantalla).
+ */
+export function ShelterNotice({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const { data } = useShelterData();
+  if (compact)
+    return (
+      <details className="fauna-warning shelter-notice-compact" data-status="vieja" data-testid="shelter-notice">
+        <summary>
+          <TriangleAlert size={16} aria-hidden /> {t('shelter.noticeShort')}
+        </summary>
+        <p style={{ margin: 0 }}>{data.notice}</p>
+        {!i18n.language.startsWith('es') && (
+          <p className="hint" data-testid="shelter-translation">
+            {t('fire.translationPending')}
+          </p>
+        )}
+      </details>
+    );
   return (
     <div className="fauna-warning" data-status="vieja" role="note" data-testid="shelter-notice">
       <TriangleAlert size={18} aria-hidden /> {data.notice}
@@ -43,7 +61,7 @@ function ColdNow() {
   const { t } = useTranslation();
   return (
     <Link className="card shelter-cold" to="/first-aid/guides/hypothermia" data-testid="shelter-hypothermia">
-      <Thermometer size={20} aria-hidden />
+      <Thermometer size={28} aria-hidden />
       <span>
         <strong>{t('shelter.coldTitle')}</strong>
         <span className="hint"> {t('shelter.coldText')}</span>
@@ -57,7 +75,7 @@ function Page({ title, children, src }: { title: string; children: ReactNode; sr
   return (
     <div className="stack">
       <h1 className="page-title">{title}</h1>
-      <ShelterNotice />
+      <ShelterNotice compact />
       {children}
       <SourcesList sources={data.sources} ids={src} />
     </div>
@@ -76,6 +94,8 @@ export function ShelterHomePage() {
   );
 }
 
+const DOTS = { baja: '●○○', media: '●●○', alta: '●●●' } as const;
+
 /** «Protege del viento: alta» en tres etiquetas. */
 function Protection({ s }: { s: Shelter }) {
   const { t } = useTranslation();
@@ -83,6 +103,7 @@ function Protection({ s }: { s: Shelter }) {
     <span className="shelter-protection" data-testid="shelter-protection">
       {(['wind', 'rain', 'warmth'] as const).map((k) => (
         <span key={k} className={`shelter-level shelter-level-${s.protection[k]}`}>
+          <span aria-hidden>{DOTS[s.protection[k]]} </span>
           {t(`shelter.protection.${k}`)}: {t(`shelter.level.${s.protection[k]}`)}
         </span>
       ))}
@@ -99,11 +120,12 @@ function AuthorThanks({ a, compact = false }: { a: Author; compact?: boolean }) 
       <Heart size={18} aria-hidden />
       <div>
         <p style={{ margin: 0 }}>
-          <strong>{t('shelter.thanksTo', { name: a.name })}</strong> {a.thanks}
+          <strong>{t('shelter.thanksTo', { name: a.name })}</strong>
         </p>
+        <p style={{ margin: 0 }}>{a.thanks}</p>
         {a.url && (
-          <a href={a.url} target="_blank" rel="noreferrer">
-            {t('shelter.original')}
+          <a className="btn" href={a.url} target="_blank" rel="noreferrer">
+            <ExternalLink size={16} aria-hidden /> {t('shelter.original')}
           </a>
         )}
       </div>
@@ -115,7 +137,7 @@ function ShelterCards({ kind, list }: { kind: ShelterKind; list: Shelter[] }) {
   const { t } = useTranslation();
   const { data } = useShelterData();
   return (
-    <ul className="fire-tech-list" data-testid={`shelter-${kind}`}>
+    <ul className="fire-tech-list shelter-list" data-testid={`shelter-${kind}`}>
       {list.map((x) => {
         const a = data.authors.find((y) => y.id === x.author);
         return (
@@ -175,6 +197,13 @@ export function ShelterTarpPage() {
   );
 }
 
+/**
+ * Los tres puntos de seguridad en nieve que van siempre a la vista (revisión de UX, 2026-12-01): ventilar, nunca fuego adentro y
+ * avalanchas. Los demás quedan plegados. Una prueba controla que los índices sigan apuntando a esos textos.
+ */
+export const SNOW_CRITICAL = [0, 1, 4];
+export const criticalSnow = (d: ShelterData) => SNOW_CRITICAL.map((i) => d.snowSafety[i]!).filter(Boolean);
+
 /** En la nieve: la seguridad (monóxido, avalanchas, ventilación) siempre a la vista, y después los refugios. */
 export function ShelterSnowPage() {
   const { t } = useTranslation();
@@ -185,9 +214,12 @@ export function ShelterSnowPage() {
         <h2 id="shelter-snow-safety" className="fauna-bite-title">
           <Snowflake size={18} aria-hidden /> {t('shelter.snowSafety')}
         </h2>
-        <Items items={data.snowSafety} />
+        <Items items={criticalSnow(data)} />
       </section>
       <ShelterCards kind="snow" list={data.snow} />
+      <Collapsible id="shelter-snow-more" title={t('shelter.snowSafetyMore')} testId="shelter-snow-more">
+        <Items items={data.snowSafety.filter((_, i) => !SNOW_CRITICAL.includes(i))} />
+      </Collapsible>
     </Page>
   );
 }
@@ -229,25 +261,28 @@ export function ShelterDetailPage() {
   const a = data.authors.find((y) => y.id === x.author);
   return (
     <Page title={x.name} src={[...x.src, ...(a?.src ?? [])]}>
-      {x.aka && <p className="hint">{t('fire.aka', { names: x.aka })}</p>}
       <figure className="fire-figure card" data-testid="shelter-figure">
         <ShelterFigure id={x.id} />
       </figure>
-      {a && <AuthorThanks a={a} />}
+      {a && (
+        <p className="hint" style={{ margin: 0 }}>
+          <Heart size={14} aria-hidden /> {t('shelter.ideaOf', { name: a.name })}
+        </p>
+      )}
       <p>
         {x.use} <ConfChip c={x.conf} />
       </p>
       <Protection s={x} />
-      {x.cons && (
-        <p>
-          <strong>{t('fire.cons')}</strong> {x.cons}
-        </p>
-      )}
       <p className="hint">
         {t('shelter.difficulty', { count: x.difficulty })}
         {x.time && <> · {t('shelter.time', { time: x.time })}</>}
         {x.tarp && <> · {t('shelter.tarpSize', { size: x.tarp })}</>}
       </p>
+      {kind === 'snow' && (
+        <section className="fauna-warning" data-status="prohibida" data-testid="shelter-detail-snow-safety">
+          <Items items={criticalSnow(data)} />
+        </section>
+      )}
       {x.needs && x.needs.length > 0 && (
         <>
           <h2 className="section-title">{t('fire.parts')}</h2>
@@ -264,8 +299,16 @@ export function ShelterDetailPage() {
           <li key={s}>{s}</li>
         ))}
       </ol>
-      {kind === 'snow' && <Link to="/shelter/snow">{t('shelter.snowSafetyLink')}</Link>}
-      <Link to={`/shelter/${kind}`}>{t('fire.back')}</Link>
+      {x.cons && (
+        <p>
+          <strong>{t('fire.cons')}</strong> {x.cons}
+        </p>
+      )}
+      {x.aka && <p className="hint">{t('fire.aka', { names: x.aka })}</p>}
+      {a && <AuthorThanks a={a} />}
+      <Link className="btn shelter-back" to={`/shelter/${kind}`}>
+        {t('shelter.backTo', { group: t(`modules.${GROUP_MODULE[kind]}.title`) })}
+      </Link>
     </Page>
   );
 }

@@ -8377,3 +8377,35 @@ li.small .muted {
   --shelter-tarp: #7a1a12;
   --shelter-snow: #3a0806;
 }
+.shelter-notice-compact summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.shelter-cold {
+  border: 2px solid var(--warn);
+}
+.shelter-cold svg {
+  flex: 0 0 auto;
+  color: var(--warn);
+}
+.shelter-list .fire-tech-figure {
+  flex: 0 0 96px;
+  height: 64px;
+  border-radius: 6px;
+  background: var(--surface-2, var(--surface));
+}
+.shelter-list .fire-svg-small {
+  width: 96px;
+  height: 64px;
+}
+.shelter-thanks .btn {
+  margin-top: var(--sp-1);
+  min-height: 44px;
+}
+.shelter-back {
+  margin-top: var(--sp-3);
+  min-height: 44px;
+}

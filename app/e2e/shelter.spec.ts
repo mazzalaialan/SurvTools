@@ -34,6 +34,9 @@ test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la s
   await page.goto('/#/shelter/snow');
   await expect(page.getByTestId('shelter-snow-safety')).toBeVisible();
   await expect(page.getByTestId('shelter-snow').getByRole('link').first()).toBeVisible();
+  // En la ficha de un refugio de nieve, los tres puntos críticos también.
+  await page.getByTestId('shelter-snow').getByRole('link').first().click();
+  await expect(page.getByTestId('shelter-detail-snow-safety')).toContainText('fuego');
 
   // Agradecimientos: el autor del JJ Shelter 2 con su refugio.
   await page.goto('/#/shelter/thanks');
@@ -42,6 +45,6 @@ test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la s
   // En inglés: el contenido traducido, con el aviso de traducción automática pendiente de revisión.
   await page.goto('/#/settings');
   await page.getByRole('button', { name: 'English', exact: true }).click();
-  await page.goto('/#/shelter/snow');
+  await page.goto('/#/shelter');
   await expect(page.getByTestId('shelter-translation')).toContainText('Automatic translation');
 });
