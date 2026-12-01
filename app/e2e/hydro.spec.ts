@@ -55,4 +55,11 @@ test('hidroponía: asistente sin luz, Kratky con lechuga, medición fuera de ran
   await page.goto('/#/garden/hydro/guides');
   await expect(page.getByTestId('hydro-mistakes')).toBeVisible();
   await expect(page.getByTestId('hydro-guide-sin-medidores')).toBeVisible();
+
+  // En portugués: el contenido traducido, con el aviso de traducción automática pendiente de revisión.
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Português', exact: true }).click();
+  await page.goto('/#/garden/hydro/systems');
+  await expect(page.getByTestId('hydro-translation')).toContainText('Tradução automática');
+  await expect(page.getByTestId('hydro-info-kratky')).toContainText(/sem/i);
 });
