@@ -98,6 +98,36 @@ function LazoResorte() {
   );
 }
 
+function Foso() {
+  const top = 70;
+  return (
+    <g>
+      {/* corte del suelo: el pozo de botella, boca chica y más ancho abajo */}
+      {/* el hueco, oscuro en los tres temas (como la boca de la cueva): que se lea como agujero y no como embudo */}
+      <path d={`M108,${top} L84,138 Q84,146 92,146 H148 Q156,146 156,138 L132,${top} Z`} fill="#000" fillOpacity={0.8} />
+      <path d={`M0,${top} H108 L84,138 Q84,146 92,146 H148 Q156,146 156,138 L132,${top} H240 V160 H0 Z`} fill={G} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+      <Tuft x={8} y={top} />
+      <Tuft x={196} y={top} />
+      <Tuft x={226} y={top} h={7} />
+      {/* tapa de corteza levantada sobre piedritas */}
+      <ellipse cx={92} cy={top - 3} rx={8} ry={4} fill={G} stroke={INK} strokeWidth={2.2} />
+      <ellipse cx={148} cy={top - 3} rx={8} ry={4} fill={G} stroke={INK} strokeWidth={2.2} />
+      <rect x={72} y={top - 17} width={96} height={11} rx={4} fill={W} stroke={INK} strokeWidth={2.4} />
+      <path d="M82,53 l16,0 M112,57 l22,0 M140,52 l16,0" stroke={INK} strokeWidth={1.6} strokeLinecap="round" opacity={0.6} />
+      {/* senda de ratones hacia la tapa */}
+      <ellipse cx={16} cy={top - 4} rx={3} ry={2} fill={INK} fillOpacity={0.55} />
+      <ellipse cx={22} cy={top - 7} rx={3} ry={2} fill={INK} fillOpacity={0.55} />
+      <ellipse cx={36} cy={top - 4} rx={3} ry={2} fill={INK} fillOpacity={0.55} />
+      <ellipse cx={42} cy={top - 7} rx={3} ry={2} fill={INK} fillOpacity={0.55} />
+      <ellipse cx={56} cy={top - 4} rx={3} ry={2} fill={INK} fillOpacity={0.55} />
+      <Arrow x1={10} y1={top - 22} x2={50} y2={top - 22} />
+      {/* profundidad de 30 a 45 cm */}
+      <Arrow x1={190} y1={104} x2={190} y2={top + 2} />
+      <Arrow x1={190} y1={112} x2={190} y2={146} />
+    </g>
+  );
+}
+
 /** Lazo de alambre de canto (elipse angosta) con su ojal. */
 function Loop({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
   return (
@@ -326,6 +356,7 @@ const FIGURES: Record<string, () => ReactElement> = {
   'lazo-sendero': LazoSendero,
   'lazo-cueva': LazoCueva,
   'lazo-arrastre': LazoArrastre,
+  foso: Foso,
   'lazo-resorte': LazoResorte,
   'figura-4': Figura4,
   paiute: Paiute,
