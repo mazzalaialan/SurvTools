@@ -30,6 +30,13 @@ describe('Refugios', () => {
     expect(data.authors.find((a) => a.id === jj?.author)?.url).toMatch(/youtube/);
     const used = new Set(KINDS.flatMap((k) => data[k].flatMap((x) => [x.author, ...(x.credits ?? [])])));
     for (const a of data.authors) expect(used.has(a.id), a.id).toBe(true);
+    // Los tres JJ Shelter (pedido del dueño), cada uno con el enlace a su propio video; el diamante cerrado acredita a JJ.
+    for (const id of ['jj-shelter-1', 'jj-shelter-2', 'jj-shelter-3']) {
+      const x = data.tarp.find((y) => y.id === id);
+      expect(x?.author, id).toBe('jj');
+      expect(x?.original, id).toMatch(/youtube\.com\/watch/);
+    }
+    expect(data.tarp.find((y) => y.id === 'diamante-cerrado')?.credits).toContain('jj');
   });
 
   it('cada refugio tiene su dibujo', () => {

@@ -298,6 +298,59 @@ const JjShelter2 = () => (
   </g>
 );
 
+const JjShelter1 = () => (
+  <g>
+    <Ground />
+    <Trunk x={14} top={18} w={10} />
+    <Trunk x={226} top={18} w={10} />
+    <Tarp points={pts([44, 106], [196, 106], [190, 96], [50, 96])} shade />
+    <polygon points={pts([44, 106], [196, 106], [214, 128], [28, 128])} fill={TARP} fillOpacity={0.55} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+    <line x1={58} y1={125} x2={190} y2={125} stroke={WOOD} strokeWidth={3} strokeLinecap="round" />
+    <Lying x1={112} x2={176} y={117} />
+    <polygon points={pts([44, 106], [14, 128], [44, 128])} fill={TARP} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+    <polygon points={pts([196, 106], [180, 128], [214, 128])} fill="var(--shelter-snow)" fillOpacity={0.4} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+    <line x1={14} y1={106} x2={226} y2={106} stroke={INK} strokeWidth={2.2} />
+    <Cords list={[[14, 128, 6, 130], [44, 128, 52, 131], [214, 128, 226, 130], [180, 128, 172, 131]]} />
+  </g>
+);
+
+const JjShelter3 = () => (
+  <g>
+    <Ground />
+    <Trunk x={26} top={16} w={9} />
+    <Tarp points={pts([92, 52], [150, 28], [222, 106], [88, 108])} shade />
+    <polygon points={pts([150, 28], [190, 128], [222, 106])} fill="var(--shelter-snow)" fillOpacity={0.45} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+    <line x1={194} y1={123} x2={218} y2={109} stroke={WOOD} strokeWidth={3} strokeLinecap="round" />
+    <g strokeLinecap="round">
+      <circle cx={202} cy={96} r={5} fill="var(--shelter-snow)" stroke={INK} strokeWidth={1.8} />
+      <path d="M202,102 L202,118 L212,116" stroke={INK} strokeWidth={8} fill="none" />
+      <path d="M202,102 L202,118 L212,116" stroke="var(--shelter-snow)" strokeWidth={4.6} fill="none" />
+    </g>
+    <Tarp points={pts([62, 64], [150, 28], [190, 128], [58, 126])} />
+    <line x1={150} y1={28} x2={150} y2={128} stroke={INK} strokeWidth={5} strokeLinecap="round" />
+    <line x1={150} y1={28} x2={150} y2={128} stroke={WOOD} strokeWidth={3} strokeLinecap="round" />
+    <Cord x1={30} y1={50} x2={62} y2={64} />
+    <Stake x={190} y={129} lean={2} />
+    <Stake x={222} y={108} lean={2} />
+    <line x1={62} y1={64} x2={58} y2={126} stroke={INK} strokeWidth={1.4} strokeDasharray="3 3" />
+  </g>
+);
+
+const DiamanteCerrado = () => (
+  <g>
+    <Ground />
+    <Trunk x={194} top={20} w={9} />
+    <Tarp points={pts([34, 126], [112, 102], [190, 58], [112, 128])} />
+    <polyline points={pts([34, 126], [190, 58])} stroke={INK} strokeWidth={2.6} fill="none" strokeLinecap="round" />
+    <polygon points={pts([190, 58], [112, 128], [178, 128])} fill={TARP} fillOpacity={0.6} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+    <line x1={168} y1={122} x2={178} y2={122} stroke={WOOD} strokeWidth={3} strokeLinecap="round" />
+    <Cords list={[[34, 126, 18, 128], [112, 102, 124, 108], [112, 128, 104, 131]]} />
+    <Stake x={178} y={129} lean={2} />
+    <Plan poly={[[6, 27], [30, 10], [52, 27], [30, 44]]} stakes={[[6, 27], [30, 10], [30, 44], [52, 27]]} tie={[52, 27]} crease={[6, 27, 52, 27]} />
+    <Wind x={4} y={62} />
+  </g>
+);
+
 export const TARP_FIGURES: Record<string, () => ReactElement> = {
   'ala-cobertizo': AlaCobertizo,
   'a-carpa-canadiense': ACarpaCanadiense,
@@ -313,4 +366,7 @@ export const TARP_FIGURES: Record<string, () => ReactElement> = {
   'punta-de-flecha': PuntaDeFlecha,
   'sobre-hamaca': SobreHamaca,
   'jj-shelter-2': JjShelter2,
+  'jj-shelter-1': JjShelter1,
+  'jj-shelter-3': JjShelter3,
+  'diamante-cerrado': DiamanteCerrado,
 };

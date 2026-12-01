@@ -24,7 +24,7 @@ test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la s
   await expect(page.getByTestId('shelter-knots').getByRole('link').first()).toHaveAttribute('href', /knots\/guide\//);
 
   // El JJ Shelter 2: pasos y el agradecimiento a su autor con el enlace a la publicación original.
-  await page.getByTestId('shelter-tarp').getByRole('link', { name: /JJ/ }).click();
+  await page.getByTestId('shelter-tarp-jj-shelter-2').click();
   await expect(page.getByTestId('shelter-steps').locator('li').first()).toBeVisible();
   await expect(page.getByTestId('shelter-author')).toContainText('Gracias');
   await expect(page.getByTestId('shelter-author').getByRole('link')).toHaveAttribute('href', /^https?:\/\//);

@@ -112,7 +112,7 @@ function Protection({ s }: { s: Shelter }) {
 }
 
 /** Agradecimiento al autor de un refugio, con el enlace a su publicación original. */
-function AuthorThanks({ a, compact = false }: { a: Author; compact?: boolean }) {
+function AuthorThanks({ a, url, compact = false }: { a: Author; url?: string; compact?: boolean }) {
   const { t } = useTranslation();
   if (compact) return <span className="shelter-author-tag">{t('shelter.byAuthor', { name: a.name })}</span>;
   return (
@@ -123,8 +123,8 @@ function AuthorThanks({ a, compact = false }: { a: Author; compact?: boolean }) 
           <strong>{t('shelter.thanksTo', { name: a.name })}</strong>
         </p>
         <p style={{ margin: 0 }}>{a.thanks}</p>
-        {a.url && (
-          <a className="btn" href={a.url} target="_blank" rel="noreferrer">
+        {(url ?? a.url) && (
+          <a className="btn" href={url ?? a.url} target="_blank" rel="noreferrer">
             <ExternalLink size={16} aria-hidden /> {t('shelter.original')}
           </a>
         )}
@@ -306,7 +306,7 @@ export function ShelterDetailPage() {
         </p>
       )}
       {x.aka && <p className="hint">{t('fire.aka', { names: x.aka })}</p>}
-      {a && <AuthorThanks a={a} />}
+      {a && <AuthorThanks a={a} url={x.original} />}
       {credits.length > 0 && (
         <aside className="card shelter-credits" data-testid="shelter-credits">
           <strong>{t('shelter.credits')}</strong>
@@ -324,6 +324,11 @@ export function ShelterDetailPage() {
               </li>
             ))}
           </ul>
+          {!a && x.original && (
+            <a className="btn" href={x.original} target="_blank" rel="noreferrer">
+              <ExternalLink size={16} aria-hidden /> {t('shelter.original')}
+            </a>
+          )}
         </aside>
       )}
       <Link className="btn shelter-back" to={`/shelter/${kind}`}>

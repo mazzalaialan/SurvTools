@@ -32,6 +32,8 @@ export interface Shelter {
   author?: string;
   /** Otros a quienes se acredita (quien reunió o dibujó el armado), ids de `authors`. */
   credits?: string[];
+  /** Enlace a la publicación original de este refugio (por ejemplo el video de JJ), si la hay: va en el agradecimiento. */
+  original?: string;
   use: string;
   cons?: string;
   /** Tamaño mínimo del tarp (solo los de tarp). */
