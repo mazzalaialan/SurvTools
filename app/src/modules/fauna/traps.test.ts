@@ -20,8 +20,8 @@ describe('trampas de supervivencia', () => {
     expect(data.health.map((i) => i.text).join(' ')).toMatch(/hantavirus/i);
   });
 
-  // Los dibujos van antes de publicar (como en Fuego).
-  it.skip('cada trampa tiene su dibujo', () => {
+  // Los 5 dibujos, aprobados por vikarg-critico-dibujos (como en Fuego).
+  it('cada trampa tiene su dibujo', () => {
     expect(data.traps.map((x) => x.id).filter((id) => !hasTrapFigure(id))).toEqual([]);
   });
 });

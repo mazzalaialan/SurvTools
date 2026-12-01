@@ -260,12 +260,21 @@ function Paiute() {
       <Arrow x1={30} y1={104} x2={8} y2={94} />
       {/* detalle: media vuelta del hilo por detrás del vertical, la traba en ángulo recto y el palo del cebo */}
       <Inset id="pa" cx={192} cy={38} r={32}>
-        <Wire d="M-34,30 L-6,12 L6,10" w={3} />
+        <g transform="translate(-12 4) scale(0.8)">
+        {/* el hilo llega del pie del diagonal, da media vuelta por DETRÁS del vertical y sale del otro lado atado a la traba (no al
+            vertical: atado al vertical, la traba no se suelta y la trampa no se dispara; fig. 8-14 del FM, revisión del crítico) */}
+        <Wire d="M-34,30 L-3,12" w={3} />
         <Stick x1={0} y1={34} x2={0} y2={-34} w={8} />
-        <Wire d="M5,10 Q14,12 14,6" w={3} />
-        <Stick x1={-10} y1={8} x2={18} y2={8} w={4.4} />
-        <Stick x1={34} y1={-24} x2={18} y2={6} w={4} />
-        <circle cx={35} cy={-25} r={4.4} fill={T} stroke={INK} strokeWidth={2} />
+        <Wire d="M4,12 Q9,13 10,9" w={3} />
+        {/* la traba: palito corto pegado al vertical, del otro lado */}
+        <Stick x1={6} y1={8} x2={30} y2={8} w={4.4} />
+        {/* el nudo del hilo en la traba, con la punta suelta */}
+        <circle cx={11} cy={8} r={4.2} fill="none" stroke={INK} strokeWidth={2.6} />
+        <path d="M14,11 l5,6" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
+        {/* el palo del cebo apoyado en la punta de la traba, con el cebo hacia arriba (debajo de la piedra) */}
+        <Stick x1={29} y1={6} x2={40} y2={-24} w={4} />
+        <circle cx={41} cy={-26} r={4.4} fill={T} stroke={INK} strokeWidth={2} />
+        </g>
       </Inset>
     </g>
   );
