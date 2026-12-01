@@ -1,6 +1,14 @@
 # Pendientes de VikArg
 
-## RELEVO (2026-11-30, versión publicada 0.135.0): LEER PRIMERO
+## RELEVO (2026-12-01, versión 0.136.0): LEER PRIMERO
+
+**Qué entra en la 0.136.0** (todo lo hecho desde la 0.135.0, detalle en los bloques de abajo):
+- **Fuego** (sección nueva): antes de encender, armar la fogata (9), encender (7), lluvia/viento/nieve/altura, leña y yesca por región, apagar bien, usos e incendio; provincia por ubicación; 16 dibujos propios aprobados por el crítico; en/pt.
+- **Trampas de supervivencia** (en Fauna): 7 trampas con dibujo (incluidos el lazo con poste de resorte y el foso, a pedido del dueño), la ley, salud (hantavirus); en/pt.
+- **Hidroponía y acuaponía** (en Plantas → Huerta): las 10 propuestas del experto, recordatorios con la app cerrada (tareas y aviso de calor y helada del agua), RENACUA corregido; en/pt.
+- Pendientes de validación y consultas redactadas sin enviar: ver cada bloque (Fuego, trampas, hidroponía).
+
+### Antes (0.135.0)
 
 **Publicado el 2026-11-30: 0.135.0** (commit `f9849f17`, release `v0.135.0` con APK de 39,2 MB, antes 79,8; producción sana; los cuatro ZIP de fotos y las fotos sueltas responden en GitHub Pages y en producción). Pruebas al publicar: app 1247, servidor 335, e2e 196 (3 saltadas por diseño). El aviso de actualización NO se mandó. Entró todo lo de abajo marcado «sin publicar» (Pesca, revisión en el celular, Hongos en/pt, recomendación de la APK, fotos con su paquete, por diferencias y desde el servidor propio). **Falta probar en el celular** que al bajar un paquete vengan las fotos (y que quien tenía los paquetes las reciba con Wi-Fi).
 
