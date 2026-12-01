@@ -21,6 +21,15 @@ export interface HydroSystemInfo {
   cons: string[];
   parts: string[];
   steps: string[];
+  /** Horas que aguanta sin bomba ni aire antes de que las raíces (o los peces) sufran; null si no depende de la luz (Kratky). */
+  survivesWithoutPowerHours: number | null;
+  /** Plan de emergencia si se corta la luz, paso a paso. */
+  emergencyPlan: string[];
+  /** Para el asistente «armá tu sistema»: superficie mínima, costo, dificultad y si va adentro de casa. */
+  minAreaM2: number;
+  cost: 'bajo' | 'medio' | 'alto';
+  skill: 'facil' | 'media' | 'dificil';
+  indoor: boolean;
   /** Cada cuántos días medir pH y EC, y cada cuántos cambiar toda la solución (o, en acuaponía, revisar el agua). */
   measureEveryDays: number;
   changeEveryDays: number;
@@ -69,7 +78,17 @@ export interface HydroData {
   /** Cómo corregir el pH (con qué y con qué cuidados). */
   phAdjust: Item[];
   /** Problemas por síntoma. */
-  problems: { symptom: string; cause: string; fix: string; conf: Confidence; src: string[] }[];
+  /** Diagnóstico por síntoma, agrupado por dónde se ve (lista guiada, sin fotos). */
+  problems: { area: 'hojas' | 'raices' | 'agua' | 'peces' | 'frutos'; symptom: string; cause: string; fix: string; conf: Confidence; src: string[] }[];
+  /** Errores típicos de principiante que la app ayuda a evitar. */
+  mistakes: Item[];
+  /**
+   * Fichas extra: almácigo en esponja, sustratos locales baratos, cómo hacerlo sin medidores, seguridad eléctrica y del agua, fuentes de
+   * agua (cloro, cloramina, arsénico), qué hacer con la solución usada, invernadero o cobertura, plagas, higiene y glosario.
+   */
+  guides: { id: string; title: string; items: Item[] }[];
+  /** Temperatura del agua de la solución, °C: rango bueno y límites (para el aviso de calor o helada del agua). */
+  waterTempC: { ok: Range; danger: Range };
   aqua: {
     /** El ciclo del nitrógeno y cómo «ciclar» el sistema. */
     cycle: Item[];
@@ -79,6 +98,12 @@ export interface HydroData {
     water: { param: 'ammonia' | 'nitrite' | 'nitrate' | 'ph' | 'temp' | 'oxygen'; range: Range; unit: string; text: string; conf: Confidence; src: string[] }[];
     /** Peces que se pueden criar, por región, con su temperatura y lo que dice la norma. */
     fish: { id: string; name: string; regions: string; tempC: Range; legal: string; conf: Confidence; src: string[] }[];
+    /** Pasos del ciclado del nitrógeno (asistente), con lo que hay que medir en cada uno. */
+    cycleSteps: { title: string; text: string; measure: ('ammonia' | 'nitrite' | 'nitrate' | 'ph')[]; days: Range; conf: Confidence; src: string[] }[];
+    /** Alimento: gramos por m² de cama de cultivo por día (regla de la FAO). */
+    feedPerM2: Range;
+    /** Alimento según la temperatura del agua: % del peso de los peces por día y veces por día (0 = no alimentar). */
+    feeding: { tempC: Range; percentBodyWeight: number; timesPerDay: number; conf: Confidence; src: string[] }[];
     /** Si se corta la luz: la aireación de respaldo. */
     powerCut: Item[];
     health: Item[];
