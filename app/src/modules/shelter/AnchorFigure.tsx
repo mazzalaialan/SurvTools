@@ -89,25 +89,25 @@ function SnowDeadman() {
   return (
     <g>
       <rect x={8} y={80} width={224} height={50} fill={SNOW} stroke="currentColor" strokeWidth={SW} strokeLinejoin="round" />
-      {/* el pozo, ya tapado, y la rampa del lado de la carpa */}
-      <path d="M92,80 V114 H132 V80" fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.7} />
-      <path d="M62,80 L96,114" fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.7} />
+      {/* el pozo, ya tapado, y la rampa del lado de la carpa (más abajo que la cuerda, para que no se junten) */}
+      <path d="M100,80 V122 H140 V80" fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.7} />
+      <path d="M62,80 L104,122" fill="none" stroke="currentColor" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.7} />
       {/* tarp con un ojal */}
       <path d="M8,32 L36,44 L36,70 L8,78 Z" fill={TARP} stroke="currentColor" strokeWidth={SW} strokeLinejoin="round" />
       <Eye x={36} y={58} />
       {/* un solo tramo a la carpa, con el nudo corredizo sobre la nieve */}
-      <line x1={36} y1={58} x2={58} y2={75} stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" />
-      <circle cx={60} cy={76} r={4.5} fill="var(--surface)" stroke="currentColor" strokeWidth={1.8} />
-      {/* las dos puntas bajan por la rampa, rodean el palo por debajo y vuelven */}
-      <path d="M62,80 L104,113 Q114,118 121,108 Q121,97 112,96 L66,78" {...LINE} strokeWidth={1.8} />
-      <circle cx={113} cy={104} r={6} fill={WOOD} stroke="currentColor" strokeWidth={SW} />
+      <line x1={36} y1={58} x2={52} y2={72} stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" />
+      <circle cx={55} cy={75} r={4.5} fill="var(--surface)" stroke="currentColor" strokeWidth={1.8} />
+      {/* las dos puntas bajan por la rampa, bien separadas, rodean el palo por debajo y vuelven */}
+      <path d="M57,79 L108,117 Q121,124 128,112 Q130,100 120,98 L60,76" {...LINE} strokeWidth={1.8} />
+      <circle cx={120} cy={108} r={7} fill={WOOD} stroke="currentColor" strokeWidth={SW} />
       {/* pisado */}
-      <Arrow x1={104} y1={60} x2={104} y2={76} w={2.4} />
-      <Arrow x1={122} y1={60} x2={122} y2={76} w={2.4} />
-      <path d="M94,78 h38" {...LINE} strokeWidth={3} opacity={0.5} />
-      {/* al sacarlo: sigue el camino de la cuerda, tirando del lado de la carpa */}
-      <path d="M128,108 Q130,90 112,90 L84,80" {...LINE} strokeWidth={2.2} strokeDasharray="4 3" />
-      <Arrow x1={90} y1={83} x2={66} y2={70} w={2.2} head={7} />
+      <Arrow x1={110} y1={58} x2={110} y2={76} w={2.4} />
+      <Arrow x1={130} y1={58} x2={130} y2={76} w={2.4} />
+      <path d="M102,78 h38" {...LINE} strokeWidth={3} opacity={0.5} />
+      {/* al sacarlo: se suelta el nudo y la cuerda se desliza por debajo del palo, tirando del lado de la carpa */}
+      <path d="M136,116 Q140,94 120,91" {...LINE} strokeWidth={2.2} strokeDasharray="4 3" />
+      <Arrow x1={122} y1={91} x2={106} y2={88} w={2.2} head={7} />
       <Ground />
     </g>
   );
