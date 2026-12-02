@@ -3102,7 +3102,7 @@
         "vertebrate": "Aves y roedores",
         "other": "Otro"
       },
-      "senasaPill": "Avisar al SENASA",
+      "lastResort": "Último recurso", "senasaPill": "Avisar al SENASA",
       "senasa": "El SENASA la vigila (plaga de denuncia o cuarentenaria): si la ves o sospechás que es, avisá al SENASA (oficina local o senasa.gob.ar) y seguí sus indicaciones.",
       "none": "No hay resultados.",
       "remedies": "Preparados y medidas",

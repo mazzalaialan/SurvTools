@@ -3103,7 +3103,7 @@
         "vertebrate": "Birds and rodents",
         "other": "Other"
       },
-      "senasaPill": "Tell SENASA",
+      "lastResort": "Last resort", "senasaPill": "Tell SENASA",
       "senasa": "SENASA watches for it (notifiable or quarantine pest): if you see it or suspect it, tell SENASA (local office or senasa.gob.ar) and follow their instructions.",
       "none": "No results.",
       "remedies": "Preparations and measures",

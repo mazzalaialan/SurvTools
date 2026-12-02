@@ -122,7 +122,17 @@ function RemediesList({ data, only }: { data: PestData; only?: string[] }) {
 function RemedyCard({ id, r, lang, data }: { id: string; r: Remedy; lang: string; data: PestData }) {
   const { t } = useTranslation();
   return (
-    <Collapsible id={`remedy-${id}`} testId={`remedy-${id}`} title={bi(r.name, lang)} summary={r.confidence === 'low' ? <Unconfirmed /> : undefined}>
+    <Collapsible
+      id={`remedy-${id}`}
+      testId={`remedy-${id}`}
+      title={bi(r.name, lang)}
+      summary={r.lastResort ? <span className="pill pill-warn">{t('garden.pests.lastResort')}</span> : r.confidence === 'low' ? <Unconfirmed /> : undefined}
+    >
+      {r.lastResort && r.care && (
+        <p className="warning-box" style={{ margin: 0 }} data-testid={`remedy-${id}-warning`}>
+          <AlertTriangle size={16} aria-hidden /> <strong>{bi(r.care, lang)}</strong>
+        </p>
+      )}
       {r.ingredients.length > 0 && (
         <>
           <h3 className="section-title" style={{ margin: 0 }}>{t('garden.pests.ingredients')}</h3>
@@ -139,7 +149,7 @@ function RemedyCard({ id, r, lang, data }: { id: string; r: Remedy; lang: string
         <dt>{t('garden.pests.apply')}</dt>
         <dd>{bi(r.apply, lang)}</dd>
       </dl>
-      {r.care && (
+      {r.care && !r.lastResort && (
         <p className="hint" style={{ margin: 0 }}>
           <AlertTriangle size={16} aria-hidden /> {bi(r.care, lang)}
         </p>
@@ -217,7 +227,7 @@ export function GardenPestPage() {
         {t(`garden.pests.kind.${p.kind}`)} · <i>{p.sci}</i> {p.confidence === 'low' && <Unconfirmed />}
       </p>
       {p.senasa && (
-        <div className="card notice-danger" data-testid="pest-senasa">
+        <div className="warning-box" data-testid="pest-senasa">
           <AlertTriangle size={18} aria-hidden /> {t('garden.pests.senasa')}
         </div>
       )}

@@ -76,6 +76,8 @@ for (const [id, r] of Object.entries(d.remedios)) {
     prep: bi(r.preparacion, t.preparacion),
     apply: bi(r.aplicacion, t.aplicacion),
     care: r.cuidados ? bi(r.cuidados, t.cuidados) : null,
+    // Minerales (cobre, cal y azufre): se marcan «último recurso» arriba de la tarjeta (decisión del dueño, 2026-12-02).
+    ...(r.ultimo_recurso ? { lastResort: true } : {}),
     confidence: CONF[r.confianza] ?? 'low',
     src: src(`remedio ${id}`, r.fuentes),
   };

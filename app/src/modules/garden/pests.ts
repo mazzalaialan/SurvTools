@@ -37,6 +37,8 @@ export interface Remedy {
   prep: Bi;
   apply: Bi;
   care: Bi | null;
+  /** Último recurso (caldos con cobre o con cal y azufre): el aviso va arriba, a la vista. */
+  lastResort?: boolean;
   confidence: 'high' | 'medium' | 'low';
   src: string[];
 }

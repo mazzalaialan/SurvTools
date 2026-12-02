@@ -4607,7 +4607,8 @@
     "vertebrate": "Aves e roedores",
     "other": "Outro"
    },
-   "senasaPill": "Avisar o SENASA",
+   "lastResort": "Último recurso",
+    "senasaPill": "Avisar o SENASA",
    "senasa": "O SENASA a vigia (praga de notificação ou quarentenária): se a vir ou suspeitar, avise o SENASA (escritório local ou senasa.gob.ar) e siga suas indicações.",
    "none": "Sem resultados.",
    "remedies": "Preparados e medidas",

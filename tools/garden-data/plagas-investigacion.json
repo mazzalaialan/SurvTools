@@ -2321,11 +2321,12 @@
    ],
    "preparacion": "Hervir 45 a 60 min removiendo fuerte hasta color rojo ladrillo o vino tinto. Enfriar, colar, envasar, cubrir con una capa de aceite comestible, guardar a oscuras.",
    "aplicacion": "Poroto y arveja: 1/2 L en 20 L de agua. Cebolla, ajo y tomate: 1 L en 20 L. No usar en zapallos, calabazas, sandía ni melón.",
-   "cuidados": "Puede quemar si se pasa la dosis. Cal y azufre irritan: guantes, antiparras y barbijo, y hervir al aire libre. Es producto mineral permitido en agricultura orgánica, pero verificar con la certificadora si se vende.",
+   "cuidados": "Último recurso: usalo solo si la prevención y los preparados suaves no alcanzaron. NUNCA en la familia del zapallo (zapallo, zapallito, calabaza, melón, sandía, pepino): los quema. En los demás cultivos también quema si te pasás de la dosis: probalo antes en unas pocas hojas. La cal y el azufre irritan la piel, los ojos y los pulmones: guantes, antiparras y barbijo, y hervilo al aire libre, lejos de chicos y animales. Las dosis son las de la cartilla del INTA (AER Río Primero, 2016).",
    "fuentes": [
     "inta-cartilla-2016"
    ],
-   "confianza": "media"
+   "confianza": "media",
+   "ultimo_recurso": true
   },
   "caldo-bordeles": {
    "nombre": {
@@ -2346,11 +2347,12 @@
    ],
    "preparacion": "Disolver el sulfato de cobre en agua caliente en un balde chico; en uno de 25 L disolver la cal apagada. Verter el cobre dentro de la cal (nunca al revés). Meter una varilla de hierro: si se oxida, falta cal.",
    "aplicacion": "Usar enseguida. Cebolla, ajo y tomate: 3 partes de caldo y 1 de agua; arveja, haba, repollo, pepino, zapallo: mitad caldo y mitad agua; tomate y papa con 30 cm de altura: 2/3 de caldo y 1/3 de agua. Para mildiu y tizones.",
-   "cuidados": "AVISO: es un producto con cobre, un metal que se acumula en el suelo y es tóxico para lombrices y vida del suelo si se abusa. Usarlo solo si falló la prevención y siempre en la dosis mínima. La cartilla de INTA (AER Río Primero) lo recomienda; las dosis son suyas y bastante altas, contrastarlas con INTA/SENASA antes de publicar. Guantes y antiparras; los envases usados no sirven para alimentos.",
+   "cuidados": "Último recurso: usalo solo si la prevención y los preparados suaves no alcanzaron. Lleva cobre, un metal que no se va del suelo: se acumula con cada aplicación y daña a las lombrices y la vida del suelo. Usá la dosis más baja, lo menos posible y nunca de forma preventiva todas las semanas. Las dosis son las de la cartilla del INTA (AER Río Primero, 2016). Protegete con guantes y antiparras, no lo prepares en recipientes de metal y no uses después esos baldes para comida ni agua de beber.",
    "fuentes": [
     "inta-cartilla-2016"
    ],
-   "confianza": "media"
+   "confianza": "media",
+   "ultimo_recurso": true
   },
   "asociaciones-y-plantas-trampa": {
    "nombre": {
