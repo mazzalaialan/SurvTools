@@ -44,6 +44,19 @@ test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la s
   await page.goto('/#/shelter/tarp/holden');
   await expect(page.getByTestId('shelter-credits')).toContainText('Macpherson');
 
+  // Anclajes para el refugio (decisión del dueño, 2026-12-02): desde una ficha de nieve, directo a la parte de nieve; la seguridad
+  // arriba, el ángulo de la estaca con su dibujo, los cuatro terrenos y los enlaces a Cabuyería.
+  await page.goto('/#/shelter/snow');
+  await page.getByTestId('shelter-snow').getByRole('link').first().click();
+  await page.getByTestId('shelter-anchors-link').first().click();
+  await expect(page).toHaveURL(/shelter\/anchors/);
+  await expect(page.getByTestId('shelter-anchors-safety')).toContainText('no para sostener personas');
+  await expect(page.getByTestId('anchor-svg-stake-angle')).toBeVisible();
+  for (const x of ['snow', 'ground', 'rock', 'other']) await expect(page.getByTestId(`shelter-anchors-${x}`)).toBeVisible();
+  await expect(page.getByTestId('anchor-svg-snow-deadman')).toBeVisible();
+  await expect(page.getByTestId('anchor-svg-rock-tie')).toBeVisible();
+  await expect(page.getByTestId('shelter-anchor-nieve-hombre-muerto-palo').getByRole('link', { name: /Cabuyería/ })).toHaveAttribute('href', /knots\/anchors\/hombre-muerto/);
+
   // En inglés: el contenido traducido, con el aviso de traducción automática pendiente de revisión.
   await page.goto('/#/settings');
   await page.getByRole('button', { name: 'English', exact: true }).click();

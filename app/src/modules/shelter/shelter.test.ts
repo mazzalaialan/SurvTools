@@ -4,6 +4,10 @@ import { KINDS, type ShelterData } from './shelter';
 import { hasShelterFigure } from './ShelterFigure';
 import { KNOT_BY_ID } from '@/modules/knots/knots';
 import { criticalSnow } from './ShelterPages';
+import { hasAnchorFigure } from './AnchorFigure';
+import { ANCHOR_BY_ID } from '@/modules/knots/anchors';
+import en from './shelter-en.json';
+import pt from './shelter-pt.json';
 
 const data = raw as unknown as ShelterData;
 
@@ -53,5 +57,33 @@ describe('Refugios', () => {
     expect(vent).toMatch(/^Ventilación/);
     expect(fire).toMatch(/fuego/);
     expect(aval).toMatch(/^Avalanchas/);
+  });
+
+  it('anclajes para el refugio: seguridad, ángulo, los cuatro terrenos, fuentes, nudos y enlaces a Cabuyería que existen, y los 4 dibujos', () => {
+    const a = data.anchors;
+    expect(a.safety.length).toBeGreaterThan(0);
+    expect(a.angle.text).toMatch(/90°/);
+    expect(a.terrains.map((x) => x.id)).toEqual(['snow', 'ground', 'rock', 'other']);
+    const ids = new Set(data.sources.map((s) => s.id));
+    const all = a.terrains.flatMap((x) => x.anchors);
+    expect(all.length).toBeGreaterThanOrEqual(20);
+    for (const x of [...a.safety, a.angle, ...all]) {
+      expect(x.src.length).toBeGreaterThan(0);
+      for (const s of x.src) expect(ids.has(s), s).toBe(true);
+    }
+    for (const x of all) {
+      for (const n of x.knots ?? []) expect(KNOT_BY_ID.has(n), `${x.id}: ${n}`).toBe(true);
+      if (x.see) expect(ANCHOR_BY_ID.has(x.see), `${x.id}: ${x.see}`).toBe(true);
+    }
+    const figs = all.map((x) => x.figure).filter(Boolean);
+    expect(figs.sort()).toEqual(['rock-tie', 'snow-deadman', 'snow-t', 'stake-angle']);
+    for (const f of figs) expect(hasAnchorFigure(f!), f).toBe(true);
+    // En la roca suelta va la cruz de «no» del dibujo (decisión del dueño): no hay un paso de atado «en cruz».
+    expect(JSON.stringify(all.find((x) => x.id === 'roca-atar-piedra-grande'))).not.toMatch(/paquete/);
+    // Las traducciones tienen los mismos anclajes, con los mismos nudos y enlaces.
+    for (const tr of [en, pt] as unknown as ShelterData[]) {
+      const t2 = tr.anchors.terrains.flatMap((x) => x.anchors);
+      expect(t2.map((x) => [x.id, x.knots, x.see, x.figure])).toEqual(all.map((x) => [x.id, x.knots, x.see, x.figure]));
+    }
   });
 });

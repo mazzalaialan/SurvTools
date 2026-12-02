@@ -118,7 +118,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'shelterTarp', section: 'shelter', icon: Tent, implemented: true, path: '/shelter/tarp' },
   { id: 'shelterSnow', section: 'shelter', icon: Snowflake, implemented: true, path: '/shelter/snow' },
   { id: 'shelterOther', section: 'shelter', icon: TreePine, implemented: true, path: '/shelter/other' },
-  { id: 'shelterAnchors', section: 'shelter', icon: Anchor, implemented: false, path: '/shelter/anchors' },
+  { id: 'shelterAnchors', section: 'shelter', icon: Anchor, implemented: true, path: '/shelter/anchors' },
   { id: 'shelterBefore', section: 'shelter', icon: ShieldCheck, implemented: true, path: '/shelter/before' },
   // Pesca: Especies primero y Crustáceos y moluscos segundo (pedido del dueño, 2026-11-30).
   { id: 'fishingSpecies', section: 'fishing', icon: Fish, implemented: true, path: '/fishing/species' },
