@@ -19,14 +19,15 @@ Este archivo se carga solo al abrir el proyecto. Lo largo está en `docs/COLABOR
 
 - La carpeta `app/` es la app (React + TypeScript + Vite, PWA); `server/` es el servidor opcional (Fastify + SQLite); `tools/` genera paquetes de datos y diagramas; `docs/` es la documentación.
 - Pruebas: `npx vitest run` y `npx tsc --noEmit -p .` por cada cambio (baratas); la e2e (`npm run e2e:full` en `app/`) se corre **una vez al final de un lote** y antes de publicar, no por cada cambio.
-- Lo pendiente y lo hecho está en `docs/PENDIENTES.md`: actualizalo al terminar algo.
+- Lo pendiente y lo hecho está en `docs/PENDIENTES.md`: actualizalo al terminar algo (el RELEVO arriba, corto; lo viejo pasa a `docs/PENDIENTES-HISTORICO.md`).
+- **Una sesión por tema** (por ejemplo, una para terminar una sección y otra para publicar): las sesiones largas de varios temas son las que más tokens gastan. Cuando la sesión deje de rendir, avisale al dueño y dale un prompt corto para una sesión nueva.
 - Subagentes en `.claude/agents/`: ver tabla y regla de costo en `docs/COLABORAR.md` §6.
 
 ## Documentos
 
 - `CONTRIBUTING.md`: acuerdo de contribución (doble licencia) y mínimos para enviar un aporte.
 - `docs/COLABORAR.md`: cómo se trabaja, se publica y se prueba; entorno y servidor; agentes; decisiones que no conviene revertir.
-- `docs/PENDIENTES.md`: lo hecho y lo que falta. **Arriba de todo está la primera tarea** (revisión de nudos y datos de cultivos, a hacer apenas se reinicia el límite semanal el domingo).
+- `docs/PENDIENTES.md`: el estado vigente. **Antes de arrancar, leé el RELEVO de arriba** (qué se hizo, qué sigue y qué agentes dejaron archivos) y `git log --oneline -15`. Los bloques viejos están en `docs/PENDIENTES-HISTORICO.md` (solo para buscar detalle; no es la lista de pendientes).
 - `docs/NUEVOS-PAISES.md`: investigación (2026-11-19) de Ecuador, Colombia, Venezuela y Brasil: qué datos hay, decisiones de política, orden recomendado y pedidos formales pendientes. Informes completos en `docs/investigaciones/`. Nada implementado todavía.
 - `docs/PAISES-E-IDIOMAS.md`: qué hay que tocar para sumar un país o un idioma (lista completa de lugares del código y las herramientas) y los casos pendientes de Paraguay y portugués.
 - `docs/FUENTES-DE-DATOS.md`: lluvia, radar del SMN, alertas y teléfonos de Bolivia y Perú, calendarios de huerta: qué se probó y qué no sirve.
