@@ -12,7 +12,7 @@
 
 
 
-**Abiertos de antes** (el detalle está en `docs/PENDIENTES-HISTORICO.md`, buscá por el título): revisión de nudos y datos de cultivos («PRIMERA TAREA al reiniciarse el límite semanal»); ideas abiertas («Sin hacer / ideas abiertas»); pruebas en un celular real («Hay que probar en un celular real»); riesgos y permisos de Navegación («Riesgos que decidir»); capa de geología sin hacer («Geología (capas estratigráficas)…»); mejoras de la revisión del 2026-11-30 que no se hicieron («Mejoras propuestas, a revisar con el dueño»).
+**Abiertos de antes** (el detalle está en `docs/PENDIENTES-HISTORICO.md`, buscá por el título): revisión de nudos y datos de cultivos («PRIMERA TAREA al reiniciarse el límite semanal»); ideas abiertas («Sin hacer / ideas abiertas»); pruebas en un celular real («Hay que probar en un celular real»); riesgos y permisos de Navegación («Riesgos que decidir»); lo que falta de la geología (hecha el 2026-11-16; buscá «Capas finas por zona»: prender el detalle en una zona vieja, leyenda de colores, detalle fino fuera de Argentina, pedidos a DINAMIGE e INGEMMET); mejoras de la revisión del 2026-11-30 que no se hicieron («Mejoras propuestas, a revisar con el dueño»).
 
 ### Antes (RELEVO del 2026-12-01, 0.136.0)
 
