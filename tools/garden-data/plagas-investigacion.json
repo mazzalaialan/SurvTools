@@ -140,7 +140,9 @@
     "macerado-cebolla",
     "trampas-amarillas",
     "enemigos-naturales",
-    "asociaciones-y-plantas-trampa"
+    "asociaciones-y-plantas-trampa",
+    "piretrinas",
+    "tierra-diatomeas"
    ],
    "senasa": false,
    "fuentes": [
@@ -254,7 +256,8 @@
     "extracto-aji",
     "macerado-ajo",
     "infusion-manzanilla",
-    "enemigos-naturales"
+    "enemigos-naturales",
+    "azufre-mojable"
    ],
    "senasa": false,
    "fuentes": [
@@ -308,7 +311,8 @@
     "extracto-aji",
     "purin-ortiga",
     "jabon-potasico",
-    "enemigos-naturales"
+    "enemigos-naturales",
+    "azufre-mojable"
    ],
    "senasa": false,
    "fuentes": [
@@ -415,7 +419,9 @@
     "ceniza",
     "purin-ortiga",
     "bacillus-thuringiensis",
-    "asociaciones-y-plantas-trampa"
+    "asociaciones-y-plantas-trampa",
+    "piretrinas",
+    "tierra-diatomeas"
    ],
    "senasa": false,
    "fuentes": [
@@ -467,7 +473,9 @@
     "macerado-paraiso",
     "purin-ortiga",
     "bacillus-thuringiensis",
-    "asociaciones-y-plantas-trampa"
+    "asociaciones-y-plantas-trampa",
+    "piretrinas",
+    "tierra-diatomeas"
    ],
    "senasa": false,
    "fuentes": [
@@ -559,7 +567,8 @@
     "trampas-amarillas",
     "bacillus-thuringiensis",
     "purin-ortiga",
-    "barreras-y-cultura"
+    "barreras-y-cultura",
+    "piretrinas"
    ],
    "senasa": false,
    "fuentes": [
@@ -756,7 +765,8 @@
    "remedios": [
     "ceniza",
     "macerado-ajo",
-    "barreras-y-cultura"
+    "barreras-y-cultura",
+    "piretrinas"
    ],
    "senasa": false,
    "fuentes": [
@@ -907,7 +917,9 @@
     "macerado-ajo",
     "extracto-aji",
     "trampas-amarillas",
-    "barreras-y-cultura"
+    "barreras-y-cultura",
+    "piretrinas",
+    "tierra-diatomeas"
    ],
    "senasa": false,
    "fuentes": [
@@ -948,7 +960,8 @@
    "remedios": [
     "ceniza",
     "macerado-ajo",
-    "barreras-y-cultura"
+    "barreras-y-cultura",
+    "tierra-diatomeas"
    ],
    "senasa": false,
    "fuentes": [
@@ -1342,7 +1355,8 @@
     "macerado-ajo",
     "macerado-cebolla",
     "caldo-bordeles",
-    "ceniza"
+    "ceniza",
+    "oxicloruro-cobre"
    ],
    "senasa": false,
    "fuentes": [
@@ -1449,7 +1463,8 @@
     "cola-de-caballo",
     "caldo-bordeles",
     "caldo-sulfocalcico",
-    "barreras-y-cultura"
+    "barreras-y-cultura",
+    "oxicloruro-cobre"
    ],
    "senasa": false,
    "fuentes": [
@@ -1494,7 +1509,8 @@
     "cola-de-caballo",
     "macerado-ajo",
     "caldo-sulfocalcico",
-    "caldo-bordeles"
+    "caldo-bordeles",
+    "oxicloruro-cobre"
    ],
    "senasa": false,
    "fuentes": [
@@ -1838,7 +1854,8 @@
    ],
    "remedios": [
     "caldo-bordeles",
-    "barreras-y-cultura"
+    "barreras-y-cultura",
+    "oxicloruro-cobre"
    ],
    "senasa": false,
    "fuentes": [
@@ -2459,6 +2476,118 @@
    "sin_fuente": [
     "detalle de rotación de 2 a 3 años",
     "cuello de cartón o botella"
+   ]
+  },
+  "piretrinas": {
+   "nombre": {
+    "es": "Piretrinas (piretro natural)",
+    "en": "Pyrethrins (natural pyrethrum)"
+   },
+   "sirve": [
+    "oruga-cortadora",
+    "oruga-coles",
+    "polilla-tomate",
+    "bicho-moro",
+    "pulgon",
+    "pulguilla"
+   ],
+   "ingredientes": [
+    "Producto comercial a base de piretro natural (extracto de flores de Tanacetum cinerariifolium), con las piretrinas como único activo",
+    "Agua, según la etiqueta"
+   ],
+   "preparacion": "No se prepara en casa: se usa un producto comercial de piretro natural y se diluye como dice su etiqueta. Goites lo nombra (como «piretrinas» o «piretrinas naturales») sin dar dosis.",
+   "aplicacion": "Goites lo recomienda contra: orugas cortadoras del maíz (aplicar de noche), oruga y polilla de las coles (repollo), polilla del tomate, bicho moro y chinche verde (acelga y pimiento), pulguilla y pulgones (berenjena). No da dosis ni frecuencia: seguí la etiqueta del producto y aplicá al atardecer o de noche.",
+   "cuidados": "Último recurso, solo si falló todo lo demás. Mata también a los insectos benéficos y a las abejas: aplicá al atardecer, sin flores abiertas y sin viento. Es tóxico para los peces: no lo uses cerca de piletas, estanques ni arroyos. No lo confundas con los piretroides sintéticos: esos son agroquímicos de síntesis y no van en una huerta agroecológica. Usá guantes y barbijo, y respetá el tiempo de espera de la etiqueta antes de cosechar.",
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "ultimo_recurso": true,
+   "sin_fuente": [
+    "dosis y frecuencia (Goites no las da: se remite a la etiqueta)",
+    "cuidados generales de seguridad (redacción propia)"
+   ]
+  },
+  "tierra-diatomeas": {
+   "nombre": {
+    "es": "Tierra de diatomeas",
+    "en": "Diatomaceous earth"
+   },
+   "sirve": [
+    "oruga-cortadora",
+    "oruga-coles",
+    "gorgojo-legumbres",
+    "pulgon",
+    "pulguilla"
+   ],
+   "ingredientes": [
+    "Tierra de diatomeas natural, de grado alimentario (polvo fino de algas fósiles)"
+   ],
+   "preparacion": "No se prepara: se usa el polvo tal cual viene, seco. Goites la nombra sin dar cantidades.",
+   "aplicacion": "Goites la recomienda contra: orugas cortadoras del maíz (espolvorear de noche), orugas de las coles y polilla del repollo, gorgojos, pulgones e isocas de la arveja, pulguilla y pulgones de la berenjena, y chinches del tomate. No da dosis ni frecuencia: espolvoreá una capa fina sobre las plantas o el suelo y repetí después de la lluvia o del riego.",
+   "cuidados": "Último recurso. Usá solo tierra de diatomeas natural o de grado alimentario: NO la calcinada o de filtros de piletas, que es peligrosa para los pulmones. Ponete barbijo y antiparras al espolvorear, porque el polvo daña los pulmones; aplicá sin viento. Mojada pierde efecto, así que hay que repetirla. También mata a los insectos benéficos y a las abejas: no la eches sobre flores y usala de noche o al atardecer.",
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "ultimo_recurso": true,
+   "sin_fuente": [
+    "dosis y frecuencia (Goites no las da: se remite a la etiqueta)",
+    "cuidados generales de seguridad (redacción propia)"
+   ]
+  },
+  "oxicloruro-cobre": {
+   "nombre": {
+    "es": "Oxicloruro de cobre",
+    "en": "Copper oxychloride"
+   },
+   "sirve": [
+    "tizon-tardio",
+    "tizon-temprano",
+    "mildiu",
+    "bacteriosis"
+   ],
+   "ingredientes": [
+    "Producto comercial a base de oxicloruro de cobre (fungicida y bactericida con cobre)",
+    "Agua, según la etiqueta"
+   ],
+   "preparacion": "No se prepara en casa: se usa un producto comercial y se diluye como dice su etiqueta. Goites lo nombra junto con el caldo bordelés, sin dar dosis (el caldo bordelés, con sus dosis, está aparte).",
+   "aplicacion": "Goites lo recomienda contra: tizón tardío y mildiu de la berenjena (aplicaciones periódicas después de la floración), tizones del tomate, podredumbre negra (Xanthomonas) de coliflor y repollo, y manchas de hojas en arveja y acelga. No da dosis ni frecuencia: seguí la etiqueta del producto.",
+   "cuidados": "Último recurso. Es cobre y el cobre se acumula en el suelo (igual que el caldo bordelés): es tóxico para lombrices y vida del suelo si se abusa. Usalo en la dosis mínima de la etiqueta, solo si falló la prevención, y sin repetirlo año tras año en el mismo cantero. Guantes y antiparras; respetá el tiempo de espera antes de cosechar. No lo mezcles con otros productos sin leer la etiqueta.",
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "ultimo_recurso": true,
+   "sin_fuente": [
+    "dosis y frecuencia (Goites no las da: se remite a la etiqueta)",
+    "cuidados generales de seguridad (redacción propia)"
+   ]
+  },
+  "azufre-mojable": {
+   "nombre": {
+    "es": "Azufre mojable",
+    "en": "Wettable sulfur"
+   },
+   "sirve": [
+    "trips",
+    "aranuela"
+   ],
+   "ingredientes": [
+    "Azufre mojable (polvo de azufre que se mezcla con agua), producto comercial",
+    "Agua, según la etiqueta"
+   ],
+   "preparacion": "No se prepara en casa: se compra y se diluye como dice la etiqueta. Goites nombra el azufre mojable (o en espolvoreo) sin dar dosis.",
+   "aplicacion": "Goites lo recomienda contra trips del tomate (azufre mojable o espolvoreo) y menciona el azufre entre los preparados contra la arañuela de la berenjena. No da dosis ni frecuencia: seguí la etiqueta del producto.",
+   "cuidados": "Último recurso. No lo uses en la familia del zapallo (zapallo, zapallito, pepino, melón, sandía) ni con calor fuerte: quema las hojas. No lo mezcles ni lo apliques cerca de aceites: se quema la planta. Irrita ojos, nariz y piel: guantes, antiparras y barbijo. Puede dañar a algunos benéficos y ácaros depredadores.",
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "ultimo_recurso": true,
+   "sin_fuente": [
+    "dosis y frecuencia (Goites no las da: se remite a la etiqueta)",
+    "cuidados generales de seguridad (redacción propia)"
    ]
   }
  },
