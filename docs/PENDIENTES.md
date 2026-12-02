@@ -1,6 +1,18 @@
 # Pendientes de VikArg
 
-## RELEVO (2026-12-01, versión publicada 0.136.0): LEER PRIMERO
+## RELEVO (2026-12-02, sin publicar desde la 0.136.0): LEER PRIMERO
+
+**Refugios (sección nueva, en main, sin publicar):** hecha y probada (commits `169ba69f` a `992dd0eb`): 17 con tarp (incluye JJ Shelter 1, 2 y 3 y Diamante cerrado, con pasos de los videos de JJ), 7 en nieve, 8 con lo que hay, antes de armar; agradecimientos y créditos dentro de cada refugio (sin pantalla aparte, decisión del dueño); «Nudos que usa» con enlace a Cabuyería en cada ficha (pedido del dueño). Detalle y faltantes en el bloque «Refugios» más abajo.
+
+**En curso: «Anclajes para el refugio»** (decisión del dueño del 2026-12-02 con `vikarg-guia-montana`: módulo en Refugios por terreno, nieve, tierra, piedra y otros; en Cabuyería → Anclajes quedan los de carga y «Vientos de carpa y lona» enlaza acá). La pantalla ya está (`ShelterAnchorsPage` en `ShelterPages.tsx`, ruta `/shelter/anchors`) pero **oculta** (`implemented: false` en `registry.ts`) hasta tener datos. Pasos que faltan:
+1. Datos: un `vikarg-investigador` deja `~/vikarg-fishing-work/refugios/app/anchors-AR.json` y `dibujos-anclajes.md` (ver si están). Unir `anchors-AR.json` en la clave `anchors` de `~/vikarg-fishing-work/refugios/app/shelter-AR.json` y sus fuentes en `sources` (sin repetir ids). Revisar que el ángulo de la estaca quede bien explicado: 45° del suelo en la práctica contra 15° de la vertical del FM 5-125 para cargas pesadas. Las tiras de cámara de bici van como `sin-confirmar` si no hay fuente.
+2. Traducción en/pt de `anchors` (como las anteriores) y `node tools/shelter-data/build.mjs ~/vikarg-fishing-work/refugios`.
+3. Los 4 dibujos que eligió el dueño (`AnchorFigure.tsx`): `snow-deadman`, `stake-angle`, `rock-tie` y `snow-t`, con `vikarg-ilustrador` y `vikarg-critico-dibujos`. El renderizador es `~/vikarg-fishing-work/refugios/tools/render.mjs`, que hay que extender para que también dibuje `AnchorFigure`.
+4. Poner `implemented: true`, una prueba unitaria (anclajes con fuentes, nudos y `see` que existan, y los 4 dibujos), la e2e de `/shelter/anchors`, y commit.
+
+**Después:** e2e completa y publicar (solo con aprobación del dueño); revisión de nudos y datos de cultivos (pendiente desde antes).
+
+### Antes (RELEVO del 2026-12-01, 0.136.0)
 
 **Publicado el 2026-12-01: 0.136.0** (commit `bcf8f2c0`, release `v0.136.0` con APK de 39,4 MB, instalada en el Motorola del dueño; producción sana: GDACS con una falla por timeout al reiniciar). Pruebas al publicar: app 1269, servidor 335, e2e 199 (3 saltadas por diseño). El aviso de actualización NO se mandó. Falta probar en el teléfono los recordatorios de hidroponía con la app cerrada.
 
