@@ -235,7 +235,7 @@ test('aviso de lluvia por waypoint, activado desde su ficha', async ({ page, con
 
   // Desactivado en la ficha, deja de figurar.
   await page.goto('/#/orientation/waypoints');
-  await page.getByRole('link', { name: /^Refugio/ }).first().click();
+  await page.getByRole('main').getByRole('link', { name: /^Refugio(?!s)/ }).first().click();
   await page.getByLabel('Avisarme de lluvia, rayos y peligros naturales en este punto').uncheck();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await page.goto('/#/weather/forecast');
