@@ -650,3 +650,55 @@ test('Navegación: la tarjeta de ríos de Uruguay no aparece lejos de Uruguay (P
   await expect(page.getByTestId('tide-station')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('uy-rivers-card')).toHaveCount(0);
 });
+
+test('Navegación: cianobacterias cerca de Quilmes (cianosemáforo de la PBA), alerta informativa con naranja, la guía y, sin conexión, lo último guardado', async ({ page, context }) => {
+  await mockOpenMeteo(page);
+  const day = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+  const [y, m, d] = day.split('-');
+  const txt = (s: string) => `${d}/${m}/${y!.slice(2)}. ${s}`;
+  // Forma real de /api/cyano (server/src/cyano/pba.ts), con dos puntos de la muestra del 2026-11-26 y uno lejos.
+  await context.route('https://valhallarust2.ddns.net/api/cyano', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        pba: {
+          source: 'https://www.minfra.gba.gob.ar/visorciano/datos.csv',
+          viewer: 'https://www.minfra.gba.gob.ar/visorciano/visorciano.html',
+          fetchedAt: new Date().toISOString(),
+          modifiedAt: new Date().toISOString(),
+          points: [
+            { municipio: 'Quilmes', punto: 'Pejerrey Club', lat: -34.70894, lon: -58.221, level: 'AMARILLO', text: txt('Aumenta el nivel de alerta, Dato obtenido del monitoreo bimodal.'), date: day },
+            { municipio: 'Avellaneda', punto: 'Laguna La Saladita', lat: -34.67242, lon: -58.34047, level: 'NARANJA', text: txt('Se mantienen las condiciones. Dato obtenido del monitoreo Satelital.'), date: day },
+            { municipio: 'Balcarce', punto: 'Laguna La Brava', lat: -37.86639, lon: -57.98267, level: 'NARANJA', text: txt('Se mantienen las condiciones.'), date: day },
+          ],
+        },
+      },
+    }),
+  );
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -34.72, longitude: -58.25, accuracy: 20 });
+  await start(page);
+  await page.goto('/#/weather/navigation');
+  const card = page.getByTestId('cyano-card');
+  await expect(card).toContainText('Cianobacterias', { timeout: 20_000 });
+  await expect(page.getByTestId('cyano-alert')).toContainText('1 punto cerca con bandera sanitaria');
+  await expect(page.getByTestId('cyano-alert')).toContainText('No es una alerta oficial');
+  const pts = page.getByTestId('cyano-point');
+  await expect(pts).toHaveCount(2);
+  await expect(pts.first()).toContainText('Laguna La Saladita');
+  await expect(pts.first()).toContainText('Naranja');
+  await expect(pts.nth(1)).toContainText('Pejerrey Club');
+  await expect(pts.nth(1)).toContainText('Amarillo');
+  await expect(pts.nth(1)).toContainText('Aumenta el nivel de alerta');
+  await expect(card).not.toContainText('Laguna La Brava');
+  // Con alerta cerca, la guía queda abierta.
+  await expect(page.getByTestId('cyano-guide')).toContainText('Hervirla NO sirve');
+  await expect(page.getByTestId('cyano-stale')).toHaveCount(0);
+  await expect(page.getByTestId('cyano-source')).toContainText('sin licencia declarada');
+  // Sin conexión: lo último guardado.
+  await context.setOffline(true);
+  await page.goto('/#/weather');
+  await page.goto('/#/weather/navigation');
+  await expect(page.getByTestId('cyano-point').first()).toContainText('Laguna La Saladita', { timeout: 20_000 });
+  await expect(page.getByTestId('cyano-offline')).toContainText('lo último guardado');
+});

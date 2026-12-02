@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -127,6 +127,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Sin licencia ni términos declarados (ni en el servicio de telemetría ni en el informe de las cotas, de diciembre de 2023): se usa con crédito, desde el servidor propio y pidiendo de a una estación con pausa',
     url: 'https://www.gov.br/ana/pt-br',
     cite: 'Agência Nacional de Águas e Saneamento Básico (ANA), telemetría hidrológica; cotas de referencia: Serviço Geológico do Brasil (SGB/CPRM), «Relatório de operação do Sistema de Alerta Hidrológico da Bacia do Rio Uruguai» (2023)',
+  },
+  {
+    id: 'pba-ciano',
+    name: 'Cianosemáforo de la Provincia de Buenos Aires',
+    provides: 'Estado de las floraciones de cianobacterias en ~96 puntos de ríos, lagunas y la costa del Río de la Plata (verde, amarillo, naranja, rojo), con el texto del organismo tal cual, leído por el servidor',
+    license: 'undeclared',
+    licenseText: 'Sin licencia declarada: se usa con crédito, con la fecha del dato y el enlace al visor oficial',
+    url: 'https://www.minfra.gba.gob.ar/visorciano/visorciano.html',
+    cite: 'Subsecretaría de Recursos Hídricos, Autoridad del Agua, Ministerio de Infraestructura y Servicios Públicos de la Provincia de Buenos Aires: Cianosemáforo',
   },
   {
     id: 'ioc',

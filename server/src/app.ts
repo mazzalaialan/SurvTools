@@ -1,4 +1,5 @@
 import { redTideRoutes } from './redtide/chubut.ts';
+import { cyanoRoutes } from './cyano/pba.ts';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import cors from '@fastify/cors';
@@ -76,6 +77,7 @@ export async function buildApp(
   radarRoutes(app, radar.store, config.radarSinarame, { store: radar.store });
   mapRoutes(app, maps, config);
   redTideRoutes(app, db);
+  cyanoRoutes(app, db);
   libraryRoutes(app, config);
   dataRoutes(app, config);
   voiceRoutes(app, config);

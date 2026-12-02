@@ -38,6 +38,7 @@ import { loadRiverCatalog, RIVER_EVERY_MS, runRiverForecastWatch, runRiverWatch,
 import { runVolcanoWatch, volcanoReadStamp, VOLCANO_EVERY_MS } from './volcanoes/watch.ts';
 import { createMailNotifier, createSourceMonitor } from './monitor/sources.ts';
 import { refreshChubut } from './redtide/chubut.ts';
+import { refreshPbaCyano } from './cyano/pba.ts';
 import { runFishingWatch } from './fishing/watch.ts';
 
 const config = loadConfig();
@@ -466,6 +467,18 @@ async function redTideTick() {
 }
 const redTideTimer = setInterval(() => void redTideTick(), 24 * 3_600_000);
 setTimeout(() => void redTideTick(), 90_000);
+
+// Cianobacterias: una vez por día se lee el cianosemáforo de la Provincia de Buenos Aires (lo publica más o menos una vez por semana).
+async function cyanoTick() {
+  try {
+    await refreshPbaCyano(db);
+    await monitor.ok('cyano-pba', 'Cianosemáforo de la Provincia de Buenos Aires');
+  } catch (err) {
+    await monitor.fail('cyano-pba', 'Cianosemáforo de la Provincia de Buenos Aires', err);
+  }
+}
+const cyanoTimer = setInterval(() => void cyanoTick(), 24 * 3_600_000);
+setTimeout(() => void cyanoTick(), 100_000);
 setTimeout(() => void fishingWatchTick(), 120_000);
 
 // Cada 15 minutos: la helada se avisa a partir de las 17 y el riego y las tareas a la hora de aviso de cada uno.
@@ -486,6 +499,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(timer);
     clearInterval(fishingWatchTimer);
     clearInterval(redTideTimer);
+    clearInterval(cyanoTimer);
     clearInterval(rainTimer);
     clearInterval(rainMapTimer);
     clearInterval(observedRainTimer);

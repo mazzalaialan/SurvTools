@@ -56,7 +56,8 @@ describe('fuentes de Navegación y copia comercial', () => {
     expect(sourceEnabled('armada-cl', true)).toBe(true);
     expect(sourceEnabled('senamhi-bo', false)).toBe(true);
     expect(sourceEnabled('senamhi-bo', true)).toBe(false);
-    expect(visibleSources(true).map((s) => s.id)).toEqual(['sohma', 'ina', 'tides', 'armada-cl', 'inumet', 'caru', 'dinagua', 'dmh-py', 'ana-br']);
+    expect(sourceEnabled('pba-ciano', true)).toBe(true); // sin licencia declarada: sigue en la copia comercial, con crédito
+    expect(visibleSources(true).map((s) => s.id)).toEqual(['sohma', 'ina', 'tides', 'armada-cl', 'inumet', 'caru', 'dinagua', 'dmh-py', 'ana-br', 'pba-ciano']);
   });
   it('cada fuente trae su licencia, su enlace y su cita', () => {
     for (const s of NAV_SOURCES) {

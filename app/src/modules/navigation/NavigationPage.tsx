@@ -12,6 +12,7 @@ import { UruguayMarineCard } from './UruguayMarineCard';
 import { ParaguayRiversCard } from './ParaguayRiversCard';
 import { BrazilRiversCard } from './BrazilRiversCard';
 import { UruguayRiversCard } from './UruguayRiversCard';
+import { CyanoCard } from './CyanoCard';
 import { sourceEnabled } from './sources';
 import { WavesCard } from './WavesCard';
 
@@ -35,6 +36,7 @@ export function NavigationPage() {
       <NavigationNotice />
       {picker}
       <RiversCard place={place} />
+      {sourceEnabled('pba-ciano') && <CyanoCard place={place} />}
       {sourceEnabled('senamhi-bo') && <BoliviaRiversCard place={place} />}
       <TidesCard place={place} />
       {sourceEnabled('open-meteo') && <WavesCard place={place} />}
