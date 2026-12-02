@@ -5,7 +5,7 @@
 import { fileURLToPath } from 'node:url';
 import { buildSourced } from '../sourced-data/build.mjs';
 
-const KNOTS = new Set(['as-de-guia', 'ballestrinque', 'tensor', 'camionero', 'prusik', 'medios-cotes', 'vuelta-redonda', 'ancla', 'lenador', 'alondra', 'corredizo', 'mariposa', 'cornamusa', 'constrictor', 'rizo', 'escota-doble', 'mula', 'ocho-gaza']);
+const KNOTS = new Set(['as-de-guia', 'ballestrinque', 'tensor', 'camionero', 'prusik', 'medios-cotes', 'vuelta-redonda', 'ancla', 'lenador', 'alondra', 'corredizo', 'mariposa', 'cornamusa', 'constrictor', 'rizo', 'escota-doble', 'mula', 'ocho-gaza', 'atadura-cuadrada', 'atadura-tripode', 'atadura-diagonal']);
 const LEVELS = new Set(['baja', 'media', 'alta']);
 const dir = process.argv[2];
 if (!dir) throw new Error('Uso: node tools/shelter-data/build.mjs <carpeta de trabajo>');
@@ -24,6 +24,7 @@ const d = buildSourced({
         seen.add(s.id);
         if (!s.steps?.length) errors.push(`${k}.${s.id}: sin pasos`);
         if (s.author && !authors.has(s.author)) errors.push(`${k}.${s.id}: autor «${s.author}» que no está en authors`);
+        for (const n of s.knotIds ?? []) if (!KNOTS.has(n)) errors.push(`${k}.${s.id}: nudo «${n}» que no está en la app`);
         for (const c of s.credits ?? []) if (!authors.has(c)) errors.push(`${k}.${s.id}: crédito «${c}» que no está en authors`);
         if (![1, 2, 3].includes(s.difficulty)) errors.push(`${k}.${s.id}: dificultad ${s.difficulty}`);
         for (const p of ['wind', 'rain', 'warmth']) if (!LEVELS.has(s.protection?.[p])) errors.push(`${k}.${s.id}: protección ${p} «${s.protection?.[p]}»`);

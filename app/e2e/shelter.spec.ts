@@ -29,6 +29,8 @@ test('refugios: aviso, tarp con nudos, JJ Shelter 2 con su autor, nieve con la s
   await expect(page.getByTestId('shelter-author')).toContainText('Gracias');
   await expect(page.getByTestId('shelter-author').getByRole('link')).toHaveAttribute('href', /^https?:\/\//);
   await expect(page.getByTestId('shelter-protection')).toContainText('Viento');
+  // Los nudos que usa, con enlace a su ficha de Cabuyería.
+  await expect(page.getByTestId('shelter-knots-used').getByRole('link', { name: 'As de guía' })).toHaveAttribute('href', /knots\/guide\/as-de-guia/);
 
   // En la nieve: la seguridad arriba, antes de los refugios.
   await page.goto('/#/shelter/snow');

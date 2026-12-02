@@ -7,7 +7,7 @@ const CONF = new Set(['oficial', 'tecnica', 'sin-confirmar']);
 /** Notas internas de la investigación que no van en la app. */
 const INTERNAL = ['medida de referencia', 'convención común', 'según lo que encontré', 'vikarg-fishing-work', '(FM p.'];
 /** Campos que no se traducen (ids, fuentes, confianzas, cifras). `provinces` solo cuando es una lista de nombres. */
-const KEEP = new Set(['id', 'src', 'conf', 'page', 'url', 'license', 'date', 'generatedAt', 'sci', 'number', 'upToM', 'minutes', 'provinces', 'sources', 'species', 'kind', 'difficulty', 'author', 'credits', 'original', 'knot', 'protection']);
+const KEEP = new Set(['id', 'src', 'conf', 'page', 'url', 'license', 'date', 'generatedAt', 'sci', 'number', 'upToM', 'minutes', 'provinces', 'sources', 'species', 'kind', 'difficulty', 'author', 'credits', 'original', 'knotIds', 'knot', 'protection']);
 
 function validate(d) {
   const errors = [];

@@ -28,6 +28,8 @@ export interface Anchor {
   mistakes: L[];
   /** Nudos de la guía que se usan. */
   knots: string[];
+  /** Enlace a donde se amplía (por ejemplo, los anclajes por terreno de Refugios). */
+  more?: { to: string; label: L };
   /** Tabla de datos (ángulos, resistencia de estacas). */
   table?: { head: [L, L]; rows: [string, string][]; note?: L };
 }
@@ -437,6 +439,8 @@ export const ANCHORS: Anchor[] = [
     check: l('Con viento, la lona no flamea ni se aflojan los vientos.', 'In wind, the tarp does not flap nor the lines slacken.'),
     mistakes: [l('Estacas derechas en suelo blando: el viento las saca.', 'Upright stakes in soft ground: the wind pulls them out.')],
     knots: ['tensor', 'camionero', 'medios-cotes', 'vuelta-redonda', 'ballestrinque', 'lenador'],
+    // Los anclajes de carpa y tarp por terreno están en Refugios (decisión del dueño, 2026-12-02): acá queda el resumen.
+    more: { to: '/shelter/anchors', label: l('Más anclajes por terreno (nieve, tierra, piedra) en Refugios', 'More anchors by terrain (snow, ground, rock) in Shelters') },
   },
   {
     id: 'bolardo-nieve',

@@ -32,6 +32,8 @@ export interface Shelter {
   author?: string;
   /** Otros a quienes se acredita (quien reunió o dibujó el armado), ids de `authors`. */
   credits?: string[];
+  /** Nudos que usa (ids de Cabuyería), con enlace a cada uno: los que nombran los pasos y los que hacen falta (cumbrera, vientos). */
+  knotIds?: string[];
   /** Enlace a la publicación original de este refugio (por ejemplo el video de JJ), si la hay: va en el agradecimiento. */
   original?: string;
   use: string;
@@ -45,6 +47,24 @@ export interface Shelter {
   /** Tiempo aproximado de armado (sobre todo en nieve). */
   time?: string;
   steps: string[];
+  conf: Confidence;
+  src: string[];
+}
+
+export type Terrain = 'snow' | 'ground' | 'rock' | 'other';
+
+/** Un anclaje para fijar el refugio contra el viento (no para personas). `see`: el anclaje de Cabuyería que lo amplía. */
+export interface ShelterAnchor {
+  id: string;
+  name: string;
+  use: string;
+  /** Cuándo no sirve. */
+  not?: string;
+  steps?: string[];
+  knots?: string[];
+  see?: string;
+  /** Dibujo propio (`AnchorFigure`). */
+  figure?: string;
   conf: Confidence;
   src: string[];
 }
@@ -63,6 +83,8 @@ export interface ShelterData {
   snow: Shelter[];
   other: Shelter[];
   leaveNoTrace: Item[];
+  /** Anclajes para el refugio (decisión del dueño, 2026-12-02): la seguridad arriba, el ángulo de la estaca y los anclajes por terreno. */
+  anchors: { safety: Item[]; angle: Item; terrains: { id: Terrain; anchors: ShelterAnchor[] }[] };
 }
 
 export const KINDS: ShelterKind[] = ['tarp', 'snow', 'other'];

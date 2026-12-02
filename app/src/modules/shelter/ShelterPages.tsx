@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { ExternalLink, Heart, Snowflake, Thermometer, TriangleAlert } from 'lucide-react';
+import { Anchor, ExternalLink, Heart, Snowflake, Thermometer, TriangleAlert } from 'lucide-react';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { ConfChip, Items, SourcesList, srcOf } from '@/ui/Sourced';
@@ -9,8 +9,10 @@ import { KNOT_BY_ID } from '@/modules/knots/knots';
 import es from './shelter-AR.json';
 import en from './shelter-en.json';
 import pt from './shelter-pt.json';
-import { KINDS, type Author, type Shelter, type ShelterData, type ShelterKind } from './shelter';
+import { KINDS, type Author, type Shelter, type ShelterData, type ShelterKind, type Terrain } from './shelter';
 import { ShelterFigure } from './ShelterFigure';
+import { AnchorFigure } from './AnchorFigure';
+import { ANCHOR_BY_ID } from '@/modules/knots/anchors';
 
 const BY_LANG = { es, en, pt } as unknown as Record<'es' | 'en' | 'pt', ShelterData>;
 /** Los datos en el idioma de la app (inglés y portugués: traducción automática pendiente de revisión, con aviso). */
@@ -179,6 +181,7 @@ export function ShelterTarpPage() {
         <Items items={b.ridgeline} />
         <h3 className="section-title">{t('shelter.stakes')}</h3>
         <Items items={b.stakes} />
+        <AnchorsLink />
       </Collapsible>
       {b.knots.length > 0 && (
         <Collapsible id="shelter-tarp-knots" title={t('shelter.knots')} testId="shelter-knots">
@@ -216,6 +219,7 @@ export function ShelterSnowPage() {
         </h2>
         <Items items={criticalSnow(data)} />
       </section>
+      <AnchorsLink terrain="snow" />
       <ShelterCards kind="snow" list={data.snow} />
       <Collapsible id="shelter-snow-more" title={t('shelter.snowSafetyMore')} testId="shelter-snow-more">
         <Items items={data.snowSafety.filter((_, i) => !SNOW_CRITICAL.includes(i))} />
@@ -300,6 +304,8 @@ export function ShelterDetailPage() {
           <li key={s}>{s}</li>
         ))}
       </ol>
+      {x.knotIds && x.knotIds.length > 0 && <KnotLinks ids={x.knotIds} />}
+      {kind !== 'other' && <AnchorsLink terrain={kind === 'snow' ? 'snow' : undefined} />}
       {x.cons && (
         <p>
           <strong>{t('fire.cons')}</strong> {x.cons}
@@ -335,5 +341,117 @@ export function ShelterDetailPage() {
         {t('shelter.backTo', { group: t(`modules.${GROUP_MODULE[kind]}.title`) })}
       </Link>
     </Page>
+  );
+}
+
+/** Enlace a «Anclajes para el refugio» (en una ficha de nieve, directo a la parte de nieve). */
+function AnchorsLink({ terrain }: { terrain?: Terrain }) {
+  const { t } = useTranslation();
+  const { data } = useShelterData();
+  if (!data.anchors?.terrains.length) return null;
+  return (
+    <Link className="btn" to={`/shelter/anchors${terrain ? `#anchors-${terrain}` : ''}`} data-testid="shelter-anchors-link">
+      <Anchor size={16} aria-hidden /> {t('shelter.anchors.link')}
+    </Link>
+  );
+}
+
+/**
+ * Anclajes para el refugio (decisión del dueño, 2026-12-02, con un guía de montaña): la seguridad arriba de todo (no son anclajes
+ * para personas), el ángulo de la estaca y los anclajes por terreno. Lo que ya está en Cabuyería → Anclajes (estacas, hombre muerto)
+ * se enlaza, no se repite.
+ */
+export function ShelterAnchorsPage() {
+  const { t, i18n } = useTranslation();
+  const { data } = useShelterData();
+  const a = data.anchors;
+  const lang = i18n.language.startsWith('en') ? 'en' : 'es';
+  const all = a.terrains.flatMap((x) => x.anchors);
+  return (
+    <Page title={t('modules.shelterAnchors.title')} src={[...srcOf(a.safety), ...a.angle.src, ...srcOf(all)]}>
+      <section className="fauna-warning" data-status="prohibida" data-testid="shelter-anchors-safety">
+        <Items items={a.safety} />
+      </section>
+      <nav className="chips" aria-label={t('shelter.anchors.terrains')}>
+        {a.terrains.map((x) => (
+          <a key={x.id} className="chip" href={`#anchors-${x.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(`anchors-${x.id}`)?.scrollIntoView({ block: 'start' }); }}>
+            {t(`shelter.anchors.terrain.${x.id}`)}
+          </a>
+        ))}
+      </nav>
+      <section className="card stack" data-testid="shelter-anchors-angle">
+        <h2 className="section-title" style={{ margin: 0 }}>{t('shelter.anchors.angle')}</h2>
+        <figure className="fire-figure">
+          <AnchorFigure id="stake-angle" />
+        </figure>
+        <p style={{ margin: 0 }}>
+          {a.angle.text} <ConfChip c={a.angle.conf} />
+        </p>
+      </section>
+      {a.terrains.map((x) => (
+        <section key={x.id} id={`anchors-${x.id}`} className="stack" data-testid={`shelter-anchors-${x.id}`}>
+          <h2 className="section-title">{t(`shelter.anchors.terrain.${x.id}`)}</h2>
+          {x.anchors.map((y) => (
+            <article key={y.id} className="card stack" style={{ gap: 'var(--sp-1)' }} data-testid={`shelter-anchor-${y.id}`}>
+              <h3 className="garden-plan-title" style={{ margin: 0 }}>{y.name}</h3>
+              {y.figure && y.figure !== 'stake-angle' && (
+                <figure className="fire-figure">
+                  <AnchorFigure id={y.figure} />
+                </figure>
+              )}
+              <p style={{ margin: 0 }}>
+                {y.use} <ConfChip c={y.conf} />
+              </p>
+              {y.not && (
+                <p style={{ margin: 0 }}>
+                  <strong>{t('shelter.anchors.not')}</strong> {y.not}
+                </p>
+              )}
+              {y.steps && y.steps.length > 0 && (
+                <ol className="fire-steps">
+                  {y.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              )}
+              {(y.knots?.length || y.see) && (
+                <p className="hint" style={{ margin: 0 }}>
+                  {y.knots?.map((k, i) => (
+                    <span key={k}>
+                      {i > 0 && ', '}
+                      <Link to={`/knots/guide/${k}`}>{KNOT_BY_ID.get(k)?.name[lang] ?? k}</Link>
+                    </span>
+                  ))}
+                  {y.see && ANCHOR_BY_ID.get(y.see) && (
+                    <>
+                      {y.knots?.length ? ' · ' : ''}
+                      <Link to={`/knots/anchors/${y.see}`}>{t('shelter.anchors.see', { name: ANCHOR_BY_ID.get(y.see)!.name[lang] })}</Link>
+                    </>
+                  )}
+                </p>
+              )}
+            </article>
+          ))}
+        </section>
+      ))}
+    </Page>
+  );
+}
+
+/** «Nudos que usa»: cada uno con enlace a su ficha en Cabuyería (pedido del dueño, 2026-12-02). */
+function KnotLinks({ ids }: { ids: string[] }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language.startsWith('en') ? 'en' : 'es';
+  return (
+    <section className="stack" style={{ gap: 'var(--sp-1)' }} data-testid="shelter-knots-used">
+      <h2 className="section-title">{t('shelter.knotsUsed')}</h2>
+      <div className="chips">
+        {ids.map((k) => (
+          <Link key={k} className="chip" to={`/knots/guide/${k}`}>
+            {KNOT_BY_ID.get(k)?.name[lang] ?? k}
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

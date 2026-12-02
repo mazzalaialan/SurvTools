@@ -127,6 +127,7 @@ const ShelterTarpPage = page(() => import('@/modules/shelter/ShelterPages').then
 const ShelterSnowPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterSnowPage })));
 const ShelterOtherPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterOtherPage })));
 const ShelterBeforePage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterBeforePage })));
+const ShelterAnchorsPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterAnchorsPage })));
 const ShelterDetailPage = page(() => import('@/modules/shelter/ShelterPages').then((m) => ({ default: m.ShelterDetailPage })));
 const FireEmergencyPage = page(() => import('@/modules/fire/FirePages').then((m) => ({ default: m.FireEmergencyPage })));
 const TrapsPage = page(() => import('@/modules/fauna/TrapsPages').then((m) => ({ default: m.TrapsPage })));
@@ -309,6 +310,7 @@ const router = createHashRouter([
       { path: '/shelter/snow', element: <ShelterSnowPage /> },
       { path: '/shelter/other', element: <ShelterOtherPage /> },
       { path: '/shelter/before', element: <ShelterBeforePage /> },
+      { path: '/shelter/anchors', element: <ShelterAnchorsPage /> },
       { path: '/shelter/:kind/:id', element: <ShelterDetailPage /> },
       { path: '/fauna', element: <FaunaHomePage /> },
       { path: '/fauna/traps', element: <TrapsPage /> },

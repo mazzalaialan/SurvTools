@@ -22,6 +22,10 @@ describe('Refugios', () => {
         expect(x, 'la descripción para el ilustrador no va en la app').not.toHaveProperty('drawing');
       }
     for (const k of data.tarpBasics.knots) expect(KNOT_BY_ID.has(k.knot), k.knot).toBe(true);
+    // Cada nudo de un refugio enlaza a su ficha de Cabuyería (pedido del dueño): tiene que existir.
+    for (const k of KINDS) for (const x of data[k]) for (const n of x.knotIds ?? []) expect(KNOT_BY_ID.has(n), `${x.id}: ${n}`).toBe(true);
+    // Todo refugio con tarp usa algún nudo.
+    for (const x of data.tarp) expect(x.knotIds?.length, x.id).toBeGreaterThan(0);
     expect(data.snowSafety.length).toBeGreaterThan(0);
   });
 

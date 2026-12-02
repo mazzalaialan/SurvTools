@@ -101,6 +101,11 @@ export function AnchorPage() {
         </Notice>
       )}
       <p style={{ margin: 0 }}>{tl(a.summary, lang)}</p>
+      {a.more && (
+        <Link className="btn" to={a.more.to} data-testid="anchor-more">
+          {tl(a.more.label, lang)}
+        </Link>
+      )}
       {a.images.length > 0 && (
         <div className="knot-gallery">
           {a.images.map((f) => (
