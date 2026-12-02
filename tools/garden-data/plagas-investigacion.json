@@ -1,0 +1,2760 @@
+{
+ "_nota": "Plagas y enfermedades de la huerta con control agroecológico (sin agroquímicos de síntesis). Textos propios. 2ª vuelta 2026-12-02: cada plaga lista las fuentes leídas que la respaldan; los campos que siguen sin fuente abierta leída están en 'sin_fuente' (conocimiento general) y llevan confianza baja o media. 'cultivos_con_fuente' = cultivos de 'cultivos' que una fuente leída menciona con esa plaga. 'senasa' solo es true con fuente oficial (ver 'senasa_nota'). Las dosis no coinciden entre fuentes: se empieza por la más diluida.",
+ "fecha": "2026-12-02",
+ "fuentes": [
+  {
+   "id": "inta-cartilla-2016",
+   "nombre": "INTA AER Río Primero (Triadani y Zampini). Cartilla «El control de plagas en la huerta familiar (y el jardín), 1ª parte – Los insectos», actualización 2016",
+   "url": "https://www.argentina.gob.ar/sites/default/files/2023/08/inta_control_de_plagas_en_la_huerta.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-02 (leída completa)"
+  },
+  {
+   "id": "inta-forlin-2012",
+   "nombre": "INTA EEA El Colorado (Forlín). «Identificación de insectos plagas en cultivos hortícolas orgánicos. Alternativas para su control», 2012",
+   "url": "https://www.argentina.gob.ar/sites/default/files/2023/08/script-tmp-identificacin_de_insectos_plagas_en_cultivos_horticol.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-02 (leída completa)"
+  },
+  {
+   "id": "prohuerta-folleto",
+   "nombre": "INTA AER Valcheta. Folleto «Preparados caseros contra las plagas de la huerta» (fuente citada: «Remedios caseros para nuestras plantas», ProHuerta-INTA-MDS)",
+   "url": "https://www.argentina.gob.ar/sites/default/files/2023/08/folletopreparadocasero.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-02 (leído completo)"
+  },
+  {
+   "id": "goites-2008",
+   "nombre": "INTA ProHuerta (Goites, E.D.). Manual de cultivos para la huerta orgánica familiar, 2008, 136 p., ISBN 978-987-521-324-1 (copia en gob.pe)",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/1908015/Manual%20de%20Cultivos%20para%20la%20huerta%20org%C3%A1nica%20familiar%20-%20Cerbas.pdf.pdf",
+   "licencia": "CC BY 4.0 según la ficha de Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Manual_de_cultivos_para_la_Huerta_Org%C3%A1nica_Familiar.pdf), que dice que argentina.gob.ar la publica con esa licencia y que antes de 2021 era CC BY 2.5 AR. El PDF mismo dice solo «Material de distribución gratuita»",
+   "consulta": "2026-12-02 (leído: secciones sanitarias de cada cultivo)"
+  },
+  {
+   "id": "diaz-huerta-organica",
+   "nombre": "INTA ProHuerta (Díaz, D.). La huerta orgánica (cartilla de 69 p.), repositorio INTA",
+   "url": "https://repositorio.inta.gob.ar/xmlui/handle/20.500.12123/15389",
+   "licencia": "CC BY-NC-SA 4.0 (según el registro del repositorio; otra copia dice 2.5). No comercial: vale mientras la app sea gratis; Share-alike: decisión del dueño. Usada solo para confirmar datos, no copiada",
+   "consulta": "2026-12-02 (leídas las páginas de preparados caseros)"
+  },
+  {
+   "id": "fao-proinpa-quinua-2011",
+   "nombre": "PROINPA (Bolivia) para FAO. La quinua: cultivo milenario para contribuir a la seguridad alimentaria mundial, 2011 (sec. 4.4 Insectos plaga)",
+   "url": "https://fao.org/4/aq287s/aq287s.pdf",
+   "licencia": "sin declarar en el texto (se trata como CC BY)",
+   "consulta": "2026-12-02 (leída la sección 4.4 y menciones de mildiu)"
+  },
+  {
+   "id": "ippc-listado-senasa-2017",
+   "nombre": "SENASA / IPPC. Listado de plagas reglamentadas para Argentina, 2017 (A: cuarentenarias ausentes; B: presentes bajo control oficial; C: no cuarentenarias reglamentadas)",
+   "url": "https://www.ippc.int/static/media/files/reportingobligation/2017/12/12/Regulated_Pest_List_of_Argentina_-_2017.pdf",
+   "licencia": "sin declarar (se trata como CC BY). Listado de 2017: puede estar desactualizado",
+   "consulta": "2026-12-02 (leído completo)"
+  },
+  {
+   "id": "senasa-res-204-2024",
+   "nombre": "SENASA. Resolución 204/2024 (B.O. 27/02/2024): alerta fitosanitaria y denuncia obligatoria de la langosta sudamericana Schistocerca cancellata, hasta el 31/12/2025",
+   "url": "https://www.argentina.gob.ar/normativa/nacional/norma-396910/texto",
+   "licencia": "normativa oficial, sin declarar",
+   "consulta": "2026-12-02 (leída)"
+  },
+  {
+   "id": "sag-premnotrypes-2005",
+   "nombre": "SAG Chile. Informativo fitosanitario Nº 04-2005: Gorgojos de la papa (Premnotrypes spp.)",
+   "url": "https://sag.cl/sites/default/files/Gorgojos%20de%20la%20papa.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-02 (leído)"
+  },
+  {
+   "id": "cip-gorgojo-andes",
+   "nombre": "Centro Internacional de la Papa (CIP). Ficha «¿Cómo combatir al gorgojo de los Andes?»",
+   "url": "https://cipotato.org/wp-content/uploads/publication%20files/fact-sheets-flyer-leaflet/003837.pdf",
+   "licencia": "sin declarar en la ficha (se trata como CC BY)",
+   "consulta": "2026-12-02 (leída)"
+  }
+ ],
+ "plagas": {
+  "pulgon": {
+   "nombre": {
+    "es": "Pulgón",
+    "en": "Aphid"
+   },
+   "cientifico": "Aphididae (varias especies: Myzus persicae, Aphis gossypii, Brevicoryne brassicae y otras)",
+   "tipo": "insecto",
+   "reconocer": "Insectos chiquitos (1 a 3 mm), verdes, negros o grisáceos, en colonias en brotes tiernos y envés; hojas enruladas, deformadas, pegajosas (melaza) y con hormigas yendo y viniendo. Transmiten virus.",
+   "cuando": "Primavera y otoño templados; con exceso de nitrógeno y crecimiento tierno; el calor seco y la falta de benéficos lo favorecen.",
+   "cultivos": [
+    "acelga",
+    "achicoria",
+    "albahaca",
+    "apio",
+    "arveja",
+    "berenjena",
+    "brocoli",
+    "coliflor",
+    "chaucha",
+    "choclo",
+    "cilantro",
+    "escarola",
+    "esparrago",
+    "espinaca",
+    "frutilla",
+    "haba",
+    "hinojo",
+    "lechuga",
+    "melon",
+    "papa",
+    "pepino",
+    "perejil",
+    "pimiento",
+    "radicheta",
+    "remolacha",
+    "repollo",
+    "rucula",
+    "sandia",
+    "zanahoria",
+    "zapallo",
+    "zapallito",
+    "quinua",
+    "canihua",
+    "maiz-amilaceo",
+    "cebada"
+   ],
+   "prevencion": [
+    "No abusar de abonos nitrogenados",
+    "Flores y aromáticas en los bordes para atraer vaquitas, crisopas y sírfidos",
+    "Controlar hormigas, que los «crían»",
+    "Monitorear brotes dos veces por semana"
+   ],
+   "control": [
+    "Chorro de agua fuerte sobre las colonias",
+    "Jabón potásico o jabón blanco, repetido a los 5 a 7 días",
+    "Purín o fermentado de ortiga, ajo, ají, cebolla o cáscara de naranja",
+    "Dejar actuar a las vaquitas y crisopas"
+   ],
+   "remedios": [
+    "jabon-potasico",
+    "purin-ortiga",
+    "macerado-ajo",
+    "extracto-aji",
+    "macerado-cebolla",
+    "trampas-amarillas",
+    "enemigos-naturales",
+    "asociaciones-y-plantas-trampa"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012",
+    "prohuerta-folleto",
+    "goites-2008",
+    "diaz-huerta-organica"
+   ],
+   "confianza": "alta",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "acelga",
+    "espinaca",
+    "haba",
+    "lechuga",
+    "pimiento",
+    "repollo",
+    "coliflor",
+    "berenjena",
+    "papa",
+    "rabanito",
+    "achicoria"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "mosca-blanca": {
+   "nombre": {
+    "es": "Mosca blanca",
+    "en": "Whitefly"
+   },
+   "cientifico": "Trialeurodes vaporariorum y Bemisia tabaci",
+   "tipo": "insecto",
+   "reconocer": "Mosquitas blancas de 1 a 2 mm que vuelan en nube al sacudir la planta; ninfas chatas y translúcidas en el envés; hojas amarillas, pegajosas y con fumagina (hollín negro). Puede transmitir virus.",
+   "cuando": "Tiempo cálido y seco, invernáculos, fines de primavera y verano; se multiplica rápido.",
+   "cultivos": [
+    "berenjena",
+    "pepino",
+    "pimiento",
+    "tomate",
+    "zapallo",
+    "zapallito"
+   ],
+   "prevencion": [
+    "Evitar sembrar tomate, berenjena y zapallo pegados a malezas",
+    "Albahaca y caléndula cerca",
+    "Mallas antiinsectos en almácigo y invernáculo"
+   ],
+   "control": [
+    "Trampas amarillas",
+    "Jabón potásico en el envés",
+    "Ajo y ají en macerado",
+    "Infusión de ruda y salvia"
+   ],
+   "remedios": [
+    "trampas-amarillas",
+    "jabon-potasico",
+    "macerado-ajo",
+    "extracto-aji",
+    "infusion-ruda-salvia",
+    "enemigos-naturales"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012",
+    "prohuerta-folleto",
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "tomate"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "trips": {
+   "nombre": {
+    "es": "Trips",
+    "en": "Thrips"
+   },
+   "cientifico": "Thrips tabaci y Frankliniella occidentalis",
+   "tipo": "insecto",
+   "reconocer": "Insectos finísimos (1 a 2 mm) amarillentos o negros; manchas plateadas o blanquecinas en hojas y frutos, hojas de cebolla y ajo con rayas plateadas y puntas secas.",
+   "cuando": "Tiempo caluroso y seco; cebolla, ajo y puerro en primavera y verano.",
+   "cultivos": [
+    "ajo",
+    "cebolla",
+    "verdeo",
+    "pimiento",
+    "puerro"
+   ],
+   "prevencion": [
+    "Riego por aspersión suave que lave el follaje",
+    "Rotación y no plantar cerca de cultivos cosechados con trips",
+    "Mantener bordes con flores para depredadores"
+   ],
+   "control": [
+    "Trampas amarillas o azules",
+    "Solución de vinagre al 0,1 % (INTA Forlín)",
+    "Macerado de ajo y ají",
+    "Infusión de manzanilla"
+   ],
+   "remedios": [
+    "trampas-amarillas",
+    "extracto-aji",
+    "macerado-ajo",
+    "infusion-manzanilla",
+    "enemigos-naturales"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016",
+    "inta-forlin-2012"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "ajo",
+    "cebolla",
+    "haba",
+    "lechuga",
+    "tomate"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "aranuela": {
+   "nombre": {
+    "es": "Arañuela roja (ácaros)",
+    "en": "Spider mite"
+   },
+   "cientifico": "Tetranychus urticae y otras",
+   "tipo": "ácaro",
+   "reconocer": "Puntitos claros en las hojas, después bronceado y telitas finas en el envés; ácaros diminutos rojizos o verdosos vistos con lupa.",
+   "cuando": "Clima caliente y seco, polvo; verano, invernáculo y plantas con estrés hídrico.",
+   "cultivos": [
+    "albahaca",
+    "berenjena",
+    "chaucha",
+    "frutilla",
+    "pepino",
+    "pimiento"
+   ],
+   "prevencion": [
+    "Riego y humedad suficientes; no dejar secar",
+    "Lavar el follaje con agua",
+    "No fumigar con productos que maten sus depredadores"
+   ],
+   "control": [
+    "Ajo, ají o infusión de ajenjo",
+    "Purín de ortiga",
+    "Agua con jabón sobre el envés",
+    "Dejar actuar ácaros depredadores y mariquitas"
+   ],
+   "remedios": [
+    "macerado-ajo",
+    "extracto-aji",
+    "purin-ortiga",
+    "jabon-potasico",
+    "enemigos-naturales"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "prohuerta-folleto",
+    "inta-cartilla-2016",
+    "inta-forlin-2012",
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "ajo",
+    "cebolla",
+    "berenjena"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "minador": {
+   "nombre": {
+    "es": "Minador de la hoja",
+    "en": "Leafminer"
+   },
+   "cientifico": "Liriomyza spp.",
+   "tipo": "insecto",
+   "reconocer": "Galerías blancuzcas serpenteantes dentro de la hoja; punteado de picaduras; hojas secas con muchas galerías.",
+   "cuando": "Primavera y verano templados; hojas de acelga, espinaca, apio, tomate, cucurbitáceas.",
+   "cultivos": [
+    "acelga",
+    "apio",
+    "espinaca",
+    "perejil",
+    "remolacha"
+   ],
+   "prevencion": [
+    "Sacar y destruir hojas minadas apenas se vean",
+    "Rotar los cultivos",
+    "Avispitas parasitoides (Diglyphus) cuidadas con flores"
+   ],
+   "control": [
+    "Quitar hojas dañadas",
+    "Trampas amarillas para los adultos",
+    "Purín de ortiga o ajo como repelente"
+   ],
+   "remedios": [
+    "trampas-amarillas",
+    "purin-ortiga",
+    "macerado-ajo",
+    "enemigos-naturales"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "inta-forlin-2012"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "oruga-cortadora": {
+   "nombre": {
+    "es": "Oruga cortadora (gusano cortador)",
+    "en": "Cutworm"
+   },
+   "cientifico": "Agrotis spp. y otras (Noctuidae)",
+   "tipo": "insecto",
+   "reconocer": "Plantines cortados al ras del suelo por la noche; larvas gordas, grises o pardas que se enroscan al tocarlas; se encuentran bajo la tierra cerca del tallo.",
+   "cuando": "Primavera y verano, plantines recién trasplantados; suelos con restos de malezas.",
+   "cultivos": [
+    "acelga",
+    "achicoria",
+    "apio",
+    "brocoli",
+    "coliflor",
+    "choclo",
+    "escarola",
+    "lechuga",
+    "radicheta",
+    "repollo",
+    "zanahoria",
+    "quinua",
+    "canihua",
+    "maiz-amilaceo"
+   ],
+   "prevencion": [
+    "Limpiar malezas antes de plantar",
+    "Remover la tierra para exponer larvas a las aves",
+    "Cuello de cartón o botella alrededor del plantín",
+    "Borraja junto al tomate"
+   ],
+   "control": [
+    "Buscar y sacar las larvas de noche o al amanecer",
+    "Ceniza alrededor del tallo",
+    "Fermentado de ortiga aplicado al suelo",
+    "Bt contra orugas jóvenes"
+   ],
+   "remedios": [
+    "barreras-y-cultura",
+    "ceniza",
+    "purin-ortiga",
+    "bacillus-thuringiensis",
+    "asociaciones-y-plantas-trampa"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "prohuerta-folleto",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [
+    "choclo",
+    "maiz-amilaceo"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "oruga-coles": {
+   "nombre": {
+    "es": "Oruga de las coles (mariposa blanca)",
+    "en": "Cabbage worm"
+   },
+   "cientifico": "Pieris brassicae y Ascia monuste; Plutella xylostella (polilla de las crucíferas)",
+   "tipo": "insecto",
+   "reconocer": "Mariposas blancas revoloteando; orugas verdes que comen hojas dejando agujeros y excrementos; cabezas de repollo y brócoli comidas.",
+   "cuando": "Primavera, verano y comienzo del otoño; varias generaciones.",
+   "cultivos": [
+    "brocoli",
+    "coliflor",
+    "rabanito",
+    "repollo",
+    "rucula"
+   ],
+   "prevencion": [
+    "Malla fina sobre el cantero",
+    "Aromáticas (salvia, romero, tomillo, menta) cerca",
+    "Extracto de hojas de tomate sobre el repollo cuando vuelan las mariposas"
+   ],
+   "control": [
+    "Recoger a mano las orugas y huevos del envés",
+    "Macerado de paraíso",
+    "Purín de ortiga",
+    "Bt en orugas jóvenes"
+   ],
+   "remedios": [
+    "barreras-y-cultura",
+    "macerado-paraiso",
+    "purin-ortiga",
+    "bacillus-thuringiensis",
+    "asociaciones-y-plantas-trampa"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "inta-cartilla-2016",
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "repollo",
+    "coliflor",
+    "brocoli"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "cogollero": {
+   "nombre": {
+    "es": "Gusano cogollero",
+    "en": "Fall armyworm"
+   },
+   "cientifico": "Spodoptera frugiperda",
+   "tipo": "insecto",
+   "reconocer": "Orugas grises o pardas con una Y invertida en la cabeza; hojas del cogollo del maíz agujereadas y llenas de aserrín de excrementos; ataca también hojas de otros cultivos.",
+   "cuando": "Fines de primavera a verano, con calor; ataques fuertes en maíz joven.",
+   "cultivos": [
+    "choclo",
+    "maiz-amilaceo"
+   ],
+   "prevencion": [
+    "Fecha de siembra temprana y variedades sanas",
+    "Asociar con porotos o zapallo",
+    "Favorecer aves y enemigos naturales"
+   ],
+   "control": [
+    "Macerado o purín de paraíso",
+    "Caldo sulfocálcico",
+    "Ceniza en el cogollo",
+    "Bt en orugas chicas"
+   ],
+   "remedios": [
+    "macerado-paraiso",
+    "caldo-sulfocalcico",
+    "ceniza",
+    "bacillus-thuringiensis",
+    "enemigos-naturales"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "inta-cartilla-2016",
+    "prohuerta-folleto"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "maiz-amilaceo",
+    "choclo"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "polilla-tomate": {
+   "nombre": {
+    "es": "Polilla del tomate",
+    "en": "Tomato leafminer"
+   },
+   "cientifico": "Tuta absoluta",
+   "tipo": "insecto",
+   "reconocer": "Minas o ampollas blanquecinas en las hojas; frutos con galerías y orificios; larvas chiquitas de 5 a 8 mm.",
+   "cuando": "Primavera a otoño, calor; también en invernáculo.",
+   "cultivos": [
+    "tomate"
+   ],
+   "prevencion": [
+    "Rotación y limpiar restos de cultivo",
+    "Malla en almácigo",
+    "Trampas con feromona o luz si hay"
+   ],
+   "control": [
+    "Quitar y destruir hojas y frutos dañados",
+    "Trampas amarillas para monitorear",
+    "Bt",
+    "Purín de ortiga"
+   ],
+   "remedios": [
+    "trampas-amarillas",
+    "bacillus-thuringiensis",
+    "purin-ortiga",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "tomate"
+   ],
+   "senasa_nota": "Tuta absoluta no figura en el listado de plagas reglamentadas 2017 (está en el país). No es de denuncia."
+  },
+  "gusano-fruto": {
+   "nombre": {
+    "es": "Gusano del fruto / de la espiga",
+    "en": "Corn earworm / tomato fruitworm"
+   },
+   "cientifico": "Helicoverpa zea (= Heliothis zea) y H. gelotopoeon",
+   "tipo": "insecto",
+   "reconocer": "Oruga gruesa que entra en frutos de tomate y pimiento o en la punta de la espiga de choclo; excremento adentro; fruto agujereado.",
+   "cuando": "Verano, con calor.",
+   "cultivos": [
+    "choclo",
+    "pimiento",
+    "tomate",
+    "maiz-amilaceo"
+   ],
+   "prevencion": [
+    "Sembrar temprano",
+    "Aflojar la barba del choclo y revisar",
+    "Aves y avispas depredadoras"
+   ],
+   "control": [
+    "Sacar a mano y destruir frutos dañados",
+    "Bt cuando hay huevos o larvas chicas",
+    "Macerado de paraíso"
+   ],
+   "remedios": [
+    "bacillus-thuringiensis",
+    "macerado-paraiso",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [
+    "choclo",
+    "maiz-amilaceo"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "hormigas": {
+   "nombre": {
+    "es": "Hormigas cortadoras",
+    "en": "Leafcutter ants"
+   },
+   "cientifico": "Acromyrmex spp. (y hormiga negra)",
+   "tipo": "insecto",
+   "reconocer": "Hojas y brotes cortados en pedacitos; senderos de hormigas hasta el hormiguero; las hormigas negras acompañan a pulgones y cochinillas.",
+   "cuando": "Primavera y verano, sobre todo de noche.",
+   "cultivos": [
+    "batata"
+   ],
+   "prevencion": [
+    "Plantar sésamo en los bordes (INTA)",
+    "Infusión de lavanda como repelente",
+    "Mantener el cantero lejos de hormigueros"
+   ],
+   "control": [
+    "Infusión de lavanda",
+    "Ajenjo o paraíso como repelente",
+    "Barreras físicas alrededor del plantín",
+    "Ceniza en los senderos"
+   ],
+   "remedios": [
+    "ceniza",
+    "macerado-paraiso",
+    "barreras-y-cultura",
+    "asociaciones-y-plantas-trampa"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "prohuerta-folleto",
+    "inta-cartilla-2016",
+    "diaz-huerta-organica",
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "albahaca",
+    "papa"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "babosas-caracoles": {
+   "nombre": {
+    "es": "Babosas y caracoles",
+    "en": "Slugs and snails"
+   },
+   "cientifico": "Deroceras reticulatum, Limax spp., Helix aspersa, Cornu aspersum",
+   "tipo": "molusco",
+   "reconocer": "Mordiscos y agujeros en hojas tiernas, plantines comidos, rastros brillantes y plateados.",
+   "cuando": "Tiempo húmedo, riego excesivo, noches y mañanas con rocío; otoño-primavera.",
+   "cultivos": [
+    "acelga",
+    "achicoria",
+    "albahaca",
+    "apio",
+    "arveja",
+    "brocoli",
+    "coliflor",
+    "chaucha",
+    "cilantro",
+    "escarola",
+    "esparrago",
+    "espinaca",
+    "frutilla",
+    "hinojo",
+    "lechuga",
+    "perejil",
+    "rabanito",
+    "radicheta",
+    "remolacha",
+    "repollo",
+    "rucula",
+    "zanahoria",
+    "oca"
+   ],
+   "prevencion": [
+    "No regar de noche",
+    "Cantero ventilado, sin restos ni tablas donde se escondan",
+    "Ceniza o cal en franjas"
+   ],
+   "control": [
+    "Trampas de cerveza",
+    "Recolección a mano al anochecer",
+    "Cal apagada diluida o ceniza alrededor",
+    "Patos o gallinas fuera del cantero ya sembrado"
+   ],
+   "remedios": [
+    "trampa-cerveza",
+    "ceniza",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "prohuerta-folleto",
+    "goites-2008",
+    "diaz-huerta-organica",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "alta",
+   "cultivos_con_fuente": [
+    "escarola"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "bicho-moro": {
+   "nombre": {
+    "es": "Bicho moro",
+    "en": "Blister beetle"
+   },
+   "cientifico": "Epicauta spp.",
+   "tipo": "insecto",
+   "reconocer": "Escarabajos alargados negros o grisáceos que devoran hojas de papa, tomate, acelga; atacan en grupo.",
+   "cuando": "Verano, a veces en olas.",
+   "cultivos": [
+    "papa"
+   ],
+   "prevencion": [
+    "Cubrir con malla",
+    "Recoger a mano con guantes (sus fluidos queman la piel)"
+   ],
+   "control": [
+    "Ceniza espolvoreada",
+    "Ceniza y cal en agua (1/2 taza de cada una en 4 L)",
+    "Macerado de ajo",
+    "Macerado de los bichos moro machacados (INTA ProHuerta)"
+   ],
+   "remedios": [
+    "ceniza",
+    "macerado-ajo",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "prohuerta-folleto",
+    "inta-forlin-2012"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "acelga",
+    "pimiento",
+    "papa"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "vaquita": {
+   "nombre": {
+    "es": "Vaquitas (del zapallo y del poroto)",
+    "en": "Squash ladybird and cucumber beetles"
+   },
+   "cientifico": "Epilachna paenulata (vaquita de los zapallos y melones) y Diabrotica speciosa (vaquita del poroto, San Antonio)",
+   "tipo": "insecto",
+   "reconocer": "Epilachna: escarabajitos redondeados anaranjados con manchas negras, que raspan las hojas dejando un encaje. Diabrotica: verdes con manchas amarillas, que hacen agujeros en hojas y flores (las larvas comen raíces).",
+   "cuando": "Primavera y verano.",
+   "cultivos": [
+    "batata",
+    "berenjena",
+    "chaucha",
+    "melon",
+    "pepino",
+    "remolacha",
+    "sandia",
+    "zapallo",
+    "zapallito"
+   ],
+   "prevencion": [
+    "Malla o cobertura en plantines",
+    "Rotación",
+    "Capuchina y tagetes en bordes"
+   ],
+   "control": [
+    "Recoger a mano",
+    "Ajo, ají o ceniza",
+    "Macerado de paraíso"
+   ],
+   "remedios": [
+    "ceniza",
+    "macerado-ajo",
+    "extracto-aji",
+    "macerado-paraiso",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [
+    "melon",
+    "zapallo",
+    "zapallito"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "chinche-zapallo": {
+   "nombre": {
+    "es": "Chinche del zapallo",
+    "en": "Squash bug"
+   },
+   "cientifico": "Anasa spp. (y otras chinches)",
+   "tipo": "insecto",
+   "reconocer": "Chinches pardas o grisáceas de 1,5 a 2 cm que chupan hojas y tallos de cucurbitáceas, huevos en grupos cobrizos; hojas marchitas.",
+   "cuando": "Verano.",
+   "cultivos": [
+    "sandia",
+    "zapallo",
+    "zapallito"
+   ],
+   "prevencion": [
+    "Capuchina + repollo + cucurbitáceas (INTA)",
+    "Cartón o tabla como trampa para juntarlas de mañana",
+    "Limpieza de restos al final"
+   ],
+   "control": [
+    "Recolectar chinches y huevos",
+    "Ceniza",
+    "Ajo y ají"
+   ],
+   "remedios": [
+    "asociaciones-y-plantas-trampa",
+    "ceniza",
+    "macerado-ajo",
+    "extracto-aji",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "inta-cartilla-2016",
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "zapallo",
+    "zapallito",
+    "melon"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "pulguilla": {
+   "nombre": {
+    "es": "Pulguilla",
+    "en": "Flea beetle"
+   },
+   "cientifico": "Epitrix spp. y Phyllotreta spp.",
+   "tipo": "insecto",
+   "reconocer": "Escarabajitos negros muy chicos que saltan; hojas con agujeritos «de perdigón», sobre todo en rúcula, rabanito, papa, berenjena.",
+   "cuando": "Primavera y verano secos.",
+   "cultivos": [
+    "berenjena",
+    "rabanito",
+    "rucula"
+   ],
+   "prevencion": [
+    "Malla fina",
+    "Riego frecuente (les gusta lo seco)",
+    "Siembra asociada con cebolla o aromáticas"
+   ],
+   "control": [
+    "Ceniza",
+    "Ajo y ají",
+    "Trampas amarillas pegajosas"
+   ],
+   "remedios": [
+    "ceniza",
+    "macerado-ajo",
+    "extracto-aji",
+    "trampas-amarillas",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "gorgojo-legumbres": {
+   "nombre": {
+    "es": "Gorgojo del poroto (legumbres)",
+    "en": "Bean weevil"
+   },
+   "cientifico": "Acanthoscelides obtectus y Callosobruchus spp.",
+   "tipo": "insecto",
+   "reconocer": "Agujeritos redondos en granos secos de poroto, arveja o haba; polvo y adultos chiquitos que salen del grano.",
+   "cuando": "Almacenaje cálido; empieza a veces en el campo.",
+   "cultivos": [
+    "arveja",
+    "haba"
+   ],
+   "prevencion": [
+    "Cosechar bien seco y guardar en frascos herméticos",
+    "Congelar 3 días antes de guardar",
+    "Mezclar con ceniza o ajo"
+   ],
+   "control": [
+    "Descartar granos agujereados",
+    "Frascos cerrados con ceniza fina o ajos",
+    "Congelar el grano"
+   ],
+   "remedios": [
+    "ceniza",
+    "macerado-ajo",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "polilla-papa": {
+   "nombre": {
+    "es": "Polilla de la papa",
+    "en": "Potato tuber moth"
+   },
+   "cientifico": "Phthorimaea operculella",
+   "tipo": "insecto",
+   "reconocer": "Galerías en hojas y túneles en los tubérculos con excrementos; larvas rosadas o blanquecinas.",
+   "cuando": "Calor y suelo seco; tubérculos expuestos o mal tapados.",
+   "cultivos": [
+    "papa"
+   ],
+   "prevencion": [
+    "Aporcar bien para cubrir los tubérculos",
+    "Semilla sana",
+    "Cosechar a tiempo y guardar en lugar fresco"
+   ],
+   "control": [
+    "Descartar tubérculos picados",
+    "Bt en follaje",
+    "Cubrir con tierra"
+   ],
+   "remedios": [
+    "bacillus-thuringiensis",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos",
+    "prevencion",
+    "control"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "gusano-alambre": {
+   "nombre": {
+    "es": "Gusano de alambre",
+    "en": "Wireworm"
+   },
+   "cientifico": "Elateridae (Conoderus spp. y otros)",
+   "tipo": "insecto",
+   "reconocer": "Larvas amarillentas, duras y alargadas que agujerean papas, batatas y zanahorias bajo tierra.",
+   "cuando": "Suelos con pasto o malezas recién removidos, primavera.",
+   "cultivos": [
+    "batata",
+    "papa",
+    "zanahoria",
+    "oca"
+   ],
+   "prevencion": [
+    "Evitar sembrar donde hubo pasto",
+    "Rotar y remover el suelo en verano",
+    "Gallinas en el cantero vacío"
+   ],
+   "control": [
+    "Trampas de papa o zanahoria cortadas enterradas y revisadas",
+    "Ceniza"
+   ],
+   "remedios": [
+    "ceniza",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "papa"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "gorgojo-andes": {
+   "nombre": {
+    "es": "Gorgojo de los Andes (gusano blanco de la papa)",
+    "en": "Andean potato weevil"
+   },
+   "cientifico": "Premnotrypes spp. (y otros gorgojos andinos)",
+   "tipo": "insecto",
+   "reconocer": "Larvas blancas con cabeza parda que hacen galerías en tubérculos de papa, oca y olluco; adultos pardos que comen hojas.",
+   "cuando": "Zona andina (Bolivia, Perú, noroeste argentino); época de lluvias.",
+   "cultivos": [
+    "oca"
+   ],
+   "prevencion": [
+    "Rotación con cereales y no sembrar papa tras papa",
+    "Semilla sana",
+    "Aporque alto",
+    "Recoger adultos de noche"
+   ],
+   "control": [
+    "Recolección de adultos",
+    "Rotación larga",
+    "Consultar a INIA, PROINPA o INTA locales para MIP"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": true,
+   "fuentes": [
+    "sag-premnotrypes-2005",
+    "cip-gorgojo-andes",
+    "ippc-listado-senasa-2017"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [
+    "papa"
+   ],
+   "senasa_nota": "Premnotrypes spp. (excepto P. latithorax) figura como plaga cuarentenaria AUSENTE en el listado de SENASA 2017: si aparece en Argentina hay que avisar a SENASA. En Chile (SAG, 2005) también es cuarentenaria ausente (salvo P. latithorax en Iquique y Parinacota). En Perú y Bolivia es plaga presente y común. No leí el texto literal de «denuncia obligatoria»."
+  },
+  "polilla-quinua": {
+   "nombre": {
+    "es": "Polilla de la quinua (kcona kcona) y ticona",
+    "en": "Quinoa moth"
+   },
+   "cientifico": "Eurysacca melanocampta y Copitarsia incommoda",
+   "tipo": "insecto",
+   "reconocer": "Larvas que comen hojas y se meten en la panoja y los granos; hilos de seda y excrementos en la inflorescencia.",
+   "cuando": "Floración y formación del grano; Altiplano de Bolivia y Perú.",
+   "cultivos": [
+    "quinua",
+    "canihua"
+   ],
+   "prevencion": [
+    "Fechas de siembra recomendadas",
+    "Variedades menos susceptibles",
+    "Rotación y limpieza de residuos",
+    "Cuidar aves y enemigos naturales"
+   ],
+   "control": [
+    "MIP: monitoreo, recolección, aves insectívoras",
+    "Extractos vegetales de la zona (consultar PROINPA/INIA)"
+   ],
+   "remedios": [
+    "barreras-y-cultura",
+    "enemigos-naturales"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "fao-proinpa-quinua-2011"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "control",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [
+    "quinua"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "mosca-raiz": {
+   "nombre": {
+    "es": "Mosca de la raíz (cebolla, zanahoria)",
+    "en": "Root fly"
+   },
+   "cientifico": "Delia antiqua / D. platura; mosca de la zanahoria (Psila rosae)",
+   "tipo": "insecto",
+   "reconocer": "Larvas blancas dentro de bulbos y raíces; plantas marchitas; galerías en zanahoria.",
+   "cuando": "Primavera, humedad.",
+   "cultivos": [
+    "cebolla",
+    "verdeo",
+    "puerro",
+    "rabanito",
+    "zanahoria"
+   ],
+   "prevencion": [
+    "Rotar cebolla y zanahoria",
+    "Salvia, romero y cebolla intercalados",
+    "Malla en la siembra"
+   ],
+   "control": [
+    "Decocción de ajenjo cuando vuelan las moscas (INTA)",
+    "Purín de cebolla y ajo",
+    "Arrancar y destruir plantas afectadas"
+   ],
+   "remedios": [
+    "macerado-cebolla",
+    "macerado-ajo",
+    "asociaciones-y-plantas-trampa",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "inta-cartilla-2016"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "mosca-mediterraneo": {
+   "nombre": {
+    "es": "Mosca de los frutos",
+    "en": "Medfly"
+   },
+   "cientifico": "Ceratitis capitata",
+   "tipo": "insecto",
+   "reconocer": "Frutos con picaduras y larvas blancas adentro; podredumbre blanda.",
+   "cuando": "Verano y otoño, calor; fruta madura.",
+   "cultivos": [
+    "melon",
+    "sandia"
+   ],
+   "prevencion": [
+    "Cosechar a tiempo",
+    "Sacar y enterrar profundo la fruta caída",
+    "Embolsar frutos"
+   ],
+   "control": [
+    "Trampas caseras con atrayente",
+    "Recolección y destrucción de frutos dañados"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "ippc-listado-senasa-2017"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos",
+    "prevencion",
+    "control"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "Ceratitis capitata figura como cuarentenaria PRESENTE bajo control oficial (listado 2017): hay programa oficial de SENASA, pero no leí que la denuncia sea obligatoria para huerteros."
+  },
+  "tucura-langosta": {
+   "nombre": {
+    "es": "Tucuras y langosta",
+    "en": "Grasshoppers and locust"
+   },
+   "cientifico": "Schistocerca cancellata y otras tucuras (Acrididae)",
+   "tipo": "insecto",
+   "reconocer": "Saltamontes que devoran hojas y brotes; en mangas la langosta puede arrasar.",
+   "cuando": "Primavera y verano; mangas migratorias en años secos.",
+   "cultivos": [
+    "choclo",
+    "maiz-amilaceo"
+   ],
+   "prevencion": [
+    "Labrar y limpiar bordes",
+    "Aves y gallinas",
+    "Avisar a la autoridad si se ve una manga"
+   ],
+   "control": [
+    "Recolección o trampeo en pequeñas invasiones",
+    "Paraíso como repelente",
+    "Dar aviso a SENASA si hay mangas"
+   ],
+   "remedios": [
+    "macerado-paraiso",
+    "enemigos-naturales"
+   ],
+   "senasa": true,
+   "fuentes": [
+    "senasa-res-204-2024",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "Alerta fitosanitaria y denuncia obligatoria de la langosta sudamericana por Res. SENASA 204/2024 (B.O. 27/02/2024), hasta el 31/12/2025. No pude confirmar prórroga ni vigencia en 2026 (hay un plan de contingencia, Res. 949/2026, que solo vi en un titular). Consultar la oficina local de SENASA."
+  },
+  "nematodo-nudo": {
+   "nombre": {
+    "es": "Nematodo del nudo",
+    "en": "Root-knot nematode"
+   },
+   "cientifico": "Meloidogyne spp.",
+   "tipo": "nematodo",
+   "reconocer": "Agallas o nudos en las raíces; plantas raquíticas que se marchitan al calor aunque haya agua; zanahorias deformadas.",
+   "cuando": "Suelos arenosos y calientes; año tras año en el mismo cantero.",
+   "cultivos": [
+    "batata",
+    "tomate",
+    "zanahoria"
+   ],
+   "prevencion": [
+    "Tagetes y caléndula intercalados (INTA)",
+    "Rotación con cereales o abono verde",
+    "Materia orgánica y compost"
+   ],
+   "control": [
+    "Solarización del suelo en verano",
+    "Arrancar y no compostar raíces con agallas",
+    "Incorporar tagetes como abono verde"
+   ],
+   "remedios": [
+    "asociaciones-y-plantas-trampa",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "diaz-huerta-organica",
+    "inta-cartilla-2016",
+    "ippc-listado-senasa-2017"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "ajo",
+    "cebolla"
+   ],
+   "senasa_nota": "Meloidogyne spp. y Nacobbus aberrans figuran como plagas no cuarentenarias reglamentadas (certificación de papa semilla, listado 2017). No es denuncia para la huerta familiar."
+  },
+  "mildiu": {
+   "nombre": {
+    "es": "Mildiu (peronóspora)",
+    "en": "Downy mildew"
+   },
+   "cientifico": "Peronospora spp. y Pseudoperonospora cubensis",
+   "tipo": "hongo",
+   "reconocer": "Manchas amarillas en el haz y moho gris o violáceo en el envés; hojas que se secan, sobre todo en cebolla, lechuga, espinaca, cucurbitáceas y quinua.",
+   "cuando": "Tiempo fresco y húmedo con rocío, niebla y lluvias; otoño-primavera.",
+   "cultivos": [
+    "acelga",
+    "ajo",
+    "albahaca",
+    "brocoli",
+    "coliflor",
+    "cebolla",
+    "verdeo",
+    "espinaca",
+    "lechuga",
+    "melon",
+    "pepino",
+    "puerro",
+    "repollo",
+    "quinua"
+   ],
+   "prevencion": [
+    "Riego a la mañana y al pie, sin mojar hojas",
+    "Plantar con buen marco y ventilación",
+    "Rotar, semilla sana",
+    "Sacar hojas enfermas"
+   ],
+   "control": [
+    "Cola de caballo",
+    "Purín de ortiga",
+    "Ajo y cebolla en macerado",
+    "Caldo bordelés si no queda otra"
+   ],
+   "remedios": [
+    "cola-de-caballo",
+    "purin-ortiga",
+    "macerado-ajo",
+    "macerado-cebolla",
+    "caldo-bordeles",
+    "ceniza"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016",
+    "prohuerta-folleto",
+    "inta-forlin-2012",
+    "fao-proinpa-quinua-2011"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "berenjena",
+    "cebolla",
+    "melon",
+    "rabanito",
+    "zapallo",
+    "zapallito",
+    "quinua"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "oidio": {
+   "nombre": {
+    "es": "Oidio (cenicilla)",
+    "en": "Powdery mildew"
+   },
+   "cientifico": "Erysiphales (Podosphaera xanthii, Erysiphe spp.)",
+   "tipo": "hongo",
+   "reconocer": "Polvillo blanco o ceniciento sobre hojas y tallos, que va secando la hoja; típico en zapallo, pepino, melón, arveja, cilantro.",
+   "cuando": "Tiempo seco de día y fresco de noche, sin lluvia, plantas muy juntas.",
+   "cultivos": [
+    "arveja",
+    "cilantro",
+    "frutilla",
+    "melon",
+    "pepino",
+    "sandia",
+    "zapallo",
+    "zapallito",
+    "cebada"
+   ],
+   "prevencion": [
+    "Marco amplio y ventilación",
+    "Variedades resistentes",
+    "Evitar exceso de nitrógeno"
+   ],
+   "control": [
+    "Caldo de ceniza",
+    "Cola de caballo",
+    "Infusión de manzanilla"
+   ],
+   "remedios": [
+    "ceniza",
+    "cola-de-caballo",
+    "infusion-manzanilla",
+    "caldo-sulfocalcico"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "frutilla",
+    "melon",
+    "zapallo",
+    "zapallito"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "tizon-tardio": {
+   "nombre": {
+    "es": "Tizón tardío",
+    "en": "Late blight"
+   },
+   "cientifico": "Phytophthora infestans",
+   "tipo": "hongo",
+   "reconocer": "Manchas grandes pardo-oscuras y aceitosas en hojas y tallos, con moho blanco en el envés con humedad; tomates y papas podridos; puede matar la planta en pocos días.",
+   "cuando": "Frío húmedo, lluvia y rocío (10 a 25 °C); primavera y otoño.",
+   "cultivos": [
+    "papa",
+    "tomate",
+    "oca"
+   ],
+   "prevencion": [
+    "Semilla de papa sana",
+    "Plantar con ventilación y riego sin mojar hojas",
+    "Rotación de al menos 3 años",
+    "Sacar y destruir plantas enfermas"
+   ],
+   "control": [
+    "Cola de caballo preventiva",
+    "Caldo bordelés o sulfocálcico (último recurso, con el aviso)",
+    "Eliminar y alejar rápidamente el material enfermo"
+   ],
+   "remedios": [
+    "cola-de-caballo",
+    "caldo-bordeles",
+    "caldo-sulfocalcico",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "papa",
+    "berenjena"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "tizon-temprano": {
+   "nombre": {
+    "es": "Tizón temprano (alternaria)",
+    "en": "Early blight"
+   },
+   "cientifico": "Alternaria solani",
+   "tipo": "hongo",
+   "reconocer": "Manchas pardas con anillos concéntricos (en blanco de tiro) en hojas bajas de tomate y papa; hojas amarillas que caen.",
+   "cuando": "Calor y humedad; mitad del ciclo en adelante, plantas estresadas.",
+   "cultivos": [
+    "papa",
+    "tomate"
+   ],
+   "prevencion": [
+    "Rotación",
+    "Fertilizar bien y regar parejo",
+    "Sacar hojas bajas enfermas",
+    "Tutorar y airear"
+   ],
+   "control": [
+    "Cola de caballo",
+    "Ajo y cebolla",
+    "Caldo bordelés o sulfocálcico como último recurso"
+   ],
+   "remedios": [
+    "cola-de-caballo",
+    "macerado-ajo",
+    "caldo-sulfocalcico",
+    "caldo-bordeles"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "botritis": {
+   "nombre": {
+    "es": "Moho gris (botritis)",
+    "en": "Grey mould"
+   },
+   "cientifico": "Botrytis cinerea",
+   "tipo": "hongo",
+   "reconocer": "Moho gris polvoriento sobre frutos, flores y hojas; podredumbre blanda; frutillas llenas de moho.",
+   "cuando": "Humedad alta y poca ventilación, lluvias; primavera y otoño.",
+   "cultivos": [
+    "achicoria",
+    "cebolla",
+    "escarola",
+    "frutilla",
+    "haba",
+    "lechuga",
+    "radicheta"
+   ],
+   "prevencion": [
+    "Mulch o paja bajo las frutillas",
+    "Ventilación",
+    "Retirar frutos y hojas podridos"
+   ],
+   "control": [
+    "Infusión de manzanilla",
+    "Macerado de ajo",
+    "Caldo de ceniza (INTA: controla botritis)"
+   ],
+   "remedios": [
+    "ceniza",
+    "infusion-manzanilla",
+    "macerado-ajo",
+    "cola-de-caballo",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media",
+   "cultivos_con_fuente": [
+    "haba"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "roya": {
+   "nombre": {
+    "es": "Roya",
+    "en": "Rust"
+   },
+   "cientifico": "Puccinia spp. y Uromyces spp.",
+   "tipo": "hongo",
+   "reconocer": "Pústulas anaranjadas, rojizas o pardas en hojas y tallos que sueltan polvo; ajo, puerro, poroto, haba, espárrago, cebada.",
+   "cuando": "Tiempo templado y húmedo.",
+   "cultivos": [
+    "ajo",
+    "verdeo",
+    "chaucha",
+    "esparrago",
+    "haba",
+    "puerro",
+    "cebada"
+   ],
+   "prevencion": [
+    "Rotación",
+    "Eliminar hojas afectadas",
+    "Plantas con espacio y ventilación"
+   ],
+   "control": [
+    "Macerado de ajo (INTA lo cita para roya)",
+    "Cola de caballo",
+    "Papaya en macerado (Forlín)"
+   ],
+   "remedios": [
+    "macerado-ajo",
+    "cola-de-caballo",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "prohuerta-folleto",
+    "inta-forlin-2012"
+   ],
+   "confianza": "media",
+   "cultivos_con_fuente": [
+    "ajo"
+   ],
+   "senasa_nota": "Cuidado en espárrago: Puccinia asparagi figura como cuarentenaria ausente (listado 2017). La roya común del ajo, poroto, haba o cebada no figura."
+  },
+  "esclerotinia": {
+   "nombre": {
+    "es": "Podredumbre algodonosa (esclerotinia)",
+    "en": "White mould"
+   },
+   "cientifico": "Sclerotinia sclerotiorum",
+   "tipo": "hongo",
+   "reconocer": "Podredumbre blanda blanquecina con moho algodonoso y bolitas negras duras; lechuga marchita desde la base.",
+   "cuando": "Frío y humedad, suelo mojado.",
+   "cultivos": [
+    "achicoria",
+    "escarola",
+    "lechuga",
+    "radicheta"
+   ],
+   "prevencion": [
+    "Rotación larga",
+    "Drenaje y no regar de más",
+    "Retirar plantas enfermas con esclerocios y no compostarlas",
+    "Solarización"
+   ],
+   "control": [
+    "Retirar plantas",
+    "Solarización del suelo",
+    "Cola de caballo y Trichoderma (sin fuente leída)"
+   ],
+   "remedios": [
+    "cola-de-caballo",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "lechuga"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "podredumbre-blanca": {
+   "nombre": {
+    "es": "Podredumbre blanca de ajo y cebolla",
+    "en": "Allium white rot"
+   },
+   "cientifico": "Stromatinia cepivora (Sclerotium cepivorum)",
+   "tipo": "hongo",
+   "reconocer": "Plantas amarillas que se caen; micelio blanco algodonoso y esclerocios negros en la base del bulbo.",
+   "cuando": "Suelo frío y húmedo; los esclerocios duran años en el suelo.",
+   "cultivos": [
+    "ajo",
+    "cebolla"
+   ],
+   "prevencion": [
+    "Semilla (dientes) sana",
+    "Rotación de 5 a 6 años",
+    "Evitar mover tierra de lotes infectados"
+   ],
+   "control": [
+    "Retirar y no compostar plantas enfermas",
+    "Solarización"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "ajo",
+    "cebolla"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "marchitez-fusarium": {
+   "nombre": {
+    "es": "Marchitez por Fusarium",
+    "en": "Fusarium wilt"
+   },
+   "cientifico": "Fusarium oxysporum",
+   "tipo": "hongo",
+   "reconocer": "Amarillamiento de hojas bajas de un solo lado, marchitez y tallo con vasos pardos al cortarlo.",
+   "cuando": "Suelo caliente, ciclos repetidos del mismo cultivo.",
+   "cultivos": [
+    "albahaca",
+    "esparrago",
+    "sandia"
+   ],
+   "prevencion": [
+    "Rotación",
+    "Variedades resistentes",
+    "Suelo con buena materia orgánica y sin encharcamiento"
+   ],
+   "control": [
+    "Arrancar y retirar plantas",
+    "Solarización"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "pimiento",
+    "esparrago",
+    "espinaca"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "damping-off": {
+   "nombre": {
+    "es": "Mal de los almácigos (damping-off)",
+    "en": "Damping-off"
+   },
+   "cientifico": "Pythium, Rhizoctonia y Fusarium spp.",
+   "tipo": "hongo",
+   "reconocer": "Plantines que se doblan y se pudren al ras del suelo, con manchas acuosas.",
+   "cuando": "Almácigos con exceso de agua, poca luz y suelo frío o sin sol.",
+   "cultivos": [
+    "cilantro",
+    "espinaca",
+    "perejil",
+    "remolacha"
+   ],
+   "prevencion": [
+    "Sustrato nuevo o limpio",
+    "Riego moderado",
+    "Buena luz y ventilación",
+    "Siembra no muy densa"
+   ],
+   "control": [
+    "Regar con infusión de manzanilla",
+    "Retirar los plantines enfermos",
+    "Resembrar"
+   ],
+   "remedios": [
+    "infusion-manzanilla",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "espinaca"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "virus-mosaico": {
+   "nombre": {
+    "es": "Virus del mosaico y otros virus",
+    "en": "Mosaic virus"
+   },
+   "cientifico": "Cucumber mosaic virus, Potato virus Y y otros",
+   "tipo": "virus",
+   "reconocer": "Hojas con mosaico de verde claro y oscuro, deformadas o enruladas; frutos pequeños y mal formados.",
+   "cuando": "Presión alta de pulgones y mosca blanca; semilla infectada.",
+   "cultivos": [
+    "zapallo",
+    "zapallito"
+   ],
+   "prevencion": [
+    "Controlar pulgones y mosca blanca",
+    "Semilla certificada",
+    "No mezclar con malezas hospederas",
+    "Desinfectar herramientas"
+   ],
+   "control": [
+    "No tiene cura: arrancar y sacar la planta afectada",
+    "Combatir el insecto vector"
+   ],
+   "remedios": [
+    "trampas-amarillas",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "acelga",
+    "frutilla",
+    "melon"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "bacteriosis": {
+   "nombre": {
+    "es": "Manchas bacterianas y podredumbre blanda",
+    "en": "Bacterial spot / soft rot"
+   },
+   "cientifico": "Xanthomonas spp., Pseudomonas spp., Pectobacterium spp.",
+   "tipo": "bacteria",
+   "reconocer": "Manchas chicas acuosas y luego oscuras en hojas y frutos; olor feo y pudrición blanda del cuello o fruto.",
+   "cuando": "Calor y humedad, lluvias, heridas.",
+   "cultivos": [
+    "pimiento"
+   ],
+   "prevencion": [
+    "Semilla sana",
+    "Evitar heridas y riego por aspersión",
+    "Rotación",
+    "Limpiar herramientas"
+   ],
+   "control": [
+    "Sacar plantas muy afectadas",
+    "Caldo bordelés como último recurso (aviso)"
+   ],
+   "remedios": [
+    "caldo-bordeles",
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "goites-2008"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "cuando"
+   ],
+   "cultivos_con_fuente": [
+    "frutilla",
+    "coliflor",
+    "repollo"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "aves-roedores": {
+   "nombre": {
+    "es": "Aves y roedores",
+    "en": "Birds and rodents"
+   },
+   "cientifico": "Palomas, cotorras, jilgueros, ratas y ratones",
+   "tipo": "ave/roedor",
+   "reconocer": "Granos, plantines y frutos picoteados o comidos; maíz y quinua en espiga; frutillas mordisqueadas; huecos en el suelo.",
+   "cuando": "Cuando hay grano maduro o fruta madura; a la siembra.",
+   "cultivos": [
+    "choclo",
+    "frutilla",
+    "quinua",
+    "canihua",
+    "maiz-amilaceo",
+    "cebada"
+   ],
+   "prevencion": [
+    "Mallas o cubiertas sobre frutillas",
+    "Espantapájaros y cintas reflectantes",
+    "Bolsas de papel sobre panojas",
+    "Limpieza de residuos para no atraer ratas"
+   ],
+   "control": [
+    "Redes",
+    "Gatos y aves de presa en el entorno",
+    "Cosechar a tiempo"
+   ],
+   "remedios": [
+    "barreras-y-cultura",
+    "enemigos-naturales"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "diaz-huerta-organica"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "reconocer",
+    "cuando",
+    "cultivos"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+  },
+  "escarabajo-papa": {
+   "nombre": {
+    "es": "Escarabajo de la papa (plaga ausente: avisar)",
+    "en": "Colorado potato beetle (absent: report)"
+   },
+   "cientifico": "Leptinotarsa decemlineata",
+   "tipo": "insecto",
+   "reconocer": "Escarabajo ovalado amarillo con rayas negras longitudinales en los élitros; larvas rojizas y gordas que defolian papa, tomate y berenjena. NO está en Argentina: si lo ves, no lo trates por tu cuenta.",
+   "cuando": "No aplica (ausente del país según el listado 2017).",
+   "cultivos": [
+    "papa",
+    "tomate",
+    "berenjena"
+   ],
+   "prevencion": [
+    "No traer papa semilla o plantines de origen desconocido",
+    "Avisar a SENASA ante un hallazgo"
+   ],
+   "control": [
+    "No hay control casero: es una plaga a notificar"
+   ],
+   "remedios": [],
+   "senasa": true,
+   "fuentes": [
+    "ippc-listado-senasa-2017"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "reconocer"
+   ],
+   "cultivos_con_fuente": [],
+   "senasa_nota": "Leptinotarsa decemlineata figura como cuarentenaria ausente en el listado SENASA 2017. Avisar a SENASA si se la ve."
+  }
+ },
+ "remedios": {
+  "purin-ortiga": {
+   "nombre": {
+    "es": "Purín de ortiga",
+    "en": "Nettle slurry"
+   },
+   "sirve": [
+    "pulgon",
+    "aranuela",
+    "minador",
+    "oruga-cortadora",
+    "oruga-coles",
+    "polilla-tomate",
+    "mildiu"
+   ],
+   "ingredientes": [
+    "100 g de ortiga (parte aérea) por cada 1 L de agua (o 1 kg en 10 L), de lluvia si se puede",
+    "Balde o tacho no metálico, tapado con tela",
+    "Variante de ProHuerta (Díaz): 100 g de ortiga en 10 L de agua, 2 días, como preventivo"
+   ],
+   "preparacion": "Poné la ortiga en el agua y dejala fermentar de 4 a 12 días, revolviendo todos los días, hasta que cambie el color y el olor (fuerte). Colá. El purín corto (4 días) se usa más contra pulgones; el de 12 días también sirve de abono líquido.",
+   "aplicacion": "Diluido: las fuentes de INTA dan desde 1 parte en 5 (fermentado corto) hasta 1 en 20 (purín de 12 días); empezá por 1:10 y probá en unas pocas plantas. Pulverizar temprano o al atardecer, sobre hojas y envés; repetir cada 7 a 10 días mientras haya plaga.",
+   "cuidados": "Las dosis de las fuentes no coinciden entre sí (1:5, 1:9, 1:10, 1:20); usá la más diluida si dudás. Usá guantes (la ortiga pica). Cubrí el balde para evitar moscas y olor. No aplicar sobre frutos a punto de cosechar.",
+   "fuentes": [
+    "prohuerta-folleto",
+    "inta-cartilla-2016",
+    "inta-forlin-2012",
+    "diaz-huerta-organica"
+   ],
+   "confianza": "alta"
+  },
+  "macerado-ajo": {
+   "nombre": {
+    "es": "Macerado de ajo con jabón",
+    "en": "Garlic spray"
+   },
+   "sirve": [
+    "pulgon",
+    "mosca-blanca",
+    "trips",
+    "aranuela",
+    "minador",
+    "bicho-moro",
+    "vaquita",
+    "chinche-zapallo",
+    "pulguilla",
+    "gorgojo-legumbres",
+    "mosca-raiz",
+    "mildiu",
+    "tizon-temprano",
+    "botritis",
+    "roya"
+   ],
+   "ingredientes": [
+    "100 g de ajo molido o licuado",
+    "2 cucharadas de aceite mineral o 1/2 L de agua (según variante)",
+    "10 g de jabón blanco en 1/2 L de agua",
+    "Agua"
+   ],
+   "preparacion": "Variante INTA 1: moler 100 g de ajo, mezclar con 2 cucharadas de aceite mineral y dejar 24 h; colar y agregar la solución jabonosa (10 g de jabón en 1/2 L de agua); diluir el filtrado en 20 L de agua. Variante simple: licuar 2 dientes de ajo en 1 L de agua, colar y pulverizar. Variante alcohólica: 5 dientes grandes licuados en 1/2 L de agua + 1/2 L de alcohol, 7 días en la heladera, colar y diluir en 5 L. Variante ProHuerta (Díaz), «alcohol de ajo»: 6 dientes de ajo en 1/2 L de alcohol fino + 1/2 L de agua, licuar 3 min, colar y guardar tapado en la heladera; contra ácaros, pulgones y gusanos.",
+   "aplicacion": "Pulverizar mojando bien toda la planta, de tarde. Repetir cada 3 a 7 días (la cartilla sugiere 3 aplicaciones separadas por 3 días en primavera).",
+   "cuidados": "Probá primero en unas hojas y esperá 24 h (puede quemar plantas tiernas). Mantiene un efecto repelente más que de matar de golpe. El aceite mineral y el alcohol son inflamables/irritantes: manipular lejos de niños y mascotas. Se guarda mal: usalo fresco.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012",
+    "prohuerta-folleto",
+    "diaz-huerta-organica",
+    "goites-2008"
+   ],
+   "confianza": "alta"
+  },
+  "extracto-aji": {
+   "nombre": {
+    "es": "Maceración de ají",
+    "en": "Chili pepper spray"
+   },
+   "sirve": [
+    "pulgon",
+    "mosca-blanca",
+    "trips",
+    "aranuela",
+    "vaquita",
+    "chinche-zapallo",
+    "pulguilla"
+   ],
+   "ingredientes": [
+    "500 g de ají seco (o 50 g de ají picante molido con 50 g de ajo en alcohol, variante alcohólica)",
+    "1 L de agua",
+    "20 L de agua para diluir",
+    "1 cucharada de jabón en pan"
+   ],
+   "preparacion": "Machacar el ají, cubrir con 1 L de agua y dejar 24 h. Colar, mezclar con 20 L de agua y agregar el jabón.",
+   "aplicacion": "Pulverizar sobre hojas y ramas, de tarde. Repetir cada 7 días si hace falta.",
+   "cuidados": "Irrita ojos, nariz y piel: usá guantes, antiparras y barbijo, y no pulverices con viento. No fumigar sobre abejas en flor. Lavar bien lo cosechado.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012"
+   ],
+   "confianza": "alta"
+  },
+  "macerado-cebolla": {
+   "nombre": {
+    "es": "Macerado de cebolla",
+    "en": "Onion extract"
+   },
+   "sirve": [
+    "pulgon",
+    "mosca-raiz",
+    "mildiu"
+   ],
+   "ingredientes": [
+    "500 g de bulbos de cebolla (o 2 o 3 cebollas por litro, variante del folleto de Valcheta)",
+    "10 L de agua",
+    "30 g de jabón blanco"
+   ],
+   "preparacion": "Machacar o picar los bulbos, dejarlos en remojo en 10 L de agua, colar, sumar el jabón, agitar. Variante ProHuerta (Díaz) para hongos: machacar 1 kg de cebolla + 1 cabeza de ajo + medio pan de jabón blanco en 10 L de agua, colar y regar sin diluir.",
+   "aplicacion": "Aplicar enseguida sobre las plantas, temprano o al atardecer. Repetir cada 7 días.",
+   "cuidados": "Las dosis de las tres fuentes difieren mucho (de 500 g en 10 L a 700 g en 20 L); es un preventivo suave. Probar en pocas hojas antes.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012",
+    "prohuerta-folleto",
+    "diaz-huerta-organica"
+   ],
+   "confianza": "media"
+  },
+  "jabon-potasico": {
+   "nombre": {
+    "es": "Jabón potásico / agua jabonosa",
+    "en": "Potassium soap / soapy water"
+   },
+   "sirve": [
+    "pulgon",
+    "mosca-blanca",
+    "aranuela"
+   ],
+   "ingredientes": [
+    "10 g de jabón potásico (o jabón blanco de lavar, neutro, sin perfume ni detergente) por cada litro de agua",
+    "Agua blanda o de lluvia"
+   ],
+   "preparacion": "Rallar el jabón y disolverlo en agua tibia hasta que no queden grumos. Sirve solo y también como adherente en el resto de los preparados (INTA usa jabón blanco: 100 g en 10 L, o 1 cucharada por 20 L).",
+   "aplicacion": "Pulverizar el envés y el haz de las hojas con pulgones, mosca blanca o arañuela, mojando bien, temprano o de tarde y nunca a pleno sol. Repetir a los 5 a 7 días, 2 o 3 veces. Enjuagar con agua limpia a las pocas horas si la planta se va a comer pronto.",
+   "cuidados": "OJO: las cartillas de INTA leídas hablan de «jabón blanco», no de «jabón potásico» como producto; la dosis de 10 g/L sale de la cartilla (100 g en 10 L) y hay que contrastarla con una fuente que nombre al potásico. Puede quemar hojas jóvenes o con calor: probar antes. También mata insectos benéficos que toque.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "prohuerta-folleto"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "que sea específicamente jabón potásico (las fuentes leídas dicen jabón blanco)"
+   ]
+  },
+  "ceniza": {
+   "nombre": {
+    "es": "Ceniza (espolvoreo y caldo de ceniza)",
+    "en": "Wood ash (dusting and ash broth)"
+   },
+   "sirve": [
+    "oruga-cortadora",
+    "cogollero",
+    "hormigas",
+    "babosas-caracoles",
+    "bicho-moro",
+    "vaquita",
+    "chinche-zapallo",
+    "pulguilla",
+    "gorgojo-legumbres",
+    "gusano-alambre",
+    "mildiu",
+    "oidio",
+    "botritis"
+   ],
+   "ingredientes": [
+    "Ceniza de leña sin tratar (mejor de aromáticas)",
+    "Caldo: 3 a 4 kg de ceniza, 10 L de agua, 1/2 barra de jabón blanco"
+   ],
+   "preparacion": "Espolvoreo: esparcir ceniza fina alrededor del tallo y sobre los canteros. Caldo: hervir 30 min la ceniza en 10 L de agua revolviendo, enfriar, colar y guardar en lugar oscuro.",
+   "aplicacion": "Espolvoreo: renovar después de lluvia o riego. Caldo: 2 a 4 L en 20 L de agua, con jabón o aceite agrícola como adherente.",
+   "cuidados": "Ceniza solo de madera limpia (no pintada, no de carbón ni de basura). En exceso sube el pH y salinidad del suelo. No poner sobre plantas húmedas de rocío fuerte para evitar quemar.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "prohuerta-folleto",
+    "inta-forlin-2012",
+    "diaz-huerta-organica"
+   ],
+   "confianza": "alta"
+  },
+  "cola-de-caballo": {
+   "nombre": {
+    "es": "Decocción de cola de caballo",
+    "en": "Horsetail decoction"
+   },
+   "sirve": [
+    "mildiu",
+    "oidio",
+    "tizon-tardio",
+    "tizon-temprano",
+    "botritis",
+    "roya",
+    "esclerotinia"
+   ],
+   "ingredientes": [
+    "500 g a 1 kg de cola de caballo fresca (o 150 g en polvo)",
+    "10 L de agua",
+    "1 cucharada de jabón (adherente)"
+   ],
+   "preparacion": "Hervir a fuego lento de 20 a 60 min (las fuentes difieren), dejar enfriar, colar.",
+   "aplicacion": "Diluir 1 parte en 5 de agua y pulverizar cada 2 semanas desde los primeros síntomas de hongos.",
+   "cuidados": "Es preventivo; no cura hojas ya muertas. Una fuente agrega silicato de sodio (omitilo si no lo conseguís).",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012"
+   ],
+   "confianza": "media"
+  },
+  "macerado-paraiso": {
+   "nombre": {
+    "es": "Macerado de paraíso (Melia azedarach)",
+    "en": "Chinaberry macerate"
+   },
+   "sirve": [
+    "oruga-coles",
+    "cogollero",
+    "gusano-fruto",
+    "hormigas",
+    "vaquita",
+    "tucura-langosta"
+   ],
+   "ingredientes": [
+    "500 g de frutos maduros de paraíso",
+    "2 L de agua",
+    "1/4 de barra de jabón blanco en 1 L de agua"
+   ],
+   "preparacion": "Machacar los frutos, remojar 72 h en 2 L de agua, colar y mezclar con la solución de jabón.",
+   "aplicacion": "Diluir 1 L en 10 L de agua y pulverizar cada 15 días. Con 10 L alcanza para unos 100 m2. Se guarda hasta 30 días en recipiente oscuro y tapado.",
+   "cuidados": "Los frutos del paraíso son TÓXICOS si se comen (niños, mascotas, aves de corral): rotular y guardar bajo llave. Usar guantes. Evitar sobre cosecha inminente.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "prohuerta-folleto",
+    "inta-forlin-2012"
+   ],
+   "confianza": "media"
+  },
+  "infusion-ruda-salvia": {
+   "nombre": {
+    "es": "Infusión de ruda y salvia",
+    "en": "Rue and sage infusion"
+   },
+   "sirve": [
+    "mosca-blanca"
+   ],
+   "ingredientes": [
+    "100 a 200 g de hojas de ruda y 100 a 200 g de salvia por litro de agua casi hirviendo (las fuentes difieren)"
+   ],
+   "preparacion": "Echar las hojas en el agua cerca del hervor, tapar, dejar enfriar y colar.",
+   "aplicacion": "Pulverizar sin diluir las partes verdes cada 7 días.",
+   "cuidados": "La ruda irrita la piel con el sol (fotodermatitis): usá guantes y manga larga. No aplicar justo antes de comer.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "prohuerta-folleto"
+   ],
+   "confianza": "media"
+  },
+  "infusion-manzanilla": {
+   "nombre": {
+    "es": "Infusión de manzanilla",
+    "en": "Chamomile infusion"
+   },
+   "sirve": [
+    "trips",
+    "oidio",
+    "botritis",
+    "damping-off"
+   ],
+   "ingredientes": [
+    "50 g de flores secas de manzanilla",
+    "1 L de agua hirviendo"
+   ],
+   "preparacion": "Infusión o decocción de las flores secas; dejar enfriar y colar.",
+   "aplicacion": "Sin diluir. Sirve para regar semilleros contra hongos (damping-off) y para pulverizar en verano.",
+   "cuidados": "Es suave y preventivo; no esperar que frene un ataque fuerte.",
+   "fuentes": [
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media"
+  },
+  "trampas-amarillas": {
+   "nombre": {
+    "es": "Trampas amarillas pegajosas",
+    "en": "Yellow sticky traps"
+   },
+   "sirve": [
+    "pulgon",
+    "mosca-blanca",
+    "trips",
+    "minador",
+    "polilla-tomate",
+    "pulguilla",
+    "virus-mosaico"
+   ],
+   "ingredientes": [
+    "Chapa, cartón o plástico amarillo de aprox. 15 x 18 cm",
+    "Bolsa transparente por fuera untada con grasa, vaselina o pegamento de trampas",
+    "Estaca o alambre"
+   ],
+   "preparacion": "Forrar el rectángulo amarillo con la bolsa y untarla con la grasa. Colgarla a la altura de las plantas, a 10 a 30 cm sobre el follaje.",
+   "aplicacion": "Una cada 10 a 20 m2 (referencia general). Revisar y cambiar la bolsa dos veces por semana; sirven también para monitorear cuántos insectos hay (mosca blanca, pulgón alado, trips, minadores).",
+   "cuidados": "Atrapan también benéficos (sírfidos, avispitas): sacá las trampas cuando haya muchos benéficos. Quitarlas antes de la floración en cultivos que dependan de abejas.",
+   "fuentes": [
+    "inta-forlin-2012",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "alta",
+   "sin_fuente": [
+    "densidad de una trampa cada 10 a 20 m2"
+   ]
+  },
+  "trampa-cerveza": {
+   "nombre": {
+    "es": "Trampa de cerveza para babosas",
+    "en": "Beer slug trap"
+   },
+   "sirve": [
+    "babosas-caracoles"
+   ],
+   "ingredientes": [
+    "Vaso o pote de plástico",
+    "Cerveza (o agua con levadura y azúcar)"
+   ],
+   "preparacion": "Enterrar al ras del suelo una latita o pote lleno de cerveza (receta de ProHuerta: latita tipo paté), cerca de los cultivos que más les gustan (verduras de hoja y plantines tiernos).",
+   "aplicacion": "Reponer cada 2 a 3 días o tras la lluvia; poner varias trampas por cantero. Retirar y enterrar las babosas.",
+   "cuidados": "Tapar con una teja para que no entre la lluvia ni fauna útil. Alternativa de la cartilla INTA contra babosas y caracoles: cal apagada diluida 1:2 (1 L de cal por 2 L de agua) sobre el follaje, a dosis muy bajas.",
+   "fuentes": [
+    "diaz-huerta-organica",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "alta"
+  },
+  "bacillus-thuringiensis": {
+   "nombre": {
+    "es": "Bacillus thuringiensis (bioinsumo)",
+    "en": "Bacillus thuringiensis (biopesticide)"
+   },
+   "sirve": [
+    "oruga-cortadora",
+    "oruga-coles",
+    "cogollero",
+    "polilla-tomate",
+    "gusano-fruto",
+    "polilla-papa"
+   ],
+   "ingredientes": [
+    "Producto comercial de Bacillus thuringiensis var. kurstaki (hay productos registrados en Argentina; verificar en SENASA)",
+    "Agua"
+   ],
+   "preparacion": "No se prepara en casa. Disolver el polvo o líquido según la etiqueta.",
+   "aplicacion": "Pulverizar al atardecer sobre las hojas que comen las orugas pequeñas (oruga de las coles, polilla del tomate, cogollero joven). Repetir cada 7 días según etiqueta.",
+   "cuidados": "Goites (INTA ProHuerta) lo recomienda para las orugas de la acelga, aplicado semanalmente; la cartilla de AER Río Primero lo describe en general como «producto biológico» (bacterias que producen toxinas). Actúa solo por ingestión y sobre orugas (no sobre pulgones ni babosas) y se degrada con el sol. No verifiqué qué productos están registrados en SENASA: la dosis es la de la etiqueta. Sin fuente: la lista de orugas objetivo más allá de la acelga.",
+   "fuentes": [
+    "goites-2008",
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "lista de plagas objetivo distintas de las orugas de acelga",
+    "dosis (depende de la etiqueta del producto)"
+   ]
+  },
+  "caldo-sulfocalcico": {
+   "nombre": {
+    "es": "Caldo sulfocálcico",
+    "en": "Lime-sulfur broth"
+   },
+   "sirve": [
+    "cogollero",
+    "oidio",
+    "tizon-tardio",
+    "tizon-temprano"
+   ],
+   "ingredientes": [
+    "1 kg de cal",
+    "2 kg de azufre amarillo en polvo",
+    "10 L de agua",
+    "Lata de chapa de 25 L y paleta de madera"
+   ],
+   "preparacion": "Hervir 45 a 60 min removiendo fuerte hasta color rojo ladrillo o vino tinto. Enfriar, colar, envasar, cubrir con una capa de aceite comestible, guardar a oscuras.",
+   "aplicacion": "Poroto y arveja: 1/2 L en 20 L de agua. Cebolla, ajo y tomate: 1 L en 20 L. No usar en zapallos, calabazas, sandía ni melón.",
+   "cuidados": "Puede quemar si se pasa la dosis. Cal y azufre irritan: guantes, antiparras y barbijo, y hervir al aire libre. Es producto mineral permitido en agricultura orgánica, pero verificar con la certificadora si se vende.",
+   "fuentes": [
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media"
+  },
+  "caldo-bordeles": {
+   "nombre": {
+    "es": "Caldo bordelés (con cobre)",
+    "en": "Bordeaux mixture (copper)"
+   },
+   "sirve": [
+    "mildiu",
+    "tizon-tardio",
+    "tizon-temprano",
+    "bacteriosis"
+   ],
+   "ingredientes": [
+    "200 g de sulfato de cobre",
+    "200 g de cal (viva apagada o apagada)",
+    "20 L de agua",
+    "Baldes plásticos (nunca metálicos), varilla de hierro para probar la acidez"
+   ],
+   "preparacion": "Disolver el sulfato de cobre en agua caliente en un balde chico; en uno de 25 L disolver la cal apagada. Verter el cobre dentro de la cal (nunca al revés). Meter una varilla de hierro: si se oxida, falta cal.",
+   "aplicacion": "Usar enseguida. Cebolla, ajo y tomate: 3 partes de caldo y 1 de agua; arveja, haba, repollo, pepino, zapallo: mitad caldo y mitad agua; tomate y papa con 30 cm de altura: 2/3 de caldo y 1/3 de agua. Para mildiu y tizones.",
+   "cuidados": "AVISO: es un producto con cobre, un metal que se acumula en el suelo y es tóxico para lombrices y vida del suelo si se abusa. Usarlo solo si falló la prevención y siempre en la dosis mínima. La cartilla de INTA (AER Río Primero) lo recomienda; las dosis son suyas y bastante altas, contrastarlas con INTA/SENASA antes de publicar. Guantes y antiparras; los envases usados no sirven para alimentos.",
+   "fuentes": [
+    "inta-cartilla-2016"
+   ],
+   "confianza": "media"
+  },
+  "asociaciones-y-plantas-trampa": {
+   "nombre": {
+    "es": "Asociaciones de cultivos y plantas trampa",
+    "en": "Companion planting and trap plants"
+   },
+   "sirve": [
+    "pulgon",
+    "oruga-cortadora",
+    "oruga-coles",
+    "hormigas",
+    "chinche-zapallo",
+    "mosca-raiz",
+    "nematodo-nudo"
+   ],
+   "ingredientes": [
+    "Borraja, caléndula, tagetes, capuchina, albahaca, salvia, romero, menta, ajo, ortiga, sésamo, ruda, lavanda"
+   ],
+   "preparacion": "Sembrar las compañeras en los bordes y entre los canteros. Pares que cita INTA: borraja + tomate (orugas cortadoras); salvia + repollo + zanahoria o romero (moscas); menta + ortiga + ajo (pulgones); capuchina + repollo + cucurbitáceas (chinche del zapallo); albahaca + tomate (moscas y mosquitos); caléndula + hortalizas (pulgones, chinches, gusanos); tagetes + hortalizas (nematodos); sésamo + hortalizas (hormigas). La capuchina y el sésamo actúan además como planta trampa.",
+   "aplicacion": "Permanente. Dejar florecer apio, brócoli, hinojo, perejil y acelga en algún rincón para atraer benéficos.",
+   "cuidados": "No son milagrosas: bajan la presión de plagas, no la eliminan. Si la capuchina se llena de pulgones, quitá la planta trampa entera.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "goites-2008"
+   ],
+   "confianza": "media"
+  },
+  "enemigos-naturales": {
+   "nombre": {
+    "es": "Insectos benéficos y aves",
+    "en": "Natural enemies"
+   },
+   "sirve": [
+    "pulgon",
+    "mosca-blanca",
+    "trips",
+    "aranuela",
+    "minador",
+    "cogollero",
+    "polilla-quinua",
+    "tucura-langosta",
+    "aves-roedores"
+   ],
+   "ingredientes": [
+    "Franjas o «islas de biodiversidad» con gramíneas, leguminosas, flores y aromáticas en el borde de la huerta",
+    "Goites cita parasitoides y depredadores comerciales de otros países: Trichogramma y Pseudapanteles (polilla del tomate), Encarsia (mosca blanca), Orius (trips, mosca blanca, pulgón)"
+   ],
+   "preparacion": "Favorecer vaquitas o mariquitas, crisopas, sírfidos, avispitas parasitoides, arañas, mamboretás y chinches depredadoras: flores sin pesticidas, agua, refugio y dejar algo de plaga para que se alimenten. INTA recomienda no buscar eliminar toda la plaga.",
+   "aplicacion": "Permanente. Monitorear dos veces por semana contando plaga y benéficos antes de actuar.",
+   "cuidados": "Cualquier pulverización (aun casera, como jabón o ají) mata también benéficos: aplicar solo si hace falta y de tarde. Las crisopas y mariquitas se compran en algunos países pero no hay fuente local leída.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012",
+    "goites-2008"
+   ],
+   "confianza": "alta"
+  },
+  "barreras-y-cultura": {
+   "nombre": {
+    "es": "Barreras físicas, rotación y manejo cultural",
+    "en": "Barriers and cultural control"
+   },
+   "sirve": [
+    "oruga-cortadora",
+    "oruga-coles",
+    "polilla-tomate",
+    "gusano-fruto",
+    "hormigas",
+    "babosas-caracoles",
+    "bicho-moro",
+    "vaquita",
+    "chinche-zapallo",
+    "pulguilla",
+    "gorgojo-legumbres",
+    "polilla-papa",
+    "gusano-alambre",
+    "gorgojo-andes",
+    "polilla-quinua",
+    "mosca-raiz",
+    "mosca-mediterraneo",
+    "nematodo-nudo",
+    "tizon-tardio",
+    "botritis",
+    "roya",
+    "esclerotinia",
+    "podredumbre-blanca",
+    "marchitez-fusarium",
+    "damping-off",
+    "virus-mosaico",
+    "bacteriosis",
+    "aves-roedores"
+   ],
+   "ingredientes": [
+    "Malla antiinsectos o tul, cuellos de cartón o botella, mulch, cal apagada o ceniza en franjas, rotación de cultivos, semillas sanas, riego por la mañana y sin mojar hojas"
+   ],
+   "preparacion": "Cubrir con malla fina (tul) brásicas y otros cultivos al sembrar para frenar mariposas y pulguillas. Cuello de cartón o botella alrededor del plantín contra orugas cortadoras. Rotar familias (no repetir la misma en el mismo cantero por 2 a 3 años). Retirar y quemar o sacar restos enfermos. Marco de plantación amplio y podas para ventilar. Recoger a mano orugas, babosas y bichos moro.",
+   "aplicacion": "Permanente, desde el trasplante.",
+   "cuidados": "Corresponde a prácticas generales de manejo orgánico; INTA las menciona como base de la prevención.",
+   "fuentes": [
+    "inta-cartilla-2016",
+    "inta-forlin-2012"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "detalle de rotación de 2 a 3 años",
+    "cuello de cartón o botella"
+   ]
+  }
+ },
+ "por_cultivo": {
+  "acelga": [
+   "pulgon",
+   "minador",
+   "babosas-caracoles",
+   "oruga-cortadora",
+   "mildiu"
+  ],
+  "achicoria": [
+   "babosas-caracoles",
+   "pulgon",
+   "oruga-cortadora",
+   "esclerotinia",
+   "botritis"
+  ],
+  "ajo": [
+   "roya",
+   "trips",
+   "podredumbre-blanca",
+   "mildiu"
+  ],
+  "albahaca": [
+   "pulgon",
+   "babosas-caracoles",
+   "mildiu",
+   "marchitez-fusarium",
+   "aranuela"
+  ],
+  "apio": [
+   "pulgon",
+   "minador",
+   "babosas-caracoles",
+   "oruga-cortadora"
+  ],
+  "arveja": [
+   "pulgon",
+   "oidio",
+   "gorgojo-legumbres",
+   "babosas-caracoles"
+  ],
+  "batata": [
+   "gusano-alambre",
+   "nematodo-nudo",
+   "vaquita",
+   "hormigas"
+  ],
+  "berenjena": [
+   "pulguilla",
+   "mosca-blanca",
+   "aranuela",
+   "vaquita",
+   "pulgon"
+  ],
+  "brocoli": [
+   "oruga-coles",
+   "pulgon",
+   "babosas-caracoles",
+   "mildiu",
+   "oruga-cortadora"
+  ],
+  "coliflor": [
+   "oruga-coles",
+   "pulgon",
+   "babosas-caracoles",
+   "mildiu",
+   "oruga-cortadora"
+  ],
+  "cebolla": [
+   "trips",
+   "mildiu",
+   "podredumbre-blanca",
+   "mosca-raiz",
+   "botritis"
+  ],
+  "verdeo": [
+   "trips",
+   "mildiu",
+   "mosca-raiz",
+   "roya"
+  ],
+  "chaucha": [
+   "vaquita",
+   "aranuela",
+   "pulgon",
+   "babosas-caracoles",
+   "roya"
+  ],
+  "choclo": [
+   "cogollero",
+   "gusano-fruto",
+   "oruga-cortadora",
+   "pulgon",
+   "aves-roedores",
+   "tucura-langosta"
+  ],
+  "cilantro": [
+   "pulgon",
+   "oidio",
+   "babosas-caracoles",
+   "damping-off"
+  ],
+  "escarola": [
+   "babosas-caracoles",
+   "pulgon",
+   "oruga-cortadora",
+   "botritis",
+   "esclerotinia"
+  ],
+  "esparrago": [
+   "roya",
+   "marchitez-fusarium",
+   "pulgon",
+   "babosas-caracoles"
+  ],
+  "espinaca": [
+   "pulgon",
+   "minador",
+   "mildiu",
+   "babosas-caracoles",
+   "damping-off"
+  ],
+  "frutilla": [
+   "botritis",
+   "aranuela",
+   "babosas-caracoles",
+   "aves-roedores",
+   "oidio",
+   "pulgon"
+  ],
+  "haba": [
+   "pulgon",
+   "roya",
+   "botritis",
+   "gorgojo-legumbres"
+  ],
+  "hinojo": [
+   "pulgon",
+   "babosas-caracoles"
+  ],
+  "lechuga": [
+   "babosas-caracoles",
+   "pulgon",
+   "oruga-cortadora",
+   "esclerotinia",
+   "mildiu",
+   "botritis"
+  ],
+  "melon": [
+   "oidio",
+   "pulgon",
+   "vaquita",
+   "mosca-mediterraneo",
+   "mildiu"
+  ],
+  "papa": [
+   "tizon-tardio",
+   "polilla-papa",
+   "gusano-alambre",
+   "pulgon",
+   "tizon-temprano",
+   "bicho-moro"
+  ],
+  "pepino": [
+   "oidio",
+   "mildiu",
+   "pulgon",
+   "mosca-blanca",
+   "aranuela",
+   "vaquita"
+  ],
+  "perejil": [
+   "pulgon",
+   "babosas-caracoles",
+   "minador",
+   "damping-off"
+  ],
+  "pimiento": [
+   "pulgon",
+   "trips",
+   "aranuela",
+   "mosca-blanca",
+   "gusano-fruto",
+   "bacteriosis"
+  ],
+  "puerro": [
+   "trips",
+   "roya",
+   "mosca-raiz",
+   "mildiu"
+  ],
+  "rabanito": [
+   "pulguilla",
+   "babosas-caracoles",
+   "oruga-coles",
+   "mosca-raiz"
+  ],
+  "radicheta": [
+   "babosas-caracoles",
+   "pulgon",
+   "oruga-cortadora",
+   "esclerotinia",
+   "botritis"
+  ],
+  "remolacha": [
+   "pulgon",
+   "minador",
+   "babosas-caracoles",
+   "vaquita",
+   "damping-off"
+  ],
+  "repollo": [
+   "oruga-coles",
+   "pulgon",
+   "babosas-caracoles",
+   "mildiu",
+   "oruga-cortadora"
+  ],
+  "rucula": [
+   "pulguilla",
+   "babosas-caracoles",
+   "oruga-coles",
+   "pulgon"
+  ],
+  "sandia": [
+   "oidio",
+   "vaquita",
+   "pulgon",
+   "chinche-zapallo",
+   "mosca-mediterraneo",
+   "marchitez-fusarium"
+  ],
+  "tomate": [
+   "polilla-tomate",
+   "mosca-blanca",
+   "tizon-tardio",
+   "gusano-fruto",
+   "tizon-temprano",
+   "nematodo-nudo"
+  ],
+  "zanahoria": [
+   "oruga-cortadora",
+   "gusano-alambre",
+   "nematodo-nudo",
+   "babosas-caracoles",
+   "mosca-raiz",
+   "pulgon"
+  ],
+  "zapallo": [
+   "oidio",
+   "chinche-zapallo",
+   "vaquita",
+   "pulgon",
+   "mosca-blanca",
+   "virus-mosaico"
+  ],
+  "zapallito": [
+   "oidio",
+   "chinche-zapallo",
+   "vaquita",
+   "pulgon",
+   "mosca-blanca",
+   "virus-mosaico"
+  ],
+  "quinua": [
+   "polilla-quinua",
+   "mildiu",
+   "aves-roedores",
+   "oruga-cortadora",
+   "pulgon"
+  ],
+  "canihua": [
+   "polilla-quinua",
+   "aves-roedores",
+   "pulgon",
+   "oruga-cortadora"
+  ],
+  "oca": [
+   "gorgojo-andes",
+   "gusano-alambre",
+   "babosas-caracoles",
+   "tizon-tardio"
+  ],
+  "maiz-amilaceo": [
+   "cogollero",
+   "gusano-fruto",
+   "oruga-cortadora",
+   "pulgon",
+   "aves-roedores",
+   "tucura-langosta"
+  ],
+  "cebada": [
+   "pulgon",
+   "roya",
+   "oidio",
+   "aves-roedores"
+  ]
+ }
+}

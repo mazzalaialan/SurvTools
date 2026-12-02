@@ -89,6 +89,9 @@ const RopesPage = page(() => import('@/modules/knots/InfoPages').then((m) => ({ 
 const KnotGuidePage = page(() => import('@/modules/knots/KnotGuidePage').then((m) => ({ default: m.KnotGuidePage })));
 const KnotPage = page(() => import('@/modules/knots/KnotPage').then((m) => ({ default: m.KnotPage })));
 const CropPage = page(() => import('@/modules/garden/CropPage').then((m) => ({ default: m.CropPage })));
+const GardenPlanPage = page(() => import('@/modules/garden/PlanPage').then((m) => ({ default: m.GardenPlanPage })));
+const GardenPestsPage = page(() => import('@/modules/garden/PestsPage').then((m) => ({ default: m.GardenPestsPage })));
+const GardenPestPage = page(() => import('@/modules/garden/PestsPage').then((m) => ({ default: m.GardenPestPage })));
 const GardenCalendarPage = page(() => import('@/modules/garden/GardenCalendarPage').then((m) => ({ default: m.GardenCalendarPage })));
 const TrainingPage = page(() => import('@/modules/training/TrainingPage').then((m) => ({ default: m.TrainingPage })));
 const StopwatchPage = page(() => import('@/modules/training/StopwatchPage').then((m) => ({ default: m.StopwatchPage })));
@@ -256,6 +259,9 @@ const router = createHashRouter([
       { path: '/training/outings/:id', element: <OutingPage /> },
       { path: '/garden', element: <SectionPage section="garden" /> },
       { path: '/garden/calendar', element: <GardenCalendarPage /> },
+      { path: '/garden/plan', element: <GardenPlanPage /> },
+      { path: '/garden/pests', element: <GardenPestsPage /> },
+      { path: '/garden/pests/:id', element: <GardenPestPage /> },
       { path: '/garden/crops/:id', element: <CropPage /> },
       { path: '/garden/beds', element: <GardenPage /> },
       { path: '/garden/beds/:id', element: <BedPage /> },

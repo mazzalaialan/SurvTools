@@ -1,0 +1,2647 @@
+{
+ "_nota": "Datos para el planificador «Cuánto plantar para comer». Generado el 2026-12-02. Los rendimientos con fuente son los de INTA/ProHuerta (cuadro Planifica tu huerta, 2013). Lo que dice fuente ['estimacion'] NO está verificado. Campos null = no encontrado. Ver README.md.",
+ "fecha": "2026-12-02",
+ "fuentes": [
+  {
+   "id": "inta-planifica",
+   "nombre": "INTA/ProHuerta (Ing. Agr. Gonzalo Parés), cuadro «Planifica tu huerta» (2013), columna «Rendimiento a cosechar»; columnas de densidad (distancia entre plantas y entre líneas, cm) y unidades de cosecha",
+   "url": "https://argentina.gob.ar/sites/default/files/2023/09/02inta_planifica_tu_huerta.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-02"
+  },
+  {
+   "id": "usda-sr",
+   "nombre": "USDA FoodData Central, SR Legacy (abril 2018), kcal (nutrient 1008) y proteína (1003) por 100 g (incluye food_portion.csv: peso por unidad, usado para convertir unidades de INTA)",
+   "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+   "licencia": "dominio público (CC0 1.0)",
+   "consulta": "2026-12-02"
+  },
+  {
+   "id": "usda-sr28-refuse",
+   "nombre": "USDA ARS, SR28, FOOD_DES.txt, campo Refuse (% de desecho) para la fracción comestible",
+   "url": "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/SR/SR28/dnload/sr28asc.zip",
+   "licencia": "dominio público",
+   "consulta": "2026-12-02"
+  },
+  {
+   "id": "unlu-postcosecha",
+   "nombre": "Universidad Nacional de Luján, Depto. de Tecnología, Producción Vegetal III: recomendaciones de temperatura y humedad para almacenaje en frío y meses de conservación",
+   "url": "https://www.hort.unlu.edu.ar/sites/www.hort.unlu.edu.ar/files/site/Postcosecha%20-%20temperatura%20y%20tiempo%20de%20conservacion.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-02"
+  },
+  {
+   "id": "fao-2004",
+   "nombre": "FAO/WHO/UNU, Human energy requirements (Food and Nutrition Technical Report Series 1, 2004): Tablas 4.5 y 4.6 (niños), 5.2 (ecuaciones BMR de Schofield) y 5.3 (PAL)",
+   "url": "https://www.fao.org/4/y5686e/y5686e06.htm (cap. 4) y https://www.fao.org/4/y5686e/y5686e07.htm (cap. 5)",
+   "licencia": "sin declarar (FAO: uso con cita; se trata como CC BY)",
+   "consulta": "2026-12-02"
+  },
+  {
+   "id": "who-2007",
+   "nombre": "WHO/FAO/UNU, Protein and amino acid requirements in human nutrition (TRS 935, 2007): Tablas 33a y 33b (nivel seguro, g/kg/día) y 0,83 g/kg para adultos",
+   "url": "https://lenews.ch/wp-content/uploads/2017/03/WHO_TRS_935_eng_Protein.pdf (copia; original en who.int/iris)",
+   "licencia": "sin declarar (OMS: CC BY-NC-SA 3.0 IGO en la edición oficial; la copia consultada no lo dice)",
+   "consulta": "2026-12-02"
+  },
+  {
+   "id": "inta-quinua",
+   "nombre": "INTA / Argentina.gob.ar, quinua Morrillos INTA (rendimiento 1500 a 2000 kg/ha); MAGyP infografía NOA quinoa (800-1400 kg/ha)",
+   "url": "https://alimentosargentinos.magyp.gob.ar/HomeAlimentos/economias-regionales/regiones/infografias-NOA/quinoa.pdf",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-02",
+   "nota": "cifras leídas del resumen del buscador; no abrí el PDF. Verificar antes de usar"
+  },
+  {
+   "id": "inia-pe-oca",
+   "nombre": "INIA Perú, guía sobre oca: promedio nacional 2019-2021 de 7105 kg/ha (SIEA)",
+   "url": "https://repositorio.inia.gob.pe/ (resultado del buscador; URL exacta del PDF no abierta)",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-02",
+   "nota": "cifra leída del resumen del buscador; no abrí el PDF. Verificar"
+  },
+  {
+   "id": "inia-pe-maiz",
+   "nombre": "INIA Perú vía El Peruano: variedad INIA 625 Mayuhuayllino, hasta 8,6 t/ha de grano seco (máximo varietal, no promedio)",
+   "url": "https://www.elperuano.pe/noticia/289394-midagri-peru-cuenta-con-nueva-variedad-de-maiz-amilaceo-que-elevara-la-economia-del-productor",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-02",
+   "nota": "resumen del buscador; no abrí la nota"
+  },
+  {
+   "id": "inia-uy",
+   "nombre": "INIA Uruguay, Revista INIA 73 (2023): zapallo, cebolla, papa, boniato y ajo se guardan fuera de la heladera",
+   "url": "https://inia.uy/sites/default/files/publications/2024-10/Revista-INIA-73-junio-2023-16.pdf",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-02",
+   "nota": "solo cualitativo, leído en el resumen del buscador"
+  },
+  {
+   "id": "estimacion",
+   "nombre": "Estimación del investigador, SIN fuente verificada (orden de magnitud). No citar como dato oficial",
+   "url": "",
+   "licencia": "n/a",
+   "consulta": "2026-12-02"
+  },
+  {
+   "id": "cebada-ar",
+   "nombre": "Engormix (datos INTA Bordenave/Balcarce y Estimaciones Agrícolas del Ministerio): cebada cervecera, rendimiento promedio 3,9 t/ha campañas 2015-2017; otro trabajo: 3340 kg/ha promedio del último decenio, extremos 1981 y 4183 kg/ha",
+   "url": "https://www.engormix.com/agricultura/siembra-trigo-cebada/rendimiento-estabilidad-cultivares-cebada_a44582/",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-02",
+   "nota": "cifras leídas del resumen del buscador; no abrí la página. Es cultivo extensivo."
+  },
+  {
+   "id": "canihua-pe",
+   "nombre": "Bioagro 2022 (promedio de cañihua en Perú ~1100 kg/ha) e INIA Perú, ficha INIA 406 Illpa (promedio 3,03 t/ha, potencial 4,5 t/ha)",
+   "url": "https://pgc-snia.inia.gob.pe:8443/jspui/bitstream/inia/697/1/Trip-Ca%2b%c2%a6ihua-INIA406.pdf",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-02",
+   "nota": "cifras leídas del resumen del buscador; no abrí los PDF."
+  }
+ ],
+ "cultivos": {
+  "acelga": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 3,
+    "tipico": 2.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "Cosecha hoja por hoja todo el año (1 siembra mensual, bianual)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.92,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 19,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169991"
+   },
+   "proteina_100g": {
+    "valor": 1.8,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "alta",
+   "nota": "Sin dato de conservación en la tabla UNLu; hoja fresca: pocos días."
+  },
+  "achicoria": {
+   "rendimiento_kg_m2": {
+    "min": null,
+    "max": null,
+    "tipico": null,
+    "fuente": [],
+    "nota": "INTA no la tiene. Posible proxy: radicheta/escarola (sin kg/m2 / 3 kg/m2). Intentado: no hay fuente para achicoria."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.82,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 23,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169992"
+   },
+   "proteina_100g": {
+    "valor": 1.7,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 15,
+    "max": 22,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": "Sin rendimiento propio. Conservación tomada de escarola (UNLu)."
+  },
+  "ajo": {
+   "rendimiento_kg_m2": {
+    "min": 0.41,
+    "max": 0.79,
+    "tipico": 0.55,
+    "fuente": [
+     "inta-planifica",
+     "usda-sr"
+    ],
+    "nota": "CONVERTIDO. Densidad INTA 10-15 x 35-45 cm = 14,8-28,6 (típico 20) plantas/m2; INTA: de 100 dientes plantados se cosechan 80 cabezas; 1 cabeza = 10 dientes (INTA); diente = 3 g (USDA SR 169230) -> 30 g comestibles por cabeza; con refuse 13% (SR28) cabeza cosechada = 34,5 g. Cuenta: 20 x 0,8 x 34,5 g = 0,55 kg/m2 (rango con 14,8 y 28,6 plantas). El peso del diente es de ajo de EE.UU.; el ajo colorado argentino suele ser más grande."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.87,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 149,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169230"
+   },
+   "proteina_100g": {
+    "valor": 6.36,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 180,
+    "max": 210,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ],
+    "casa_estimado": {
+     "min": 90,
+     "max": 180,
+     "como": "lugar oscuro, fresco, seco y ventilado",
+     "fuente": [
+      "estimacion",
+      "inia-uy"
+     ],
+     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+    }
+   },
+   "confianza": "baja",
+   "nota": "Rendimiento sin dato; hay que buscar otra fuente (INTA Hortalizas/ INTA La Consulta)."
+  },
+  "albahaca": {
+   "rendimiento_kg_m2": {
+    "min": 1,
+    "max": 1,
+    "tipico": 1,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "Valor único de la tabla INTA (lectura de celda; ver README)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.64,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 23,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 172232"
+   },
+   "proteina_100g": {
+    "valor": 3.15,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "media",
+   "nota": "Hierba; aporte calórico/proteico irrelevante."
+  },
+  "apio": {
+   "rendimiento_kg_m2": {
+    "min": 1.5,
+    "max": 1.5,
+    "tipico": 1.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "Valor único INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.89,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 14,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169988"
+   },
+   "proteina_100g": {
+    "valor": 0.69,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 60,
+    "max": 90,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": ""
+  },
+  "arveja": {
+   "rendimiento_kg_m2": {
+    "min": 0.5,
+    "max": 1.5,
+    "tipico": 1,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "Arveja tierna en vaina (INTA). La fracción comestible es del grano desvainado."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.38,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 81,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170419"
+   },
+   "proteina_100g": {
+    "valor": 5.42,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 15,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": "Si se cosecha en vaina, kg/m2 incluye vaina (fracción 0,38)."
+  },
+  "batata": {
+   "rendimiento_kg_m2": {
+    "min": 1.5,
+    "max": 1.5,
+    "tipico": 1.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "Valor único INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.72,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 86,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 168482"
+   },
+   "proteina_100g": {
+    "valor": 1.57,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 120,
+    "max": 180,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ],
+    "casa_estimado": {
+     "min": 30,
+     "max": 90,
+     "como": "lugar oscuro, fresco, seco y ventilado",
+     "fuente": [
+      "estimacion",
+      "inia-uy"
+     ],
+     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+    }
+   },
+   "confianza": "media",
+   "nota": "UNLu: 13-15,5 C y 80-85% HR; en casa sin curar dura mucho menos."
+  },
+  "berenjena": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 2,
+    "tipico": 2,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA: «cosecho 6 frutos por planta; 2 kg/m2»."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.81,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 25,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169228"
+   },
+   "proteina_100g": {
+    "valor": 0.98,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 10,
+    "max": 15,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": ""
+  },
+  "brocoli": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 4,
+    "tipico": 3,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA lo da junto con coliflor (2 a 4 kg/m2)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.61,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 34,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170379"
+   },
+   "proteina_100g": {
+    "valor": 2.82,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 10,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": "Fracción USDA 0,61 sobre brócoli con hojas y tallo; la cabeza ya cosechada rinde más."
+  },
+  "coliflor": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 4,
+    "tipico": 3,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA junto con brócoli."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.39,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 25,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169986"
+   },
+   "proteina_100g": {
+    "valor": 1.92,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 15,
+    "max": 22,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": "USDA incluye hojas y tallos como desecho (0,61); la cabeza cosechada limpia ~0,9 sin hojas (sin fuente)."
+  },
+  "cebolla": {
+   "rendimiento_kg_m2": {
+    "min": 3,
+    "max": 5,
+    "tipico": 4,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA «cebolla de bulbo y verdeo» 3 a 5 kg/m2 (cebolla de bulbo)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.9,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 40,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170000"
+   },
+   "proteina_100g": {
+    "valor": 1.1,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 180,
+    "max": 210,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ],
+    "casa_estimado": {
+     "min": 90,
+     "max": 150,
+     "como": "lugar oscuro, fresco, seco y ventilado",
+     "fuente": [
+      "estimacion",
+      "inia-uy"
+     ],
+     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+    }
+   },
+   "confianza": "alta",
+   "nota": ""
+  },
+  "verdeo": {
+   "rendimiento_kg_m2": {
+    "min": 3,
+    "max": 5,
+    "tipico": 3,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA lo agrupa con la cebolla (3 a 5 kg/m2); para verdeo probablemente es sobreestimación. Valor típico conservador sin fuente."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.96,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 32,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170005"
+   },
+   "proteina_100g": {
+    "valor": 1.83,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "Dato propio faltante."
+  },
+  "chaucha": {
+   "rendimiento_kg_m2": {
+    "min": 1,
+    "max": 2,
+    "tipico": 1.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA (vainas verdes)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.88,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 31,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169961"
+   },
+   "proteina_100g": {
+    "valor": 1.83,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 10,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": ""
+  },
+  "choclo": {
+   "rendimiento_kg_m2": {
+    "min": 0.57,
+    "max": 0.85,
+    "tipico": 0.71,
+    "fuente": [
+     "inta-planifica",
+     "usda-sr"
+    ],
+    "nota": "CONVERTIDO. INTA: 2 a 3 choclos/m2. Peso por choclo: USDA SR 169998 «ear, medium» rinde 102 g de grano (parte comestible); con 36% comestible (refuse 64%, SR28) la espiga con chala pesa 102/0,36 = 283 g. Cuenta: 2-3 x 0,283 = 0,57-0,85 kg/m2 de espiga con chala. Ojo: la densidad INTA (30-35 x 70-80 cm = unas 4 plantas/m2) permitiría más espigas; INTA es conservador. Variedad de EE.UU., la espiga argentina puede diferir."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.36,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 86,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169998"
+   },
+   "proteina_100g": {
+    "valor": 3.27,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 5,
+    "max": 7,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": "USDA refuse 64% = chala y marlo; sobre espiga entera con chala."
+  },
+  "cilantro": {
+   "rendimiento_kg_m2": {
+    "min": null,
+    "max": null,
+    "tipico": null,
+    "fuente": [],
+    "nota": "INTA no lo tiene. Intentado: no encontré peso por atado (Mercado Central/SENASA/INTA); resolución nacional solo fija 500 g y 1 kg mínimo para manojos grandes, sin decir qué hortaliza."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.85,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 23,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169997"
+   },
+   "proteina_100g": {
+    "valor": 2.13,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "Hierba; irrelevante calóricamente. Proxy perejil: 2 kg/m2."
+  },
+  "escarola": {
+   "rendimiento_kg_m2": {
+    "min": 3,
+    "max": 3,
+    "tipico": 3,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA «lechuga y escarola»: 3 kg/m2."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.86,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 17,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 168412"
+   },
+   "proteina_100g": {
+    "valor": 1.25,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 15,
+    "max": 22,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": ""
+  },
+  "esparrago": {
+   "rendimiento_kg_m2": {
+    "min": 0.61,
+    "max": 1.02,
+    "tipico": 0.78,
+    "fuente": [
+     "inta-planifica",
+     "usda-sr"
+    ],
+    "nota": "CONVERTIDO. INTA: 8 espárragos por planta por año (desde el 2º año); densidad 25-30 x 50-70 cm = 4,8-8,0 (típico 6,1) plantas/m2. Turión: USDA SR 168389 «spear, medium» = 16 g (tomado como peso cosechado; conservador). Cuenta: 6,1 x 8 x 0,016 = 0,78 kg/m2 por año. Perenne; el 1er año no se cosecha."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.53,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 20,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 168389"
+   },
+   "proteina_100g": {
+    "valor": 2.2,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 15,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": "Perenne; sin dato de rendimiento por m2."
+  },
+  "espinaca": {
+   "rendimiento_kg_m2": {
+    "min": 1,
+    "max": 2,
+    "tipico": 1.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.72,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 23,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 168462"
+   },
+   "proteina_100g": {
+    "valor": 2.86,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 10,
+    "max": 15,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": ""
+  },
+  "frutilla": {
+   "rendimiento_kg_m2": {
+    "min": 1,
+    "max": 3,
+    "tipico": 2,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA (perenne, 1 a 3 kg/m2 por año)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.94,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": "SR28 09316"
+   },
+   "kcal_100g": {
+    "valor": 32,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 167762"
+   },
+   "proteina_100g": {
+    "valor": 0.67,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "media",
+   "nota": "Fruta fresca: 2-4 días sin heladera (sin fuente)."
+  },
+  "haba": {
+   "rendimiento_kg_m2": {
+    "min": 1,
+    "max": 2,
+    "tipico": 1.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA (grano tierno)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.97,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 72,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170377"
+   },
+   "proteina_100g": {
+    "valor": 5.6,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "media",
+   "nota": "Fracción 0,97 es del grano desvainado (USDA 11088). Si el kg/m2 INTA es en vaina, la fracción baja a ~0,4 (sin fuente)."
+  },
+  "hinojo": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 3,
+    "tipico": 2.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.72,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 31,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169385"
+   },
+   "proteina_100g": {
+    "valor": 1.24,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "media",
+   "nota": ""
+  },
+  "lechuga": {
+   "rendimiento_kg_m2": {
+    "min": 3,
+    "max": 3,
+    "tipico": 3,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA «lechuga y escarola»."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.64,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 15,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169249"
+   },
+   "proteina_100g": {
+    "valor": 1.36,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 15,
+    "max": 22,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": "Ciclo corto: varios por año."
+  },
+  "melon": {
+   "rendimiento_kg_m2": {
+    "min": 2.2,
+    "max": 3.2,
+    "tipico": 2.7,
+    "fuente": [
+     "inta-planifica",
+     "usda-sr"
+    ],
+    "nota": "CONVERTIDO. INTA: 2 a 3 frutos/m2 (dato inconsistente con su propia densidad: 80-90 x 120-180 cm da 0,65-0,98 plantas/m2; con 2-3 frutos por planta daría 1,6-2,4 frutos/m2 y 1,8-2,6 kg/m2). Peso por fruto: USDA SR 169092 «melon, medium 5 in dia» = 552 g de pulpa; refuse 49% (SR28) -> fruto entero 1082 g. Cuenta: 2-3 x 1,082 = 2,2-3,2 kg/m2."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.49,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": "SR28 09181"
+   },
+   "kcal_100g": {
+    "valor": 34,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169092"
+   },
+   "proteina_100g": {
+    "valor": 0.84,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 15,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": "USDA cantaloupe (melón rugoso); refuse SR28 09181."
+  },
+  "papa": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 4,
+    "tipico": 3,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.75,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 77,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170026"
+   },
+   "proteina_100g": {
+    "valor": 2.05,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 150,
+    "max": 180,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ],
+    "casa_estimado": {
+     "min": 60,
+     "max": 120,
+     "como": "lugar oscuro, fresco, seco y ventilado",
+     "fuente": [
+      "estimacion",
+      "inia-uy"
+     ],
+     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+    }
+   },
+   "confianza": "alta",
+   "nota": "UNLu: 2,5-4,5 C, 5-6 meses (en cámara). Antes de consumir, 2 semanas a 15-20 C."
+  },
+  "pepino": {
+   "rendimiento_kg_m2": {
+    "min": 3.6,
+    "max": 5.6,
+    "tipico": 4.5,
+    "fuente": [
+     "inta-planifica",
+     "usda-sr"
+    ],
+    "nota": "CONVERTIDO. INTA: 10 frutos por planta; densidad INTA 60-70 x 90-120 cm = 1,19-1,85 (típico 1,5) plantas/m2 (INTA también dice «4-5 plantas por m de surco», que daría el triple: se usó la distancia entre plantas definitiva). Fruto: USDA SR 168409 pepino de 8-1/4 in = 301 g. Cuenta: 1,5 x 10 x 0,301 = 4,5 kg/m2 (rango 1,19-1,85 plantas)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.97,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 15,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 168409"
+   },
+   "proteina_100g": {
+    "valor": 0.65,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 15,
+    "max": 22,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": ""
+  },
+  "perejil": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 2,
+    "tipico": 2,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.95,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 36,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170416"
+   },
+   "proteina_100g": {
+    "valor": 2.97,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "media",
+   "nota": "Hierba."
+  },
+  "pimiento": {
+   "rendimiento_kg_m2": {
+    "min": 1.5,
+    "max": 2,
+    "tipico": 1.75,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA: 300-400 g por planta; 1,5 a 2 kg/m2."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.82,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 20,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170427"
+   },
+   "proteina_100g": {
+    "valor": 0.86,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 10,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": "USDA pimiento verde; rojo: 26 kcal/0,99 g (170108)."
+  },
+  "puerro": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 2.2,
+    "tipico": 2.1,
+    "fuente": [
+     "inta-planifica",
+     "usda-sr"
+    ],
+    "nota": "CONVERTIDO. INTA: 10 plantas por m de surco; líneas a 40-45 cm = 22-25 plantas/m2. Peso por puerro: USDA SR 169246 «1 leek» = 89 g, tomado como peso cosechado (si fuera la parte comestible, lo cosechado sería 202 g y el rendimiento ~4,8 kg/m2: ver README). Cuenta: 23,5 x 0,089 = 2,1 kg/m2."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.44,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 61,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169246"
+   },
+   "proteina_100g": {
+    "valor": 1.5,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 60,
+    "max": 90,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": ""
+  },
+  "rabanito": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 2,
+    "tipico": 2,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA: «2 kg por m2» (lectura ambigua de la celda; ver README)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.9,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 16,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169276"
+   },
+   "proteina_100g": {
+    "valor": 0.68,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 10,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": "Ciclo 30-40 días: muchos por año; aporte nutricional bajo."
+  },
+  "radicheta": {
+   "rendimiento_kg_m2": {
+    "min": null,
+    "max": null,
+    "tipico": null,
+    "fuente": [],
+    "nota": "INTA: atados y cortes, sin kg/m2. Intentado: no encontré peso por atado (Mercado Central/SENASA/INTA); resolución nacional solo fija 500 g y 1 kg mínimo para manojos grandes, sin decir qué hortaliza."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.91,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 23,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 168564"
+   },
+   "proteina_100g": {
+    "valor": 1.43,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 15,
+    "max": 22,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": "USDA «Radicchio»; conservación proxy escarola."
+  },
+  "remolacha": {
+   "rendimiento_kg_m2": {
+    "min": 2.5,
+    "max": 2.5,
+    "tipico": 2.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA: «10 raíces por m lineal x 150 g; 2,5 kg/m2»."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.67,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 43,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169145"
+   },
+   "proteina_100g": {
+    "valor": 1.61,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 150,
+    "max": 180,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "alta",
+   "nota": "UNLu: raíces sin hojas 5-6 meses en cámara."
+  },
+  "repollo": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 2,
+    "tipico": 2,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA: «cosecho 60 cabezas; 2 kg/m2»."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.8,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 25,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169975"
+   },
+   "proteina_100g": {
+    "valor": 1.28,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 15,
+    "max": 22,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": "Repollos tempranos 3/4 a 1,5 meses."
+  },
+  "rucula": {
+   "rendimiento_kg_m2": {
+    "min": null,
+    "max": null,
+    "tipico": null,
+    "fuente": [],
+    "nota": "INTA: atados por m de surco. Intentado: no encontré peso por atado (Mercado Central/SENASA/INTA); resolución nacional solo fija 500 g y 1 kg mínimo para manojos grandes, sin decir qué hortaliza."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.6,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 25,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169387"
+   },
+   "proteina_100g": {
+    "valor": 2.58,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "Hoja fresca. Aporte irrelevante."
+  },
+  "sandia": {
+   "rendimiento_kg_m2": {
+    "min": null,
+    "max": null,
+    "tipico": null,
+    "fuente": [
+     "inta-planifica",
+     "usda-sr"
+    ],
+    "nota": "NO COMPLETADO a propósito. INTA: 2 a 3 frutos/m2 sin peso. Con USDA SR 167765 (sandía entera ~4,5 kg de pulpa, 8,7 kg con cáscara) daría 17-26 kg/m2, imposible en huerta (campo comercial: 3-6). No hay peso por calibre de fuente argentina."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.52,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": "SR28 09326"
+   },
+   "kcal_100g": {
+    "valor": 30,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 167765"
+   },
+   "proteina_100g": {
+    "valor": 0.61,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 15,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "baja",
+   "nota": ""
+  },
+  "tomate": {
+   "rendimiento_kg_m2": {
+    "min": 4,
+    "max": 5,
+    "tipico": 4.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.91,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 18,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170457"
+   },
+   "proteina_100g": {
+    "valor": 0.88,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 7,
+    "max": 15,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "alta",
+   "nota": "Maduro rojo: 1/4-1/3 mes en cámara."
+  },
+  "zanahoria": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 3,
+    "tipico": 2.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.89,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 41,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170393"
+   },
+   "proteina_100g": {
+    "valor": 0.93,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 120,
+    "max": 150,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "alta",
+   "nota": "UNLu: sin hojas 4-5 meses en cámara."
+  },
+  "zapallo": {
+   "rendimiento_kg_m2": {
+    "min": 1,
+    "max": 3,
+    "tipico": 2,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA «zapallo y cayote»."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.71,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 34,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170489"
+   },
+   "proteina_100g": {
+    "valor": 0.95,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 150,
+    "max": 180,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ],
+    "casa_estimado": {
+     "min": 90,
+     "max": 180,
+     "como": "lugar oscuro, fresco, seco y ventilado",
+     "fuente": [
+      "estimacion",
+      "inia-uy"
+     ],
+     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+    }
+   },
+   "confianza": "alta",
+   "nota": "USDA «Squash winter all varieties»; butternut 45 kcal/1,0 g (169295, refuse 16). UNLu zapallo de invierno 5-6 meses."
+  },
+  "zapallito": {
+   "rendimiento_kg_m2": {
+    "min": 2,
+    "max": 3,
+    "tipico": 2.5,
+    "fuente": [
+     "inta-planifica"
+    ],
+    "nota": "INTA «zapallito y zucchini» (10-12 unidades por planta; 2 a 3 kg/m2)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 0.95,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 17,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 169291"
+   },
+   "proteina_100g": {
+    "valor": 1.21,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": 10,
+    "max": 20,
+    "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
+    "fuente": [
+     "unlu-postcosecha"
+    ]
+   },
+   "confianza": "media",
+   "nota": "UNLu «zapallo de verano» 3-6 meses (se refiere a zapallo, no a zapallito tierno)."
+  },
+  "quinua": {
+   "rendimiento_kg_m2": {
+    "min": 0.08,
+    "max": 0.2,
+    "tipico": 0.15,
+    "fuente": [
+     "inta-quinua"
+    ],
+    "nota": "Convertido de kg/ha: 800-1400 (MAGyP promedio), 1500-2000 (Morrillos INTA). Secano/cultivo extensivo; en huerta puede ser distinto."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 368,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 168874"
+   },
+   "proteina_100g": {
+    "valor": 14.12,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "Grano seco; sin lavar saponina. Conservación: meses a años en seco (sin fuente)."
+  },
+  "canihua": {
+   "rendimiento_kg_m2": {
+    "min": 0.11,
+    "max": 0.45,
+    "tipico": 0.11,
+    "fuente": [
+     "canihua-pe"
+    ],
+    "nota": "Perú: promedio nacional ~1100 kg/ha (0,11 kg/m2); INIA 406 Illpa promedio 3,03 t/ha y potencial 4,5 t/ha (0,30-0,45 kg/m2, con manejo)."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": null,
+    "fuente": [],
+    "codigo": null,
+    "nota": "no encontrado: las Tablas peruanas (CENAN/INS 2017, lamejorreceta.ins.gob.pe y repositorio.ins.gob.pe) no responden desde este servidor (2 intentos con curl y WebFetch). No usé cifras del buscador. No están en USDA SR."
+   },
+   "proteina_100g": {
+    "valor": null,
+    "fuente": []
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "Sin dato en USDA SR."
+  },
+  "oca": {
+   "rendimiento_kg_m2": {
+    "min": 0.7,
+    "max": 0.7,
+    "tipico": 0.7,
+    "fuente": [
+     "inia-pe-oca"
+    ],
+    "nota": "Promedio nacional Perú 7105 kg/ha = 0,71 kg/m2."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": null,
+    "fuente": [],
+    "nota": "no encontrado"
+   },
+   "kcal_100g": {
+    "valor": null,
+    "fuente": [],
+    "codigo": null,
+    "nota": "no encontrado: las Tablas peruanas (CENAN/INS 2017, lamejorreceta.ins.gob.pe y repositorio.ins.gob.pe) no responden desde este servidor (2 intentos con curl y WebFetch). No usé cifras del buscador. No están en USDA SR."
+   },
+   "proteina_100g": {
+    "valor": null,
+    "fuente": []
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "No está en USDA SR. Buscar tabla peruana CENAN o INCAP."
+  },
+  "maiz-amilaceo": {
+   "rendimiento_kg_m2": {
+    "min": null,
+    "max": 0.86,
+    "tipico": null,
+    "fuente": [
+     "inia-pe-maiz"
+    ],
+    "nota": "Solo máximo varietal INIA 625 (8,6 t/ha); sin promedio. Intentado de nuevo: MIDAGRI publica solo superficie/producción del amiláceo (no separa grano seco); sin promedio nacional."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 365,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170288"
+   },
+   "proteina_100g": {
+    "valor": 9.42,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "Proxy: USDA «Corn grain, yellow» (170288); el amiláceo andino difiere algo."
+  },
+  "cebada": {
+   "rendimiento_kg_m2": {
+    "min": 0.2,
+    "max": 0.42,
+    "tipico": 0.34,
+    "fuente": [
+     "cebada-ar"
+    ],
+    "nota": "Argentina, cultivo extensivo: promedio decenal 3340 kg/ha, 3,9 t/ha campañas 2015-17, extremos 1981 y 4183 kg/ha -> 0,2-0,42 kg/m2. En huerta no hay dato."
+   },
+   "ciclos_por_anio": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+   },
+   "fraccion_comestible": {
+    "valor": 1,
+    "fuente": [
+     "estimacion"
+    ],
+    "nota": ""
+   },
+   "kcal_100g": {
+    "valor": 354,
+    "fuente": [
+     "usda-sr"
+    ],
+    "codigo": "FDC 170283"
+   },
+   "proteina_100g": {
+    "valor": 12.48,
+    "fuente": [
+     "usda-sr"
+    ]
+   },
+   "conserva_dias": {
+    "min": null,
+    "max": null,
+    "como": "",
+    "fuente": []
+   },
+   "confianza": "baja",
+   "nota": "USDA «Barley, hulled»; pearled 352/9,91 (170284)."
+  }
+ },
+ "necesidades": {
+  "fuente": [
+   "fao-2004",
+   "who-2007"
+  ],
+  "filas": [
+   {
+    "grupo": "niño/a 1-3",
+    "edad": [
+     1,
+     3
+    ],
+    "sexo": "m",
+    "actividad": "todas (FAO da un solo valor <6 años)",
+    "kcal": 1100,
+    "proteina_g": 13,
+    "peso_ref_kg": 14
+   },
+   {
+    "grupo": "niño/a 4-8",
+    "edad": [
+     4,
+     8
+    ],
+    "sexo": "m",
+    "actividad": "sedentaria",
+    "kcal": 1450,
+    "proteina_g": 20,
+    "peso_ref_kg": 22
+   },
+   {
+    "grupo": "niño/a 4-8",
+    "edad": [
+     4,
+     8
+    ],
+    "sexo": "m",
+    "actividad": "moderada",
+    "kcal": 1600,
+    "proteina_g": 20,
+    "peso_ref_kg": 22
+   },
+   {
+    "grupo": "niño/a 4-8",
+    "edad": [
+     4,
+     8
+    ],
+    "sexo": "m",
+    "actividad": "intensa",
+    "kcal": 1750,
+    "proteina_g": 20,
+    "peso_ref_kg": 22
+   },
+   {
+    "grupo": "niño/a 9-13",
+    "edad": [
+     9,
+     13
+    ],
+    "sexo": "m",
+    "actividad": "sedentaria",
+    "kcal": 2000,
+    "proteina_g": 35,
+    "peso_ref_kg": 38
+   },
+   {
+    "grupo": "niño/a 9-13",
+    "edad": [
+     9,
+     13
+    ],
+    "sexo": "m",
+    "actividad": "moderada",
+    "kcal": 2350,
+    "proteina_g": 35,
+    "peso_ref_kg": 38
+   },
+   {
+    "grupo": "niño/a 9-13",
+    "edad": [
+     9,
+     13
+    ],
+    "sexo": "m",
+    "actividad": "intensa",
+    "kcal": 2700,
+    "proteina_g": 35,
+    "peso_ref_kg": 38
+   },
+   {
+    "grupo": "adolescente 14-18",
+    "edad": [
+     14,
+     18
+    ],
+    "sexo": "m",
+    "actividad": "sedentaria",
+    "kcal": 2750,
+    "proteina_g": 54,
+    "peso_ref_kg": 61
+   },
+   {
+    "grupo": "adolescente 14-18",
+    "edad": [
+     14,
+     18
+    ],
+    "sexo": "m",
+    "actividad": "moderada",
+    "kcal": 3200,
+    "proteina_g": 54,
+    "peso_ref_kg": 61
+   },
+   {
+    "grupo": "adolescente 14-18",
+    "edad": [
+     14,
+     18
+    ],
+    "sexo": "m",
+    "actividad": "intensa",
+    "kcal": 3700,
+    "proteina_g": 54,
+    "peso_ref_kg": 61
+   },
+   {
+    "grupo": "niño/a 1-3",
+    "edad": [
+     1,
+     3
+    ],
+    "sexo": "f",
+    "actividad": "todas (FAO da un solo valor <6 años)",
+    "kcal": 1000,
+    "proteina_g": 13,
+    "peso_ref_kg": 13
+   },
+   {
+    "grupo": "niño/a 4-8",
+    "edad": [
+     4,
+     8
+    ],
+    "sexo": "f",
+    "actividad": "sedentaria",
+    "kcal": 1300,
+    "proteina_g": 19,
+    "peso_ref_kg": 21
+   },
+   {
+    "grupo": "niño/a 4-8",
+    "edad": [
+     4,
+     8
+    ],
+    "sexo": "f",
+    "actividad": "moderada",
+    "kcal": 1450,
+    "proteina_g": 19,
+    "peso_ref_kg": 21
+   },
+   {
+    "grupo": "niño/a 4-8",
+    "edad": [
+     4,
+     8
+    ],
+    "sexo": "f",
+    "actividad": "intensa",
+    "kcal": 1600,
+    "proteina_g": 19,
+    "peso_ref_kg": 21
+   },
+   {
+    "grupo": "niño/a 9-13",
+    "edad": [
+     9,
+     13
+    ],
+    "sexo": "f",
+    "actividad": "sedentaria",
+    "kcal": 1800,
+    "proteina_g": 35,
+    "peso_ref_kg": 39
+   },
+   {
+    "grupo": "niño/a 9-13",
+    "edad": [
+     9,
+     13
+    ],
+    "sexo": "f",
+    "actividad": "moderada",
+    "kcal": 2150,
+    "proteina_g": 35,
+    "peso_ref_kg": 39
+   },
+   {
+    "grupo": "niño/a 9-13",
+    "edad": [
+     9,
+     13
+    ],
+    "sexo": "f",
+    "actividad": "intensa",
+    "kcal": 2450,
+    "proteina_g": 35,
+    "peso_ref_kg": 39
+   },
+   {
+    "grupo": "adolescente 14-18",
+    "edad": [
+     14,
+     18
+    ],
+    "sexo": "f",
+    "actividad": "sedentaria",
+    "kcal": 2100,
+    "proteina_g": 47,
+    "peso_ref_kg": 55
+   },
+   {
+    "grupo": "adolescente 14-18",
+    "edad": [
+     14,
+     18
+    ],
+    "sexo": "f",
+    "actividad": "moderada",
+    "kcal": 2500,
+    "proteina_g": 47,
+    "peso_ref_kg": 55
+   },
+   {
+    "grupo": "adolescente 14-18",
+    "edad": [
+     14,
+     18
+    ],
+    "sexo": "f",
+    "actividad": "intensa",
+    "kcal": 2850,
+    "proteina_g": 47,
+    "peso_ref_kg": 55
+   },
+   {
+    "grupo": "adulto joven",
+    "edad": [
+     18,
+     29
+    ],
+    "sexo": "m",
+    "actividad": "sedentaria",
+    "kcal": 2700,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "adulto joven",
+    "edad": [
+     18,
+     29
+    ],
+    "sexo": "m",
+    "actividad": "moderada",
+    "kcal": 3050,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "adulto joven",
+    "edad": [
+     18,
+     29
+    ],
+    "sexo": "m",
+    "actividad": "intensa",
+    "kcal": 3650,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "adulto",
+    "edad": [
+     30,
+     59
+    ],
+    "sexo": "m",
+    "actividad": "sedentaria",
+    "kcal": 2600,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "adulto",
+    "edad": [
+     30,
+     59
+    ],
+    "sexo": "m",
+    "actividad": "moderada",
+    "kcal": 2950,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "adulto",
+    "edad": [
+     30,
+     59
+    ],
+    "sexo": "m",
+    "actividad": "intensa",
+    "kcal": 3500,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "mayor",
+    "edad": [
+     60,
+     99
+    ],
+    "sexo": "m",
+    "actividad": "sedentaria",
+    "kcal": 2200,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "mayor",
+    "edad": [
+     60,
+     99
+    ],
+    "sexo": "m",
+    "actividad": "moderada",
+    "kcal": 2450,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "mayor",
+    "edad": [
+     60,
+     99
+    ],
+    "sexo": "m",
+    "actividad": "intensa",
+    "kcal": 2950,
+    "proteina_g": 58,
+    "peso_ref_kg": 70
+   },
+   {
+    "grupo": "adulto joven",
+    "edad": [
+     18,
+     29
+    ],
+    "sexo": "f",
+    "actividad": "sedentaria",
+    "kcal": 2100,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "adulto joven",
+    "edad": [
+     18,
+     29
+    ],
+    "sexo": "f",
+    "actividad": "moderada",
+    "kcal": 2350,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "adulto joven",
+    "edad": [
+     18,
+     29
+    ],
+    "sexo": "f",
+    "actividad": "intensa",
+    "kcal": 2850,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "adulto",
+    "edad": [
+     30,
+     59
+    ],
+    "sexo": "f",
+    "actividad": "sedentaria",
+    "kcal": 2050,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "adulto",
+    "edad": [
+     30,
+     59
+    ],
+    "sexo": "f",
+    "actividad": "moderada",
+    "kcal": 2300,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "adulto",
+    "edad": [
+     30,
+     59
+    ],
+    "sexo": "f",
+    "actividad": "intensa",
+    "kcal": 2750,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "mayor",
+    "edad": [
+     60,
+     99
+    ],
+    "sexo": "f",
+    "actividad": "sedentaria",
+    "kcal": 1850,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "mayor",
+    "edad": [
+     60,
+     99
+    ],
+    "sexo": "f",
+    "actividad": "moderada",
+    "kcal": 2050,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   },
+   {
+    "grupo": "mayor",
+    "edad": [
+     60,
+     99
+    ],
+    "sexo": "f",
+    "actividad": "intensa",
+    "kcal": 2500,
+    "proteina_g": 48,
+    "peso_ref_kg": 58
+   }
+  ],
+  "nota": "Niños y adolescentes: kcal = promedio de los intervalos anuales de las Tablas 4.5 (varones) y 4.6 (mujeres) de FAO 2004 (luz/moderada/intensa -> sedentaria/moderada/intensa); proteína = nivel seguro g/kg (TRS 935 Tablas 33a/33b) x peso de referencia de la tabla FAO, promediado. Menores de 6 años: FAO da un solo valor (se rotula 'todas'). Adultos: cálculo PROPIO = BMR de Schofield (FAO 2004, Tabla 5.2) con peso de referencia supuesto (70 kg hombre, 58 kg mujer; supuestos del investigador) x PAL (1,55 / 1,75 / 2,10; rangos FAO 1,40-1,69 / 1,70-1,99 / 2,00-2,40), redondeado a 50 kcal; proteína = 0,83 g/kg x peso (TRS 935). No incluye embarazo ni lactancia. Para mayores 60+ el TRS 935 no fija un valor distinto del adulto (0,83). Las filas de adultos no son una tabla publicada: son derivadas; hay que decirlo si se muestran."
+ }
+}

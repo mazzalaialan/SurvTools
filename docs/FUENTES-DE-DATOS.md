@@ -143,6 +143,17 @@ Para los 43 cultivos de la huerta: dificultad, ciclo, polinización, distancia d
 - **No se pudo leer (no se esquivó nada):** MSU Extension (Incapsula), UMass (Cloudflare), Garden Organic, OSU (algunas páginas), MDPI, repositorios de INIA Perú y La Molina, Kew Seed Information Database.
 - **Pendiente:** no hay guía argentina de semilla propia de apio, brócoli, coliflor, albahaca ni maíz dulce; casi todas las guías son del hemisferio norte (la app avisa de correr el calendario seis meses). Falta un segundo par de ojos de una persona de INTA/ProHuerta sobre las cifras.
 
+## Cuánto plantar para comer (investigado el 2 de diciembre de 2026)
+
+Planificador de Huerta (`/garden/plan`): m² por cultivo para cubrir calorías y proteínas de la familia durante 1 a 12 meses, total contra los canteros y sugerencias de la zona (decisión del dueño: calorías y proteínas; calcula y sugiere).
+- **Investigación completa, con fuente, licencia, fecha y cuentas por cultivo:** `tools/garden-data/comer-investigacion.json` (copia de `~/vikarg-fishing-work/huerta/comer/datos.json`, con README de huecos). **Lo que usa la app:** `app/src/modules/garden/food.json`, armado por `node tools/garden-data/build-food.mjs <datos.json>` (deja afuera lo que no tiene rendimiento o kcal; no inventa).
+- **Rendimiento (kg/m²):** INTA/ProHuerta, cuadro «Planifica tu huerta» (Parés, 2013), licencia sin declarar (se trata como CC BY). Los que INTA da en unidades (choclo, ajo, melón, pepino, puerro, espárrago) se convirtieron con el peso por unidad de USDA y la densidad de INTA (confianza baja o media; la cuenta está en la investigación). Cebada y cañihua: rendimientos extensivos (no de huerta), confianza baja.
+- **kcal, proteína y parte comestible:** USDA FoodData Central SR Legacy y SR28 (dominio público), con el código FDC de cada alimento.
+- **Necesidades:** FAO/OMS/UNU 2004 (energía; niños y adolescentes de las tablas 4.5 y 4.6; adultos estimados con la ecuación de Schofield para 70 y 58 kg por actividad) y OMS 2007 TRS 935 (proteína, **CC BY-NC-SA 3.0 IGO**: en una copia paga la proteína se apaga, `forCommercial` en `food.ts`).
+- **Conservación en casa:** no hay números oficiales; papa, ajo, cebolla, batata y zapallo son estimaciones de la investigación (INIA Uruguay solo cualitativo); el resto usa los días de `keepsDays` (`garden/store.ts`).
+- **Ciclos por año:** 1 en todos (INTA da escalonamiento, no ciclos): el área sale por arriba en los de ciclo corto.
+- **Sin datos (fuera del planificador):** sandía, rúcula, radicheta, cilantro, achicoria (sin peso por fruto o atado con fuente), oca y cañihua (kcal: la tabla peruana CENAN no respondió), maíz amiláceo (solo un máximo varietal). Las sugerencias no usan cultivos de confianza baja.
+
 ## Radio: qué país se muestra (13 de noviembre de 2026)
 
 Los paquetes por país (`app/public/data/<país>.json`) traen cada uno sus emisoras de radio pública (Argentina: Radio Nacional; Chile: Radio Bío-Bío; Uruguay: Radio Uruguay; Bolivia: Red Patria Nueva; Perú: Radio Nacional del Perú, 70 FM y 4 AM de la planilla del IRTP). La pantalla de Radio carga el paquete del país **del lugar elegido** y, cerca de una frontera (menos de 50 km), también el del país vecino (ver `app/src/modules/emergency/usePlaceCountry.ts`). Los parques ya tenían su propia lista de países vecinos (`PARK_NEIGHBORS` en `data.ts`) y las frecuencias de montaña usan la misma distancia de 50 km.

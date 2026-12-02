@@ -335,6 +335,14 @@
    "title": "Calendário de plantio",
    "desc": "O que plantar e colher nesta época (INTA)"
   },
+  "gardenPlan": {
+   "title": "Quanto plantar para comer",
+   "desc": "Quantos m² de cada cultura para cobrir calorias e proteínas da família"
+  },
+  "gardenPests": {
+   "title": "Pragas e doenças",
+   "desc": "Como reconhecê-las e controlá-las sem agrotóxicos"
+  },
   "gardenBeds": {
    "title": "Meus canteiros",
    "desc": "O que plantar conforme o sol e acompanhamento de cada planta"

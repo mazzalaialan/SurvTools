@@ -10,6 +10,7 @@ import {
   BookHeart,
   BookOpen,
   BriefcaseMedical,
+  Bug,
   Calculator,
   CalendarDays,
   CloudSun,
@@ -143,6 +144,9 @@ export const MODULES: ModuleDef[] = [
   { id: 'plantsWild', section: 'garden', group: 'wild', icon: Leaf, implemented: true, path: '/plants' },
   { id: 'plantsZone', section: 'garden', group: 'wild', icon: MapPin, implemented: true, path: '/plants/zone' },
   { id: 'gardenBeds', section: 'garden', group: 'garden', icon: Sprout, implemented: true, path: '/garden/beds' },
+  // Cuánto plantar para comer y plagas con control agroecológico (pedido del dueño, 2026-12-02).
+  { id: 'gardenPlan', section: 'garden', group: 'garden', icon: Calculator, implemented: true, path: '/garden/plan' },
+  { id: 'gardenPests', section: 'garden', group: 'garden', icon: Bug, implemented: true, path: '/garden/pests' },
   // Hidroponía y acuaponía (pedido del dueño, 2026-11-30): sistemas con macetines, solución, avisos y fichas.
   { id: 'gardenHydro', section: 'garden', group: 'garden', icon: Droplets, implemented: true, path: '/garden/hydro' },
   // Hongos (docs/HONGOS.md): en Plantas, con su propio grupo; mismo paquete que las plantas silvestres.
