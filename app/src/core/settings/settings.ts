@@ -263,8 +263,8 @@ export interface WeatherMapLayers {
   waves: boolean;
   /**
    * Alertas biológicas, desde el servidor propio: cianobacterias en amarillo, naranja o rojo y bacterias fecales en playas (apta o
-   * no apta), cada una con su subcapa (`bioLayers`). Prendida por defecto porque solo dibuja algo cuando hay dato al día; también se
-   * ve con Ríos o Mareas prendidas. Pensada para sumar otras (dengue, marea roja).
+   * no apta) y enfermedades por mosquitos (InfoDengue), cada una con su subcapa (`bioLayers`). Prendida por defecto porque solo dibuja algo cuando hay dato al día; también se
+   * ve con Ríos o Mareas prendidas. Pensada para sumar otras (marea roja).
    */
   bio: boolean;
 }
@@ -274,6 +274,8 @@ export interface BioLayers {
   cyano: boolean;
   /** Bacterias fecales en playas (balneabilidad): ícono de caca verde (apta) o rojo (no apta). */
   fecal: boolean;
+  /** Enfermedades por mosquitos (dengue, chikungunya y zika, InfoDengue): mosquito amarillo, naranja o rojo por municipio. */
+  vector: boolean;
 }
 
 export type WeatherMapValue = 'temp' | 'rain' | 'wind';
@@ -344,7 +346,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weatherMapQuickRef: true,
   weatherMapSpeed: 1,
   fireHighOnly: false,
-  bioLayers: { cyano: true, fecal: true },
+  bioLayers: { cyano: true, fecal: true, vector: true },
   mapSource: 'auto',
   mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false },
   snowlineManual: null,

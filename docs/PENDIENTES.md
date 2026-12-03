@@ -11,7 +11,7 @@
   - capa «Alertas biológicas» en el mapa;
   - aviso push;
   - amarillo como precaución.
-- **Sin publicar (2026-12-03):** bacterias fecales en el mapa (IMA SC, IAT PR, bandera de Montevideo) con subcapas en «Alertas biológicas». Ver 2b.
+- **Sin publicar (2026-12-03):** bacterias fecales en el mapa (IMA SC, IAT PR, bandera de Montevideo) con subcapas en «Alertas biológicas», y enfermedades por mosquitos (InfoDengue). Ver 2b.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
 
 ## Abiertos (lista numerada para elegir)
@@ -36,12 +36,11 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
      - el **18/12**, FEPAM (RS): un solo lector del PDF para E. coli y cianobacterias (umbral 50.000 cél/mL), con las coordenadas de los 98 puntos ubicadas con OSM;
      - las subcapas no están en la pantalla completa (solo en el panel de capas);
      - después: Mar del Plata (sin confirmar). CETESB, INEA y Chile: sin acceso.
-   - **Enfermedades por vectores (sin implementar):**
-     - El enlace del IGN (`riesgo_dengue.html`) es un estudio de una sola vez, con mapas en JPG.
-     - El mapa de favorabilidad de dengue del Ministerio de Salud es CC BY 4.0 (el dueño confirmó que se usa), pero sale solo como imagen dentro del Boletín Epidemiológico en PDF y fuera de temporada no aparece. Opciones: mostrar la imagen con su fecha, o pedir el dato por departamento a Epidemiología.
-     - Lo único automatizable con riesgo actual es InfoDengue (Brasil): nivel 1 a 4 por municipio, semanal; hay que sumar los límites del IBGE.
-     - La capa de casos del IGN llega solo hasta 2024.
-     - Fiebre amarilla y leishmaniasis: no hay capas oficiales.
+   - **Enfermedades por mosquitos: HECHO el 2026-12-03 (sin publicar):** InfoDengue (dengue, chikungunya y zika) en RS, SC, PR y MS, mosquito amarillo, naranja o rojo (sin verde), subcapa «Dengue y otras»; testigo cada 6 h y corrida completa solo si cambió el modelo; por Mosqlimate (~19 pedidos) si hay clave. Falta:
+     - **renombrar en `~/vikarg/deploy/.env` la variable `MOSQLIMATE` a `MOSQLIMATE_API_KEY`** (si no, el servidor no la ve y hace ~3.810 pedidos);
+     - enviar el pedido del Mapa de Favorabilidad al Ministerio de Salud (`~/vikarg-fishing-work/vectores/pedido-msal-favorabilidad.md`, sin destinatario: acceso a la información pública);
+     - ver si zika trae datos en temporada (hoy, ninguno de los 1.270);
+     - fiebre amarilla y leishmaniasis: no hay capas oficiales.
 3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.
 4. **Nudos:**
    - controlar el stash `stash@{0}` (dinámico, mula, cornamusa);

@@ -7,6 +7,7 @@ import type { GeoData, Volcano, WorldBorders } from './geo';
 import type { NavState, RiverPoint, TidePoint } from './navLayers';
 import type { SourcedCyanoPoint } from '@/modules/navigation/cyano';
 import type { SourcedFecalPoint } from '@/modules/navigation/fecal';
+import type { VectorMapPoint } from '@/modules/navigation/vectors';
 import { seaState, type SeaState } from '@/modules/navigation/waves';
 import { clusterFires, fireCellDegrees, fireLevel, type FireCell, type FireInpe, type InpeCell } from './fires';
 import { waveSegments, type WaveSpot } from './waveGrid';
@@ -54,6 +55,7 @@ export type MapFeature =
   | { kind: 'tide'; item: TidePoint }
   | { kind: 'cyano'; item: SourcedCyanoPoint }
   | { kind: 'fecal'; item: SourcedFecalPoint }
+  | { kind: 'vector'; item: VectorMapPoint }
   | { kind: 'wave'; item: WaveSpot }
   | { kind: 'fire'; item: FireSpot }
   | { kind: 'zone'; item: ZoneWeather }
@@ -88,6 +90,8 @@ interface Props {
   cyanoPoints?: SourcedCyanoPoint[] | null;
   /** Alertas biológicas: bacterias fecales en playas, una caca roja (no apta) o verde, más chica (apta). */
   fecalPoints?: SourcedFecalPoint[] | null;
+  /** Alertas biológicas: municipios con dengue, chikungunya o zika en nivel 2 a 4 (InfoDengue), un mosquito del color del nivel. */
+  vectorPoints?: VectorMapPoint[] | null;
   /** Oleaje: altura de las olas en una grilla de puntos de mar. */
   waves?: WaveSpot[] | null;
   /** Focos de calor de FIRMS (celdas de 0,1° con su confianza): llama solo para alta confianza. Si no hay, se usa la imagen de la NASA. */
@@ -402,6 +406,55 @@ export function drawBacterium(ctx: CanvasRenderingContext2D, x: number, y: numbe
  * Una caca de ~18 px (tres rollos apilados, de más ancho a más angosto, con la punta curvada), con borde: el ícono de las bacterias
  * fecales en playas. `scale` la achica (las playas aptas van más chicas, debajo de las no aptas).
  */
+/**
+ * Un mosquito de ~20 px visto desde arriba (cuerpo alargado en diagonal, cabeza con probóscide, dos alas claras y seis patas finas),
+ * del color del nivel y con borde: el ícono de las enfermedades por mosquitos. Las patas y la probóscide van con el color del borde
+ * para que se vean sobre cualquier fondo.
+ */
+export function drawMosquito(ctx: CanvasRenderingContext2D, x: number, y: number, fill: string, edge: string, wing: string) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-Math.PI / 4);
+  ctx.lineCap = 'round';
+  // Patas: tres de cada lado, largas y quebradas hacia atrás.
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 1.1;
+  for (const side of [-1, 1]) {
+    for (const [y0, dx, dy] of [[-2, 7, -5], [0, 8, 1], [2, 7, 7]] as const) {
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      ctx.lineTo(side * dx * 0.6, y0 + dy * 0.3);
+      ctx.lineTo(side * dx, y0 + dy);
+      ctx.stroke();
+    }
+  }
+  // Alas, semitransparentes, apuntando hacia atrás.
+  ctx.fillStyle = wing;
+  ctx.globalAlpha = 0.75;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * 3.2, 3, 2.2, 5.5, side * -0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = fill;
+  ctx.lineWidth = 1.3;
+  // Abdomen, tórax y cabeza.
+  for (const [cy, rx, ry] of [[4.5, 2.4, 5.5], [-1.5, 2.8, 2.6], [-5, 1.8, 1.8]] as const) {
+    ctx.beginPath();
+    ctx.ellipse(0, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  // Probóscide.
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(0, -6.8);
+  ctx.lineTo(0, -11);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawPoop(ctx: CanvasRenderingContext2D, x: number, y: number, fill: string, edge: string, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
@@ -442,6 +495,7 @@ function hitTest(x: number, y: number, size: Size, view: View, p: Props): MapFea
   p.tidePoints?.forEach((t) => consider(t.lon, t.lat, { kind: 'tide', item: t }, -4));
   p.cyanoPoints?.forEach((cp) => consider(cp.lon, cp.lat, { kind: 'cyano', item: cp }));
   p.fecalPoints?.forEach((fp) => consider(fp.lon, fp.lat, { kind: 'fecal', item: fp }, fp.level === 'IMPROPIA' ? 0 : -3));
+  p.vectorPoints?.forEach((vp) => consider(vp.lon, vp.lat, { kind: 'vector', item: vp }, -2));
   // Focos de calor de FIRMS: se toca el grupo más cercano (llama, punto naranja o amarillo).
   if (p.fires?.length) {
     let nearest: { d: number; g: ReturnType<typeof clusterFires>[number] } | null = null;
@@ -729,6 +783,12 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
   // color del nivel, con borde claro como las demás alertas; el rojo encima.
   // Bacterias fecales en playas: una caca verde, chica, si es apta; roja, de tamaño normal y encima, si no lo es. Van antes que las
   // cianobacterias para que la bacteria de una floración quede arriba.
+  // Enfermedades por mosquitos (InfoDengue): un mosquito amarillo, naranja o rojo en la sede del municipio, el rojo encima. Van
+  // debajo de las playas y de las floraciones, que son puntos más precisos.
+  for (const vp of [...(p.vectorPoints ?? [])].sort((a, b) => a.top - b.top)) {
+    const s = proj(vp.lon, vp.lat);
+    drawMosquito(ctx, s.x, s.y, vp.top === 4 ? c.s6! : vp.top === 3 ? c.s5! : c.s4!, c.text!, c.bg!);
+  }
   for (const fp of [...(p.fecalPoints ?? [])].sort((a, b) => Number(a.level === 'IMPROPIA') - Number(b.level === 'IMPROPIA'))) {
     const s = proj(fp.lon, fp.lat);
     if (fp.level === 'IMPROPIA') drawPoop(ctx, s.x, s.y, c.s6!, c.text!);

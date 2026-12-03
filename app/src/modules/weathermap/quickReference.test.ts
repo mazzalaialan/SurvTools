@@ -47,5 +47,6 @@ describe('tabla de referencia rápida del mapa del clima', () => {
   it('alertas biológicas: solo las subcapas que tienen algo dibujado', () => {
     expect(quickRows({ ...OFF, bio: true }, { ...opts, bioKinds: { cyano: false, fecal: true } })).toEqual([{ layer: 'bio', entries: [{ swatch: 'var(--scale-6)', text: 'bio.fecalBad' }, { swatch: 'var(--ok)', text: 'bio.fecalOk' }] }]);
     expect(quickRows({ ...OFF, bio: true }, { ...opts, bioKinds: { cyano: true, fecal: true } })[0]!.entries).toHaveLength(5);
+    expect(quickRows({ ...OFF, bio: true }, { ...opts, bioKinds: { cyano: false, fecal: false, vector: true } })[0]!.entries.map((e) => e.text)).toEqual(['bio.vectorRed', 'bio.vectorOrange', 'bio.vectorYellow']);
   });
 });

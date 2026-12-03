@@ -30,6 +30,8 @@ services:
       PUBLIC_URL: ${PUBLIC_URL:-https://${DOMAIN}}
       # Clave de la API del IOC (mareógrafos medidos); vacía, esa función queda apagada.
       IOC_API_KEY: ${IOC_API_KEY:-}
+      # Clave de Mosqlimate (InfoDengue por estado); vacía, se pide municipio por municipio.
+      MOSQLIMATE_API_KEY: ${MOSQLIMATE_API_KEY:-}
       # Copia propia de Open-Meteo (servicios `openmeteo` y `openmeteo-sync`): primera opción para el clima; si no responde, el servicio público.
       OPEN_METEO_LOCAL_URL: ${OPEN_METEO_LOCAL_URL:-http://openmeteo:8080}
       OPEN_METEO_ARCHIVE_FROM: ${OPEN_METEO_ARCHIVE_FROM:-2020}

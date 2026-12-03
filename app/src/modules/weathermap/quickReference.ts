@@ -25,7 +25,7 @@ export interface QuickOptions {
   firmsFires: boolean;
   satNoaa: boolean;
   /** Qué alertas biológicas hay dibujadas (sin el dato, las dos, como antes de las bacterias fecales). */
-  bioKinds?: { cyano: boolean; fecal: boolean };
+  bioKinds?: { cyano: boolean; fecal: boolean; vector?: boolean };
   /** Las capas que dependen de la fuente de oleaje y del servidor ya vienen resueltas en `layers`. */
 }
 
@@ -97,6 +97,7 @@ export function quickRows(layers: WeatherMapLayers, o: QuickOptions): QuickRow[]
     add('bio', [
       ...(kinds.cyano ? [{ swatch: s(6), text: 'bio.red' }, { swatch: s(5), text: 'bio.orange' }, { swatch: s(4), text: 'bio.yellow' }] : []),
       ...(kinds.fecal ? [{ swatch: s(6), text: 'bio.fecalBad' }, { swatch: 'var(--ok)', text: 'bio.fecalOk' }] : []),
+      ...(kinds.vector ? [{ swatch: s(6), text: 'bio.vectorRed' }, { swatch: s(5), text: 'bio.vectorOrange' }, { swatch: s(4), text: 'bio.vectorYellow' }] : []),
     ]);
   }
   return rows;

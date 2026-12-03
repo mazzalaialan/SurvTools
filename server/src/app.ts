@@ -1,6 +1,7 @@
 import { redTideRoutes } from './redtide/chubut.ts';
 import { cyanoRoutes } from './cyano/pba.ts';
 import { fecalRoutes } from './fecal/routes.ts';
+import { vectorRoutes } from './vectors/routes.ts';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import cors from '@fastify/cors';
@@ -80,6 +81,7 @@ export async function buildApp(
   redTideRoutes(app, db);
   cyanoRoutes(app, db);
   fecalRoutes(app, db);
+  vectorRoutes(app, db);
   libraryRoutes(app, config);
   dataRoutes(app, config);
   voiceRoutes(app, config);

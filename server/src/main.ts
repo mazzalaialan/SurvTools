@@ -46,6 +46,7 @@ import { refreshUyCyano, uyCyanoState } from './cyano/uruguay.ts';
 import { refreshImaFecal } from './fecal/ima.ts';
 import { refreshIatFecal } from './fecal/iat.ts';
 import { refreshMvdFecal } from './fecal/montevideo.ts';
+import { refreshInfoDengue } from './vectors/infodengue.ts';
 import { runFishingWatch } from './fishing/watch.ts';
 
 const config = loadConfig();
@@ -534,6 +535,26 @@ async function fecalTick() {
 }
 const fecalTimer = setInterval(() => void fecalTick(), 6 * 3_600_000);
 setTimeout(() => void fecalTick(), 110_000);
+
+// Enfermedades por mosquitos (InfoDengue, sur de Brasil y MS): cada 6 horas se consulta el municipio testigo (3 pedidos); solo si hay
+// una corrida nueva del modelo se bajan los 1.270 municipios × 3 enfermedades: con la clave de Mosqlimate, ~18 pedidos por estado; sin
+// ella, de a uno con 1 s de pausa (~65 min, una vez por semana). Una corrida cortada sigue donde quedó en el próximo ciclo. Sin aviso push.
+let vectorsRunning = false;
+async function vectorsTick() {
+  if (vectorsRunning) return;
+  vectorsRunning = true;
+  try {
+    const { changed, state } = await refreshInfoDengue(db, { mosqlimateKey: config.mosqlimateKey });
+    if (changed) app.log.info({ points: state?.points.length, key: state?.key }, 'InfoDengue: corrida nueva leída');
+    await monitor.ok('vectors-infodengue', 'Enfermedades por mosquitos (InfoDengue)');
+  } catch (err) {
+    await monitor.fail('vectors-infodengue', 'Enfermedades por mosquitos (InfoDengue)', err);
+  } finally {
+    vectorsRunning = false;
+  }
+}
+const vectorsTimer = setInterval(() => void vectorsTick(), 6 * 3_600_000);
+setTimeout(() => void vectorsTick(), 130_000);
 setTimeout(() => void fishingWatchTick(), 120_000);
 
 // Cada 15 minutos: la helada se avisa a partir de las 17 y el riego y las tareas a la hora de aviso de cada uno.
@@ -556,6 +577,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(redTideTimer);
     clearInterval(cyanoTimer);
     clearInterval(fecalTimer);
+    clearInterval(vectorsTimer);
     clearInterval(rainTimer);
     clearInterval(rainMapTimer);
     clearInterval(observedRainTimer);

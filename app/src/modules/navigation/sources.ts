@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -190,6 +190,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'El portal dice «licenciados bajo Creative Commons» sin aclarar cuál: se usa como CC BY, con crédito',
     url: 'https://montevideo.gub.uy/estado-de-playas-de-montevideo',
     cite: 'Intendencia de Montevideo: Estado de playas de Montevideo',
+  },
+  {
+    id: 'infodengue',
+    name: 'InfoDengue (Fiocruz/FGV)',
+    provides: 'Nivel de alerta semanal (1 verde a 4 rojo) de dengue, chikungunya y zika por municipio de Rio Grande do Sul, Santa Catarina, Paraná y Mato Grosso do Sul, leído por el servidor cuando sale una corrida nueva del modelo; ubicación en la sede municipal (IBGE, Localidades 2022)',
+    license: 'undeclared',
+    licenseText: 'Sin licencia declarada para los datos (el código es GPL-3.0): se usa con crédito y con la semana del dato. Las sedes del IBGE son públicas, con crédito',
+    url: 'https://info.dengue.mat.br/',
+    cite: 'InfoDengue (Fiocruz/FGV), alertas por municipio; sedes municipales: IBGE',
   },
   {
     id: 'ioc',

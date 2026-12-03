@@ -26,6 +26,8 @@ export interface Config {
   openMeteoArchiveFromYear: number;
   /** Clave de la API del IOC (mareógrafos medidos); vacía, la función se apaga. */
   iocApiKey: string | null;
+  /** Clave de Mosqlimate (cabecera X-UID-Key) para leer InfoDengue por estado; null, municipio por municipio. */
+  mosqlimateKey: string | null;
   /** Páginas de CARU y DINAGUA (Uruguay) por si cambian de dirección (ver rivers/uy.ts). */
   caruUrl: string;
   dinaguaUrl: string;
@@ -116,6 +118,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     openMeteoLocalUrl: env.OPEN_METEO_LOCAL_URL?.trim() || null,
     openMeteoArchiveFromYear: Number(env.OPEN_METEO_ARCHIVE_FROM ?? 2020),
     iocApiKey: env.IOC_API_KEY?.trim() || null,
+    mosqlimateKey: env.MOSQLIMATE_API_KEY?.trim() || null,
     caruUrl: env.CARU_URL?.trim() || 'http://190.0.152.194:8080/alturas/web/user/alturas',
     dinaguaUrl: env.DINAGUA_URL?.trim() || 'https://www.ambiente.gub.uy/dinagua-obh/api/niveles-y-caudales',
     rainIntervalMs: Number(env.RAIN_INTERVAL_MINUTES ?? 15) * 60_000,
