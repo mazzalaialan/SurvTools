@@ -7,15 +7,15 @@
 - **Publicada la 0.140.0** (`5a3edb36`, release `v0.140.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.140.0/VikArg-0.140.0.apk), **instalada en el Motorola del dueño**. Pruebas: app 1311, servidor 365 (`npm test`, no vitest), e2e 213 (3 saltadas por diseño; dos fallas eran de las pruebas, arregladas en `0d251d01`). El aviso de actualización no se mandó.
 - **Producción sana** (2026-12-03): healthy, `sourcesDown` vacío; `/api/fecal` con IMA SC 260, IAT PR 76 y Montevideo 19; `/api/vectors` con 1270 municipios, la corrida de InfoDengue tardó ~20 s (por Mosqlimate; el log no lo nombra).
 - **Entró:** bacterias fecales y dengue en «Alertas biológicas», geología de Brasil, leyendas de colores y botón para sumar el detalle a zonas viejas.
-- **Sin publicar (2026-12-03):** en pantalla completa, el menú de capas de Mapas se cierra solo al elegir una capa (pedido del dueño); **geología con detalle en Uruguay, Brasil y Perú** (`f762ba66`); **banda de pulso** (`75a2fca5`, «Pulso en vivo», pulso al grabar, resumen con zonas y gráfico, GPX/TCX).
-- **Lo próximo:** probar la banda JetBlack en el Motorola con la APK de prueba (sobre todo con la pantalla apagada: si no llega el pulso, guardarlo del lado nativo) y publicar. El detalle de geología nuevo necesita el servidor publicado.
+- **Sin publicar (2026-12-03):** en pantalla completa, el menú de capas de Mapas se cierra solo al elegir una capa (pedido del dueño); **geología con detalle en Uruguay, Brasil y Perú** (`f762ba66`); **banda de pulso** (`75a2fca5`, «Pulso en vivo», pulso al grabar, resumen con zonas y gráfico, GPX/TCX; después: gráfico siempre visible, pulso 0 = sin contacto, máximo y reposo calculados solos, corazón que late con cada lectura).
+- **Lo próximo:** publicar (la JetBlack ya se probó en el Motorola, también con la pantalla apagada). El detalle de geología nuevo necesita el servidor publicado.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
 
 ## Abiertos (lista numerada para elegir)
 
 Verificados contra el código el 2026-12-02. El detalle de cada uno está en `docs/PENDIENTES-HISTORICO.md`: buscalo con `grep -n` por el título entre comillas y leé solo esas líneas.
 
-1. **Banda de pulso: probar en el teléfono.** Hecha el 2026-12-03 (`75a2fca5`, sin publicar, e2e con banda simulada). Falta probar la JetBlack real en la APK y si el pulso sigue con la pantalla apagada (si no, un plugin nativo chico que guarde las muestras y las pase al volver). El texto de «Pulso en vivo» dice que eso se está probando: corregirlo según el resultado.
+1. **Banda de pulso: prueba larga con la pantalla apagada.** Probada el 2026-12-03 con la JetBlack en el Motorola: con la pantalla apagada 52 s grabando, la banda mandó una lectura por segundo y a la app le llegaron cada 1 a 11 s (Android frena la WebView), suficiente para la muestra cada 5 s sin huecos (corte a los 15 s). Falta una sesión real de 20-30 min apagada: si aparecen huecos, un plugin nativo chico que guarde las muestras y las pase al volver. La JetBlack no informa el contacto: sin lectura manda 0.
 2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa quedaron hechos el 2026-12-02 (sin publicar). Falta:
    - (a) aviso push: HECHO el 2026-12-02 (naranja o rojo a menos de 10 km, una vez por episodio), sin probar en un teléfono;
    - (b) AIC (embalse Ramos Mexía) y comunicados del Ministerio de Ambiente de Uruguay: HECHOS el 2026-12-03 (sin publicar). **Falta FEPAM (Rio Grande do Sul):** se programa cuando salga el primer boletín, el **18/12/2026**, con la página real (detalle en `docs/FUENTES-DE-DATOS.md`).
