@@ -595,31 +595,42 @@ test('mapas offline: la capa de ecorregiones dice en cuál está el centro del m
   await expect(page.getByTestId('fs-area-info')).toHaveCount(0);
   await page.getByTestId('offline-map').locator('canvas').click({ position: { x: 400, y: 260 } });
   await expect(page.getByTestId('fs-area-info')).toContainText('Pampa húmeda');
-  await page.getByTestId('fs-layers-btn').click();
-  await page.getByTestId('fs-layer-slope').click();
-  await expect(page.getByTestId('fs-layer-slope')).toHaveAttribute('aria-pressed', 'true');
+  // Elegir una capa cierra el menú solo (tapa buena parte del mapa); para mirar el estado se vuelve a abrir.
+  const fsMenu = async () => {
+    if ((await page.getByTestId('fs-layers-btn').getAttribute('aria-expanded')) !== 'true') await page.getByTestId('fs-layers-btn').click();
+  };
+  const fsPick = async (key: string) => {
+    await fsMenu();
+    await page.getByTestId(`fs-layer-${key}`).click();
+    await expect(page.getByTestId(`fs-layer-${key}`)).toHaveCount(0);
+  };
+  const fsPressed = async (key: string, on: boolean) => {
+    await fsMenu();
+    await expect(page.getByTestId(`fs-layer-${key}`)).toHaveAttribute('aria-pressed', String(on));
+  };
+  await fsPick('slope');
+  await fsPressed('slope', true);
   // Relieve y curvas de nivel están en el mismo menú y se SUMAN: prenderlas o apagarlas no toca la capa de avalancha (ni las otras).
-  await expect(page.getByTestId('fs-layer-hillshade')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('fs-layer-contours')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('fs-layer-hillshade').click();
-  await expect(page.getByTestId('fs-layer-hillshade')).toHaveAttribute('aria-pressed', 'false');
-  await page.getByTestId('fs-layer-contours').click();
-  await expect(page.getByTestId('fs-layer-contours')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByTestId('fs-layer-slope')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('fs-layer-ecoregions')).toHaveAttribute('aria-pressed', 'false');
-  await page.getByTestId('fs-layer-hillshade').click();
-  await page.getByTestId('fs-layer-contours').click();
-  await expect(page.getByTestId('fs-layer-hillshade')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('fs-layer-contours')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('fs-layer-slope')).toHaveAttribute('aria-pressed', 'true');
+  await fsPressed('hillshade', true);
+  await fsPressed('contours', true);
+  await fsPick('hillshade');
+  await fsPressed('hillshade', false);
+  await fsPick('contours');
+  await fsPressed('contours', false);
+  await fsPressed('slope', true);
+  await fsPressed('ecoregions', false);
+  await fsPick('hillshade');
+  await fsPick('contours');
+  await fsPressed('hillshade', true);
+  await fsPressed('contours', true);
+  await fsPressed('slope', true);
+  await page.getByTestId('fs-layers-btn').click();
   // El cartel de avalancha se cierra con su cruz.
   await expect(page.getByTestId('fs-slope-legend')).toBeVisible();
   await page.getByTestId('fs-slope-close').click();
   await expect(page.getByTestId('fs-slope-legend')).toHaveCount(0);
-  await expect(page.getByTestId('fs-layer-ecoregions')).toHaveAttribute('aria-pressed', 'false');
-  await page.getByTestId('fs-layer-ecoregions').click();
-  // El menú de capas (con la leyenda de colores) tapa parte del mapa: se cierra antes de tocarlo.
-  await page.getByTestId('fs-layers-btn').click();
+  await fsPressed('ecoregions', false);
+  await fsPick('ecoregions');
   await page.getByTestId('offline-map').locator('canvas').click({ position: { x: 480, y: 300 } });
   await expect(page.getByTestId('fs-area-info')).toContainText('Pampa húmeda');
   await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();

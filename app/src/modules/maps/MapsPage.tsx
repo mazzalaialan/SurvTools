@@ -361,6 +361,11 @@ export function MapsPage() {
 
   const mb = (bytes: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: bytes < 10 * 1024 * 1024 ? 1 : 0 }).format(bytes / 1024 / 1024);
   const setLayer = (key: keyof MapLayers, on: boolean) => void update({ mapLayers: withLayer(layers, key, on) });
+  // En pantalla completa el menú de capas (con la leyenda) tapa buena parte del mapa: se cierra solo al elegir una capa (pedido del dueño, 2026-12-03).
+  const pickFsLayer = (key: keyof MapLayers) => {
+    setLayer(key, !layers[key]);
+    setLayersOpen(false);
+  };
 
   function openPanel() {
     setMessage(null);
@@ -619,13 +624,13 @@ export function MapsPage() {
               {/* El relieve y las curvas de nivel se SUMAN a cualquier otra capa; las otras tres se pisan entre sí (una a la vez). */}
               <p className="maps-layers-group">{t('maps.fsLayersTogether')}</p>
               {FS_TOGETHER_LAYERS.map((key) => (
-                <button key={key} type="button" className="chip" aria-pressed={layers[key]} onClick={() => setLayer(key, !layers[key])} data-testid={`fs-layer-${key}`}>
+                <button key={key} type="button" className="chip" aria-pressed={layers[key]} onClick={() => pickFsLayer(key)} data-testid={`fs-layer-${key}`}>
                   {t(`maps.layer.${key}`)}
                 </button>
               ))}
               <p className="maps-layers-group">{t('maps.fsLayersExclusive')}</p>
               {EXCLUSIVE_LAYERS.map((key) => (
-                <button key={key} type="button" className="chip" aria-pressed={layers[key]} onClick={() => setLayer(key, !layers[key])} data-testid={`fs-layer-${key}`}>
+                <button key={key} type="button" className="chip" aria-pressed={layers[key]} onClick={() => pickFsLayer(key)} data-testid={`fs-layer-${key}`}>
                   {t(`maps.layer.${key}`)}
                 </button>
               ))}
