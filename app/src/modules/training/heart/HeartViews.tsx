@@ -133,7 +133,7 @@ export function LiveHeartTile() {
       >
         <span className="live-label">
           {t('heartBand.pulse')}
-          {z ? ` · ${t('heartBand.zone', { n: z })}` : ''}
+          {z ? ` · ${t(`tools.zones.z${z}`)}` : ''}
         </span>
         <span className="live-value" data-testid="live-hr-value">
           {bpm !== null && <Beat at={band.at} size={18} />}
@@ -193,7 +193,7 @@ const fmtMin = (s: number) => {
 
 /** Gráfico del pulso en el tiempo (los huecos sin banda quedan cortados) y el tiempo en cada zona. Al tocarlo, el pulso de ese momento. */
 export function HeartChart({ series, live = false }: { series: number[] | undefined; live?: boolean }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const info = useHrZones();
   const { zones, estimated } = info;
   const chart = useMemo(() => {
@@ -218,11 +218,11 @@ export function HeartChart({ series, live = false }: { series: number[] | undefi
         points={chart.xy}
         label={t('heartBand.chart')}
         testId="hr-chart"
-        readout={(i) => {
-          const [s, bpm] = chart.pts[i]!;
-          const clock = new Date(s * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
-          const text = live ? t('heartBand.atLive', { bpm, clock }) : t('heartBand.at', { bpm, clock, time: fmtMin(s - chart.t0) });
-          return zones ? `${text} · ${t('heartBand.zone', { n: zoneOf(bpm, zones) })}` : text;
+        readout={(i) => `${chart.pts[i]![1]} ${t('training.bpm')}`}
+        badge={(i) => {
+          if (!zones) return null;
+          const n = zoneOf(chart.pts[i]![1], zones);
+          return { text: t(`tools.zones.z${n}`), color: ZONE_COLORS[n - 1]! };
         }}
         caption={t(live ? 'heartBand.rangeLive' : 'heartBand.range', { min: chart.min, max: chart.max, avg: sum.avg, time: fmtMin(chart.spanS) })}
       >
@@ -240,8 +240,8 @@ export function HeartChart({ series, live = false }: { series: number[] | undefi
             const pct = sum.coveredS ? Math.round((s / sum.coveredS) * 100) : 0;
             return (
               <div key={z.n} className="row" style={{ gap: '0.5rem', alignItems: 'center', fontSize: '0.85rem' }}>
-                <span style={{ minWidth: '7.5rem' }}>
-                  {t('heartBand.zone', { n: z.n })} ({z.fromBpm}–{z.toBpm})
+                <span style={{ minWidth: '9.5rem' }} title={t('heartBand.zone', { n: z.n })}>
+                  {t(`tools.zones.z${z.n}`)} ({z.fromBpm}–{z.toBpm})
                 </span>
                 <span style={{ flex: 1, background: 'var(--surface-2, rgba(127,127,127,0.15))', borderRadius: 4, height: 10, overflow: 'hidden' }}>
                   <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: ZONE_COLORS[i] }} />

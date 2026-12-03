@@ -102,7 +102,7 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   await page.getByTestId('hrb-rest').fill('60');
   await page.getByTestId('hrb-rest').blur();
   await expect(page.getByTestId('hrb-max-info')).toHaveText('Máximo: 190 lpm, cargado por vos.');
-  await expect(page.getByText(/Zona 2/).first()).toBeVisible();
+  await expect(page.getByText(/Zona 2|Base aeróbica/).first()).toBeVisible();
 
   // Grabar una sesión: el pulso aparece en la pantalla en vivo y se guarda con el recorrido.
   await page.goto('/#/training/workouts');
@@ -128,7 +128,7 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   const detail = page.getByRole('dialog', { name: 'Pulso de la sesión' });
   await expect(detail.getByTestId('hr-detail')).toContainText('165 lpm');
   await expect(detail.getByTestId('hr-chart')).toBeVisible();
-  await expect(detail.getByTestId('hr-zone-bars')).toContainText('Zona 4');
+  await expect(detail.getByTestId('hr-zone-bars')).toContainText('Umbral anaeróbico (');
   await detail.getByRole('button', { name: 'Cerrar' }).click();
   await expect(detail).toBeHidden();
   await page.getByTestId('live-finish').click();
@@ -139,10 +139,10 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   // Resumen: promedio, máximo, gráfico y zonas.
   await expect(page.getByTestId('workout-stats')).toContainText('165 lpm');
   await expect(page.getByTestId('hr-chart')).toBeVisible();
-  await expect(page.getByTestId('hr-zone-bars')).toContainText('Zona 4');
-  // Tocar el gráfico (a la derecha, el final) muestra el pulso de ese momento con su zona.
+  await expect(page.getByTestId('hr-zone-bars')).toContainText('Umbral anaeróbico (');
+  // Tocar el gráfico (a la derecha, el final) muestra el pulso de ese momento y su zona, con su nombre y su color.
   const scrub = page.getByTestId('hr-chart-scrub');
   const box = (await scrub.boundingBox())!;
   await scrub.click({ position: { x: box.width - 1, y: box.height / 2 } });
-  await expect(page.getByTestId('hr-chart-at')).toContainText(/^165 lpm a los \d+:\d\d min \(.+\) · Zona 4$/);
+  await expect(page.getByTestId('hr-chart-at')).toHaveText('165 lpmUmbral anaeróbico');
 });

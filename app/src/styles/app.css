@@ -3544,6 +3544,22 @@ a.module-card:active {
   font-variant-numeric: tabular-nums;
 }
 
+.chart-readout-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Etiqueta de la zona: el color de la zona y texto oscuro, que se lee sobre todos (del celeste al rojo). */
+.chart-chip {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  color: #10161d;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .chart-readout .icon-btn {
   width: 36px;
   height: 36px;

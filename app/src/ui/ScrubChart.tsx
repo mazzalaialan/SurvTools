@@ -24,6 +24,8 @@ interface Props {
   points: ScrubPoint[];
   /** Lo que se lee del punto elegido (por ejemplo «1.234 m a 3,2 km del inicio»). */
   readout: (i: number) => string;
+  /** Una etiqueta de color al lado del valor (por ejemplo la zona de pulso). */
+  badge?: (i: number) => { text: string; color: string } | null;
   /** El pie del gráfico cuando no hay ningún punto elegido. */
   caption: ReactNode;
   label: string;
@@ -39,11 +41,13 @@ interface Props {
  * punto y abajo se lee el valor de ese lugar. El dedo de arriba hacia abajo sigue moviendo la pantalla. Con el teclado: flechas para moverse
  * (con Mayúsculas, de a 10) y Escape para quitar la marca.
  */
-export function ScrubChart({ points, readout, caption, label, testId, children, W = 300, H = 80 }: Props) {
+export function ScrubChart({ points, readout, badge, caption, label, testId, children, W = 300, H = 80 }: Props) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState<number | null>(null);
   const sel = picked === null || !points.length ? null : Math.min(picked, points.length - 1);
   const p = sel === null ? null : points[sel]!;
+  const chip = sel === null ? null : (badge?.(sel) ?? null);
+  const text = sel === null ? undefined : chip ? `${readout(sel)} · ${chip.text}` : readout(sel);
 
   const pick = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -72,7 +76,7 @@ export function ScrubChart({ points, readout, caption, label, testId, children, 
         aria-valuemin={0}
         aria-valuemax={Math.max(0, points.length - 1)}
         aria-valuenow={sel ?? 0}
-        aria-valuetext={sel === null ? undefined : readout(sel)}
+        aria-valuetext={text}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture?.(e.pointerId);
           pick(e);
@@ -93,7 +97,14 @@ export function ScrubChart({ points, readout, caption, label, testId, children, 
         <figcaption className="hint">{caption}</figcaption>
       ) : (
         <figcaption className="chart-readout" data-testid={`${testId}-at`}>
-          <span>{readout(sel)}</span>
+          <span className="chart-readout-text">
+            {readout(sel)}
+            {chip && (
+              <span className="chart-chip" style={{ background: chip.color }}>
+                {chip.text}
+              </span>
+            )}
+          </span>
           <button type="button" className="icon-btn" aria-label={t('common.close')} onClick={() => setPicked(null)}>
             <X size={16} aria-hidden="true" />
           </button>
