@@ -37,6 +37,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
      - Montevideo (columnas `coliformes` y `enterococos` del mismo CSV que ya se lee);
      - CETESB SP.
    - **Enfermedades por vectores:** dengue, fiebre amarilla, chikungunya, zika, leishmaniasis y similares, como riesgo por zona (fuentes por investigar: boletines epidemiológicos de cada país).
+     - Para analizar para dengue (las pasó el dueño el 2026-12-03, sin revisar): el mapa de riesgo local de brote del Ministerio de Salud y el IGN, https://riesgo.ign.gob.ar/riesgo_dengue.html, y su nota, https://www.argentina.gob.ar/noticias/salud-desarrolla-un-mapa-que-permite-anticipar-el-riesgo-local-de-brote-de-dengue. Ver formato (WMS o GeoJSON), frecuencia, cobertura y licencia.
    - Para decidir con el dueño: umbrales y colores de cada fuente (siempre con el texto del organismo), si van en la capa «Alertas biológicas» o en subcapas, y si el aviso push los incluye.
 3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.
 4. **Nudos:**
