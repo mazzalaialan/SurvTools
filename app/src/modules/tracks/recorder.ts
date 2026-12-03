@@ -8,6 +8,7 @@ import type { Id, Track, VehicleKind, WorkoutKind } from '@/core/model/types';
 import { isUnlocked } from '@/core/security/session';
 import { useMedical } from '@/modules/firstAid/medicalStore';
 import { workoutFromRecording } from '@/modules/training/store';
+import { appendSample, heartSummary, trimHeart } from '@/modules/training/heart/hr';
 import { useTraining } from '@/modules/training/store';
 import type { IntervalPlan } from '@/modules/training/intervals';
 import { analyzeRecording } from '@/modules/training/stats';
@@ -76,6 +77,8 @@ interface RecorderState {
   setActivity: (kind: WorkoutKind | null, packKg?: number | null) => void;
   /** Marca una vuelta (botón de la pantalla en vivo): guarda el tiempo y la distancia acumulados. */
   lap: () => void;
+  /** Pulso de la banda (training/heart/band.ts): mientras se graba (no en pausa) suma una muestra cada 5 s al recorrido. */
+  heart: (bpm: number, atMs?: number) => void;
 }
 
 const IDLE = { status: 'idle', track: null, elapsedMs: 0, since: null, error: null, warned: false, gapS: null, gapFrom: null, gapTo: null, gapJoined: null, accuracy: null, lastFixAt: null, fix: null, lastWorkoutId: null } as const;
@@ -243,6 +246,13 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     void persist();
   },
 
+  heart(bpm, atMs = Date.now()) {
+    const s = get();
+    if (s.status !== 'recording' || !s.track || s.track.vehicle) return;
+    const next = appendSample(s.track.heart, atMs / 1000, bpm);
+    if (next !== s.track.heart) set({ track: { ...s.track, heart: next } });
+  },
+
   async finish(name, opts) {
     if (!get().track) return null;
     await stopWatch();
@@ -250,7 +260,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     if (!s0.track) return null;
     // Recortar los descansos elegidos: fuera los puntos de adentro y su tiempo de la duración.
     const trim = opts?.trim ?? [];
-    const s = trim.length ? { ...s0, track: { ...s0.track, segments: trimIdle(s0.track.segments, trim) } } : s0;
+    const s = trim.length ? { ...s0, track: { ...s0.track, segments: trimIdle(s0.track.segments, trim), ...(s0.track.heart ? { heart: trimHeart(s0.track.heart, trim) } : {}) } } : s0;
     const track = s.track!;
     const durationS = Math.max(0, elapsedS(s0) - idleSeconds(trim));
     const finalName = name?.trim() || track.name;
@@ -273,7 +283,13 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     await useTracks.getState().saveTrack(done);
     if (kind && stats) {
       const me = [...useMedical.getState().profiles.values()].find((p) => p.isMe);
-      const workout = { ...workoutFromRecording(kind, finalName, done, stats, Date.parse(track.createdAt), me?.weightKg ?? opts?.weightKg ?? null, packKg), intervals: track.intervals ?? null, laps: track.laps ?? [] };
+      const hr = heartSummary(done.heart);
+      const workout = {
+        ...workoutFromRecording(kind, finalName, done, stats, Date.parse(track.createdAt), me?.weightKg ?? opts?.weightKg ?? null, packKg),
+        intervals: track.intervals ?? null,
+        laps: track.laps ?? [],
+        ...(hr ? { avgHr: hr.avg, maxHr: hr.max } : {}),
+      };
       const saved = await useTraining.getState().saveWorkout(workout);
       set({ lastWorkoutId: workout.id });
       // El clima se agrega después, sin demorar: si hay internet, queda en la actividad.

@@ -2,6 +2,7 @@ import { newEntity } from '@/core/model/entity';
 import type { Track, Workout, WorkoutKind } from '@/core/model/types';
 import { GpxError, parseGpx, simplify, type ParsedTrack, type TrackPoint } from '@/modules/tracks/gpx';
 import { analyzeRecording } from './stats';
+import { hrAt } from './heart/hr';
 import { workoutFromRecording } from './store';
 
 /**
@@ -19,21 +20,27 @@ export interface ExportActivity {
   /** Inicio (ISO), por si los puntos no traen hora. */
   startedAt: string;
   segments: TrackPoint[][];
+  /** Pulso de la banda (Track.heart): cada punto lleva el de la muestra más cercana en el tiempo. */
+  heart?: number[];
 }
 
-/** GPX 1.1 con tracks, altura y hora de cada punto cuando la hay. */
+/** GPX 1.1 con tracks, altura y hora de cada punto cuando la hay, y el pulso (extensión de Garmin, la que leen Strava y casi todas). */
 export function toGpx(a: ExportActivity): string {
   const segs = a.segments
     .filter((s) => s.length > 0)
     .map((s) => {
       const pts = s
-        .map((p) => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[2] !== null ? `<ele>${Math.round(p[2] * 10) / 10}</ele>` : ''}${p[3] !== undefined ? `<time>${iso(p[3])}</time>` : ''}</trkpt>`)
+        .map((p) => {
+          const hr = p[3] !== undefined ? hrAt(a.heart, p[3]) : null;
+          const ext = hr !== null ? `<extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>${hr}</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>` : '';
+          return `<trkpt lat="${p[0]}" lon="${p[1]}">${p[2] !== null ? `<ele>${Math.round(p[2] * 10) / 10}</ele>` : ''}${p[3] !== undefined ? `<time>${iso(p[3])}</time>` : ''}${ext}</trkpt>`;
+        })
         .join('\n      ');
       return `    <trkseg>\n      ${pts}\n    </trkseg>`;
     })
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="VikArg" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="VikArg" xmlns="http://www.topografix.com/GPX/1/1"${a.heart?.length ? ' xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"' : ''}>
   <metadata><name>${esc(a.name)}</name><time>${esc(a.startedAt)}</time></metadata>
   <trk>
     <name>${esc(a.name)}</name>
@@ -43,6 +50,11 @@ ${segs}
 </gpx>
 `;
 }
+
+const tcxHr = (heart: number[] | undefined, t: number | undefined): string => {
+  const hr = t !== undefined ? hrAt(heart, t) : null;
+  return hr !== null ? `<HeartRateBpm><Value>${hr}</Value></HeartRateBpm>` : '';
+};
 
 /** El deporte que entiende TCX (Garmin): Running, Biking u Other. */
 function tcxSport(kind: string): 'Running' | 'Biking' | 'Other' {
@@ -59,7 +71,7 @@ export function toTcx(a: ExportActivity, totals: { totalS: number; distanceM: nu
       const pts = s
         .map(
           (p, i) =>
-            `<Trackpoint><Time>${iso(p[3] ?? Math.round(Date.parse(a.startedAt) / 1000) + i)}</Time><Position><LatitudeDegrees>${p[0]}</LatitudeDegrees><LongitudeDegrees>${p[1]}</LongitudeDegrees></Position>${p[2] !== null ? `<AltitudeMeters>${Math.round(p[2] * 10) / 10}</AltitudeMeters>` : ''}</Trackpoint>`,
+            `<Trackpoint><Time>${iso(p[3] ?? Math.round(Date.parse(a.startedAt) / 1000) + i)}</Time><Position><LatitudeDegrees>${p[0]}</LatitudeDegrees><LongitudeDegrees>${p[1]}</LongitudeDegrees></Position>${p[2] !== null ? `<AltitudeMeters>${Math.round(p[2] * 10) / 10}</AltitudeMeters>` : ''}${tcxHr(a.heart, p[3])}</Trackpoint>`,
         )
         .join('\n          ');
       return `        <Track>\n          ${pts}\n        </Track>`;

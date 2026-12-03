@@ -12,6 +12,7 @@ import { ACTIVITIES, ACTIVITY_KINDS } from './activities';
 import { calories } from './energy';
 import { useBodyWeight, useTrainingFormat } from './format';
 import { LapTable } from './LapTable';
+import { LiveHeartTile } from './heart/HeartViews';
 import { LiveShareCard } from './LiveShareCard';
 import { beep, buzz, say } from './cues';
 import { advance, type RunState } from './intervals';
@@ -152,6 +153,7 @@ export function LivePage() {
           <span className="live-label">{t('training.live.calories')}</span>
           <span className="live-value">{kcal === null ? '—' : f.kcal(kcal)}</span>
         </div>
+        <LiveHeartTile />
       </div>
       {!weight && (
         <p className="hint" style={{ margin: 0 }}>

@@ -663,6 +663,8 @@ export interface Track extends BaseEntity {
   laps?: LapMark[];
   /** Cortes de la grabación (pantalla apagada). */
   gaps?: TrackGap[];
+  /** Pulso de la banda durante la grabación: [hora (s desde 1970), pulso, hora, pulso, …], una muestra cada 5 s (ver training/heart/hr.ts). */
+  heart?: number[];
   name: string;
   desc: string;
   /** De dónde salió ("Wikiloc", o el nombre del archivo). */

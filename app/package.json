@@ -25,6 +25,7 @@
     "assets:ios": "node scripts/generate-ios-assets.mjs"
   },
   "dependencies": {
+    "@capacitor-community/bluetooth-le": "8.4.0",
     "@capacitor-community/file-opener": "8.0.1",
     "@capacitor-community/text-to-speech": "8.0.2",
     "@capacitor/android": "8.6.2",

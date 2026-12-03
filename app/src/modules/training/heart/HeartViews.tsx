@@ -1,0 +1,184 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Bluetooth, BluetoothOff, HeartPulse } from 'lucide-react';
+import { useSettings } from '@/core/settings/settings';
+import { useRecorder } from '@/modules/tracks/recorder';
+import { useMedical } from '@/modules/firstAid/medicalStore';
+import { hrZones, maxHrFromAge, type HrZone } from '../tools';
+import { bandSupported, freshBpm, useBand } from './band';
+import { heartRuns, heartSummary, zoneOf } from './hr';
+
+/** Colores de las cinco zonas (de suave a fuerte), los mismos en la pantalla en vivo, el gráfico y las barras. */
+export const ZONE_COLORS = ['#7aa6c2', '#5fae6e', '#d9b526', '#e98a2f', '#d8483b'];
+
+/** Zonas con el máximo y el reposo de Ajustes o, si no hay máximo, el estimado por la edad de la ficha «Yo». */
+export function useHrZones(): { zones: HrZone[] | null; estimated: boolean } {
+  const max = useSettings((s) => s.settings.hrMax);
+  const rest = useSettings((s) => s.settings.hrRest);
+  const profiles = useMedical((s) => s.profiles);
+  return useMemo(() => {
+    if (max) return { zones: hrZones(max, rest), estimated: false };
+    const me = [...profiles.values()].find((p) => p.isMe);
+    const age = me?.birthDate ? Math.floor((Date.now() - Date.parse(me.birthDate)) / (365.25 * 86_400_000)) : null;
+    const est = age ? maxHrFromAge(age) : null;
+    return { zones: est ? hrZones(est, rest) : null, estimated: true };
+  }, [max, rest, profiles]);
+}
+
+/** Vuelve a dibujar cada segundo (para que el pulso viejo se apague solo). */
+function useSecond(on: boolean): number {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!on) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [on]);
+  return now;
+}
+
+/** Conectar, reconectando o cortar la banda, con el error si lo hubo. */
+export function BandControls({ compact = false }: { compact?: boolean }) {
+  const { t } = useTranslation();
+  const { status, error, battery, connect, reconnect, disconnect } = useBand();
+  const saved = useSettings((s) => s.settings.hrBand);
+  if (!bandSupported()) return <p className="hint" style={{ margin: 0 }} data-testid="hr-unsupported">{t('heartBand.unsupported')}</p>;
+  const busy = status === 'connecting';
+  return (
+    <div className="stack" style={{ gap: '0.4rem' }}>
+      <div className="row wrap">
+        {status === 'off' && saved && (
+          <button className="btn" type="button" onClick={() => void reconnect()} data-testid="hr-reconnect">
+            <Bluetooth size={18} /> {t('heartBand.reconnect', { name: saved.name || t('heartBand.band') })}
+          </button>
+        )}
+        {(status === 'off' || busy) && (
+          <button className={saved ? 'btn' : 'btn btn-primary'} type="button" disabled={busy} onClick={() => void connect()} data-testid="hr-connect">
+            <HeartPulse size={18} /> {busy ? t('heartBand.connecting') : saved ? t('heartBand.other') : t('heartBand.connect')}
+          </button>
+        )}
+        {(status === 'connected' || status === 'reconnecting') && (
+          <button className="btn" type="button" onClick={() => void disconnect()} data-testid="hr-disconnect">
+            <BluetoothOff size={18} /> {t('heartBand.disconnect')}
+          </button>
+        )}
+        {!compact && status === 'off' && saved && (
+          <button className="btn" type="button" onClick={() => void disconnect(true)} data-testid="hr-forget">
+            {t('heartBand.forget')}
+          </button>
+        )}
+      </div>
+      {status === 'reconnecting' && <p className="hint" style={{ margin: 0 }} data-testid="hr-reconnecting">{t('heartBand.reconnecting')}</p>}
+      {status === 'connected' && !compact && (
+        <p className="hint" style={{ margin: 0 }}>
+          {t('heartBand.connected', { name: saved?.name || t('heartBand.band') })}
+          {battery !== null ? ` · ${t('heartBand.battery', { pct: battery })}` : ''}
+        </p>
+      )}
+      {error && error !== 'cancelled' && <p className="hint" style={{ margin: 0 }} role="alert" data-testid="hr-error">{t(`heartBand.error.${error}`)}</p>}
+    </div>
+  );
+}
+
+/** Grabaciones en las que ya se intentó conectar sola la banda guardada (una vez por grabación: si la cortás, queda cortada). */
+const autoTried = new Set<string>();
+
+/** El pulso de ahora para la pantalla en vivo de una sesión: número, zona y, sin banda, el botón para conectarla. */
+export function LiveHeartTile() {
+  const { t } = useTranslation();
+  const band = useBand();
+  const trackId = useRecorder((s) => s.track?.id ?? null);
+  const saved = useSettings((s) => s.settings.hrBand);
+  useEffect(() => {
+    if (!trackId || !saved || autoTried.has(trackId) || useBand.getState().status !== 'off') return;
+    autoTried.add(trackId);
+    void useBand.getState().reconnect();
+  }, [trackId, saved]);
+  const now = useSecond(band.status !== 'off');
+  const { zones } = useHrZones();
+  const bpm = freshBpm(band, now);
+  if (band.status === 'off') {
+    return (
+      <div className="live-tile" style={{ gridColumn: '1 / -1' }}>
+        <span className="live-label">{t('heartBand.pulse')}</span>
+        <BandControls compact />
+      </div>
+    );
+  }
+  const z = bpm !== null && zones ? zoneOf(bpm, zones) : null;
+  return (
+    <div className="live-tile" style={{ gridColumn: '1 / -1', ...(z ? { boxShadow: `inset 6px 0 0 ${ZONE_COLORS[z - 1]}` } : {}) }} data-testid="live-hr">
+      <span className="live-label">
+        {t('heartBand.pulse')}
+        {z ? ` · ${t('heartBand.zone', { n: z })}` : ''}
+      </span>
+      <span className="live-value" data-testid="live-hr-value">
+        {bpm !== null ? `${bpm} ${t('training.bpm')}` : band.noContact ? t('heartBand.noContact') : band.status === 'reconnecting' ? t('heartBand.lost') : '—'}
+      </span>
+    </div>
+  );
+}
+
+const fmtMin = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+/** Gráfico del pulso en el tiempo (los huecos sin banda quedan cortados) y el tiempo en cada zona. */
+export function HeartChart({ series, live = false }: { series: number[] | undefined; live?: boolean }) {
+  const { t } = useTranslation();
+  const { zones, estimated } = useHrZones();
+  const chart = useMemo(() => {
+    const runs = heartRuns(series);
+    const pts = runs.flat();
+    if (pts.length < 2) return null;
+    const t0 = pts[0]![0], t1 = pts.at(-1)![0];
+    const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
+    const min = Math.max(30, lo - 5), max = hi + 5;
+    const W = 300, H = 80;
+    const x = (s: number) => (((s - t0) / Math.max(1, t1 - t0)) * W).toFixed(1);
+    const y = (b: number) => (H - ((b - min) / Math.max(1, max - min)) * (H - 6) - 3).toFixed(1);
+    const bands = zones ? zones.map((z) => ({ n: z.n, y0: Number(y(Math.min(max, z.toBpm))), y1: Number(y(Math.max(min, z.fromBpm))) })).filter((b) => b.y1 > b.y0) : [];
+    return { lines: runs.filter((r) => r.length > 1).map((r) => r.map(([s, b]) => `${x(s)},${y(b)}`).join(' ')), min: lo, max: hi, spanS: t1 - t0, bands };
+  }, [series, zones]);
+  const sum = useMemo(() => heartSummary(series, zones), [series, zones]);
+  if (!chart || !sum) return null;
+  return (
+    <figure className="track-profile" data-testid="hr-chart" style={{ margin: 0 }}>
+      <svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={t('heartBand.chart')}>
+        {chart.bands.map((b) => (
+          <rect key={b.n} x={0} width={300} y={b.y0} height={b.y1 - b.y0} fill={ZONE_COLORS[b.n - 1]} opacity={0.14} />
+        ))}
+        {chart.lines.map((l, i) => (
+          <polyline key={i} points={l} fill="none" stroke="#d8483b" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
+      <figcaption className="hint">
+        {t(live ? 'heartBand.rangeLive' : 'heartBand.range', { min: chart.min, max: chart.max, avg: sum.avg, time: fmtMin(chart.spanS) })}
+      </figcaption>
+      {sum.zoneS && zones && (
+        <div className="stack" style={{ gap: '0.2rem', marginTop: '0.4rem' }} data-testid="hr-zone-bars">
+          {zones.map((z, i) => {
+            const s = sum.zoneS![i]!;
+            const pct = sum.coveredS ? Math.round((s / sum.coveredS) * 100) : 0;
+            return (
+              <div key={z.n} className="row" style={{ gap: '0.5rem', alignItems: 'center', fontSize: '0.85rem' }}>
+                <span style={{ minWidth: '7.5rem' }}>
+                  {t('heartBand.zone', { n: z.n })} ({z.fromBpm}–{z.toBpm})
+                </span>
+                <span style={{ flex: 1, background: 'var(--surface-2, rgba(127,127,127,0.15))', borderRadius: 4, height: 10, overflow: 'hidden' }}>
+                  <span style={{ display: 'block', width: `${pct}%`, height: '100%', background: ZONE_COLORS[i] }} />
+                </span>
+                <span style={{ minWidth: '5.5rem', textAlign: 'right' }}>
+                  {fmtMin(s)} · {pct} %
+                </span>
+              </div>
+            );
+          })}
+          {estimated && (
+            <p className="hint" style={{ margin: 0 }}>
+              {t('heartBand.zonesEstimated')} <Link to="/training/heart">{t('heartBand.zonesSet')}</Link>
+            </p>
+          )}
+        </div>
+      )}
+    </figure>
+  );
+}

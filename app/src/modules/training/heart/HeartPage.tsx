@@ -1,0 +1,102 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { useWakeLock } from '@/core/power/useWakeLock';
+import { useSettings } from '@/core/settings/settings';
+import { useRecorder } from '@/modules/tracks/recorder';
+import { freshBpm, useBand } from './band';
+import { appendSample, zoneOf } from './hr';
+import { BandControls, HeartChart, useHrZones, ZONE_COLORS } from './HeartViews';
+
+/** Cuánto se ve en el gráfico de esta pantalla (sin grabar no se guarda nada: es solo para mirar). */
+const WINDOW_S = 10 * 60;
+
+/**
+ * «Pulso en vivo» (pedido del dueño, 2026-12-02): conectar la banda y ver el pulso y la zona sin grabar un recorrido, con un gráfico de los
+ * últimos 10 minutos. Los números de las zonas (máximo y reposo) se guardan acá y valen también para el resumen de cada sesión.
+ */
+export function HeartPage() {
+  const { t } = useTranslation();
+  const band = useBand();
+  const recording = useRecorder((s) => s.status !== 'idle');
+  const { zones, estimated } = useHrZones();
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+  const [now, setNow] = useState(Date.now());
+  const [series, setSeries] = useState<number[]>([]);
+  const lastAt = useRef<number | null>(null);
+  useWakeLock(band.status === 'connected');
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  // Una muestra por segundo para el gráfico, solo en memoria.
+  useEffect(() => {
+    if (band.at === null || band.bpm === null || band.at === lastAt.current) return;
+    lastAt.current = band.at;
+    const s = band.at / 1000;
+    setSeries((prev) => {
+      const next = appendSample(prev, s, band.bpm!, 1);
+      let cut = 0;
+      while (cut < next.length && next[cut]! < s - WINDOW_S) cut += 2;
+      return cut ? next.slice(cut) : next;
+    });
+  }, [band.at, band.bpm]);
+
+  const bpm = freshBpm(band, now);
+  const z = bpm !== null && zones ? zoneOf(bpm, zones) : null;
+  const num = (v: string): number | null => {
+    const n = Math.round(Number(v));
+    return v.trim() && n > 0 ? n : null;
+  };
+
+  return (
+    <div className="stack">
+      <section className="card stack" style={{ alignItems: 'center', textAlign: 'center' }}>
+        <p className="live-clock" data-testid="hr-now" style={{ margin: 0, ...(z ? { color: ZONE_COLORS[z - 1] } : {}) }}>
+          {bpm !== null ? bpm : '—'}
+        </p>
+        <p style={{ margin: 0 }}>
+          {t('training.bpm')}
+          {z ? ` · ${t('heartBand.zone', { n: z })}: ${t(`tools.zones.z${z}`)}` : ''}
+        </p>
+        {band.noContact && <p className="hint" style={{ margin: 0 }}>{t('heartBand.noContactHint')}</p>}
+        <BandControls />
+      </section>
+
+      {series.length >= 4 && (
+        <section className="card stack">
+          <HeartChart series={series} live />
+        </section>
+      )}
+
+      {recording && (
+        <p className="hint" style={{ margin: 0 }}>
+          {t('heartBand.recordingNow')} <Link to="/training/live">{t('heartBand.toLive')}</Link>
+        </p>
+      )}
+
+      <section className="card stack">
+        <h2 className="section-title" style={{ margin: 0 }}>{t('heartBand.zonesTitle')}</h2>
+        <p className="hint" style={{ margin: 0 }}>{t(estimated ? (zones ? 'heartBand.zonesFromAge' : 'heartBand.zonesNeedAge') : 'heartBand.zonesFromMax')}</p>
+        <div className="row wrap">
+          <div className="field" style={{ flex: 1, minWidth: 110 }}>
+            <label htmlFor="hrb-max">{t('tools.zones.max')}</label>
+            <input id="hrb-max" className="input" inputMode="numeric" defaultValue={settings.hrMax ?? ''} placeholder={zones && estimated ? String(zones[4]!.toBpm) : ''} onBlur={(e) => void update({ hrMax: num(e.target.value) })} data-testid="hrb-max" />
+          </div>
+          <div className="field" style={{ flex: 1, minWidth: 110 }}>
+            <label htmlFor="hrb-rest">{t('tools.zones.rest')}</label>
+            <input id="hrb-rest" className="input" inputMode="numeric" defaultValue={settings.hrRest ?? ''} onBlur={(e) => void update({ hrRest: num(e.target.value) })} data-testid="hrb-rest" />
+          </div>
+        </div>
+      </section>
+
+      <section className="card stack">
+        <h2 className="section-title" style={{ margin: 0 }}>{t('heartBand.howTitle')}</h2>
+        <p className="hint" style={{ margin: 0 }}>{t('heartBand.how')}</p>
+        <p className="hint" style={{ margin: 0 }}>{t('heartBand.screenOff')}</p>
+      </section>
+    </div>
+  );
+}

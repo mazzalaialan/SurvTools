@@ -170,6 +170,14 @@ export interface Settings {
   trainingVoice: boolean;
   /** Cuenta regresiva antes de empezar a grabar una sesión (segundos; 0 = sin cuenta). */
   trainingCountdownS: number;
+  /**
+   * Banda de pulso por Bluetooth (perfil estándar de frecuencia cardíaca): la última conectada, para reconectarla sola. En la APK el id es
+   * la dirección de la banda; en la web, el identificador que da el navegador.
+   */
+  hrBand: { id: string; name: string } | null;
+  /** Pulso máximo y en reposo para las zonas (null: el máximo se estima por la edad de la ficha «Yo» y sin reposo). */
+  hrMax: number | null;
+  hrRest: number | null;
   /** Seguimiento en vivo en curso (ver modules/training/liveShare.ts): el código solo sirve para mandar posiciones y cortar ese enlace, que vence. */
   liveShare: { id: string; url: string; token: string; expiresAt: string; name: string; sentSeg: number; sentPt: number; lastSentAt: number | null; failing: boolean } | null;
   /** Equipo de entrenamiento (zapatillas, bici, bote) y su desgaste, también en el Inventario: se puede ocultar si no se usa. */
@@ -384,6 +392,9 @@ export const DEFAULT_SETTINGS: Settings = {
   recordChoice: '',
   trainingVoice: false,
   trainingCountdownS: 0,
+  hrBand: null,
+  hrMax: null,
+  hrRest: null,
   liveShare: null,
   trainingGear: true,
   heightCm: null,

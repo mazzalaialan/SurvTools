@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Download, Map as MapIcon, Pencil, Trash2 } from 'lucide-react';
 import { deliverFile } from '@/ui/files';
 import { ElevationProfile } from '@/modules/tracks/ElevationProfile';
+import { HeartChart } from './heart/HeartViews';
 import { useTracks } from '@/modules/tracks/store';
 import { useSettings } from '@/core/settings/settings';
 import { skyOf } from '@/modules/weather/forecast';
@@ -57,7 +58,7 @@ function WorkoutDetail({ id }: { id: string }) {
 
   async function exportAs(format: 'gpx' | 'tcx') {
     if (!track) return;
-    const a = { name: w.name, kind: w.kind, startedAt: w.startedAt, segments: track.segments };
+    const a = { name: w.name, kind: w.kind, startedAt: w.startedAt, segments: track.segments, heart: track.heart };
     const text = format === 'gpx' ? toGpx(a) : toTcx(a, w);
     const file = `${w.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'actividad'}.${format}`;
     try {
@@ -167,6 +168,7 @@ function WorkoutDetail({ id }: { id: string }) {
           )}
         </dl>
         {track && <ElevationProfile track={track} />}
+        {track?.heart && <HeartChart series={track.heart} />}
         {hasGps && (
           <div className="row-end wrap row-fill row-fill-first">
             <Link className="btn" to={`/orientation/maps?track=${w.trackId}`} data-testid="w-map">
