@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 
 /**
  * Escuchar la radio desde la app. Hay dos caminos, porque una app común no puede sintonizar el chip FM del teléfono (análisis en
@@ -36,14 +37,25 @@ export function openPhoneRadio(app: PhoneRadioApp): Promise<boolean> {
 }
 
 /**
- * Transmisión por internet de cada emisora de Radio Nacional, por su señal distintiva. Las URLs salen del reproductor oficial de cada
- * emisora (https://www.radionacional.com.ar/reproductor/reproductor_lraN_n.php). Se consultaron el 2026-12-03 y tres daban 404 ese día
- * (LRA 4, LRA 12 y LRA 19): se dejan igual, porque el error se muestra al tocar. El sitio no declara una licencia ni «derechos reservados»,
- * así que se usa con crédito visible (CLAUDE.md, política de datos). La mayoría siguen el patrón sc_radN; las excepciones vienen anotadas.
- * LRA 343 (Neuquén) no tiene reproductor propio.
+ * Transmisiones por internet, por país: la URL de cada emisora (por señal distintiva o por ciudad), o una sola para todo el país cuando la red
+ * transmite lo mismo en todas partes. `source` es el crédito que se muestra (CLAUDE.md, política de datos: sin licencia declarada, se usa con
+ * crédito). De dónde sale cada URL y cuándo se verificó: docs/FUENTES-DE-DATOS.md.
  */
-const STREAM_BASE = 'https://sa.mp3.icecast.magma.edge-access.net/sc_rad';
-const STREAM_ID: Record<string, number> = {
+interface StreamRule {
+  source: string;
+  byCall?: Record<string, string>;
+  byCity?: Record<string, string>;
+  all?: string;
+}
+
+/**
+ * Argentina: cada emisora de Radio Nacional tiene su transmisión, sacada del reproductor oficial
+ * (https://www.radionacional.com.ar/reproductor/reproductor_lraN_n.php). Se consultó el 2026-12-03: ese día daban 404 LRA 4, LRA 12 y LRA 19.
+ * Se dejan igual, porque si falla el error se muestra al tocar. La mayoría siguen el patrón sc_radN y las excepciones están anotadas. LRA 343
+ * (Neuquén) no tiene reproductor propio.
+ */
+const RN_AR = 'https://sa.mp3.icecast.magma.edge-access.net/sc_rad';
+const AR_IDS: Record<string, number> = {
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 53, 54, 55, 57, 58, 59].map((n) => [`LRA ${n}`, n])),
   'LRA 25': 72, // Tartagal
   'LRA 42': 31, // Gualeguaychú
@@ -52,11 +64,59 @@ const STREAM_ID: Record<string, number> = {
   'LRA 56': 34, // Perito Moreno
 };
 
-/** URL de la transmisión por internet de una emisora de Radio Nacional (solo Argentina), o null si no tiene. */
-export function streamUrl(country: string, call: string): string | null {
-  if (country !== 'AR') return null;
-  const id = STREAM_ID[call];
-  return id === undefined ? null : `${STREAM_BASE}${id}`;
+/**
+ * Chile: Radio Bío-Bío no tiene una señal nacional, sino 8 zonas. Las URLs salen del reproductor oficial
+ * (https://vivo.biobiochile.cl/player/includes/main_ads.js), que pasa por redirector.dps.live; acá va el destino final, en MP3. Cada
+ * emisora suena con la señal de su zona si es una de las 8 (Puerto Varas, con la de Puerto Montt) y el resto con la de Santiago, la principal.
+ * Es CC BY-NC (pie de biobiochile.cl): se apaga en una copia paga.
+ */
+const BIOBIO = (zone: string) => `https://unlimited2-ar.dps.live/biobio${zone}/mp3/icecast.audio`;
+const CL_ZONES: Record<string, string> = {
+  Santiago: 'santiago',
+  Valparaíso: 'valparaiso',
+  Concepción: 'concepcion',
+  'Los Ángeles': 'losangeles',
+  Temuco: 'temuco',
+  Osorno: 'osorno',
+  Valdivia: 'valdivia',
+  'Puerto Montt': 'puertomontt',
+  'Puerto Varas': 'puertomontt',
+};
+
+const STREAMS: Partial<Record<string, StreamRule>> = {
+  AR: { source: 'Radio Nacional (radionacional.com.ar)', byCall: Object.fromEntries(Object.entries(AR_IDS).map(([c, n]) => [c, `${RN_AR}${n}`])) },
+  // Uruguay: una sola transmisión para Radio Uruguay y todas sus repetidoras (reproductor de https://mediospublicos.uy/radio-uruguay-vivo/).
+  UY: { source: 'Radio Uruguay (mediospublicos.uy)', all: 'https://radios.iwstreaming.uy/8036/stream' },
+  // Paraguay: una por emisora, del reproductor de https://mediosdelestado.gov.py/en-vivo/.
+  PY: {
+    source: 'Radio Nacional del Paraguay (mediosdelestado.gov.py)',
+    byCity: {
+      Asunción: 'https://audio.radionacional.gov.py/920',
+      'San Pedro': 'https://audio2.radionacional.gov.py/sanpedro',
+      Pilar: 'https://audio.radionacional.gov.py/700am',
+    },
+  },
+  ...(COMMERCIAL_BUILD
+    ? {}
+    : {
+        CL: {
+          source: 'Radio Bío-Bío (biobiochile.cl, CC BY-NC)',
+          byCity: Object.fromEntries(Object.entries(CL_ZONES).map(([c, z]) => [c, BIOBIO(z)])),
+          all: BIOBIO('santiago'),
+        },
+      }),
+};
+
+/** URL de la transmisión por internet de una emisora, o null si no tiene. */
+export function streamUrl(s: { country: string; call: string; city: string }): string | null {
+  const r = STREAMS[s.country];
+  if (!r) return null;
+  return r.byCall?.[s.call] ?? r.byCity?.[s.city] ?? r.all ?? null;
+}
+
+/** El crédito de las transmisiones de un país. */
+export function streamSource(country: string): string | null {
+  return STREAMS[country]?.source ?? null;
 }
 
 /** La emisora con FM más cercana, para decir qué sintonizar en la radio del teléfono (la lista viene ordenada por distancia). */

@@ -17,7 +17,7 @@ import { useContacts } from './store';
 import { confirmAction } from '@/ui/confirm';
 import { DismissNoticeButton, Notice, useNotice } from '@/ui/Notice';
 import { useOnline } from '@/core/useOnline';
-import { nearestFm, streamUrl } from './radioListen';
+import { nearestFm, streamSource, streamUrl } from './radioListen';
 import { PhoneRadioBlock, StreamButton, useStreamPlayer } from './ListenControls';
 
 /**
@@ -142,8 +142,8 @@ export function RadioPage() {
   const online = useOnline();
   const player = useStreamPlayer();
   const tuneTo = nearestFm(stations);
-  const withStream = online && stations.some((s) => streamUrl(s.country, s.call) !== null);
-  const failedStream = player.state?.status === 'error' ? stations.find((s) => `${s.country}-${s.call}` === player.state!.key) : undefined;
+  const streamCountries = online ? [...new Set(stations.filter((s) => streamUrl(s) !== null).map((s) => s.country))] : [];
+  const failedStream = player.state?.status === 'error' ? stations.find((s) => `${s.country}-${s.call}-${s.city}` === player.state!.key) : undefined;
   const contacts = useContacts((s) => s.contacts);
   // Mis frecuencias: las que tienen lugar, de la más cercana a la más lejana; después el resto por nombre.
   const mine = useMemo(() => {
@@ -221,12 +221,12 @@ export function RadioPage() {
                     {s.am !== null && <strong>AM {s.am}</strong>}
                     {s.fm !== null && <strong>FM {fm.format(s.fm)}</strong>}
                   </span>
-                  {online && streamUrl(s.country, s.call) && (
+                  {online && streamUrl(s) && (
                     <StreamButton
                       name={`${s.call} · ${s.city}`}
-                      id={`${s.country}-${s.call}`}
+                      id={`${s.country}-${s.call}-${s.city}`}
                       state={player.state}
-                      onToggle={() => player.toggle(`${s.country}-${s.call}`, streamUrl(s.country, s.call)!)}
+                      onToggle={() => player.toggle(`${s.country}-${s.call}-${s.city}`, streamUrl(s)!)}
                     />
                   )}
                 </span>
@@ -239,7 +239,9 @@ export function RadioPage() {
             {t('radio.listen.error', { name: `${failedStream.call} · ${failedStream.city}` })}
           </p>
         )}
-        {withStream && <p className="hint" style={{ margin: 0 }}>{t('radio.listen.streamNote')}</p>}
+        {streamCountries.length > 0 && (
+          <p className="hint" style={{ margin: 0 }}>{t('radio.listen.streamNote', { source: streamCountries.map((c) => streamSource(c)).join(' · ') })}</p>
+        )}
         {place && !packageMissing && <PhoneRadioBlock tune={tuneTo ? { call: tuneTo.call, city: tuneTo.city, fm: fm.format(tuneTo.fm) } : null} />}
         {(several ? [...new Set(stations.map((s) => s.country))] : [country]).map((c) => (
           <p key={c} className="hint" style={{ margin: 0 }}>{t(c === 'AR' ? 'radio.nacionalNote' : `radio.nacionalNote${c}`)}</p>

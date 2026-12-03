@@ -1344,7 +1344,7 @@
     "play": "Ouvir {{name}} pela internet",
     "stop": "Parar {{name}}",
     "error": "Não foi possível conectar à transmissão de {{name}}. Pode ser que a emissora não esteja transmitindo pela internet agora ou que não haja conexão.",
-    "streamNote": "▶ ouve a emissora pela internet (só com conexão): é a transmissão oficial da Radio Nacional (radionacional.com.ar).",
+    "streamNote": "▶ ouve a emissora pela internet (só com conexão): é a transmissão oficial de {{source}}.",
     "openPhoneRadio": "Abrir o rádio do celular",
     "tuneHint": "Sem internet: conecte fones de ouvido com fio (eles são a antena), abra {{app}} e sintonize FM {{fm}} ({{call}}, {{city}}). O app não consegue sintonizar sozinho: o Android não permite.",
     "tuneHintNoFm": "Sem internet: conecte fones de ouvido com fio (eles são a antena) e abra {{app}}. Nenhuma emissora próxima tem FM: o celular não recebe AM.",

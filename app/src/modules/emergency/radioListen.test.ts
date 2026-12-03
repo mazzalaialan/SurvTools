@@ -3,12 +3,19 @@ import { nearestFm, streamUrl } from './radioListen';
 
 describe('radio por internet y del teléfono', () => {
   it('cada emisora de Radio Nacional tiene su transmisión, con las excepciones al patrón', () => {
-    expect(streamUrl('AR', 'LRA 1')).toBe('https://sa.mp3.icecast.magma.edge-access.net/sc_rad1');
-    expect(streamUrl('AR', 'LRA 30')).toMatch(/sc_rad30$/);
-    expect(streamUrl('AR', 'LRA 25')).toMatch(/sc_rad72$/);
-    expect(streamUrl('AR', 'LRA 56')).toMatch(/sc_rad34$/);
-    expect(streamUrl('AR', 'LRA 343')).toBeNull();
-    expect(streamUrl('UY', 'LRA 1')).toBeNull();
+    expect(streamUrl({ country: 'AR', call: 'LRA 1', city: 'Ciudad de Buenos Aires' })).toBe('https://sa.mp3.icecast.magma.edge-access.net/sc_rad1');
+    expect(streamUrl({ country: 'AR', call: 'LRA 30', city: '' })).toMatch(/sc_rad30$/);
+    expect(streamUrl({ country: 'AR', call: 'LRA 25', city: '' })).toMatch(/sc_rad72$/);
+    expect(streamUrl({ country: 'AR', call: 'LRA 56', city: '' })).toMatch(/sc_rad34$/);
+    expect(streamUrl({ country: 'AR', call: 'LRA 343', city: '' })).toBeNull();
+    expect(streamUrl({ country: 'BO', call: 'Red Patria Nueva', city: 'La Paz' })).toBeNull();
+  });
+
+  it('en los otros países: una para toda la red (Uruguay), una por ciudad (Paraguay) o por zona, con Santiago para el resto (Chile)', () => {
+    expect(streamUrl({ country: 'UY', call: 'CX230 Radio Uruguay', city: 'Rivera' })).toBe('https://radios.iwstreaming.uy/8036/stream');
+    expect(streamUrl({ country: 'PY', call: 'Radio Nacional del Paraguay', city: 'Pilar' })).toMatch(/700am$/);
+    expect(streamUrl({ country: 'CL', call: 'Radio Bío-Bío', city: 'Puerto Varas' })).toMatch(/biobiopuertomontt\//);
+    expect(streamUrl({ country: 'CL', call: 'Radio Bío-Bío', city: 'Arica' })).toMatch(/biobiosantiago\//);
   });
 
   it('para sintonizar en el teléfono se elige la más cercana con FM (el teléfono no recibe AM)', () => {
