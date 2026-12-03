@@ -2,16 +2,16 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-02, 0.138.0)
+## RELEVO (2026-12-03, 0.139.0)
 
-- **Publicada: 0.138.0** (`c8746c94`, release con APK). Pruebas: app 1296, servidor 339, e2e 203. El aviso de actualización no se mandó. APK instalada en el Motorola del dueño (confirmado el 2026-12-02).
+- **Publicada la web: 0.139.0** (`3fd65ec6`, release `v0.139.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.139.0/VikArg-0.139.0.apk). Pruebas: app 1300, servidor 350, e2e 203 de 206 (3 saltadas por diseño). El aviso de actualización no se mandó.
+- **Producción NO actualizada:** el sistema de permisos bloqueó `git pull` y `docker compose up` en `~/vikarg`. Hasta que se haga, el servidor no lee Montevideo, la AIC ni Uruguay, y no manda el aviso push de cianobacterias. Después hay que verificar `/api/health` y `/api/cyano` (claves `pba`, `montevideo`, `aic`, `uruguay`) y los monitores `cyano-*`.
+- **Entró:**
+  - cianobacterias de Montevideo, la AIC (embalse Ramos Mexía) y los comunicados de Uruguay;
+  - capa «Alertas biológicas» en el mapa;
+  - aviso push;
+  - amarillo como precaución.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
-- **Esta sesión (2026-12-02):** se reordenaron los pendientes para que arrancar cueste menos (`docs/COLABORAR.md` §9). **Cianobacterias (sin publicar):**
-  - playas de Montevideo desde el CKAN de la Intendencia (`server/src/cyano/montevideo.ts`, 22 puntos ubicados con OSM);
-  - capa «Alertas biológicas» en el mapa de alertas y clima: bacteria amarilla, naranja o roja, prendida por defecto y también con Ríos o Mareas;
-  - el amarillo avisa como precaución en Navegación (pedido del dueño) y cada punto dice qué significa su color.
-
-  Detalle en `docs/FUENTES-DE-DATOS.md`. Pruebas: app 1299, servidor 342, e2e del mapa y de Navegación 37 de 37; falta la e2e completa antes de publicar.
 
 ## Abiertos (lista numerada para elegir)
 
