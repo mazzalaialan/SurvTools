@@ -19,6 +19,8 @@ export interface GeologyUnit {
   litho: string;
   from: string;
   to: string;
+  /** Escala de la fuente (denominador): la app usa la más fina donde se pisan dos (ver geology-detail.ts). */
+  scale?: number;
 }
 export interface GeologyTile {
   x: number;
@@ -52,7 +54,7 @@ export function toGeologyTile(t: TileId, features: Feature[]): GeologyTile {
   for (const f of features) {
     const name = (f.properties.nombre ?? '').trim();
     if (!name) continue;
-    const unit: GeologyUnit = { name, litho: (f.properties.descrip_litologica ?? '').trim(), from: f.properties.edad_inf ?? '', to: f.properties.edad_sup ?? '' };
+    const unit: GeologyUnit = { name, litho: (f.properties.descrip_litologica ?? '').trim(), from: f.properties.edad_inf ?? '', to: f.properties.edad_sup ?? '', scale: 250_000 };
     const key = JSON.stringify(unit);
     let u = byKey.get(key);
     if (u === undefined) u = byKey.set(key, units.push(unit) - 1).get(key)!;
@@ -97,5 +99,5 @@ export async function fetchGeologyPoint(lat: number, lon: number, url = SEGEMAR_
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const f = ((await res.json()) as { features?: Feature[] }).features?.[0];
   const name = f?.properties.nombre?.trim();
-  return f && name ? { name, litho: (f.properties.descrip_litologica ?? '').trim(), from: f.properties.edad_inf ?? '', to: f.properties.edad_sup ?? '' } : null;
+  return f && name ? { name, litho: (f.properties.descrip_litologica ?? '').trim(), from: f.properties.edad_inf ?? '', to: f.properties.edad_sup ?? '', scale: 250_000 } : null;
 }

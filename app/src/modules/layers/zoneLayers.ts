@@ -1,9 +1,11 @@
 import { MAP_CACHE } from '@/modules/maps/tiles';
 import { offsetBiomes, type EcoregionData } from '@/modules/ecoregions/ecoregions';
 import type { GeologyData } from './geology';
+import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 
 /**
- * Capas por zona (geología 1:250.000 de SEGEMAR y cobertura de bosque andino patagónico): teselas ya procesadas por el servidor propio
+ * Capas por zona (geología con detalle: SEGEMAR 1:250.000 en Argentina, MIEM 1:500.000 en Uruguay, SGB 1:1 M a 1:100.000 en Brasil e
+ * INGEMMET 1:100.000 en Perú; y cobertura de bosque andino patagónico): teselas ya procesadas por el servidor propio
  * (server/src/layers) que se bajan con cada zona del mapa sin conexión y se guardan en la misma caché de mapas, así que editar o borrar
  * una zona las agrega o las limpia junto con sus teselas (store.ts). Sin servidor propio la zona queda sin detalle (queda la base nacional).
  */
@@ -13,11 +15,21 @@ export type LayerKind = 'geology' | 'forest';
 export const LAYER_TILE_DEG: Record<LayerKind, number> = { geology: 0.4, forest: 0.25 };
 /** Más teselas que esto en una zona: no se baja el detalle (la zona es muy grande para estas capas). */
 export const MAX_LAYER_TILES = 16;
-/** Dónde hay datos (con margen): Argentina y la cordillera patagónica. */
-const COVERAGE: Record<LayerKind, { west: number; south: number; east: number; north: number }> = {
-  geology: { west: -74, south: -56, east: -53, north: -21 },
-  forest: { west: -74, south: -55.3, east: -69.5, north: -36 },
-};
+type Rect = [number, number, number, number];
+/**
+ * Dónde hay datos (con margen), [oeste, sur, este, norte]: geología en Argentina, Uruguay, Brasil (tres rectángulos, como su base) y Perú
+ * (no comercial: no entra en una copia paga); bosque en la cordillera patagónica. Las mismas cajas que server/src/layers/geology-detail.ts.
+ */
+const GEOLOGY_DETAIL: { box: Rect; nonCommercial?: boolean }[] = [
+  { box: [-74, -56, -53, -21] },
+  { box: [-58.6, -35.1, -53, -30] },
+  { box: [-74.1, -11.2, -44, 5.4] },
+  { box: [-62, -34, -34.7, -11.2] },
+  { box: [-44, -11.2, -34.7, -1] },
+  { box: [-82, -19, -68, 0.5], nonCommercial: true },
+];
+const coverage = (kind: LayerKind, commercial: boolean): Rect[] =>
+  kind === 'forest' ? [[-74, -55.3, -69.5, -36]] : GEOLOGY_DETAIL.filter((g) => !(commercial && g.nonCommercial)).map((g) => g.box);
 const PREFIX = 'https://vikarg.local/layers/';
 
 export interface LayerTile {
@@ -36,9 +48,9 @@ interface Bounds {
 }
 
 /** Teselas de un tipo que cubren el rectángulo y tienen datos; `null` si son más de `MAX_LAYER_TILES`. */
-export function layerTiles(kind: LayerKind, b: Bounds): LayerTile[] | null {
+export function layerTiles(kind: LayerKind, b: Bounds, commercial: boolean = COMMERCIAL_BUILD): LayerTile[] | null {
   const size = LAYER_TILE_DEG[kind];
-  const cov = COVERAGE[kind];
+  const cov = coverage(kind, commercial);
   const x0 = Math.floor((b.west + 180) / size), x1 = Math.floor((b.east + 180) / size);
   const y0 = Math.floor((b.south + 90) / size), y1 = Math.floor((b.north + 90) / size);
   if ((x1 - x0 + 1) * (y1 - y0 + 1) > MAX_LAYER_TILES) return null;
@@ -46,14 +58,14 @@ export function layerTiles(kind: LayerKind, b: Bounds): LayerTile[] | null {
   for (let x = x0; x <= x1; x++) {
     for (let y = y0; y <= y1; y++) {
       const w = x * size - 180, s = y * size - 90;
-      if (w + size > cov.west && w < cov.east && s + size > cov.south && s < cov.north) out.push({ kind, x, y, key: layerKey(kind, x, y) });
+      if (cov.some((c) => w + size > c[0] && w < c[2] && s + size > c[1] && s < c[3])) out.push({ kind, x, y, key: layerKey(kind, x, y) });
     }
   }
   return out;
 }
 
 /** Todas las teselas de capas de una zona (las dos capas; la que no entra no se incluye). */
-export const zoneLayerTiles = (b: Bounds): LayerTile[] => [...(layerTiles('geology', b) ?? []), ...(layerTiles('forest', b) ?? [])];
+export const zoneLayerTiles = (b: Bounds, commercial: boolean = COMMERCIAL_BUILD): LayerTile[] => [...(layerTiles('geology', b, commercial) ?? []), ...(layerTiles('forest', b, commercial) ?? [])];
 
 /** Baja las teselas que falten del servidor propio. Devuelve cuántas quedaron guardadas y cuántas fallaron. */
 export async function downloadLayerTiles(serverUrl: string, tiles: LayerTile[], signal: AbortSignal, onProgress?: (done: number, total: number) => void): Promise<{ ok: number; failed: number }> {
@@ -68,7 +80,8 @@ export async function downloadLayerTiles(serverUrl: string, tiles: LayerTile[], 
       try {
         if (await cache.match(t.key)) ok++;
         else {
-          const res = await fetch(`${base}/api/layers/${t.kind}/${t.x}/${t.y}`, { signal });
+          // Una copia paga pide la geología sin las fuentes de uso no comercial (Perú).
+          const res = await fetch(`${base}/api/layers/${t.kind}/${t.x}/${t.y}${COMMERCIAL_BUILD && t.kind === 'geology' ? '?commercial=1' : ''}`, { signal });
           if (!res.ok) throw new Error(String(res.status));
           const body = await res.text();
           await cache.put(t.key, new Response(body, { headers: { 'content-type': 'application/json' } }));

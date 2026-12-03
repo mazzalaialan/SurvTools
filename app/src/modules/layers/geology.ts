@@ -6,15 +6,17 @@ import { GridIndex, type Box } from './grid';
 import { periodColor } from './periods';
 
 /**
- * Geología (unidades, edades y litología): la base nacional de Argentina (SEGEMAR 1:2,5 M, `geology-AR.json`, siempre disponible) y, en
- * las zonas descargadas con detalle, el 1:250.000 por teselas (server/src/layers/segemar.ts). Para un punto vale el detalle si lo hay.
- * Fuente: SEGEMAR, SIGAM, CC BY 4.0.
+ * Geología (unidades, edades y litología): la base de cada país (`geology-<CC>.json`) y, en las zonas descargadas con detalle, las teselas
+ * del servidor propio (server/src/layers/geology-detail.ts: SEGEMAR 1:250.000, MIEM 1:500.000, SGB 1:1 M a 1:100.000, INGEMMET 1:100.000).
+ * Para un punto vale el detalle si lo hay, y dentro del detalle, la escala más fina.
  */
 export interface GeologyUnit {
   name: string;
   litho: string;
   from: string;
   to: string;
+  /** Escala de la fuente (denominador), en el detalle por zona: donde se pisan dos, vale la más fina. Las teselas viejas no la traen (1:250.000). */
+  scale?: number;
 }
 
 export interface GeologyPoly {
@@ -133,14 +135,18 @@ const inRing = (ring: number[], lon: number, lat: number): boolean => {
 };
 
 const grids = new WeakMap<Boxed[], GridIndex<Boxed>>();
+const scaleOf = (u: GeologyUnit): number => u.scale ?? 250_000;
+/** La unidad que contiene el punto; si hay varias (detalle de dos escalas que se pisan), la de escala más fina. */
 function find(list: Boxed[], lat: number, lon: number): GeologyUnit | null {
   let grid = grids.get(list);
   if (!grid) grids.set(list, (grid = new GridIndex(list)));
+  let best: GeologyUnit | null = null;
   for (const { p, u, b } of grid.near(lon, lat)) {
     if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
-    if (inRing(p[0]!, lon, lat) && !p.slice(1).some((h) => inRing(h, lon, lat))) return u;
+    if (best && scaleOf(u) >= scaleOf(best)) continue;
+    if (inRing(p[0]!, lon, lat) && !p.slice(1).some((h) => inRing(h, lon, lat))) best = u;
   }
-  return null;
+  return best;
 }
 
 /** La unidad en el punto: del detalle de las zonas descargadas si lo hay y, si no, de la base nacional. */
@@ -172,9 +178,11 @@ async function buildGeologyIndex(): Promise<GeologyIndex> {
   const [datas, stored] = await Promise.all([Promise.all(packs.map((p) => loadGeologyPack(p))), loadStoredLayers()]);
   const loaded = datas.filter((d): d is GeologyData => !!d);
   return {
-    detail: stored.geology.map((t) => boxedFrom(t)).flat(),
+    // De la escala más gruesa a la más fina: en el mapa, la fina queda dibujada encima.
+    detail: stored.geology.flatMap((t) => boxedFrom(t)).sort((a, b) => scaleOf(b.u) - scaleOf(a.u)),
     base: loaded.flatMap((d) => boxedFrom(d)),
-    credits: [...new Set([...loaded.map((d) => d.source ?? ''), ...(stored.geology.length ? ['SEGEMAR (SIGAM), 1:250.000, CC BY 4.0'] : [])].filter(Boolean))],
+    // Cada tesela trae su cita (una o varias fuentes, separadas por «; »); las teselas viejas de SEGEMAR también la traen.
+    credits: [...new Set([...loaded.map((d) => d.source ?? ''), ...stored.geology.flatMap((d) => (d.source ?? 'SEGEMAR, SIGAM, 1:250.000, CC BY 4.0').split('; '))].filter(Boolean))],
   };
 }
 

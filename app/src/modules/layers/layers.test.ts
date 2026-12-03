@@ -73,6 +73,22 @@ describe('capas por zona: teselas', () => {
     expect(layerTiles('forest', { west: -73, south: -50, east: -70, north: -40 })).toBeNull();
     expect(MAX_LAYER_TILES).toBe(16);
   });
+  it('detalle de geología también en Uruguay, Brasil y Perú (Perú no en una copia paga)', () => {
+    const box = (lat: number, lon: number) => ({ west: lon - 0.1, south: lat - 0.1, east: lon + 0.1, north: lat + 0.1 });
+    for (const [lat, lon] of [[-34.85, -56.2], [-22.9, -43.2], [-3.1, -60.0], [-13.53, -71.97]] as const) {
+      expect(layerTiles('geology', box(lat, lon), false)?.length, `${lat},${lon}`).toBeGreaterThan(0);
+    }
+    expect(layerTiles('geology', box(-13.53, -71.97), true)).toHaveLength(0);
+    expect(layerTiles('geology', box(-22.9, -43.2), true)?.length).toBeGreaterThan(0);
+    expect(layerTiles('geology', box(-17.8, -63.2), false)).toHaveLength(0); // Santa Cruz de la Sierra: sin detalle
+  });
+  it('donde se pisan dos escalas vale la más fina, y en el mapa la fina va encima', () => {
+    const sq = [[-43.3, -22.9, -43.1, -22.9, -43.1, -22.7, -43.3, -22.7, -43.3, -22.9]];
+    const tile = (name: string, scale?: number) => ({ units: [{ name, litho: '', from: '', to: 'Cretácico', ...(scale ? { scale } : {}) }], polys: [{ u: 0, p: sq }] });
+    const detail = [...boxedFrom(tile('fina', 100_000)), ...boxedFrom(tile('gruesa', 1_000_000)), ...boxedFrom(tile('vieja'))];
+    expect(geologyAt({ detail, base: [], credits: [] }, -22.8, -43.2)?.unit.name).toBe('fina');
+    expect(geologyAt({ detail: detail.slice(1), base: [], credits: [] }, -22.8, -43.2)?.unit.name).toBe('vieja'); // sin escala = 1:250.000
+  });
   it('las claves de la zona incluyen sus teselas solo si se bajó con detalle', () => {
     const z = { lat: -40, lon: -71.4, radiusKm: 10, maxZoom: 10 };
     const plain = zoneKeys(z);

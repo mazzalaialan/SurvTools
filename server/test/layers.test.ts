@@ -6,6 +6,9 @@ import { cleanName, coverId, describeCover, toForestTile } from '../src/layers/f
 import { inArgentina, toGeologyTile } from '../src/layers/segemar.ts';
 import { tileBounds, tileOf } from '../src/layers/tiles.ts';
 import { layersRoutes, type LayerSources } from '../src/routes/layers.ts';
+import {
+  brUnit, DETAIL_SOURCES, fetchDetailPoint, fetchDetailTile, inDetailCoverage, peAges, sentenceCase, toBrTile, toPeTile, toUyTile, type DetailSource,
+} from '../src/layers/geology-detail.ts';
 
 // Respuestas reales (recortadas) de SEGEMAR y del Ministerio de Ambiente cerca del lago Lolog (16-nov-2026).
 const seg = JSON.parse(readFileSync(new URL('./fixtures/segemar-lolog.json', import.meta.url), 'utf8')) as { features: Parameters<typeof toGeologyTile>[1] };
@@ -58,7 +61,7 @@ describe('GET /api/layers', () => {
       geology: async (x, y) => {
         calls.push(`g${x},${y}`);
         if (fail) throw new Error('caído');
-        return toGeologyTile({ x, y }, seg.features);
+        return { ...toGeologyTile({ x, y }, seg.features), source: 'SEGEMAR, SIGAM, 1:250.000, CC BY 4.0' };
       },
       forest: async (x, y) => {
         calls.push(`f${x},${y}`);
@@ -99,7 +102,7 @@ describe('GET /api/layers', () => {
     const src: LayerSources = {
       geology: async (x, y) => {
         if (fail) throw new Error('caído');
-        return toGeologyTile({ x, y }, seg.features);
+        return { ...toGeologyTile({ x, y }, seg.features), source: 'SEGEMAR' };
       },
       forest: async () => assert.fail('no'),
       point: async () => null,
@@ -124,5 +127,101 @@ describe('GET /api/layers', () => {
     assert.equal((ok.json() as { unit: { name: string } }).unit.name, 'Complejo Colohuincul');
     assert.equal((await app.inject('/api/layers/geology/point?lat=abc&lon=1')).statusCode, 400);
     assert.equal((await app.inject('/api/layers/geology/point?lat=10&lon=10')).json<{ unit: null }>().unit, null);
+  });
+});
+
+// Respuestas reales (recortadas) del 2026-12-03: MIEM-DINAMIGE (Montevideo), SGB 1:1 M y 1:100.000 (Río de Janeiro), INGEMMET (Cusco).
+const fx = (n: string) => JSON.parse(readFileSync(new URL(`./fixtures/${n}`, import.meta.url), 'utf8')) as { features: never[] };
+
+describe('geología con detalle fuera de Argentina', () => {
+  it('Uruguay: edad por serie, sistema o era, y nombres sin mayúsculas', () => {
+    const t = toUyTile({ x: 1, y: 2 }, fx('miem-uy-montevideo.sample.json').features);
+    assert.ok(t.units.length >= 2 && t.polys.length >= t.units.length);
+    assert.ok(t.units.every((u) => u.name && u.to && u.scale === 500_000), 'todas con edad y escala');
+    assert.ok(!t.units.some((u) => /^[A-ZÁÉÍÓÚÑ ]{6,}\b/.test(u.name)), 'sin nombres en mayúsculas');
+    assert.equal(sentenceCase('GRANITOS INDIFERENCIADOS'), 'Granitos indiferenciados');
+    assert.equal(sentenceCase('Formación Libertad'), 'Formación Libertad');
+  });
+
+  it('Brasil: junta escalas, edades en castellano y la más vieja en «from»', () => {
+    const t = toBrTile({ x: 1, y: 2 }, [
+      { scale: 1_000_000, features: fx('sgb-1m-rio.sample.json').features },
+      { scale: 100_000, features: fx('sgb-100k-rio.sample.json').features },
+    ]);
+    assert.deepEqual([...new Set(t.units.map((u) => u.scale))].sort(), [100_000, 1_000_000]);
+    const ages = new Set(t.units.flatMap((u) => [u.from, u.to]));
+    for (const a of ages) assert.ok(['', 'Cuaternario', 'Holoceno', 'Pleistoceno', 'Neógeno', 'Paleógeno', 'Cretácico', 'Jurásico', 'Triásico', 'Pérmico', 'Carbonífero', 'Devónico', 'Silúrico', 'Ordovícico', 'Cámbrico', 'Cenozoico', 'Mesozoico', 'Paleozoico', 'Neoproterozoico', 'Mesoproterozoico', 'Paleoproterozoico', 'Arqueano', 'Plioceno', 'Mioceno', 'Oligoceno', 'Eoceno', 'Paleoceno'].includes(a), a);
+    const granito = brUnit({ nome: 'Corpo Granito Teresópolis', sigla: 'x', sistema_min: 'Ordoviciano', sistema_max: 'Cambriano', era_min: 'Paleozóico', era_max: 'Paleozóico' }, 1_000_000);
+    assert.equal(granito.from, 'Cámbrico');
+    assert.equal(granito.to, 'Ordovícico');
+    assert.equal(brUnit({ nome: 'Complexo', sistema_min: 'Ediacarano', era_min: 'Neoproterozóico' }, 100_000).to, 'Neoproterozoico');
+  });
+
+  it('Perú: edades por el código, con mayúsculas que importan', () => {
+    assert.deepEqual(peAges('PEc-c'), ['Pérmico']);
+    assert.deepEqual(peAges('PET-m'), ['Pérmico', 'Triásico']);
+    assert.deepEqual(peAges('Peo-k'), ['Eoceno', 'Oligoceno']);
+    assert.deepEqual(peAges('P-m'), ['Paleógeno']);
+    assert.deepEqual(peAges('NpQ-r'), ['Plioceno', 'Cuaternario']);
+    assert.deepEqual(peAges('Qh-al'), ['Holoceno']);
+    assert.deepEqual(peAges('Kis-ma'), ['Cretácico']);
+    assert.deepEqual(peAges('JsKi-m'), ['Jurásico', 'Cretácico']);
+    assert.deepEqual(peAges('PoNm-pu/1'), ['Oligoceno', 'Mioceno']);
+    assert.deepEqual(peAges('NP-x'), ['Neoproterozoico']);
+    assert.deepEqual(peAges('MNP-cbc-gn'), ['Mesoproterozoico', 'Neoproterozoico']);
+    assert.deepEqual(peAges('Xyz-1'), []);
+    const t = toPeTile({ x: 1, y: 2 }, fx('ingemmet-100k-cusco.sample.json').features);
+    assert.ok(t.units.length >= 10, 'casi todas las unidades');
+    assert.ok(!t.units.some((u) => !u.name.trim()), 'sin la unidad vacía (lagunas sin nombre)');
+    assert.equal(t.units.find((u) => /Copacabana/.test(u.name))?.to, 'Pérmico');
+  });
+
+  it('cobertura y copia comercial: Perú no entra', () => {
+    const lima = tileOf(-12.05, -77.04, 0.4);
+    assert.ok(inDetailCoverage(lima));
+    assert.ok(!inDetailCoverage(lima, true));
+    assert.ok(inDetailCoverage(tileOf(-34.9, -56.2, 0.4), true));
+    assert.ok(inDetailCoverage(tileOf(-22.9, -43.2, 0.4), true));
+    assert.ok(!inDetailCoverage(tileOf(10, 10, 0.4)));
+    assert.equal(DETAIL_SOURCES.find((s) => s.id === 'PE')?.nonCommercial, true);
+  });
+
+  it('junta las fuentes que tocan la tesela, con sus créditos; si una falla, falla todo', async () => {
+    const unit = (n: string, scale: number) => ({ name: n, litho: '', from: '', to: '', scale });
+    const ring = [[-56.3, -34.9, -56.1, -34.9, -56.1, -34.7, -56.3, -34.9]];
+    const mk = (id: DetailSource['id'], box: [number, number, number, number], nc = false): DetailSource => ({
+      id, credit: `cita ${id}`, boxes: [box], nonCommercial: nc,
+      tile: async (t) => {
+        return { x: t.x, y: t.y, units: [unit(id, 1)], polys: [{ u: 0, p: ring }] };
+      },
+      point: async () => (id === 'UY' ? unit('en el punto', 1) : null),
+    });
+    const list = [mk('AR', [-60, -36, -55, -33]), mk('UY', [-58, -35.5, -53, -30]), mk('PE', [-57, -35.5, -55, -34], true), mk('BR', [0, 0, 1, 1])];
+    const t = tileOf(-34.8, -56.2, 0.4);
+    const all = await fetchDetailTile(t, false, list);
+    assert.deepEqual(all.units.map((u) => u.name), ['AR', 'UY', 'PE']);
+    assert.deepEqual(all.polys.map((p) => p.u), [0, 1, 2]);
+    assert.equal(all.source, 'cita AR; cita UY; cita PE');
+    assert.equal((await fetchDetailTile(t, true, list)).source, 'cita AR; cita UY');
+    assert.equal((await fetchDetailPoint(-34.8, -56.2, false, list))?.name, 'en el punto');
+    list[1]!.tile = async () => { throw new Error('caído'); };
+    await assert.rejects(fetchDetailTile(t, false, list));
+  });
+
+  it('la ruta pasa «commercial» y lo guarda aparte', async () => {
+    const seen: boolean[] = [];
+    const app = Fastify();
+    layersRoutes(app, {
+      geology: async (x, y, commercial) => (seen.push(commercial), { x, y, units: [], polys: [], source: '' }),
+      forest: async () => assert.fail('no'),
+      point: async () => null,
+    });
+    const lima = tileOf(-12.05, -77.04, 0.4);
+    assert.equal((await app.inject(`/api/layers/geology/${lima.x}/${lima.y}`)).statusCode, 200);
+    assert.equal((await app.inject(`/api/layers/geology/${lima.x}/${lima.y}?commercial=1`)).statusCode, 404);
+    const mvd = tileOf(-34.9, -56.2, 0.4);
+    await app.inject(`/api/layers/geology/${mvd.x}/${mvd.y}`);
+    await app.inject(`/api/layers/geology/${mvd.x}/${mvd.y}?commercial=1`);
+    assert.deepEqual(seen, [false, false, true]);
   });
 });

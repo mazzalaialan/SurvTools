@@ -39,6 +39,7 @@ import { carryPrevailing, chooseSnowline, chooseWind, fetchFreezingSeries, fetch
 import { compassList, fetchPrevailing, leeAspects } from './wind';
 import { archiveContains, serverMaps, type ServerMaps } from './sources';
 import { downloadLayerTiles, zoneLayerTiles } from '@/modules/layers/zoneLayers';
+import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 import { circleBounds, DETAILS, downloadZone, planZone, removeZoneTiles, zoneSource, type DetailId, type DownloadProgress } from './tiles';
 import { confirmAction } from '@/ui/confirm';
 
@@ -334,7 +335,7 @@ export function MapsPage() {
   useEffect(() => {
     if (!geoOn || geoHit?.detail || !online || !serverUrl.trim()) return;
     const timer = setTimeout(() => {
-      fetch(`${serverUrl.trim().replace(/\/+$/, '')}/api/layers/geology/point?lat=${ecoPoint.lat.toFixed(4)}&lon=${ecoPoint.lon.toFixed(4)}`, { signal: AbortSignal.timeout(15_000) })
+      fetch(`${serverUrl.trim().replace(/\/+$/, '')}/api/layers/geology/point?lat=${ecoPoint.lat.toFixed(4)}&lon=${ecoPoint.lon.toFixed(4)}${COMMERCIAL_BUILD ? '&commercial=1' : ''}`, { signal: AbortSignal.timeout(15_000) })
         .then((r) => (r.ok ? (r.json() as Promise<{ unit: GeologyUnit | null }>) : null))
         .then((j) => j && setGeoOnline({ key: geoKey, unit: j.unit }))
         .catch(() => undefined);
@@ -390,7 +391,7 @@ export function MapsPage() {
   }, [bajar, online]);
 
   /**
-   * Baja el detalle de geología (SEGEMAR 1:250.000) y de vegetación (bosque andino patagónico) de la zona, del servidor propio: sin servidor,
+   * Baja el detalle de geología (Argentina, Uruguay, Brasil y Perú; ver layers/geology-detail.ts del servidor) y de vegetación (bosque andino patagónico) de la zona, del servidor propio: sin servidor,
    * o fuera de Argentina, la zona queda sin detalle (la base nacional sigue valiendo).
    */
   async function fetchLayers(lat: number, lon: number, radiusKm: number, signal: AbortSignal): Promise<{ layers: boolean; failed: number; covered: boolean }> {

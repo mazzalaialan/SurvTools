@@ -5240,16 +5240,16 @@
  "geology": {
   "now": "Geologia: {{name}} ({{age}})",
   "alongTitle": "Geologia do percurso",
-  "alongHint": "Segundo {{credit}}: referência aproximada (1:250.000 nas áreas da Argentina baixadas com detalhe; no resto, de 1:500.000 a 1:5.000.000 conforme o país).",
+  "alongHint": "Segundo {{credit}}: referência aproximada (de 1:100.000 a 1:500.000 nas áreas da Argentina, Uruguai, Brasil e Peru baixadas com detalhe; no resto, de 1:500.000 a 1:5.000.000 conforme o país).",
   "layerName": "Geologia",
   "here": "Geologia no centro do mapa: {{name}}, {{age}}. {{litho}}",
   "picked": "Geologia no ponto tocado ({{coords}}): {{name}}, {{age}}. {{litho}}",
   "none": "Sem dados de geologia neste ponto.",
   "online": "(consulta online)",
-  "detailOn": "Com detalhe de geologia e vegetação (1:250.000)",
+  "detailOn": "Com detalhe de geologia e vegetação",
   "detailOff": "Sem o detalhe de geologia e vegetação: falta o seu servidor próprio ou a região é muito grande",
   "detailPartial": "Detalhe de geologia e vegetação incompleto: faltaram {{count}} blocos do mapa",
-  "credit": "Geologia: {{credit}}. É uma referência: a escala vai de 1:250.000 (áreas da Argentina com detalhe) a 1:5.000.000 (Bolívia, Paraguai e Brasil).",
+  "credit": "Geologia: {{credit}}. É uma referência: a escala vai de 1:100.000 (áreas com detalhe do Peru e de partes do Brasil) a 1:5.000.000 (Bolívia, Paraguai e Brasil sem detalhe).",
   "legend": "Cores por idade da rocha (toque para ver a lista)", "ma": "{{from}} a {{to}} milhões de anos", "maToNow": "{{from}} milhões de anos até hoje", "period": {"quaternary": "Quaternário", "neogene": "Neógeno", "paleogene": "Paleógeno", "cretaceous": "Cretáceo", "jurassic": "Jurássico", "triassic": "Triássico", "permian": "Permiano", "carboniferous": "Carbonífero", "devonian": "Devoniano", "silurian": "Siluriano", "ordovician": "Ordoviciano", "cambrian": "Cambriano", "neoproterozoic": "Neoproterozoico", "mesoproterozoic": "Mesoproterozoico", "paleoproterozoic": "Paleoproterozoico", "archean": "Arqueano", "none": "Sem idade atribuída"}
  },
  "forgot": {
