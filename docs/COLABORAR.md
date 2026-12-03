@@ -141,3 +141,30 @@ Se pide cuando hay un lote de cambios visibles para el usuario. La sesión princ
 - **Ya pasó:** el 12 y 13 de noviembre de 2026 otra sesión publicó las versiones 0.58.4 a 0.61.0 (y esta sesión la 0.61.1, con las atribuciones de licencia) en este mismo repositorio mientras la primera sesión seguía abierta. Antes de empezar, `git fetch` y `git log origin/main` para ver si hubo versiones nuevas; no asumir que el número de versión que recordás sigue vigente.
 - La memoria de la sesión de Claude (`~/.claude/projects/.../memory`) es **local**: no viaja con el repositorio. Todo lo importante tiene que estar en estos documentos, en `CLAUDE.md` o en `PENDIENTES.md`. Si descubrís algo que vale para el resto, escribilo acá o en `FUENTES-DE-DATOS.md`.
 - Los permisos de Claude Code (qué comandos se permiten sin preguntar) son por usuario. Si el sistema bloquea una acción como destructiva o como una evasión de protección de un sitio, no se fuerza: se explica y decide quien dirige.
+
+## 9. Cuánto cuesta arrancar una sesión (medido el 2026-12-02)
+
+**Problema:** ponerse al día no puede costar más que seguir trabajando en la sesión vieja. Si cuesta más, conviene seguir en la misma sesión y la regla de «una sesión por tema» pierde el sentido.
+
+**Medición (sesión del 2026-12-02, solo para listar los pendientes):**
+
+| Parte | Tamaño | Tokens aprox. | ¿Se puede bajar? |
+|---|---|---|---|
+| Fijo de Claude Code (instrucciones, herramientas, lista de agentes) | — | ~25 a 30 mil | No |
+| `CLAUDE.md` + `MEMORY.md` | 9,7 KB | ~3 mil | Poco |
+| `docs/PENDIENTES.md` entero (RELEVO de 9 KB + 19 KB de bloques «Antes») | 28 KB | ~9 mil | **Sí** |
+| Lectura de secciones del histórico (350 KB) para el detalle | ~70 KB de salida, dos veces cortada por tamaño | ~15 a 20 mil | **Sí** |
+| Verificar los ~12 pendientes contra el código y el `git log` | varias búsquedas | ~5 mil | **Sí** |
+| **Ponerse al día (sin el fijo)** | | **~30 a 35 mil** | |
+
+**Causas:**
+- `PENDIENTES.md` acumulaba los RELEVO viejos y el detalle de cada sección.
+- Los «abiertos de antes» solo nombraban secciones de un histórico de 350 KB, que mezcla lo hecho con lo que falta. Para armar la lista había que leer partes enormes.
+- El prompt de arranque pedía verificar **todos** los pendientes contra el código, aunque después se trabaje en uno solo.
+
+**Regla (decisión del dueño, 2026-12-02):**
+1. Al arrancar se lee **solo** `docs/PENDIENTES.md` y `git log --oneline -15`. La meta es **menos de ~5 mil tokens** además del fijo. El histórico no se lee al arrancar.
+2. `PENDIENTES.md` queda **por debajo de ~8 KB**: un RELEVO corto y la lista numerada de abiertos, cada uno en una línea con el título de su detalle en el histórico.
+3. Se verifica contra el código **solo el pendiente elegido**, al empezarlo, con `grep -n` por el título en el histórico y leyendo solo esas líneas (`sed -n 'a,bp'`, `cut -c1-400`). Nunca se vuelca una sección entera.
+4. Al cerrar un tema, el detalle va al **principio** del histórico y en `PENDIENTES.md` queda una línea.
+5. **Cuándo cambiar de sesión:** cuando lo acumulado en la sesión que no sirve para el tema siguiente supera bastante lo que cuesta arrancar de nuevo (unos 30 a 35 mil tokens con el fijo). Eso pasa en un cambio de tema grande, después de una compactación o con varios lotes terminados encima. Para un pendiente chico del mismo tema conviene seguir en la misma sesión.
