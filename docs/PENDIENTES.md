@@ -20,8 +20,15 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 1. **Pulso en vivo con la banda JetBlack en Entrenamiento.** Sin empezar: falta `@capacitor-community/bluetooth-le`. La duda principal es si sigue con la pantalla apagada, quizás con un plugin nativo chico. En la web, solo con la pantalla prendida. Detalle: «Próxima sesión (pedido del dueño, 2026-12-02)».
 2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa quedaron hechos el 2026-12-02 (sin publicar). Falta:
    - (a) aviso push: HECHO el 2026-12-02 (naranja o rojo a menos de 10 km, una vez por episodio), sin probar en un teléfono;
-   - (b) WFS del Observatorio de Uruguay y la fuente de la AIC: en investigación (`~/vikarg-fishing-work/cianobacterias/README-2.md`, pedido al OAN en `pedido-oan.md`, sin enviar);
-   - (c) Brasil, Chile, Perú, Bolivia, Paraguay e INBIOTEC-CONICET (sitio caído el 2026-12-02): en investigación (mismo informe);
+   - (b) fuentes nuevas investigadas el 2026-12-02 (`~/vikarg-fishing-work/cianobacterias/README-2.md`, muestras en `muestras2/`), sin implementar. En orden de utilidad:
+     - **AIC:** pronóstico del embalse Ramos Mexía en un PDF de una página con URL predecible (`/sitio/archivos/AAAAMM/DD-MM-AA.pdf`, nivel 0 a 3). Se puede reproducir citando a la AIC y la fecha, sin alterar el contenido. Hace falta leer PDF en el servidor y ubicar el embalse con OSM.
+     - **Uruguay:** comunicados del Ministerio de Ambiente por laguna (hoy, Laguna del Sauce), raspando el HTML. No traen coordenadas.
+     - **Rio Grande do Sul (FEPAM):** boletín semanal en PDF desde el 18/12/2026, sin coordenadas y con pocos puntos de cianobacterias.
+   - (c) solo enlace o nada:
+     - Pedido al OAN redactado, sin enviar (`pedido-oan.md`).
+     - CARU dice «Todos los derechos reservados»: queda solo el enlace.
+     - INBIOTEC-CONICET (TLS roto): sus datos de Mar Chiquita ya llegan por el CSV de la PBA.
+     - Chile, Perú, Bolivia, Paraguay, Córdoba, Santa Fe, Entre Ríos y Mendoza: nada automatizable.
    - (d) marea roja en la capa: el feed de Chubut trae solo títulos de avisos, sin ubicación; no se puede ubicar sin interpretar el texto (dato de salud): queda para cuando haya una fuente con zonas o coordenadas.
 
    Detalle: «Alertas de cianobacterias».
