@@ -3502,6 +3502,54 @@ a.module-card:active {
   vector-effect: non-scaling-stroke;
 }
 
+/* Gráfico que se toca para leer un valor (src/ui/ScrubChart.tsx). */
+.chart-scrub {
+  position: relative;
+  cursor: crosshair;
+  /* De costado se elige el punto; de arriba hacia abajo sigue moviendo la pantalla. */
+  touch-action: pan-y;
+  border-radius: 4px;
+}
+
+.chart-scrub:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chart-scrub-line {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  opacity: 0.7;
+}
+
+.chart-scrub-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 2px solid var(--surface, #fff);
+  pointer-events: none;
+}
+
+.chart-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-readout .icon-btn {
+  width: 36px;
+  height: 36px;
+  margin: -6px 0;
+}
+
 .track-desc {
   white-space: pre-line;
   margin: 0;

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Bluetooth, BluetoothOff, Heart, HeartPulse } from 'lucide-react';
 import { Dialog } from '@/ui/Dialog';
+import { ScrubChart } from '@/ui/ScrubChart';
 import { useRecorder } from '@/modules/tracks/recorder';
 import { useSettings } from '@/core/settings/settings';
 import { useMedical } from '@/modules/firstAid/medicalStore';
@@ -185,11 +186,14 @@ export function Beat({ at, size = 20 }: { at: number | null; size?: number }) {
   return <Heart key={at} size={size} fill="currentColor" className="hr-beat" aria-hidden data-testid="hr-beat" />;
 }
 
-const fmtMin = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const fmtMin = (s: number) => {
+  const r = Math.round(s);
+  return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
+};
 
-/** Gráfico del pulso en el tiempo (los huecos sin banda quedan cortados) y el tiempo en cada zona. */
+/** Gráfico del pulso en el tiempo (los huecos sin banda quedan cortados) y el tiempo en cada zona. Al tocarlo, el pulso de ese momento. */
 export function HeartChart({ series, live = false }: { series: number[] | undefined; live?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const info = useHrZones();
   const { zones, estimated } = info;
   const chart = useMemo(() => {
@@ -200,26 +204,35 @@ export function HeartChart({ series, live = false }: { series: number[] | undefi
     const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
     const min = Math.max(30, lo - 5), max = hi + 5;
     const W = 300, H = 80;
-    const x = (s: number) => (((s - t0) / Math.max(1, t1 - t0)) * W).toFixed(1);
-    const y = (b: number) => (H - ((b - min) / Math.max(1, max - min)) * (H - 6) - 3).toFixed(1);
-    const bands = zones ? zones.map((z) => ({ n: z.n, y0: Number(y(Math.min(max, z.toBpm))), y1: Number(y(Math.max(min, z.fromBpm))) })).filter((b) => b.y1 > b.y0) : [];
-    return { lines: runs.filter((r) => r.length > 1).map((r) => r.map(([s, b]) => `${x(s)},${y(b)}`).join(' ')), min: lo, max: hi, spanS: t1 - t0, bands };
+    const x = (s: number) => ((s - t0) / Math.max(1, t1 - t0)) * W;
+    const y = (b: number) => H - ((b - min) / Math.max(1, max - min)) * (H - 6) - 3;
+    const bands = zones ? zones.map((z) => ({ n: z.n, y0: y(Math.min(max, z.toBpm)), y1: y(Math.max(min, z.fromBpm)) })).filter((b) => b.y1 > b.y0) : [];
+    const lines = runs.filter((r) => r.length > 1).map((r) => r.map(([s, b]) => `${x(s).toFixed(1)},${y(b).toFixed(1)}`).join(' '));
+    return { lines, min: lo, max: hi, t0, spanS: t1 - t0, bands, pts, xy: pts.map(([s, b]) => ({ x: x(s), y: y(b) })) };
   }, [series, zones]);
   const sum = useMemo(() => heartSummary(series, zones), [series, zones]);
   if (!chart || !sum) return null;
   return (
     <figure className="track-profile" data-testid="hr-chart" style={{ margin: 0 }}>
-      <svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={t('heartBand.chart')}>
+      <ScrubChart
+        points={chart.xy}
+        label={t('heartBand.chart')}
+        testId="hr-chart"
+        readout={(i) => {
+          const [s, bpm] = chart.pts[i]!;
+          const clock = new Date(s * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
+          const text = live ? t('heartBand.atLive', { bpm, clock }) : t('heartBand.at', { bpm, clock, time: fmtMin(s - chart.t0) });
+          return zones ? `${text} · ${t('heartBand.zone', { n: zoneOf(bpm, zones) })}` : text;
+        }}
+        caption={t(live ? 'heartBand.rangeLive' : 'heartBand.range', { min: chart.min, max: chart.max, avg: sum.avg, time: fmtMin(chart.spanS) })}
+      >
         {chart.bands.map((b) => (
           <rect key={b.n} x={0} width={300} y={b.y0} height={b.y1 - b.y0} fill={ZONE_COLORS[b.n - 1]} opacity={0.14} />
         ))}
         {chart.lines.map((l, i) => (
           <polyline key={i} points={l} fill="none" stroke="#d8483b" strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
         ))}
-      </svg>
-      <figcaption className="hint">
-        {t(live ? 'heartBand.rangeLive' : 'heartBand.range', { min: chart.min, max: chart.max, avg: sum.avg, time: fmtMin(chart.spanS) })}
-      </figcaption>
+      </ScrubChart>
       {sum.zoneS && zones && (
         <div className="stack" style={{ gap: '0.2rem', marginTop: '0.4rem' }} data-testid="hr-zone-bars">
           {zones.map((z, i) => {

@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { distanceMeters } from '@/core/geo/geo';
 import type { Track } from '@/core/model/types';
 import { useSettings } from '@/core/settings/settings';
-import { formatAltitude } from '@/core/units/units';
+import { formatAltitude, formatDistance } from '@/core/units/units';
+import { ScrubChart, type ScrubPoint } from '@/ui/ScrubChart';
 import { smoothElevations } from './gpx';
 
 /**
  * Perfil de altura: distancia recorrida contra altura. La fuente es la altura que midió el GPS, ya alisada (la cruda tiene saltos de ±20 m que el terreno no
- * tiene: ver `smoothElevations`). El pie dice el rango del mismo perfil que se dibuja.
+ * tiene: ver `smoothElevations`). El pie dice el rango del mismo perfil que se dibuja; al tocarlo, la altura y la distancia de ese punto.
  */
 export function ElevationProfile({ track }: { track: Track }) {
   const { t, i18n } = useTranslation();
@@ -32,22 +33,29 @@ export function ElevationProfile({ track }: { track: Track }) {
     const H = 80;
     const span = Math.max(1, max - min);
     const total = Math.max(1, acc);
-    const line = pts.map(([d, e]) => `${((d / total) * W).toFixed(1)},${(H - ((e - min) / span) * (H - 6) - 3).toFixed(1)}`).join(' ');
-    return { line, area: `0,${H} ${line} ${W},${H}`, min, max };
+    const xy: ScrubPoint[] = pts.map(([d, e]) => ({ x: (d / total) * W, y: H - ((e - min) / span) * (H - 6) - 3 }));
+    const line = xy.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    return { line, area: `0,${H} ${line} ${W},${H}`, min, max, pts, xy };
   }, [track]);
   if (!chart) return null;
   return (
     <figure className="track-profile" data-testid="track-profile">
-      <svg viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label={t('tracks.profile')}>
-        <polygon points={chart.area} className="track-profile-area" />
-        <polyline points={chart.line} className="track-profile-line" fill="none" />
-      </svg>
-      <figcaption className="hint">
-        {t('tracks.profileRange', {
+      <ScrubChart
+        points={chart.xy}
+        label={t('tracks.profile')}
+        testId="track-profile"
+        readout={(i) => {
+          const [d, e] = chart.pts[i]!;
+          return t('tracks.profileAt', { alt: formatAltitude(e, units, i18n.language), dist: formatDistance(d, units, i18n.language) });
+        }}
+        caption={t('tracks.profileRange', {
           min: formatAltitude(chart.min, units, i18n.language),
           max: formatAltitude(chart.max, units, i18n.language),
         })}
-      </figcaption>
+      >
+        <polygon points={chart.area} className="track-profile-area" />
+        <polyline points={chart.line} className="track-profile-line" fill="none" />
+      </ScrubChart>
     </figure>
   );
 }

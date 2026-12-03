@@ -140,4 +140,9 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   await expect(page.getByTestId('workout-stats')).toContainText('165 lpm');
   await expect(page.getByTestId('hr-chart')).toBeVisible();
   await expect(page.getByTestId('hr-zone-bars')).toContainText('Zona 4');
+  // Tocar el gráfico (a la derecha, el final) muestra el pulso de ese momento con su zona.
+  const scrub = page.getByTestId('hr-chart-scrub');
+  const box = (await scrub.boundingBox())!;
+  await scrub.click({ position: { x: box.width - 1, y: box.height / 2 } });
+  await expect(page.getByTestId('hr-chart-at')).toContainText(/^165 lpm a los \d+:\d\d min \(.+\) · Zona 4$/);
 });

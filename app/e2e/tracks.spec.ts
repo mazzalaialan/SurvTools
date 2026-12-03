@@ -49,6 +49,13 @@ test('tracks de Wikiloc: importar, ver datos y perfil, ir a un punto y copiarlo 
   await expect(stats).toContainText('Distancia');
   await expect(stats).toContainText('710 m');
   await expect(page.getByTestId('track-profile')).toBeVisible();
+  // Tocar el perfil muestra la altura y la distancia de ese punto (el final, a la derecha: 1700 m a 2,01 km); la cruz lo saca.
+  const scrub = page.getByTestId('track-profile-scrub');
+  const box = (await scrub.boundingBox())!;
+  await scrub.click({ position: { x: box.width - 1, y: box.height / 2 } });
+  await expect(page.getByTestId('track-profile-at')).toHaveText('1700 m a 2,01 km del inicio');
+  await page.getByTestId('track-profile-at').getByRole('button', { name: 'Cerrar' }).click();
+  await expect(page.getByTestId('track-profile-at')).toBeHidden();
   await expect(page.getByText('Fuente: Wikiloc')).toBeVisible();
   await expect(page.getByRole('link', { name: /Ver la ruta original/ })).toHaveAttribute('href', 'https://es.wikiloc.com/rutas-senderismo/refugio-frey-123456');
 
