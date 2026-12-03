@@ -32,6 +32,15 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
    - (d) marea roja en la capa: el feed de Chubut trae solo títulos de avisos, sin ubicación; no se puede ubicar sin interpretar el texto (dato de salud): queda para cuando haya una fuente con zonas o coordenadas.
 
    Detalle: «Alertas de cianobacterias».
+2b. **Más «Alertas biológicas» en la misma capa del mapa (idea del dueño, 2026-12-03, sin investigar ni implementar):**
+   - **Bacterias fecales (balneabilidad):** un ícono de caca del color de su riesgo, agrupado con las cianobacterias. Candidatas ya vistas en la investigación del 2026-12-02 (`README-2.md`):
+     - IMA Santa Catarina (CSV y PDF semanal);
+     - IAT Paraná (lago de Itaipú, desde el 18/12);
+     - FEPAM RS;
+     - Montevideo (columnas `coliformes` y `enterococos` del mismo CSV que ya se lee);
+     - CETESB SP.
+   - **Enfermedades por vectores:** dengue, fiebre amarilla, chikungunya, zika, leishmaniasis y similares, como riesgo por zona (fuentes por investigar: boletines epidemiológicos de cada país).
+   - Para decidir con el dueño: umbrales y colores de cada fuente (siempre con el texto del organismo), si van en la capa «Alertas biológicas» o en subcapas, y si el aviso push los incluye.
 3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.
 4. **Nudos:**
    - controlar el stash `stash@{0}` (dinámico, mula, cornamusa);
