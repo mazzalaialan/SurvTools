@@ -38,8 +38,9 @@ import { loadRiverCatalog, RIVER_EVERY_MS, runRiverForecastWatch, runRiverWatch,
 import { runVolcanoWatch, volcanoReadStamp, VOLCANO_EVERY_MS } from './volcanoes/watch.ts';
 import { createMailNotifier, createSourceMonitor } from './monitor/sources.ts';
 import { refreshChubut } from './redtide/chubut.ts';
-import { refreshPbaCyano } from './cyano/pba.ts';
-import { refreshMontevideoCyano } from './cyano/montevideo.ts';
+import { pbaCyanoState, refreshPbaCyano } from './cyano/pba.ts';
+import { montevideoCyanoState, refreshMontevideoCyano } from './cyano/montevideo.ts';
+import { runCyanoWatch } from './cyano/watch.ts';
 import { runFishingWatch } from './fishing/watch.ts';
 
 const config = loadConfig();
@@ -482,6 +483,14 @@ async function cyanoTick() {
     await monitor.ok('cyano-montevideo', 'Cianobacterias en las playas de Montevideo');
   } catch (err) {
     await monitor.fail('cyano-montevideo', 'Cianobacterias en las playas de Montevideo', err);
+  }
+  // Aviso push con lo último leído de cada fuente (aunque hoy no haya respondido): una vez por punto y lugar mientras dure el naranja o rojo.
+  if (!config.hazardsEnabled || !hasPlaces(db)) return;
+  try {
+    const { sent, removed } = await runCyanoWatch(db, push, { pba: pbaCyanoState(db)?.points ?? [], montevideo: montevideoCyanoState(db)?.points ?? [] }, new Date(), config.rainHereMaxAgeMs);
+    if (sent || removed) app.log.info({ sent, removed }, 'avisos de cianobacterias enviados');
+  } catch (err) {
+    app.log.warn({ err: String(err) }, 'no se pudieron mandar los avisos de cianobacterias');
   }
 }
 const cyanoTimer = setInterval(() => void cyanoTick(), 24 * 3_600_000);

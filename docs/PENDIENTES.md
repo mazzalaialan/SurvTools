@@ -19,10 +19,10 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 
 1. **Pulso en vivo con la banda JetBlack en Entrenamiento.** Sin empezar: falta `@capacitor-community/bluetooth-le`. La duda principal es si sigue con la pantalla apagada, quizás con un plugin nativo chico. En la web, solo con la pantalla prendida. Detalle: «Próxima sesión (pedido del dueño, 2026-12-02)».
 2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa quedaron hechos el 2026-12-02 (sin publicar). Falta:
-   - (a) aviso push cerca de un punto naranja o rojo (lo decide el dueño);
-   - (b) WFS del Observatorio de Uruguay y la fuente de la AIC;
-   - (c) buscar fuentes en Brasil y una pasada más a fondo por Chile, Perú, Bolivia y Paraguay;
-   - (d) otras alertas biológicas en la misma capa (marea roja, por ejemplo).
+   - (a) aviso push: HECHO el 2026-12-02 (naranja o rojo a menos de 10 km, una vez por episodio), sin probar en un teléfono;
+   - (b) WFS del Observatorio de Uruguay y la fuente de la AIC: en investigación (`~/vikarg-fishing-work/cianobacterias/README-2.md`, pedido al OAN en `pedido-oan.md`, sin enviar);
+   - (c) Brasil, Chile, Perú, Bolivia, Paraguay e INBIOTEC-CONICET (sitio caído el 2026-12-02): en investigación (mismo informe);
+   - (d) marea roja en la capa: el feed de Chubut trae solo títulos de avisos, sin ubicación; no se puede ubicar sin interpretar el texto (dato de salud): queda para cuando haya una fuente con zonas o coordenadas.
 
    Detalle: «Alertas de cianobacterias».
 3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.

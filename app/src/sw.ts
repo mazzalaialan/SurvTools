@@ -14,6 +14,8 @@ import {
   officialNotification,
   type OfficialPush,
   riverNotification,
+  cyanoNotification,
+  type CyanoPush,
   volcanoNotification,
   type VolcanoPush,
   type AlertSummary,
@@ -173,7 +175,7 @@ async function show(title: string, body: string, url = ALERTS_URL) {
 
 /** Push del servidor propio: el contenido llega cifrado de punta a punta. */
 self.addEventListener('push', (event) => {
-  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; river?: RiverPush; outing?: { outingId: string; title: string; body: string } };
+  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
   event.waitUntil(
     (async () => {
       const lang = await language();
@@ -254,6 +256,18 @@ self.addEventListener('push', (event) => {
           renotify: true,
           ...(urgent ? { vibrate: [500, 200, 500, 200, 500], requireInteraction: true } : {}),
           data: { url: '#/weather/navigation' },
+        } as NotificationOptions);
+      } else if (payload.type === 'cyano' && payload.cyano) {
+        const c = payload.cyano;
+        const { title, body } = cyanoNotification(c, lang);
+        await self.registration.showNotification(title, {
+          body,
+          icon: ICON,
+          badge: ICON,
+          tag: `cyano-${c.source}-${c.point}`,
+          renotify: true,
+          ...(c.level === 'red' ? { vibrate: [300, 150, 300] } : {}),
+          data: { url: `#/weather/navigation?lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}` },
         } as NotificationOptions);
       } else if (payload.type === 'garden' && payload.garden) {
         const g = payload.garden;

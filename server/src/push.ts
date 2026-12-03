@@ -18,7 +18,7 @@ export type GardenPush =
 
 /** Contenido de la notificación; la app la arma en el idioma del usuario (ver app/src/sw.ts). */
 export interface PushPayload {
-  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing';
+  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano';
   alerts?: { itemName: string; kind: string; dueDate: string | null }[];
   /** Aviso de lluvia en un lugar; `label` null = "donde estoy", y `fixAt` es de cuándo es esa ubicación. */
   rain?: { placeId: string; label: string | null; state: 'raining' | 'soon'; inMinutes: number; mm: number; fixAt: string | null; observedMmH?: number; stronger?: boolean; startsAt?: number; update?: boolean; clear?: boolean };
@@ -95,6 +95,22 @@ export interface PushPayload {
     bearing: number;
     stock?: string[];
   };
+  /** Cianobacterias en naranja o rojo cerca de un lugar (ver cyano/watch.ts). */
+  cyano?: {
+    placeId: string;
+    label: string | null;
+    fixAt: string | null;
+    source: 'pba' | 'montevideo';
+    point: string;
+    area: string;
+    level: 'orange' | 'red';
+    /** Fecha del dato (AAAA-MM-DD). */
+    date: string | null;
+    lat: number;
+    lon: number;
+    distanceKm: number;
+    bearing: number;
+  };
   /** Huerta: helada (por lugar), riego (por lugar) o las tareas del día juntas (ver garden/watch.ts). */
   garden?: GardenPush;
   /** Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma (ver outings/watch.ts). */
@@ -120,7 +136,7 @@ export interface PushSender {
 
 /** Prioridad del push (RFC 8030): alta para lo que no puede esperar. */
 export function urgencyOf(payload: PushPayload): 'high' | 'normal' {
-  return payload.type === 'outing' || payload.type === 'hazard' || payload.type === 'official' || payload.type === 'volcano' || payload.type === 'river' || payload.type === 'lightning' || payload.type === 'rain' || payload.garden?.kind === 'frost' ? 'high' : 'normal';
+  return payload.type === 'outing' || payload.type === 'hazard' || payload.type === 'official' || payload.type === 'volcano' || payload.type === 'river' || payload.type === 'cyano' || payload.type === 'lightning' || payload.type === 'rain' || payload.garden?.kind === 'frost' ? 'high' : 'normal';
 }
 
 /** Claves VAPID: se generan en el primer arranque y se guardan en la base. */

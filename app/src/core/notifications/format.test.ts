@@ -201,4 +201,16 @@ describe('Brasil', () => {
       expect(n.body).toMatch(/Instituto Nacional de Meteorologia/);
     }
   });
+
+  it('cianobacterias: el punto, el color, la distancia y que no es oficial', async () => {
+    const { cyanoNotification } = await import('./format');
+    const c = { placeId: 'w1', label: 'Casa', fixAt: null, source: 'pba' as const, point: 'Laguna La Saladita', area: 'Avellaneda', level: 'orange' as const, date: '2026-11-26', lat: -34.67, lon: -58.34, distanceKm: 6.2, bearing: 300 };
+    const es = cyanoNotification(c, 'es');
+    expect(es.title).toBe('Cianobacterias en naranja en Laguna La Saladita (Avellaneda), a 6,2 km al noroeste de Casa');
+    expect(es.body).toContain('Bandera sanitaria');
+    expect(es.body).toContain('cianosemáforo de la Provincia de Buenos Aires');
+    expect(es.body).toContain('no oficial');
+    expect(cyanoNotification({ ...c, source: 'montevideo', level: 'red', label: null }, 'pt').title).toBe('Cianobactérias em vermelho em Laguna La Saladita (Avellaneda), a 6,2 km ao noroeste de sua localização');
+    expect(cyanoNotification(c, 'en').body).toContain('Informational, not official');
+  });
 });

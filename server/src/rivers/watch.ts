@@ -59,7 +59,7 @@ export interface RiverLevel {
   at: string;
 }
 
-interface PlaceRow {
+export interface PlaceRow {
   device_id: string;
   place_id: string;
   label: string | null;
@@ -71,7 +71,7 @@ interface PlaceRow {
 }
 
 /** Los lugares de los dispositivos con avisos de peligro (los mismos que usan los volcanes). */
-function watchedPlaces(db: Db, now: Date, hereMaxAgeMs: number): PlaceRow[] {
+export function watchedPlaces(db: Db, now: Date, hereMaxAgeMs: number): PlaceRow[] {
   return [
     ...withoutDuplicateHere(
       db

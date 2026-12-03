@@ -69,6 +69,10 @@ const TEXT = {
     riverForecastBody: (level: string) => `Altura prevista: ${level} m. Pronóstico del INA (Alerta Hidrológico), puede cambiar con la lluvia. Aviso informativo, no oficial: seguí las indicaciones de Defensa Civil y de Prefectura. Tocá para ver el pronóstico.`,
     riverBodyBR: (at: string) => `Medido ${at}. Dato de la ANA (telemetría) con las cotas del SGB/CPRM. Aviso informativo, no oficial: seguí las indicaciones de la Defesa Civil (199). Tocá para ver los niveles.`,
     riverStatesBR: { attention: (m: string) => `sobre la cota de atención (${m} m)`, alert: (m: string) => `sobre la cota de alerta (${m} m)`, evac: (m: string) => `sobre la cota de inundación (${m} m)` },
+    cyano: (level: string, point: string, area: string, km: string, dir: string, place: string) => `Cianobacterias en ${level} en ${point} (${area}), a ${km} km al ${dir} de ${place}`,
+    cyanoLevels: { orange: 'naranja', red: 'rojo' },
+    cyanoBody: (date: string, source: string) => `Bandera sanitaria: no te metas al agua ni dejes que entren chicos ni animales, y no la tomes (hervirla no sirve). Dato del ${date}, de ${source}. Aviso informativo, no oficial: confirmá en el sitio del organismo. Tocá para ver el detalle.`,
+    cyanoSources: { pba: 'el cianosemáforo de la Provincia de Buenos Aires', montevideo: 'la Intendencia de Montevideo' },
     riverBody: (at: string) => `Medido ${at}. Dato del INA (Alerta Hidrológico). Aviso informativo, no oficial: seguí las indicaciones de Defensa Civil y de Prefectura. Tocá para ver los niveles.`,
     official: (source: string, headline: string) => `${source}: ${headline}`,
     officialWhere: (places: string) => `Incluye ${places}.`,
@@ -136,6 +140,10 @@ const TEXT = {
     riverForecastBody: (level: string) => `Expected height: ${level} m. INA forecast (Alerta Hidrológico); it can change with rain. Informational, not official: follow civil defense and coast guard instructions. Tap to see the forecast.`,
     riverBodyBR: (at: string) => `Measured ${at}. Data from ANA (telemetry) with the SGB/CPRM reference levels. Informational, not official: follow the instructions of Defesa Civil (199). Tap to see the levels.`,
     riverStatesBR: { attention: (m: string) => `above the attention mark (${m} m)`, alert: (m: string) => `above the alert mark (${m} m)`, evac: (m: string) => `above the flood mark (${m} m)` },
+    cyano: (level: string, point: string, area: string, km: string, dir: string, place: string) => `Cyanobacteria at ${level} in ${point} (${area}), ${km} km ${dir} of ${place}`,
+    cyanoLevels: { orange: 'orange', red: 'red' },
+    cyanoBody: (date: string, source: string) => `Health flag: don't go in the water or let children or animals in, and don't drink it (boiling doesn't help). Data from ${date}, by ${source}. Informational, not official: check the agency's site. Tap for details.`,
+    cyanoSources: { pba: 'the Buenos Aires Province cianosemáforo', montevideo: 'the Montevideo City Government' },
     riverBody: (at: string) => `Measured ${at}. Data from INA (Alerta Hidrológico). Informational, not official: follow civil defense and coast guard instructions. Tap to see the levels.`,
     official: (source: string, headline: string) => `${source}: ${headline}`,
     officialWhere: (places: string) => `Includes ${places}.`,
@@ -203,6 +211,10 @@ const TEXT = {
     riverForecastBody: (level: string) => `Altura prevista: ${level} m. Previsão do INA (Alerta Hidrológico), pode mudar com a chuva. Aviso informativo, não oficial: siga as orientações da Defesa Civil e das autoridades. Toque para ver os níveis.`,
     riverBodyBR: (at: string) => `Medido ${at}. Dado da ANA (telemetria) com as cotas de referência do SGB/CPRM. Aviso informativo, não oficial: siga as orientações da Defesa Civil (199). Toque para ver os níveis.`,
     riverStatesBR: { attention: (m: string) => `acima da cota de atenção (${m} m)`, alert: (m: string) => `acima da cota de alerta (${m} m)`, evac: (m: string) => `acima da cota de inundação (${m} m)` },
+    cyano: (level: string, point: string, area: string, km: string, dir: string, place: string) => `Cianobactérias em ${level} em ${point} (${area}), a ${km} km ao ${dir} de ${place}`,
+    cyanoLevels: { orange: 'laranja', red: 'vermelho' },
+    cyanoBody: (date: string, source: string) => `Bandeira sanitária: não entre na água nem deixe crianças ou animais entrarem, e não a beba (ferver não adianta). Dado de ${date}, de ${source}. Aviso informativo, não oficial: confirme no site do órgão. Toque para ver o detalhe.`,
+    cyanoSources: { pba: 'o cianosemáforo da Província de Buenos Aires', montevideo: 'a Intendência de Montevidéu' },
     riverBody: (at: string) => `Medido ${at}. Dado do INA (Alerta Hidrológico). Aviso informativo, não oficial: siga as orientações da Defesa Civil e das autoridades. Toque para ver os níveis.`,
     official: (source: string, headline: string) => `${source}: ${headline}`,
     officialWhere: (places: string) => `Inclui ${places}.`,
@@ -459,6 +471,33 @@ export function riverNotification(r: RiverPush, lang: Lang, now = Date.now()): {
   const extra = (r.stock?.length ? `\n${tx.hazardStock(r.stock.join(', '))}` : '') + lastFixNote(r.fixAt, lang, now);
   if (r.source === 'ANA') return { title, body: tx.riverBodyBR(measured) + extra };
   return { title, body: tx.riverBody(measured) + extra };
+}
+
+export interface CyanoPush {
+  placeId: string;
+  label: string | null;
+  fixAt: string | null;
+  source: 'pba' | 'montevideo';
+  point: string;
+  area: string;
+  level: 'orange' | 'red';
+  date: string | null;
+  lat: number;
+  lon: number;
+  distanceKm: number;
+  bearing: number;
+}
+
+/** Cianobacterias en naranja o rojo cerca de un lugar (server/src/cyano/watch.ts). */
+export function cyanoNotification(c: CyanoPush, lang: Lang, now = Date.now()): { title: string; body: string } {
+  const tx = TEXT[lang];
+  const dir = tx.dirs[Math.round((((c.bearing % 360) + 360) % 360) / 45) % 8]!;
+  const km = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+  const date = c.date ? new Date(`${c.date}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'short' }) : '—';
+  return {
+    title: tx.cyano(tx.cyanoLevels[c.level], c.point, c.area, km.format(Math.max(0.1, c.distanceKm)), dir, c.label ?? tx.officialHere),
+    body: tx.cyanoBody(date, tx.cyanoSources[c.source]) + lastFixNote(c.fixAt, lang, now),
+  };
 }
 
 export function lightningNotification(l: LightningPush, lang: Lang, now = Date.now()): { title: string; body: string } {
