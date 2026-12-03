@@ -20,7 +20,7 @@ export const CYANO_PUSH_RADIUS_KM = 10;
 /** Igual que el mapa de alertas (app/src/modules/navigation/cyano.ts, CYANO_MAP_MAX_DAYS). */
 export const CYANO_PUSH_MAX_DAYS = 14;
 
-export type CyanoSourceKey = 'pba' | 'montevideo';
+export type CyanoSourceKey = 'pba' | 'montevideo' | 'aic' | 'uruguay';
 
 const rank = (l: CyanoPoint['level']): number => (l === 'ROJO' ? 2 : l === 'NARANJA' ? 1 : 0);
 const pointKey = (src: CyanoSourceKey, p: CyanoPoint) => `cyano:${src}:${p.municipio}|${p.punto}`;

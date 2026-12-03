@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { getSetting, setSetting, type Db } from '../db.ts';
+import { aicCyanoState } from './aic.ts';
 import { montevideoCyanoState } from './montevideo.ts';
+import { uyCyanoState } from './uruguay.ts';
 
 /**
  * Cianobacterias: el «cianosemáforo» de la Provincia de Buenos Aires (Subsecretaría de Recursos Hídricos, Autoridad del Agua), que
@@ -163,11 +165,12 @@ export function pbaCyanoState(db: Db): CyanoState | null {
 
 /**
  * GET /api/cyano: el último estado que se pudo leer de cada fuente: el cianosemáforo de la Provincia de Buenos Aires (`pba`) y las
- * playas de Montevideo (`montevideo`, ver montevideo.ts). Una app vieja lee solo `pba`.
+ * playas de Montevideo (`montevideo`, ver montevideo.ts), el embalse Ramos Mexía (`aic`, aic.ts) y los comunicados del Ministerio de
+ * Ambiente de Uruguay (`uruguay`, uruguay.ts). Una app vieja lee solo `pba` (y la de la 0.139, `pba` y `montevideo`).
  */
 export function cyanoRoutes(app: FastifyInstance, db: Db): void {
   app.get('/api/cyano', async (_req, reply) => {
     reply.header('cache-control', 'public, max-age=3600');
-    return { pba: pbaCyanoState(db), montevideo: montevideoCyanoState(db) };
+    return { pba: pbaCyanoState(db), montevideo: montevideoCyanoState(db), aic: aicCyanoState(db), uruguay: uyCyanoState(db) };
   });
 }

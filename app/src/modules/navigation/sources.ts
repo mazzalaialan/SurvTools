@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -145,6 +145,24 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Licencia de Datos Abiertos de Uruguay (uso con atribución); el color es una equivalencia de VikArg, el texto es el del organismo',
     url: 'https://ckan.montevideo.gub.uy/dataset/monitoreo-de-agua-de-playas',
     cite: 'Intendencia de Montevideo, Unidad Calidad de Agua: Monitoreo de agua de playas (datos abiertos); ubicación: © OpenStreetMap contributors',
+  },
+  {
+    id: 'aic-ciano',
+    name: 'AIC, pronóstico de cianobacterias del embalse Ramos Mexía',
+    provides: 'Pronóstico de alerta temprana por floraciones de cianobacterias (nivel 0 a 3, densidad y precauciones) en el embalse Ezequiel Ramos Mexía (Villa El Chocón), cada 2 a 5 días en primavera y verano, leído por el servidor',
+    license: 'undeclared',
+    licenseText: 'Sus términos permiten reproducirlo sin alterar el contenido, citando a la AIC y la fecha de emisión; el color es una equivalencia de VikArg con las palabras de la AIC (riesgo bajo, medio, alto)',
+    url: 'https://www.aic.gob.ar/sitio/novedades-inicio',
+    cite: 'Autoridad Interjurisdiccional de las Cuencas de los ríos Limay, Neuquén y Negro (AIC): Pronóstico de alerta temprana por floraciones de cianobacterias en el embalse Ramos Mexía',
+  },
+  {
+    id: 'uy-ambiente-ciano',
+    name: 'Ministerio de Ambiente de Uruguay, comunicados de cianobacterias',
+    provides: 'Comunicados de floraciones de cianobacterias por cuerpo de agua (lagunas y embalses), de los últimos 30 días, leídos por el servidor; ubicación: OpenStreetMap',
+    license: 'undeclared',
+    licenseText: 'Sin licencia declarada: se usa con crédito y el enlace al comunicado; el comunicado no da un nivel: «presencia de floraciones» se muestra en naranja (equivalencia de VikArg)',
+    url: 'https://www.gub.uy/ministerio-ambiente/comunicacion/comunicados',
+    cite: 'Ministerio de Ambiente de Uruguay: comunicados; ubicación: © OpenStreetMap contributors',
   },
   {
     id: 'ioc',

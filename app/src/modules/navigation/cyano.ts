@@ -45,15 +45,16 @@ export const isCaution = (l: CyanoLevel) => l === 'AMARILLO';
 const RANK: Record<CyanoLevel, number> = { ROJO: 4, NARANJA: 3, AMARILLO: 2, VERDE: 1, 'SIN DATOS': 0 };
 
 /** De qué fuente es cada punto. */
-export type CyanoSource = 'pba' | 'montevideo';
+export type CyanoSource = 'pba' | 'montevideo' | 'aic' | 'uruguay';
 /** Lo último de cada fuente (un servidor viejo trae solo `pba`). */
 export type CyanoSet = Partial<Record<CyanoSource, CyanoState | null>>;
 export interface SourcedCyanoPoint extends CyanoPoint {
   src: CyanoSource;
 }
 
-const SOURCE_ID = { pba: 'pba-ciano', montevideo: 'mvd-playas' } as const;
+const SOURCE_ID = { pba: 'pba-ciano', montevideo: 'mvd-playas', aic: 'aic-ciano', uruguay: 'uy-ambiente-ciano' } as const;
 const SOURCES = Object.keys(SOURCE_ID) as CyanoSource[];
+export const CYANO_SOURCES: readonly CyanoSource[] = SOURCES;
 
 export async function fetchCyano(server: string): Promise<CyanoSet> {
   const res = await fetch(`${server.replace(/\/+$/, '')}/api/cyano`, { signal: AbortSignal.timeout(30_000) });
@@ -164,7 +165,7 @@ export function useCyano(enabled: boolean): { data: CyanoSet | null; state: 'idl
     fetchShared(server).then(
       (s) => {
         if (cancelled) return;
-        if (s.pba || s.montevideo) {
+        if (SOURCES.some((k) => s[k])) {
           saveCyano(s);
           setData(s);
         }

@@ -41,6 +41,8 @@ import { refreshChubut } from './redtide/chubut.ts';
 import { pbaCyanoState, refreshPbaCyano } from './cyano/pba.ts';
 import { montevideoCyanoState, refreshMontevideoCyano } from './cyano/montevideo.ts';
 import { runCyanoWatch } from './cyano/watch.ts';
+import { aicCyanoState, refreshAicCyano } from './cyano/aic.ts';
+import { refreshUyCyano, uyCyanoState } from './cyano/uruguay.ts';
 import { runFishingWatch } from './fishing/watch.ts';
 
 const config = loadConfig();
@@ -470,7 +472,7 @@ async function redTideTick() {
 const redTideTimer = setInterval(() => void redTideTick(), 24 * 3_600_000);
 setTimeout(() => void redTideTick(), 90_000);
 
-// Cianobacterias: una vez por día se leen el cianosemáforo de la Provincia de Buenos Aires y las playas de Montevideo (los dos publican más o menos una vez por semana).
+// Cianobacterias: una vez por día se leen el cianosemáforo de la Provincia de Buenos Aires, las playas de Montevideo, el pronóstico de la AIC y los comunicados de Uruguay.
 async function cyanoTick() {
   try {
     await refreshPbaCyano(db);
@@ -484,10 +486,24 @@ async function cyanoTick() {
   } catch (err) {
     await monitor.fail('cyano-montevideo', 'Cianobacterias en las playas de Montevideo', err);
   }
+  try {
+    // Fuera de temporada no hay PDF reciente: no es una falla.
+    await refreshAicCyano(db);
+    await monitor.ok('cyano-aic', 'Cianobacterias en el embalse Ramos Mexía (AIC)');
+  } catch (err) {
+    await monitor.fail('cyano-aic', 'Cianobacterias en el embalse Ramos Mexía (AIC)', err);
+  }
+  try {
+    const uy = await refreshUyCyano(db);
+    if (uy.unknown) app.log.warn({ unknown: uy.unknown }, 'comunicados de cianobacterias de Uruguay de un cuerpo de agua sin ubicación: sumarlo a WATERS en cyano/uruguay.ts');
+    await monitor.ok('cyano-uruguay', 'Comunicados de cianobacterias del Ministerio de Ambiente de Uruguay');
+  } catch (err) {
+    await monitor.fail('cyano-uruguay', 'Comunicados de cianobacterias del Ministerio de Ambiente de Uruguay', err);
+  }
   // Aviso push con lo último leído de cada fuente (aunque hoy no haya respondido): una vez por punto y lugar mientras dure el naranja o rojo.
   if (!config.hazardsEnabled || !hasPlaces(db)) return;
   try {
-    const { sent, removed } = await runCyanoWatch(db, push, { pba: pbaCyanoState(db)?.points ?? [], montevideo: montevideoCyanoState(db)?.points ?? [] }, new Date(), config.rainHereMaxAgeMs);
+    const { sent, removed } = await runCyanoWatch(db, push, { pba: pbaCyanoState(db)?.points ?? [], montevideo: montevideoCyanoState(db)?.points ?? [], aic: aicCyanoState(db)?.points ?? [], uruguay: uyCyanoState(db)?.points ?? [] }, new Date(), config.rainHereMaxAgeMs);
     if (sent || removed) app.log.info({ sent, removed }, 'avisos de cianobacterias enviados');
   } catch (err) {
     app.log.warn({ err: String(err) }, 'no se pudieron mandar los avisos de cianobacterias');

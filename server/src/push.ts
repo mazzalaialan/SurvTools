@@ -100,7 +100,7 @@ export interface PushPayload {
     placeId: string;
     label: string | null;
     fixAt: string | null;
-    source: 'pba' | 'montevideo';
+    source: 'pba' | 'montevideo' | 'aic' | 'uruguay';
     point: string;
     area: string;
     level: 'orange' | 'red';

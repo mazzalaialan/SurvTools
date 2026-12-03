@@ -20,10 +20,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 1. **Pulso en vivo con la banda JetBlack en Entrenamiento.** Sin empezar: falta `@capacitor-community/bluetooth-le`. La duda principal es si sigue con la pantalla apagada, quizás con un plugin nativo chico. En la web, solo con la pantalla prendida. Detalle: «Próxima sesión (pedido del dueño, 2026-12-02)».
 2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa quedaron hechos el 2026-12-02 (sin publicar). Falta:
    - (a) aviso push: HECHO el 2026-12-02 (naranja o rojo a menos de 10 km, una vez por episodio), sin probar en un teléfono;
-   - (b) fuentes nuevas investigadas el 2026-12-02 (`~/vikarg-fishing-work/cianobacterias/README-2.md`, muestras en `muestras2/`), sin implementar. En orden de utilidad:
-     - **AIC:** pronóstico del embalse Ramos Mexía en un PDF de una página con URL predecible (`/sitio/archivos/AAAAMM/DD-MM-AA.pdf`, nivel 0 a 3). Se puede reproducir citando a la AIC y la fecha, sin alterar el contenido. Hace falta leer PDF en el servidor y ubicar el embalse con OSM.
-     - **Uruguay:** comunicados del Ministerio de Ambiente por laguna (hoy, Laguna del Sauce), raspando el HTML. No traen coordenadas.
-     - **Rio Grande do Sul (FEPAM):** boletín semanal en PDF desde el 18/12/2026, sin coordenadas y con pocos puntos de cianobacterias.
+   - (b) AIC (embalse Ramos Mexía) y comunicados del Ministerio de Ambiente de Uruguay: HECHOS el 2026-12-03 (sin publicar). **Falta FEPAM (Rio Grande do Sul):** se programa cuando salga el primer boletín, el **18/12/2026**, con la página real (detalle en `docs/FUENTES-DE-DATOS.md`).
    - (c) solo enlace o nada:
      - Pedido al OAN redactado, sin enviar (`pedido-oan.md`).
      - CARU dice «Todos los derechos reservados»: queda solo el enlace.

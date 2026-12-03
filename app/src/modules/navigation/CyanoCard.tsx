@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PickedPlace } from '@/modules/waypoints/PlacePicker';
 import { usePlaceCountries } from '@/modules/emergency/usePlaceCountry';
-import { CYANO_RADIUS_KM, cyanoDataDate, cyanoPoints, cyanoStale, isAlert, isCaution, nearbyCyano, useCyano, type CyanoLevel } from './cyano';
+import { CYANO_SOURCES, CYANO_RADIUS_KM, cyanoDataDate, cyanoPoints, cyanoStale, isAlert, isCaution, nearbyCyano, useCyano, type CyanoLevel } from './cyano';
 
 const LEVEL_CLASS: Record<CyanoLevel, string> = { VERDE: 'river-ok', AMARILLO: 'river-alert', NARANJA: 'river-evac', ROJO: 'river-evac', 'SIN DATOS': 'hint' };
 const LEVEL_KEY: Record<CyanoLevel, string> = { VERDE: 'green', AMARILLO: 'yellow', NARANJA: 'orange', ROJO: 'red', 'SIN DATOS': 'none' };
@@ -11,6 +11,8 @@ const LEVEL_KEY: Record<CyanoLevel, string> = { VERDE: 'green', AMARILLO: 'yello
 const LINKS = [
   { key: 'pba', url: 'https://www.minfra.gba.gob.ar/visorciano/visorciano.html' },
   { key: 'montevideo', url: 'https://montevideo.gub.uy/estado-de-playas-de-montevideo' },
+  { key: 'aic', url: 'https://www.aic.gob.ar/sitio/novedades-inicio' },
+  { key: 'uruguay', url: 'https://www.gub.uy/ministerio-ambiente/comunicacion/comunicados' },
   { key: 'oan', url: 'https://www.ambiente.gub.uy/visualizador/index.php?vis=reportes' },
   { key: 'caru', url: 'https://caru.org.uy/nuevositio/' },
 ] as const;
@@ -35,13 +37,13 @@ export function CyanoCard({ place }: { place: PickedPlace | null }) {
   const points = useMemo(() => cyanoPoints(data), [data]);
   const list = useMemo(() => (place ? nearbyCyano(points, place.lat, place.lon) : []), [points, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
   // Las fuentes que importan acá: las de los puntos cercanos o, si no hay ninguno, todas las que llegaron.
-  const shown = (['pba', 'montevideo'] as const).filter((k) => data?.[k] && (list.length === 0 || list.some((n) => n.point.src === k)));
+  const shown = CYANO_SOURCES.filter((k) => data?.[k] && (list.length === 0 || list.some((n) => n.point.src === k)));
   if (!relevant) return null;
   const km = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 });
   const fmtDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(i18n.language);
   const alerts = list.filter((n) => isAlert(n.point.level));
   const cautions = list.filter((n) => isCaution(n.point.level));
-  const savedAt = data && Math.max(...(['pba', 'montevideo'] as const).map((k) => (data[k] ? Date.parse(data[k]!.fetchedAt) : 0)));
+  const savedAt = data && Math.max(...CYANO_SOURCES.map((k) => (data[k] ? Date.parse(data[k]!.fetchedAt) : 0)));
   return (
     <section className="card stack" aria-labelledby="cyano-title" data-testid="cyano-card">
       <h2 id="cyano-title" className="section-title" style={{ margin: 0 }}>

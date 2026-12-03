@@ -72,7 +72,7 @@ const TEXT = {
     cyano: (level: string, point: string, area: string, km: string, dir: string, place: string) => `Cianobacterias en ${level} en ${point} (${area}), a ${km} km al ${dir} de ${place}`,
     cyanoLevels: { orange: 'naranja', red: 'rojo' },
     cyanoBody: (date: string, source: string) => `Bandera sanitaria: no te metas al agua ni dejes que entren chicos ni animales, y no la tomes (hervirla no sirve). Dato del ${date}, de ${source}. Aviso informativo, no oficial: confirmá en el sitio del organismo. Tocá para ver el detalle.`,
-    cyanoSources: { pba: 'el cianosemáforo de la Provincia de Buenos Aires', montevideo: 'la Intendencia de Montevideo' },
+    cyanoSources: { pba: 'el cianosemáforo de la Provincia de Buenos Aires', montevideo: 'la Intendencia de Montevideo', aic: 'la AIC (pronóstico del embalse)', uruguay: 'el Ministerio de Ambiente de Uruguay' },
     riverBody: (at: string) => `Medido ${at}. Dato del INA (Alerta Hidrológico). Aviso informativo, no oficial: seguí las indicaciones de Defensa Civil y de Prefectura. Tocá para ver los niveles.`,
     official: (source: string, headline: string) => `${source}: ${headline}`,
     officialWhere: (places: string) => `Incluye ${places}.`,
@@ -143,7 +143,7 @@ const TEXT = {
     cyano: (level: string, point: string, area: string, km: string, dir: string, place: string) => `Cyanobacteria at ${level} in ${point} (${area}), ${km} km ${dir} of ${place}`,
     cyanoLevels: { orange: 'orange', red: 'red' },
     cyanoBody: (date: string, source: string) => `Health flag: don't go in the water or let children or animals in, and don't drink it (boiling doesn't help). Data from ${date}, by ${source}. Informational, not official: check the agency's site. Tap for details.`,
-    cyanoSources: { pba: 'the Buenos Aires Province cianosemáforo', montevideo: 'the Montevideo City Government' },
+    cyanoSources: { pba: 'the Buenos Aires Province cianosemáforo', montevideo: 'the Montevideo City Government', aic: 'the AIC (reservoir forecast)', uruguay: "Uruguay's Ministry of Environment" },
     riverBody: (at: string) => `Measured ${at}. Data from INA (Alerta Hidrológico). Informational, not official: follow civil defense and coast guard instructions. Tap to see the levels.`,
     official: (source: string, headline: string) => `${source}: ${headline}`,
     officialWhere: (places: string) => `Includes ${places}.`,
@@ -214,7 +214,7 @@ const TEXT = {
     cyano: (level: string, point: string, area: string, km: string, dir: string, place: string) => `Cianobactérias em ${level} em ${point} (${area}), a ${km} km ao ${dir} de ${place}`,
     cyanoLevels: { orange: 'laranja', red: 'vermelho' },
     cyanoBody: (date: string, source: string) => `Bandeira sanitária: não entre na água nem deixe crianças ou animais entrarem, e não a beba (ferver não adianta). Dado de ${date}, de ${source}. Aviso informativo, não oficial: confirme no site do órgão. Toque para ver o detalhe.`,
-    cyanoSources: { pba: 'o cianosemáforo da Província de Buenos Aires', montevideo: 'a Intendência de Montevidéu' },
+    cyanoSources: { pba: 'o cianosemáforo da Província de Buenos Aires', montevideo: 'a Intendência de Montevidéu', aic: 'a AIC (previsão do reservatório)', uruguay: 'o Ministério do Ambiente do Uruguai' },
     riverBody: (at: string) => `Medido ${at}. Dado do INA (Alerta Hidrológico). Aviso informativo, não oficial: siga as orientações da Defesa Civil e das autoridades. Toque para ver os níveis.`,
     official: (source: string, headline: string) => `${source}: ${headline}`,
     officialWhere: (places: string) => `Inclui ${places}.`,
@@ -477,7 +477,7 @@ export interface CyanoPush {
   placeId: string;
   label: string | null;
   fixAt: string | null;
-  source: 'pba' | 'montevideo';
+  source: 'pba' | 'montevideo' | 'aic' | 'uruguay';
   point: string;
   area: string;
   level: 'orange' | 'red';
