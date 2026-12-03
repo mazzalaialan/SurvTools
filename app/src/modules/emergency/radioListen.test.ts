@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestFm, streamUrl } from './radioListen';
+import { isHls, nearestFm, streamUrl } from './radioListen';
 
 describe('radio por internet y del teléfono', () => {
   it('cada emisora de Radio Nacional tiene su transmisión, con las excepciones al patrón', () => {
@@ -16,6 +16,10 @@ describe('radio por internet y del teléfono', () => {
     expect(streamUrl({ country: 'PY', call: 'Radio Nacional del Paraguay', city: 'Pilar' })).toMatch(/700am$/);
     expect(streamUrl({ country: 'CL', call: 'Radio Bío-Bío', city: 'Puerto Varas' })).toMatch(/biobiopuertomontt\//);
     expect(streamUrl({ country: 'CL', call: 'Radio Bío-Bío', city: 'Arica' })).toMatch(/biobiosantiago\//);
+    const rio = streamUrl({ country: 'BR', call: 'Rádio Nacional do Rio de Janeiro', city: 'Rio de Janeiro' });
+    expect(rio).toMatch(/radionacionalriodejaneiro\/playlist\.m3u8$/);
+    expect(isHls(rio!)).toBe(true);
+    expect(isHls(streamUrl({ country: 'UY', call: 'CX26 Radio Uruguay', city: 'Montevideo' })!)).toBe(false);
   });
 
   it('para sintonizar en el teléfono se elige la más cercana con FM (el teléfono no recibe AM)', () => {

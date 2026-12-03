@@ -96,6 +96,22 @@ const STREAMS: Partial<Record<string, StreamRule>> = {
       Pilar: 'https://audio.radionacional.gov.py/700am',
     },
   },
+  /*
+   * Brasil: Rádio Nacional de la EBC, en HLS (.m3u8). Las URLs salen de la API del propio sitio
+   * (https://radionacional.ebc.com.br/++api++/emissoras/<id>, campo stream_url). El pie dice «© Todos os direitos reservados pela EBC», pero sus
+   * términos (punto 1.e) autorizan la reproducción indicando la fuente: decisión del dueño del 2026-12-03, se usa con el crédito. Para
+   * Brasília se usa la AM 980 (Rádio Nacional de Brasília); la FM 96.1 es otra programación (Rádio Nacional FM).
+   */
+  BR: {
+    source: 'Rádio Nacional / EBC (radionacional.ebc.com.br)',
+    byCity: {
+      Brasília: 'https://radionacionalbrasilia-stream.ebc.com.br/index.m3u8',
+      'Rio de Janeiro': 'https://radionacionalrio-stream.ebc.com.br/ebc/radionacionalriodejaneiro/playlist.m3u8',
+      'São Paulo': 'https://radionacionalfmsp-stream.ebc.com.br/ebc/radionacionalfmsp/playlist.m3u8',
+      'São Luís': 'https://radionacionalfmsl-stream.ebc.com.br/index.m3u8',
+      Tabatinga: 'https://radionacionalaltosolimoes-stream.ebc.com.br/ebc/radionacionalaltosolimoes/playlist.m3u8',
+    },
+  },
   ...(COMMERCIAL_BUILD
     ? {}
     : {
@@ -122,4 +138,9 @@ export function streamSource(country: string): string | null {
 /** La emisora con FM más cercana, para decir qué sintonizar en la radio del teléfono (la lista viene ordenada por distancia). */
 export function nearestFm<T extends { fm: number | null }>(stations: T[]): (T & { fm: number }) | null {
   return (stations.find((s) => s.fm !== null) as (T & { fm: number }) | undefined) ?? null;
+}
+
+/** ¿Es una transmisión HLS (.m3u8)? Esas necesitan hls.js donde el navegador no las reproduce solo (Chrome de escritorio, Firefox). */
+export function isHls(url: string): boolean {
+  return /\.m3u8(\?|$)/.test(url);
 }

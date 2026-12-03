@@ -44,6 +44,7 @@
     "astronomy-engine": "2.1.19",
     "dexie": "^4.4.7",
     "fflate": "^0.8.3",
+    "hls.js": "1.7.4",
     "i18next": "^26.5.12",
     "lucide-react": "^1.65.0",
     "magvar": "2.2.0",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Play, Radio, Square } from 'lucide-react';
-import { findPhoneRadio, openPhoneRadio, type PhoneRadioApp } from './radioListen';
+import { findPhoneRadio, isHls, openPhoneRadio, type PhoneRadioApp } from './radioListen';
 
 export type PlayState = { key: string; status: 'loading' | 'playing' | 'error' } | null;
 
@@ -11,11 +11,14 @@ export type PlayState = { key: string; status: 'loading' | 'playing' | 'error' }
  */
 export function useStreamPlayer() {
   const audio = useRef<HTMLAudioElement | null>(null);
+  const hls = useRef<{ destroy(): void } | null>(null);
   const [state, setState] = useState<PlayState>(null);
 
   const stop = useCallback(() => {
     const a = audio.current;
     audio.current = null;
+    hls.current?.destroy();
+    hls.current = null;
     if (a) {
       a.pause();
       // Sin esto el navegador sigue bajando el stream en segundo plano.
@@ -38,8 +41,26 @@ export function useStreamPlayer() {
       a.addEventListener('waiting', () => mine() && setState({ key, status: 'loading' }));
       a.addEventListener('error', () => mine() && setState({ key, status: 'error' }));
       setState({ key, status: 'loading' });
+      const fail = () => mine() && setState({ key, status: 'error' });
+      // HLS (Brasil): el WebView de Android y Safari lo reproducen solos. Si no, se carga hls.js (solo en ese caso, para no sumar ~390 KB).
+      if (isHls(url) && !a.canPlayType('application/vnd.apple.mpegurl')) {
+        void import('hls.js/light').then(
+          ({ default: Hls }) => {
+            if (!mine()) return;
+            if (!Hls.isSupported()) return fail();
+            const h = new Hls();
+            hls.current = h;
+            h.on(Hls.Events.ERROR, (_e, d) => d.fatal && fail());
+            h.loadSource(url);
+            h.attachMedia(a);
+            a.play().catch(fail);
+          },
+          fail,
+        );
+        return;
+      }
       a.src = url;
-      a.play().catch(() => mine() && setState({ key, status: 'error' }));
+      a.play().catch(fail);
     },
     [state, stop],
   );
