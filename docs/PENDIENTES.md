@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-02, 0.138.0)
 
-- **Publicada: 0.138.0** (`c8746c94`, release con APK). Pruebas: app 1296, servidor 339, e2e 203. El aviso de actualización no se mandó. Instalación en el Motorola: sin confirmar (el RELEVO viejo dice que falta; la memoria, que está hecha).
+- **Publicada: 0.138.0** (`c8746c94`, release con APK). Pruebas: app 1296, servidor 339, e2e 203. El aviso de actualización no se mandó. APK instalada en el Motorola del dueño (confirmado el 2026-12-02).
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
 - **Esta sesión (2026-12-02):** solo se reordenaron los pendientes para que arrancar cueste menos. No hubo cambios de código.
 
@@ -19,7 +19,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
    - (c) WFS del Observatorio de Uruguay y la fuente de la AIC.
 
    Detalle: «Alertas de cianobacterias».
-3. **Pruebas en el celular de la 0.138.0:** APK, cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.
+3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.
 4. **Nudos:**
    - controlar el stash `stash@{0}` (dinámico, mula, cornamusa);
    - silla de bombero sin el proceso riguroso;
