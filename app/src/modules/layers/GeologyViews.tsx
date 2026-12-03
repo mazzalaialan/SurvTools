@@ -7,6 +7,7 @@ import { useRecorder } from '@/modules/tracks/recorder';
 import { geologyAlong, geologyAt, inGeologyCoverage, loadGeologyIndex, unitAge, type GeologyIndex } from './geology';
 import { IDLE_DELAY_MS } from '@/modules/ecoregions/EcoregionViews';
 import { onLayersChange } from './zoneLayers';
+import { LEGEND_PERIODS, periodColor } from './periods';
 
 /** La base nacional y el detalle guardado de las zonas; `null` mientras carga. Se vuelve a leer si cambian las zonas. */
 export function useGeologyIndex(enabled = true, delayMs = IDLE_DELAY_MS): GeologyIndex | null {
@@ -83,5 +84,28 @@ export function TrackGeology({ segments }: { segments: readonly (readonly (reado
       </ul>
       <p className="hint" style={{ margin: 0 }}>{t('geology.alongHint', { credit: idx?.credits.join('; ') ?? '' })}</p>
     </section>
+  );
+}
+
+/** Leyenda desplegable de la capa: un cuadrito del color de cada período con su nombre y su edad; el gris es «sin edad». */
+export function GeologyLegend() {
+  const { t, i18n } = useTranslation();
+  const n = (v: number) => v.toLocaleString(i18n.language);
+  return (
+    <details className="layer-legend" data-testid="geology-legend">
+      <summary className="hint">{t('geology.legend')}</summary>
+      <ul className="incl-legend">
+        {LEGEND_PERIODS.map((p) => (
+          <li key={p.key}>
+            <span className="incl-swatch" style={{ background: periodColor(p.age) }} aria-hidden="true" />
+            {t(`geology.period.${p.key}`)} <span className="hint">{p.to === 0 ? t('geology.maToNow', { from: n(p.from) }) : t('geology.ma', { from: n(p.from), to: n(p.to) })}</span>
+          </li>
+        ))}
+        <li>
+          <span className="incl-swatch" style={{ background: periodColor(null) }} aria-hidden="true" />
+          {t('geology.period.none')}
+        </li>
+      </ul>
+    </details>
   );
 }

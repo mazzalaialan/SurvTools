@@ -5701,6 +5701,9 @@ button.country-pack-del {
   flex-direction: column;
   gap: 6px;
   padding: 8px;
+  /* Con la leyenda de geología desplegada el menú crece: que no se salga de la pantalla. */
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -8443,3 +8446,9 @@ li.small .muted {
   border-top: none;
   padding-top: 0;
 }
+
+/* Leyendas de colores de las capas (geología y ecorregiones): la misma lista que la de pendientes (incl-legend), desplegable y en dos columnas. */
+.layer-legend summary { cursor: pointer; }
+.layer-legend .incl-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; margin-top: 6px; }
+/* En el menú de capas de pantalla completa: una sola columna, más apretada. */
+.maps-layers-menu .layer-legend .incl-legend { grid-template-columns: 1fr; gap: 2px; font-size: var(--fs-xs); }

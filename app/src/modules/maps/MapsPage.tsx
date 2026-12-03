@@ -20,10 +20,10 @@ import { EXCLUSIVE_LAYERS, withLayer } from './layerExclusion';
 import { nextAreaBox } from './viewBounds';
 import { overlapWithZones } from './overlap';
 import { useBlobUrl } from './useBlobUrl';
-import { biomeName, ecoregionName, ecoregionsGeoJSONText, ECOREGIONS_CREDIT, finerLookup, loadEcoregions, type EcoregionData } from '@/modules/ecoregions/ecoregions';
-import { fineCredit, useFineEcoregions } from '@/modules/ecoregions/EcoregionViews';
+import { biomeName, ecoregionName, ecoregionsGeoJSONText, ecoregionsInView, ECOREGIONS_CREDIT, finerLookup, loadEcoregions, type EcoregionData } from '@/modules/ecoregions/ecoregions';
+import { EcoregionLegend, fineCredit, useFineEcoregions } from '@/modules/ecoregions/EcoregionViews';
 import { geologyAt, geologyGeoJSONText, loadGeologyIndex, inGeologyCoverage, unitAge, type GeologyUnit, type ViewBox } from '@/modules/layers/geology';
-import { useGeologyIndex } from '@/modules/layers/GeologyViews';
+import { GeologyLegend, useGeologyIndex } from '@/modules/layers/GeologyViews';
 import { FullscreenStage } from '@/ui/FullscreenStage';
 import './appSources';
 import { CameraButtons } from './CameraButtons';
@@ -317,6 +317,11 @@ export function MapsPage() {
     [layers.ecoregions, eco, fine, i18n.language, areaBox],
   );
   const ecoGeo = useBlobUrl(ecoText);
+  // Leyenda de colores de las ecorregiones: solo las de la zona del mapa (cada una tiene su color; son más de 100).
+  const ecoLegend = useMemo(
+    () => (layers.ecoregions && eco && areaBox ? ecoregionsInView(fine ? [eco, fine] : [eco], i18n.language, areaBox) : []),
+    [layers.ecoregions, eco, fine, i18n.language, areaBox],
+  );
   const ecoPoint = picked && (layers.ecoregions || layers.geology) ? picked : view;
   const ecoHere = layers.ecoregions && eco ? finerLookup(eco, fine).lookup(ecoPoint.lat, ecoPoint.lon) : null;
   const ecoFine = !!(ecoHere && fine?.ecoregions.some((e) => e.id === ecoHere.id));
@@ -389,6 +394,28 @@ export function MapsPage() {
     if (!serverUrl.trim() || !navigator.onLine) return { layers: false, failed: 0, covered: true };
     const r = await downloadLayerTiles(serverUrl, tiles, signal, (done, total) => setProgress((p) => ({ bytes: 0, failed: 0, ...p, done, total })));
     return { layers: r.ok > 0, failed: r.failed, covered: true };
+  }
+
+  /**
+   * Suma el detalle de geología y vegetación a una zona bajada antes de que existiera (o sin servidor): solo las teselas de capas, sin
+   * tocar el mapa. Pedido pendiente desde el 2026-11-16 («prender el detalle en una zona vieja»).
+   */
+  async function addDetail(zone: MapZone) {
+    const controller = new AbortController();
+    setAbort(controller);
+    setMessage(null);
+    setProgress({ done: 0, total: 1, bytes: 0, failed: 0 });
+    try {
+      const lay = await fetchLayers(zone.lat, zone.lon, zone.radiusKm, controller.signal);
+      if (lay.layers) await add({ ...zone, layers: true });
+      invalidateLayers();
+      setMessage(lay.layers ? t(lay.failed ? 'geology.detailPartial' : 'geology.detailOn', { count: lay.failed }) : t('maps.failed'));
+    } catch {
+      setMessage(controller.signal.aborted ? t('maps.cancelled') : t('maps.failed'));
+    } finally {
+      setProgress(null);
+      setAbort(null);
+    }
   }
 
   /** Agranda o achica una zona ya bajada: baja solo las teselas que faltan y borra las que ya no usa ninguna zona. */
@@ -602,6 +629,9 @@ export function MapsPage() {
                   {t(`maps.layer.${key}`)}
                 </button>
               ))}
+              {/* Con la geología prendida, su leyenda de colores también en pantalla completa (pedido del dueño, 2026-12-03). */}
+              {layers.geology && <GeologyLegend />}
+              {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
             </div>
           )}
         </div>
@@ -647,7 +677,9 @@ export function MapsPage() {
           ))}
         </div>
         {layers.ecoregions && <p className="hint" style={{ margin: 0 }}>{t('maps.ecoCredit', { credit: ECOREGIONS_CREDIT })}{fine ? ' ' + t('maps.ecoCreditFine', { credit: fineCredit(fine) }) : ''}</p>}
-        {layers.geology && <p className="hint" style={{ margin: 0 }}>{t('geology.credit', { credit: geoIdx?.credits.join('; ') ?? '' })} {t('geology.legend')}</p>}
+        {layers.geology && <p className="hint" style={{ margin: 0 }}>{t('geology.credit', { credit: geoIdx?.credits.join('; ') ?? '' })}</p>}
+        {layers.geology && <GeologyLegend />}
+        {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
         {layers.tracks && <TrackPicker tracks={trackMap.values()} recordingActive={recStatus !== 'idle'} />}
         {layers.slope && (
           <div className="stack" style={{ gap: 4 }} data-testid="slope-legend">
@@ -854,6 +886,11 @@ export function MapsPage() {
                       : t('maps.zoneSummary', { km: z.radiusKm, mb: mb(z.bytes), date: new Date(z.createdAt).toLocaleDateString(i18n.language) }) + (z.layers ? ' · ' + t('maps.zoneWithDetail') : '')}
                   </span>
                 </button>
+                {!z.layers && !missing.has(z.id) && online && !!serverUrl.trim() && zoneLayerTiles(circleBounds(z.lat, z.lon, z.radiusKm)).length > 0 && (
+                  <button className="icon-btn" type="button" data-testid={`zone-detail-${z.id}`} onClick={() => void addDetail(z)} disabled={!!progress} aria-label={t('maps.addDetail', { name: z.name })} title={t('maps.addDetail', { name: z.name })}>
+                    <Layers size={18} />
+                  </button>
+                )}
                 <button className="icon-btn" type="button" data-testid={`zone-edit-${z.id}`} onClick={() => openEdit(z)} disabled={!!progress || missing.has(z.id)} aria-label={t('maps.editZone', { name: z.name })}>
                   <Pencil size={18} />
                 </button>

@@ -161,3 +161,22 @@ export function TrackEcoregions({ segments }: { segments: readonly (readonly (re
     </section>
   );
 }
+
+/** Leyenda desplegable de la capa de ecorregiones: las de la zona del mapa, con su color. */
+export function EcoregionLegend({ items }: { items: { name: string; color: string }[] }) {
+  const { t } = useTranslation();
+  if (!items.length) return null;
+  return (
+    <details className="layer-legend" data-testid="ecoregion-legend">
+      <summary className="hint">{t('maps.ecoLegend', { count: items.length })}</summary>
+      <ul className="incl-legend">
+        {items.map((it) => (
+          <li key={it.name}>
+            <span className="incl-swatch" style={{ background: it.color }} aria-hidden="true" />
+            {it.name}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

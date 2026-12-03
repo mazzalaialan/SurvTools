@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import data from '../../../public/data/ecoregions.json';
 import veg from '../../../public/data/vegetation-CL.json';
-import { biomeName, distanceM, finerLookup, offsetBiomes, ecoregionAt, ecoregionName, ecoregionsAlong, ecoregionsGeoJSON, type EcoregionData } from './ecoregions';
+import { biomeName, distanceM, finerLookup, offsetBiomes, ecoregionAt, ecoregionName, ecoregionsAlong, ecoregionsGeoJSON, ecoregionsInView, type EcoregionData } from './ecoregions';
 
 const d = data as unknown as EcoregionData;
 const at = (lat: number, lon: number) => ecoregionAt(d, lat, lon)?.name;
@@ -60,5 +60,21 @@ describe('ecorregiones', () => {
     // Todo traducido: ningún nombre en español igual al original, salvo los que coinciden (Cerrado, Caatinga, Llanos, Pantanal, Espinal).
     const same = d.ecoregions.filter((e) => e.name === e.nameEs).map((e) => e.name).sort();
     expect(same).toEqual(['Caatinga', 'Cerrado', 'Espinal', 'Llanos', 'Pantanal']);
+  });
+});
+
+describe('ecorregiones: leyenda de la zona del mapa', () => {
+  it('lista solo las de la vista, con su color, sin repetir; también la que rodea la vista entera', () => {
+    const d = data as unknown as EcoregionData;
+    // Una vista chica en la pampa (alrededor de Pergamino): cae dentro de una sola ecorregión grande, sin vértices adentro.
+    const pampa = ecoregionsInView([d], 'es', [-60.7, -33.95, -60.5, -33.8]);
+    expect(pampa.length).toBeGreaterThan(0);
+    expect(pampa.every((x) => /^#[0-9A-Fa-f]{6}$/.test(x.color))).toBe(true);
+    // San Martín de los Andes y Junín: bosque valdiviano y estepa patagónica.
+    const lolog = ecoregionsInView([d], 'es', [-71.6, -40.3, -70.9, -39.8]).map((x) => x.name);
+    expect(lolog.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(lolog).size).toBe(lolog.length);
+    // Una vista en medio del océano Atlántico: nada.
+    expect(ecoregionsInView([d], 'es', [-30, -40, -29, -39])).toEqual([]);
   });
 });

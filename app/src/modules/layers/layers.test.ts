@@ -5,7 +5,7 @@ vi.setConfig({ testTimeout: 30_000 });
 import base from '../../../public/data/geology-AR.json';
 import baseBR from '../../../public/data/geology-BR.json';
 import { geologyAlong, geologyAt, geologyGeoJSON, boxedFrom, inGeologyCoverage, unitAge, unitColor, type GeologyData, type GeologyIndex } from './geology';
-import { periodColor } from './periods';
+import { LEGEND_PERIODS, periodColor } from './periods';
 import { layerKey, layerTiles, MAX_LAYER_TILES, mergeForest, zoneLayerTiles } from './zoneLayers';
 import { zoneKeys } from '@/modules/maps/store';
 import type { EcoregionData } from '@/modules/ecoregions/ecoregions';
@@ -118,5 +118,12 @@ describe('geología: paquetes de los demás países', () => {
     expect((await at('PY', -25.3, -57.6))?.name).toMatch(/Cretácico/); // Asunción
     expect((await at('PY', -25.51, -54.61))?.name).toMatch(/basálticas/); // Ciudad del Este
     expect((await at('UY', -33.12, -58.3))?.name).toMatch(/Fray Bentos/);
+  });
+});
+
+describe('geología: leyenda', () => {
+  it('cada período tiene el color del mapa (no el gris de «sin edad») y van del más joven al más viejo, sin huecos', () => {
+    for (const p of LEGEND_PERIODS) expect(periodColor(p.age), p.age).not.toBe(periodColor(null));
+    for (let i = 1; i < LEGEND_PERIODS.length; i++) expect(LEGEND_PERIODS[i]!.to).toBe(LEGEND_PERIODS[i - 1]!.from);
   });
 });

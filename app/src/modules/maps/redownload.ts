@@ -7,7 +7,8 @@ export type RedownloadFailure = 'offline' | 'tooBig' | 'tooBigServer' | 'outside
 
 /**
  * Vuelve a bajar lo que falta de una zona de mapas que ya figura como bajada (por ejemplo, después de restaurar un backup o de que el sistema borre
- * parte de la caché): las teselas que faltan, con la misma fuente que al crearla, y el detalle de geología y vegetación si la zona lo tenía.
+ * parte de la caché): las teselas que faltan, con la misma fuente que al crearla, y el detalle de geología y vegetación (también si la zona
+ * no lo tenía y entra en la cobertura).
  * Lo que ya está guardado no se vuelve a bajar. Actualiza el peso y los fallos de la zona.
  */
 export async function redownloadZone(
@@ -24,11 +25,15 @@ export async function redownloadZone(
     if (!source.ok) return { ok: false, reason: source.reason };
     const result = await downloadZone(plan, opts.onProgress ?? (() => undefined), signal, { vectorPublic: source.vectorPublic });
     let failed = result.failed;
-    if (zone.layers && opts.serverUrl.trim()) {
-      const tiles = zoneLayerTiles(circleBounds(zone.lat, zone.lon, zone.radiusKm));
-      if (tiles.length) failed += (await downloadLayerTiles(opts.serverUrl, tiles, signal, () => undefined)).failed;
+    // El detalle se baja si la zona lo tenía o si entra en la cobertura y no lo tenía (zonas bajadas antes del detalle o sin servidor).
+    let layers = !!zone.layers;
+    const tiles = opts.serverUrl.trim() ? zoneLayerTiles(circleBounds(zone.lat, zone.lon, zone.radiusKm)) : [];
+    if (tiles.length) {
+      const r = await downloadLayerTiles(opts.serverUrl, tiles, signal, () => undefined);
+      failed += r.failed;
+      layers ||= r.ok > 0;
     }
-    await useMapZones.getState().add({ ...zone, bytes: result.bytes || zone.bytes, failed });
+    await useMapZones.getState().add({ ...zone, bytes: result.bytes || zone.bytes, failed, ...(layers ? { layers: true } : {}) });
     return { ok: true, failed };
   } catch {
     return { ok: false, reason: signal.aborted ? 'cancelled' : 'failed' };

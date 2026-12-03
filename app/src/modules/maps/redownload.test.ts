@@ -41,10 +41,15 @@ describe('redownloadZone', () => {
     expect(await redownloadZone(zone, opts)).toEqual({ ok: false, reason: 'outsideServer' });
     expect(downloadZone).not.toHaveBeenCalled();
   });
-  it('baja lo que falta con la fuente de la zona y actualiza el peso y los fallos', async () => {
+  it('baja lo que falta con la fuente de la zona y actualiza el peso y los fallos; a una zona sin detalle que entra en la cobertura se lo suma', async () => {
     expect(await redownloadZone(zone, opts)).toEqual({ ok: true, failed: 0 });
     expect(downloadZone.mock.calls[0]![3]).toEqual({ vectorPublic: false });
-    expect(add).toHaveBeenCalledWith({ ...zone, bytes: 5000, failed: 0 });
+    expect(add).toHaveBeenCalledWith({ ...zone, bytes: 5000, failed: 0, layers: true });
+  });
+  it('si no se pudo bajar ninguna tesela del detalle, la zona sigue sin detalle', async () => {
+    downloadLayerTiles.mockResolvedValue({ ok: 0, failed: 1 });
+    await redownloadZone(zone, opts);
+    expect(add).toHaveBeenCalledWith({ ...zone, bytes: 5000, failed: 1 });
   });
   it('si la zona tenía detalle de geología, lo vuelve a bajar y suma sus fallos', async () => {
     downloadLayerTiles.mockResolvedValue({ ok: 0, failed: 2 });

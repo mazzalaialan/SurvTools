@@ -1641,7 +1641,7 @@
   "ecoPicked": "Ecorregião no ponto tocado ({{coords}}): {{name}} ({{biome}}).",
   "ecoPickedNone": "No ponto tocado ({{coords}}) não há uma ecorregião (mar ou fora da região coberta).",
   "ecoPickClear": "Descartar",
-  "zoneWithDetail": "com detalhe de geologia e vegetação",
+  "zoneWithDetail": "com detalhe de geologia e vegetação", "addDetail": "Adicionar o detalhe de geologia e vegetação a {{name}}", "ecoLegend": "Cores das ecorregiões desta área do mapa ({{count}}; toque para ver a lista)",
   "ecoCreditFine": "Onde há detalhe de zona baixada, a vegetação é de: {{credit}}.",
   "overlapAll": "Esta zona já está quase toda baixada: não é preciso baixá-la de novo (você pode mover o mapa para escolher outra).",
   "overlap": "{{pct}} % desta zona você já tem em outras zonas baixadas: seria baixado só o que é novo, uns {{mb}} MB.",
@@ -5240,17 +5240,17 @@
  "geology": {
   "now": "Geologia: {{name}} ({{age}})",
   "alongTitle": "Geologia do percurso",
-  "alongHint": "Segundo {{credit}}: referência aproximada (nas regiões baixadas com detalhe é 1:250.000; no resto, 1:2.500.000).",
+  "alongHint": "Segundo {{credit}}: referência aproximada (1:250.000 nas áreas da Argentina baixadas com detalhe; no resto, de 1:500.000 a 1:5.000.000 conforme o país).",
   "layerName": "Geologia",
   "here": "Geologia no centro do mapa: {{name}}, {{age}}. {{litho}}",
   "picked": "Geologia no ponto tocado ({{coords}}): {{name}}, {{age}}. {{litho}}",
-  "none": "Sem dados de geologia neste ponto (só há para a Argentina).",
+  "none": "Sem dados de geologia neste ponto.",
   "online": "(consulta online)",
   "detailOn": "Com detalhe de geologia e vegetação (1:250.000)",
   "detailOff": "Sem o detalhe de geologia e vegetação: falta o seu servidor próprio ou a região é muito grande",
   "detailPartial": "Detalhe de geologia e vegetação incompleto: faltaram {{count}} blocos do mapa",
-  "credit": "Geologia: {{credit}}. É uma referência: a base nacional é 1:2.500.000 e o detalhe das regiões baixadas, 1:250.000.",
-  "legend": "Cores por idade (período) da rocha."
+  "credit": "Geologia: {{credit}}. É uma referência: a escala vai de 1:250.000 (áreas da Argentina com detalhe) a 1:5.000.000 (Bolívia, Paraguai e Brasil).",
+  "legend": "Cores por idade da rocha (toque para ver a lista)", "ma": "{{from}} a {{to}} milhões de anos", "maToNow": "{{from}} milhões de anos até hoje", "period": {"quaternary": "Quaternário", "neogene": "Neógeno", "paleogene": "Paleógeno", "cretaceous": "Cretáceo", "jurassic": "Jurássico", "triassic": "Triássico", "permian": "Permiano", "carboniferous": "Carbonífero", "devonian": "Devoniano", "silurian": "Siluriano", "ordovician": "Ordoviciano", "cambrian": "Cambriano", "neoproterozoic": "Neoproterozoico", "mesoproterozoic": "Mesoproterozoico", "paleoproterozoic": "Paleoproterozoico", "archean": "Arqueano", "none": "Sem idade atribuída"}
  },
  "forgot": {
   "title": "Não consigo entrar",

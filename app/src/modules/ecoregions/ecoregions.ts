@@ -178,6 +178,34 @@ export function ecoregionsAlongWith(lookup: EcoLookup, line: [number, number][])
 }
 
 /**
+ * Las ecorregiones (y, si se pasa, los pisos o la cobertura fina) que tocan `view`, con su color, para la leyenda de la capa: cada una
+ * tiene su color propio, así que la lista fija serían más de 100; se muestran solo las de la zona del mapa (pedido del dueño, 2026-12-03).
+ * Sin repetir nombres, ordenadas alfabéticamente.
+ */
+export function ecoregionsInView(datas: EcoregionData[], lang: string, view: [number, number, number, number]): { name: string; color: string }[] {
+  const out = new Map<string, string>();
+  for (const data of datas) {
+    for (const e of data.ecoregions) {
+      const hit = e.polys.some((p) => {
+        // El mismo cruce de recuadros que el recorte de la capa: también cuenta una ecorregión que rodea la vista entera.
+        const r = p[0]!;
+        let w = Infinity, so = Infinity, ea = -Infinity, no = -Infinity;
+        for (let i = 0; i < r.length; i += 2) {
+          if (r[i]! < w) w = r[i]!;
+          if (r[i]! > ea) ea = r[i]!;
+          if (r[i + 1]! < so) so = r[i + 1]!;
+          if (r[i + 1]! > no) no = r[i + 1]!;
+        }
+        return !(ea < view[0] || w > view[2] || no < view[1] || so > view[3]);
+      });
+      const name = ecoregionName(e, lang);
+      if (hit && !out.has(name)) out.set(name, e.color);
+    }
+  }
+  return [...out].map(([name, color]) => ({ name, color })).sort((a, b) => a.name.localeCompare(b.name, lang));
+}
+
+/**
  * La misma capa como TEXTO GeoJSON (ver `geologyGeoJSONText`): un conjunto o más (la gruesa y la fina), solo las partes que tocan `view`.
  */
 export function ecoregionsGeoJSONText(datas: EcoregionData[], lang: string, view?: [number, number, number, number]): string {
