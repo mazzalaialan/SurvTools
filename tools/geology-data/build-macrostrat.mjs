@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Geología de Bolivia y Paraguay, base gruesa para usar sin conexión:
- * app/public/data/geology-BO.json y app/public/data/geology-PY.json.
+ * Geología de Bolivia, Paraguay y Brasil, base gruesa para usar sin conexión:
+ * app/public/data/geology-BO.json, geology-PY.json y geology-BR.json (Brasil sumado el 2026-12-03: no tenía capa).
  *
  * Fuente: Macrostrat (https://macrostrat.org, la API responde «license: CC-BY 4.0»), que para esta zona solo trae el mapa
  * «Geological Map of South America 2018» (CGMW, Servicio Geológico de Colombia y Servicio Geológico de Brasil; Gómez, Schobbenhaus
@@ -18,7 +18,8 @@
  * Cita: Gómez, J., Schobbenhaus, C. y Montes, N.E. (compiladores), 2019. Geological Map of South America 2018, 1:5.000.000. CGMW,
  * Servicio Geológico de Colombia y Servicio Geológico de Brasil. Vía Macrostrat, CC BY 4.0.
  *
- * Uso: node tools/geology-data/build-macrostrat.mjs [directorio-de-cache-de-teselas]   (necesita conexión si faltan teselas)
+ * Uso: node tools/geology-data/build-macrostrat.mjs [directorio-de-cache-de-teselas] [países, por defecto BO,PY,BR]
+ *   (necesita conexión si faltan teselas)
  */
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -181,7 +182,8 @@ async function getTile(x, y) {
 
 const borders = JSON.parse(await readFile(BORDERS, 'utf8'));
 const tileCache = new Map();
-for (const cc of ['BO', 'PY']) {
+const COUNTRIES = (process.argv[3] || 'BO,PY,BR').split(',');
+for (const cc of COUNTRIES) {
   const outline = borders[cc];
   const pts = outline.flat();
   const bb = [Math.min(...pts.map((p) => p[0])) - MARGIN, Math.min(...pts.map((p) => p[1])) - MARGIN, Math.max(...pts.map((p) => p[0])) + MARGIN, Math.max(...pts.map((p) => p[1])) + MARGIN];

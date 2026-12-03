@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 // Estas pruebas leen paquetes de datos enormes: con toda la batería corriendo a la vez pueden pasar de los 5 s que da vitest por defecto.
 vi.setConfig({ testTimeout: 30_000 });
 import base from '../../../public/data/geology-AR.json';
+import baseBR from '../../../public/data/geology-BR.json';
 import { geologyAlong, geologyAt, geologyGeoJSON, boxedFrom, inGeologyCoverage, unitAge, unitColor, type GeologyData, type GeologyIndex } from './geology';
 import { periodColor } from './periods';
 import { layerKey, layerTiles, MAX_LAYER_TILES, mergeForest, zoneLayerTiles } from './zoneLayers';
@@ -19,6 +20,11 @@ describe('geología: base nacional', () => {
     expect(geologyAt(idx, -34.6, -58.4)?.unit.name).toBeTruthy(); // Buenos Aires
     expect(geologyAt(idx, -24.2, -65.3)?.unit.name).toBeTruthy(); // Jujuy
     expect(geologyAt(idx, 10, 10)).toBeNull();
+  });
+  it('Brasil (Macrostrat 1:5.000.000): una unidad en ciudades de varias regiones y nada fuera del país', () => {
+    const br: GeologyIndex = { detail: [], base: boxedFrom(baseBR as unknown as GeologyData), credits: [] };
+    for (const [lat, lon] of [[-15.8, -47.9], [-27.6, -48.55], [-22.9, -43.2], [-3.1, -60.0], [-20.45, -54.6]] as const) expect(geologyAt(br, lat, lon)?.unit.name, `${lat},${lon}`).toBeTruthy();
+    expect(geologyAt(br, -34.6, -58.4)).toBeNull(); // Buenos Aires
   });
   it('el detalle de una zona manda sobre la base', () => {
     const detail = boxedFrom({ units: [{ name: 'Formación de prueba', litho: 'Basaltos', from: 'Plioceno', to: 'Plioceno' }], polys: [{ u: 0, p: [[-71.5, -40.1, -71.3, -40.1, -71.3, -39.9, -71.5, -39.9, -71.5, -40.1]] }] });
@@ -48,6 +54,8 @@ describe('geología: base nacional', () => {
     expect(inGeologyCoverage(-18.5, -70.3, true)).toBe(false);
     expect(inGeologyCoverage(-18.5, -70.3, false)).toBe(true);
     expect(inGeologyCoverage(-40, -71, true)).toBe(true);
+    // Brasil: Manaus, Florianópolis y Recife adentro; Arica sigue afuera en la copia comercial (ver arriba).
+    for (const [lat, lon] of [[-3.1, -60.0], [-27.6, -48.55], [-8.05, -34.9]] as const) expect(inGeologyCoverage(lat, lon, true), `${lat},${lon}`).toBe(true);
   });
 });
 

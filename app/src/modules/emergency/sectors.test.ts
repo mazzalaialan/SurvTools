@@ -49,10 +49,11 @@ describe('archivos de Brasil según los sectores elegidos', () => {
   });
   const pick = (brSectors: ('sul' | 'norte')[]) => useSettings.setState({ settings: { ...useSettings.getState().settings, brSectors } });
 
-  it('sin sectores elegidos, Brasil solo trae lo compartido; con sectores, sus archivos', () => {
+  it('sin sectores elegidos, Brasil solo trae lo compartido; con sectores, sus archivos y la geología', () => {
     expect(countryFiles('BR')).toEqual(['ecoregions.json']);
     pick(['sul']);
-    expect(countryFiles('BR')).toEqual(['ecoregions.json', ...sectorFiles('sul')]);
+    // La geología de Brasil es una sola para todo el país y va con el primer sector.
+    expect(countryFiles('BR')).toEqual(['ecoregions.json', ...sectorFiles('sul'), 'geology-BR.json']);
     pick(['sul', 'norte']);
     expect(countryFiles('BR')).toEqual(expect.arrayContaining(sectorFiles('norte')));
   });

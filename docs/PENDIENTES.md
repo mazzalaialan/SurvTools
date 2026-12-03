@@ -49,7 +49,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
    - diagonal y frapeo de las ataduras.
 
    Detalle: «PRIMERA TAREA al reiniciarse».
-5. **Geología:**
+5. **Geología:** Brasil sumado el 2026-12-03 (Macrostrat 1:5 M, `geology-BR.json`, sin publicar); para algo más fino, averiguar la carta 1:1.000.000 del SGB/CPRM (licencia y formato). Falta además:
    - prender el detalle en una zona vieja;
    - leyenda de colores (hoy hay solo una frase);
    - detalle fino fuera de Argentina;

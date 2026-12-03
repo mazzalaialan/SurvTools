@@ -15,12 +15,17 @@ import { availablePacks, geologyFile } from '@/modules/layers/geology';
 export function countryFiles(country: Country): string[] {
   // Ecorregiones: un solo archivo para todos los países (se baja una vez; ver modules/ecoregions).
   const files: string[] = ['ecoregions.json'];
-  // Brasil se baja por sectores: sus archivos son los de los sectores que se eligieron (ver sectors.ts).
-  if (country === 'BR') return [...files, ...useSettings.getState().settings.brSectors.flatMap(sectorFiles)];
-  if (country !== 'AR') files.push(`${country}.json`);
   // Geología del país (base nacional de la capa de geología del mapa sin conexión), si hay paquete y esta copia puede usarlo.
   const geology = geologyFile(country);
-  if (geology && fileBytes(geology) > 0 && availablePacks().some((p) => p.file === geology)) files.push(geology);
+  const withGeology = geology && fileBytes(geology) > 0 && availablePacks().some((p) => p.file === geology) ? [geology] : [];
+  // Brasil se baja por sectores: sus archivos son los de los sectores que se eligieron (ver sectors.ts). La geología es una sola para
+  // todo el país (Macrostrat 1:5.000.000, 0,9 MB) y va con el primer sector que se elija.
+  if (country === 'BR') {
+    const sectors = useSettings.getState().settings.brSectors;
+    return [...files, ...sectors.flatMap(sectorFiles), ...(sectors.length ? withGeology : [])];
+  }
+  if (country !== 'AR') files.push(`${country}.json`);
+  files.push(...withGeology);
   // Tablas de marea oficiales (SHN de Argentina y SOHMA de Uruguay), un archivo con los dos.
   if (country === 'AR' || country === 'UY') files.push('tides-official.json');
   // Pisos de vegetación de Chile (Luebert y Pliscoff, ~3,5 MB): ecorregión fina de Chile.

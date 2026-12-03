@@ -32,7 +32,7 @@ export interface GeologyData {
 
 /**
  * Un paquete de geología por país (`geology-<CC>.json`, mismo formato): Argentina (SEGEMAR, CC BY 4.0), Chile (SERNAGEOMIN vía CIGIDEN, solo
- * uso no comercial), Perú (INGEMMET, acceso público, se cita), Uruguay (DINAMIGE, Loureiro et al. 2024), Bolivia y Paraguay (Macrostrat, CC BY 4.0).
+ * uso no comercial), Perú (INGEMMET, acceso público, se cita), Uruguay (DINAMIGE, Loureiro et al. 2024), Bolivia, Paraguay y Brasil (Macrostrat, CC BY 4.0).
  * Los de uso no comercial se apagan en una copia paga, con publicidad o institucional (`VITE_COMMERCIAL=1`, ver navigation/sources.ts).
  * `box` es [oeste, sur, este, norte] (con margen): fuera de todas las cajas no se carga nada.
  */
@@ -40,6 +40,8 @@ export interface GeologyPack {
   country: Country;
   file: string;
   box: [number, number, number, number];
+  /** Rectángulos más para un país que una sola caja cubre mal (Brasil: una caja se metería en Chile y Perú). */
+  extraBoxes?: [number, number, number, number][];
   nonCommercial: boolean;
 }
 export const GEOLOGY_PACKS: GeologyPack[] = [
@@ -49,13 +51,15 @@ export const GEOLOGY_PACKS: GeologyPack[] = [
   { country: 'UY', file: 'geology-UY.json', box: [-58.6, -35.1, -53, -30], nonCommercial: false },
   { country: 'BO', file: 'geology-BO.json', box: [-70, -23, -57, -9], nonCommercial: false },
   { country: 'PY', file: 'geology-PY.json', box: [-63, -28, -54, -19], nonCommercial: false },
+  // Brasil: la Amazonia (hasta Acre), el centro y el sur (desde Mato Grosso), y el nordeste.
+  { country: 'BR', file: 'geology-BR.json', box: [-74.1, -11.2, -44, 5.4], extraBoxes: [[-62, -34, -34.7, -11.2], [-44, -11.2, -34.7, -1]], nonCommercial: false },
 ];
 /** Los paquetes que esta copia puede usar (en una copia comercial no entran los de uso no comercial). */
 export const availablePacks = (commercial: boolean = COMMERCIAL_BUILD): GeologyPack[] => GEOLOGY_PACKS.filter((p) => !(commercial && p.nonCommercial));
 export const geologyFile = (country: Country): string | null => GEOLOGY_PACKS.find((p) => p.country === country)?.file ?? null;
 /** ¿Algún paquete cubre el punto? (por la caja de cada país). */
 export const inGeologyCoverage = (lat: number, lon: number, commercial: boolean = COMMERCIAL_BUILD): boolean =>
-  availablePacks(commercial).some((p) => lon > p.box[0] && lon < p.box[2] && lat > p.box[1] && lat < p.box[3]);
+  availablePacks(commercial).some((p) => [p.box, ...(p.extraBoxes ?? [])].some((b) => lon > b[0] && lon < b[2] && lat > b[1] && lat < b[3]));
 
 /** «Sin fuente»: la cita de cada paquete cargado se saca de su propio campo `source`. */
 export const GEOLOGY_CREDIT = 'SEGEMAR (SIGAM), CC BY 4.0';
