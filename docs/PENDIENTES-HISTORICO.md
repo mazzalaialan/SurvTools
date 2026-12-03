@@ -4,6 +4,16 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 ## Detalle del RELEVO de la 0.138.0 y anteriores (movido el 2026-12-02; buscá acá por el título del pendiente)
 
+
+### Geología fina fuera de Argentina (investigado el 2026-12-03)
+**Estado:** hecho el 2026-12-03 (sin publicar): Brasil con Macrostrat 1:5 M; leyenda de colores de geología y ecorregiones (también en pantalla completa); botón para sumar el detalle a una zona vieja. **Falta el detalle fino fuera de Argentina**, investigado el 2026-12-03 (`~/vikarg-fishing-work/geologia/README-fino.md`):
+   - Uruguay: servicio vectorial 1:500.000 del MIEM (ArcGIS REST, sin clave) que reemplaza al ráster vectorizado;
+   - Brasil: WFS del SGB (1:1 M nacional; 1:250.000 y 1:100.000 por zonas, por el servidor como SEGEMAR);
+   - Perú: 1:100.000 de INGEMMET (no comercial; el servidor no manda el certificado intermedio: sumarlo en `ca`);
+   - Chile: paquetes 1:100.000/1:250.000 del catálogo de SERNAGEOMIN (sin cobertura nacional);
+   - Bolivia y Paraguay: nada fino.
+   - Pedidos redactados, sin enviar: `~/vikarg-fishing-work/geologia/pedidos.md` (DINAMIGE, INGEMMET, SGB, SERNAGEOMIN, Datos para Resiliencia).
+
 ### RELEVO completo (2026-12-02, 0.138.0)
 
 **Publicado el 2026-12-02: 0.138.0** (commit `c8746c94`, release `v0.138.0` con APK de 39,6 MB, subida con `scripts/publish-apk.sh`; producción sana: contenedor healthy, `sourcesDown` vacío, `/api/cyano` con 96 puntos). Entraron Huerta («Cuánto plantar para comer» y «Plagas y enfermedades») y la tarjeta de cianobacterias de Navegación. Pruebas: app 1296, servidor 339, e2e 203 (3 saltadas por diseño). El aviso de actualización NO se mandó. Falta instalar la APK en el Motorola del dueño, si la quiere. **Nota para publicar:** el publicador no sube la APK solo: después de la release hay que correr `cd app && bash scripts/publish-apk.sh` (y no debe haber archivos sin seguimiento en `app/`, como `app/test-results/`).
