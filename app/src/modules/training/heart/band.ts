@@ -70,7 +70,8 @@ function onValue(v: DataView): void {
   const r = parseHeartRate(v);
   if (!r) return;
   if (!usable(r)) {
-    useBand.setState({ noContact: r.contact === false });
+    // Algunas bandas (la JetBlack, probado el 2026-12-03) no informan el contacto: cuando no leen el corazón mandan pulso 0.
+    useBand.setState({ noContact: r.contact === false || r.bpm === 0 });
     return;
   }
   const at = Date.now();

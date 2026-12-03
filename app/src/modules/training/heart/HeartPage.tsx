@@ -65,9 +65,10 @@ export function HeartPage() {
         <BandControls />
       </section>
 
-      {series.length >= 4 && (
-        <section className="card stack">
-          <HeartChart series={series} live />
+      {(band.status !== 'off' || series.length > 0) && (
+        <section className="card stack" data-testid="hr-live-chart">
+          <h2 className="section-title" style={{ margin: 0 }}>{t('heartBand.chartTitle')}</h2>
+          {series.length >= 4 ? <HeartChart series={series} live /> : <p className="hint" style={{ margin: 0 }}>{t('heartBand.chartWaiting')}</p>}
         </section>
       )}
 
