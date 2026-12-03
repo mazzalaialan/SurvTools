@@ -768,6 +768,17 @@
     "nacionalTitle": "Nearest Radio Nacional station",
     "nacionalTitleMany": "Nearest national radio stations (both sides of the border)",
     "nacionalHint": "During a power or internet outage, a battery radio is how you hear what the authorities announce.",
+    "listen": {
+        "play": "Listen to {{name}} online",
+        "stop": "Stop {{name}}",
+        "error": "Could not connect to {{name}}'s stream. The station may not be streaming right now, or there is no connection.",
+        "streamNote": "▶ plays the station online (connection needed): the official Radio Nacional stream (radionacional.com.ar).",
+        "openPhoneRadio": "Open the phone's radio",
+        "tuneHint": "Without internet: plug in wired headphones (they are the antenna), open {{app}} and tune to FM {{fm}} ({{call}}, {{city}}). The app cannot tune it for you: Android does not allow it.",
+        "tuneHintNoFm": "Without internet: plug in wired headphones (they are the antenna) and open {{app}}. No nearby station has FM: phones do not receive AM.",
+        "noPhoneRadio": "This phone has no FM radio, or does not let other apps use it: to listen without internet you need a battery radio.",
+        "openFailed": "Could not open the phone's radio."
+    },
     "distance": "{{distance}} away",
     "nacionalNote": "AM reaches farther (hundreds of km at night); FM sounds better but only near the station. Frequencies: Radio Nacional (via Wikipedia); check them with your radio.",
     "nacionalTitleUY": "Nearest Radio Uruguay (SODRE) station",

@@ -83,6 +83,21 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_color" />
     </application>
 
+    <!--
+      Apps de radio FM de los fabricantes que «Abrir la radio del teléfono» (PhoneRadioPlugin) busca. Desde Android 11 una app solo ve las
+      que nombra acá. La lista tiene que coincidir con PACKAGES de PhoneRadioPlugin.java.
+    -->
+    <queries>
+        <package android:name="com.motorola.fmplayer" />
+        <package android:name="com.miui.fm" />
+        <package android:name="com.sec.android.app.fm" />
+        <package android:name="com.huawei.android.FMRadio" />
+        <package android:name="com.hmdglobal.app.fmradio" />
+        <package android:name="com.caf.fmradio" />
+        <package android:name="com.android.fmradio" />
+        <package android:name="com.android.mmifm" />
+    </queries>
+
     <!-- Permissions -->
 
     <!-- Vibración: las alarmas del altímetro y los avisos usan navigator.vibrate, que en el WebView necesita este permiso (no pide nada al usuario). -->

@@ -8545,3 +8545,9 @@ li.small .muted {
 /* El pulso en la pantalla en vivo se toca para ver el detalle. */
 .live-tile-btn { border: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; width: 100%; }
 .live-tile-btn:active { box-shadow: inset 0 0 0 3px var(--bg); }
+
+/* Emisora sonando por internet (Radio → Radio Nacional): el botón queda marcado con el color de acento. */
+.icon-btn.radio-listen-on {
+  color: var(--accent);
+  border-color: var(--accent);
+}

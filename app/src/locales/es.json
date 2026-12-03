@@ -768,6 +768,17 @@
     "nacionalTitle": "Radio Nacional más cercana",
     "nacionalTitleMany": "Radios nacionales más cercanas (a los dos lados de la frontera)",
     "nacionalHint": "En un corte de luz o de internet, una radio a pilas es la forma de enterarse de lo que informan las autoridades.",
+    "listen": {
+        "play": "Escuchar {{name}} por internet",
+        "stop": "Parar {{name}}",
+        "error": "No se pudo conectar con la transmisión de {{name}}. Puede que la emisora no esté transmitiendo por internet ahora o que no haya conexión.",
+        "streamNote": "▶ escucha la emisora por internet (solo con conexión): es la transmisión oficial de Radio Nacional (radionacional.com.ar).",
+        "openPhoneRadio": "Abrir la radio del teléfono",
+        "tuneHint": "Sin internet: enchufá auriculares con cable (hacen de antena), abrí {{app}} y sintonizá FM {{fm}} ({{call}}, {{city}}). La app no puede sintonizarla sola: Android no lo permite.",
+        "tuneHintNoFm": "Sin internet: enchufá auriculares con cable (hacen de antena) y abrí {{app}}. Ninguna emisora cercana tiene FM: el teléfono no recibe AM.",
+        "noPhoneRadio": "Este teléfono no trae radio FM, o no deja usarla desde otra app: para escuchar sin internet hace falta una radio a pilas.",
+        "openFailed": "No se pudo abrir la radio del teléfono."
+    },
     "distance": "a {{distance}}",
     "nacionalNote": "AM llega más lejos (de noche, cientos de km); FM se escucha mejor pero solo cerca de la emisora. Frecuencias: Radio Nacional (vía Wikipedia); confirmalas con tu radio.",
     "nacionalTitleUY": "Radio Uruguay (SODRE) más cercana",

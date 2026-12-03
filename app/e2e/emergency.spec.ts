@@ -206,6 +206,16 @@ test('mi ubicación para socorristas y radio', async ({ page }, testInfo) => {
   await expect(stations.locator('li').first()).toContainText('LRA 30 · San Carlos de Bariloche');
   await expect(stations.locator('li').first()).toContainText('AM 590');
   await expect(stations.locator('li').first()).toContainText('FM 95,5');
+  // Escuchar por internet: la transmisión oficial de la emisora (sin pedirla de verdad: se contesta con un error y la app lo avisa).
+  await page.route('https://sa.mp3.icecast.magma.edge-access.net/**', (r) => r.fulfill({ status: 404 }));
+  const listen = stations.locator('li').first().getByRole('button', { name: 'Escuchar LRA 30 · San Carlos de Bariloche por internet' });
+  await listen.click();
+  await expect(page.getByTestId('radio-listen-error')).toContainText('No se pudo conectar con la transmisión de LRA 30 · San Carlos de Bariloche');
+  // Sin conexión no se ofrece; en la web no hay botón de la radio del teléfono (no se puede saber si la tiene).
+  await page.context().setOffline(true);
+  await expect(stations.getByTestId('radio-listen')).toHaveCount(0);
+  await page.context().setOffline(false);
+  await expect(page.getByTestId('phone-radio')).toHaveCount(0);
   await expect(page.getByText('156,800 MHz')).toBeVisible();
   // Montaña: las de Argentina y Chile juntas (en la cordillera se está a pocos km del otro país).
   const mountain = page.getByTestId('mountain-frequencies');

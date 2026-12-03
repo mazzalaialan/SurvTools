@@ -1,6 +1,11 @@
 # Radio AM/FM con el sintonizador del teléfono
 
-Análisis del 2026-12-03 (punto 12 de `docs/PENDIENTES.md`). No hay nada implementado.
+Análisis del 2026-12-03 (punto 12 de `docs/PENDIENTES.md`).
+
+**Decisión del dueño (2026-12-03): se hicieron A y B dentro de la app. C (SDR) queda como proyecto de investigación a futuro, para cuando el dueño lo traiga.**
+
+- **A, «Abrir la radio del teléfono»:** `PhoneRadioPlugin.java` busca y abre la app de radio de la marca. La lista de paquetes también tiene que estar en el bloque `<queries>` del manifiesto. Debajo de la lista, la web muestra el botón y «sintonizá FM X (emisora más cercana con FM)». Si es la APK y no encuentra ninguna app de radio, explica que el teléfono no trae radio o no deja usarla; en la web y en el iPhone no muestra nada. Falta probarlo en un teléfono que tenga la app de radio: en el edge 30 neo solo se ve el texto de que no hay radio.
+- **B, «Escuchar por internet»:** en vez de un enlace, se reproduce dentro de la app. Cada emisora de Argentina con transmisión tiene un botón ▶ que la reproduce con `<audio>`, una sola a la vez. Se corta al salir de la pantalla, no se ofrece sin conexión y lleva el crédito visible. La tabla de URLs está en `app/src/modules/emergency/radioListen.ts`, con la fuente en `docs/FUENTES-DE-DATOS.md`. Los otros países no tienen transmisión cargada.
 
 **Objetivo:** en Emergencia → Radio (`app/src/modules/emergency/RadioPage.tsx`), junto a la emisora de Radio Nacional más cercana (`nearestRadio` en `./data`), poner un botón «Escuchar» que sintonice esa frecuencia con el receptor FM/AM del teléfono, en los teléfonos que lo tengan.
 

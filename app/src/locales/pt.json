@@ -1340,6 +1340,17 @@
   "nacionalTitle": "Rádio Nacional mais próxima",
   "nacionalTitleMany": "Rádios nacionais mais próximas (dos dois lados da fronteira)",
   "nacionalHint": "Em uma queda de energia ou de internet, um rádio a pilha é a forma de saber o que as autoridades informam.",
+  "listen": {
+    "play": "Ouvir {{name}} pela internet",
+    "stop": "Parar {{name}}",
+    "error": "Não foi possível conectar à transmissão de {{name}}. Pode ser que a emissora não esteja transmitindo pela internet agora ou que não haja conexão.",
+    "streamNote": "▶ ouve a emissora pela internet (só com conexão): é a transmissão oficial da Radio Nacional (radionacional.com.ar).",
+    "openPhoneRadio": "Abrir o rádio do celular",
+    "tuneHint": "Sem internet: conecte fones de ouvido com fio (eles são a antena), abra {{app}} e sintonize FM {{fm}} ({{call}}, {{city}}). O app não consegue sintonizar sozinho: o Android não permite.",
+    "tuneHintNoFm": "Sem internet: conecte fones de ouvido com fio (eles são a antena) e abra {{app}}. Nenhuma emissora próxima tem FM: o celular não recebe AM.",
+    "noPhoneRadio": "Este celular não tem rádio FM, ou não deixa outro app usá-lo: para ouvir sem internet é preciso um rádio a pilha.",
+    "openFailed": "Não foi possível abrir o rádio do celular."
+  },
   "distance": "a {{distance}}",
   "nacionalNote": "AM chega mais longe (à noite, centenas de km); FM se escuta melhor, mas só perto da emissora. Frequências: Radio Nacional (via Wikipédia); confirme-as com o seu rádio.",
   "nacionalTitleUY": "Radio Uruguay (SODRE) mais próxima",
