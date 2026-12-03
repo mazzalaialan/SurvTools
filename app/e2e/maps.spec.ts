@@ -618,6 +618,8 @@ test('mapas offline: la capa de ecorregiones dice en cuál está el centro del m
   await expect(page.getByTestId('fs-slope-legend')).toHaveCount(0);
   await expect(page.getByTestId('fs-layer-ecoregions')).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('fs-layer-ecoregions').click();
+  // El menú de capas (con la leyenda de colores) tapa parte del mapa: se cierra antes de tocarlo.
+  await page.getByTestId('fs-layers-btn').click();
   await page.getByTestId('offline-map').locator('canvas').click({ position: { x: 480, y: 300 } });
   await expect(page.getByTestId('fs-area-info')).toContainText('Pampa húmeda');
   await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();

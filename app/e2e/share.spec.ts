@@ -105,7 +105,7 @@ test('compartir con un familiar: se suma sin borrar y se elige qué dato dejar',
   await expect(juan.getByTestId('my-data')).toContainText('Juan');
   await expect(juan.getByTestId('my-contacts')).toContainText('Pediatra de Tomi');
   await juan.goto('/#/orientation/waypoints');
-  await expect(juan.getByText('Refugio')).toBeVisible();
+  await expect(juan.getByText('Refugio', { exact: true })).toBeVisible();
 
   // Recibir lo mismo otra vez no duplica nada.
   await juan.goto('/#/settings/share');
