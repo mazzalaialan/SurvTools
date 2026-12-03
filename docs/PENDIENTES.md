@@ -7,15 +7,15 @@
 - **Publicada la 0.140.0** (`5a3edb36`, release `v0.140.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.140.0/VikArg-0.140.0.apk), **instalada en el Motorola del dueño**. Pruebas: app 1311, servidor 365 (`npm test`, no vitest), e2e 213 (3 saltadas por diseño; dos fallas eran de las pruebas, arregladas en `0d251d01`). El aviso de actualización no se mandó.
 - **Producción sana** (2026-12-03): healthy, `sourcesDown` vacío; `/api/fecal` con IMA SC 260, IAT PR 76 y Montevideo 19; `/api/vectors` con 1270 municipios, la corrida de InfoDengue tardó ~20 s (por Mosqlimate; el log no lo nombra).
 - **Entró:** bacterias fecales y dengue en «Alertas biológicas», geología de Brasil, leyendas de colores y botón para sumar el detalle a zonas viejas.
-- **Sin publicar (2026-12-03):** en pantalla completa, el menú de capas de Mapas se cierra solo al elegir una capa (pedido del dueño).
-- **Lo próximo (pedido del dueño):** el detalle fino de la geología fuera de Argentina (5) y después la banda de pulso (1), con la medición en vivo al grabar y una opción nueva en Entrenamiento para ver el pulso en tiempo real.
+- **Sin publicar (2026-12-03):** en pantalla completa, el menú de capas de Mapas se cierra solo al elegir una capa (pedido del dueño); **geología con detalle en Uruguay, Brasil y Perú** (`f762ba66`); **banda de pulso** (`75a2fca5`, «Pulso en vivo», pulso al grabar, resumen con zonas y gráfico, GPX/TCX).
+- **Lo próximo:** probar la banda JetBlack en el Motorola con la APK de prueba (sobre todo con la pantalla apagada: si no llega el pulso, guardarlo del lado nativo) y publicar. El detalle de geología nuevo necesita el servidor publicado.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
 
 ## Abiertos (lista numerada para elegir)
 
 Verificados contra el código el 2026-12-02. El detalle de cada uno está en `docs/PENDIENTES-HISTORICO.md`: buscalo con `grep -n` por el título entre comillas y leé solo esas líneas.
 
-1. **Pulso en vivo con la banda JetBlack en Entrenamiento.** Sin empezar: falta `@capacitor-community/bluetooth-le`. La duda principal es si sigue con la pantalla apagada, quizás con un plugin nativo chico. En la web, solo con la pantalla prendida. Detalle: «Próxima sesión (pedido del dueño, 2026-12-02)».
+1. **Banda de pulso: probar en el teléfono.** Hecha el 2026-12-03 (`75a2fca5`, sin publicar, e2e con banda simulada). Falta probar la JetBlack real en la APK y si el pulso sigue con la pantalla apagada (si no, un plugin nativo chico que guarde las muestras y las pase al volver). El texto de «Pulso en vivo» dice que eso se está probando: corregirlo según el resultado.
 2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa quedaron hechos el 2026-12-02 (sin publicar). Falta:
    - (a) aviso push: HECHO el 2026-12-02 (naranja o rojo a menos de 10 km, una vez por episodio), sin probar en un teléfono;
    - (b) AIC (embalse Ramos Mexía) y comunicados del Ministerio de Ambiente de Uruguay: HECHOS el 2026-12-03 (sin publicar). **Falta FEPAM (Rio Grande do Sul):** se programa cuando salga el primer boletín, el **18/12/2026**, con la página real (detalle en `docs/FUENTES-DE-DATOS.md`).
@@ -46,7 +46,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
    - diagonal y frapeo de las ataduras.
 
    Detalle: «PRIMERA TAREA al reiniciarse».
-5. **Geología:** Brasil, leyendas y zonas viejas hechos el 2026-12-03 (sin publicar). **Falta el detalle fino fuera de Argentina** (Uruguay y Brasil tienen servicios vectoriales listos; Perú 1:100.000) y enviar los pedidos (`~/vikarg-fishing-work/geologia/pedidos.md`). Detalle: «Geología fina fuera de Argentina».
+5. **Geología:** detalle fino de Uruguay, Brasil y Perú hecho el 2026-12-03 (`f762ba66`, sin publicar). Falta Chile (SERNAGEOMIN solo por hojas sueltas, sin servicio) y enviar los pedidos (`~/vikarg-fishing-work/geologia/pedidos.md`). Detalle: «Geología fina fuera de Argentina».
 
 6. **Validar Huerta con INTA/ProHuerta:**
    - 36 plagas con campos sin fuente;
