@@ -7,6 +7,8 @@ import { openContinent } from './countryPicker';
 // La copia propia de Open-Meteo del servidor no entra en las pruebas: 404 = «no está ahí», y la app pasa al servicio simulado de abajo.
 test.beforeEach(async ({ context }) => {
   await context.route(/\/api\/om\//, (route) => route.fulfill({ status: 404, json: { error: 'sin copia propia' } }));
+  // Alertas biológicas (prendidas por defecto): sin puntos, salvo en la prueba que las simula; así no se pide el servidor real.
+  await context.route(/\/api\/cyano$/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { pba: null, montevideo: null } }));
 });
 
 const PASSWORD = 'prueba-segura-123';
@@ -854,4 +856,54 @@ test('capas del mapa del clima: los círculos de distancia van primero y marcado
   expect(ids[0]).toBe('rings');
   expect(ids.indexOf('lightning')).toBe(ids.indexOf('radar') + 1);
   await expect(page.getByTestId('wmap-fs-layer-rings')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('mapa de tiempo: alertas biológicas, cianobacterias amarillas, naranjas o rojas con dato al día, como bacteria tocable con su ficha', async ({ page, context }) => {
+  await mockSources(page);
+  const day = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+  const old = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
+  const st = (points: object[]) => ({ source: 's', viewer: 'v', fetchedAt: new Date().toISOString(), modifiedAt: null, points });
+  // Forma real de /api/cyano (server/src/cyano/pba.ts y montevideo.ts).
+  await context.route('https://valhallarust2.ddns.net/api/cyano', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        pba: st([
+          { municipio: 'Balcarce', punto: 'Laguna La Brava', lat: -37.86639, lon: -57.98267, level: 'NARANJA', text: 'Se mantienen las condiciones.', date: day },
+          { municipio: 'Quilmes', punto: 'Pejerrey Club', lat: -34.70894, lon: -58.221, level: 'AMARILLO', text: 'Aumenta el nivel de alerta', date: day },
+          { municipio: 'Chascomús', punto: 'Laguna Vieja', lat: -35.6, lon: -58.0, level: 'ROJO', text: 'Dato viejo', date: old },
+        ]),
+        montevideo: st([{ municipio: 'Montevideo', punto: 'Pocitos en Barreiro', lat: -34.9115, lon: -56.1385, level: 'ROJO', text: 'Espuma: floración desarrollada (estadío 2). Detección visual.', date: day }]),
+      },
+    }),
+  );
+  await setup(page);
+  await page.goto('/#/weather/map');
+  await expect(page.getByTestId('weather-map')).toBeVisible();
+  // Prendida por defecto; la leyenda sale porque hay alertas dibujadas.
+  await expect(page.getByRole('button', { name: 'Alertas biológicas', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/Alertas biológicas: cianobacterias \(bacteria amarilla, naranja o roja\)/)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Clima por zona' }).click();
+  await page.getByRole('button', { name: 'Alertas oficiales' }).click();
+  await page.waitForTimeout(1200);
+  await tap(page, -57.98267, -37.86639);
+  const card = page.getByTestId('map-feature');
+  await expect(card).toContainText('Cianobacterias: Laguna La Brava (Balcarce)');
+  await expect(card).toContainText('Nivel: Naranja, con bandera sanitaria');
+  await expect(card).toContainText('no es una alerta oficial');
+  await expect(card.getByTestId('feature-nav-link')).toHaveAttribute('href', /weather\/navigation\?lat=-37\.86639/);
+  await tap(page, -56.1385, -34.9115);
+  await expect(card).toContainText('Cianobacterias: Pocitos en Barreiro (Montevideo)');
+  await expect(card).toContainText('estadío 2');
+  await expect(card).toContainText('Intendencia de Montevideo');
+  // El amarillo (Quilmes) también se dibuja, como precaución.
+  await tap(page, -58.221, -34.70894);
+  await expect(card).toContainText('Cianobacterias: Pejerrey Club (Quilmes)');
+  await expect(card).toContainText('Nivel: Amarillo, riesgo bajo (sin bandera sanitaria)');
+  // El rojo viejo (40 días) no se dibuja.
+  await tap(page, -58.0, -35.6);
+  await expect(card).not.toContainText('Laguna Vieja');
+  // Apagada, desaparece la leyenda.
+  await page.getByRole('button', { name: 'Alertas biológicas', exact: true }).click();
+  await expect(page.getByText(/Alertas biológicas: cianobacterias \(bacteria amarilla, naranja o roja\)/)).toHaveCount(0);
 });

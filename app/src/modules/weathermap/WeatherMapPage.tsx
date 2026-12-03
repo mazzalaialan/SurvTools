@@ -24,6 +24,7 @@ import { TideGaugeLine } from './TideGaugeLine';
 import { boThreatLine } from '@/modules/navigation/bolivia';
 import { tideExtremes, tideLevelAt } from '@/modules/navigation/tides';
 import { LAYER_KEYS } from './layerKeys';
+import { cyanoMapAlerts, cyanoPoints, useCyano } from '@/modules/navigation/cyano';
 import { clampView, fitBounds, fromMercator, homeBounds, tileBBox, tilesFor, tileZoom, toMercator, viewBBox, zoomAt, type Size, type View } from './projection';
 import { Notice } from '@/ui/Notice';
 import {
@@ -109,6 +110,10 @@ export function WeatherMapPage() {
   const gibsFires = layers.fires && (!serverUrl?.trim() || (fires.failed && !fires.data));
   const firesShown = useMemo(() => (layers.fires && fires.data ? (fireHighOnly ? onlyHigh(fires.data.cells) : fires.data.cells) : null), [layers.fires, fires.data, fireHighOnly]);
   const nav = useNavLayers({ rivers: layers.rivers, tides: layers.tides, waves: layers.waves && sourceEnabled('open-meteo') }, serverUrl, online, base);
+  // Alertas biológicas (hoy, cianobacterias): con su capa o con Ríos o Mareas; los puntos amarillos, naranjas o rojos con el dato al día.
+  const showBio = layers.bio || layers.rivers || layers.tides;
+  const cyano = useCyano(showBio && online);
+  const bioPoints = useMemo(() => (showBio ? cyanoMapAlerts(cyanoPoints(cyano.data), now) : null), [showBio, cyano.data, now]);
 
   const [quakes, setQuakes] = useState<{ fetchedAt: string; items: Quake[] } | null>(null);
   const [hazards, setHazards] = useState<{ fetchedAt: string; items: Hazard[] } | null>(null);
@@ -566,9 +571,9 @@ export function WeatherMapPage() {
           )}
           <FsMapTools
             layers={layers}
-            effective={{ ...layers, lightning: showLightning, satRain: showSatRain, official: showOfficial, waves: layers.waves && sourceEnabled('open-meteo') }}
+            effective={{ ...layers, lightning: showLightning, satRain: showSatRain, official: showOfficial, waves: layers.waves && sourceEnabled('open-meteo'), bio: (bioPoints?.length ?? 0) > 0 }}
             keys={LAYER_KEYS.filter((k) => k !== 'waves' || sourceEnabled('open-meteo'))}
-            noServer={(key) => (key === 'lightning' || key === 'satRain' || key === 'official') && !serverUrl}
+            noServer={(key) => (key === 'lightning' || key === 'satRain' || key === 'official' || key === 'bio') && !serverUrl}
             setLayer={setLayer}
             zoneValue={zoneValue}
             values={VALUES}
@@ -597,6 +602,7 @@ export function WeatherMapPage() {
             showRivers={layers.rivers}
             riverPoints={nav.riverPoints}
             tidePoints={nav.tidePoints}
+            cyanoPoints={bioPoints}
             waves={nav.waves?.spots ?? null}
             fires={firesShown}
             fireInfo={fires.data?.inpe}
@@ -682,7 +688,7 @@ export function WeatherMapPage() {
         <div className="chips" role="group" aria-label={t('weatherMap.layers')}>
           {LAYER_KEYS.filter((k) => k !== 'waves' || sourceEnabled('open-meteo')).map((key) => {
             // Los rayos los junta el servidor propio: sin servidor, no hay.
-            const noServer = (key === 'lightning' || key === 'satRain' || key === 'official') && !serverUrl;
+            const noServer = (key === 'lightning' || key === 'satRain' || key === 'official' || key === 'bio') && !serverUrl;
             return (
               <button
                 key={key}
@@ -714,7 +720,7 @@ export function WeatherMapPage() {
             ))}
           </div>
         )}
-        <Legend layers={{ ...layers, lightning: showLightning, satRain: showSatRain, official: showOfficial }} zoneValue={zoneValue} windUnit={u.windUnit} firmsFires={layers.fires && !gibsFires} firesHidden={fires.data?.hidden ?? 0} satNoaa={satSource === 'noaa'} />
+        <Legend bioCount={bioPoints?.length ?? 0} layers={{ ...layers, lightning: showLightning, satRain: showSatRain, official: showOfficial }} zoneValue={zoneValue} windUnit={u.windUnit} firmsFires={layers.fires && !gibsFires} firesHidden={fires.data?.hidden ?? 0} satNoaa={satSource === 'noaa'} />
         {showSinarame && sinarame?.attribution && (
           <p className="hint" style={{ margin: 0 }} data-testid="sinarame-attribution">
             {t('weatherMap.sinarameCredit', { source: sinarame.attribution })}
@@ -752,7 +758,7 @@ function MapTimes({ sat, satNoaa, stale, rain, radar, fires, fmt }: { sat: Date 
   );
 }
 
-function Legend({ layers, zoneValue, windUnit, firmsFires, firesHidden, satNoaa }: { layers: WeatherMapLayers; zoneValue: WeatherMapValue; windUnit: string; firmsFires: boolean; firesHidden: number; satNoaa?: boolean }) {
+function Legend({ layers, zoneValue, windUnit, firmsFires, firesHidden, satNoaa, bioCount = 0 }: { layers: WeatherMapLayers; zoneValue: WeatherMapValue; windUnit: string; firmsFires: boolean; firesHidden: number; satNoaa?: boolean; /** Puntos de alerta biológica dibujados: la leyenda sale solo si hay alguno. */ bioCount?: number }) {
   const { t } = useTranslation();
   const items: [boolean, string, string][] = [
     [layers.rings, 'rings', t('weatherMap.legend.rings')],
@@ -769,6 +775,7 @@ function Legend({ layers, zoneValue, windUnit, firmsFires, firesHidden, satNoaa 
     [layers.rivers, 'rivers', t('weatherMap.legend.rivers')],
     [layers.tides, 'tides', t('weatherMap.legend.tides')],
     [layers.waves && sourceEnabled('open-meteo'), 'waves', t('weatherMap.legend.waves')],
+    [bioCount > 0, 'bio', t('weatherMap.legend.bio')],
   ];
   const shown = items.filter(([on]) => on);
   if (shown.length === 0) return null;
@@ -945,6 +952,19 @@ function FeatureCard({
           inpeLine ? t('weatherMap.fireCreditInpe') : '',
         ].filter(Boolean);
       } else lines = [t('weatherMap.fireCount', { count: f.detections }), t('weatherMap.fireNote')];
+      break;
+    }
+    case 'cyano': {
+      const cp = feature.item;
+      title = t('weatherMap.cyanoTitle', { place: cp.punto, area: cp.municipio });
+      lines = [
+        `${cp.level === 'AMARILLO' ? t('weatherMap.cyanoLevelLow') : t('weatherMap.cyanoLevel', { level: t(`navigation.cyano.level.${cp.level === 'ROJO' ? 'red' : 'orange'}`) })}${cp.approx ? ` ${t('navigation.cyano.approx')}` : ''}`,
+        cp.text,
+        cp.src === 'pba' ? t(`navigation.cyano.levelMeaning.${cp.level === 'ROJO' ? 'red' : cp.level === 'NARANJA' ? 'orange' : 'yellow'}`) : '',
+        t(cp.level === 'AMARILLO' ? 'weatherMap.cyanoNoteLow' : 'weatherMap.cyanoNote'),
+        t(`navigation.cyano.sourceText.${cp.src}`),
+      ].filter(Boolean);
+      to = `/weather/navigation?lat=${cp.lat.toFixed(5)}&lon=${cp.lon.toFixed(5)}`;
       break;
     }
     case 'wave': {

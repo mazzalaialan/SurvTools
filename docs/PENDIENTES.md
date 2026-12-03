@@ -6,17 +6,23 @@
 
 - **Publicada: 0.138.0** (`c8746c94`, release con APK). Pruebas: app 1296, servidor 339, e2e 203. El aviso de actualización no se mandó. APK instalada en el Motorola del dueño (confirmado el 2026-12-02).
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
-- **Esta sesión (2026-12-02):** solo se reordenaron los pendientes para que arrancar cueste menos. No hubo cambios de código.
+- **Esta sesión (2026-12-02):** se reordenaron los pendientes para que arrancar cueste menos (`docs/COLABORAR.md` §9). **Cianobacterias (sin publicar):**
+  - playas de Montevideo desde el CKAN de la Intendencia (`server/src/cyano/montevideo.ts`, 22 puntos ubicados con OSM);
+  - capa «Alertas biológicas» en el mapa de alertas y clima: bacteria amarilla, naranja o roja, prendida por defecto y también con Ríos o Mareas;
+  - el amarillo avisa como precaución en Navegación (pedido del dueño) y cada punto dice qué significa su color.
+
+  Detalle en `docs/FUENTES-DE-DATOS.md`. Pruebas: app 1299, servidor 342, e2e del mapa y de Navegación 37 de 37; falta la e2e completa antes de publicar.
 
 ## Abiertos (lista numerada para elegir)
 
 Verificados contra el código el 2026-12-02. El detalle de cada uno está en `docs/PENDIENTES-HISTORICO.md`: buscalo con `grep -n` por el título entre comillas y leé solo esas líneas.
 
 1. **Pulso en vivo con la banda JetBlack en Entrenamiento.** Sin empezar: falta `@capacitor-community/bluetooth-le`. La duda principal es si sigue con la pantalla apagada, quizás con un plugin nativo chico. En la web, solo con la pantalla prendida. Detalle: «Próxima sesión (pedido del dueño, 2026-12-02)».
-2. **Cianobacterias.** Falta:
-   - (a) Montevideo automatizado (CKAN, ubicar las playas con OSM);
-   - (b) aviso push cerca de un punto naranja o rojo (lo decide el dueño);
-   - (c) WFS del Observatorio de Uruguay y la fuente de la AIC.
+2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa quedaron hechos el 2026-12-02 (sin publicar). Falta:
+   - (a) aviso push cerca de un punto naranja o rojo (lo decide el dueño);
+   - (b) WFS del Observatorio de Uruguay y la fuente de la AIC;
+   - (c) buscar fuentes en Brasil y una pasada más a fondo por Chile, Perú, Bolivia y Paraguay;
+   - (d) otras alertas biológicas en la misma capa (marea roja, por ejemplo).
 
    Detalle: «Alertas de cianobacterias».
 3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.

@@ -4,7 +4,7 @@ import { quickRows } from './quickReference';
 
 const OFF: WeatherMapLayers = {
   rings: false, satellite: false, radar: false, regionWeather: false, official: false, earthquakes: false, hazards: false, fires: false, volcanoes: false,
-  waypoints: false, satRain: false, lightning: false, rivers: false, tides: false, waves: false,
+  waypoints: false, satRain: false, lightning: false, rivers: false, tides: false, waves: false, bio: false,
 };
 const opts = { zoneValue: 'temp' as const, windUnit: 'km/h', firmsFires: false, satNoaa: false };
 
@@ -39,5 +39,9 @@ describe('tabla de referencia rápida del mapa del clima', () => {
     expect(rows).toHaveLength(13);
     // Los puntos propios (waypoints) no llevan colores que explicar.
     expect(rows.some((r) => r.layer === 'waypoints')).toBe(false);
+  });
+  it('alertas biológicas: rojo y naranja, solo si llegan prendidas (hay alguna dibujada)', () => {
+    expect(quickRows({ ...OFF, bio: true }, opts)).toEqual([{ layer: 'bio', entries: [{ swatch: 'var(--scale-6)', text: 'bio.red' }, { swatch: 'var(--scale-5)', text: 'bio.orange' }, { swatch: 'var(--scale-4)', text: 'bio.yellow' }] }]);
+    expect(quickRows(OFF, opts)).toEqual([]);
   });
 });

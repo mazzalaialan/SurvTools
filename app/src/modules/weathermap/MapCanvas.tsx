@@ -5,6 +5,7 @@ import type { WeatherMapValue } from '@/core/settings/settings';
 import { tempLevel, windLevel, type ScaleColor } from '@/modules/weather/levels';
 import type { GeoData, Volcano, WorldBorders } from './geo';
 import type { NavState, RiverPoint, TidePoint } from './navLayers';
+import type { SourcedCyanoPoint } from '@/modules/navigation/cyano';
 import { seaState, type SeaState } from '@/modules/navigation/waves';
 import { clusterFires, fireCellDegrees, fireLevel, type FireCell, type FireInpe, type InpeCell } from './fires';
 import { waveSegments, type WaveSpot } from './waveGrid';
@@ -50,6 +51,7 @@ export type MapFeature =
   | { kind: 'volcano'; item: Volcano }
   | { kind: 'river'; item: RiverPoint }
   | { kind: 'tide'; item: TidePoint }
+  | { kind: 'cyano'; item: SourcedCyanoPoint }
   | { kind: 'wave'; item: WaveSpot }
   | { kind: 'fire'; item: FireSpot }
   | { kind: 'zone'; item: ZoneWeather }
@@ -80,6 +82,8 @@ interface Props {
   /** Estaciones de niveles de ríos y de mareas (capas de Navegación). */
   riverPoints?: RiverPoint[] | null;
   tidePoints?: TidePoint[] | null;
+  /** Alertas biológicas: puntos de cianobacterias amarillos, naranjas o rojos, dibujados como una bacteria del color del nivel. */
+  cyanoPoints?: SourcedCyanoPoint[] | null;
   /** Oleaje: altura de las olas en una grilla de puntos de mar. */
   waves?: WaveSpot[] | null;
   /** Focos de calor de FIRMS (celdas de 0,1° con su confianza): llama solo para alta confianza. Si no hay, se usa la imagen de la NASA. */
@@ -359,6 +363,36 @@ export function MapCanvas(props: Props) {
   );
 }
 
+const BIO_RANK: Record<string, number> = { ROJO: 3, NARANJA: 2, AMARILLO: 1 };
+const bioRank = (l: string) => BIO_RANK[l] ?? 0;
+
+/** Una bacteria de ~20 px: bastón inclinado con borde, dos gránulos y un flagelo ondulado. */
+export function drawBacterium(ctx: CanvasRenderingContext2D, x: number, y: number, fill: string, edge: string, dots: string) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-Math.PI / 6);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 1.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(9, 0);
+  ctx.bezierCurveTo(11.5, -3, 13, 3, 15.5, 0);
+  ctx.stroke();
+  ctx.fillStyle = fill;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(-9, -5, 18, 10, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = dots;
+  for (const [dx, dy, r] of [[-3.5, 0, 1.6], [3, -0.5, 1.3]] as const) {
+    ctx.beginPath();
+    ctx.arc(dx, dy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function hitTest(x: number, y: number, size: Size, view: View, p: Props): MapFeature | null {
   let best: { d: number; f: MapFeature } | null = null;
   const consider = (lon: number, lat: number, f: MapFeature, extra = 0) => {
@@ -372,6 +406,7 @@ function hitTest(x: number, y: number, size: Size, view: View, p: Props): MapFea
   p.volcanoes?.forEach((v) => consider(v.lon, v.lat, { kind: 'volcano', item: v }));
   p.riverPoints?.forEach((r) => consider(r.lon, r.lat, { kind: 'river', item: r }, -4));
   p.tidePoints?.forEach((t) => consider(t.lon, t.lat, { kind: 'tide', item: t }, -4));
+  p.cyanoPoints?.forEach((cp) => consider(cp.lon, cp.lat, { kind: 'cyano', item: cp }));
   // Focos de calor de FIRMS: se toca el grupo más cercano (llama, punto naranja o amarillo).
   if (p.fires?.length) {
     let nearest: { d: number; g: ReturnType<typeof clusterFires>[number] } | null = null;
@@ -653,6 +688,13 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  }
+
+  // Alertas biológicas (cianobacterias amarillas, naranjas o rojas): una bacteria (bastón redondeado con dos gránulos y un flagelo) del
+  // color del nivel, con borde claro como las demás alertas; el rojo encima.
+  for (const cp of [...(p.cyanoPoints ?? [])].sort((a, b) => bioRank(a.level) - bioRank(b.level))) {
+    const s = proj(cp.lon, cp.lat);
+    drawBacterium(ctx, s.x, s.y, cp.level === 'ROJO' ? c.s6! : cp.level === 'NARANJA' ? c.s5! : c.s4!, c.text!, c.bg!);
   }
 
   // Volcanes: triángulo; los que tuvieron erupciones desde 1900, más visibles.

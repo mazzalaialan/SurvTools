@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { cyanoDataDate, cyanoStale, isAlert, nearbyCyano, type CyanoPoint, type CyanoState } from './cyano';
+import { describe, expect, it, vi } from 'vitest';
+import { cyanoDataDate, cyanoMapAlerts, cyanoPoints, cyanoStale, isAlert, loadSavedCyano, nearbyCyano, saveCyano, type CyanoPoint, type CyanoState } from './cyano';
 
 const p = (punto: string, lat: number, lon: number, level: CyanoPoint['level'], date: string | null = '2026-11-26'): CyanoPoint => ({ municipio: 'X', punto, lat, lon, level, text: `${date} texto`, date });
 
@@ -23,5 +23,27 @@ describe('cianobacterias', () => {
     expect(cyanoStale(st, Date.parse('2026-12-02T10:00:00Z'))).toBe(false);
     expect(cyanoStale(st, Date.parse('2026-12-05T10:00:00Z'))).toBe(true);
     expect(cyanoDataDate({ ...st, points: [p('a', 0, 0, 'VERDE', null)] })).toBe('2026-11-27');
+  });
+
+  it('junta las dos fuentes con su origen y el mapa muestra solo naranja y rojo con dato de hasta 14 días', () => {
+    const state = (points: CyanoPoint[]): CyanoState => ({ source: 's', viewer: 'v', fetchedAt: '2026-12-02T00:00:00Z', modifiedAt: null, points });
+    const all = cyanoPoints({ pba: state(pts), montevideo: state([p('Pocitos en Barreiro', -34.91, -56.14, 'ROJO', '2026-11-30'), p('Brava', -34.92, -56.16, 'ROJO', '2026-11-01')]) });
+    expect(all.map((x) => `${x.src}:${x.punto}`)).toEqual(['pba:Pejerrey Club', 'pba:La Saladita', 'pba:Lejos', 'montevideo:Pocitos en Barreiro', 'montevideo:Brava']);
+    const map = cyanoMapAlerts(all, Date.parse('2026-12-02T12:00:00Z'));
+    // Amarillo también (precaución); Brava tiene un mes.
+    expect(map.map((x) => x.punto)).toEqual(['Pejerrey Club', 'La Saladita', 'Lejos', 'Pocitos en Barreiro']);
+    expect(cyanoPoints(null)).toEqual([]);
+  });
+
+  it('lo guardado con la versión anterior (solo la PBA) se sigue leyendo', () => {
+    const st: CyanoState = { source: 's', viewer: 'v', fetchedAt: '2026-12-02T00:00:00Z', modifiedAt: null, points: pts };
+    const mem = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) });
+    localStorage.setItem('vikarg.cyano.pba.last', JSON.stringify(st));
+    expect(loadSavedCyano()).toEqual({ pba: st });
+    saveCyano({ pba: st, montevideo: null });
+    expect(localStorage.getItem('vikarg.cyano.pba.last')).toBeNull();
+    expect(loadSavedCyano()).toEqual({ pba: st, montevideo: null });
+    vi.unstubAllGlobals();
   });
 });

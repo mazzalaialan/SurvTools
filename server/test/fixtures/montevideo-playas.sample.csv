@@ -1,0 +1,128 @@
+fecha_muestra,desc_abreviada_punto,desc_lugar_muestreo,playa,coliformes,salinidad,temperatura,enterococos,cianobacterias,turbidez,ph,tipo
+2026-11-26 13:20,RAM,Ramírez,Ramirez,,5,23,110,Ausencia,75,7.73,Representativo
+2026-11-26 12:52,PA,Cerro,Del Cerro,,3,23.3,200,Ausencia,34,7.79,Representativo
+2026-11-26 12:34,PN,Nacional,Del Nacional (o Frigonal),,3.1,,940,Ausencia,40,,Representativo
+2026-11-26 12:17,SC,Santa Catalina,Santa Catalina,,3,,180,Ausencia,65,,Representativo
+2026-11-26 12:02,PY,Punta Yeguas,Punta Yeguas,,2.5,,140,Ausencia,60,,Representativo
+2026-11-26 11:49,PC,Los Cilindros,De Los Cilindros,,2.8,,94,Ausencia,110,,Representativo
+2026-11-26 11:37,PB,Pajas Blancas,Pajas Blancas,,2.3,23.6,89,Ausencia,80,7.7,Representativo
+2026-11-26 11:20,LC,La Colorada,La Colorada,,2.3,,72,Ausencia,90,,Representativo
+2026-11-26 10:30,BR,Brava,Brava,,5.3,,34,Ausencia,,,Representativo
+2026-11-26 10:20,H,Honda,Honda,,3,,16,Ausencia,45,,Representativo
+2026-11-26 09:55,CAR,Carrasco,Carrasco,,5.1,21.7,120,Ausencia,100,7.58,Representativo
+2026-11-26 09:47,VDE,Verde,Verde,,5.3,,110,Ausencia,,,Representativo
+2026-11-26 09:32,ING,Ingleses,De Los Ingleses,,5.4,,100,Ausencia,65,,Representativo
+2026-11-26 09:25,MAL,Malvín,Malvin,,5.5,21.6,84,Ausencia,60,7.57,Representativo
+2026-11-26 09:12,BUC,Buceo,Buceo,,5.2,,110,Ausencia,100,,Representativo
+2026-11-26 09:00,POC,Pocitos en Barreiro,Pocitos,,5.4,21.2,1200,Ausencia,50,7.55,Representativo
+2026-11-23 13:00,RAM,Ramírez,Ramirez,,1.5,26.5,10,Ausencia,35,,Representativo
+2026-11-23 12:25,PA,Cerro,Del Cerro,,1.3,24.7,10,Ausencia,29,,Representativo
+2026-11-23 12:09,PN,Nacional,Del Nacional (o Frigonal),,1.3,,14,Ausencia,39,,Representativo
+2026-11-23 11:52,SC,Santa Catalina,Santa Catalina,,1.3,,14,Ausencia,31,,Representativo
+2026-11-23 11:32,PY,Punta Yeguas,Punta Yeguas,,1.2,,24,Ausencia,26,,Representativo
+2026-11-23 11:17,PC,Los Cilindros,De Los Cilindros,,1,,8,Ausencia,37,,Representativo
+2026-11-23 11:08,ING,Ingleses,De Los Ingleses,,2.3,,10,Ausencia,20,,Representativo
+2026-11-23 11:05,Z,Zabala,Zabala,,1,,10,Ausencia,34,,Representativo
+2026-11-23 11:01,MAL,Malvín,Malvin,,2.3,25.5,6,Ausencia,21,,Representativo
+2026-11-23 10:57,PB,Pajas Blancas,Pajas Blancas,,1.1,24.2,8,Ausencia,30,,Representativo
+2026-11-23 10:51,BUC,Buceo,Buceo,,2.4,,28,Ausencia,34,,Representativo
+2026-11-23 10:31,PE,Punta Espinillo,Punta Espinillo,,1,,4,Ausencia,29,,Representativo
+2026-11-23 10:21,POC,Pocitos en Barreiro,Pocitos,,2.5,23.9,8,Ausencia,25,,Representativo
+2026-11-23 09:54,POC-B,Pocitos en Av. Brasil,Pocitos,,2.6,,20,Ausencia,,,Representativo
+2026-11-19 12:55,RAM,Ramírez,Ramirez,,1.8,27.3,20,Ausencia,50,7.99,No Representativo
+2026-11-19 12:15,PA,Cerro,Del Cerro,,2.1,24.1,1100,Ausencia,27,7.65,No Representativo
+2026-11-19 11:55,PN,Nacional,Del Nacional (o Frigonal),,1.7,,58,Ausencia,50,,No Representativo
+2026-11-19 11:48,BR,Brava,Brava,,4.2,,62,Ausencia,,,No Representativo
+2026-11-19 11:40,SC,Santa Catalina,Santa Catalina,,1.5,,58,Ausencia,40,,No Representativo
+2026-11-19 11:39,H,Honda,Honda,,4.4,,48,Ausencia,32,,No Representativo
+2026-11-19 11:28,PY,Punta Yeguas,Punta Yeguas,,1.7,,16,Ausencia,40,,No Representativo
+2026-11-19 11:17,CAR,Carrasco,Carrasco,,3.6,23,110,Ausencia,34,7.24,No Representativo
+2026-11-19 11:15,PC,Los Cilindros,De Los Cilindros,,1,,28,Ausencia,50,,No Representativo
+2026-11-19 11:05,MTA,Mulata,De La Mulata,,3.8,,75,Ausencia,,,No Representativo
+2026-11-19 11:05,VDE,Verde,Verde,,4.2,,80,Ausencia,,,No Representativo
+2026-11-19 11:00,PB,Pajas Blancas,Pajas Blancas,,0.9,23.7,330,Ausencia,50,7.62,No Representativo
+2026-11-19 10:40,LC,La Colorada,La Colorada,,0.7,,36,Ausencia,40,,No Representativo
+2026-11-19 10:31,ING,Ingleses,De Los Ingleses,,4.1,,55,Ausencia,45,,No Representativo
+2026-11-19 10:23,MAL,Malvín,Malvin,,4.2,22,80,Ausencia,33,7.12,No Representativo
+2026-11-19 10:09,BUC,Buceo,Buceo,,4.5,,76,Ausencia,16,,No Representativo
+2026-11-19 09:51,POC,Pocitos en Barreiro,Pocitos,,5.4,22.4,36,Ausencia,12,6.6,No Representativo
+2026-11-16 13:40,RAM,Ramírez,Ramirez,,4.3,26.4,6,Ausencia,17,,Representativo
+2026-11-16 13:05,PA,Cerro,Del Cerro,,3.9,25.4,20,Ausencia,25,,Representativo
+2026-11-16 12:55,PN,Nacional,Del Nacional (o Frigonal),,2.2,,8,Ausencia,30,,Representativo
+2026-11-16 12:35,SC,Santa Catalina,Santa Catalina,,3,,25,Ausencia,30,,Representativo
+2026-11-16 12:24,PY,Punta Yeguas,Punta Yeguas,,2.5,,15,Ausencia,31,,Representativo
+2026-11-16 12:11,PC,Los Cilindros,De Los Cilindros,,1.8,,5,Ausencia,30,,Representativo
+2026-11-16 12:00,Z,Zabala,Zabala,,1.8,,410,Ausencia,32,,Representativo
+2026-11-16 11:50,PB,Pajas Blancas,Pajas Blancas,,2.2,24,4,Ausencia,29,,Representativo
+2026-11-16 11:20,PE,Punta Espinillo,Punta Espinillo,,2.3,,5,Ausencia,22,,Representativo
+2026-11-16 11:04,BR,Brava,Brava,,22.8,,310,Ausencia,,,Representativo
+2026-11-16 10:59,H,Honda,Honda,,23.1,,390,Ausencia,95,,Representativo
+2026-11-16 10:32,CAR,Carrasco,Carrasco,,21.8,20.1,510,Ausencia,260,,Representativo
+2026-11-16 10:18,MTA,Mulata,De La Mulata,,23.3,,870,Ausencia,,,Representativo
+2026-11-16 10:17,VDE,Verde,Verde,,23.4,,690,Ausencia,,,Representativo
+2026-11-16 10:05,ING,Ingleses,De Los Ingleses,,27.7,,330,Ausencia,150,,Representativo
+2026-11-16 09:57,MAL,Malvín,Malvin,,17.3,20.6,150,Ausencia,45,,Representativo
+2026-11-16 09:44,BUC,Buceo,Buceo,,11.5,,110,Ausencia,25,,Representativo
+2026-11-16 09:32,POC,Pocitos en Barreiro,Pocitos,,5.9,22,54,Ausencia,35,,Representativo
+2026-11-16 09:24,POC-B,Pocitos en Av. Brasil,Pocitos,,5.3,,7,Ausencia,,,Representativo
+2026-11-12 12:45,BR,Brava,Brava,,4.8,,20,Ausencia,,,Representativo
+2026-11-12 12:40,H,Honda,Honda,,4.1,,100,Ausencia,12,,Representativo
+2026-11-12 12:20,CAR,Carrasco,Carrasco,,9.4,23.5,45,Ausencia,9.5,8.1,Representativo
+2026-11-12 12:15,RAM,Ramírez,Ramirez,,2.4,24.8,2,Ausencia,16,7.59,Representativo
+2026-11-12 12:05,MTA,Mulata,De La Mulata,,5.8,,35,Ausencia,,,Representativo
+2026-11-12 12:05,VDE,Verde,Verde,,5.6,,15,Ausencia,,,Representativo
+2026-11-12 11:50,ING,Ingleses,De Los Ingleses,,6.4,,320,Ausencia,15,,Representativo
+2026-11-12 11:45,PA,Cerro,Del Cerro,,1.5,24.4,90,Ausencia,15,7.52,Representativo
+2026-11-12 11:40,MAL,Malvín,Malvin,,6.5,22.9,42,Ausencia,9.3,7.74,Representativo
+2026-11-12 11:30,BUC,Buceo,Buceo,,6.4,,310,Ausencia,12,,Representativo
+2026-11-12 11:30,PN,Nacional,Del Nacional (o Frigonal),,3,,46,Ausencia,21,,Representativo
+2026-11-12 11:15,POC,Pocitos en Barreiro,Pocitos,,8,22.7,210,Ausencia,10,7.61,Representativo
+2026-11-12 11:10,SC,Santa Catalina,Santa Catalina,,3,,110,Ausencia,23,,Representativo
+2026-11-12 10:58,PY,Punta Yeguas,Punta Yeguas,,2.6,,200,Ausencia,16,,Representativo
+2026-11-12 10:44,PC,Los Cilindros,De Los Cilindros,,1.1,,20,Ausencia,30,,Representativo
+2026-11-12 10:30,PB,Pajas Blancas,Pajas Blancas,,0.6,22.7,3,Ausencia,29,7.7,Representativo
+2026-11-12 10:06,LC,La Colorada,La Colorada,,1.1,,8,Ausencia,34,,Representativo
+2026-11-09 12:06,RAM,Ramírez,Ramirez,,2.7,23.6,50,Ausencia,17,,Representativo
+2026-11-09 11:35,BR,Brava,Brava,,3.5,,290,Ausencia,,,Representativo
+2026-11-09 11:33,PA,Cerro,Del Cerro,,2,20,40,Ausencia,23,,Representativo
+2026-11-09 11:25,H,Honda,Honda,,4.1,,540,Ausencia,19,,Representativo
+2026-11-09 11:15,PN,Nacional,Del Nacional (o Frigonal),,1.9,,50,Ausencia,25,,Representativo
+2026-11-09 11:00,SC,Santa Catalina,Santa Catalina,,1.8,,20,Ausencia,27,,Representativo
+2026-11-09 10:56,CAR,Carrasco,Carrasco,,5.3,20.1,420,Ausencia,190,,Representativo
+2026-11-09 10:46,MTA,Mulata,De La Mulata,,4.4,,280,Ausencia,,,Representativo
+2026-11-09 10:45,PY,Punta Yeguas,Punta Yeguas,,1.4,,25,Ausencia,37,,Representativo
+2026-11-09 10:39,VDE,Verde,Verde,,3.3,,50,Ausencia,,,Representativo
+2026-11-09 10:30,PC,Los Cilindros,De Los Cilindros,,1.2,,10,Ausencia,40,,Representativo
+2026-11-09 10:25,ING,Ingleses,De Los Ingleses,,3.3,,460,Ausencia,14,,Representativo
+2026-11-09 10:17,MAL,Malvín,Malvin,,3.2,19.3,90,Ausencia,40,,Representativo
+2026-11-09 10:16,Z,Zabala,Zabala,,1.1,,30,Ausencia,40,,Representativo
+2026-11-09 10:05,PB,Pajas Blancas,Pajas Blancas,,1.1,19.9,20,Ausencia,40,,Representativo
+2026-11-09 10:04,BUC,Buceo,Buceo,,3.1,,90,Ausencia,26,,Representativo
+2026-11-09 09:47,POC,Pocitos en Barreiro,Pocitos,,3,19.1,35,Ausencia,,,Representativo
+2026-11-09 09:40,PE,Punta Espinillo,Punta Espinillo,,0.6,,5,Ausencia,45,,Representativo
+2026-11-09 09:39,POC-B,Pocitos en Av. Brasil,Pocitos,,3,,30,Ausencia,,,Representativo
+2026-11-05 13:15,RAM,Ramírez,Ramirez,,0.8,23.5,1800,Ausencia,120,,No Representativo
+2026-11-05 12:44,PA,Cerro,Del Cerro,,1.1,22,100,Ausencia,45,,No Representativo
+2026-11-05 12:31,PN,Nacional,Del Nacional (o Frigonal),,1.1,,140,Ausencia,60,,No Representativo
+2026-11-05 12:16,SC,Santa Catalina,Santa Catalina,,0.9,,1000,Ausencia,50,,No Representativo
+2026-11-05 11:58,PC,Los Cilindros,De Los Cilindros,,0.4,,110,Ausencia,80,,No Representativo
+2026-11-05 11:47,Z,Zabala,Zabala,,0.3,,170,Ausencia,60,,No Representativo
+2026-11-05 11:34,PB,Pajas Blancas,Pajas Blancas,,0.3,21.4,200,Ausencia,85,,No Representativo
+2026-11-05 11:21,LC,La Colorada,La Colorada,,0.4,,33,Ausencia,70,,No Representativo
+2026-11-05 11:04,BR,Brava,Brava,,2.6,,250,Ausencia,,,No Representativo
+2026-11-05 10:54,H,Honda,Honda,,2.7,,180,Ausencia,55,,No Representativo
+2026-11-05 10:32,CAR,Carrasco,Carrasco,,2.4,20.4,270,Ausencia,40,,No Representativo
+2026-11-05 10:25,MTA,Mulata,De La Mulata,,2.2,,430,Ausencia,,,No Representativo
+2026-11-05 10:19,VDE,Verde,Verde,,2.4,,330,Ausencia,,,No Representativo
+2026-11-05 10:06,ING,Ingleses,De Los Ingleses,,2.1,,530,Ausencia,140,,No Representativo
+2026-11-05 10:00,MAL,Malvín,Malvin,,2.7,19.7,630,Ausencia,70,,No Representativo
+2026-11-05 09:48,BUC,Buceo,Buceo,,2.8,,420,Ausencia,34,,No Representativo
+2026-11-05 09:32,POC,Pocitos en Barreiro,Pocitos,,2.9,19.4,12000,Ausencia,60,,No Representativo
+2026-04-20 11:10,PN,Nacional,Del Nacional (o Frigonal),630,11.8,,86,Espuma,34,,Representativo
+2026-03-26 11:36,RAM,Ramírez,Ramirez,220,10.7,22.8,50,Espuma,4.9,8.1,Representativo
+2024-12-19 12:05,PN,Nacional,Del Nacional (o Frigonal),120,6,,,Espuma,16,,No Representativo
+2024-12-16 11:30,PA,Cerro,Del Cerro,53,2.1,24.2,20,Espuma,39,,No Representativo
+2024-12-16 09:50,PPB,Puerto del Buceo,Puerto Del Buceo,110,5.5,,,Espuma,,,No Representativo
+2026-04-29 10:50,CAR,Carrasco,Carrasco,600,3.7,17.5,100,Presencia,450,7.47,Representativo
+2026-04-29 10:20,MAL,Malvín,Malvin,410,3.4,17.1,62,Presencia,220,7.49,Representativo
+2026-04-28 12:13,RAM,Ramírez,Ramirez,1800,1.2,16.8,460,Presencia,270,,Representativo

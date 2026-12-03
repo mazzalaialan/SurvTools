@@ -690,6 +690,9 @@ test('Navegación: cianobacterias cerca de Quilmes (cianosemáforo de la PBA), a
   await expect(pts.nth(1)).toContainText('Pejerrey Club');
   await expect(pts.nth(1)).toContainText('Amarillo');
   await expect(pts.nth(1)).toContainText('Aumenta el nivel de alerta');
+  // El amarillo también avisa (precaución) y cada punto dice qué quiere decir su color, como la página de la provincia.
+  await expect(page.getByTestId('cyano-caution')).toContainText('1 punto cerca en amarillo (riesgo bajo)');
+  await expect(pts.nth(1).getByTestId('cyano-meaning')).toContainText('Amarillo, riesgo bajo');
   await expect(card).not.toContainText('Laguna La Brava');
   // Con alerta cerca, la guía queda abierta.
   await expect(page.getByTestId('cyano-guide')).toContainText('Hervirla NO sirve');
@@ -701,4 +704,38 @@ test('Navegación: cianobacterias cerca de Quilmes (cianosemáforo de la PBA), a
   await page.goto('/#/weather/navigation');
   await expect(page.getByTestId('cyano-point').first()).toContainText('Laguna La Saladita', { timeout: 20_000 });
   await expect(page.getByTestId('cyano-offline')).toContainText('lo último guardado');
+});
+
+test('Navegación: cianobacterias en las playas de Montevideo (estadío de la Intendencia), alerta con espuma y la equivalencia de colores', async ({ page, context }) => {
+  await mockOpenMeteo(page);
+  const day = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+  const [y, m, d] = day.split('-');
+  const st = (points: object[]) => ({ source: 's', viewer: 'v', fetchedAt: new Date().toISOString(), modifiedAt: null, points });
+  await context.route('https://valhallarust2.ddns.net/api/cyano', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        pba: st([]),
+        montevideo: st([
+          { municipio: 'Montevideo', punto: 'Pocitos en Barreiro', lat: -34.9115, lon: -56.1385, level: 'ROJO', text: `${d}/${m}/${y}. Espuma: floración desarrollada (estadío 2). Detección visual.`, date: day },
+          { municipio: 'Montevideo', punto: 'Brava', lat: -34.923, lon: -56.159, level: 'VERDE', text: `${d}/${m}/${y}. Ausencia de floraciones (estadío 0). Detección visual.`, date: day, approx: true },
+        ]),
+      },
+    }),
+  );
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -34.91, longitude: -56.15, accuracy: 20 });
+  await start(page);
+  await page.goto('/#/weather/navigation');
+  await expect(page.getByTestId('cyano-alert')).toContainText('1 punto cerca con bandera sanitaria', { timeout: 20_000 });
+  const pts = page.getByTestId('cyano-point');
+  await expect(pts).toHaveCount(2);
+  await expect(pts.first()).toContainText('Pocitos en Barreiro');
+  await expect(pts.first()).toContainText('Rojo');
+  await expect(pts.first()).toContainText('estadío 2');
+  await expect(pts.nth(1)).toContainText('(ubicación aproximada)');
+  await expect(page.getByTestId('cyano-source')).toContainText('Intendencia de Montevideo');
+  await expect(page.getByTestId('cyano-source')).not.toContainText('Provincia de Buenos Aires');
+  await page.getByText('Qué quiere decir cada color').click().catch(() => undefined);
+  await expect(page.getByTestId('cyano-card')).toContainText('Montevideo informa estadíos, no colores');
 });

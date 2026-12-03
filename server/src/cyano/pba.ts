@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { getSetting, setSetting, type Db } from '../db.ts';
+import { montevideoCyanoState } from './montevideo.ts';
 
 /**
  * Cianobacterias: el «cianosemáforo» de la Provincia de Buenos Aires (Subsecretaría de Recursos Hídricos, Autoridad del Agua), que
@@ -29,6 +30,8 @@ export interface CyanoPoint {
   text: string;
   /** La fecha del dato que trae el texto («26/11/26…»), en ISO (AAAA-MM-DD), si se pudo leer. */
   date: string | null;
+  /** La ubicación es aproximada (Montevideo: playas que no están en OpenStreetMap). */
+  approx?: boolean;
 }
 
 export interface CyanoState {
@@ -158,10 +161,13 @@ export function pbaCyanoState(db: Db): CyanoState | null {
   return raw ? (JSON.parse(raw) as CyanoState) : null;
 }
 
-/** GET /api/cyano: el último estado del cianosemáforo que se pudo leer (hoy, solo la Provincia de Buenos Aires). */
+/**
+ * GET /api/cyano: el último estado que se pudo leer de cada fuente: el cianosemáforo de la Provincia de Buenos Aires (`pba`) y las
+ * playas de Montevideo (`montevideo`, ver montevideo.ts). Una app vieja lee solo `pba`.
+ */
 export function cyanoRoutes(app: FastifyInstance, db: Db): void {
   app.get('/api/cyano', async (_req, reply) => {
     reply.header('cache-control', 'public, max-age=3600');
-    return { pba: pbaCyanoState(db) };
+    return { pba: pbaCyanoState(db), montevideo: montevideoCyanoState(db) };
   });
 }

@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -136,6 +136,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Sin licencia declarada: se usa con crédito, con la fecha del dato y el enlace al visor oficial',
     url: 'https://www.minfra.gba.gob.ar/visorciano/visorciano.html',
     cite: 'Subsecretaría de Recursos Hídricos, Autoridad del Agua, Ministerio de Infraestructura y Servicios Públicos de la Provincia de Buenos Aires: Cianosemáforo',
+  },
+  {
+    id: 'mvd-playas',
+    name: 'Intendencia de Montevideo, monitoreo de agua de playas',
+    provides: 'Detección visual de cianobacterias en 22 puntos de las playas de Montevideo (estadío 0, 1 o 2), una vez por semana en temporada, leída por el servidor; ubicación de las playas: OpenStreetMap',
+    license: 'open',
+    licenseText: 'Licencia de Datos Abiertos de Uruguay (uso con atribución); el color es una equivalencia de VikArg, el texto es el del organismo',
+    url: 'https://ckan.montevideo.gub.uy/dataset/monitoreo-de-agua-de-playas',
+    cite: 'Intendencia de Montevideo, Unidad Calidad de Agua: Monitoreo de agua de playas (datos abiertos); ubicación: © OpenStreetMap contributors',
   },
   {
     id: 'ioc',

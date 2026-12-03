@@ -39,6 +39,7 @@ import { runVolcanoWatch, volcanoReadStamp, VOLCANO_EVERY_MS } from './volcanoes
 import { createMailNotifier, createSourceMonitor } from './monitor/sources.ts';
 import { refreshChubut } from './redtide/chubut.ts';
 import { refreshPbaCyano } from './cyano/pba.ts';
+import { refreshMontevideoCyano } from './cyano/montevideo.ts';
 import { runFishingWatch } from './fishing/watch.ts';
 
 const config = loadConfig();
@@ -468,13 +469,19 @@ async function redTideTick() {
 const redTideTimer = setInterval(() => void redTideTick(), 24 * 3_600_000);
 setTimeout(() => void redTideTick(), 90_000);
 
-// Cianobacterias: una vez por día se lee el cianosemáforo de la Provincia de Buenos Aires (lo publica más o menos una vez por semana).
+// Cianobacterias: una vez por día se leen el cianosemáforo de la Provincia de Buenos Aires y las playas de Montevideo (los dos publican más o menos una vez por semana).
 async function cyanoTick() {
   try {
     await refreshPbaCyano(db);
     await monitor.ok('cyano-pba', 'Cianosemáforo de la Provincia de Buenos Aires');
   } catch (err) {
     await monitor.fail('cyano-pba', 'Cianosemáforo de la Provincia de Buenos Aires', err);
+  }
+  try {
+    await refreshMontevideoCyano(db);
+    await monitor.ok('cyano-montevideo', 'Cianobacterias en las playas de Montevideo');
+  } catch (err) {
+    await monitor.fail('cyano-montevideo', 'Cianobacterias en las playas de Montevideo', err);
   }
 }
 const cyanoTimer = setInterval(() => void cyanoTick(), 24 * 3_600_000);

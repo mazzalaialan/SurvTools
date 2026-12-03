@@ -259,6 +259,12 @@ export interface WeatherMapLayers {
   tides: boolean;
   /** Oleaje frente a las costas (Open-Meteo Marine, modelo): altura de las olas en una grilla de puntos de mar. */
   waves: boolean;
+  /**
+   * Alertas biológicas: hoy, cianobacterias en amarillo, naranja o rojo del cianosemáforo de la PBA y de las playas de
+   * Montevideo, desde el servidor propio. Prendida por defecto porque solo dibuja algo cuando hay una alerta; también se ve con Ríos o
+   * Mareas prendidas. Pensada para sumar otras (marea roja, por ejemplo).
+   */
+  bio: boolean;
 }
 
 export type WeatherMapValue = 'temp' | 'rain' | 'wind';
@@ -324,7 +330,7 @@ export const DEFAULT_SETTINGS: Settings = {
   duskPlace: null,
   starmapRed: true,
   starmapLayers: { constellationLines: true, constellationNames: true, starNames: true, planets: true, guide: true, grid: true },
-  weatherMapLayers: { rings: true, satellite: true, radar: false, regionWeather: true, official: true, earthquakes: true, hazards: true, fires: false, volcanoes: true, waypoints: true, satRain: true, lightning: true, rivers: false, tides: false, waves: false },
+  weatherMapLayers: { rings: true, satellite: true, radar: false, regionWeather: true, official: true, earthquakes: true, hazards: true, fires: false, volcanoes: true, waypoints: true, satRain: true, lightning: true, rivers: false, tides: false, waves: false, bio: true },
   weatherMapValue: 'temp',
   weatherMapQuickRef: true,
   weatherMapSpeed: 1,

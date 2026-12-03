@@ -22,7 +22,7 @@ describe('orden y valores de las capas del mapa del clima', () => {
   });
 
   it('la tabla de referencia también pone los círculos primero y los rayos después del radar, y los rayos ya no incluyen los círculos', () => {
-    const on = { ...DEFAULT_SETTINGS.weatherMapLayers, official: false, satellite: false, satRain: false, radar: true, lightning: true, regionWeather: false, earthquakes: false, hazards: false, fires: false, volcanoes: false, rivers: false, tides: false, waves: false, waypoints: false };
+    const on = { ...DEFAULT_SETTINGS.weatherMapLayers, official: false, satellite: false, satRain: false, radar: true, lightning: true, regionWeather: false, earthquakes: false, hazards: false, fires: false, volcanoes: false, rivers: false, tides: false, waves: false, bio: false, waypoints: false };
     const rows = quickRows(on, { zoneValue: 'temp', windUnit: 'km/h', firmsFires: false, satNoaa: false });
     expect(rows.map((r) => r.layer)).toEqual(['rings', 'radar', 'lightning']);
     expect(rows[2]!.entries.map((e) => e.text)).toEqual(['lightning.flash']);

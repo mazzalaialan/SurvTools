@@ -19,5 +19,6 @@ export const LAYER_KEYS: (keyof WeatherMapLayers)[] = [
   'rivers',
   'tides',
   'waves',
+  'bio',
   'waypoints',
 ];

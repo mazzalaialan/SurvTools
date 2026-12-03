@@ -36,7 +36,7 @@ export function NavigationPage() {
       <NavigationNotice />
       {picker}
       <RiversCard place={place} />
-      {sourceEnabled('pba-ciano') && <CyanoCard place={place} />}
+      {(sourceEnabled('pba-ciano') || sourceEnabled('mvd-playas')) && <CyanoCard place={place} />}
       {sourceEnabled('senamhi-bo') && <BoliviaRiversCard place={place} />}
       <TidesCard place={place} />
       {sourceEnabled('open-meteo') && <WavesCard place={place} />}

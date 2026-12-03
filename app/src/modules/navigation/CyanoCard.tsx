@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSettings } from '@/core/settings/settings';
 import type { PickedPlace } from '@/modules/waypoints/PlacePicker';
 import { usePlaceCountries } from '@/modules/emergency/usePlaceCountry';
-import { CYANO_RADIUS_KM, cyanoDataDate, cyanoStale, fetchCyano, isAlert, loadSavedCyano, nearbyCyano, saveCyano, type CyanoLevel, type CyanoState } from './cyano';
+import { CYANO_RADIUS_KM, cyanoDataDate, cyanoPoints, cyanoStale, isAlert, isCaution, nearbyCyano, useCyano, type CyanoLevel } from './cyano';
 
 const LEVEL_CLASS: Record<CyanoLevel, string> = { VERDE: 'river-ok', AMARILLO: 'river-alert', NARANJA: 'river-evac', ROJO: 'river-evac', 'SIN DATOS': 'hint' };
 const LEVEL_KEY: Record<CyanoLevel, string> = { VERDE: 'green', AMARILLO: 'yellow', NARANJA: 'orange', ROJO: 'red', 'SIN DATOS': 'none' };
@@ -24,47 +23,25 @@ const GUIDES = [
 ] as const;
 
 /**
- * Cianobacterias cerca del lugar elegido: el cianosemáforo de la Provincia de Buenos Aires (vía el servidor propio), como aviso
+ * Cianobacterias cerca del lugar elegido: el cianosemáforo de la Provincia de Buenos Aires y las playas de Montevideo (vía el servidor propio), como aviso
  * informativo con el texto del organismo tal cual y la fecha del dato, y la guía «qué hacer ante una floración», que se ve siempre,
  * también sin conexión ni servidor. Aparece en Argentina y Uruguay (o a menos de 50 km de sus fronteras).
  */
 export function CyanoCard({ place }: { place: PickedPlace | null }) {
   const { t, i18n } = useTranslation();
-  const server = useSettings((s) => s.settings.serverUrl)?.trim() || null;
   const { country, near } = usePlaceCountries(place);
   const relevant = country === 'AR' || country === 'UY' || near.includes('AR') || near.includes('UY');
-  const [data, setData] = useState<CyanoState | null>(() => loadSavedCyano());
-  const [state, setState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
-  useEffect(() => {
-    if (!relevant || !server) return;
-    if (!navigator.onLine) {
-      setState('error');
-      return;
-    }
-    let cancelled = false;
-    setState('loading');
-    fetchCyano(server).then(
-      (s) => {
-        if (cancelled) return;
-        if (s) {
-          saveCyano(s);
-          setData(s);
-        }
-        setState('ok');
-      },
-      () => !cancelled && setState('error'),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [relevant, server]);
-
-  const list = useMemo(() => (data && place ? nearbyCyano(data.points, place.lat, place.lon) : []), [data, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data, state, server } = useCyano(relevant);
+  const points = useMemo(() => cyanoPoints(data), [data]);
+  const list = useMemo(() => (place ? nearbyCyano(points, place.lat, place.lon) : []), [points, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Las fuentes que importan acá: las de los puntos cercanos o, si no hay ninguno, todas las que llegaron.
+  const shown = (['pba', 'montevideo'] as const).filter((k) => data?.[k] && (list.length === 0 || list.some((n) => n.point.src === k)));
   if (!relevant) return null;
   const km = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 });
   const fmtDay = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(i18n.language);
   const alerts = list.filter((n) => isAlert(n.point.level));
-  const dataDate = data ? cyanoDataDate(data) : null;
+  const cautions = list.filter((n) => isCaution(n.point.level));
+  const savedAt = data && Math.max(...(['pba', 'montevideo'] as const).map((k) => (data[k] ? Date.parse(data[k]!.fetchedAt) : 0)));
   return (
     <section className="card stack" aria-labelledby="cyano-title" data-testid="cyano-card">
       <h2 id="cyano-title" className="section-title" style={{ margin: 0 }}>
@@ -78,6 +55,11 @@ export function CyanoCard({ place }: { place: PickedPlace | null }) {
           <strong>{t('navigation.cyano.alertTitle')}</strong> {t('navigation.cyano.alertText', { count: alerts.length })}
         </p>
       )}
+      {cautions.length > 0 && (
+        <p className="warning-box" style={{ margin: 0 }} data-testid="cyano-caution">
+          <strong>{t('navigation.cyano.cautionTitle')}</strong> {t('navigation.cyano.cautionText', { count: cautions.length })}
+        </p>
+      )}
       {!server && !data && (
         <p className="hint" data-testid="cyano-needs-server">
           {t('navigation.cyano.needsServer')}
@@ -86,14 +68,18 @@ export function CyanoCard({ place }: { place: PickedPlace | null }) {
       {state === 'loading' && !data && <p className="hint">{t('navigation.cyano.loading')}</p>}
       {state === 'error' && (
         <p className={data ? 'hint' : 'error'} data-testid="cyano-offline">
-          {data ? t('navigation.cyano.offlineSaved', { when: new Date(data.fetchedAt).toLocaleString(i18n.language) }) : t('navigation.cyano.error')}
+          {data && savedAt ? t('navigation.cyano.offlineSaved', { when: new Date(savedAt).toLocaleString(i18n.language) }) : t('navigation.cyano.error')}
         </p>
       )}
-      {data && dataDate && cyanoStale(data) && (
-        <p className="warning-box" style={{ margin: 0 }} data-testid="cyano-stale">
-          {t('navigation.cyano.stale', { date: fmtDay(dataDate) })}
-        </p>
-      )}
+      {shown.map((k) => {
+        const st = data![k]!;
+        const d = cyanoDataDate(st);
+        return d && cyanoStale(st) ? (
+          <p key={k} className="warning-box" style={{ margin: 0 }} data-testid="cyano-stale">
+            {t('navigation.cyano.stale', { date: fmtDay(d), source: t(`navigation.cyano.link.${k}`) })}
+          </p>
+        ) : null;
+      })}
       {data && place && list.length === 0 && (
         <p className="hint" data-testid="cyano-none">
           {t('navigation.cyano.none', { km: CYANO_RADIUS_KM })}
@@ -108,8 +94,15 @@ export function CyanoCard({ place }: { place: PickedPlace | null }) {
                   {p.punto} <span className="hint">· {p.municipio}</span>
                 </span>
                 <span className="list-sub">
-                  {t('navigation.cyano.distance', { km: km.format(dist) })} · {p.text}
+                  {t('navigation.cyano.distance', { km: km.format(dist) })}
+                  {p.approx ? ` ${t('navigation.cyano.approx')}` : ''} · {p.text}
                 </span>
+                {/* Qué quiere decir el color, como lo explica la provincia (Montevideo ya trae el estadío en el texto). */}
+                {p.src === 'pba' && p.level !== 'SIN DATOS' && (
+                  <span className="list-sub" data-testid="cyano-meaning">
+                    {t(`navigation.cyano.levelMeaning.${LEVEL_KEY[p.level]}`)}
+                  </span>
+                )}
               </span>
               <span className="list-end river-level">
                 <span className={`chip-state ${LEVEL_CLASS[p.level]}`}>{t(`navigation.cyano.level.${LEVEL_KEY[p.level]}`)}</span>
@@ -127,6 +120,7 @@ export function CyanoCard({ place }: { place: PickedPlace | null }) {
                 {t(`navigation.cyano.levelMeaning.${k}`)}
               </li>
             ))}
+            {list.some((n) => n.point.src === 'montevideo') && <li className="hint">{t('navigation.cyano.mvdLevels')}</li>}
           </ul>
         </details>
       )}
@@ -160,10 +154,15 @@ export function CyanoCard({ place }: { place: PickedPlace | null }) {
           </span>
         ))}
       </p>
-      <p className="hint" style={{ margin: 0 }} data-testid="cyano-source">
-        {t('navigation.cyano.source')}
-        {data && dataDate && ` ${t('navigation.cyano.dataDate', { date: fmtDay(dataDate) })}`}
-      </p>
+      {(shown.length ? shown : (['pba'] as const)).map((k) => {
+        const d = data?.[k] ? cyanoDataDate(data[k]!) : null;
+        return (
+          <p key={k} className="hint" style={{ margin: 0 }} data-testid="cyano-source">
+            {t(`navigation.cyano.sourceText.${k}`)}
+            {d && ` ${t('navigation.cyano.dataDate', { date: fmtDay(d) })}`}
+          </p>
+        );
+      })}
     </section>
   );
 }
