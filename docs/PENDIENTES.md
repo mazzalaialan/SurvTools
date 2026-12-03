@@ -49,13 +49,14 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
    - diagonal y frapeo de las ataduras.
 
    Detalle: «PRIMERA TAREA al reiniciarse».
-5. **Geología:** Brasil sumado el 2026-12-03 (Macrostrat 1:5 M, `geology-BR.json`, sin publicar); para algo más fino, averiguar la carta 1:1.000.000 del SGB/CPRM (licencia y formato). Falta además:
-   - prender el detalle en una zona vieja;
-   - leyenda de colores (hoy hay solo una frase);
-   - detalle fino fuera de Argentina;
-   - pedidos a DINAMIGE e INGEMMET.
+5. **Geología:** hecho el 2026-12-03 (sin publicar): Brasil con Macrostrat 1:5 M; leyenda de colores de geología y ecorregiones (también en pantalla completa); botón para sumar el detalle a una zona vieja. **Falta el detalle fino fuera de Argentina**, investigado el 2026-12-03 (`~/vikarg-fishing-work/geologia/README-fino.md`):
+   - Uruguay: servicio vectorial 1:500.000 del MIEM (ArcGIS REST, sin clave) que reemplaza al ráster vectorizado;
+   - Brasil: WFS del SGB (1:1 M nacional; 1:250.000 y 1:100.000 por zonas, por el servidor como SEGEMAR);
+   - Perú: 1:100.000 de INGEMMET (no comercial; el servidor no manda el certificado intermedio: sumarlo en `ca`);
+   - Chile: paquetes 1:100.000/1:250.000 del catálogo de SERNAGEOMIN (sin cobertura nacional);
+   - Bolivia y Paraguay: nada fino.
+   - Pedidos redactados, sin enviar: `~/vikarg-fishing-work/geologia/pedidos.md` (DINAMIGE, INGEMMET, SGB, SERNAGEOMIN, Datos para Resiliencia).
 
-   Detalle: «Capas finas por zona».
 6. **Validar Huerta con INTA/ProHuerta:**
    - 36 plagas con campos sin fuente;
    - polilla de la papa sin ninguna fuente;
