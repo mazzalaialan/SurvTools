@@ -37,7 +37,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
      - las subcapas no están en la pantalla completa (solo en el panel de capas);
      - después: Mar del Plata (sin confirmar). CETESB, INEA y Chile: sin acceso.
    - **Enfermedades por mosquitos: HECHO el 2026-12-03 (sin publicar):** InfoDengue (dengue, chikungunya y zika) en RS, SC, PR y MS, mosquito amarillo, naranja o rojo (sin verde), subcapa «Dengue y otras»; testigo cada 6 h y corrida completa solo si cambió el modelo; por Mosqlimate (~19 pedidos) si hay clave. Falta:
-     - **renombrar en `~/vikarg/deploy/.env` la variable `MOSQLIMATE` a `MOSQLIMATE_API_KEY`** (si no, el servidor no la ve y hace ~3.810 pedidos);
+     - la clave `MOSQLIMATE_API_KEY` ya está en `~/vikarg/deploy/.env` (2026-12-03): al publicar, verificar en el log que la corrida use Mosqlimate (~19 pedidos);
      - enviar el pedido del Mapa de Favorabilidad al Ministerio de Salud (`~/vikarg-fishing-work/vectores/pedido-msal-favorabilidad.md`, sin destinatario: acceso a la información pública);
      - ver si zika trae datos en temporada (hoy, ninguno de los 1.270);
      - fiebre amarilla y leishmaniasis: no hay capas oficiales.
