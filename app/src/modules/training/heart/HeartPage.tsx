@@ -6,7 +6,7 @@ import { useSettings } from '@/core/settings/settings';
 import { useRecorder } from '@/modules/tracks/recorder';
 import { freshBpm, useBand } from './band';
 import { appendSample, newRest, restFromSeries, zoneOf } from './hr';
-import { BandControls, HeartChart, useHrZones, ZONE_COLORS } from './HeartViews';
+import { BandControls, Beat, HeartChart, useHrZones, ZONE_COLORS } from './HeartViews';
 
 /** Cuánto se ve en el gráfico de esta pantalla (sin grabar no se guarda nada: es solo para mirar). */
 const WINDOW_S = 10 * 60;
@@ -63,9 +63,12 @@ export function HeartPage() {
   return (
     <div className="stack">
       <section className="card stack" style={{ alignItems: 'center', textAlign: 'center' }}>
+        <div className="row" style={{ alignItems: 'center', gap: '0.6rem' }}>
+        {bpm !== null && <Beat at={band.at} size={32} />}
         <p className="live-clock" data-testid="hr-now" style={{ margin: 0, ...(z ? { color: ZONE_COLORS[z - 1] } : {}) }}>
           {bpm !== null ? bpm : '—'}
         </p>
+        </div>
         <p style={{ margin: 0 }}>
           {t('training.bpm')}
           {z ? ` · ${t('heartBand.zone', { n: z })}: ${t(`tools.zones.z${z}`)}` : ''}

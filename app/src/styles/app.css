@@ -8452,3 +8452,24 @@ li.small .muted {
 .layer-legend .incl-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; margin-top: 6px; }
 /* En el menú de capas de pantalla completa: una sola columna, más apretada. */
 .maps-layers-menu .layer-legend .incl-legend { grid-template-columns: 1fr; gap: 2px; font-size: var(--fs-xs); }
+
+/* Banda de pulso: el corazón late con cada lectura nueva. Con «reducir movimiento», solo se enciende. */
+.hr-beat {
+  color: #d8483b;
+  flex: none;
+  vertical-align: -0.15em;
+  margin-right: 0.3em;
+  animation: hr-beat 0.45s ease-out;
+}
+@keyframes hr-beat {
+  0% { transform: scale(1); opacity: 0.55; }
+  30% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-beat { animation: hr-beat-flash 0.45s ease-out; }
+  @keyframes hr-beat-flash {
+    0% { opacity: 0.3; }
+    100% { opacity: 0.85; }
+  }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Bluetooth, BluetoothOff, HeartPulse } from 'lucide-react';
+import { Bluetooth, BluetoothOff, Heart, HeartPulse } from 'lucide-react';
 import { useSettings } from '@/core/settings/settings';
 import { useRecorder } from '@/modules/tracks/recorder';
 import { useMedical } from '@/modules/firstAid/medicalStore';
@@ -135,10 +135,20 @@ export function LiveHeartTile() {
         {z ? ` · ${t('heartBand.zone', { n: z })}` : ''}
       </span>
       <span className="live-value" data-testid="live-hr-value">
+        {bpm !== null && <Beat at={band.at} size={18} />}
         {bpm !== null ? `${bpm} ${t('training.bpm')}` : band.noContact ? t('heartBand.noContact') : band.status === 'reconnecting' ? t('heartBand.lost') : '—'}
       </span>
     </div>
   );
+}
+
+/**
+ * Corazón que late con cada lectura nueva de la banda (pedido del dueño, 2026-12-03: si el pulso no cambia, no se notaba que seguía
+ * llegando). El `key` con la hora de la lectura reinicia la animación cada vez.
+ */
+export function Beat({ at, size = 20 }: { at: number | null; size?: number }) {
+  if (at === null) return null;
+  return <Heart key={at} size={size} fill="currentColor" className="hr-beat" aria-hidden data-testid="hr-beat" />;
 }
 
 const fmtMin = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;

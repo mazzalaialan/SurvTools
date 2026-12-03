@@ -94,6 +94,7 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   await expect(page.getByTestId('hrb-rest-info')).toContainText('se mide solo');
   await page.getByTestId('hr-connect').click();
   await expect(page.getByTestId('hr-now')).toHaveText('120');
+  await expect(page.getByTestId('hr-beat')).toBeVisible();
   await expect(page.getByText('Conectada: JetBlack HR')).toBeVisible();
   await expect(page.getByText('batería 87 %')).toBeVisible();
   // Con el máximo y el reposo, las zonas (reserva: 60 + 70 % de 130 = 151 → 120 es zona 2).
