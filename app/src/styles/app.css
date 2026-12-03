@@ -3485,7 +3485,9 @@ a.module-card:active {
   margin: 0;
 }
 
-.track-profile svg {
+/* Solo el dibujo: no los íconos del pie (la cruz de ScrubChart quedaba de 90 px de alto y se salía sobre los botones). */
+.track-profile > svg,
+.chart-scrub > svg {
   width: 100%;
   height: 90px;
   display: block;
@@ -3542,6 +3544,9 @@ a.module-card:active {
   font-size: var(--fs-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  /* El alto de la cruz: que no se salga sobre lo que viene abajo (los botones del resumen). */
+  min-height: 36px;
+  margin-bottom: 0.25rem;
 }
 
 .chart-readout-text {
@@ -3561,9 +3566,9 @@ a.module-card:active {
 }
 
 .chart-readout .icon-btn {
+  flex: none;
   width: 36px;
   height: 36px;
-  margin: -6px 0;
 }
 
 .track-desc {
