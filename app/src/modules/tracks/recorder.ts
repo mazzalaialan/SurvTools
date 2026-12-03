@@ -8,7 +8,7 @@ import type { Id, Track, VehicleKind, WorkoutKind } from '@/core/model/types';
 import { isUnlocked } from '@/core/security/session';
 import { useMedical } from '@/modules/firstAid/medicalStore';
 import { workoutFromRecording } from '@/modules/training/store';
-import { appendSample, heartSummary, trimHeart } from '@/modules/training/heart/hr';
+import { appendSample, heartSummary, sustainedMax, trimHeart } from '@/modules/training/heart/hr';
 import { useTraining } from '@/modules/training/store';
 import type { IntervalPlan } from '@/modules/training/intervals';
 import { analyzeRecording } from '@/modules/training/stats';
@@ -284,6 +284,10 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     if (kind && stats) {
       const me = [...useMedical.getState().profiles.values()].find((p) => p.isMe);
       const hr = heartSummary(done.heart);
+      // El máximo medido sube el de las zonas si supera al que ya se vio (solo cuenta si no se cargó uno a mano: ver useHrZones).
+      const seen = sustainedMax(done.heart);
+      const prevSeen = useSettings.getState().settings.hrMaxSeen;
+      if (seen !== null && (prevSeen === null || seen > prevSeen)) void useSettings.getState().update({ hrMaxSeen: seen });
       const workout = {
         ...workoutFromRecording(kind, finalName, done, stats, Date.parse(track.createdAt), me?.weightKg ?? opts?.weightKg ?? null, packKg),
         intervals: track.intervals ?? null,

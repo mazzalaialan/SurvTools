@@ -178,6 +178,13 @@ export interface Settings {
   /** Pulso máximo y en reposo para las zonas (null: el máximo se estima por la edad de la ficha «Yo» y sin reposo). */
   hrMax: number | null;
   hrRest: number | null;
+  /**
+   * Lo que la app calcula sola cuando no se cargaron hrMax ni hrRest: el máximo más alto que la banda midió en una sesión (sostenido unos
+   * 5 s) y el reposo más bajo medido en «Pulso en vivo» (un minuto seguido), con su fecha (se renueva a los 30 días).
+   */
+  hrMaxSeen: number | null;
+  hrRestSeen: number | null;
+  hrRestSeenAt: string | null;
   /** Seguimiento en vivo en curso (ver modules/training/liveShare.ts): el código solo sirve para mandar posiciones y cortar ese enlace, que vence. */
   liveShare: { id: string; url: string; token: string; expiresAt: string; name: string; sentSeg: number; sentPt: number; lastSentAt: number | null; failing: boolean } | null;
   /** Equipo de entrenamiento (zapatillas, bici, bote) y su desgaste, también en el Inventario: se puede ocultar si no se usa. */
@@ -395,6 +402,9 @@ export const DEFAULT_SETTINGS: Settings = {
   hrBand: null,
   hrMax: null,
   hrRest: null,
+  hrMaxSeen: null,
+  hrRestSeen: null,
+  hrRestSeenAt: null,
   liveShare: null,
   trainingGear: true,
   heightCm: null,

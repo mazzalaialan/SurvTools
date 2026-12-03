@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hrZones } from '../tools';
 import { toGpx, toTcx } from '../interchange';
-import { appendSample, heartRuns, heartSummary, hrAt, parseHeartRate, trimHeart, usable, zoneOf } from './hr';
+import { appendSample, heartRuns, heartSummary, hrAt, newRest, parseHeartRate, restFromSeries, sustainedMax, trimHeart, usable, zoneOf } from './hr';
 
 const dv = (bytes: number[]) => new DataView(new Uint8Array(bytes).buffer);
 
@@ -77,5 +77,35 @@ describe('banda de pulso: la serie del recorrido', () => {
     const tcx = toTcx(a, { totalS: 1000, distanceM: 200, calories: 10 });
     expect(tcx.match(/<HeartRateBpm><Value>\d+<\/Value><\/HeartRateBpm>/g)).toHaveLength(2);
     expect(toGpx({ ...a, heart: undefined })).not.toContain('gpxtpx');
+  });
+});
+
+describe('banda de pulso: máximo y reposo calculados solos', () => {
+  const steady = (from: number, n: number, bpm: (i: number) => number) => Array.from({ length: n }, (_, i) => [from + i, bpm(i)]).flat();
+
+  it('reposo: el promedio más bajo de un minuto seguido', () => {
+    // 2 minutos: el primero a 80, el segundo a 60.
+    const s = steady(0, 120, (i) => (i < 60 ? 80 : 60));
+    expect(restFromSeries(s)).toBe(60);
+    // Menos de un minuto: no alcanza.
+    expect(restFromSeries(steady(0, 40, () => 60))).toBeNull();
+    // Un hueco en el medio corta la ventana: dos tramos de 40 s no hacen un minuto.
+    expect(restFromSeries([...steady(0, 40, () => 60), ...steady(100, 40, () => 60)])).toBeNull();
+  });
+
+  it('el reposo nuevo reemplaza si es más bajo o si el anterior tiene más de 30 días', () => {
+    const now = Date.parse('2026-12-03T12:00:00Z');
+    expect(newRest(null, null, 62, now)).toBe(true);
+    expect(newRest(60, '2026-12-01T00:00:00Z', 62, now)).toBe(false);
+    expect(newRest(60, '2026-12-01T00:00:00Z', 58, now)).toBe(true);
+    expect(newRest(60, '2026-10-01T00:00:00Z', 66, now)).toBe(true);
+    expect(newRest(60, null, null, now)).toBe(false);
+  });
+
+  it('máximo: el más alto sostenido en dos muestras (un pico suelto no cuenta)', () => {
+    expect(sustainedMax([0, 150, 5, 210, 10, 160, 15, 170, 20, 172])).toBe(170);
+    // Un hueco entre dos muestras no las une.
+    expect(sustainedMax([0, 150, 5, 150, 60, 190, 120, 190])).toBe(150);
+    expect(sustainedMax([0, 90, 5, 95])).toBeNull();
   });
 });

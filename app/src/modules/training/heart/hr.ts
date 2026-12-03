@@ -125,3 +125,61 @@ export function trimHeart(series: number[], spans: { from: number; to: number; t
   }
   return out;
 }
+
+/** Cuánto dura la ventana para medir el reposo (s) y cuántas lecturas tiene que tener como mínimo (la banda manda una por segundo). */
+export const REST_WINDOW_S = 60;
+const REST_MIN_SAMPLES = 45;
+/** El reposo medido se renueva: pasado este tiempo, la medición nueva lo reemplaza aunque sea más alta. */
+export const REST_RENEW_MS = 30 * 86_400_000;
+
+/**
+ * Pulso en reposo medido con la banda (pedido del dueño, 2026-12-03: que no haya que cargarlo a mano): el promedio más bajo de un minuto
+ * seguido, con al menos 45 lecturas y sin huecos. Mirando «Pulso en vivo» sentado o acostado da el reposo; si la persona se mueve, el
+ * número sale más alto y la próxima medición más baja lo corrige.
+ */
+export function restFromSeries(series: number[] | undefined): number | null {
+  if (!series || series.length < REST_MIN_SAMPLES * 2) return null;
+  let best: number | null = null;
+  let from = 0;
+  let sum = 0;
+  for (let i = 0; i < series.length; i += 2) {
+    // Un hueco reinicia la ventana.
+    if (i > 0 && series[i]! - series[i - 2]! > GAP_S) {
+      from = i;
+      sum = 0;
+    }
+    sum += series[i + 1]!;
+    while (series[i]! - series[from]! > REST_WINDOW_S) {
+      sum -= series[from + 1]!;
+      from += 2;
+    }
+    const n = (i - from) / 2 + 1;
+    if (n >= REST_MIN_SAMPLES && series[i]! - series[from]! >= REST_WINDOW_S - 5) {
+      const avg = Math.round(sum / n);
+      if (best === null || avg < best) best = avg;
+    }
+  }
+  return best !== null && best >= 30 && best <= 120 ? best : null;
+}
+
+/** Si el reposo medido reemplaza al guardado: si no había, si es más bajo o si el guardado ya tiene más de 30 días. */
+export function newRest(prev: number | null, prevAt: string | null, measured: number | null, now = Date.now()): boolean {
+  if (measured === null) return false;
+  if (prev === null || prevAt === null) return true;
+  return measured < prev || now - Date.parse(prevAt) > REST_RENEW_MS;
+}
+
+/**
+ * Máximo medido en una sesión, a prueba de lecturas falsas (un roce de la banda puede dar un pico suelto): el pulso más alto que se
+ * mantuvo en dos muestras seguidas (unos 5 s). null si no hay o si no es creíble.
+ */
+export function sustainedMax(series: number[] | undefined): number | null {
+  if (!series) return null;
+  let best: number | null = null;
+  for (let i = 2; i < series.length; i += 2) {
+    if (series[i]! - series[i - 2]! > GAP_S) continue;
+    const v = Math.min(series[i - 1]!, series[i + 1]!);
+    if (best === null || v > best) best = v;
+  }
+  return best !== null && best > 100 && best < 230 ? best : null;
+}

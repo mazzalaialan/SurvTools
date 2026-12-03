@@ -13,17 +13,39 @@ import { heartRuns, heartSummary, zoneOf } from './hr';
 export const ZONE_COLORS = ['#7aa6c2', '#5fae6e', '#d9b526', '#e98a2f', '#d8483b'];
 
 /** Zonas con el máximo y el reposo de Ajustes o, si no hay máximo, el estimado por la edad de la ficha «Yo». */
-export function useHrZones(): { zones: HrZone[] | null; estimated: boolean } {
-  const max = useSettings((s) => s.settings.hrMax);
-  const rest = useSettings((s) => s.settings.hrRest);
+export interface HrZonesInfo {
+  zones: HrZone[] | null;
+  /** true si el máximo no lo cargó la persona (se calculó). */
+  estimated: boolean;
+  max: number | null;
+  rest: number | null;
+  /** De dónde salen: a mano, por la edad o medido con la banda. */
+  maxFrom: 'set' | 'age' | 'seen' | null;
+  restFrom: 'set' | 'seen' | null;
+}
+
+/**
+ * Máximo y reposo para las zonas: los cargados a mano mandan; si no, se calculan solos (pedido del dueño, 2026-12-03). El máximo es el
+ * mayor entre el estimado por la edad (ficha «Yo») y el más alto medido en una sesión; el reposo, el más bajo medido en «Pulso en vivo».
+ */
+export function useHrZones(): HrZonesInfo {
+  const st = useSettings((s) => s.settings);
+  const { hrMax, hrRest, hrMaxSeen, hrRestSeen } = st;
   const profiles = useMedical((s) => s.profiles);
   return useMemo(() => {
-    if (max) return { zones: hrZones(max, rest), estimated: false };
     const me = [...profiles.values()].find((p) => p.isMe);
     const age = me?.birthDate ? Math.floor((Date.now() - Date.parse(me.birthDate)) / (365.25 * 86_400_000)) : null;
-    const est = age ? maxHrFromAge(age) : null;
-    return { zones: est ? hrZones(est, rest) : null, estimated: true };
-  }, [max, rest, profiles]);
+    const byAge = age ? maxHrFromAge(age) : null;
+    let max: number | null = hrMax;
+    let maxFrom: HrZonesInfo['maxFrom'] = hrMax ? 'set' : null;
+    if (!max) {
+      if (hrMaxSeen && (!byAge || hrMaxSeen > byAge)) [max, maxFrom] = [hrMaxSeen, 'seen'];
+      else if (byAge) [max, maxFrom] = [byAge, 'age'];
+    }
+    const rest = hrRest ?? hrRestSeen ?? null;
+    const restFrom: HrZonesInfo['restFrom'] = hrRest ? 'set' : hrRestSeen ? 'seen' : null;
+    return { zones: max ? hrZones(max, rest) : null, estimated: maxFrom !== 'set', max, rest, maxFrom, restFrom };
+  }, [hrMax, hrRest, hrMaxSeen, hrRestSeen, profiles]);
 }
 
 /** Vuelve a dibujar cada segundo (para que el pulso viejo se apague solo). */
@@ -124,7 +146,8 @@ const fmtMin = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)
 /** Gráfico del pulso en el tiempo (los huecos sin banda quedan cortados) y el tiempo en cada zona. */
 export function HeartChart({ series, live = false }: { series: number[] | undefined; live?: boolean }) {
   const { t } = useTranslation();
-  const { zones, estimated } = useHrZones();
+  const info = useHrZones();
+  const { zones, estimated } = info;
   const chart = useMemo(() => {
     const runs = heartRuns(series);
     const pts = runs.flat();
@@ -174,7 +197,7 @@ export function HeartChart({ series, live = false }: { series: number[] | undefi
           })}
           {estimated && (
             <p className="hint" style={{ margin: 0 }}>
-              {t('heartBand.zonesEstimated')} <Link to="/training/heart">{t('heartBand.zonesSet')}</Link>
+              {t('heartBand.maxIs', { n: info.max, from: t(`heartBand.from.${info.maxFrom}`) })} <Link to="/training/heart">{t('heartBand.zonesSet')}</Link>
             </p>
           )}
         </div>

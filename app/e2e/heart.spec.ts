@@ -90,7 +90,8 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   await page.goto('/#/training');
   await page.getByRole('link', { name: /Pulso en vivo/ }).click();
   await expect(page).toHaveURL(/#\/training\/heart$/);
-  await expect(page.getByText('Para las zonas hace falta tu pulso máximo')).toBeVisible();
+  await expect(page.getByTestId('hrb-max-info')).toContainText('Máximo: todavía no hay');
+  await expect(page.getByTestId('hrb-rest-info')).toContainText('se mide solo');
   await page.getByTestId('hr-connect').click();
   await expect(page.getByTestId('hr-now')).toHaveText('120');
   await expect(page.getByText('Conectada: JetBlack HR')).toBeVisible();
@@ -99,7 +100,7 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   await page.getByTestId('hrb-max').fill('190');
   await page.getByTestId('hrb-rest').fill('60');
   await page.getByTestId('hrb-rest').blur();
-  await expect(page.getByText('Zonas con tus números')).toBeVisible();
+  await expect(page.getByTestId('hrb-max-info')).toHaveText('Máximo: 190 lpm, cargado por vos.');
   await expect(page.getByText(/Zona 2/).first()).toBeVisible();
 
   // Grabar una sesión: el pulso aparece en la pantalla en vivo y se guarda con el recorrido.

@@ -5,7 +5,7 @@ import { useWakeLock } from '@/core/power/useWakeLock';
 import { useSettings } from '@/core/settings/settings';
 import { useRecorder } from '@/modules/tracks/recorder';
 import { freshBpm, useBand } from './band';
-import { appendSample, zoneOf } from './hr';
+import { appendSample, newRest, restFromSeries, zoneOf } from './hr';
 import { BandControls, HeartChart, useHrZones, ZONE_COLORS } from './HeartViews';
 
 /** Cuánto se ve en el gráfico de esta pantalla (sin grabar no se guarda nada: es solo para mirar). */
@@ -19,7 +19,8 @@ export function HeartPage() {
   const { t } = useTranslation();
   const band = useBand();
   const recording = useRecorder((s) => s.status !== 'idle');
-  const { zones, estimated } = useHrZones();
+  const info = useHrZones();
+  const { zones } = info;
   const settings = useSettings((s) => s.settings);
   const update = useSettings((s) => s.update);
   const [now, setNow] = useState(Date.now());
@@ -43,6 +44,14 @@ export function HeartPage() {
       return cut ? next.slice(cut) : next;
     });
   }, [band.at, band.bpm]);
+
+  // El reposo se mide solo mirando esta pantalla sin grabar (un minuto seguido): se guarda si es más bajo que el anterior o si ese es viejo.
+  useEffect(() => {
+    if (recording) return;
+    const measured = restFromSeries(series);
+    const { hrRestSeen, hrRestSeenAt } = useSettings.getState().settings;
+    if (newRest(hrRestSeen, hrRestSeenAt, measured)) void update({ hrRestSeen: measured, hrRestSeenAt: new Date().toISOString() });
+  }, [series, recording, update]);
 
   const bpm = freshBpm(band, now);
   const z = bpm !== null && zones ? zoneOf(bpm, zones) : null;
@@ -80,15 +89,23 @@ export function HeartPage() {
 
       <section className="card stack">
         <h2 className="section-title" style={{ margin: 0 }}>{t('heartBand.zonesTitle')}</h2>
-        <p className="hint" style={{ margin: 0 }}>{t(estimated ? (zones ? 'heartBand.zonesFromAge' : 'heartBand.zonesNeedAge') : 'heartBand.zonesFromMax')}</p>
+        <p className="hint" style={{ margin: 0 }} data-testid="hrb-max-info">
+          {info.max ? t('heartBand.maxIs', { n: info.max, from: t(`heartBand.from.${info.maxFrom}`) }) : t('heartBand.maxNone')}
+        </p>
+        <p className="hint" style={{ margin: 0 }} data-testid="hrb-rest-info">
+          {info.rest
+            ? t('heartBand.restIs', { n: info.rest, from: info.restFrom === 'set' ? t('heartBand.from.set') : t('heartBand.from.restSeen', { date: settings.hrRestSeenAt ? new Date(settings.hrRestSeenAt).toLocaleDateString() : '' }) })
+            : t('heartBand.restNone')}
+        </p>
+        <p className="hint" style={{ margin: 0 }}>{t('heartBand.zonesAuto')}</p>
         <div className="row wrap">
           <div className="field" style={{ flex: 1, minWidth: 110 }}>
             <label htmlFor="hrb-max">{t('tools.zones.max')}</label>
-            <input id="hrb-max" className="input" inputMode="numeric" defaultValue={settings.hrMax ?? ''} placeholder={zones && estimated ? String(zones[4]!.toBpm) : ''} onBlur={(e) => void update({ hrMax: num(e.target.value) })} data-testid="hrb-max" />
+            <input id="hrb-max" className="input" inputMode="numeric" defaultValue={settings.hrMax ?? ''} placeholder={info.max && info.maxFrom !== 'set' ? String(info.max) : ''} onBlur={(e) => void update({ hrMax: num(e.target.value) })} data-testid="hrb-max" />
           </div>
           <div className="field" style={{ flex: 1, minWidth: 110 }}>
             <label htmlFor="hrb-rest">{t('tools.zones.rest')}</label>
-            <input id="hrb-rest" className="input" inputMode="numeric" defaultValue={settings.hrRest ?? ''} onBlur={(e) => void update({ hrRest: num(e.target.value) })} data-testid="hrb-rest" />
+            <input id="hrb-rest" className="input" inputMode="numeric" defaultValue={settings.hrRest ?? ''} placeholder={info.rest && info.restFrom !== 'set' ? String(info.rest) : ''} onBlur={(e) => void update({ hrRest: num(e.target.value) })} data-testid="hrb-rest" />
           </div>
         </div>
       </section>
