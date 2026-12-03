@@ -67,7 +67,8 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 10. **Ideas de Navegación:** pronóstico de altura del INA, caudales, `bahias_met.json`, marea del estuario con viento, estación más cercana en la ficha del waypoint. Detalle: «Avance de Navegación».
 11. **Reloj Redmi Watch 5 Lite por Health Connect.** Datos ya guardados, no en vivo. Detalle: «Idea (2026-12-02, consulta del dueño».
 12. **Analizar una radio AM/FM** (pedido del dueño, 2026-12-03): escuchar AM, FM y las bandas que haya si el teléfono trae sintonizador. Ver qué teléfonos lo tienen y si Android deja usarlo desde una app (hoy casi no hay acceso estándar: cada marca tiene su app), qué hace falta (auriculares como antena) y alternativas sin red (un dongle SDR por USB). Solo análisis, nada implementado.
-13. **Lo decide el dueño o un tercero:**
+13. **Analizar celular a celular sin señal** (pedido del dueño, 2026-12-03): mandar mensajes y ver en el mapa dónde están los compañeros de ruta. Nearby Connections de Google no usa la red de telefonía: usa Bluetooth y Wi-Fi directo, alcance de decenas de metros (más en campo abierto), solo Android con servicios de Google. Ver alcance real en el monte, reenvío de teléfono en teléfono (malla) para estirarlo, batería, iPhone, y alternativas (radios LoRa tipo Meshtastic por Bluetooth). Solo análisis.
+14. **Lo decide el dueño o un tercero:**
     - correos de permiso sin enviar;
     - copia comercial (`VITE_COMMERCIAL=1`) nunca probada;
     - abogado;
