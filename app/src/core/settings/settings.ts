@@ -90,6 +90,8 @@ export interface Settings {
   weatherMapSpeed: number;
   /** Focos de calor: mostrar solo las detecciones de alta confianza (la llama), sin las nominales ni las de baja confianza. */
   fireHighOnly: boolean;
+  /** Subcapas de «Alertas biológicas» en el mapa de alertas y clima (pedido del dueño, 2026-12-03): cada una se prende o apaga sola. */
+  bioLayers: BioLayers;
   /**
    * De dónde bajar los mapas offline: el servidor propio y, si falla, las
    * fuentes públicas (`auto`); solo el servidor; o solo las públicas.
@@ -260,11 +262,18 @@ export interface WeatherMapLayers {
   /** Oleaje frente a las costas (Open-Meteo Marine, modelo): altura de las olas en una grilla de puntos de mar. */
   waves: boolean;
   /**
-   * Alertas biológicas: hoy, cianobacterias en amarillo, naranja o rojo del cianosemáforo de la PBA y de las playas de
-   * Montevideo, desde el servidor propio. Prendida por defecto porque solo dibuja algo cuando hay una alerta; también se ve con Ríos o
-   * Mareas prendidas. Pensada para sumar otras (marea roja, por ejemplo).
+   * Alertas biológicas, desde el servidor propio: cianobacterias en amarillo, naranja o rojo y bacterias fecales en playas (apta o
+   * no apta), cada una con su subcapa (`bioLayers`). Prendida por defecto porque solo dibuja algo cuando hay dato al día; también se
+   * ve con Ríos o Mareas prendidas. Pensada para sumar otras (dengue, marea roja).
    */
   bio: boolean;
+}
+
+export interface BioLayers {
+  /** Cianobacterias (bacteria amarilla, naranja o roja). */
+  cyano: boolean;
+  /** Bacterias fecales en playas (balneabilidad): ícono de caca verde (apta) o rojo (no apta). */
+  fecal: boolean;
 }
 
 export type WeatherMapValue = 'temp' | 'rain' | 'wind';
@@ -335,6 +344,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weatherMapQuickRef: true,
   weatherMapSpeed: 1,
   fireHighOnly: false,
+  bioLayers: { cyano: true, fecal: true },
   mapSource: 'auto',
   mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false },
   snowlineManual: null,
@@ -403,6 +413,7 @@ export const useSettings = create<SettingsState>((set, get) => ({
         weatherMapLayers: { ...DEFAULT_SETTINGS.weatherMapLayers, ...stored?.weatherMapLayers },
         trainingGoals: { ...DEFAULT_SETTINGS.trainingGoals, ...stored?.trainingGoals },
         mapLayers: { ...DEFAULT_SETTINGS.mapLayers, ...stored?.mapLayers },
+        bioLayers: { ...DEFAULT_SETTINGS.bioLayers, ...stored?.bioLayers },
         // Quien ya tenía la app sin servidor recibe el que viene cargado, una sola vez:
         // si después lo vacía a propósito, queda vacío.
         ...(stored && !stored.serverDefaulted && !stored.serverUrl ? { serverUrl: DEFAULT_SERVER_URL } : {}),

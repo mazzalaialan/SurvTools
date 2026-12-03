@@ -6,6 +6,7 @@ import { tempLevel, windLevel, type ScaleColor } from '@/modules/weather/levels'
 import type { GeoData, Volcano, WorldBorders } from './geo';
 import type { NavState, RiverPoint, TidePoint } from './navLayers';
 import type { SourcedCyanoPoint } from '@/modules/navigation/cyano';
+import type { SourcedFecalPoint } from '@/modules/navigation/fecal';
 import { seaState, type SeaState } from '@/modules/navigation/waves';
 import { clusterFires, fireCellDegrees, fireLevel, type FireCell, type FireInpe, type InpeCell } from './fires';
 import { waveSegments, type WaveSpot } from './waveGrid';
@@ -52,6 +53,7 @@ export type MapFeature =
   | { kind: 'river'; item: RiverPoint }
   | { kind: 'tide'; item: TidePoint }
   | { kind: 'cyano'; item: SourcedCyanoPoint }
+  | { kind: 'fecal'; item: SourcedFecalPoint }
   | { kind: 'wave'; item: WaveSpot }
   | { kind: 'fire'; item: FireSpot }
   | { kind: 'zone'; item: ZoneWeather }
@@ -84,6 +86,8 @@ interface Props {
   tidePoints?: TidePoint[] | null;
   /** Alertas biológicas: puntos de cianobacterias amarillos, naranjas o rojos, dibujados como una bacteria del color del nivel. */
   cyanoPoints?: SourcedCyanoPoint[] | null;
+  /** Alertas biológicas: bacterias fecales en playas, una caca roja (no apta) o verde, más chica (apta). */
+  fecalPoints?: SourcedFecalPoint[] | null;
   /** Oleaje: altura de las olas en una grilla de puntos de mar. */
   waves?: WaveSpot[] | null;
   /** Focos de calor de FIRMS (celdas de 0,1° con su confianza): llama solo para alta confianza. Si no hay, se usa la imagen de la NASA. */
@@ -127,6 +131,7 @@ function cssVars(): Record<string, string> {
     mapProvince: v('--map-province'),
     accent: v('--accent'),
     info: v('--info'),
+    ok: v('--ok'),
     ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`s${n}`, v(`--scale-${n}`)])),
   };
 }
@@ -393,6 +398,35 @@ export function drawBacterium(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.restore();
 }
 
+/**
+ * Una caca de ~18 px (tres rollos apilados, de más ancho a más angosto, con la punta curvada), con borde: el ícono de las bacterias
+ * fecales en playas. `scale` la achica (las playas aptas van más chicas, debajo de las no aptas).
+ */
+export function drawPoop(ctx: CanvasRenderingContext2D, x: number, y: number, fill: string, edge: string, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 1.4 / scale;
+  ctx.lineJoin = 'round';
+  // De abajo hacia arriba: cada rollo tapa el borde de arriba del anterior.
+  for (const [cy, rx, ry] of [[5, 9, 3.6], [0.5, 6.8, 3.2], [-3.6, 4.4, 2.8]] as const) {
+    ctx.beginPath();
+    ctx.ellipse(0, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(-2.2, -5.6);
+  ctx.quadraticCurveTo(0.5, -10.5, 2.8, -8.8);
+  ctx.quadraticCurveTo(1.6, -6.8, 2.2, -5.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function hitTest(x: number, y: number, size: Size, view: View, p: Props): MapFeature | null {
   let best: { d: number; f: MapFeature } | null = null;
   const consider = (lon: number, lat: number, f: MapFeature, extra = 0) => {
@@ -407,6 +441,7 @@ function hitTest(x: number, y: number, size: Size, view: View, p: Props): MapFea
   p.riverPoints?.forEach((r) => consider(r.lon, r.lat, { kind: 'river', item: r }, -4));
   p.tidePoints?.forEach((t) => consider(t.lon, t.lat, { kind: 'tide', item: t }, -4));
   p.cyanoPoints?.forEach((cp) => consider(cp.lon, cp.lat, { kind: 'cyano', item: cp }));
+  p.fecalPoints?.forEach((fp) => consider(fp.lon, fp.lat, { kind: 'fecal', item: fp }, fp.level === 'IMPROPIA' ? 0 : -3));
   // Focos de calor de FIRMS: se toca el grupo más cercano (llama, punto naranja o amarillo).
   if (p.fires?.length) {
     let nearest: { d: number; g: ReturnType<typeof clusterFires>[number] } | null = null;
@@ -692,6 +727,13 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
 
   // Alertas biológicas (cianobacterias amarillas, naranjas o rojas): una bacteria (bastón redondeado con dos gránulos y un flagelo) del
   // color del nivel, con borde claro como las demás alertas; el rojo encima.
+  // Bacterias fecales en playas: una caca verde, chica, si es apta; roja, de tamaño normal y encima, si no lo es. Van antes que las
+  // cianobacterias para que la bacteria de una floración quede arriba.
+  for (const fp of [...(p.fecalPoints ?? [])].sort((a, b) => Number(a.level === 'IMPROPIA') - Number(b.level === 'IMPROPIA'))) {
+    const s = proj(fp.lon, fp.lat);
+    if (fp.level === 'IMPROPIA') drawPoop(ctx, s.x, s.y, c.s6!, c.text!);
+    else drawPoop(ctx, s.x, s.y, c.ok!, c.bg!, 0.7);
+  }
   for (const cp of [...(p.cyanoPoints ?? [])].sort((a, b) => bioRank(a.level) - bioRank(b.level))) {
     const s = proj(cp.lon, cp.lat);
     drawBacterium(ctx, s.x, s.y, cp.level === 'ROJO' ? c.s6! : cp.level === 'NARANJA' ? c.s5! : c.s4!, c.text!, c.bg!);

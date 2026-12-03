@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -163,6 +163,33 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Sin licencia declarada: se usa con crédito y el enlace al comunicado; el comunicado no da un nivel: «presencia de floraciones» se muestra en naranja (equivalencia de VikArg)',
     url: 'https://www.gub.uy/ministerio-ambiente/comunicacion/comunicados',
     cite: 'Ministerio de Ambiente de Uruguay: comunicados; ubicación: © OpenStreetMap contributors',
+  },
+  {
+    id: 'ima-sc-balneabilidade',
+    name: 'IMA Santa Catarina, balneabilidade',
+    provides: 'Condición de baño (PRÓPRIO o IMPRÓPRIO según la CONAMA 274/2000, E. coli) de ~260 puntos de playa de Santa Catarina, una vez por semana todo el año, leída por el servidor',
+    license: 'undeclared',
+    licenseText: 'Sin licencia declarada: se usa con crédito, con la fecha del informe y el texto del organismo',
+    url: 'https://balneabilidade.ima.sc.gov.br/',
+    cite: 'Instituto do Meio Ambiente de Santa Catarina (IMA): Balneabilidade',
+  },
+  {
+    id: 'iat-pr-balneabilidade',
+    name: 'IAT Paraná, balneabilidade',
+    provides: 'Condición de baño (Próprio o Impróprio según la CONAMA 274/2000) de ~76 puntos del litoral de Paraná y del lago de Itaipú, una vez por semana en temporada (diciembre a febrero), leída por el servidor',
+    license: 'undeclared',
+    licenseText: 'Sin licencia declarada: se usa con crédito, con la fecha del boletín y el texto del organismo',
+    url: 'https://www.iat.pr.gov.br/Pagina/Balneabilidade',
+    cite: 'Instituto Água e Terra (IAT), Paraná: Balneabilidade',
+  },
+  {
+    id: 'mvd-bandera-sanitaria',
+    name: 'Intendencia de Montevideo, bandera sanitaria de playas',
+    provides: 'Bandera sanitaria de las 19 playas habilitadas de Montevideo (por enterococos según el Decreto 226/25, o después de lluvias), con su causa y su vencimiento, leída por el servidor cada 6 horas',
+    license: 'open',
+    licenseText: 'El portal dice «licenciados bajo Creative Commons» sin aclarar cuál: se usa como CC BY, con crédito',
+    url: 'https://montevideo.gub.uy/estado-de-playas-de-montevideo',
+    cite: 'Intendencia de Montevideo: Estado de playas de Montevideo',
   },
   {
     id: 'ioc',

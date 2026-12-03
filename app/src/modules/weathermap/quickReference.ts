@@ -24,6 +24,8 @@ export interface QuickOptions {
   /** Focos de calor de NASA FIRMS (con confianza) y no los de respaldo. */
   firmsFires: boolean;
   satNoaa: boolean;
+  /** Qué alertas biológicas hay dibujadas (sin el dato, las dos, como antes de las bacterias fecales). */
+  bioKinds?: { cyano: boolean; fecal: boolean };
   /** Las capas que dependen de la fuente de oleaje y del servidor ya vienen resueltas en `layers`. */
 }
 
@@ -90,6 +92,12 @@ export function quickRows(layers: WeatherMapLayers, o: QuickOptions): QuickRow[]
   if (layers.tides) add('tides', [{ swatch: 'var(--info)', text: 'tide' }]);
   if (layers.waves) add('waves', [{ swatch: ramp(1, 3, 5, 6), text: 'waves' }]);
   // Alertas biológicas: `bio` llega prendido solo si hay alguna dibujada (ver WeatherMapPage).
-  if (layers.bio) add('bio', [{ swatch: s(6), text: 'bio.red' }, { swatch: s(5), text: 'bio.orange' }, { swatch: s(4), text: 'bio.yellow' }]);
+  if (layers.bio) {
+    const kinds = o.bioKinds ?? { cyano: true, fecal: false };
+    add('bio', [
+      ...(kinds.cyano ? [{ swatch: s(6), text: 'bio.red' }, { swatch: s(5), text: 'bio.orange' }, { swatch: s(4), text: 'bio.yellow' }] : []),
+      ...(kinds.fecal ? [{ swatch: s(6), text: 'bio.fecalBad' }, { swatch: 'var(--ok)', text: 'bio.fecalOk' }] : []),
+    ]);
+  }
   return rows;
 }

@@ -11,6 +11,7 @@
   - capa «Alertas biológicas» en el mapa;
   - aviso push;
   - amarillo como precaución.
+- **Sin publicar (2026-12-03):** bacterias fecales en el mapa (IMA SC, IAT PR, bandera de Montevideo) con subcapas en «Alertas biológicas». Ver 2b.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
 
 ## Abiertos (lista numerada para elegir)
@@ -29,16 +30,18 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
    - (d) marea roja en la capa: el feed de Chubut trae solo títulos de avisos, sin ubicación; no se puede ubicar sin interpretar el texto (dato de salud): queda para cuando haya una fuente con zonas o coordenadas.
 
    Detalle: «Alertas de cianobacterias».
-2b. **Más «Alertas biológicas» en la misma capa del mapa (idea del dueño, 2026-12-03, sin investigar ni implementar):**
-   - **Bacterias fecales (balneabilidad):** un ícono de caca del color de su riesgo, agrupado con las cianobacterias. Candidatas ya vistas en la investigación del 2026-12-02 (`README-2.md`):
-     - IMA Santa Catarina (CSV y PDF semanal);
-     - IAT Paraná (lago de Itaipú, desde el 18/12);
-     - FEPAM RS;
-     - Montevideo (columnas `coliformes` y `enterococos` del mismo CSV que ya se lee);
-     - CETESB SP.
-   - **Enfermedades por vectores:** dengue, fiebre amarilla, chikungunya, zika, leishmaniasis y similares, como riesgo por zona (fuentes por investigar: boletines epidemiológicos de cada país).
-     - Para analizar para dengue (las pasó el dueño el 2026-12-03, sin revisar): el mapa de riesgo local de brote del Ministerio de Salud y el IGN, https://riesgo.ign.gob.ar/riesgo_dengue.html, y su nota, https://www.argentina.gob.ar/noticias/salud-desarrolla-un-mapa-que-permite-anticipar-el-riesgo-local-de-brote-de-dengue. Ver formato (WMS o GeoJSON), frecuencia, cobertura y licencia.
-   - Para decidir con el dueño: umbrales y colores de cada fuente (siempre con el texto del organismo), si van en la capa «Alertas biológicas» o en subcapas, y si el aviso push los incluye.
+2b. **Más «Alertas biológicas» en el mapa.** Investigado el 2026-12-03 (`~/vikarg-fishing-work/cianobacterias/README-3-fecales.md` y `~/vikarg-fishing-work/vectores/README.md`).
+   - **Bacterias fecales: HECHO el 2026-12-03 (sin publicar):** IMA Santa Catarina, IAT Paraná y la bandera sanitaria de Montevideo, con una caca roja (no apta) o verde (apta) y las subcapas «Cianobacterias» y «Bacterias fecales» que se prenden y apagan. Sin aviso push. Falta:
+     - el **18/12**, verificar que la capa del IAT se renueve (hoy trae la temporada pasada sin fecha y no se muestra);
+     - el **18/12**, FEPAM (RS): un solo lector del PDF para E. coli y cianobacterias (umbral 50.000 cél/mL), con las coordenadas de los 98 puntos ubicadas con OSM;
+     - las subcapas no están en la pantalla completa (solo en el panel de capas);
+     - después: Mar del Plata (sin confirmar). CETESB, INEA y Chile: sin acceso.
+   - **Enfermedades por vectores (sin implementar):**
+     - El enlace del IGN (`riesgo_dengue.html`) es un estudio de una sola vez, con mapas en JPG.
+     - El mapa de favorabilidad de dengue del Ministerio de Salud es CC BY 4.0 (el dueño confirmó que se usa), pero sale solo como imagen dentro del Boletín Epidemiológico en PDF y fuera de temporada no aparece. Opciones: mostrar la imagen con su fecha, o pedir el dato por departamento a Epidemiología.
+     - Lo único automatizable con riesgo actual es InfoDengue (Brasil): nivel 1 a 4 por municipio, semanal; hay que sumar los límites del IBGE.
+     - La capa de casos del IGN llega solo hasta 2024.
+     - Fiebre amarilla y leishmaniasis: no hay capas oficiales.
 3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.
 4. **Nudos:**
    - controlar el stash `stash@{0}` (dinámico, mula, cornamusa);

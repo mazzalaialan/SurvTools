@@ -43,6 +43,9 @@ import { montevideoCyanoState, refreshMontevideoCyano } from './cyano/montevideo
 import { runCyanoWatch } from './cyano/watch.ts';
 import { aicCyanoState, refreshAicCyano } from './cyano/aic.ts';
 import { refreshUyCyano, uyCyanoState } from './cyano/uruguay.ts';
+import { refreshImaFecal } from './fecal/ima.ts';
+import { refreshIatFecal } from './fecal/iat.ts';
+import { refreshMvdFecal } from './fecal/montevideo.ts';
 import { runFishingWatch } from './fishing/watch.ts';
 
 const config = loadConfig();
@@ -511,6 +514,26 @@ async function cyanoTick() {
 }
 const cyanoTimer = setInterval(() => void cyanoTick(), 24 * 3_600_000);
 setTimeout(() => void cyanoTick(), 100_000);
+
+// Bacterias fecales (balneabilidad): IMA Santa Catarina, IAT Paraná y la bandera sanitaria de Montevideo. Cada 6 horas, porque la
+// bandera de Montevideo cambia en el día (se pone después de una lluvia y vence sola); las de Brasil son semanales. Sin aviso push.
+async function fecalTick() {
+  const sources: [string, string, (d: typeof db) => Promise<unknown>][] = [
+    ['fecal-ima', 'Balneabilidad de Santa Catarina (IMA)', refreshImaFecal],
+    ['fecal-iat', 'Balneabilidad de Paraná (IAT)', refreshIatFecal],
+    ['fecal-montevideo', 'Bandera sanitaria de las playas de Montevideo', refreshMvdFecal],
+  ];
+  for (const [id, name, refresh] of sources) {
+    try {
+      await refresh(db);
+      await monitor.ok(id, name);
+    } catch (err) {
+      await monitor.fail(id, name, err);
+    }
+  }
+}
+const fecalTimer = setInterval(() => void fecalTick(), 6 * 3_600_000);
+setTimeout(() => void fecalTick(), 110_000);
 setTimeout(() => void fishingWatchTick(), 120_000);
 
 // Cada 15 minutos: la helada se avisa a partir de las 17 y el riego y las tareas a la hora de aviso de cada uno.
@@ -532,6 +555,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(fishingWatchTimer);
     clearInterval(redTideTimer);
     clearInterval(cyanoTimer);
+    clearInterval(fecalTimer);
     clearInterval(rainTimer);
     clearInterval(rainMapTimer);
     clearInterval(observedRainTimer);

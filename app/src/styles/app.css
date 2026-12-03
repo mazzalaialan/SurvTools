@@ -2409,6 +2409,8 @@ a.module-card:active {
 .wmap-swatch-rivers { border-radius: 50%; background: linear-gradient(90deg, var(--scale-6), var(--scale-5), var(--scale-4), var(--info)); }
 .wmap-swatch-waves { border-radius: 50%; background: linear-gradient(90deg, var(--scale-1), var(--scale-3), var(--scale-5), var(--scale-6)); }
 .wmap-swatch-bio { border-radius: 5px; width: 18px; background: var(--scale-6); transform: rotate(-30deg) scale(0.85); }
+/* Bacterias fecales: un montoncito redondeado, rojo arriba (no apta) y verde abajo (apta). */
+.wmap-swatch-fecal { border-radius: 50% 50% 35% 35% / 60% 60% 40% 40%; background: linear-gradient(180deg, var(--scale-6) 50%, var(--ok) 50%); }
 .wmap-swatch-tides { border-radius: 2px; background: var(--info); transform: rotate(45deg) scale(0.8); }
 .wmap-swatch-wind { background: none; border-bottom: 2px solid var(--text); border-radius: 0; height: 6px; }
 
