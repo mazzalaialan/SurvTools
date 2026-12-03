@@ -80,6 +80,14 @@ describe('al reabrir la app con una grabación abierta', () => {
     expect(s.track?.segments[0]!.length).toBe(2);
   });
 
+  it('sin posiciones mientras estuvo cerrada (sin señal GPS), el reloj también cuenta ese rato', async () => {
+    await reopen(open());
+    const s = useRecorder.getState();
+    expect(s.status).toBe('recording');
+    expect(s.elapsedMs).toBeGreaterThanOrEqual(215_000);
+    expect(s.elapsedMs).toBeLessThan(230_000);
+  });
+
   it('si la persona la había pausado a propósito, sigue en pausa y no se le piden posiciones al servicio', async () => {
     await reopen(open({ recPaused: true }));
     const s = useRecorder.getState();

@@ -370,9 +370,10 @@ async function restore(open: Track) {
   prepareLocked(recKey);
   if (useRecorder.getState().status !== 'idle') return;
   if (recordingLocation().background && !open.recPaused) {
-    // El servicio estuvo grabando todo el rato que la app estuvo cerrada: ese tiempo cuenta, y el recorrido sigue en el mismo tramo.
+    // El rato que la app estuvo cerrada cuenta siempre (no se pausó): antes contaba solo si el servicio había mandado posiciones, y sin
+    // señal GPS (adentro, 2026-12-03) el reloj volvía al minuto en que se cerró la app. El recorrido sigue en el mismo tramo.
     const now = Date.now();
-    const closedMs = recovered.length ? Math.max(0, now - Date.parse(open.updatedAt)) : 0;
+    const closedMs = Math.max(0, now - Date.parse(open.updatedAt));
     useRecorder.setState({
       status: 'recording',
       track: { ...open, segments, ...trackStats(segments), recKey, recPaused: false },
