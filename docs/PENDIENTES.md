@@ -7,7 +7,7 @@
 - **Publicada la 0.140.0** (`5a3edb36`, release `v0.140.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.140.0/VikArg-0.140.0.apk), **instalada en el Motorola del dueño**. Pruebas: app 1311, servidor 365 (`npm test`, no vitest), e2e 213 (3 saltadas por diseño; dos fallas eran de las pruebas, arregladas en `0d251d01`). El aviso de actualización no se mandó.
 - **Producción sana** (2026-12-03): healthy, `sourcesDown` vacío; `/api/fecal` con IMA SC 260, IAT PR 76 y Montevideo 19; `/api/vectors` con 1270 municipios, la corrida de InfoDengue tardó ~20 s (por Mosqlimate; el log no lo nombra).
 - **Entró:** bacterias fecales y dengue en «Alertas biológicas», geología de Brasil, leyendas de colores y botón para sumar el detalle a zonas viejas.
-- **A decidir:** en pantalla completa, el menú de capas (con la leyenda) tapa buena parte del mapa; podría cerrarse solo al elegir una capa.
+- **Sin publicar (2026-12-03):** en pantalla completa, el menú de capas de Mapas se cierra solo al elegir una capa (pedido del dueño).
 - **Lo próximo (pedido del dueño):** el detalle fino de la geología fuera de Argentina (5) y después la banda de pulso (1), con la medición en vivo al grabar y una opción nueva en Entrenamiento para ver el pulso en tiempo real.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
 
