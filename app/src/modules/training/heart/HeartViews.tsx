@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Bluetooth, BluetoothOff, Heart, HeartPulse } from 'lucide-react';
-import { useSettings } from '@/core/settings/settings';
+import { Dialog } from '@/ui/Dialog';
 import { useRecorder } from '@/modules/tracks/recorder';
+import { useSettings } from '@/core/settings/settings';
 import { useMedical } from '@/modules/firstAid/medicalStore';
 import { hrZones, maxHrFromAge, type HrZone } from '../tools';
 import { bandSupported, freshBpm, useBand } from './band';
@@ -102,22 +103,13 @@ export function BandControls({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Grabaciones en las que ya se intentó conectar sola la banda guardada (una vez por grabación: si la cortás, queda cortada). */
-const autoTried = new Set<string>();
-
 /** El pulso de ahora para la pantalla en vivo de una sesión: número, zona y, sin banda, el botón para conectarla. */
 export function LiveHeartTile() {
   const { t } = useTranslation();
   const band = useBand();
-  const trackId = useRecorder((s) => s.track?.id ?? null);
-  const saved = useSettings((s) => s.settings.hrBand);
-  useEffect(() => {
-    if (!trackId || !saved || autoTried.has(trackId) || useBand.getState().status !== 'off') return;
-    autoTried.add(trackId);
-    void useBand.getState().reconnect();
-  }, [trackId, saved]);
   const now = useSecond(band.status !== 'off');
   const { zones } = useHrZones();
+  const [open, setOpen] = useState(false);
   const bpm = freshBpm(band, now);
   if (band.status === 'off') {
     return (
@@ -129,16 +121,58 @@ export function LiveHeartTile() {
   }
   const z = bpm !== null && zones ? zoneOf(bpm, zones) : null;
   return (
-    <div className="live-tile" style={{ gridColumn: '1 / -1', ...(z ? { boxShadow: `inset 6px 0 0 ${ZONE_COLORS[z - 1]}` } : {}) }} data-testid="live-hr">
-      <span className="live-label">
-        {t('heartBand.pulse')}
-        {z ? ` · ${t('heartBand.zone', { n: z })}` : ''}
-      </span>
-      <span className="live-value" data-testid="live-hr-value">
-        {bpm !== null && <Beat at={band.at} size={18} />}
-        {bpm !== null ? `${bpm} ${t('training.bpm')}` : band.noContact ? t('heartBand.noContact') : band.status === 'reconnecting' ? t('heartBand.lost') : '—'}
-      </span>
-    </div>
+    <>
+      <button
+        type="button"
+        className="live-tile live-tile-btn"
+        style={{ gridColumn: '1 / -1', ...(z ? { boxShadow: `inset 6px 0 0 ${ZONE_COLORS[z - 1]}` } : {}) }}
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        data-testid="live-hr"
+      >
+        <span className="live-label">
+          {t('heartBand.pulse')}
+          {z ? ` · ${t('heartBand.zone', { n: z })}` : ''}
+        </span>
+        <span className="live-value" data-testid="live-hr-value">
+          {bpm !== null && <Beat at={band.at} size={18} />}
+          {bpm !== null ? `${bpm} ${t('training.bpm')}` : band.noContact ? t('heartBand.noContact') : band.status === 'reconnecting' ? t('heartBand.lost') : '—'}
+        </span>
+      </button>
+      {open && <LiveHeartDialog onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/**
+ * Detalle del pulso durante la sesión (pedido del dueño, 2026-12-03: tocar el pulso en la pantalla en vivo): el de ahora con su zona, el
+ * gráfico de toda la sesión con el tiempo en cada zona, y la banda (batería, cortar).
+ */
+function LiveHeartDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const band = useBand();
+  const now = useSecond(true);
+  const { zones } = useHrZones();
+  const series = useRecorder((s) => s.track?.heart);
+  const bpm = freshBpm(band, now);
+  const z = bpm !== null && zones ? zoneOf(bpm, zones) : null;
+  const zone = z && zones ? zones[z - 1]! : null;
+  return (
+    <Dialog title={t('heartBand.sessionTitle')} onClose={onClose}>
+      <div className="row" style={{ alignItems: 'center', gap: '0.6rem' }} data-testid="hr-detail">
+        {bpm !== null && <Beat at={band.at} size={28} />}
+        <span className="live-value" style={zone ? { color: ZONE_COLORS[zone.n - 1] } : undefined}>
+          {bpm !== null ? `${bpm} ${t('training.bpm')}` : '—'}
+        </span>
+      </div>
+      {zone && (
+        <p className="hint" style={{ margin: 0 }}>
+          {t('heartBand.zone', { n: zone.n })}: {t(`tools.zones.z${zone.n}`)} ({zone.fromBpm}–{zone.toBpm} {t('training.bpm')})
+        </p>
+      )}
+      {series && series.length >= 4 ? <HeartChart series={series} /> : <p className="hint" style={{ margin: 0 }}>{t('heartBand.chartWaiting')}</p>}
+      <BandControls compact />
+    </Dialog>
   );
 }
 

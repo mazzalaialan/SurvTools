@@ -8473,3 +8473,6 @@ li.small .muted {
     100% { opacity: 0.85; }
   }
 }
+/* El pulso en la pantalla en vivo se toca para ver el detalle. */
+.live-tile-btn { border: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; width: 100%; }
+.live-tile-btn:active { box-shadow: inset 0 0 0 3px var(--bg); }

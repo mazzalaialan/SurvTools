@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hrZones } from '../tools';
 import { toGpx, toTcx } from '../interchange';
-import { appendSample, heartRuns, heartSummary, hrAt, newRest, parseHeartRate, restFromSeries, sustainedMax, trimHeart, usable, zoneOf } from './hr';
+import { appendSample, heartRuns, heartSummary, hrAt, mergeHeart, newRest, parseHeartRate, restFromSeries, sustainedMax, trimHeart, usable, zoneOf } from './hr';
 
 const dv = (bytes: number[]) => new DataView(new Uint8Array(bytes).buffer);
 
@@ -107,5 +107,19 @@ describe('banda de pulso: máximo y reposo calculados solos', () => {
     // Un hueco entre dos muestras no las une.
     expect(sustainedMax([0, 150, 5, 150, 60, 190, 120, 190])).toBe(150);
     expect(sustainedMax([0, 90, 5, 95])).toBeNull();
+  });
+});
+
+describe('banda de pulso: lo que guardó el lado nativo con la app cerrada', () => {
+  it('llena el hueco, ordena por hora y no repite lo que llegó por los dos lados', () => {
+    // La web tiene 0, 5 y, tras cerrar la app, 60; el lado nativo (en ms) tiene 3 (repetido), 10…55 y 62 (repetido).
+    const web = [0, 100, 5, 101, 60, 120];
+    const native = [3000, 99, ...[10, 15, 20, 25, 30, 35, 40, 45, 50, 55].flatMap((t) => [t * 1000, 110]), 62_000, 121];
+    const out = mergeHeart(web, native)!;
+    const times = out.filter((_, i) => i % 2 === 0);
+    expect(times).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+    expect(heartRuns(out)).toHaveLength(1);
+    expect(mergeHeart(web, [])).toBe(web);
+    expect(mergeHeart(undefined, [1000, 80])).toEqual([1, 80]);
   });
 });

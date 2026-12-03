@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SystemColorPlugin.class);
         registerPlugin(IncomingFilePlugin.class);
         registerPlugin(VoskPlugin.class);
+        registerPlugin(HeartLogPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

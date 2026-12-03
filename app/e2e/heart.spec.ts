@@ -123,6 +123,14 @@ test('banda de pulso: en vivo sin grabar, al grabar y en el resumen', async ({ p
   await expect(page.getByTestId('live-hr-value')).toHaveText(/Sin señal|165 lpm/);
   await expect(page.getByTestId('live-hr-value')).toHaveText('165 lpm', { timeout: 15_000 });
   await page.waitForTimeout(5500);
+  // Tocar el pulso abre el detalle de la sesión: el de ahora, el gráfico y las zonas.
+  await page.getByTestId('live-hr').click();
+  const detail = page.getByRole('dialog', { name: 'Pulso de la sesión' });
+  await expect(detail.getByTestId('hr-detail')).toContainText('165 lpm');
+  await expect(detail.getByTestId('hr-chart')).toBeVisible();
+  await expect(detail.getByTestId('hr-zone-bars')).toContainText('Zona 4');
+  await detail.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(detail).toBeHidden();
   await page.getByTestId('live-finish').click();
   const dialog = page.getByRole('dialog', { name: 'Guardar la grabación' });
   await dialog.getByRole('button', { name: 'Guardar' }).click();

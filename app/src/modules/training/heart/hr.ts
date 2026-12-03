@@ -183,3 +183,21 @@ export function sustainedMax(series: number[] | undefined): number | null {
   }
   return best !== null && best > 100 && best < 230 ? best : null;
 }
+
+/**
+ * Junta a la serie del recorrido las muestras que guardó el lado nativo con la app cerrada (`[ms, lpm, …]`): ordena todo por hora y deja
+ * una cada 5 s como mínimo, así lo que llegó por los dos lados mientras la app estaba abierta no queda repetido.
+ */
+export function mergeHeart(series: number[] | undefined, extraMs: number[], everyS = SAMPLE_EVERY_S): number[] | undefined {
+  if (!extraMs.length) return series;
+  const all: [number, number][] = [];
+  for (let i = 0; i + 1 < (series?.length ?? 0); i += 2) all.push([series![i]!, series![i + 1]!]);
+  for (let i = 0; i + 1 < extraMs.length; i += 2) all.push([Math.round(extraMs[i]! / 1000), extraMs[i + 1]!]);
+  all.sort((a, b) => a[0] - b[0]);
+  const out: number[] = [];
+  for (const [t, b] of all) {
+    if (out.length && t - out[out.length - 2]! < everyS - 0.5) continue;
+    out.push(t, b);
+  }
+  return out;
+}

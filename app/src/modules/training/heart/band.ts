@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { Capacitor } from '@capacitor/core';
 import { useSettings } from '@/core/settings/settings';
 import { useRecorder } from '@/modules/tracks/recorder';
+import { nativeHeart } from './nativeLog';
 import { BATTERY_LEVEL, BATTERY_SERVICE, HR_MEASUREMENT, HR_SERVICE, parseHeartRate, usable } from './hr';
 
 /**
@@ -189,3 +190,34 @@ async function tryReconnectOnce(): Promise<void> {
 export function freshBpm(s: Pick<BandState, 'bpm' | 'at'>, now = Date.now()): number | null {
   return s.bpm !== null && s.at !== null && now - s.at <= STALE_MS ? s.bpm : null;
 }
+
+/**
+ * Grabando con la banda: el lado nativo guarda el pulso también con la app cerrada (ver nativeLog.ts). Arranca al grabar con la banda
+ * conectada (o al conectarla grabando) y para al pausar o terminar, después de pasar lo que juntó al recorrido. Al empezar a grabar (o al
+ * reabrir la app con una grabación en curso) se conecta sola la banda recordada, una vez por grabación, en cualquier pantalla.
+ */
+const autoTried = new Set<string>();
+function savedBandId(): string | null {
+  return useSettings.getState().settings.hrBand?.id ?? null;
+}
+useRecorder.subscribe((s, prev) => {
+  if (s.status === prev.status) return;
+  if (s.status === 'recording' && s.track && !s.track.vehicle) {
+    const band = useBand.getState();
+    const id = savedBandId();
+    if (band.status === 'connected' && id) void nativeHeart.start(id);
+    else if (band.status === 'off' && id && !autoTried.has(s.track.id)) {
+      autoTried.add(s.track.id);
+      void band.reconnect();
+    }
+  } else if (prev.status === 'recording') {
+    // Pausa: lo juntado pasa al recorrido antes de parar. Al terminar ya lo pasó `finish`.
+    void (s.status === 'paused' ? useRecorder.getState().pullHeart() : Promise.resolve()).then(() => nativeHeart.stop());
+  }
+});
+useBand.subscribe((b, prev) => {
+  if (b.status !== 'connected' || prev.status === 'connected') return;
+  const r = useRecorder.getState();
+  const id = savedBandId();
+  if (r.status === 'recording' && r.track && !r.track.vehicle && id) void nativeHeart.start(id);
+});

@@ -8,7 +8,8 @@ import type { Id, Track, VehicleKind, WorkoutKind } from '@/core/model/types';
 import { isUnlocked } from '@/core/security/session';
 import { useMedical } from '@/modules/firstAid/medicalStore';
 import { workoutFromRecording } from '@/modules/training/store';
-import { appendSample, heartSummary, sustainedMax, trimHeart } from '@/modules/training/heart/hr';
+import { appendSample, heartSummary, mergeHeart, sustainedMax, trimHeart } from '@/modules/training/heart/hr';
+import { nativeHeart } from '@/modules/training/heart/nativeLog';
 import { useTraining } from '@/modules/training/store';
 import type { IntervalPlan } from '@/modules/training/intervals';
 import { analyzeRecording } from '@/modules/training/stats';
@@ -79,6 +80,8 @@ interface RecorderState {
   lap: () => void;
   /** Pulso de la banda (training/heart/band.ts): mientras se graba (no en pausa) suma una muestra cada 5 s al recorrido. */
   heart: (bpm: number, atMs?: number) => void;
+  /** Junta al recorrido el pulso que guardó el lado nativo (con la app cerrada). */
+  pullHeart: () => Promise<void>;
 }
 
 const IDLE = { status: 'idle', track: null, elapsedMs: 0, since: null, error: null, warned: false, gapS: null, gapFrom: null, gapTo: null, gapJoined: null, accuracy: null, lastFixAt: null, fix: null, lastWorkoutId: null } as const;
@@ -253,8 +256,17 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     if (next !== s.track.heart) set({ track: { ...s.track, heart: next } });
   },
 
+  async pullHeart() {
+    const extra = await nativeHeart.drain();
+    const s = get();
+    if (!extra.length || s.status === 'idle' || !s.track || s.track.vehicle) return;
+    const heart = mergeHeart(s.track.heart, extra);
+    if (heart !== s.track.heart) set({ track: { ...s.track, heart } });
+  },
+
   async finish(name, opts) {
     if (!get().track) return null;
+    await get().pullHeart();
     await stopWatch();
     const s0 = get();
     if (!s0.track) return null;
@@ -319,6 +331,8 @@ document.addEventListener('visibilitychange', () => {
     if (recording) void persist();
     return;
   }
+  // Lo que guardó el lado nativo del pulso mientras la app no se veía.
+  if (recording) void useRecorder.getState().pullHeart();
   if (recording && !recordingLocation().background && hiddenAt !== null && Date.now() - hiddenAt >= GAP_NOTICE_MS) {
     const s = useRecorder.getState();
     const gapS = Math.round((Date.now() - hiddenAt) / 1000);
@@ -386,6 +400,7 @@ async function restore(open: Track) {
     await persist();
     await clearLocked();
     startWatch();
+    await useRecorder.getState().pullHeart();
     return;
   }
   useRecorder.setState({

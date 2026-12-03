@@ -8,6 +8,8 @@ import '@/modules/inventory/store';
 import '@/modules/recommendations/store';
 import '@/modules/tracks/store';
 import '@/modules/tracks/recorder';
+// La banda de pulso: se conecta sola al grabar (o al reabrir con una grabación en curso) y guarda del lado nativo con la app cerrada.
+import '@/modules/training/heart/band';
 import '@/modules/garden/store';
 import '@/modules/documents/store';
 import '@/modules/maps/store';
