@@ -5,7 +5,7 @@
 ## RELEVO (2026-12-03, 0.139.0)
 
 - **Publicada la web: 0.139.0** (`3fd65ec6`, release `v0.139.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.139.0/VikArg-0.139.0.apk). Pruebas: app 1300, servidor 350, e2e 203 de 206 (3 saltadas por diseño). El aviso de actualización no se mandó.
-- **Producción NO actualizada:** el sistema de permisos bloqueó `git pull` y `docker compose up` en `~/vikarg`. Hasta que se haga, el servidor no lee Montevideo, la AIC ni Uruguay, y no manda el aviso push de cianobacterias. Después hay que verificar `/api/health` y `/api/cyano` (claves `pba`, `montevideo`, `aic`, `uruguay`) y los monitores `cyano-*`.
+- **Producción actualizada el 2026-12-03** (el dueño corrió `git pull` y `docker compose up`): contenedor healthy sin reinicios, `ok`, `sourcesDown` vacío; `/api/cyano` con pba 96, montevideo 22, aic 1 y uruguay 1 (Laguna del Sauce en naranja). Falta probar el aviso push de cianobacterias en un teléfono.
 - **Entró:**
   - cianobacterias de Montevideo, la AIC (embalse Ramos Mexía) y los comunicados de Uruguay;
   - capa «Alertas biológicas» en el mapa;
