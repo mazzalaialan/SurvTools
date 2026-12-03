@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Circle, Footprints, PencilLine, Plus, Upload } from 'lucide-react';
+import { isNativePlatform } from '@/core/platform';
 import { useSettings } from '@/core/settings/settings';
 import { useRecorder } from '@/modules/tracks/recorder';
 import { Segmented } from '@/ui/Segmented';
@@ -220,7 +221,7 @@ export function TrainingPage() {
         </div>
         {importError && <p className="error" role="alert" style={{ margin: 0 }}>{importError}</p>}
         {status !== 'idle' && <p className="hint" style={{ margin: 0 }}>{t('training.alreadyRecording')}</p>}
-        <p className="hint" style={{ margin: 0 }}>{t('training.estimate')}</p>
+        <p className="hint" style={{ margin: 0 }}>{t('training.estimate')}{isNativePlatform() ? '' : ` ${t('training.estimateWeb')}`}</p>
       </section>
 
       <section className="card stack" aria-labelledby="train-week" data-testid="train-week">

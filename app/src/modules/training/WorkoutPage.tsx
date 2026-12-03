@@ -6,6 +6,7 @@ import { deliverFile } from '@/ui/files';
 import { ElevationProfile } from '@/modules/tracks/ElevationProfile';
 import { HeartChart } from './heart/HeartViews';
 import { useTracks } from '@/modules/tracks/store';
+import { isNativePlatform } from '@/core/platform';
 import { useSettings } from '@/core/settings/settings';
 import { skyOf } from '@/modules/weather/forecast';
 import { ACTIVITIES, TERRAINS } from './activities';
@@ -221,7 +222,7 @@ function WorkoutDetail({ id }: { id: string }) {
             {t('training.recalculate')}
           </button>
         </div>
-        <p className="hint" style={{ margin: 0 }}>{t('training.estimate')}</p>
+        <p className="hint" style={{ margin: 0 }}>{t('training.estimate')}{isNativePlatform() ? '' : ` ${t('training.estimateWeb')}`}</p>
       </section>
 
       <section className="card stack" aria-labelledby="w-outing">
