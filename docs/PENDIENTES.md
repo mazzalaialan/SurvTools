@@ -15,7 +15,7 @@
 
 Verificados contra el código el 2026-12-02. El detalle de cada uno está en `docs/PENDIENTES-HISTORICO.md`: buscalo con `grep -n` por el título entre comillas y leé solo esas líneas.
 
-1. **Banda de pulso: prueba larga con la pantalla apagada.** Probada el 2026-12-03 con la JetBlack en el Motorola: con la pantalla apagada 52 s grabando, la banda mandó una lectura por segundo y a la app le llegaron cada 1 a 11 s (Android frena la WebView), suficiente para la muestra cada 5 s sin huecos (corte a los 15 s). Falta una sesión real de 20-30 min apagada: si aparecen huecos, un plugin nativo chico que guarde las muestras y las pase al volver. La JetBlack no informa el contacto: sin lectura manda 0.
+1. **Banda de pulso: probar la app cerrada.** Con la pantalla apagada anda (2026-12-03). Con la app cerrada se perdía el pulso: ahora lo guarda el lado nativo (`HeartLogPlugin`, `fcb84c79`). Falta probarlo en el Motorola con la JetBlack y hacer una salida real de 20-30 min. La JetBlack no informa el contacto: sin lectura manda 0.
 2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa quedaron hechos el 2026-12-02 (sin publicar). Falta:
    - (a) aviso push: HECHO el 2026-12-02 (naranja o rojo a menos de 10 km, una vez por episodio), sin probar en un teléfono;
    - (b) AIC (embalse Ramos Mexía) y comunicados del Ministerio de Ambiente de Uruguay: HECHOS el 2026-12-03 (sin publicar). **Falta FEPAM (Rio Grande do Sul):** se programa cuando salga el primer boletín, el **18/12/2026**, con la página real (detalle en `docs/FUENTES-DE-DATOS.md`).
@@ -66,7 +66,8 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
    Detalle: «Lista de pendientes revisada con el dueño».
 10. **Ideas de Navegación:** pronóstico de altura del INA, caudales, `bahias_met.json`, marea del estuario con viento, estación más cercana en la ficha del waypoint. Detalle: «Avance de Navegación».
 11. **Reloj Redmi Watch 5 Lite por Health Connect.** Datos ya guardados, no en vivo. Detalle: «Idea (2026-12-02, consulta del dueño».
-12. **Lo decide el dueño o un tercero:**
+12. **Analizar una radio AM/FM** (pedido del dueño, 2026-12-03): escuchar AM, FM y las bandas que haya si el teléfono trae sintonizador. Ver qué teléfonos lo tienen y si Android deja usarlo desde una app (hoy casi no hay acceso estándar: cada marca tiene su app), qué hace falta (auriculares como antena) y alternativas sin red (un dongle SDR por USB). Solo análisis, nada implementado.
+13. **Lo decide el dueño o un tercero:**
     - correos de permiso sin enviar;
     - copia comercial (`VITE_COMMERCIAL=1`) nunca probada;
     - abogado;
