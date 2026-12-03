@@ -2,16 +2,13 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-03, 0.139.0)
+## RELEVO (2026-12-03, 0.140.0)
 
-- **Publicada la web: 0.139.0** (`3fd65ec6`, release `v0.139.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.139.0/VikArg-0.139.0.apk). Pruebas: app 1300, servidor 350, e2e 203 de 206 (3 saltadas por diseño). El aviso de actualización no se mandó.
-- **Producción actualizada el 2026-12-03** (el dueño corrió `git pull` y `docker compose up`): contenedor healthy sin reinicios, `ok`, `sourcesDown` vacío; `/api/cyano` con pba 96, montevideo 22, aic 1 y uruguay 1 (Laguna del Sauce en naranja). Falta probar el aviso push de cianobacterias en un teléfono.
-- **Entró:**
-  - cianobacterias de Montevideo, la AIC (embalse Ramos Mexía) y los comunicados de Uruguay;
-  - capa «Alertas biológicas» en el mapa;
-  - aviso push;
-  - amarillo como precaución.
-- **Sin publicar (2026-12-03):** bacterias fecales en el mapa (IMA SC, IAT PR, bandera de Montevideo) con subcapas en «Alertas biológicas», y enfermedades por mosquitos (InfoDengue). Ver 2b.
+- **Publicada la 0.140.0** (`5a3edb36`, release `v0.140.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.140.0/VikArg-0.140.0.apk), **instalada en el Motorola del dueño**. Pruebas: app 1311, servidor 365 (`npm test`, no vitest), e2e 213 (3 saltadas por diseño; dos fallas eran de las pruebas, arregladas en `0d251d01`). El aviso de actualización no se mandó.
+- **Producción sana** (2026-12-03): healthy, `sourcesDown` vacío; `/api/fecal` con IMA SC 260, IAT PR 76 y Montevideo 19; `/api/vectors` con 1270 municipios, la corrida de InfoDengue tardó ~20 s (por Mosqlimate; el log no lo nombra).
+- **Entró:** bacterias fecales y dengue en «Alertas biológicas», geología de Brasil, leyendas de colores y botón para sumar el detalle a zonas viejas.
+- **A decidir:** en pantalla completa, el menú de capas (con la leyenda) tapa buena parte del mapa; podría cerrarse solo al elegir una capa.
+- **Lo próximo (pedido del dueño):** el detalle fino de la geología fuera de Argentina (5) y después la banda de pulso (1), con la medición en vivo al grabar y una opción nueva en Entrenamiento para ver el pulso en tiempo real.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
 
 ## Abiertos (lista numerada para elegir)
