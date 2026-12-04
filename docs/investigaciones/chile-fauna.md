@@ -12,7 +12,7 @@ Punto 15 de `docs/PENDIENTES.md`: Chile como primer país de contenido, empezand
 
 ## Etapas
 
-- [ ] **0. Fuentes y licencias** (vikarg-investigador, sin código). Caza: Ley 19.473 y el reglamento del SAG (especies cazables, temporadas, cupos por región, permiso). Amenaza nacional: RCE (MMA). Límites de regiones y provincias, con su licencia. Lista de especies: compartidas, cazables y peligrosas. Salida en `~/vikarg-fishing-work/fauna/chile/`; resumen en `docs/FUENTES-DE-DATOS.md`.
+- [x] **0. Fuentes y licencias** (hecho 2026-12-04: 89 compartidas, 31 nuevas, 14 a verificar; reglamento DS 5/1998, RCE, límites de la BCN; ver el final de `FUENTES-DE-DATOS.md`). (vikarg-investigador, sin código). Caza: Ley 19.473 y el reglamento del SAG (especies cazables, temporadas, cupos por región, permiso). Amenaza nacional: RCE (MMA). Límites de regiones y provincias, con su licencia. Lista de especies: compartidas, cazables y peligrosas. Salida en `~/vikarg-fishing-work/fauna/chile/`; resumen en `docs/FUENTES-DE-DATOS.md`.
 - [ ] **1. Límites:** `limites-CL.json` (regiones y provincias), con vecinos como en Argentina.
 - [ ] **2. Generadores por país:** `occurrences.mjs` y los límites reciben el país; `build.mjs` arma el catálogo común con los dos países y escribe `fauna-AR.json` y `fauna-CL.json`. Una foto con un id existente no se pisa (si es distinta, el generador corta).
 - [ ] **3. Textos:** `habitat_distribucion` y `origen` al paquete del país (Argentina verificada igual campo por campo); textos de Chile nuevos; revisión de las demás fichas de especies presentes en Chile.
@@ -20,3 +20,10 @@ Punto 15 de `docs/PENDIENTES.md`: Chile como primer país de contenido, empezand
 - [ ] **5. Pruebas y documentos:** e2e una vez al final; `FUENTES-DE-DATOS.md` y `PENDIENTES.md`. Sin publicar.
 
 Pesca (Sernapesca), plantas, hongos y fuego de Chile van en sesiones aparte.
+
+## Notas de la etapa 0
+
+- **Límites:** BCN, Mapoteca (uso libre citando a la BCN), Regiones.zip y Provincias_Final.zip en Web Mercator. GADM (lo que usa GBIF) tiene 55 provincias: Iquique y Tamarugal van juntas como «Tarapacá», así que los registros de GBIF de esa unidad se reparten a las dos. GADM no se redistribuye: solo se usan sus nombres.
+- **Caza:** las protegidas en Chile (coipo, culpeo, chingue, quique, puma, guanaco) no son cazables aunque en Argentina sí. Sin cupo: conejo, liebre, jabalí, ciervos exóticos, castor, visón, rata almizclera; chilla solo en Tierra del Fuego.
+- **Conflicto:** caiquén y canquén figuran cazables en el art. 5, pero la Ley 21.600 prohíbe cazar especies amenazadas. Hasta aclararlo, la app los muestra como no cazables, con la nota.
+- **Fotos nuevas:** Commons, muchas CC BY-SA, como las de Argentina (con crédito en la ficha).
