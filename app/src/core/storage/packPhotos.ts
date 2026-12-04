@@ -58,7 +58,8 @@ const wantedOf = (dir: PackPhotoDir, wanted: WantedPhotos): PhotoList => {
 
 /**
  * Qué falta bajar de una carpeta: las fotos pedidas nuevas o cambiadas (por su huella) y su peso, y las guardadas que ya no están o que
- * ya no se piden. La primera vez, o si falta casi todo, el ZIP entero (`full`; de él se guardan solo las pedidas).
+ * ya no se piden. Si falta casi todo (o es la primera vez y se quiere la carpeta entera), el ZIP entero (`full`; de él se guardan solo
+ * las pedidas).
  */
 export async function pendingPhotos(dir: PackPhotoDir, wanted: WantedPhotos = null): Promise<{ full: boolean; names: string[]; removed: string[]; bytes: number }> {
   const cur = wantedOf(dir, wanted);
@@ -66,7 +67,9 @@ export async function pendingPhotos(dir: PackPhotoDir, wanted: WantedPhotos = nu
   const names = Object.keys(cur).filter((n) => st[n]?.[0] !== cur[n]![0]);
   const removed = Object.keys(st).filter((n) => !cur[n]);
   const bytes = names.reduce((t, n) => t + cur[n]![1], 0);
-  const full = names.length > 0 && (!Object.keys(st).length || bytes > ZIP_WHEN * zipBytes(dir));
+  // La primera vez, el ZIP (un pedido en lugar de cientos), salvo que se pida solo una parte chica de la carpeta: los 17 mariscos de
+  // Pesca, con foto en la carpeta de Fauna, no bajan los 15 MB de Fauna.
+  const full = names.length > 0 && ((!wanted && !Object.keys(st).length) || bytes > ZIP_WHEN * zipBytes(dir));
   return { full, names, removed, bytes: full ? zipBytes(dir) : bytes };
 }
 

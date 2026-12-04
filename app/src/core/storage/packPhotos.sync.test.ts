@@ -140,6 +140,12 @@ describe('fotos de un paquete: solo lo que falta', () => {
     expect(store.has(photo('guanaco.webp'))).toBe(false);
     expect(store.get(photo('puma.webp'))).toBe('P');
     expect(await pendingPhotos('fauna', new Set(['puma.webp', 'yacare.webp']))).toEqual({ full: false, names: [], removed: [], bytes: 0 });
+    // Una parte chica de la carpeta (como los mariscos de Pesca en la de Fauna): sueltas, aunque no haya nada guardado.
+    await removePackPhotos('fauna', new Set());
+    asked = fakeNet({ 'puma.webp': 'P', 'guanaco.webp': 'G', 'yacare.webp': 'Y' });
+    expect((await pendingPhotos('fauna', new Set(['puma.webp']))).full).toBe(false);
+    expect(await syncPackPhotos('fauna', new Set(['puma.webp']))).toBe(1);
+    expect(asked.map((u) => u.split('/').pop())).toEqual(['puma.webp']);
     // Sin ningún paquete: se borra todo.
     await removePackPhotos('fauna', new Set());
     expect([...store.keys()].filter((k) => k.endsWith('.webp'))).toEqual([]);

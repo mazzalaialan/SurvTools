@@ -136,7 +136,7 @@ Complementa `docs/PAISES-E-IDIOMAS.md`. Esa guía dice qué tocar para sumar un 
 - **La ficha está pegada al país:** cada `fauna-AR.json` trae la ficha completa (texto en español, fuentes, traducciones), con la presencia (`presence: {Provincia: {Departamento: n}}`) y lo legal de Argentina (zonas de caza, amenaza nacional) **dentro de la misma especie**.
 - **Ya hay duplicados:** los 17 mariscos están en `fauna/pancora.webp` y en `fish/shellfish-pancora.webp`.
 
-**Hecho para fauna de Argentina (2026-12-04, `0695c3c4` y `0f5b1421`):** `fauna-especies.json` + `fauna-AR.json` + `limites-AR.json` (puntos 1, 2, 3 y 6 de abajo, solo para fauna; los límites ya los usan Plantas, Hongos y Granja desde `app/src/modules/regions/`). Quedan los puntos 4 y 5, y pesca, plantas y hongos.
+**Hecho para Argentina (2026-12-04):** las cuatro secciones tienen catálogo común (`fauna-`, `fish-`, `plants-` y `fungi-especies.json`) y paquete del país (`<sección>-AR.json`), con la separación en `tools/lib/species-split.mjs` y la unión en `app/src/modules/species/`. Los límites van en `limites-AR.json` (`app/src/modules/regions/`, también para Plantas, Hongos y Granja). Las fotos se bajan según los paquetes guardados. Los mariscos de Pesca usan la ficha y la foto de Fauna, sin copias. Puntos 1, 2, 3, 5 y 6 hechos. Del 4 (un solo origen de fotos por id) queda que un generador de otro país no pise una foto con el mismo id.
 
 **Propuesta: separar «qué es la especie» de «qué pasa con ella en cada país».**
 
