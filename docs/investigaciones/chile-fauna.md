@@ -51,5 +51,5 @@ Pesca (Sernapesca), plantas, hongos y fuego de Chile van en sesiones aparte.
   - **Chinchilla:** GBIF no tiene registros de la especie en Chile, solo del género.
   - **Ciervo dama:** sin fuente de poblaciones silvestres (solo en cercos). Cabra: GBIF no separa las asilvestradas de las de crianza.
   - **Viuda negra** (*Latrodectus* en Chile, especie discutida) y **araña de los rincones** (límite sur discutido).
-  - **Nombres en Chile a corregir en `especies.json`:** pato picazo es «pato negro» (no «pato rinconero») y el cormorán imperial no es «antártico».
+  - **Nombres en Chile corregidos** en `especies.json` (pedido del dueño, 2026-12-04, según Aves de Chile): pato picazo, «pato negro» (no «pato rinconero»); cormorán imperial, sin «cormorán antártico» (es otra especie).
   - Datos de conocimiento general sin fuente leída: colonia de pingüino magallánico en Puñihuil (Chiloé) y anidación del albatros de ceja negra en Diego Ramírez e Ildefonso.
