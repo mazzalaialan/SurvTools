@@ -1,4 +1,5 @@
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
+import { isSplitPack, loadCatalog, mergeSpecies, type OwnSpecies } from '@/modules/species/shared';
 import type { Country } from '@/core/settings/settings';
 
 /**
@@ -221,6 +222,34 @@ export interface FishData {
 }
 
 export const fishFile = (country: Country) => `fish-${country}.json`;
+export const FISH_CATALOG = 'fish-especies.json';
+
+/**
+ * Paquete del país partido (versión 2; tools/fishing-data/split.mjs): zonas, tramos, normas y permisos, y de cada pez solo lo propio del
+ * país (nombres locales, si es nativo). La ficha y la foto están en el catálogo común `fish-especies.json`; las de los crustáceos y
+ * moluscos, en el de Fauna (`fauna-especies.json`, foto en public/fauna/), sin repetirlas (modules/species/shared.ts).
+ */
+export interface FishCountryPack extends Omit<FishData, 'species' | 'shellfish'> {
+  version: 2;
+  country: Country;
+  catalog: string;
+  species: OwnSpecies[];
+  shellfish?: Omit<NonNullable<FishData['shellfish']>, 'species'> & { catalog: string; species: OwnSpecies[] };
+}
+
+/** Une el catálogo de peces, el de Fauna (para los mariscos) y el paquete del país en la forma de siempre. */
+export function mergeFish(fish: FishSpecies[], fauna: ShellfishSpecies[] | null, pack: FishCountryPack): FishData {
+  const { catalog: _c, country: _p, shellfish, species, ...rest } = pack;
+  const out: FishData = { ...rest, species: mergeSpecies(fish, species) };
+  if (shellfish) {
+    const { catalog: _f, species: own, ...sh } = shellfish;
+    out.shellfish = { ...sh, species: mergeSpecies(fauna ?? [], own, { nested: ['estado_conservacion'] }) };
+  }
+  return out;
+}
+
+/** Dirección de la foto de un marisco: la de Fauna (una sola para las dos secciones); la de Pesca si viene de un paquete viejo. */
+export const shellfishPhoto = (image: string) => `${import.meta.env.BASE_URL}${image.startsWith('shellfish-') ? 'fish' : 'fauna'}/${image}`;
 
 /** Países con datos de pesca (los demás muestran «todavía no hay datos»). */
 export const FISH_COUNTRIES: Country[] = ['AR'];
@@ -240,7 +269,11 @@ export function loadFishData(country: Country): Promise<FishData | null> {
   if (!p) {
     p = (async () => {
       try {
-        return await loadDataFile<FishData>(file);
+        const d = await loadDataFile<FishData | FishCountryPack>(file);
+        if (!isSplitPack(d)) return d as FishData;
+        const pack = d as FishCountryPack;
+        const [fish, fauna] = await Promise.all([loadCatalog<FishSpecies>(pack.catalog), pack.shellfish ? loadCatalog<ShellfishSpecies>(pack.shellfish.catalog) : null]);
+        return mergeFish(fish.species, fauna?.species ?? null, pack);
       } catch {
         // Sin el archivo guardado y sin conexión: se reintenta la próxima vez.
         cache.delete(file);

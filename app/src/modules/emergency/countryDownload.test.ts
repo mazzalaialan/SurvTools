@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { countryFiles, downloadsSilently, faunaFiles, fileBytes, formatBytes, isSharedPackFile, networkInfo, plantsFiles } from './countryDownload';
+import { countryFiles, downloadsSilently, faunaFiles, fileBytes, fishFiles, formatBytes, isSharedPackFile, networkInfo, plantsFiles } from './countryDownload';
 import { SERVICE_CATEGORIES } from './services';
 
 describe('descarga de los datos de un país', () => {
@@ -21,11 +21,13 @@ describe('descarga de los datos de un país', () => {
     expect(countryFiles('PY')).toEqual(expect.arrayContaining(['PY.json', 'parks-PY.json', 'fuel-PY.json']));
   });
 
-  it('fauna trae el catálogo común y los límites del país; plantas también trae los límites (lo compartido no decide si está bajado)', () => {
+  it('cada paquete trae su catálogo común (pesca, también el de fauna) y fauna y plantas los límites del país (lo compartido no decide si está bajado)', () => {
     expect(faunaFiles('AR')).toEqual(['fauna-especies.json', 'fauna-AR.json', 'limites-AR.json']);
-    expect(plantsFiles('AR')).toEqual(expect.arrayContaining(['plants-AR.json', 'limites-AR.json']));
+    expect(plantsFiles('AR')).toEqual(['plants-especies.json', 'plants-AR.json', 'fungi-especies.json', 'fungi-AR.json', 'limites-AR.json']);
+    // Pesca: su catálogo y el de Fauna (fichas y fotos de los mariscos).
+    expect(fishFiles('AR')).toEqual(['fish-especies.json', 'fish-AR.json', 'fauna-especies.json']);
     expect(faunaFiles('CL')).toEqual([]);
-    expect(['fauna-especies.json', 'limites-AR.json'].every(isSharedPackFile)).toBe(true);
+    expect(['fauna-especies.json', 'fish-especies.json', 'plants-especies.json', 'fungi-especies.json', 'limites-AR.json'].every(isSharedPackFile)).toBe(true);
     expect(['fauna-AR.json', 'plants-AR.json', 'fungi-AR.json'].some(isSharedPackFile)).toBe(false);
   });
 

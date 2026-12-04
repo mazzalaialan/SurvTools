@@ -18,6 +18,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { splitSpecies } from '../lib/species-split.mjs';
 
 const work = process.argv[2];
 if (!work) {
@@ -332,27 +333,9 @@ if (depts)
 // La app los vuelve a unir en la misma forma de antes (app/src/modules/fauna/fauna.ts, `mergeFauna`).
 // Con hora: la app compara esta marca para saber si la copia guardada es vieja (con solo la fecha, dos versiones del mismo día no se actualizaban).
 const generatedAt = new Date().toISOString().slice(0, 19) + 'Z';
-/** Campos de la ficha que dependen del país (van al paquete del país). El resto va al catálogo común. */
+/** Campos de la ficha que dependen del país (van al paquete del país). El resto va al catálogo común; del estado de conservación, solo la UICN es común. */
 const COUNTRY_FIELDS = ['presence', 'otros_nombres', 'sinonimos', 'threatened', 'protectedOnly', 'naturalMonument', 'regulated', 'whyListed', 'provincias_con_caza', 'regiones_con_caza_en_normativa_relevada', 'aviso', 'aviso_exotica_regional'];
-/** Del estado de conservación, solo la UICN es común; lo nacional y provincial va con el país. */
-const COMMON_STATUS = ['uicn'];
-const catalog = [];
-const local = [];
-for (const sp of JSON.parse(JSON.stringify(species))) {
-  const own = { id: sp.id };
-  for (const f of COUNTRY_FIELDS) if (f in sp) {
-    own[f] = sp[f];
-    delete sp[f];
-  }
-  const ec = sp.estado_conservacion;
-  if (ec && typeof ec === 'object') {
-    const rest = Object.fromEntries(Object.entries(ec).filter(([k]) => !COMMON_STATUS.includes(k)));
-    if (Object.keys(rest).length) own.estado_conservacion = rest;
-    sp.estado_conservacion = Object.fromEntries(Object.entries(ec).filter(([k]) => COMMON_STATUS.includes(k)));
-  }
-  catalog.push(sp);
-  local.push(own);
-}
+const { catalog, local } = splitSpecies(species, { country: COUNTRY_FIELDS, nested: { estado_conservacion: ['uicn'] } });
 const limits = {
   version: 1,
   generatedAt,

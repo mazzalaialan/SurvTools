@@ -7,6 +7,7 @@
 //
 // Uso: node tools/fishing-data/build.mjs <carpeta de trabajo> <jurisdicción>[,<jurisdicción>…] [salida]
 import { buildShellfish } from './shellfish.mjs';
+import { writeFishPack } from './split.mjs';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -709,7 +710,8 @@ const data = { version: 1, generatedAt: new Date().toISOString().slice(0, 19) + 
 // Crustáceos y moluscos (shellfish.mjs), si está la carpeta de invertebrados al lado de la de trabajo.
 const shellfish = buildShellfish(`${work}/invertebrados`) ?? buildShellfish(`${work}/../invertebrados`);
 if (shellfish) data.shellfish = shellfish;
-writeFileSync(OUT, JSON.stringify(data));
+// Se escribe partido: catálogo común de peces y paquete del país (split.mjs).
+writeFishPack(data, OUT);
 const noSpecies = sectors.filter((s) => s.speciesInferred).map((s) => s.id);
 console.log(`${sectors.length} tramos, ${used.length} especies → ${OUT} (${Math.round(readFileSync(OUT).length / 1024)} KB)`);
 if (missing.length) console.log(`sin ubicar (${missing.length}): ${missing.join(', ')}`);

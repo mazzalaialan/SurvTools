@@ -8,7 +8,7 @@ import { Collapsible } from '@/ui/Collapsible';
 import { fieldText } from '@/modules/fauna/fauna';
 import { FishDataGate } from './parts';
 import { useFishData } from './useFishData';
-import type { FishData, ShellfishSpecies } from './fishing';
+import { shellfishPhoto, type FishData, type ShellfishSpecies } from './fishing';
 
 /**
  * Crustáceos y moluscos (cangrejos, camarones, almejas, mejillones…): fichas, lo que dicen las normas de pesca de cada jurisdicción y la
@@ -129,7 +129,7 @@ function Row({ sp, lang }: { sp: ShellfishSpecies; lang: string }) {
   return (
     <li>
       <Link className="fish-card" to={`/fishing/shellfish/${sp.id}`}>
-        <span className="fish-card-img">{sp.image ? <PackImg src={`${import.meta.env.BASE_URL}fish/${sp.image}`} alt="" loading="lazy" /> : <Shell size={36} aria-hidden />}</span>
+        <span className="fish-card-img">{sp.image ? <PackImg src={shellfishPhoto(sp.image)} alt="" loading="lazy" /> : <Shell size={36} aria-hidden />}</span>
         <span>
           <span className="list-main">{name(sp, lang)}</span>
           <span className="list-sub">
@@ -205,7 +205,7 @@ export function ShellfishDetailPage() {
             {sp.invasora && <p className="fauna-warning">{t('fishing.shellfish.invasiveLong')}</p>}
             {sp.image && (
               <figure className="fauna-photo">
-                <PackImg src={`${import.meta.env.BASE_URL}fish/${sp.image}`} alt={name(sp, i18n.language)} />
+                <PackImg src={shellfishPhoto(sp.image)} alt={name(sp, i18n.language)} />
                 {sp.imageCredit && (
                   <figcaption className="muted">
                     {t('fauna.photo')}{' '}

@@ -1,4 +1,5 @@
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
+import { isSplitPack, loadCatalog, mergeSpecies, type OwnSpecies } from '@/modules/species/shared';
 import type { Country } from '@/core/settings/settings';
 
 /**
@@ -37,7 +38,30 @@ export interface FungiData {
   species: Fungus[];
 }
 
+/**
+ * Paquete del país partido (versión 2; tools/fungi-data/build.mjs): los hongos con solo lo propio del país (dónde se los vio, nombres
+ * locales, origen) y los puntos generales, que traen los teléfonos del país. La ficha y la foto están en el catálogo común
+ * `fungi-especies.json` (modules/species/shared.ts). Un `fungi-AR.json` viejo, con todo adentro, sirve igual.
+ */
+export interface FungiCountryPack extends Omit<FungiData, 'species'> {
+  version: 2;
+  generatedAt: string;
+  country: Country;
+  catalog: string;
+  species: OwnSpecies[];
+}
+
 export const FUNGI_COUNTRIES: Country[] = ['AR'];
+export const FUNGI_CATALOG = 'fungi-especies.json';
+
+/** Une el catálogo común y el paquete del país en la forma de siempre. */
+export const mergeFungi = (catalog: Fungus[], pack: FungiCountryPack): FungiData => ({
+  date: pack.date,
+  presenceSource: pack.presenceSource,
+  general: pack.general,
+  generalI18n: pack.generalI18n,
+  species: mergeSpecies(catalog, pack.species),
+});
 export const fungiFile = (country: Country) => `fungi-${country}.json`;
 
 /** Los que pueden matar primero; después los tóxicos y al final los comestibles. */
@@ -55,7 +79,9 @@ export function loadFungiData(country: Country): Promise<FungiData | null> {
   const file = fungiFile(country);
   let p = cache.get(file);
   if (!p) {
-    p = loadDataFile<FungiData>(file).catch(() => {
+    p = loadDataFile<FungiData | FungiCountryPack>(file)
+      .then(async (d) => (isSplitPack(d) ? mergeFungi((await loadCatalog<Fungus>(d.catalog)).species, d as FungiCountryPack) : (d as FungiData)))
+      .catch(() => {
       cache.delete(file);
       return null;
     });

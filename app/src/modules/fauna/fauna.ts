@@ -12,6 +12,7 @@
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
 import type { Country } from '@/core/settings/settings';
 import { limitsFile, locateIn, type LimitsData } from '@/modules/regions/limits';
+import { mergeSpecies, type OwnSpecies } from '@/modules/species/shared';
 
 /** Estado de la norma de caza de la provincia (lo decide quien relevó las fuentes, en tools/fauna-data/status.json). */
 export type ProvinceStatus = 'vigente' | 'vieja' | 'prohibida' | 'sin-norma' | 'judicializada';
@@ -148,15 +149,7 @@ export const isCountryPack = (d: FaunaData | FaunaCountryPack): d is FaunaCountr
  * y cada una lleva la ficha común con lo del país encima; del estado de conservación, la UICN (común) va primero y después lo nacional.
  */
 export function mergeFauna(catalog: FaunaCatalog, pack: FaunaCountryPack, limits: LimitsData | null): FaunaData {
-  const byId = new Map(catalog.species.map((s) => [s.id, s]));
-  const species = pack.species.flatMap((own) => {
-    const common = byId.get(own.id);
-    if (!common) return [];
-    const merged: FaunaSpecies = { ...common, ...own };
-    const ec = common.estado_conservacion, ecOwn = own.estado_conservacion;
-    if (ec && typeof ec === 'object' && ecOwn && typeof ecOwn === 'object') merged.estado_conservacion = { ...ec, ...ecOwn };
-    return [merged];
-  });
+  const species = mergeSpecies(catalog.species, pack.species as OwnSpecies[], { nested: ['estado_conservacion'] });
   const depts = new Map((limits?.regions ?? []).map((r) => [r.name, r.depts]));
   const provinces = pack.provinces.map((p) => (depts.has(p.name) ? { ...p, departments: depts.get(p.name) } : p));
   return { version: pack.version, generatedAt: pack.generatedAt, provinces, species, presenceSource: pack.presenceSource };
@@ -192,36 +185,6 @@ export function loadFaunaData(country: Country): Promise<FaunaData | null> {
     cache.set(file, p);
   }
   return p;
-}
-
-/**
- * Las fotos que nombran los paquetes de fauna guardados, de todos los países: son las que se bajan (core/storage/packPhotos.ts). Una
- * especie que está en dos países tiene una sola foto y se baja una vez. `null` si algún paquete guardado no se pudo leer (entonces no
- * se sabe cuáles hacen falta y no se filtra ni se borra nada).
- */
-export async function faunaPhotoNames(): Promise<Set<string> | null> {
-  // Se lee lo guardado (no lo ya unido en memoria, que puede ser de antes de actualizar), sin unir todo: solo ids e imágenes.
-  const out = new Set<string>();
-  let catalog: Map<string, string | undefined> | null = null;
-  for (const c of FAUNA_COUNTRIES) {
-    if (!(await hasFaunaData(c))) continue;
-    const d = await loadDataFile<FaunaData | FaunaCountryPack>(faunaFile(c)).catch(() => null);
-    if (!d) return null;
-    if (!isCountryPack(d)) {
-      for (const sp of d.species) if (sp.image) out.add(sp.image);
-      continue;
-    }
-    if (!catalog) {
-      const cat = await loadDataFile<FaunaCatalog>(d.catalog || FAUNA_CATALOG).catch(() => null);
-      if (!cat) return null;
-      catalog = new Map(cat.species.map((s) => [s.id, s.image]));
-    }
-    for (const sp of d.species) {
-      const img = catalog.get(sp.id);
-      if (img) out.add(img);
-    }
-  }
-  return out;
 }
 
 /** Color del mapa para cada estado (variables del tema; el rojo es para «prohibida», el naranja para «judicializada»). */

@@ -10,6 +10,7 @@
  * copiar); fotos de Wikimedia Commons con autor y licencia; registros de GBIF.org solo como cantidades por zona.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { splitSpecies } from '../lib/species-split.mjs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -104,8 +105,20 @@ for (const f of files) {
     });
   }
 }
-// Paquete aparte (como Fauna y Pesca): se baja desde Ajustes → País o desde la sección.
-const file = here('../../app/public/data/plants-AR.json');
-writeFileSync(file, JSON.stringify({ date: new Date().toISOString().slice(0, 10), presenceSource: presence ? { name: presence.source, date: presence.date } : undefined, species }));
+// Paquete aparte (como Fauna y Pesca): se baja desde Ajustes → País o desde la sección. Va en dos archivos (especies compartidas entre
+// países, docs/investigaciones/cobertura-por-pais.md §4): el catálogo común (`plants-especies.json`: ficha, fotos, traducciones) y el
+// paquete del país (`plants-AR.json`: qué plantas, dónde se las vio, nombres locales, origen en el país y las provincias del Catálogo
+// del Cono Sur, que es de uso no comercial). La app los une (app/src/modules/plants/plants.ts).
+const date = new Date().toISOString().slice(0, 10);
+const generatedAt = new Date().toISOString().slice(0, 19) + 'Z';
+const { catalog, local } = splitSpecies(species, { country: ['aka', 'origin', 'nonCommercialFields', 'presence'], fieldKeys: { fields: ['provincias'] } });
+const outs = [
+  ['plants-especies.json', { version: 1, generatedAt, date, species: catalog }],
+  ['plants-AR.json', { version: 2, generatedAt, date, country: 'AR', catalog: 'plants-especies.json', presenceSource: presence ? { name: presence.source, date: presence.date } : undefined, species: local }],
+];
+for (const [name, data] of outs) {
+  writeFileSync(here(`../../app/public/data/${name}`), JSON.stringify(data));
+  console.log(`${name}: ${Math.round(JSON.stringify(data).length / 1024)} KB`);
+}
 const by = (g) => species.filter((s) => s.group === g).length;
-console.log(`${species.length} plantas (venenosas ${by('poison')}, comestibles ${by('edible')}, frutales ${by('fruit')}) → ${file} (${Math.round(readFileSync(file).length / 1024)} KB)`);
+console.log(`${species.length} plantas (venenosas ${by('poison')}, comestibles ${by('edible')}, frutales ${by('fruit')})`);

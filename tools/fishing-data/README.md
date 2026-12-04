@@ -10,6 +10,10 @@ reglamento y la tabla de carnadas):
    lago, presa, primer puente, distancia por el cauce, lugar con nombre o coordenada). Informa lo que no encontró.
 3. `node tools/fishing-data/build.mjs ~/vikarg-fishing-work <Jurisdicción>[,<Jurisdicción>…]`: arma el paquete (modalidad, temporada,
    cupo y devolución leídos del texto del tramo; el texto literal va siempre en `notes`), y después `npm run data-sizes` en `app/`.
+   Se escribe partido (`split.mjs`): el catálogo común de peces `fish-especies.json` (ficha, foto, carnadas) y el paquete del país
+   `fish-AR.json` (tramos, normas, permisos y, por pez, los nombres locales y si es nativo). Los crustáceos y moluscos usan la ficha y la
+   foto de Fauna (`fauna-especies.json`, `public/fauna/<id>.webp`): hay que armar Fauna antes. Un paquete de la forma vieja se parte con
+   `node tools/fishing-data/split.mjs`.
 
 Licencias: reglamento sin licencia declarada (atribución); OpenStreetMap ODbL; dieta de FishBase CC BY-NC (se usa mientras la app sea
 gratuita). Las carnadas son una tabla propia, orientativa.

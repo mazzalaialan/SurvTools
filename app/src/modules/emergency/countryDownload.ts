@@ -5,7 +5,11 @@ import { fileStates, hasDataFile } from './dataFile';
 import { SERVICE_CATEGORIES } from './services';
 import sizes from './data-sizes.json';
 import { availablePacks, geologyFile } from '@/modules/layers/geology';
-import { FAUNA_CATALOG, faunaPhotoNames } from '@/modules/fauna/fauna';
+import { FAUNA_CATALOG } from '@/modules/fauna/fauna';
+import { FISH_CATALOG } from '@/modules/fishing/fishing';
+import { PLANTS_CATALOG } from '@/modules/plants/plants';
+import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
+import { wantedPackPhotos } from '@/modules/species/photos';
 
 /**
  * Qué se baja para usar un país sin conexión, cuánto falta y si conviene bajarlo solo o preguntar antes.
@@ -43,7 +47,8 @@ export function countryFiles(country: Country): string[] {
  * con un pez al lado del de los datos generales. Solo los países que tienen paquete (ver modules/fishing).
  */
 export function fishFiles(country: Country): string[] {
-  return fileBytes(`fish-${country}.json`) > 0 ? [`fish-${country}.json`] : [];
+  // Con el catálogo común de peces y el de Fauna, que tiene las fichas y fotos de los crustáceos y moluscos.
+  return fileBytes(`fish-${country}.json`) > 0 ? [FISH_CATALOG, `fish-${country}.json`, FAUNA_CATALOG] : [];
 }
 
 /** Cómo está el paquete de pesca de un país (null si el país no tiene). */
@@ -53,10 +58,11 @@ export const fishPackState = (country: Country, force = false) => packState(fish
 const limitsOf = (country: Country): string[] => (fileBytes(`limites-${country}.json`) > 0 ? [`limites-${country}.json`] : []);
 
 /**
- * Archivos que comparten varios paquetes o varios países (el catálogo común de especies, los límites del país): no cuentan para saber
- * si un paquete está bajado (eso lo dice el archivo propio del paquete) y no se borran mientras otro paquete bajado los use.
+ * Archivos que comparten varios paquetes o varios países (los catálogos comunes de especies, `<sección>-especies.json`, y los límites del
+ * país): no cuentan para saber si un paquete está bajado (eso lo dice el archivo propio del paquete) y no se borran mientras otro paquete
+ * bajado los use.
  */
-export const isSharedPackFile = (file: string): boolean => file === FAUNA_CATALOG || file.startsWith('limites-');
+export const isSharedPackFile = (file: string): boolean => file.endsWith('-especies.json') || file.startsWith('limites-');
 
 /**
  * Fauna (caza por provincia y fichas de especies): otra descarga aparte, con su botón con una huella al lado del de pesca. Son el
@@ -74,7 +80,10 @@ export const faunaPackState = (country: Country, force = false) => packState(fau
  * con una hoja. Los hongos van en su propio archivo pero se bajan y se borran junto con las plantas (comparten zona, avisos y fuente).
  */
 export function plantsFiles(country: Country): string[] {
-  const own = [`plants-${country}.json`, `fungi-${country}.json`].filter((f) => fileBytes(f) > 0);
+  const own = [
+    ...(fileBytes(`plants-${country}.json`) > 0 ? [PLANTS_CATALOG, `plants-${country}.json`] : []),
+    ...(fileBytes(`fungi-${country}.json`) > 0 ? [FUNGI_CATALOG, `fungi-${country}.json`] : []),
+  ];
   // «Plantas y hongos en mi zona» usan los límites del país: van con este paquete también (si ya están por fauna, no se repiten).
   return own.length ? [...own, ...limitsOf(country)] : [];
 }
@@ -121,13 +130,12 @@ async function packState(all: string[], force: boolean): Promise<{ state: PackSt
 }
 
 /**
- * Qué fotos de una carpeta se bajan: en Fauna, las de las especies de los paquetes de fauna guardados (de todos los países, sin repetir
- * las compartidas); en las demás carpetas, todas (`null`). Si no se puede saber, todas.
+ * Qué fotos de una carpeta se bajan: las que piden los paquetes guardados, de todos los países y secciones (modules/species/photos.ts).
+ * Si no se puede saber, o ninguno pide fotos de esa carpeta, todas (`null`).
  */
 async function wantedPhotos(dir: PackPhotoDir): Promise<WantedPhotos> {
-  if (dir !== 'fauna') return null;
-  const names = await faunaPhotoNames().catch(() => null);
-  return names?.size ? names : null;
+  const w = await wantedPackPhotos().catch(() => null);
+  return w?.[dir]?.size ? w[dir]! : null;
 }
 
 /** Las carpetas de fotos de estos archivos que tienen algo para bajar (o borrar), y cuánto pesa lo que falta. */
@@ -145,18 +153,13 @@ export async function downloadPhotosOf(files: string[]): Promise<number> {
 }
 
 /**
- * Borra las fotos guardadas de un paquete (llamarla después de borrar sus datos). En Fauna quedan las que todavía usan los paquetes de
- * otros países; si no se puede saber cuáles, no se borra ninguna.
+ * Borra las fotos guardadas de un paquete (llamarla después de borrar sus datos). Quedan las que todavía usan los paquetes de otros
+ * países o secciones; si no se puede saber cuáles, no se borra ninguna.
  */
 export async function removePhotosOf(files: string[]): Promise<void> {
-  for (const d of photoDirsOf(files)) {
-    if (d !== 'fauna') {
-      await removePackPhotos(d);
-      continue;
-    }
-    const keep = await faunaPhotoNames().catch(() => null);
-    if (keep) await removePackPhotos(d, keep);
-  }
+  const keep = await wantedPackPhotos().catch(() => null);
+  if (!keep) return;
+  for (const d of photoDirsOf(files)) await removePackPhotos(d, keep[d] ?? new Set());
 }
 
 const SIZES = sizes as Record<string, number>;

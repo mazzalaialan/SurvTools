@@ -12,6 +12,7 @@
  * como cantidades por zona.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { splitSpecies } from '../lib/species-split.mjs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -117,12 +118,23 @@ for (const f of files) {
 }
 // Los puntos marcados «(para el equipo)» son notas internas de los investigadores: no van a la app.
 const generalPoints = (general?.puntos ?? []).filter((p) => !/para el equipo/i.test(p.tema ?? '')).map((p) => ({ topic: p.tema, text: txt(p.texto), sources: sources(p.fuentes) })).filter((p) => p.text);
-// Paquete aparte: se baja junto con las plantas silvestres (Ajustes → País, botón de la hoja).
+// Paquete aparte: se baja junto con las plantas silvestres (Ajustes → País, botón de la hoja). Va en dos archivos (especies compartidas
+// entre países, docs/investigaciones/cobertura-por-pais.md §4): el catálogo común (`fungi-especies.json`: ficha, foto, traducciones) y el
+// paquete del país (`fungi-AR.json`: qué hongos, dónde se los vio, nombres locales, origen en el país y los puntos generales, que traen
+// los teléfonos del país). La app los une (app/src/modules/fungi/fungi.ts).
+const date = new Date().toISOString().slice(0, 10);
+const generatedAt = new Date().toISOString().slice(0, 19) + 'Z';
+const { catalog, local } = splitSpecies(species, { country: ['aka', 'origin', 'presence'] });
 const file = here('../../app/public/data/fungi-AR.json');
+writeFileSync(here('../../app/public/data/fungi-especies.json'), JSON.stringify({ version: 1, generatedAt, date, species: catalog }));
 writeFileSync(
   file,
   JSON.stringify({
-    date: new Date().toISOString().slice(0, 10),
+    version: 2,
+    generatedAt,
+    date,
+    country: 'AR',
+    catalog: 'fungi-especies.json',
     presenceSource: presence ? { name: presence.source, date: presence.date } : undefined,
     general: generalPoints,
     // Los puntos generales traducidos, en el mismo orden (solo si coinciden en cantidad: si no, se muestra el castellano).
@@ -131,7 +143,7 @@ writeFileSync(
         .filter(([, tr]) => Array.isArray(tr?.general) && tr.general.length === generalPoints.length)
         .map(([l, tr]) => [l, tr.general.map((g) => ({ topic: g.topic, text: g.text }))]),
     ),
-    species,
+    species: local,
   }),
 );
 const by = (g) => species.filter((s) => s.group === g).length;
