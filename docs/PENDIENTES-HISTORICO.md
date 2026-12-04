@@ -2,6 +2,24 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Cianobacterias: fuentes sin automatizar (sacado de PENDIENTES el 2026-12-03, punto 2)
+
+   - (c) solo enlace o nada:
+     - Pedido al OAN redactado, sin enviar (`pedido-oan.md`).
+     - CARU dice «Todos los derechos reservados»: queda solo el enlace.
+     - INBIOTEC-CONICET (TLS roto): sus datos de Mar Chiquita ya llegan por el CSV de la PBA.
+     - Chile, Perú, Bolivia, Paraguay, Córdoba, Santa Fe, Entre Ríos y Mendoza: nada automatizable.
+   - (d) marea roja en la capa: el feed de Chubut trae solo títulos de avisos, sin ubicación; no se puede ubicar sin interpretar el texto (dato de salud): queda para cuando haya una fuente con zonas o coordenadas.
+
+## RELEVO anterior (0.140.0, reemplazado el 2026-12-03 al publicar la 0.142.0)
+
+- **Publicada la 0.140.0** (`5a3edb36`, release `v0.140.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.140.0/VikArg-0.140.0.apk), **instalada en el Motorola del dueño**. Pruebas: app 1311, servidor 365 (`npm test`, no vitest), e2e 213 (3 saltadas por diseño; dos fallas eran de las pruebas, arregladas en `0d251d01`). El aviso de actualización no se mandó.
+- **Producción sana** (2026-12-03): healthy, `sourcesDown` vacío; `/api/fecal` con IMA SC 260, IAT PR 76 y Montevideo 19; `/api/vectors` con 1270 municipios, la corrida de InfoDengue tardó ~20 s (por Mosqlimate; el log no lo nombra).
+- **Entró:** bacterias fecales y dengue en «Alertas biológicas», geología de Brasil, leyendas de colores y botón para sumar el detalle a zonas viejas.
+- **Sin publicar (2026-12-03):** en pantalla completa, el menú de capas de Mapas se cierra solo al elegir una capa (pedido del dueño); **geología con detalle en Uruguay, Brasil y Perú** (`f762ba66`); **banda de pulso** (`75a2fca5`, «Pulso en vivo», pulso al grabar, resumen con zonas y gráfico, GPX/TCX; después: gráfico siempre visible, pulso 0 = sin contacto, máximo y reposo calculados solos, corazón que late con cada lectura); **radio** (punto 12: abrir la radio del teléfono y ▶ por internet en AR, UY, PY, CL y BR; Brasil con Rio AM 1130 y Recife, `34030212`).
+- **Lo próximo:** publicar (la JetBlack ya se probó en el Motorola, también con la pantalla apagada). El detalle de geología nuevo necesita el servidor publicado.
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
+
 ## Detalle del RELEVO de la 0.138.0 y anteriores (movido el 2026-12-02; buscá acá por el título del pendiente)
 
 
