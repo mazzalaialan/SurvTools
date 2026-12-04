@@ -46,7 +46,7 @@ Particularidades:
 
 ## 4. Cómo se publica una versión
 
-Solo cuando quien dirige lo aprobó explícitamente. Pasos (los hace el agente `vikarg-publicador` o una persona):
+Solo cuando quien dirige lo aprobó explícitamente. Lo controla además un hook de Claude Code (`.claude/hooks/guardia.sh`, activado en `.claude/settings.json`): antes de `git push`, `gh release`, `publish-apk.sh`, el despliegue de `~/vikarg` o el aviso sin `--dry-run` le pide confirmación a quien dirige, y antes de un `git commit` pregunta si lo agregado trae correos fuera de `contacto.vikarg@gmail.com` (salvo los de organismos públicos y los `noreply`). Pasos (los hace el agente `vikarg-publicador` o una persona):
 
 1. Todas las pruebas en verde: unitarias de `app/` y de `server/`, tipos y e2e completa.
 2. Subir `version` en `app/package.json` y correr `npm install --package-lock-only`.
