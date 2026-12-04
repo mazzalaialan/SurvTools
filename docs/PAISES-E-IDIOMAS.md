@@ -2,6 +2,8 @@
 
 Guía de trabajo (escrita el 2026-11-16 revisando el código real y con una investigación de fuentes de Paraguay). Sirve para **cualquier país** que se quiera agregar y para **cualquier idioma**. Al final están los dos casos pendientes: **Paraguay** y **portugués**. **Paraguay ya está cargado (2026-11-16)**; el portugués, Brasil, Ecuador, Colombia y Venezuela quedan pendientes.
 
+Qué **contenido** quedó solo para Argentina (fauna, pesca, fuego, granja, llamadas, avisos) y cómo compartir especies y fotos entre países: `docs/investigaciones/cobertura-por-pais.md` (2026-12-03).
+
 Reglas que valen siempre (ver `CLAUDE.md`): datos con licencia anotada (fuente, licencia y fecha), sin saltear protecciones de terceros, alertas «informativas» nunca oficiales, ninguna función depende de la red, y publicar solo con aprobación explícita.
 
 ---

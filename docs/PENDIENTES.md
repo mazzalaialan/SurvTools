@@ -60,6 +60,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
     - texto en español de las releases.
 
     Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
+15. **Cobertura por país** (relevado el 2026-12-03, `docs/investigaciones/cobertura-por-pais.md`). **Primero, errores que ya se ven:** en Brasil aparecen claves sin texto; el aviso legal del clima es el del SMN en CL, UY, BO, PE y PY; los botones de llamada de hongos, plantas y fuego tienen números argentinos fijos (los del país ya están en `CALLS`); los push nombran a SMN e INPRES para todos; faltan créditos en Licencias; `update-data.sh` no regenera Brasil. Después: fuego por país, toxicología de BO y PY, serpientes por país, catálogo común de especies con paquetes por país (fotos sin duplicar) y Chile como primer país de contenido.
 
 ## Cómo mantener este archivo
 
