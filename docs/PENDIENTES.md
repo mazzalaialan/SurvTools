@@ -7,7 +7,7 @@
 - **Publicada la 0.144.0** (`4699c36f`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.144.0/VikArg-0.144.0.apk. Pruebas: app 1344, servidor 371 y e2e 206 (3 saltadas por diseño). El aviso de actualización no se mandó. Instalada en el Motorola.
 - **Entró el podómetro** (pedido del dueño, 2026-12-04): pasos al grabar a pie en la APK (`StepLogPlugin`, `tracks/steps.ts`). En vivo, pasos y pasos por minuto: cada 1 s con la pantalla en vivo abierta y cada 30 s en las demás. En el recorrido, pasos, cadencia y largo del paso. **Falta:** probarlo caminando en el Motorola. No anda en iPhone ni en la web, y los entrenamientos todavía no guardan los pasos.
 - **La 0.143.0** trajo los arreglos para otros países (punto 15) y la prueba escondida de celular a celular (punto 13).
-- **Producción sana** (2026-12-04): `sourcesDown` solo `fecal-iat` (ver el 18/12, punto 2).
+- **Producción sana** (2026-12-04): `sourcesDown` solo `fecal-iat`. **Ya arreglado** (`7558b02d`): el IAT mudó su capa a `Boletins_Balneabilidade` (la vieja da 404 desde el 2026-12-03), con los mismos campos y 76 puntos. Está en main, pero no en producción: entra con la próxima versión.
 - **Lo próximo (punto 15, en este orden):**
   1. **Salud por país:** toxicología de BO y PY (`CALLS` y `national.ts`), serpientes peligrosas por país en la guía de mordeduras (`topics-2.ts:505`) y centros de antiveneno. Primero investigar con vikarg-investigador; no inventar números.
   2. **Regenerar Brasil en `server/src/data/update-data.sh`** (paquetes `BR-*`, `parks-BR-*` y servicios por sector), y también `emergency-data.json` de AR y `repeaters-CL.json`. Probarlo en local antes de producción.
