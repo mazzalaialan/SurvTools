@@ -221,12 +221,13 @@ export async function storedDate(file: string): Promise<string | null> {
       const { done, value } = await reader.read();
       if (done) break;
       head += decoder.decode(value, { stream: true });
-      if (/"generatedAt":"\d{4}-\d{2}-\d{2}"/.test(head)) break;
+      if (/"generatedAt":"\d{4}-\d{2}-\d{2}[^"]*"/.test(head)) break;
     }
   } finally {
     void reader.cancel().catch(() => undefined);
   }
-  return /"generatedAt":"(\d{4}-\d{2}-\d{2})"/.exec(head)?.[1] ?? '';
+  // Con hora o sin ella (los paquetes nuevos traen «2026-12-04T14:59:54Z»; antes solo se reconocía la fecha y daba vacío).
+  return /"generatedAt":"(\d{4}-\d{2}-\d{2}[^"]*)"/.exec(head)?.[1] ?? '';
 }
 
 export type FileState = 'ok' | 'stale' | 'missing';

@@ -112,7 +112,9 @@ describe('fotos de un paquete: solo lo que falta', () => {
       }),
     );
     expect(await syncPackPhotos('fauna')).toBe(2);
-    expect(asked).toEqual(['https://srv.test/fauna/b.webp', photo('b.webp'), 'https://srv.test/fauna/c.webp']);
+    // Van en paralelo: se piden las tres, y la de la web de «b» después de la del servidor.
+    expect([...asked].sort()).toEqual(['https://srv.test/fauna/b.webp', 'https://srv.test/fauna/c.webp', photo('b.webp')].sort());
+    expect(asked.indexOf(photo('b.webp'))).toBeGreaterThan(asked.indexOf('https://srv.test/fauna/b.webp'));
     expect(store.get(photo('b.webp'))).toBe('B-nueva');
     expect(store.get(photo('c.webp'))).toBe('C');
   });

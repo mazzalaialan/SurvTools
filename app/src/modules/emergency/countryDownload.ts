@@ -130,25 +130,29 @@ async function packState(all: string[], force: boolean): Promise<{ state: PackSt
 }
 
 /**
- * Qué fotos de una carpeta se bajan: las que piden los paquetes guardados, de todos los países y secciones (modules/species/photos.ts).
- * Si no se puede saber, o ninguno pide fotos de esa carpeta, todas (`null`).
+ * Qué fotos de cada carpeta se bajan: las que piden los paquetes guardados, de todos los países y secciones (modules/species/photos.ts).
+ * Si ninguno pide fotos de una carpeta, ninguna (los mariscos de un paquete viejo de Pesca no piden la carpeta de Fauna); si no se puede
+ * saber, todas (`null`), como antes. Se calcula una vez por descarga: lee todos los paquetes.
  */
-async function wantedPhotos(dir: PackPhotoDir): Promise<WantedPhotos> {
-  const w = await wantedPackPhotos().catch(() => null);
-  return w?.[dir]?.size ? w[dir]! : null;
+async function wantedFor(dirs: PackPhotoDir[]): Promise<(d: PackPhotoDir) => WantedPhotos> {
+  const w = dirs.length ? await wantedPackPhotos().catch(() => null) : null;
+  return (d) => (w ? (w[d] ?? new Set<string>()) : null);
 }
 
 /** Las carpetas de fotos de estos archivos que tienen algo para bajar (o borrar), y cuánto pesa lo que falta. */
 export async function pendingPhotosOf(files: string[]): Promise<{ dirs: PackPhotoDir[]; bytes: number }> {
   const dirs = photoDirsOf(files);
-  const p = await Promise.all(dirs.map(async (d) => pendingPhotos(d, await wantedPhotos(d))));
+  const wanted = await wantedFor(dirs);
+  const p = await Promise.all(dirs.map((d) => pendingPhotos(d, wanted(d))));
   return { dirs: dirs.filter((_, i) => p[i]!.names.length || p[i]!.removed.length), bytes: p.reduce((n, x) => n + x.bytes, 0) };
 }
 
 /** Baja las fotos de un paquete que falten o hayan cambiado (solo esas; la primera vez, el ZIP entero). Devuelve cuántas bajó. */
 export async function downloadPhotosOf(files: string[]): Promise<number> {
+  const dirs = photoDirsOf(files);
+  const wanted = await wantedFor(dirs);
   let n = 0;
-  for (const d of photoDirsOf(files)) n += await syncPackPhotos(d, await wantedPhotos(d));
+  for (const d of dirs) n += await syncPackPhotos(d, wanted(d));
   return n;
 }
 

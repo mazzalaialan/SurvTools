@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const stored = new Map<string, unknown>();
 vi.mock('@/modules/emergency/dataFile', () => ({
   hasDataFile: async (f: string) => stored.has(f),
+  // Sin fecha: no se recuerda lo leído entre pruebas.
+  storedDate: async () => null,
   loadDataFile: async (f: string) => {
     if (!stored.has(f)) throw new Error('no está');
     return stored.get(f);
@@ -12,7 +14,10 @@ vi.mock('@/modules/emergency/dataFile', () => ({
 vi.mock('@/core/settings/settings', () => ({ COUNTRIES: ['AR', 'CL'] }));
 
 describe('qué fotos piden los paquetes guardados', () => {
-  beforeEach(() => stored.clear());
+  beforeEach(async () => {
+    stored.clear();
+    (await import('./photos')).forgetWantedPhotos();
+  });
 
   it('suma las de todos los países sin repetir; los mariscos de Pesca piden la foto de Fauna', async () => {
     stored.set('fauna-especies.json', { species: [{ id: 'puma', image: 'puma.webp' }, { id: 'guanaco', image: 'guanaco.webp' }, { id: 'pancora', image: 'pancora.webp' }, { id: 'huemul', image: 'huemul.webp' }] });

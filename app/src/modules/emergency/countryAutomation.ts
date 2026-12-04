@@ -10,6 +10,7 @@ import type { PackPhotoDir } from '@/core/storage/packPhotos';
 import { downloadSector } from './countryDelete';
 import { sectorAt } from './sectors';
 import { hasDataFile, loadDataFile, refreshStored } from './dataFile';
+import { forgetWantedPhotos } from '@/modules/species/photos';
 import { createCountryDetector, type DetectedCountries } from './countryDetector';
 
 /**
@@ -114,6 +115,8 @@ export async function updateStored(countries: Country[]): Promise<number> {
   let n = await refreshStored([...countries.flatMap(countryFiles), ...mine]);
   // Lo compartido que falte de un paquete bajado (el catálogo de especies o los límites, que antes venían dentro del paquete del país).
   for (const f of mine) if (!(await hasDataFile(f))) n += await loadDataFile(f).then(() => 1, () => 0);
+  // Los paquetes pudieron cambiar: las fotos que piden se vuelven a calcular.
+  if (n) forgetWantedPhotos();
   await downloadPhotosOf(mine).catch(() => 0);
   return n;
 }

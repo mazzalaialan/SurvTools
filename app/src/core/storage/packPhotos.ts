@@ -29,6 +29,8 @@ type PhotoList = Record<string, [string, number]>;
 /** Las fotos que tiene esta versión de la app (scripts/pack-photos.mjs). */
 export const currentPhotos = (dir: PackPhotoDir): PhotoList => (MANIFEST as unknown as Record<string, PhotoList>)[dir] ?? {};
 const zipBytes = (dir: PackPhotoDir): number => (SIZES as Record<string, number>)[photosZip(dir)] ?? 0;
+/** Cuántas fotos sueltas se piden a la vez. */
+const PARALLEL = 6;
 /** Si lo que falta pasa de esta parte del ZIP, conviene bajar el ZIP entero (un pedido en lugar de cientos). */
 const ZIP_WHEN = 0.6;
 
@@ -161,12 +163,19 @@ export async function syncPackPhotos(dir: PackPhotoDir, wanted: WantedPhotos = n
     }
     await saveStored(cache, dir, list);
   } else {
-    for (const name of p.names) {
-      await putPhoto(cache, dir, name, await fetchPhoto(dir, name));
-      list[name] = cur[name]!;
-      n++;
-      // Se guarda el avance foto por foto: si se corta, la próxima vez sigue desde acá.
+    // De a varias a la vez (los 17 mariscos de Pesca, o las fotos nuevas de una actualización). Se guarda el avance de a tandas: si se
+    // corta, la próxima vez sigue desde acá.
+    for (let i = 0; i < p.names.length; i += PARALLEL) {
+      const batch = p.names.slice(i, i + PARALLEL);
+      const got = await Promise.allSettled(batch.map(async (name) => putPhoto(cache, dir, name, await fetchPhoto(dir, name))));
+      got.forEach((r, j) => {
+        if (r.status !== 'fulfilled') return;
+        list[batch[j]!] = cur[batch[j]!]!;
+        n++;
+      });
       await saveStored(cache, dir, list);
+      const failed = got.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      if (failed) throw failed.reason;
     }
   }
   for (const name of p.removed) {

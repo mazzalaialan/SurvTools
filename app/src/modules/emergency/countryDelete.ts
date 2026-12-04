@@ -2,6 +2,7 @@ import { COUNTRIES, useSettings, type BrSector, type Country } from '@/core/sett
 import { forgetLoadedCountry, prefetchCountry } from './country';
 import { deletableFiles, downloadPhotosOf, faunaFiles, fishFiles, isSharedPackFile, plantsFiles, removePhotosOf, storedPackFiles } from './countryDownload';
 import { forgetLoadedLimits } from '@/modules/regions/limits';
+import { forgetWantedPhotos } from '@/modules/species/photos';
 import { forgetLoadedParks } from './data';
 import { forgetDataFile, loadDataFile, refreshStored } from './dataFile';
 import { forgetLoadedFish } from '@/modules/fishing/fishing';
@@ -33,6 +34,7 @@ async function forgetPack(files: string[]): Promise<void> {
   const used = new Set(await storedPackFiles(COUNTRIES));
   await forget(files.filter((f) => isSharedPackFile(f) && !used.has(f)));
   forgetLoadedLimits();
+  forgetWantedPhotos();
 }
 
 /** Borra los datos del país. Con Brasil, los de todos los sectores elegidos (y deja la elección vacía). */
@@ -64,8 +66,10 @@ export async function deleteSector(id: BrSector): Promise<void> {
 
 /** Baja (o actualiza) el paquete de pesca del país: es aparte de los datos generales (botón con un pez en Ajustes). */
 export async function downloadFishPack(country: Country): Promise<void> {
-  for (const f of fishFiles(country)) await loadDataFile(f);
+  // Los archivos del paquete (el del país y los catálogos comunes), a la vez.
+  await Promise.all(fishFiles(country).map((f) => loadDataFile(f)));
   await refreshStored(fishFiles(country), true).catch(() => 0);
+  forgetWantedPhotos();
   // Si las fotos no bajan ahora, los datos ya quedaron: el paquete sigue «para actualizar» y las fotos se reintentan.
   await downloadPhotosOf(fishFiles(country)).catch(() => 0);
   forgetLoadedFish();
@@ -73,15 +77,17 @@ export async function downloadFishPack(country: Country): Promise<void> {
 
 /** Borra el paquete de pesca del país. */
 export async function deleteFishPack(country: Country): Promise<void> {
-  await forget(fishFiles(country));
+  await forgetPack(fishFiles(country));
   await removePhotosOf(fishFiles(country));
   forgetLoadedFish();
 }
 
 /** Baja (o actualiza) el paquete de fauna del país: es aparte de los datos generales (botón con una huella en Ajustes). */
 export async function downloadFaunaPack(country: Country): Promise<void> {
-  for (const f of faunaFiles(country)) await loadDataFile(f);
+  // Los archivos del paquete (el del país y los catálogos comunes), a la vez.
+  await Promise.all(faunaFiles(country).map((f) => loadDataFile(f)));
   await refreshStored(faunaFiles(country), true).catch(() => 0);
+  forgetWantedPhotos();
   // Si las fotos no bajan ahora, los datos ya quedaron: el paquete sigue «para actualizar» y las fotos se reintentan.
   await downloadPhotosOf(faunaFiles(country)).catch(() => 0);
   forgetLoadedFauna();
@@ -97,8 +103,10 @@ export async function deleteFaunaPack(country: Country): Promise<void> {
 
 /** Baja (o actualiza) el paquete de plantas silvestres del país (botón con una hoja en Ajustes). */
 export async function downloadPlantsPack(country: Country): Promise<void> {
-  for (const f of plantsFiles(country)) await loadDataFile(f);
+  // Los archivos del paquete (el del país y los catálogos comunes), a la vez.
+  await Promise.all(plantsFiles(country).map((f) => loadDataFile(f)));
   await refreshStored(plantsFiles(country), true).catch(() => 0);
+  forgetWantedPhotos();
   // Si las fotos no bajan ahora, los datos ya quedaron: el paquete sigue «para actualizar» y las fotos se reintentan.
   await downloadPhotosOf(plantsFiles(country)).catch(() => 0);
   forgetLoadedPlants();

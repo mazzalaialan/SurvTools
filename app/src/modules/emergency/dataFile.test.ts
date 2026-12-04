@@ -121,15 +121,18 @@ describe('actualización incremental de los paquetes guardados', () => {
     // La fecha está entre los primeros bytes de cada paquete: se lee sin traer el archivo entero.
     store.set(base('CL.json'), JSON.stringify({ country: 'CL', generatedAt: '2026-11-10', fire: [] }));
     store.set(base('UY.json'), JSON.stringify({ country: 'UY', generatedAt: '2026-10-01', fire: [] }));
+    // Con hora (los paquetes nuevos): antes se leía vacía y el paquete nunca figuraba desactualizado.
+    store.set(base('fauna-AR.json'), JSON.stringify({ version: 2, generatedAt: '2026-12-04T10:00:00Z', species: [] }));
     fakeNet({
-      [base('index.json')]: idx({ 'CL.json': '2026-11-10', 'UY.json': '2026-11-10', 'BO.json': '2026-11-10' }),
+      [base('index.json')]: idx({ 'CL.json': '2026-11-10', 'UY.json': '2026-11-10', 'BO.json': '2026-11-10', 'fauna-AR.json': '2026-12-04T15:00:00Z' }),
       'https://srv.test/api/data/index.json': 'no',
     });
     const { fileStates, storedDate } = await import('./dataFile');
     expect(await storedDate('CL.json')).toBe('2026-11-10');
     expect(await storedDate('BO.json')).toBeNull();
-    const states = await fileStates(['CL.json', 'UY.json', 'BO.json', 'nunca-existio.json'], true);
-    expect(states).toEqual({ 'CL.json': 'ok', 'UY.json': 'stale', 'BO.json': 'missing', 'nunca-existio.json': 'ok' });
+    expect(await storedDate('fauna-AR.json')).toBe('2026-12-04T10:00:00Z');
+    const states = await fileStates(['CL.json', 'UY.json', 'BO.json', 'nunca-existio.json', 'fauna-AR.json'], true);
+    expect(states).toEqual({ 'CL.json': 'ok', 'UY.json': 'stale', 'BO.json': 'missing', 'nunca-existio.json': 'ok', 'fauna-AR.json': 'stale' });
   });
 
   it('fileStates sin conexión: lo guardado queda al día (no se puede saber) y lo que falta, faltante', async () => {
