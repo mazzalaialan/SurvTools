@@ -69,9 +69,8 @@ test('hongos: aviso fijo, mortales primero con qué hacer, comestibles con qué 
   await page.goto('/#/settings');
   await page.getByRole('button', { name: 'Español', exact: true }).click();
 
-  // En mi zona (Bariloche): usa los límites del paquete de Fauna (se ofrece bajarlo).
+  // En mi zona (Bariloche): los límites del país vienen con el paquete de plantas y hongos (ya no hace falta el de fauna).
   await page.goto('/#/fungi/zone');
   await expect(page.getByTestId('fungi-notice')).toBeVisible();
-  await page.getByTestId('fauna-pack-get').click();
   await expect(page.getByTestId('fungi-zone-place')).toBeVisible({ timeout: 30000 });
 });

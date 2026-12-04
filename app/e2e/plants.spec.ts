@@ -50,9 +50,9 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.getByTestId('plant-photo-part-1').click();
   await expect(page.getByTestId('plant-photos').locator('img')).not.toHaveAttribute('src', firstSrc!);
 
-  // En mi zona: usa los límites del paquete de Fauna (se ofrece bajarlo).
+  // En mi zona: los límites del país vienen con el paquete de plantas (ya no hace falta el de fauna).
   await page.goto('/#/plants/zone');
-  await page.getByTestId('fauna-pack-get').click();
+  await expect(page.getByTestId('fauna-pack-get')).toHaveCount(0);
   await expect(page.getByTestId('plants-zone-list')).toBeVisible({ timeout: 30000 });
   // Pantalla grande: foto y «pasar página».
   await page.getByTestId('zone-gallery-open').click();
@@ -72,8 +72,9 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await page.getByTestId('gallery-close').click();
   await expect(page.getByTestId('gallery')).toHaveCount(0);
 
-  // Lo mismo en «Fauna en mi zona».
+  // Lo mismo en «Fauna en mi zona» (el paquete de fauna se baja acá).
   await page.goto('/#/fauna/species');
+  await page.getByTestId('fauna-pack-get').click();
   // Sin desplegar: el botón está en el encabezado del grupo.
   await page.getByTestId('gallery-open-mammal').click();
   await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);

@@ -200,14 +200,26 @@ export function loadFaunaData(country: Country): Promise<FaunaData | null> {
  * se sabe cuáles hacen falta y no se filtra ni se borra nada).
  */
 export async function faunaPhotoNames(): Promise<Set<string> | null> {
-  // Se relee lo guardado: el paquete pudo haberse actualizado recién (especies nuevas).
-  forgetLoadedFauna();
+  // Se lee lo guardado (no lo ya unido en memoria, que puede ser de antes de actualizar), sin unir todo: solo ids e imágenes.
   const out = new Set<string>();
+  let catalog: Map<string, string | undefined> | null = null;
   for (const c of FAUNA_COUNTRIES) {
     if (!(await hasFaunaData(c))) continue;
-    const d = await loadFaunaData(c);
+    const d = await loadDataFile<FaunaData | FaunaCountryPack>(faunaFile(c)).catch(() => null);
     if (!d) return null;
-    for (const sp of d.species) if (sp.image) out.add(sp.image);
+    if (!isCountryPack(d)) {
+      for (const sp of d.species) if (sp.image) out.add(sp.image);
+      continue;
+    }
+    if (!catalog) {
+      const cat = await loadDataFile<FaunaCatalog>(d.catalog || FAUNA_CATALOG).catch(() => null);
+      if (!cat) return null;
+      catalog = new Map(cat.species.map((s) => [s.id, s.image]));
+    }
+    for (const sp of d.species) {
+      const img = catalog.get(sp.id);
+      if (img) out.add(img);
+    }
   }
   return out;
 }
