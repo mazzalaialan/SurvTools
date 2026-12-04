@@ -428,8 +428,11 @@ async function restore(open: Track) {
 
 /**
  * Pasos (APK de Android): el contador nativo arranca al grabar a pie (de cero si la grabación es nueva) y para al pausar o terminar, después
- * de pasar lo contado al recorrido. Mientras se graba se juntan cada 15 s, para la cadencia en vivo. En el modo «Conducir» no se cuentan.
+ * de pasar lo contado al recorrido. Mientras se graba y la pantalla se ve, se juntan cada 2 s, para que el número en vivo suba de a pocos
+ * (con 15 s subía de a 20 o 30 juntos, prueba del dueño del 2026-12-04). Con la pantalla apagada no se pide nada: al volver se juntan de una.
+ * En el modo «Conducir» no se cuentan.
  */
+const STEPS_PULL_MS = 2_000;
 let stepsTimer: ReturnType<typeof setInterval> | null = null;
 useRecorder.subscribe((s, prev) => {
   if (s.status === prev.status || !nativeSteps.available) return;
@@ -437,7 +440,9 @@ useRecorder.subscribe((s, prev) => {
     // Nueva = sin pasos todavía y empezando desde «idle»; si se reanuda o vuelve tras cerrar la app, sigue sumando sin borrar lo pendiente.
     const fresh = prev.status === 'idle' && !s.track.steps && s.track.segments.flat().length === 0;
     void nativeSteps.start(fresh);
-    stepsTimer ??= setInterval(() => void useRecorder.getState().pullSteps(), 15_000);
+    stepsTimer ??= setInterval(() => {
+      if (document.visibilityState === 'visible') void useRecorder.getState().pullSteps();
+    }, STEPS_PULL_MS);
   } else if (prev.status === 'recording') {
     if (stepsTimer) clearInterval(stepsTimer);
     stepsTimer = null;
