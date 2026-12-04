@@ -346,6 +346,22 @@ const generatedAt = new Date().toISOString().slice(0, 19) + 'Z';
 // `origen` y `habitat_distribucion` hablan del país («introducida en Argentina…», «en el NOA…»): van al paquete de cada país (decisión del dueño, 2026-12-04).
 const COUNTRY_FIELDS = ['presence', 'origen', 'habitat_distribucion', 'otros_nombres', 'sinonimos', 'threatened', 'protectedOnly', 'naturalMonument', 'regulated', 'whyListed', 'provincias_con_caza', 'regiones_con_caza_en_normativa_relevada', 'aviso', 'aviso_exotica_regional'];
 const { catalog, local } = splitSpecies(species, { country: COUNTRY_FIELDS, nested: { estado_conservacion: ['uicn'] } });
+// Textos neutros (etapa 3c de docs/investigaciones/chile-fauna.md): un campo de la ficha que habla de Argentina (normas
+// provinciales, teléfonos, organismos) queda tal cual en el paquete de Argentina, y el catálogo común lleva una versión neutra,
+// que es la que ven los demás países. La app une los dos con el paquete del país por encima (`mergeSpecies`), así que Argentina
+// ve lo mismo que antes. `textos-neutros.json`: { id: { campo: texto neutro } }.
+const neutral = opt(join(work, 'textos-neutros.json')) ?? {};
+for (const [id, fields] of Object.entries(neutral)) {
+  if (id.startsWith('_')) continue;
+  const common = catalog.find((s) => s.id === id);
+  if (!common) throw new Error(`textos-neutros.json: «${id}» no está en el catálogo`);
+  const own = local.find((s) => s.id === id);
+  for (const [f, text] of Object.entries(fields)) {
+    if (typeof common[f] !== 'string') throw new Error(`textos-neutros.json: «${id}» no tiene el campo de texto «${f}» en el catálogo`);
+    if (own && !onlyAbroad.has(id)) own[f] = common[f];
+    common[f] = text;
+  }
+}
 const limits = {
   version: 1,
   generatedAt,

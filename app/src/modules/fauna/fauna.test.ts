@@ -14,7 +14,11 @@ describe('fauna separada en catálogo común, paquete del país y límites', () 
     const ids = new Set(catalog.species.map((s) => s.id));
     for (const s of pack.species) expect(ids.has(s.id), s.id).toBe(true);
     expect(data.species).toHaveLength(pack.species.length);
-    for (const s of pack.species) for (const f of ['nombre', 'como_reconocerla', 'image', 'imageCredit']) expect(f in s, `${s.id}.${f}`).toBe(false);
+    for (const s of pack.species) for (const f of ['nombre', 'image', 'imageCredit']) expect(f in s, `${s.id}.${f}`).toBe(false);
+    // Un texto de la ficha solo va en el paquete cuando es la versión del país de un texto neutro del catálogo (etapa 3c de
+    // docs/investigaciones/chile-fauna.md): nunca una copia igual a la común.
+    const byId = new Map(catalog.species.map((c) => [c.id, c as unknown as Record<string, unknown>]));
+    for (const s of pack.species as unknown as Record<string, unknown>[]) for (const f of ['como_reconocerla', 'peligro', 'en_supervivencia', 'aprovechamiento']) if (f in s) expect(s[f], `${String(s.id)}.${f}`).not.toBe(byId.get(String(s.id))?.[f]);
   });
   it('el catálogo no trae lo del país (presencia, nombres locales, amenaza nacional)', () => {
     for (const s of catalog.species) {
