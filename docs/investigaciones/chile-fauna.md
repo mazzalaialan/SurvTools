@@ -16,7 +16,7 @@ Punto 15 de `docs/PENDIENTES.md`: Chile como primer país de contenido, empezand
 - [x] **1. Límites:** `limites-CL.json` (regiones y provincias), con vecinos como en Argentina. Hecho 2026-12-04: `tools/fauna-data/limits-cl.mjs` (BCN, 16 regiones, 56 provincias, 312 KB, sin lo antártico al sur de 60°S); lector de shapefile en `tools/lib/shp.mjs` y geometría común en `tools/lib/limits.mjs` (Argentina verificada igual). Chiloé e Isla de Pascua sin vecinos (islas). La app todavía no lo usa (etapa 4).
 - [x] **2. Generadores por país** (hecho 2026-12-04, ver notas): `occurrences.mjs` y los límites reciben el país; `build.mjs` arma el catálogo común con los dos países y escribe `fauna-AR.json` y `fauna-CL.json`. Una foto con un id existente no se pisa (si es distinta, el generador corta).
 - [x] **3. Textos** (3a, 3b, 3c-1 y 3c-2 hechas, ver notas): `habitat_distribucion` y `origen` al paquete del país (Argentina verificada igual campo por campo); textos de Chile nuevos; revisión de las demás fichas de especies presentes en Chile.
-- [ ] **4. App:** `CL` en `FAUNA_COUNTRIES`, mapa por país, caza por región y provincia (`levels`), trampas con la ley del país, textos es y en.
+- [ ] **4. App** (4a hecha, ver notas; falta 4b): `CL` en `FAUNA_COUNTRIES`, mapa por país, caza por región y provincia, textos es, en y pt. **4b:** trampas con la ley del país.
 - [ ] **5. Pruebas y documentos:** e2e una vez al final; `FUENTES-DE-DATOS.md` y `PENDIENTES.md`. Sin publicar.
 
 Pesca (Sernapesca), plantas, hongos y fuego de Chile van en sesiones aparte.
@@ -53,3 +53,8 @@ Pesca (Sernapesca), plantas, hongos y fuego de Chile van en sesiones aparte.
   - **Viuda negra** (*Latrodectus* en Chile, especie discutida) y **araña de los rincones** (límite sur discutido).
   - **Nombres en Chile corregidos** en `especies.json` (pedido del dueño, 2026-12-04, según Aves de Chile): pato picazo, «pato negro» (no «pato rinconero»); cormorán imperial, sin «cormorán antártico» (es otra especie).
   - Datos de conocimiento general sin fuente leída: colonia de pingüino magallánico en Puñihuil (Chiloé) y anidación del albatros de ceja negra en Diego Ramírez e Ildefonso.
+
+## Notas de la etapa 4
+
+- **4a, la app (hecho 2026-12-04):** `CL` en `FAUNA_COUNTRIES` (el paquete se ofrece para bajar). `MAP_FRAME` en `fauna.ts`: encuadre de los mapas por país, que deja fuera del dibujo Isla de Pascua y Juan Fernández (siguen en la lista para elegir; si el lugar elegido en «Fauna en mi zona» es Pascua, ese mapa se dibuja entero). Los textos que nombran provincia y departamento tienen variante `_CL` (contexto de i18next con el país, `useFaunaT` en `FaunaPages.tsx`): región y provincia, el SAG en vez de «la autoridad de la provincia», la BCN en la nota de los límites; el título del módulo («Caza por región») sale de `title_CL` en `ModuleGrid`. `LIMITS_COUNTRIES` sigue solo con Argentina: Fauna lee `limites-CL.json` por su cuenta, y Plantas, Hongos y Granja todavía no tienen Chile. Prueba e2e nueva en `e2e/fauna.spec.ts` («fauna en Chile»), corrida contra el servidor local; la suite entera va en la etapa 5.
+- **4b, trampas (pendiente):** `traps-AR.json` habla de la Ley 22.421 y de normas provinciales argentinas. Falta relevar qué dice la ley chilena de lazos y trampas (Ley 19.473 y DS 5/1998, medios de caza prohibidos) y qué animales sirven en Chile, y armar la parte legal por país (como Fuego). Hasta entonces, en Chile se ve el texto argentino.

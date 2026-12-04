@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PackImg } from '@/ui/PackImg';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -17,6 +17,9 @@ import type { Dept } from '@/modules/regions/limits';
 import { useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
 import {
   FAUNA_COUNTRIES,
+  MAP_FRAME,
+  ringInFrame,
+  deptsBox,
   deptState,
   type DeptState,
   hasFaunaData,
@@ -36,6 +39,18 @@ import {
   type HuntProvince,
   type HuntZone,
 } from './fauna';
+
+/**
+ * Textos de Fauna con las palabras del país: en Chile el 1.er nivel es la región y el 2.º la provincia (en Argentina, provincia y
+ * departamento). Cada texto puede tener una variante `<clave>_<país>` (contexto de i18next, p. ej. `fauna.deptOf_CL`); si no la tiene,
+ * vale la común, que es la de Argentina.
+ */
+export function useFaunaT() {
+  const { t, i18n } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
+  const ft = useCallback((k: string, o?: Record<string, unknown>): string => t(k, { context: country, ...o }), [t, country]);
+  return { t: ft, i18n, country };
+}
 
 type State = { status: 'loading' } | { status: 'none' } | { status: 'missing' } | { status: 'notDownloaded' } | { status: 'ready'; data: FaunaData };
 
@@ -68,7 +83,7 @@ export function useFaunaData(): State {
 
 /** Ofrece bajar el paquete de fauna del país (descarga aparte, como el de pesca). */
 export function FaunaPackOffer() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useFaunaT();
   const country = useSettings((s) => s.settings.country);
   const { fauna, busyFauna, downloadFauna, check } = useCountryPackStore();
   const [failed, setFailed] = useState(false);
@@ -101,7 +116,7 @@ export function FaunaPackOffer() {
 }
 
 export function Gate({ children }: { children: (data: FaunaData) => ReactNode }) {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   const state = useFaunaData();
   if (state.status === 'loading') return <p className="muted">{t('fauna.loading')}</p>;
   if (state.status === 'none') return <p className="card" data-testid="fauna-none">{t('fauna.noCountry')}</p>;
@@ -113,7 +128,7 @@ export function Gate({ children }: { children: (data: FaunaData) => ReactNode })
 
 /** Aviso fijo: la información es orientativa, manda la norma vigente. */
 function Notice({ data, health = false }: { data: FaunaData; health?: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   const help = useCountryHelp();
   return (
     <p className="notice-unofficial" role="note" data-testid="fauna-notice">
@@ -126,7 +141,7 @@ function Notice({ data, health = false }: { data: FaunaData; health?: boolean })
 }
 
 function StatusChip({ p }: { p: HuntProvince }) {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   return (
     <span className="fauna-chip" data-status={p.status}>
       <span className="fauna-dot" style={{ background: STATUS_COLOR[p.status] }} aria-hidden />
@@ -138,26 +153,23 @@ function StatusChip({ p }: { p: HuntProvince }) {
 
 /** Mapa de provincias pintadas según el estado de la norma de caza. Tocar una provincia abre su ficha. */
 function ProvinceMap({ data }: { data: FaunaData }) {
-  const { t } = useTranslation();
+  const { t, country } = useFaunaT();
   const navigate = useNavigate();
   const [regions, setRegions] = useState<GeoRegion[] | null>(null);
   useEffect(() => {
     let alive = true;
-    void loadGeoData().then((g) => alive && setRegions(g.regions.filter((r) => r.country === 'AR')));
+    void loadGeoData().then((g) => alive && setRegions(g.regions.filter((r) => r.country === country)));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [country]);
   const byName = useMemo(() => new Map(data.provinces.map((p) => [p.name, p])), [data]);
-  if (!regions) return null;
+  const frame = MAP_FRAME[country];
+  if (!regions || !frame) return null;
   // Proyección simple (equirectangular corregida por la latitud media): alcanza para un mapa índice.
-  const K = Math.cos((38 * Math.PI) / 180);
-  const W = -74;
-  const N = -21.7;
-  const S = -55.2;
-  const E = -53.5;
-  const x = (lon: number) => (lon - W) * K * 10;
-  const y = (lat: number) => (N - lat) * 10;
+  const K = Math.cos((frame.lat * Math.PI) / 180);
+  const x = (lon: number) => (lon - frame.w) * K * 10;
+  const y = (lat: number) => (frame.n - lat) * 10;
   const path = (ring: number[]) => {
     let d = '';
     for (let i = 0; i < ring.length; i += 2) d += `${i ? 'L' : 'M'}${x(ring[i]!).toFixed(1)},${y(ring[i + 1]!).toFixed(1)}`;
@@ -165,16 +177,19 @@ function ProvinceMap({ data }: { data: FaunaData }) {
   };
   return (
     <figure className="fauna-map card">
-      <ZoomSvg viewBox={[0, 0, Math.round(x(E) + 2), Math.round(y(S) + 2)]} label={t('fauna.mapLabel')} testId="fauna-country-map">
+      <ZoomSvg viewBox={[0, 0, Math.round(x(frame.e) + 2), Math.round(y(frame.s) + 2)]} label={t('fauna.mapLabel')} testId="fauna-country-map">
         {regions
-          .filter((r) => r.name !== 'Islas Malvinas')
+          .filter((r) => r.name !== 'Islas Malvinas' && r.rings.some((ring) => ringInFrame(ring, frame)))
           .map((r) => {
             const p = byName.get(r.name);
             const fill = p ? STATUS_COLOR[p.status] : 'var(--surface-2, #888)';
             return (
               <path
                 key={r.id}
-                d={r.rings.map(path).join('')}
+                d={r.rings
+                  .filter((ring) => ringInFrame(ring, frame))
+                  .map(path)
+                  .join('')}
                 fill={fill}
                 fillOpacity={p ? 0.75 : 0.25}
                 stroke="var(--bg)"
@@ -201,7 +216,7 @@ function ProvinceMap({ data }: { data: FaunaData }) {
 
 /** Portada de Fauna: las fichas de la sección (caza por provincia, especies). */
 export function FaunaHomePage() {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   return (
     <div className="stack">
       <h1 className="page-title">{t('sections.fauna')}</h1>
@@ -212,7 +227,7 @@ export function FaunaHomePage() {
 
 /** Caza por provincia: mapa pintado por estado de la norma y la lista para tocar. */
 export function FaunaProvincesPage() {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.faunaProvinces.title')}</h1>
@@ -253,7 +268,7 @@ function bagText(t: (k: string, o?: Record<string, unknown>) => string, s: HuntZ
 }
 
 function ZoneCard({ zone, data, lang }: { zone: HuntZone; data: FaunaData; lang: string }) {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   // Ninguna provincia publica coordenadas: cuando los límites solo dicen eso, el «dónde» está en el texto de la norma y se muestra abierto.
   const vagueLimits = !zone.limits || /^por .*sin coordenadas\.?$/i.test(zone.limits.trim());
   const [open, setOpen] = useState(vagueLimits);
@@ -324,7 +339,7 @@ function ZoneCard({ zone, data, lang }: { zone: HuntZone; data: FaunaData; lang:
 
 /** Ficha de una provincia: aviso, zonas con temporada y cupos, permiso, áreas protegidas y fuentes. */
 export function FaunaProvincePage() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useFaunaT();
   const { slug = '' } = useParams();
   return (
     <Gate>
@@ -428,7 +443,7 @@ export function FaunaProvincePage() {
 
 /** Ficha chica de un animal (foto, nombre, etiquetas). `where`: una línea extra (en «Fauna en mi zona», si se registró acá o cerca). */
 function SpeciesCard({ sp, lang, where }: { sp: FaunaSpecies; lang: string; where?: string }) {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   return (
     <li>
       <Link className="fish-card" data-threatened={isBanned(sp) ? '' : undefined} to={`/fauna/species/${sp.id}`}>
@@ -487,7 +502,7 @@ function faunaGalleryItem(sp: FaunaSpecies, lang: string, t: (k: string, o?: Rec
 }
 
 export function FaunaSpeciesPage() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useFaunaT();
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<'all' | 'hunted' | 'banned' | 'venomous' | 'vector'>('all');
   const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -550,7 +565,7 @@ const FIELDS = ['como_reconocerla', 'tamano_peso', 'habitat_distribucion', 'diet
 
 /** Ficha de una especie: foto, cómo reconocerla, peligros, dónde se caza y fuentes. */
 export function FaunaSpeciesDetailPage() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useFaunaT();
   const { id = '' } = useParams();
   return (
     <Gate>
@@ -703,7 +718,7 @@ const DEPT_FILL: Record<DeptState, string> = {
  * partes cortadas por rutas no se dibujan exactas (van rayadas, con el texto de la norma al tocarlas).
  */
 function DeptMap({ province, open = true }: { province: HuntProvince; open?: boolean }) {
-  const { t } = useTranslation();
+  const { t, country } = useFaunaT();
   // Solo las zonas que pintan algo (las de «solo en cotos» no nombran departamentos y quedarían todas en gris).
   const zones = province.zones.filter((z) => province.departments?.some((d) => deptState(z, d.name).state !== 'unknown'));
   const [zoneId, setZoneId] = useState(zones[0]?.id);
@@ -715,16 +730,8 @@ function DeptMap({ province, open = true }: { province: HuntProvince; open?: boo
     if (fromUrl) mapRef.current?.scrollIntoView({ block: 'start' });
   }, [fromUrl]);
   const depts = province.departments;
-  const box = useMemo(() => {
-    if (!depts?.length) return null;
-    let w = 180, e = -180, s = 90, n = -90;
-    for (const d of depts)
-      for (const r of d.rings)
-        for (let i = 0; i < r.length; i += 2) {
-          w = Math.min(w, r[i]!); e = Math.max(e, r[i]!); s = Math.min(s, r[i + 1]!); n = Math.max(n, r[i + 1]!);
-        }
-    return { w, e, s, n, k: Math.cos((((s + n) / 2) * Math.PI) / 180) };
-  }, [depts]);
+  const frame = MAP_FRAME[country];
+  const box = useMemo(() => (depts?.length ? deptsBox(depts, frame) : null), [depts, frame]);
   if (!depts?.length || !box || !zones.length) return null;
   const zone = zones.find((z) => z.id === zoneId) ?? zones[0]!;
   const scale = 1000 / Math.max((box.e - box.w) * box.k, box.n - box.s);
@@ -782,7 +789,7 @@ function DeptMap({ province, open = true }: { province: HuntProvince; open?: boo
           return (
             <path
               key={d.name}
-              d={d.rings.map(path).join('')}
+              d={d.rings.filter((r) => ringInFrame(r, frame)).map(path).join('')}
               fill={DEPT_FILL[st]}
               fillOpacity={st === 'unknown' ? 0.25 : st === 'partial' ? 1 : 0.7}
               stroke={picked === d.name ? 'var(--text)' : 'var(--bg)'}
@@ -796,7 +803,7 @@ function DeptMap({ province, open = true }: { province: HuntProvince; open?: boo
             </path>
           );
         })}
-                  <DeptLabels depts={depts} x={x} y={y} pxPerUnit={k} picked={picked} />
+                  <DeptLabels depts={depts.map((d) => ({ name: d.name, rings: d.rings.filter((r) => ringInFrame(r, frame)) }))} x={x} y={y} pxPerUnit={k} picked={picked} />
           </>
         )}
       </ZoomSvg>
@@ -839,7 +846,7 @@ function DeptMap({ province, open = true }: { province: HuntProvince; open?: boo
 
 /** Elegir un lugar (GPS, waypoint o coordenadas, como en Clima) y saltar al departamento de su provincia. */
 function ZoneFinder({ data }: { data: FaunaData }) {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   const { place, picker } = usePlacePicker();
   const found = place ? locateDept(data, place.lat, place.lon) : null;
   return (
@@ -892,18 +899,11 @@ const rangeLevel = (n: number) => (n >= 100 ? 3 : n >= 10 ? 2 : 1);
  * defecto. No es un mapa de distribución exacta: donde no hay registros puede igual haber (nadie la vio o no lo cargó).
  */
 function SpeciesRange({ data, sp }: { data: FaunaData; sp: FaunaSpecies }) {
-  const { t } = useTranslation();
+  const { t, country } = useFaunaT();
   const [picked, setPicked] = useState<{ prov: string; dept: string; n: number } | null>(null);
   const all = useMemo(() => data.provinces.flatMap((p) => (p.departments ?? []).map((d) => ({ prov: p.name, ...d }))), [data]);
-  const box = useMemo(() => {
-    let w = 180, e = -180, s = 90, n = -90;
-    for (const d of all)
-      for (const r of d.rings)
-        for (let i = 0; i < r.length; i += 2) {
-          w = Math.min(w, r[i]!); e = Math.max(e, r[i]!); s = Math.min(s, r[i + 1]!); n = Math.max(n, r[i + 1]!);
-        }
-    return { w, e, s, n, k: Math.cos((((s + n) / 2) * Math.PI) / 180) };
-  }, [all]);
+  const frame = MAP_FRAME[country];
+  const box = useMemo(() => deptsBox(all, frame), [all, frame]);
   const pres = sp.presence ?? {};
   const count = Object.values(pres).reduce((n, x) => n + Object.keys(x).length, 0);
   const scale = 1000 / Math.max((box.e - box.w) * box.k, box.n - box.s);
@@ -924,7 +924,7 @@ function SpeciesRange({ data, sp }: { data: FaunaData; sp: FaunaSpecies }) {
               return (
                 <path
                   key={`${d.prov}|${d.name}`}
-                  d={d.rings.map(path).join('')}
+                  d={d.rings.filter((r) => ringInFrame(r, frame)).map(path).join('')}
                   className="fauna-range-dept"
                   data-level={n ? rangeLevel(n) : 0}
                   // El estilo en línea le gana al CSS de la clase (un atributo `stroke` no).
@@ -972,7 +972,7 @@ function recordsIn(sp: FaunaSpecies, prov: string, dept: string | null): number 
  * especies tienen registros ahí (GBIF desde 1990), primero las peligrosas (venenosas y transmisoras). Resolución por departamento.
  */
 export function FaunaZonePage() {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useFaunaT();
   // Mirar la fauna de otra zona no cuenta como «estoy acá» (no cambia el país detectado).
   const { place, picker } = usePlacePicker(undefined, { report: false });
   const [manual, setManual] = useState<{ prov: string; dept: string } | null>(null);
@@ -1010,17 +1010,12 @@ export function FaunaZonePage() {
 /** Mapa de la provincia con el departamento elegido; tocar otro lo elige. Debajo, la misma elección en una lista (sin mapa). */
 /** Mapa de los departamentos de una provincia (lo usan también Plantas y Hongos «en mi zona», con los límites del país). */
 export function ZoneMap({ province, dept, onPick }: { province: { name: string; departments?: Dept[] }; dept: string; onPick: (d: string) => void }) {
-  const { t } = useTranslation();
+  const { t, country } = useFaunaT();
   const depts = province.departments ?? [];
-  const box = useMemo(() => {
-    let w = 180, e = -180, s = 90, n = -90;
-    for (const d of depts)
-      for (const r of d.rings)
-        for (let i = 0; i < r.length; i += 2) {
-          w = Math.min(w, r[i]!); e = Math.max(e, r[i]!); s = Math.min(s, r[i + 1]!); n = Math.max(n, r[i + 1]!);
-        }
-    return { w, e, s, n, k: Math.cos((((s + n) / 2) * Math.PI) / 180) };
-  }, [depts]);
+  // Sin las islas lejanas, salvo que el lugar elegido sea una de ellas (Isla de Pascua): entonces, todo.
+  const inFrame = depts.find((d) => d.name === dept)?.rings.some((r) => ringInFrame(r, MAP_FRAME[country])) ?? true;
+  const frame = inFrame ? MAP_FRAME[country] : undefined;
+  const box = useMemo(() => deptsBox(depts, frame), [depts, frame]);
   if (!depts.length) return null;
   const scale = 1000 / Math.max((box.e - box.w) * box.k, box.n - box.s);
   const x = (lon: number) => (lon - box.w) * box.k * scale;
@@ -1056,11 +1051,11 @@ export function ZoneMap({ province, dept, onPick }: { province: { name: string; 
         {(k) => (
           <>
         {depts.map((d) => (
-          <path key={d.name} d={d.rings.map(path).join('')} className="fauna-zone-dept" data-on={d.name === dept || undefined} data-near={(d !== sel && near.includes(d)) || undefined} data-dept={d.name} onClick={() => onPick(d.name)}>
+          <path key={d.name} d={d.rings.filter((r) => ringInFrame(r, frame)).map(path).join('')} className="fauna-zone-dept" data-on={d.name === dept || undefined} data-near={(d !== sel && near.includes(d)) || undefined} data-dept={d.name} onClick={() => onPick(d.name)}>
             <title>{d.name}</title>
           </path>
         ))}
-                  <DeptLabels depts={depts} x={x} y={y} pxPerUnit={k} picked={dept} />
+                  <DeptLabels depts={depts.map((d) => ({ name: d.name, rings: d.rings.filter((r) => ringInFrame(r, frame)) }))} x={x} y={y} pxPerUnit={k} picked={dept} />
           </>
         )}
       </ZoomSvg>
@@ -1080,7 +1075,7 @@ export function ZoneMap({ province, dept, onPick }: { province: { name: string; 
 
 /** Especies con registros en el departamento (o, si no hay ninguna, en la provincia), primero las peligrosas. */
 function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string; dept: string; lang: string }) {
-  const { t } = useTranslation();
+  const { t } = useFaunaT();
   // Se suman siempre los vecinos: si en Morón hay araña lobo, en Hurlingham casi seguro también (y GBIF todavía cuenta Hurlingham
   // dentro de Morón, con el mapa viejo). Cada especie dice si se registró acá o cerca.
   const neighbors = (data.provinces.find((p) => p.name === prov)?.departments?.find((d) => d.name === dept)?.neighbors ?? []).map((k) => k.split('|') as [string, string]);

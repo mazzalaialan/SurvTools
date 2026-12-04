@@ -137,7 +137,43 @@ export interface FaunaCountryPack {
   presenceSource?: { name: string; date: string };
 }
 
-export const FAUNA_COUNTRIES: Country[] = ['AR'];
+export const FAUNA_COUNTRIES: Country[] = ['AR', 'CL'];
+
+/**
+ * Encuadre de los mapas del país (oeste, norte, sur, este) y la latitud con que se corrige el ancho. Deja afuera las islas lejanas, que
+ * achicarían todo lo demás: Malvinas en el mapa base de Argentina; Pascua y Juan Fernández en Chile (siguen en las listas para elegir).
+ */
+export interface MapFrame {
+  w: number;
+  n: number;
+  s: number;
+  e: number;
+  lat: number;
+}
+export const MAP_FRAME: Partial<Record<Country, MapFrame>> = {
+  AR: { w: -74, n: -21.7, s: -55.2, e: -53.5, lat: 38 },
+  CL: { w: -76, n: -17.4, s: -56, e: -66.3, lat: 37 },
+};
+
+/** ¿Algún punto del anillo [lon, lat, …] cae dentro del encuadre? Sin encuadre, sí. */
+export function ringInFrame(ring: number[], f: MapFrame | undefined): boolean {
+  if (!f) return true;
+  for (let i = 0; i < ring.length; i += 2) if (ring[i]! >= f.w && ring[i]! <= f.e && ring[i + 1]! >= f.s && ring[i + 1]! <= f.n) return true;
+  return false;
+}
+
+/** Recuadro de los anillos de unos departamentos (sin los que quedan fuera del encuadre), con la corrección del ancho por la latitud. */
+export function deptsBox(depts: { rings: number[][] }[], frame?: MapFrame): { w: number; e: number; s: number; n: number; k: number } {
+  let w = 180, e = -180, s = 90, n = -90;
+  for (const d of depts)
+    for (const r of d.rings) {
+      if (!ringInFrame(r, frame)) continue;
+      for (let i = 0; i < r.length; i += 2) {
+        w = Math.min(w, r[i]!); e = Math.max(e, r[i]!); s = Math.min(s, r[i + 1]!); n = Math.max(n, r[i + 1]!);
+      }
+    }
+  return { w, e, s, n, k: Math.cos((((s + n) / 2) * Math.PI) / 180) };
+}
 export const faunaFile = (country: Country) => `fauna-${country}.json`;
 export const FAUNA_CATALOG = 'fauna-especies.json';
 

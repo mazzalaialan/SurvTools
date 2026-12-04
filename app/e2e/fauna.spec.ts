@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openContinent } from './countryPicker';
 
 const PASSWORD = 'prueba-segura-123';
 
@@ -87,4 +88,47 @@ test('fauna en mi zona: con el GPS en Tucumán marca el departamento y lista pri
   // Fauna común: el cuis tiene su ficha (con su mapa de registros).
   await page.goto('/#/fauna/species/cuis-campestre');
   await expect(page.getByRole('heading', { name: /Cuis/ })).toBeVisible();
+});
+
+test.describe('fauna en Chile', () => {
+  test.use({ geolocation: { latitude: -33.45, longitude: -70.66 }, permissions: ['geolocation'] });
+  test('regiones y provincias: mapa del país sin islas lejanas, textos de Chile y Fauna en mi zona', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+    await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Crear bóveda' }).click();
+    await page.getByLabel('Ya la anoté en un lugar seguro').check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
+    await page.goto('/#/settings');
+    await openContinent(page);
+    await page.getByTestId('country-pack-CL').getByRole('button', { name: 'Chile', exact: true }).click();
+
+    // En Chile la caza va por región (1.er nivel) y provincia (2.º).
+    await page.goto('/#/fauna');
+    await page.locator('main').getByRole('link', { name: /Caza por región/ }).click();
+    await page.getByTestId('fauna-pack-get').click();
+    await expect(page.getByTestId('fauna-provinces')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('fauna-notice')).toContainText('SAG');
+    await expect(page.locator('path[data-province="Maule"]')).toBeVisible();
+    await expect(page.getByText('Ese lugar está en la provincia de Santiago')).toBeVisible();
+
+    // Valparaíso: el mapa por provincias (Pascua y Juan Fernández quedan fuera del dibujo, pero se pueden elegir en la lista).
+    await page.goto('/#/fauna/p/valparaiso');
+    const deptToggle = page.getByTestId('fauna-dept-map-toggle');
+    if ((await deptToggle.getAttribute('aria-expanded')) !== 'true') await deptToggle.click();
+    await page.getByTestId('fauna-dept-map').locator('path[data-dept="Quillota"]').click();
+    await expect(page.getByTestId('fauna-dept-picked')).toContainText('Se caza en toda la provincia');
+    await expect(page.getByTestId('fauna-dept-select').locator('option', { hasText: 'Isla de Pascua' })).toHaveCount(1);
+
+    // Ficha: registros por provincia.
+    await page.goto('/#/fauna/species/puma');
+    await page.getByTestId('fauna-range-toggle').click();
+    await expect(page.getByTestId('fauna-range')).toContainText('provincias');
+
+    // Fauna en mi zona: provincia de Santiago con sus peligrosas.
+    await page.goto('/#/fauna/zone');
+    await expect(page.getByTestId('fauna-zone-map')).toContainText('Provincia de Santiago');
+    await expect(page.getByTestId('fauna-zone-danger')).toBeVisible();
+  });
 });

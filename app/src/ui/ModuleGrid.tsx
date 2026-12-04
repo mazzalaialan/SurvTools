@@ -58,7 +58,8 @@ export function ModuleGrid({ section }: { section: Section }) {
             {/* Ícono y título en una fila: la tarjeta queda más baja y entran más módulos por pantalla. */}
             <div className="module-head">
               <Icon className="icon" size={24} aria-hidden />
-              <h3>{t(`modules.${m.id}.title`)}</h3>
+              {/* Con variante por país si la hay (p. ej. «Caza por región» en Chile: `title_CL`). */}
+              <h3>{t(`modules.${m.id}.title`, { context: settings.country })}</h3>
             </div>
             <p>{t(`modules.${m.id}.desc`)}</p>
             {label && <span className="badge">{label}</span>}
