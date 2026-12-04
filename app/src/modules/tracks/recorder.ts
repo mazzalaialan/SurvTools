@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { idleSeconds, trimIdle, type IdleSpan } from './idle';
 import { create } from 'zustand';
 import { recordingLocation, type Fix } from '@/core/geo/locationBackend';
@@ -428,11 +429,11 @@ async function restore(open: Track) {
 
 /**
  * Pasos (APK de Android): el contador nativo arranca al grabar a pie (de cero si la grabación es nueva) y para al pausar o terminar, después
- * de pasar lo contado al recorrido. Mientras se graba y la pantalla se ve, se juntan cada 2 s, para que el número en vivo suba de a pocos
- * (con 15 s subía de a 20 o 30 juntos, prueba del dueño del 2026-12-04). Con la pantalla apagada no se pide nada: al volver se juntan de una.
- * En el modo «Conducir» no se cuentan.
+ * de pasar lo contado al recorrido. Con la app a la vista se juntan cada 30 s (para no perderlos si la app se cierra); la pantalla en vivo
+ * los pide cada 1 s mientras está abierta (`useLiveSteps`), para que el número suba de a uno (con 15 s subía de a 20 o 30 juntos, prueba
+ * del dueño del 2026-12-04). Con la pantalla apagada no se pide nada: al volver se juntan de una. En el modo «Conducir» no se cuentan.
  */
-const STEPS_PULL_MS = 2_000;
+const STEPS_PULL_MS = 30_000;
 let stepsTimer: ReturnType<typeof setInterval> | null = null;
 useRecorder.subscribe((s, prev) => {
   if (s.status === prev.status || !nativeSteps.available) return;
@@ -450,3 +451,14 @@ useRecorder.subscribe((s, prev) => {
     void (s.status === 'paused' ? useRecorder.getState().pullSteps() : Promise.resolve()).then(() => nativeSteps.stop());
   }
 });
+
+/** Pantalla en vivo: mientras está abierta y se graba a pie, pide los pasos cada 1 s. */
+export function useLiveSteps(active: boolean) {
+  useEffect(() => {
+    if (!active || !nativeSteps.available) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') void useRecorder.getState().pullSteps();
+    }, 1_000);
+    return () => clearInterval(id);
+  }, [active]);
+}

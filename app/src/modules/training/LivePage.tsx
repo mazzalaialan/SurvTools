@@ -7,7 +7,7 @@ import { useWakeLock } from '@/core/power/useWakeLock';
 import { useSettings } from '@/core/settings/settings';
 import { DrivePanel } from '@/modules/tracks/DrivePanel';
 import { FinishDialog, PocketButton } from '@/modules/tracks/Recording';
-import { elapsedS, useRecorder } from '@/modules/tracks/recorder';
+import { elapsedS, useLiveSteps, useRecorder } from '@/modules/tracks/recorder';
 import { cadenceNow, nativeSteps } from '@/modules/tracks/steps';
 import { ACTIVITIES, ACTIVITY_KINDS } from './activities';
 import { calories } from './energy';
@@ -31,6 +31,7 @@ export function LivePage() {
   const f = useTrainingFormat();
   const weight = useBodyWeight();
   const { status, track, elapsedMs, since, pause, resume } = useRecorder();
+  useLiveSteps(status === 'recording' && !!track && !track.vehicle);
   const voice = useSettings((s) => s.settings.trainingVoice);
   const update = useSettings((s) => s.update);
   const [, tick] = useState(0);
