@@ -147,9 +147,10 @@ export const isCountryPack = (d: FaunaData | FaunaCountryPack): d is FaunaCountr
 /**
  * Une el catálogo común, el paquete del país y sus límites en la forma de siempre. Las especies quedan en el orden del paquete del país
  * y cada una lleva la ficha común con lo del país encima; del estado de conservación, la UICN (común) va primero y después lo nacional.
+ * Las fuentes del país (p. ej. las del hábitat en Chile) se suman al final de las comunes.
  */
 export function mergeFauna(catalog: FaunaCatalog, pack: FaunaCountryPack, limits: LimitsData | null): FaunaData {
-  const species = mergeSpecies(catalog.species, pack.species as OwnSpecies[], { nested: ['estado_conservacion'] });
+  const species = mergeSpecies(catalog.species, pack.species as OwnSpecies[], { nested: ['estado_conservacion'], append: ['fuentes'] });
   const depts = new Map((limits?.regions ?? []).map((r) => [r.name, r.depts]));
   const provinces = pack.provinces.map((p) => (depts.has(p.name) ? { ...p, departments: depts.get(p.name) } : p));
   return { version: pack.version, generatedAt: pack.generatedAt, provinces, species, presenceSource: pack.presenceSource };

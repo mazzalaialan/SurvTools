@@ -32,6 +32,16 @@ describe('fauna separada en catálogo común, paquete del país y límites', () 
     expect(limits.regions.length).toBeGreaterThan(20);
     expect(data.provinces.find((p) => p.name === 'Buenos Aires')?.departments?.length).toBe(135);
   });
+  it('Chile: cada especie con su hábitat en el país, y las fuentes del país al final de las comunes', () => {
+    const cl = read<FaunaCountryPack>('fauna-CL.json');
+    const merged = mergeFauna(catalog, cl, null);
+    for (const s of merged.species) expect(typeof s.habitat_distribucion === 'string' && s.habitat_distribucion.length > 50, s.id).toBe(true);
+    const puma = merged.species.find((s) => s.id === 'puma')!;
+    const fuentes = puma.fuentes as { uso?: string }[];
+    const comunes = (catalog.species.find((s) => s.id === 'puma')!.fuentes as unknown[]).length;
+    expect(fuentes.length).toBeGreaterThan(comunes);
+    expect(fuentes.slice(comunes).every((f) => f.uso === 'hábitat en Chile')).toBe(true);
+  });
   it('el estado de conservación une la UICN (común) y lo nacional (del país), en ese orden', () => {
     const sp = data.species.find((s) => s.id === 'antilope-negro')!;
     expect(Object.keys(sp.estado_conservacion as object).slice(0, 2)).toEqual(['uicn', 'nacional_argentina']);

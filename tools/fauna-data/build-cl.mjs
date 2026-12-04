@@ -38,6 +38,12 @@ const catalog = new Set(read(app('fauna-especies.json')).species.map((s) => s.id
 // Fichas de las especies que no están en Argentina (etapa 3b): su origen, su hábitat en Chile y sus otros nombres son de Chile y van a
 // este paquete (la ficha común la arma build.mjs).
 const fichasNuevas = new Map((existsSync(join(work, 'fichas-nuevas.json')) ? read(join(work, 'fichas-nuevas.json')).especies : []).map((f) => [f.id, f]));
+// Hábitat en Chile de las especies compartidas con Argentina (etapa 3c-2), con sus fuentes: van al paquete y la app las suma a las comunes.
+const habitatCompartidas = new Map(
+  ['habitat-compartidas-aves.json', 'habitat-compartidas-otras.json']
+    .filter((f) => existsSync(join(work, f)))
+    .flatMap((f) => Object.entries(read(join(work, f))).filter(([k]) => k !== '_meta')),
+);
 
 // Las zonas del reglamento (art. 3) y a cuál pertenece cada región (nombres como en limites-CL.json).
 const ZONE = {
@@ -170,13 +176,16 @@ const provinces = limits.regions.map((r) => {
 const CAT = { CR: 'En peligro crítico', EN: 'En peligro', 'EN-R': 'En peligro (rara)', VU: 'Vulnerable', NT: 'Casi amenazada', LC: 'Preocupación menor', DD: 'Datos insuficientes' };
 const prohibidas = new Set(caza.especies_prohibidas.verificadas_en_la_imagen.map((x) => x.id_catalogo).filter(Boolean));
 const lista = [
-  ...especies.compartidas.map((x) => ({ id: x.id, names: x.nombres_en_chile, origen: x.origen_en_chile })),
+  ...especies.compartidas.map((x) => {
+    const h = habitatCompartidas.get(x.id);
+    return { id: x.id, names: x.nombres_en_chile, origen: x.origen_en_chile, habitat: h?.habitat_distribucion, fuentes: h?.fuentes };
+  }),
   ...especies.nuevas.map((x) => {
     const f = fichasNuevas.get(x.id_propuesto);
     return { id: x.id_propuesto, names: f?.otros_nombres ?? [x.nombre_comun_en_chile], origen: f?.origen, habitat: f?.habitat_distribucion };
   }),
 ];
-const species = lista.map(({ id, names, origen, habitat }) => {
+const species = lista.map(({ id, names, origen, habitat, fuentes }) => {
   const a = amenaza.get(id);
   const cat = a?.categoria_vigente;
   const label = cat ? (CAT[cat] ? `${CAT[cat]} (${cat})` : cat) : undefined;
@@ -187,6 +196,7 @@ const species = lista.map(({ id, names, origen, habitat }) => {
     ...(names?.length && { otros_nombres: names }),
     ...(origen && { origen }),
     ...(habitat && { habitat_distribucion: habitat }),
+    ...(fuentes?.length && { fuentes: fuentes.map(({ fuente, url, fecha, licencia, confianza }) => ({ fuente, url, fecha, licencia, confianza, uso: 'hábitat en Chile' })) }),
     ...(label && { estado_conservacion: { nacional_chile: `${label}. ${a.fuente_de_categoria ?? 'RCE'}, proceso ${a.proceso_RCE ?? '¿?'}${a.decreto_o_referencia ? `, ${a.decreto_o_referencia}` : ''} (Ministerio del Medio Ambiente).` } }),
     ...(threatened && { threatened }),
     ...((threatened || prohibidas.has(id)) && { protectedOnly: true }),
