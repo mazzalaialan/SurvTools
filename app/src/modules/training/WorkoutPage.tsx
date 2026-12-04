@@ -6,6 +6,7 @@ import { deliverFile } from '@/ui/files';
 import { ElevationProfile } from '@/modules/tracks/ElevationProfile';
 import { HeartChart } from './heart/HeartViews';
 import { useTracks } from '@/modules/tracks/store';
+import { stepSummary } from '@/modules/tracks/steps';
 import { isNativePlatform } from '@/core/platform';
 import { useSettings } from '@/core/settings/settings';
 import { skyOf } from '@/modules/weather/forecast';
@@ -38,7 +39,7 @@ export function WorkoutPage() {
 }
 
 function WorkoutDetail({ id }: { id: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const f = useTrainingFormat();
   const navigate = useNavigate();
   const w = useTraining((s) => s.workouts.get(id))!;
@@ -56,6 +57,8 @@ function WorkoutDetail({ id }: { id: string }) {
   const allGear = useTraining((s) => s.gear);
   const gearList = gearFor(w.kind, allGear.values());
   const hasGps = w.source === 'gps' && !!track;
+  // Pasos del contador del teléfono (APK de Android): se guardan en el recorrido de la sesión.
+  const steps = track ? stepSummary(track) : null;
 
   async function exportAs(format: 'gpx' | 'tcx') {
     if (!track) return;
@@ -153,6 +156,24 @@ function WorkoutDetail({ id }: { id: string }) {
             <div>
               <dt>{t('training.maxSpeed')}</dt>
               <dd>{f.speed(w.maxSpeedKmh)}</dd>
+            </div>
+          )}
+          {steps && (
+            <div data-testid="w-steps">
+              <dt>{t('tracks.steps')}</dt>
+              <dd>{steps.steps.toLocaleString(i18n.language)}</dd>
+            </div>
+          )}
+          {steps?.cadence != null && (
+            <div>
+              <dt>{t('tracks.cadence')}</dt>
+              <dd>{t('tracks.cadenceValue', { n: steps.cadence })}</dd>
+            </div>
+          )}
+          {steps?.strideM != null && (
+            <div>
+              <dt>{t('tracks.stride')}</dt>
+              <dd>{steps.strideM.toLocaleString(i18n.language)} m</dd>
             </div>
           )}
           {w.avgHr !== null && (
