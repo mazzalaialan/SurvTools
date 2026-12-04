@@ -1,7 +1,8 @@
 #!/bin/sh
 # Vuelve a generar cada mes los paquetes de datos que cambian (parques de
-# Argentina y de Chile, comisarías, bomberos y salud de Chile, Uruguay, Bolivia y Perú,
-# y los servicios de "Buscar cercanos" de los cinco países: estaciones, gomerías,
+# Argentina y de Chile, comisarías, bomberos y salud de Chile, Uruguay, Bolivia, Perú,
+# Paraguay y Brasil por sectores, los datos de emergencia de Argentina, las repetidoras
+# de Chile y los servicios de "Buscar cercanos" de todos los países: estaciones, gomerías,
 # talleres, farmacias, DEA, veterinarias, agua, refugios y cajeros) con
 # las mismas herramientas del repositorio (tools/), y los deja donde los sirve
 # el servidor (GET /api/data/:file). La app usa la copia del servidor si es más
@@ -78,8 +79,50 @@ step UY.json /repo/tools/country-data/build.mjs UY
 step BO.json /repo/tools/country-data/build.mjs BO
 step PE.json /repo/tools/country-data/build.mjs PE
 step PY.json /repo/tools/country-data/build.mjs PY
-# Servicios de "Buscar cercanos": un archivo por categoría y país.
-for cc in AR CL UY BO PE PY; do
+# Datos de emergencia de Argentina (bomberos, seguridad, salud y Radio Nacional): la app trae una copia y usa esta si es más nueva.
+step emergency-AR.json /repo/tools/emergency-data/build.mjs
+
+# Repetidoras de Chile (SUBTEL): corre en el equipo, no en Docker (necesita pdftotext).
+echo "-- repeaters-CL.json"
+if VIKARG_DATA_OUT="$TMP" sh "$REPO/tools/country-data/repeaters-cl.sh"; then
+  if accept repeaters-CL.json; then mv -f "$TMP/repeaters-CL.json" "$PACKS/repeaters-CL.json"; echo "   listo"; else echo "   descartado: queda el anterior"; fi
+else
+  echo "   falló la herramienta: queda el anterior"
+fi
+
+# Brasil, por sectores: solo los que tienen su recorte de OpenStreetMap (lo arma server/src/maps/update-maps.sh con tools/osm-index/brazil.sh
+# en deploy/osm/countries; sin él, Brasil no se consulta a Overpass). Los parques de Brasil (parks-br.mjs) no se regeneran acá: salen de
+# una edición fija del CNUC (MMA) y darían siempre lo mismo.
+BR_SECTORS=
+for sector in sul sudeste centro-oeste nordeste norte; do
+  [ -f "$REPO/deploy/osm/countries/places-BR-$sector.jsonl" ] && BR_SECTORS="$BR_SECTORS $sector"
+done
+if [ -n "$BR_SECTORS" ]; then
+  # Paquete del país (bomberos, policía y salud de OpenStreetMap) y, encima, los establecimientos de salud del CNES (Ministério da Saúde,
+  # CSV nacional actualizado a diario): sin el CNES el paquete perdería esos pines, así que si no se puede bajar no se reemplaza ninguno.
+  for sector in $BR_SECTORS; do
+    echo "-- BR-$sector.json (OpenStreetMap)"
+    run /repo/tools/country-data/build.mjs "BR-$sector" || { echo "   falló la herramienta"; rm -f "$TMP/BR-$sector.json"; }
+  done
+  echo "-- CNES (establecimientos de salud de Brasil)"
+  if curl -sSf -m 900 --retry 3 -A "VikArg-Prepping-Tools/1.0" -o "$TMP/cnes.zip" https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/CNES/cnes_estabelecimentos_csv.zip \
+    && unzip -o -q "$TMP/cnes.zip" -d "$TMP/cnes" && csv=$(ls "$TMP"/cnes/*.csv | head -1) && [ -n "$csv" ] \
+    && run /repo/tools/country-data/cnes-br.mjs "/out/cnes/$(basename "$csv")" --sal /out; then
+    for sector in $BR_SECTORS; do
+      f="BR-$sector.json"
+      [ -s "$TMP/$f" ] || continue
+      if accept "$f"; then mv -f "$TMP/$f" "$PACKS/$f"; echo "   $f listo"; else echo "   $f descartado: queda el anterior"; fi
+    done
+  else
+    echo "   no se pudo sumar el CNES: quedan los paquetes de Brasil anteriores"
+  fi
+  rm -rf "$TMP/cnes.zip" "$TMP/cnes"
+else
+  echo "-- Brasil: sin recortes de OpenStreetMap (deploy/osm/countries/places-BR-*.jsonl): se saltea"
+fi
+
+# Servicios de "Buscar cercanos": un archivo por categoría y país (Brasil, por sector y solo con su recorte).
+for cc in AR CL UY BO PE PY $(for sector in $BR_SECTORS; do printf 'BR-%s ' "$sector"; done); do
   for cat in fuel tyres repair pharmacy aed vet water shelter atm nautical; do step "$cat-$cc.json" /repo/tools/services-data/build.mjs "$cc" "$cat"; done
 done
 echo "== $(date '+%F %T') terminado"

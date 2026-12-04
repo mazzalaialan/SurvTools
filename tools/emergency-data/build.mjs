@@ -30,7 +30,10 @@ import { osmByCountry } from '../lib/osm-local.mjs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = fileURLToPath(new URL('../../app/src/modules/emergency/emergency-data.json', import.meta.url));
+// En el servidor (server/src/data/update-data.sh, VIKARG_DATA_OUT) sale como `emergency-AR.json`, que la app prefiere si es más nueva que la suya.
+const OUT = process.env.VIKARG_DATA_OUT
+  ? `${process.env.VIKARG_DATA_OUT.replace(/\/$/, '')}/emergency-AR.json`
+  : fileURLToPath(new URL('../../app/src/modules/emergency/emergency-data.json', import.meta.url));
 const GBA = 'https://catalogo.datos.gba.gob.ar/dataset';
 const FIRE_CSV = `${GBA}/f3cf1025-b253-4627-b546-9c83457618f9/resource/9d601310-6bf9-4d82-b809-65fed2f3f63a/download/cuarteles-bomberos-082026.csv`;
 const POLICE_CSV = `${GBA}/bf79faeb-cb8a-4444-bbbe-5dc39479aa4a/resource/8d31bb16-3489-4ede-9e63-072f7f17383d/download/comisarias-pba-2026.csv`;
@@ -303,6 +306,7 @@ for (const [call, city, province, am, fm] of RADIO_NACIONAL) {
 }
 
 const data = {
+  generatedAt: new Date().toISOString().slice(0, 10),
   sources: {
     fire: 'IGN / Consejo Nacional de Bomberos Voluntarios (catalogo.datos.gba.gob.ar, CC BY 4.0)',
     police: 'Edificios de seguridad de todo el país: IGN (CC BY 4.0); en la Provincia de Buenos Aires, Ministerio de Seguridad provincial (catalogo.datos.gba.gob.ar, CC BY 4.0); teléfonos y lugares faltantes: © colaboradores de OpenStreetMap (ODbL)',

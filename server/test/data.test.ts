@@ -6,6 +6,7 @@ import { after, describe, it } from 'node:test';
 import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
+import { DATA_FILES } from '../src/routes/data.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'packs-'));
 writeFileSync(join(dir, 'UY.json'), JSON.stringify({ country: 'UY', generatedAt: '2026-12-01' }));
@@ -22,6 +23,11 @@ describe('paquetes de datos regenerados (GET /api/data/:file)', () => {
     assert.equal(res.statusCode, 200);
     assert.equal(res.json().generatedAt, '2026-12-01');
     assert.equal(res.headers['cache-control'], 'no-cache');
+  });
+  it('la lista incluye Brasil por sectores, los datos de emergencia de Argentina y las repetidoras de Chile', () => {
+    for (const f of ['BR-sul.json', 'parks-BR-norte.json', 'fuel-BR-sudeste.json', 'nautical-BR-centro-oeste.json', 'emergency-AR.json', 'repeaters-CL.json'])
+      assert.ok(DATA_FILES.has(f), f);
+    assert.ok(!DATA_FILES.has('BR.json'));
   });
   it('404 si todavía no se generó o si no está en la lista (nada de rutas arbitrarias)', async () => {
     const a = await app();

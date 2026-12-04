@@ -42,6 +42,8 @@ export interface RadioStation {
 }
 
 export interface EmergencyData {
+  /** Fecha de generación: la app usa la copia del servidor (`emergency-AR.json`, server/src/data/update-data.sh) si es más nueva. */
+  generatedAt?: string;
   sources: Record<'fire' | 'police' | 'health' | 'radio', string>;
   /** Paquetes de Chile y Uruguay: lugares de OpenStreetMap, no de un listado oficial. */
   osm?: boolean;
@@ -54,7 +56,7 @@ export interface EmergencyData {
 let pending: Promise<EmergencyData> | null = null;
 
 export function loadEmergencyData(): Promise<EmergencyData> {
-  pending ??= import('./emergency-data.json').then((m) => m.default as EmergencyData);
+  pending ??= import('./emergency-data.json').then((m) => preferNewer('emergency-AR.json', m.default as EmergencyData));
   return pending;
 }
 

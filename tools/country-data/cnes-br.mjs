@@ -22,7 +22,7 @@
  *   --sin-escribir: solo cuenta y muestra los tamaños.
  * Bajar el CSV en una carpeta temporal y borrarlo al terminar (233 MB descomprimidos).
  */
-import { createReadStream, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -234,6 +234,11 @@ async function main() {
   for (const sector of SECTORS) {
     if (only && only !== sector) continue;
     const path = `${outDir}BR-${sector}.json`;
+    // En el servidor (update-data.sh) puede faltar un sector si no se pudo armar: se saltea, salvo que se lo pida a propósito.
+    if (!only && !existsSync(path)) {
+      console.warn(`${sector}: no está ${path}, se saltea`);
+      continue;
+    }
     const data = JSON.parse(readFileSync(path, 'utf8'));
     const cnes = rows.filter((r) => r.sector === sector).map((r) => r.place);
     const before = { ...data, health: data.health.filter((p) => !p.cnes) };

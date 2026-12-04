@@ -269,7 +269,14 @@ export async function preferNewer<T>(file: string, bundled: T): Promise<T> {
   }
   const server = serverBase();
   if (cache && server && navigator.onLine) {
-    void fetchJson(`${server}/api/data/${file}`).then((c) => (c && dateOf(c) > dateOf(best) ? cache.put(keyUrl(file), new Response(JSON.stringify(c), { headers: { 'content-type': 'application/json' } })) : undefined));
+    // Primero el índice del servidor (pocos KB): el archivo se baja solo si allá hay uno más nuevo (los datos de emergencia de Argentina
+    // pesan 2 MB). Un servidor viejo sin índice: se baja como antes.
+    const current = dateOf(best);
+    void loadIndexes()
+      .then(({ server: idx }) => (idx ? (idx.files[file]?.date ?? '') > current : true))
+      .then((worth) => (worth ? fetchJson(`${server}/api/data/${file}`) : null))
+      .then((c) => (c && dateOf(c) > current ? cache.put(keyUrl(file), new Response(JSON.stringify(c), { headers: { 'content-type': 'application/json' } })) : undefined))
+      .catch(() => undefined);
   }
   return best;
 }

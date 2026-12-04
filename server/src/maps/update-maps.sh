@@ -66,4 +66,14 @@ if [ -f "$OSM_COUNTRIES" ]; then
   echo "armando los archivos por país para las herramientas de datos"
   sh "$OSM_COUNTRIES" "$SRC/south_america.osm.pbf" "$MAPS/../osm" || echo "no se pudieron armar los archivos por país (las herramientas usan Overpass)"
 fi
+# Brasil va por sectores (macrorregiones del IBGE) y no se consulta a Overpass: se recorta del mismo extracto de Sudamérica, que trae las
+# fronteras completas de todos los estados (con los extractos de Geofabrik por región, los bordes entre regiones quedaban cortados).
+# Lo usa server/src/data/update-data.sh para los paquetes BR-<sector> y los servicios. Si un sector falla, queda el de la corrida anterior.
+OSM_BRAZIL="$HERE/../../../tools/osm-index/brazil.sh"
+if [ -f "$OSM_BRAZIL" ]; then
+  for sector in sul sudeste centro-oeste nordeste norte; do
+    echo "armando el archivo de Brasil, sector $sector"
+    sh "$OSM_BRAZIL" "$sector" "$SRC/south_america.osm.pbf" "$MAPS/../osm/countries" || echo "Brasil $sector: no se pudo armar (queda el anterior)"
+  done
+fi
 clean /s/south_america.osm.pbf

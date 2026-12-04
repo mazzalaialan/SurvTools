@@ -208,4 +208,35 @@ describe('poda de datos de la app nativa', () => {
     for (const f of ['index.json', 'fuel-AR.json', 'geology-AR.json', 'rivers-AR.json', 'ecoregions.json', 'tides.json', 'tides-official.json', 'ioc-stations.json', 'parks-CL.json', 'repeaters-CL.json']) expect(keepInNativeApp(f), f).toBe(true);
     for (const f of ['CL.json', 'PY.json', 'fuel-CL.json', 'rivers-BO.json', 'vegetation-CL.json', 'BR-sul.json', 'fuel-BR-sudeste.json', 'parks-BR-norte.json', 'geology-PE.json']) expect(keepInNativeApp(f), f).toBe(false);
   });
+
+});
+
+describe('datos incluidos en la app con copia en el servidor', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    const mem = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) });
+    vi.stubGlobal('location', { href: 'https://app.test/' });
+    Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+  });
+
+  it('preferNewer: baja la copia del servidor solo si su índice dice que es más nueva (los datos de Argentina pesan 2 MB)', async () => {
+    const bundled = { generatedAt: '2026-11-05', n: 0 };
+    let store = fakeCaches();
+    let asked = fakeNet({ 'https://srv.test/api/data/index.json': idx({ 'emergency-AR.json': '2026-11-05' }), 'https://srv.test/api/data/emergency-AR.json': { generatedAt: '2026-11-05', n: 1 } });
+    let { preferNewer } = await import('./dataFile');
+    expect(await preferNewer('emergency-AR.json', bundled)).toBe(bundled);
+    await vi.waitFor(() => expect(asked).toContain('https://srv.test/api/data/index.json'));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(asked).not.toContain('https://srv.test/api/data/emergency-AR.json');
+
+    vi.resetModules();
+    store = fakeCaches();
+    asked = fakeNet({ 'https://srv.test/api/data/index.json': idx({ 'emergency-AR.json': '2026-12-03' }), 'https://srv.test/api/data/emergency-AR.json': { generatedAt: '2026-12-03', n: 2 } });
+    ({ preferNewer } = await import('./dataFile'));
+    await preferNewer('emergency-AR.json', bundled);
+    await vi.waitFor(() => expect(store.get(base('emergency-AR.json'))).toContain('2026-12-03'));
+    // La próxima vez se usa la guardada.
+    expect(await preferNewer('emergency-AR.json', bundled)).toEqual({ generatedAt: '2026-12-03', n: 2 });
+  });
 });

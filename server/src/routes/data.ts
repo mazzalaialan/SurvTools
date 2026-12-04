@@ -11,8 +11,14 @@ import type { Config } from '../config.ts';
  */
 /** Servicios para "Buscar cercanos" (tools/services-data): un archivo por categoría y país. */
 const SERVICE_CATEGORIES = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet', 'water', 'shelter', 'atm', 'nautical'];
-const SERVICE_COUNTRIES = ['AR', 'CL', 'UY', 'BO', 'PE', 'PY'];
+/** Brasil va por sectores (macrorregiones del IBGE): `BR-<sector>.json`, `parks-BR-<sector>.json` y `<categoría>-BR-<sector>.json`. */
+const BR_SECTORS = ['sul', 'sudeste', 'centro-oeste', 'nordeste', 'norte'].map((s) => `BR-${s}`);
+const SERVICE_COUNTRIES = ['AR', 'CL', 'UY', 'BO', 'PE', 'PY', ...BR_SECTORS];
 export const DATA_FILES = new Set([
+  // Datos de emergencia de Argentina (la app trae una copia y usa esta si es más nueva) y repetidoras de Chile (SUBTEL).
+  'emergency-AR.json',
+  'repeaters-CL.json',
+  ...BR_SECTORS.flatMap((cc) => [`${cc}.json`, `parks-${cc}.json`]),
   'CL.json',
   'UY.json',
   'BO.json',

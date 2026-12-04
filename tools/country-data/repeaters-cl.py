@@ -8,6 +8,7 @@ Uso (con poppler-utils): python3 tools/country-data/repeaters-cl.py <pdf> <url> 
 El PDF está en https://www.subtel.gob.cl/inicio-concesionario/servicios-de-telecomunicaciones/servicios-de-radio-aficionados/
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -150,6 +151,8 @@ out = {
     "generatedAt": date.today().isoformat(),
     "items": items,
 }
-json.dump(out, open("app/public/data/repeaters-CL.json", "w"), ensure_ascii=False, separators=(",", ":"))
+# En el servidor (server/src/data/update-data.sh) sale a la carpeta de VIKARG_DATA_OUT.
+out_dir = os.environ.get("VIKARG_DATA_OUT", "app/public/data").rstrip("/")
+json.dump(out, open(f"{out_dir}/repeaters-CL.json", "w"), ensure_ascii=False, separators=(",", ":"))
 rows = sum(1 for l in lines if re.search(r"\d{6,8}-[\dkK] +[A-Z]+/", l))
 print(f"{len(items)} repetidoras de {rows} filas; {sum(1 for x in items if x['lat'] is None)} sin ubicación")
