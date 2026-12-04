@@ -665,6 +665,10 @@ export interface Track extends BaseEntity {
   gaps?: TrackGap[];
   /** Pulso de la banda durante la grabación: [hora (s desde 1970), pulso, hora, pulso, …], una muestra cada 5 s (ver training/heart/hr.ts). */
   heart?: number[];
+  /** Pasos del contador del teléfono durante la grabación (solo en la APK de Android, ver tracks/steps.ts). */
+  steps?: number;
+  /** Pasos acumulados en el tiempo: [hora (s desde 1970), pasos hasta ese momento, …], una muestra cada 30 s como mucho (para la cadencia en vivo). */
+  stepSamples?: number[];
   name: string;
   desc: string;
   /** De dónde salió ("Wikiloc", o el nombre del archivo). */

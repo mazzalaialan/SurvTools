@@ -3374,7 +3374,7 @@
     "second_other": "{{count}} segundos"
    },
    "voiceKm": "Quilômetro {{km}}. Tempo {{time}}. Ritmo {{pace}} por quilômetro.",
-   "voiceKmShort": "Quilômetro {{km}}. Tempo {{time}}."
+   "voiceKmShort": "Quilômetro {{km}}. Tempo {{time}}.", "steps": "Passos", "cadence": "Passos por minuto"
   },
   "how": {
    "title": "Como foi",
@@ -3778,7 +3778,7 @@
   "maxEle": "Altura máxima",
   "profile": "Perfil de altura",
   "profileRange": "Altura entre {{min}} e {{max}}",
-  "profileAt": "{{alt}} a {{dist}} do início",
+  "profileAt": "{{alt}} a {{dist}} do início", "steps": "Passos", "cadence": "Cadência média", "cadenceValue": "{{n}} passos/min", "stride": "Comprimento médio do passo",
   "heightWarnTitle": "Altitude do GPS deslocada",
   "heightWarnAbove": "A altitude medida pelo GPS é cerca de {{diff}} MAIOR que a do mapa. É um erro fixo comum em celulares (alguns informam a altura sobre o elipsoide e não sobre o nível do mar). O desnível e o perfil não mudam, mas a altitude mínima e a máxima podem estar deslocadas. Para corrigir nos próximos percursos, calibre o Altímetro: abra-o ao ar livre, com bom sinal, e toque em “Usar a altitude do mapa” (o mapa também tem uns 10 m de erro) ou, se o seu celular tiver barômetro, “Usar o barômetro e a previsão”.",
   "heightWarnBelow": "A altitude medida pelo GPS é cerca de {{diff}} MENOR que a do mapa. É um erro fixo comum em celulares. O desnível e o perfil não mudam, mas a altitude mínima e a máxima podem estar deslocadas. Para corrigir nos próximos percursos, calibre o Altímetro: abra-o ao ar livre, com bom sinal, e toque em “Usar a altitude do mapa” (o mapa também tem uns 10 m de erro) ou, se o seu celular tiver barômetro, “Usar o barômetro e a previsão”.",

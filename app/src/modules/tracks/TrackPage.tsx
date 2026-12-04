@@ -22,6 +22,7 @@ import { useRecorder } from './recorder';
 import { formatDuration } from './Recording';
 import { useTraining } from '@/modules/training/store';
 import { DriveStats } from './DriveStats';
+import { stepSummary } from './steps';
 import { useTracks } from './store';
 import { confirmAction } from '@/ui/confirm';
 
@@ -58,6 +59,7 @@ function TrackDetail({ track }: { track: Track }) {
   const [printing, setPrinting] = useState(false);
   const dist = (m: number) => formatDistance(m, units, i18n.language);
   const alt = (m: number) => formatAltitude(m, units, i18n.language);
+  const steps = stepSummary(track);
 
   /** Mis waypoints en el mismo lugar que un punto del track (a menos de 20 m). */
   const sameSpot = (w: { lat: number; lon: number }) => [...myWaypoints.values()].filter((m) => distanceMeters(m, w) < 20);
@@ -191,6 +193,24 @@ function TrackDetail({ track }: { track: Track }) {
             <div>
               <dt>{t('tracks.maxEle')}</dt>
               <dd>{alt(track.maxEle)}</dd>
+            </div>
+          )}
+          {steps && (
+            <div data-testid="track-steps">
+              <dt>{t('tracks.steps')}</dt>
+              <dd>{steps.steps.toLocaleString(i18n.language)}</dd>
+            </div>
+          )}
+          {steps?.cadence != null && (
+            <div>
+              <dt>{t('tracks.cadence')}</dt>
+              <dd>{t('tracks.cadenceValue', { n: steps.cadence })}</dd>
+            </div>
+          )}
+          {steps?.strideM != null && (
+            <div>
+              <dt>{t('tracks.stride')}</dt>
+              <dd>{steps.strideM.toLocaleString(i18n.language)} m</dd>
             </div>
           )}
         </dl>

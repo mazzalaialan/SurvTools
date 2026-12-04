@@ -20,6 +20,7 @@ import { addLocked, clearLocked, newRecKey, prepareLocked, readLocked } from './
 import { addPoint, closeGap, dropOpenGap, finishedTrack, MAX_ACCURACY_M, openGap, SAVER_STEP_M, shouldAdd } from './record';
 import { useSettings } from '@/core/settings/settings';
 import { useTracks } from './store';
+import { addSteps, nativeSteps } from './steps';
 
 /**
  * Grabación del recorrido propio. Sigue andando al cambiar de pantalla (mapa,
@@ -82,6 +83,8 @@ interface RecorderState {
   heart: (bpm: number, atMs?: number) => void;
   /** Junta al recorrido el pulso que guardó el lado nativo (con la app cerrada). */
   pullHeart: () => Promise<void>;
+  /** Junta al recorrido los pasos que contó el lado nativo desde el último pedido (ver steps.ts). */
+  pullSteps: () => Promise<void>;
 }
 
 const IDLE = { status: 'idle', track: null, elapsedMs: 0, since: null, error: null, warned: false, gapS: null, gapFrom: null, gapTo: null, gapJoined: null, accuracy: null, lastFixAt: null, fix: null, lastWorkoutId: null } as const;
@@ -264,9 +267,17 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     if (heart !== s.track.heart) set({ track: { ...s.track, heart } });
   },
 
+  async pullSteps() {
+    const added = await nativeSteps.drain();
+    const s = get();
+    if (added <= 0 || s.status === 'idle' || !s.track || s.track.vehicle) return;
+    set({ track: { ...s.track, ...addSteps(s.track, added, Math.round(Date.now() / 1000)) } });
+  },
+
   async finish(name, opts) {
     if (!get().track) return null;
     await get().pullHeart();
+    await get().pullSteps();
     await stopWatch();
     const s0 = get();
     if (!s0.track) return null;
@@ -331,8 +342,9 @@ document.addEventListener('visibilitychange', () => {
     if (recording) void persist();
     return;
   }
-  // Lo que guardó el lado nativo del pulso mientras la app no se veía.
+  // Lo que guardó el lado nativo del pulso (y los pasos) mientras la app no se veía.
   if (recording) void useRecorder.getState().pullHeart();
+  if (recording) void useRecorder.getState().pullSteps();
   if (recording && !recordingLocation().background && hiddenAt !== null && Date.now() - hiddenAt >= GAP_NOTICE_MS) {
     const s = useRecorder.getState();
     const gapS = Math.round((Date.now() - hiddenAt) / 1000);
@@ -413,3 +425,23 @@ async function restore(open: Track) {
   await persist();
   await clearLocked();
 }
+
+/**
+ * Pasos (APK de Android): el contador nativo arranca al grabar a pie (de cero si la grabación es nueva) y para al pausar o terminar, después
+ * de pasar lo contado al recorrido. Mientras se graba se juntan cada 15 s, para la cadencia en vivo. En el modo «Conducir» no se cuentan.
+ */
+let stepsTimer: ReturnType<typeof setInterval> | null = null;
+useRecorder.subscribe((s, prev) => {
+  if (s.status === prev.status || !nativeSteps.available) return;
+  if (s.status === 'recording' && s.track && !s.track.vehicle) {
+    // Nueva = sin pasos todavía y empezando desde «idle»; si se reanuda o vuelve tras cerrar la app, sigue sumando sin borrar lo pendiente.
+    const fresh = prev.status === 'idle' && !s.track.steps && s.track.segments.flat().length === 0;
+    void nativeSteps.start(fresh);
+    stepsTimer ??= setInterval(() => void useRecorder.getState().pullSteps(), 15_000);
+  } else if (prev.status === 'recording') {
+    if (stepsTimer) clearInterval(stepsTimer);
+    stepsTimer = null;
+    // Al terminar ya los pasó `finish`; en pausa, se pasan antes de parar.
+    void (s.status === 'paused' ? useRecorder.getState().pullSteps() : Promise.resolve()).then(() => nativeSteps.stop());
+  }
+});

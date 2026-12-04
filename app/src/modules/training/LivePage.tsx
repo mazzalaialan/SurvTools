@@ -8,6 +8,7 @@ import { useSettings } from '@/core/settings/settings';
 import { DrivePanel } from '@/modules/tracks/DrivePanel';
 import { FinishDialog, PocketButton } from '@/modules/tracks/Recording';
 import { elapsedS, useRecorder } from '@/modules/tracks/recorder';
+import { cadenceNow, nativeSteps } from '@/modules/tracks/steps';
 import { ACTIVITIES, ACTIVITY_KINDS } from './activities';
 import { calories } from './energy';
 import { useBodyWeight, useTrainingFormat } from './format';
@@ -153,6 +154,19 @@ export function LivePage() {
           <span className="live-label">{t('training.live.calories')}</span>
           <span className="live-value">{kcal === null ? '—' : f.kcal(kcal)}</span>
         </div>
+        {/* Pasos del contador del teléfono (solo en la APK de Android; no en «Conducir»): el total y la cadencia de ahora. */}
+        {nativeSteps.available && track && !track.vehicle && (
+          <>
+            <div className="live-tile" data-testid="live-steps">
+              <span className="live-label">{t('training.live.steps')}</span>
+              <span className="live-value">{(track.steps ?? 0).toLocaleString(i18n.language)}</span>
+            </div>
+            <div className="live-tile">
+              <span className="live-label">{t('training.live.cadence')}</span>
+              <span className="live-value">{cadenceNow(track.stepSamples, Date.now() / 1000) ?? '—'}</span>
+            </div>
+          </>
+        )}
         <LiveHeartTile />
       </div>
       {!weight && (

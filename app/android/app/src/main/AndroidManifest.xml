@@ -125,4 +125,8 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Pasos al grabar un recorrido (StepLogPlugin): el contador de pasos del teléfono pide «Actividad física» desde Android 10. Se pide al
+         empezar la primera grabación a pie, no al abrir la app. El sensor no es obligatorio para instalar. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
 </manifest>
