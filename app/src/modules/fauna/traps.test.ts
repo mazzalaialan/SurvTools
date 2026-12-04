@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from './traps-AR.json';
-import type { TrapsData } from './traps';
+import { trapsFor, type TrapsData } from './traps';
 import { hasTrapFigure } from './TrapFigure';
 
 const data = raw as unknown as TrapsData;
@@ -18,6 +18,21 @@ describe('trampas de supervivencia', () => {
     expect(data.law.some((i) => i.conf === 'oficial')).toBe(true);
     // Salud: el hantavirus (roedores) tiene que estar, es lo más grave.
     expect(data.health.map((i) => i.text).join(' ')).toMatch(/hantavirus/i);
+  });
+
+  it('Chile: su ley (Ley 19.473 y el reglamento, que prohíbe las trampas) y sus animales en lugar de los de Argentina; las trampas, iguales', () => {
+    const cl = trapsFor(data, 'CL');
+    const law = cl.law.map((i) => i.text).join(' ');
+    expect(law).toMatch(/19\.473/);
+    expect(law).toMatch(/art\. 25/);
+    expect(law).not.toMatch(/22\.421/);
+    expect(cl.notice).toMatch(/Chile/);
+    expect(cl.animals.never.map((i) => i.text).join(' ')).toMatch(/coipo/);
+    expect(cl.traps).toBe(data.traps);
+    const ids = new Set(data.sources.map((s) => s.id));
+    for (const i of [...cl.law, ...cl.animals.ok, ...cl.animals.never]) for (const s of i.src) expect(ids.has(s), s).toBe(true);
+    // Un país sin datos propios ve los de Argentina.
+    expect(trapsFor(data, 'UY')).toBe(data);
   });
 
   // Los 5 dibujos, aprobados por vikarg-critico-dibujos (como en Fuego).

@@ -51,4 +51,19 @@ export interface TrapsData {
   health: Item[];
   /** Animales que se pueden usar en una emergencia en Argentina (comunes, no protegidos) y los que nunca. */
   animals: { ok: Item[]; never: Item[] };
+  /** Lo legal y los animales de otros países (hoy Chile: Ley 19.473 y su reglamento), en lugar de los de Argentina. */
+  countries?: Partial<Record<string, CountryTraps>>;
+}
+
+/** Lo que cambia por país: el aviso, la ley y qué animales sí y no. Las trampas, las reglas, los cebos y la salud son los mismos. */
+export interface CountryTraps {
+  notice: string;
+  law: Item[];
+  animals: { ok: Item[]; never: Item[] };
+}
+
+/** Los datos para un país: con los suyos encima si los hay; si no, los de Argentina. */
+export function trapsFor(data: TrapsData, country: string): TrapsData {
+  const c = data.countries?.[country];
+  return c ? { ...data, notice: c.notice, law: c.law, animals: c.animals } : data;
 }

@@ -6,15 +6,20 @@ import { ConfChip, Items, SourcesList, srcOf } from '@/ui/Sourced';
 import es from './traps-AR.json';
 import en from './traps-en.json';
 import pt from './traps-pt.json';
-import type { Trap, TrapsData } from './traps';
+import { trapsFor, type Trap, type TrapsData } from './traps';
+import { useSettings } from '@/core/settings/settings';
 import { TrapFigure } from './TrapFigure';
 
 const BY_LANG = { es, en, pt } as unknown as Record<'es' | 'en' | 'pt', TrapsData>;
-/** Los datos en el idioma de la app (inglés y portugués: traducción automática pendiente de revisión, con aviso). */
+/**
+ * Los datos en el idioma de la app (inglés y portugués: traducción automática pendiente de revisión, con aviso), con la ley y los
+ * animales del país elegido si los hay (Chile); si no, los de Argentina.
+ */
 function useTrapsData(): TrapsData {
   const { i18n } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
   const l = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('pt') ? 'pt' : 'es';
-  return BY_LANG[l];
+  return trapsFor(BY_LANG[l], country);
 }
 
 /** Aviso fijo: solo en una emergencia real (hoy está prohibido y penado). */

@@ -130,5 +130,12 @@ test.describe('fauna en Chile', () => {
     await page.goto('/#/fauna/zone');
     await expect(page.getByTestId('fauna-zone-map')).toContainText('Provincia de Santiago');
     await expect(page.getByTestId('fauna-zone-danger')).toBeVisible();
+
+    // Trampas: el aviso y la ley de Chile (el reglamento prohíbe las trampas), no la ley argentina.
+    await page.goto('/#/fauna/traps');
+    await expect(page.getByTestId('traps-notice')).toContainText('Chile');
+    await page.getByTestId('traps-law-toggle').click();
+    await expect(page.getByTestId('traps-law')).toContainText('art. 25');
+    await expect(page.getByTestId('traps-law')).not.toContainText('22.421');
   });
 });
