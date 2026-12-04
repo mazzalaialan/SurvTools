@@ -8,11 +8,11 @@
 - **Entró el podómetro** (pedido del dueño, 2026-12-04): pasos al grabar a pie en la APK (`StepLogPlugin`, `tracks/steps.ts`). En vivo, pasos y pasos por minuto: cada 1 s con la pantalla en vivo abierta y cada 30 s en las demás. En el recorrido, pasos, cadencia y largo del paso. **Falta:** probarlo caminando en el Motorola. No anda en iPhone ni en la web, y los entrenamientos todavía no guardan los pasos.
 - **La 0.143.0** trajo los arreglos para otros países (punto 15) y la prueba escondida de celular a celular (punto 13).
 - **Producción sana** (2026-12-04): `sourcesDown` solo `fecal-iat`. **Ya arreglado** (`7558b02d`): el IAT mudó su capa a `Boletins_Balneabilidade` (la vieja da 404 desde el 2026-12-03), con los mismos campos y 76 puntos. Está en main, pero no en producción: entra con la próxima versión.
+- **Salud por país, hecho** (`969628cf`, sin publicar): la guía de mordeduras nombra las serpientes del país (`{snakes}`) y dónde está el antiveneno (`{antivenom}`). PY tiene el botón del CNTox (021 220 418, sin confirmar: está en dos diarios). BO no tiene centro nacional: manda al hospital más cercano y nombra los centros de RETOXBOL. Fuentes en `FUENTES-DE-DATOS.md`. **Falta:** el teléfono de RETOXBOL, una fuente oficial del CNTox, los nombres bolivianos de las serpientes y una fuente del MINSAL para Chile.
 - **Lo próximo (punto 15, en este orden):**
-  1. **Salud por país:** toxicología de BO y PY (`CALLS` y `national.ts`), serpientes peligrosas por país en la guía de mordeduras (`topics-2.ts:505`) y centros de antiveneno. Primero investigar con vikarg-investigador; no inventar números.
-  2. **Regenerar Brasil en `server/src/data/update-data.sh`** (paquetes `BR-*`, `parks-BR-*` y servicios por sector), y también `emergency-data.json` de AR y `repeaters-CL.json`. Probarlo en local antes de producción.
-  3. **Fuego por país:** selector de país y región, texto neutro sin normas cargadas, leñas por ecorregión, y después Chile (CONAF).
-  4. **Preparar especies compartidas:** catálogo común y paquete por país, límites de 2.º nivel aparte de fauna, y fotos filtradas por paquete. Primero con Argentina sola, sin cambiar lo que se ve.
+  1. **Regenerar Brasil en `server/src/data/update-data.sh`** (paquetes `BR-*`, `parks-BR-*` y servicios por sector), y también `emergency-data.json` de AR y `repeaters-CL.json`. Probarlo en local antes de producción.
+  2. **Fuego por país:** selector de país y región, texto neutro sin normas cargadas, leñas por ecorregión, y después Chile (CONAF).
+  3. **Preparar especies compartidas:** catálogo común y paquete por país, límites de 2.º nivel aparte de fauna, y fotos filtradas por paquete. Primero con Argentina sola, sin cambiar lo que se ve.
 
   El plan detallado está en `docs/investigaciones/cobertura-por-pais.md` (§0, §1, §2, §4 y §5).
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. Las capturas que deja la e2e en `app/test-results/` hay que sacarlas antes.
@@ -67,7 +67,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
     - texto en español de las releases.
 
     Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
-15. **Cobertura por país** (relevado el 2026-12-03, `docs/investigaciones/cobertura-por-pais.md`). **Arreglado el mismo día:** claves de Brasil, aviso del clima por país, llamadas con los números del país (plantas, hongos, fauna, fuego, cianobacterias), push neutros y créditos. **Falta:** `update-data.sh` no regenera Brasil; toxicología de BO y PY; serpientes por país; fuego por país (normas, temporadas y leñas por ecorregión); catálogo común de especies con paquetes por país (fotos sin duplicar); Chile como primer país de contenido.
+15. **Cobertura por país** (relevado el 2026-12-03, `docs/investigaciones/cobertura-por-pais.md`). **Arreglado el mismo día:** claves de Brasil, aviso del clima por país, llamadas con los números del país (plantas, hongos, fauna, fuego, cianobacterias), push neutros y créditos. **Falta:** `update-data.sh` no regenera Brasil; fuego por país (normas, temporadas y leñas por ecorregión); catálogo común de especies con paquetes por país (fotos sin duplicar); Chile como primer país de contenido.
 
 ## Cómo mantener este archivo
 
