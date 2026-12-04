@@ -2,6 +2,43 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Detalle sacado de PENDIENTES el 2026-12-03 (puntos 2, 2b, 12 y 13, y el RELEVO de la 0.142.0)
+
+### RELEVO (2026-12-03, 0.142.0)
+
+- **Publicada la 0.142.0** (`4e787d28`, release `v0.142.0` con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.142.0/VikArg-0.142.0.apk, subida con `publish-apk.sh`). Pruebas: app 1332, servidor 371 (`npm test`), e2e 206 (3 saltadas por diseño). El aviso de actualización no se mandó. **No está instalada en el Motorola** (tiene una APK de prueba de la radio).
+- **Entró:** gráficos de altura y pulso que se tocan, zonas de pulso con nombre y **radio** (punto 12). Antes, la **0.141.0** (`6331a46d`) había llevado capas en pantalla completa, geología fina de UY, BR y PE, banda de pulso, alertas biológicas (fecales y dengue) y AIC/Uruguay; esa release quedó **sin APK** (solo el zip).
+- **Producción sana** (2026-12-03, después del deploy): healthy; `sourcesDown` con `fecal-iat` (2 fallas desde las 17:30 UTC, antes del deploy: ver el 18/12, punto 2b).
+- **Lo próximo:** celular a celular (punto 13): la etapa 0 está programada y espera un segundo teléfono. Probar en el Motorola la radio (▶ con la pantalla apagada y un lugar de Brasil).
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/` (las capturas viejas de `app/test-results/` se movieron fuera del repo).
+
+### Puntos 2 y 2b
+
+2. **Cianobacterias.** Montevideo y la capa «Alertas biológicas» del mapa: publicados en la 0.141.0. Falta:
+   - (a) aviso push: HECHO el 2026-12-02 (naranja o rojo a menos de 10 km, una vez por episodio), sin probar en un teléfono;
+   - (b) AIC (embalse Ramos Mexía) y comunicados del Ministerio de Ambiente de Uruguay: HECHOS (0.141.0). **Falta FEPAM (Rio Grande do Sul):** se programa cuando salga el primer boletín, el **18/12/2026**, con la página real (detalle en `docs/FUENTES-DE-DATOS.md`).
+   - (c) y (d), fuentes que quedan solo como enlace o sin hacer (OAN, CARU, INBIOTEC, marea roja de Chubut): en el histórico, «Cianobacterias: fuentes sin automatizar».
+
+   Detalle: «Alertas de cianobacterias».
+2b. **Más «Alertas biológicas» en el mapa.** Investigado el 2026-12-03 (`~/vikarg-fishing-work/cianobacterias/README-3-fecales.md` y `~/vikarg-fishing-work/vectores/README.md`).
+   - **Bacterias fecales: publicado (0.141.0):** IMA Santa Catarina, IAT Paraná y la bandera sanitaria de Montevideo, con una caca roja (no apta) o verde (apta) y las subcapas «Cianobacterias» y «Bacterias fecales» que se prenden y apagan. Sin aviso push. Falta:
+     - el **18/12**, verificar que la capa del IAT se renueve (hoy trae la temporada pasada sin fecha y no se muestra);
+     - el **18/12**, FEPAM (RS): un solo lector del PDF para E. coli y cianobacterias (umbral 50.000 cél/mL), con las coordenadas de los 98 puntos ubicadas con OSM;
+     - las subcapas no están en la pantalla completa (solo en el panel de capas);
+     - después: Mar del Plata (sin confirmar). CETESB, INEA y Chile: sin acceso.
+   - **Enfermedades por mosquitos: publicado (0.141.0):** InfoDengue (dengue, chikungunya y zika) en RS, SC, PR y MS, mosquito amarillo, naranja o rojo (sin verde), subcapa «Dengue y otras»; testigo cada 6 h y corrida completa solo si cambió el modelo; por Mosqlimate (~19 pedidos) si hay clave. Falta:
+     - la clave `MOSQLIMATE_API_KEY` ya está en `~/vikarg/deploy/.env` (2026-12-03): verificar que la corrida use Mosqlimate (~19 pedidos): el log no lo nombra y el 2026-12-03 no se vio ninguna línea; hay que agregar un log o mirar el contador;
+     - enviar el pedido del Mapa de Favorabilidad al Ministerio de Salud (`~/vikarg-fishing-work/vectores/pedido-msal-favorabilidad.md`, sin destinatario: acceso a la información pública);
+     - ver si zika trae datos en temporada (hoy, ninguno de los 1.270);
+     - fiebre amarilla y leishmaniasis: no hay capas oficiales.
+### Punto 12
+
+12. **Radio AM/FM: publicada en la 0.142.0** (análisis en `docs/investigaciones/radio-fm.md`, fuentes en `docs/FUENTES-DE-DATOS.md`). «Abrir la radio del teléfono» (APK) y ▶ por internet en AR, UY, PY, CL y BR; Perú (derechos reservados) y Bolivia (sin transmisión), no. Falta probar ▶ en la APK con la pantalla apagada y en un lugar de Brasil (HLS), y «Abrir la radio» en un teléfono con app de radio (el edge 30 neo no tiene). **(C) Receptor SDR por USB-OTG: proyecto para cuando el dueño hable del SDR** (análisis §4b).
+
+### Punto 13
+
+13. **Celular a celular sin señal: analizado** (2026-12-03, `docs/investigaciones/celular-a-celular.md`). Nearby Connections (Google Play, P2P_CLUSTER, solo Android) sirve para mensajes, avisos y compañeros en el mapa, con un plugin propio y malla nuestra (saltos, duplicados, guardar y reenviar), cifrado con una clave de grupo por QR. Alcance: «~100 m» de diseño, sin mediciones en el monte. Con la app cerrada o la pantalla apagada hace falta un servicio en primer plano y no está garantizado. Para kilómetros o iPhone: LoRa (Meshtastic GPL-3.0 o MeshCore MIT; decisión de licencia). **Etapa 0 programada** (`a24ca794`, APK `0.142.0+254`, sin instalar): Ajustes → 7 toques en la versión → «Prueba celular a celular (Nearby)»; registro CSV con resumen. **Espera a que el dueño tenga un segundo teléfono** (él avisa). Después, etapas 1-4 (~80-110 h).
+
 ## Cianobacterias: fuentes sin automatizar (sacado de PENDIENTES el 2026-12-03, punto 2)
 
    - (c) solo enlace o nada:
