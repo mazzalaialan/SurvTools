@@ -6,13 +6,12 @@
 
 - **Publicada la 0.144.0** (`4699c36f`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.144.0/VikArg-0.144.0.apk. Pruebas: app 1344, servidor 371 y e2e 206 (3 saltadas por diseño). El aviso de actualización no se mandó. Instalada en el Motorola.
 - **Entró el podómetro** (pedido del dueño, 2026-12-04): pasos al grabar a pie en la APK (`StepLogPlugin`, `tracks/steps.ts`). En vivo, pasos y pasos por minuto: cada 1 s con la pantalla en vivo abierta y cada 30 s en las demás. En el recorrido, pasos, cadencia y largo del paso. **Falta:** probarlo caminando en el Motorola. No anda en iPhone ni en la web, y los entrenamientos todavía no guardan los pasos.
-- **La 0.143.0** trajo los arreglos para otros países (punto 15) y la prueba escondida de celular a celular (punto 13).
 - **Producción sana** (2026-12-04): `sourcesDown` solo `fecal-iat`. **Ya arreglado** (`7558b02d`): el IAT mudó su capa a `Boletins_Balneabilidade` (la vieja da 404 desde el 2026-12-03), con los mismos campos y 76 puntos. Está en main, pero no en producción: entra con la próxima versión.
 - **Salud por país, hecho** (`969628cf`, sin publicar): la guía de mordeduras nombra las serpientes del país (`{snakes}`) y dónde está el antiveneno (`{antivenom}`). PY tiene el botón del CNTox (021 220 418, sin confirmar: está en dos diarios). BO no tiene centro nacional: manda al hospital más cercano y nombra los centros de RETOXBOL. Fuentes en `FUENTES-DE-DATOS.md`. **Falta:** el teléfono de RETOXBOL, una fuente oficial del CNTox, los nombres bolivianos de las serpientes y una fuente del MINSAL para Chile.
-- **Lo próximo (punto 15, en este orden):**
-  1. **Regenerar Brasil en `server/src/data/update-data.sh`** (paquetes `BR-*`, `parks-BR-*` y servicios por sector), y también `emergency-data.json` de AR y `repeaters-CL.json`. Probarlo en local antes de producción.
-  2. **Fuego por país:** selector de país y región, texto neutro sin normas cargadas, leñas por ecorregión, y después Chile (CONAF).
-  3. **Preparar especies compartidas:** catálogo común y paquete por país, límites de 2.º nivel aparte de fauna, y fotos filtradas por paquete. Primero con Argentina sola, sin cambiar lo que se ve.
+- **Datos del servidor, hecho** (`c6d5c22a`, sin publicar): `update-data.sh` regenera Brasil por sectores (paquete con el CNES y servicios), `emergency-AR.json` (la app lo usa si es más nuevo; `preferNewer` mira antes el índice) y `repeaters-CL.json` (busca el PDF de SUBTEL). `update-maps.sh` arma los recortes de Brasil. Probado en local. **Al publicar:** copiar `~/osm-br-work/out/{places,meta,border,borders-raw}-BR-*` a `~/vikarg/deploy/osm/countries/` para no esperar al próximo mapa; `parks-BR` queda fuera (edición fija del CNUC).
+- **Fuego por país, hecho** (`9ce7c318`, `0bebb341`, sin publicar): selector por país, aviso neutro, «si se escapa» con los números del país, leñas por zona, normas de CL (CONAF), UY (Decreto 245/025), BR, PY y BO. Perú, neutro. **Falta:** temporadas por estado de Brasil, SERFOR/SERNANP, leñas de Brasil, Perú y el altiplano.
+- **Lo próximo (punto 15):**
+  1. **Preparar especies compartidas:** catálogo común y paquete por país, límites de 2.º nivel aparte de fauna, y fotos filtradas por paquete. Primero con Argentina sola, sin cambiar lo que se ve.
 
   El plan detallado está en `docs/investigaciones/cobertura-por-pais.md` (§0, §1, §2, §4 y §5).
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. Las capturas que deja la e2e en `app/test-results/` hay que sacarlas antes.
