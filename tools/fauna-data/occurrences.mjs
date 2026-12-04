@@ -3,6 +3,8 @@
  *
  * Uso: `node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/fauna`
  * Plantas (mismo cálculo, otro reino y otros archivos): `node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/plantas Plantae`
+ * Otro país: `COUNTRY=CL node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/fauna/chile`. Las especies salen de
+ * `especies.json` (compartidas y nuevas) y las zonas, de `app/public/data/limites-<país>.json`; ver `COUNTRIES` más abajo.
  *
  * Para cada ficha (por su nombre científico) busca la especie en GBIF y cuenta los registros con coordenadas válidas en Argentina
  * desde 1990, agrupados por departamento (GADM nivel 2, que GBIF asigna a cada registro). Los nombres GADM se traducen a los del
@@ -41,6 +43,22 @@ async function get(url) {
   throw new Error(`demasiados reintentos: ${url}`);
 }
 
+/**
+ * Países fuera de Argentina: código GADM, nombres de zonas tomados de los límites de la app y zonas de GADM que la fuente oficial
+ * divide (los registros se cuentan en cada una). Argentina sigue con sus tablas propias (más abajo).
+ */
+const COUNTRIES = {
+  CL: {
+    gadm: 'CHL',
+    // GADM 4.1 tiene a Tarapacá como una sola provincia; la BCN la divide en Iquique y Tamarugal (2007).
+    splits: { 'Tarapacá|Tarapacá': ['Iquique', 'Tamarugal'] },
+    // Nombres de GADM truncados o escritos distinto de la BCN.
+    names: { 'Antártica': 'Antártica Chilena', 'Bíobío': 'Bío-Bío', 'Biobío': 'Bío-Bío', 'Diguillin': 'Diguillín' },
+  },
+};
+const CODE = process.env.COUNTRY ?? 'AR';
+const CFG = CODE === 'AR' ? { gadm: 'ARG' } : COUNTRIES[CODE];
+if (!CFG) throw new Error(`País sin configurar: ${CODE}`);
 const dir = join(work, 'gbif');
 mkdirSync(dir, { recursive: true });
 const gadmFile = join(dir, 'gadm.json');
@@ -48,7 +66,7 @@ const gadm = existsSync(gadmFile) ? read(gadmFile) : {};
 async function gadmName(gid) {
   if (!gadm[gid]) {
     const g = await get(`${API}/geocode/gadm/${gid}`);
-    gadm[gid] = { name: g.name, parent: g.higherRegions?.find((h) => /^ARG\.\d+_1$/.test(h.id))?.name };
+    gadm[gid] = { name: g.name, parent: g.higherRegions?.find((h) => new RegExp(`^${CFG.gadm}\\.\\d+_1$`).test(h.id))?.name };
     await sleep(150);
   }
   return gadm[gid];
@@ -56,7 +74,10 @@ async function gadmName(gid) {
 
 // Nombres del IGN por provincia, para traducir los de GADM.
 // Nombres de departamentos del IGN: los de la carpeta de fauna (las plantas usan los mismos).
-const ign = read(existsSync(join(work, 'ign', 'nombres.json')) ? join(work, 'ign', 'nombres.json') : join(work, '..', 'fauna', 'ign', 'nombres.json'));
+const ign =
+  CODE === 'AR'
+    ? read(existsSync(join(work, 'ign', 'nombres.json')) ? join(work, 'ign', 'nombres.json') : join(work, '..', 'fauna', 'ign', 'nombres.json'))
+    : Object.fromEntries(read(new URL(`../../app/public/data/limites-${CODE}.json`, import.meta.url)).regions.map((r) => [r.name, r.depts.map((d) => d.name)]));
 const norm = (s) =>
   s
     .normalize('NFD')
@@ -94,6 +115,14 @@ const SPLITS = {
 };
 const DEPT_BY_PROV = { 'Jujuy|Capital': 'Dr. Manuel Belgrano', 'San Luis|La Capital': 'Juan Martín de Pueyrredón' };
 function toIgn(prov, dept) {
+  if (CODE !== 'AR') {
+    const n = norm(CFG.names[dept] ?? dept).replace(/ /g, '');
+    for (const [region, list] of Object.entries(ign)) {
+      const hit = list.find((d) => norm(d).replace(/ /g, '') === n);
+      if (hit) return [region, hit];
+    }
+    return null;
+  }
   dept = DEPT_BY_PROV[`${prov}|${dept}`] ?? DEPT[dept] ?? dept;
   const p = PROV[prov] ?? prov;
   const list = ign[p] ?? ign[Object.keys(ign).find((k) => norm(k) === norm(p)) ?? ''];
@@ -109,15 +138,22 @@ const files = KINGDOM !== 'Animalia' ? readdirSync(work).filter((f) => /^especie
 const alias = existsSync(join(work, 'alias.json')) ? read(join(work, 'alias.json')) : {};
 // Las fichas vienen como lista (`especies`) o como objeto por id (las aves).
 const listOf = (d) => (Array.isArray(d.especies) ? d.especies : Object.values(d).filter((x) => x && typeof x === 'object' && x.id));
-const species = files.flatMap((f) => (existsSync(join(work, f)) ? listOf(read(join(work, f))) : [])).filter((s) => !alias[s.id]);
+// Otro país: las compartidas se buscan como en Argentina (con `nombre_gbif` de la ficha argentina, si lo tiene) y las nuevas por su nombre.
+const arFichas = () => {
+  const ar = join(work, '..');
+  const list = files.flatMap((f) => (existsSync(join(ar, f)) ? listOf(read(join(ar, f))) : []));
+  if (existsSync(join(ar, '..', 'invertebrados', 'especies.json'))) list.push(...read(join(ar, '..', 'invertebrados', 'especies.json')).especies);
+  return new Map(list.map((s) => [s.id, s]));
+};
+const species = CODE !== 'AR' ? (() => { const d = read(join(work, 'especies.json')); const ar = arFichas(); return [...d.compartidas.map((x) => ({ id: x.id, cientifico: x.cientifico_catalogo, nombre_gbif: ar.get(x.id)?.nombre_gbif })), ...d.nuevas.map((x) => ({ id: x.id_propuesto, cientifico: x.cientifico }))]; })() : files.flatMap((f) => (existsSync(join(work, f)) ? listOf(read(join(work, f))) : [])).filter((s) => !alias[s.id]);
 // Crustáceos y moluscos (carpeta hermana de la de fauna).
-if (KINGDOM === 'Animalia' && existsSync(join(work, '..', 'invertebrados', 'especies.json'))) species.push(...read(join(work, '..', 'invertebrados', 'especies.json')).especies);
+if (CODE === 'AR' && KINGDOM === 'Animalia' && existsSync(join(work, '..', 'invertebrados', 'especies.json'))) species.push(...read(join(work, '..', 'invertebrados', 'especies.json')).especies);
 // «ONLY=id1,id2»: recalcula solo esas fichas y las suma a la presencia.json que ya hay (las demás quedan como estaban; cada una
 // recalculada lleva su propia fecha de consulta).
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',').map((x) => x.trim()).filter(Boolean)) : null;
 if (only) species.splice(0, species.length, ...species.filter((s) => only.has(s.id)));
 const prev = only && existsSync(join(dir, 'presencia.json')) ? read(join(dir, 'presencia.json')) : null;
-const out = prev ?? { source: 'GBIF.org, registros con coordenadas en Argentina desde 1990, por departamento (GADM nivel 2)', date: new Date().toISOString().slice(0, 10), species: {} };
+const out = prev ?? { source: `GBIF.org, registros con coordenadas en ${CODE === 'AR' ? 'Argentina' : CODE} desde 1990, por ${CODE === 'AR' ? 'departamento' : 'provincia'} (GADM nivel 2)`, date: new Date().toISOString().slice(0, 10), species: {} };
 const unmatched = new Set();
 for (const sp of species) {
   // El nombre científico puede traer aclaraciones («Pecari tajacu (sinónimos: …)»): se usan las dos primeras palabras.
@@ -133,17 +169,17 @@ for (const sp of species) {
     console.warn(`${sp.id}: sin coincidencia en GBIF para «${name}»`);
     continue;
   }
-  const q = new URLSearchParams({ taxonKey: m.usageKey, country: 'AR', limit: '0', facet: 'gadmLevel2Gid', facetLimit: '700', hasGeospatialIssue: 'false', occurrenceStatus: 'PRESENT', year: `${SINCE},${new Date().getFullYear()}` });
+  const q = new URLSearchParams({ taxonKey: m.usageKey, country: CODE, limit: '0', facet: 'gadmLevel2Gid', facetLimit: '700', hasGeospatialIssue: 'false', occurrenceStatus: 'PRESENT', year: `${SINCE},${new Date().getFullYear()}` });
   const d = await get(`${API}/occurrence/search?${q}`);
   await sleep(250);
   const depts = {};
   for (const c of d.facets?.[0]?.counts ?? []) {
-    if (!c.name.startsWith('ARG.')) continue;
+    if (!c.name.startsWith(`${CFG.gadm}.`)) continue;
     const g = await gadmName(c.name);
     const hit = g.parent ? toIgn(g.parent, g.name) : null;
-    const split = g.parent ? SPLITS[`${PROV[g.parent] ?? g.parent}|${g.name}`] : undefined;
+    const split = g.parent ? (CODE === 'AR' ? SPLITS[`${PROV[g.parent] ?? g.parent}|${g.name}`] : CFG.splits[`${g.parent}|${g.name}`]) : undefined;
     if (split) {
-      const prov = PROV[g.parent] ?? g.parent;
+      const prov = CODE === 'AR' ? PROV[g.parent] ?? g.parent : toIgn(g.parent, split[0])?.[0];
       for (const dn of split) (depts[prov] ??= {})[dn] = (depts[prov][dn] ?? 0) + c.count;
       continue;
     }

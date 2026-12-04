@@ -27,3 +27,7 @@ Pesca (Sernapesca), plantas, hongos y fuego de Chile van en sesiones aparte.
 - **Caza:** las protegidas en Chile (coipo, culpeo, chingue, quique, puma, guanaco) no son cazables aunque en Argentina sí. Sin cupo: conejo, liebre, jabalí, ciervos exóticos, castor, visón, rata almizclera; chilla solo en Tierra del Fuego.
 - **Conflicto:** caiquén y canquén figuran cazables en el art. 5, pero la Ley 21.600 prohíbe cazar especies amenazadas. Hasta aclararlo, la app los muestra como no cazables, con la nota.
 - **Fotos nuevas:** Commons, muchas CC BY-SA, como las de Argentina (con crédito en la ficha).
+
+## Notas de la etapa 2
+
+- **2a, presencia (hecho 2026-12-04):** `COUNTRY=CL node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/fauna/chile` → `chile/gbif/presencia.json` (117 de 120 especies). GBIF ya separa Iquique y Tamarugal, y todos los nombres de GADM encontraron su provincia. Sin coincidencia en GBIF, igual que en Argentina: visón («Neogale vison»), almeja de río (género) y tábano (familia). Con 0 o 1 provincia: chinchilla y mosquito Aedes (registros sin provincia: Isla de Pascua), cuis chico (0 registros: revisar si está en Chile), paloma de alas blancas, chirihue y escorpión chileno (muy pocos registros), y las marinas.
