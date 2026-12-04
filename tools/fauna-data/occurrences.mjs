@@ -138,7 +138,8 @@ const files = KINGDOM !== 'Animalia' ? readdirSync(work).filter((f) => /^especie
 const alias = existsSync(join(work, 'alias.json')) ? read(join(work, 'alias.json')) : {};
 // Las fichas vienen como lista (`especies`) o como objeto por id (las aves).
 const listOf = (d) => (Array.isArray(d.especies) ? d.especies : Object.values(d).filter((x) => x && typeof x === 'object' && x.id));
-// Otro país: las compartidas se buscan como en Argentina (con `nombre_gbif` de la ficha argentina, si lo tiene) y las nuevas por su
+// Otro país: las compartidas se buscan como en Argentina (con `nombre_gbif` de la ficha argentina, si lo tiene, salvo que la lista del
+// país traiga el suyo: el escorpión de Chile se busca por la familia, Bothriuridae) y las nuevas por su
 // nombre, o por su `nombre_gbif` cuando el de la norma es viejo (GBIF cuenta aparte los registros cargados con un sinónimo).
 const arFichas = () => {
   const ar = join(work, '..');
@@ -146,7 +147,7 @@ const arFichas = () => {
   if (existsSync(join(ar, '..', 'invertebrados', 'especies.json'))) list.push(...read(join(ar, '..', 'invertebrados', 'especies.json')).especies);
   return new Map(list.map((s) => [s.id, s]));
 };
-const species = CODE !== 'AR' ? (() => { const d = read(join(work, 'especies.json')); const ar = arFichas(); return [...d.compartidas.map((x) => ({ id: x.id, cientifico: x.cientifico_catalogo, nombre_gbif: ar.get(x.id)?.nombre_gbif })), ...d.nuevas.map((x) => ({ id: x.id_propuesto, cientifico: x.cientifico, nombre_gbif: x.nombre_gbif }))]; })() : files.flatMap((f) => (existsSync(join(work, f)) ? listOf(read(join(work, f))) : [])).filter((s) => !alias[s.id]);
+const species = CODE !== 'AR' ? (() => { const d = read(join(work, 'especies.json')); const ar = arFichas(); return [...d.compartidas.map((x) => ({ id: x.id, cientifico: x.cientifico_catalogo, nombre_gbif: x.nombre_gbif ?? ar.get(x.id)?.nombre_gbif })), ...d.nuevas.map((x) => ({ id: x.id_propuesto, cientifico: x.cientifico, nombre_gbif: x.nombre_gbif }))]; })() : files.flatMap((f) => (existsSync(join(work, f)) ? listOf(read(join(work, f))) : [])).filter((s) => !alias[s.id]);
 // Crustáceos y moluscos (carpeta hermana de la de fauna).
 if (CODE === 'AR' && KINGDOM === 'Animalia' && existsSync(join(work, '..', 'invertebrados', 'especies.json'))) species.push(...read(join(work, '..', 'invertebrados', 'especies.json')).especies);
 // «ONLY=id1,id2»: recalcula solo esas fichas y las suma a la presencia.json que ya hay (las demás quedan como estaban; cada una
