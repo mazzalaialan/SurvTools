@@ -10,6 +10,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { simplifyRings } from '../lib/limits.mjs';
 
 const work = process.argv[2];
 if (!work) {
@@ -24,60 +25,9 @@ export const PROVINCE_CODE = {
   74: 'San Luis', 78: 'Santa Cruz', 82: 'Santa Fe', 86: 'Santiago del Estero', 90: 'Tucumán', 94: 'Tierra del Fuego',
 };
 
-/** Grados: ~1 km, alcanza para un mapa de una provincia en el celular. */
-const TOLERANCE = 0.01;
-/** Islas y anillos más chicos que esto (grados²) no se dibujan. */
-const MIN_AREA = 0.0004;
-const r3 = (n) => Math.round(n * 1000) / 1000;
-
-function perpDist([x, y], [x1, y1], [x2, y2]) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = dx * dx + dy * dy;
-  if (len === 0) return Math.hypot(x - x1, y - y1);
-  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len));
-  return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
-}
-
-function simplify(points, tolerance) {
-  if (points.length < 3) return points;
-  const keep = new Uint8Array(points.length);
-  keep[0] = keep[points.length - 1] = 1;
-  const stack = [[0, points.length - 1]];
-  while (stack.length) {
-    const [a, b] = stack.pop();
-    let max = 0;
-    let index = -1;
-    for (let i = a + 1; i < b; i++) {
-      const d = perpDist(points[i], points[a], points[b]);
-      if (d > max) [max, index] = [d, i];
-    }
-    if (max > tolerance) {
-      keep[index] = 1;
-      stack.push([a, index], [index, b]);
-    }
-  }
-  return points.filter((_, i) => keep[i]);
-}
-
-const area = (ring) =>
-  Math.abs(
-    ring.reduce((s, [x1, y1], i) => {
-      const [x2, y2] = ring[(i + 1) % ring.length];
-      return s + x1 * y2 - x2 * y1;
-    }, 0),
-  ) / 2;
-
 function rings(geometry) {
   const polys = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-  const all = polys.map((p) => p[0]);
-  const big = all.filter((r) => area(r) >= MIN_AREA);
-  // Un departamento hecho solo de islas chicas (p. ej. en el Delta) conserva al menos la más grande.
-  const keep = big.length ? big : [all.sort((a, b) => area(b) - area(a))[0]];
-  return keep
-    .map((r) => simplify(r, TOLERANCE))
-    .filter((r) => r.length >= 4)
-    .map((r) => r.flatMap(([lon, lat]) => [r3(lon), r3(lat)]));
+  return simplifyRings(polys.map((p) => p[0]));
 }
 
 const src = JSON.parse(readFileSync(join(work, 'ign', 'departamentos.json'), 'utf8'));

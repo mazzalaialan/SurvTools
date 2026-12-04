@@ -13,7 +13,7 @@ Punto 15 de `docs/PENDIENTES.md`: Chile como primer país de contenido, empezand
 ## Etapas
 
 - [x] **0. Fuentes y licencias** (hecho 2026-12-04: 89 compartidas, 31 nuevas, 14 a verificar; reglamento DS 5/1998, RCE, límites de la BCN; ver el final de `FUENTES-DE-DATOS.md`). (vikarg-investigador, sin código). Caza: Ley 19.473 y el reglamento del SAG (especies cazables, temporadas, cupos por región, permiso). Amenaza nacional: RCE (MMA). Límites de regiones y provincias, con su licencia. Lista de especies: compartidas, cazables y peligrosas. Salida en `~/vikarg-fishing-work/fauna/chile/`; resumen en `docs/FUENTES-DE-DATOS.md`.
-- [ ] **1. Límites:** `limites-CL.json` (regiones y provincias), con vecinos como en Argentina.
+- [x] **1. Límites:** `limites-CL.json` (regiones y provincias), con vecinos como en Argentina. Hecho 2026-12-04: `tools/fauna-data/limits-cl.mjs` (BCN, 16 regiones, 56 provincias, 312 KB, sin lo antártico al sur de 60°S); lector de shapefile en `tools/lib/shp.mjs` y geometría común en `tools/lib/limits.mjs` (Argentina verificada igual). Chiloé e Isla de Pascua sin vecinos (islas). La app todavía no lo usa (etapa 4).
 - [ ] **2. Generadores por país:** `occurrences.mjs` y los límites reciben el país; `build.mjs` arma el catálogo común con los dos países y escribe `fauna-AR.json` y `fauna-CL.json`. Una foto con un id existente no se pisa (si es distinta, el generador corta).
 - [ ] **3. Textos:** `habitat_distribucion` y `origen` al paquete del país (Argentina verificada igual campo por campo); textos de Chile nuevos; revisión de las demás fichas de especies presentes en Chile.
 - [ ] **4. App:** `CL` en `FAUNA_COUNTRIES`, mapa por país, caza por región y provincia (`levels`), trampas con la ley del país, textos es y en.
