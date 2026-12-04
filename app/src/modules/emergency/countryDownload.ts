@@ -1,11 +1,11 @@
 import { COUNTRIES, useSettings, type BrSector, type Country } from '@/core/settings/settings';
-import { PACK_PHOTO_DIRS, pendingPhotos, photosZip, removePackPhotos, syncPackPhotos, type PackPhotoDir } from '@/core/storage/packPhotos';
+import { PACK_PHOTO_DIRS, pendingPhotos, photosZip, removePackPhotos, syncPackPhotos, type PackPhotoDir, type WantedPhotos } from '@/core/storage/packPhotos';
 import { sectorFiles } from './sectors';
 import { fileStates, hasDataFile } from './dataFile';
 import { SERVICE_CATEGORIES } from './services';
 import sizes from './data-sizes.json';
 import { availablePacks, geologyFile } from '@/modules/layers/geology';
-import { FAUNA_CATALOG } from '@/modules/fauna/fauna';
+import { FAUNA_CATALOG, faunaPhotoNames } from '@/modules/fauna/fauna';
 
 /**
  * Qué se baja para usar un país sin conexión, cuánto falta y si conviene bajarlo solo o preguntar antes.
@@ -120,23 +120,43 @@ async function packState(all: string[], force: boolean): Promise<{ state: PackSt
   return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0) + photos.bytes, total: all.reduce((n, f) => n + fileBytes(f), 0) + zips };
 }
 
+/**
+ * Qué fotos de una carpeta se bajan: en Fauna, las de las especies de los paquetes de fauna guardados (de todos los países, sin repetir
+ * las compartidas); en las demás carpetas, todas (`null`). Si no se puede saber, todas.
+ */
+async function wantedPhotos(dir: PackPhotoDir): Promise<WantedPhotos> {
+  if (dir !== 'fauna') return null;
+  const names = await faunaPhotoNames().catch(() => null);
+  return names?.size ? names : null;
+}
+
 /** Las carpetas de fotos de estos archivos que tienen algo para bajar (o borrar), y cuánto pesa lo que falta. */
 export async function pendingPhotosOf(files: string[]): Promise<{ dirs: PackPhotoDir[]; bytes: number }> {
   const dirs = photoDirsOf(files);
-  const p = await Promise.all(dirs.map((d) => pendingPhotos(d)));
+  const p = await Promise.all(dirs.map(async (d) => pendingPhotos(d, await wantedPhotos(d))));
   return { dirs: dirs.filter((_, i) => p[i]!.names.length || p[i]!.removed.length), bytes: p.reduce((n, x) => n + x.bytes, 0) };
 }
 
 /** Baja las fotos de un paquete que falten o hayan cambiado (solo esas; la primera vez, el ZIP entero). Devuelve cuántas bajó. */
 export async function downloadPhotosOf(files: string[]): Promise<number> {
   let n = 0;
-  for (const d of photoDirsOf(files)) n += await syncPackPhotos(d);
+  for (const d of photoDirsOf(files)) n += await syncPackPhotos(d, await wantedPhotos(d));
   return n;
 }
 
-/** Borra las fotos guardadas de un paquete. */
+/**
+ * Borra las fotos guardadas de un paquete (llamarla después de borrar sus datos). En Fauna quedan las que todavía usan los paquetes de
+ * otros países; si no se puede saber cuáles, no se borra ninguna.
+ */
 export async function removePhotosOf(files: string[]): Promise<void> {
-  for (const d of photoDirsOf(files)) await removePackPhotos(d);
+  for (const d of photoDirsOf(files)) {
+    if (d !== 'fauna') {
+      await removePackPhotos(d);
+      continue;
+    }
+    const keep = await faunaPhotoNames().catch(() => null);
+    if (keep) await removePackPhotos(d, keep);
+  }
 }
 
 const SIZES = sizes as Record<string, number>;

@@ -45,11 +45,23 @@ async function storedPhotos(dir: PackPhotoDir): Promise<PhotoList> {
 const saveStored = (cache: Cache, dir: PackPhotoDir, list: PhotoList) => cache.put(storedUrl(dir), new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } }));
 
 /**
- * Qué falta bajar de una carpeta: las fotos nuevas o cambiadas (por su huella) y su peso, y las que ya no están. La primera vez, o si
- * falta casi todo, el ZIP entero (`full`).
+ * Las fotos que se quieren de una carpeta: las que nombran los paquetes bajados (Fauna: las de las especies de cada país, así dos países
+ * que comparten el puma lo bajan una vez). `null`: todas las de la carpeta (Plantas, Hongos, Pesca, que todavía no se separan por país).
  */
-export async function pendingPhotos(dir: PackPhotoDir): Promise<{ full: boolean; names: string[]; removed: string[]; bytes: number }> {
+export type WantedPhotos = ReadonlySet<string> | null;
+
+/** Las fotos de esta versión que se quieren (todas, o las pedidas que existen). */
+const wantedOf = (dir: PackPhotoDir, wanted: WantedPhotos): PhotoList => {
   const cur = currentPhotos(dir);
+  return wanted ? Object.fromEntries(Object.entries(cur).filter(([n]) => wanted.has(n))) : cur;
+};
+
+/**
+ * Qué falta bajar de una carpeta: las fotos pedidas nuevas o cambiadas (por su huella) y su peso, y las guardadas que ya no están o que
+ * ya no se piden. La primera vez, o si falta casi todo, el ZIP entero (`full`; de él se guardan solo las pedidas).
+ */
+export async function pendingPhotos(dir: PackPhotoDir, wanted: WantedPhotos = null): Promise<{ full: boolean; names: string[]; removed: string[]; bytes: number }> {
+  const cur = wantedOf(dir, wanted);
   const st = await storedPhotos(dir);
   const names = Object.keys(cur).filter((n) => st[n]?.[0] !== cur[n]![0]);
   const removed = Object.keys(st).filter((n) => !cur[n]);
@@ -126,20 +138,20 @@ async function fetchPhoto(dir: PackPhotoDir, name: string): Promise<Uint8Array> 
 
 /**
  * Deja al día las fotos de un paquete: la primera vez baja el ZIP entero; después, solo las fotos nuevas o cambiadas, de a una, y borra
- * las que ya no están. Devuelve cuántas fotos bajó.
+ * las que ya no están o ya no se piden. Devuelve cuántas fotos bajó.
  */
-export async function syncPackPhotos(dir: PackPhotoDir): Promise<number> {
+export async function syncPackPhotos(dir: PackPhotoDir, wanted: WantedPhotos = null): Promise<number> {
   if (!('caches' in globalThis)) return 0;
-  const p = await pendingPhotos(dir);
+  const p = await pendingPhotos(dir, wanted);
   if (!p.names.length && !p.removed.length) return 0;
   const cache = await caches.open(PHOTO_CACHE);
-  const cur = currentPhotos(dir);
+  const cur = wantedOf(dir, wanted);
   const list = await storedPhotos(dir);
   let n = 0;
   if (p.full) {
     const files = unzipSync(await fetchZip(dir));
     for (const [name, bytes] of Object.entries(files)) {
-      if (!bytes.length || name.endsWith('/')) continue;
+      if (!bytes.length || name.endsWith('/') || (wanted && !cur[name])) continue;
       await putPhoto(cache, dir, name, bytes);
       if (cur[name]) list[name] = cur[name];
       n++;
@@ -163,10 +175,25 @@ export async function syncPackPhotos(dir: PackPhotoDir): Promise<number> {
   return n;
 }
 
-/** Borra las fotos guardadas de un paquete. */
-export async function removePackPhotos(dir: PackPhotoDir): Promise<void> {
+/**
+ * Borra las fotos guardadas de un paquete. Con `keep` (las que todavía piden otros paquetes bajados, p. ej. las especies de fauna que
+ * comparte otro país), borra solo las demás.
+ */
+export async function removePackPhotos(dir: PackPhotoDir, keep: WantedPhotos = null): Promise<void> {
   if (!('caches' in globalThis)) return;
   const cache = await caches.open(PHOTO_CACHE);
+  if (keep?.size) {
+    // Solo se borra lo que sobra: no se baja nada.
+    const list = await storedPhotos(dir);
+    for (const name of Object.keys(list))
+      if (!keep.has(name)) {
+        await cache.delete(photoUrl(dir, name));
+        delete list[name];
+      }
+    await saveStored(cache, dir, list);
+    forgetResolved(dir);
+    return;
+  }
   const prefix = new URL(`${base()}${dir}/`, location.href).href;
   for (const req of await cache.keys()) if (req.url.startsWith(prefix)) await cache.delete(req);
   forgetResolved(dir);

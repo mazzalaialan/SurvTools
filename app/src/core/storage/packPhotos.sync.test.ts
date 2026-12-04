@@ -14,7 +14,7 @@ function fakeCaches() {
   const cache = {
     match: async (url: string) => (store.has(url) ? new Response(store.get(url)!) : undefined),
     put: async (url: string, res: Response) => void store.set(url, await res.text()),
-    delete: async (url: string) => store.delete(url),
+    delete: async (req: string | { url: string }) => store.delete(typeof req === 'string' ? req : req.url),
     keys: async () => [...store.keys()].map((url) => ({ url })),
   };
   vi.stubGlobal('caches', { open: async () => cache });
@@ -115,5 +115,33 @@ describe('fotos de un paquete: solo lo que falta', () => {
     expect(asked).toEqual(['https://srv.test/fauna/b.webp', photo('b.webp'), 'https://srv.test/fauna/c.webp']);
     expect(store.get(photo('b.webp'))).toBe('B-nueva');
     expect(store.get(photo('c.webp'))).toBe('C');
+  });
+
+  it('solo las fotos que piden los paquetes: del ZIP guarda esas, suelta las que faltan y borra las que nadie pide', async () => {
+    const store = fakeCaches();
+    manifest.fauna = { 'puma.webp': ['h1', 1000], 'guanaco.webp': ['h2', 1000], 'yacare.webp': ['h3', 1000] };
+    let asked = fakeNet({ 'puma.webp': 'P', 'guanaco.webp': 'G', 'yacare.webp': 'Y' });
+    const { syncPackPhotos, pendingPhotos, removePackPhotos } = await import('./packPhotos');
+    // Un país con puma y guanaco: la primera vez, el ZIP, pero se guardan solo esas dos.
+    const chile = new Set(['puma.webp', 'guanaco.webp']);
+    expect(await syncPackPhotos('fauna', chile)).toBe(2);
+    expect(store.has(photo('yacare.webp'))).toBe(false);
+    expect(await pendingPhotos('fauna', chile)).toEqual({ full: false, names: [], removed: [], bytes: 0 });
+    // Se suma otro país que comparte el puma: baja solo el yacaré, suelto (el puma ya está).
+    const ambos = new Set([...chile, 'yacare.webp']);
+    expect(await pendingPhotos('fauna', ambos)).toEqual({ full: false, names: ['yacare.webp'], removed: [], bytes: 1000 });
+    asked = fakeNet({ 'puma.webp': 'P', 'guanaco.webp': 'G', 'yacare.webp': 'Y' });
+    expect(await syncPackPhotos('fauna', ambos)).toBe(1);
+    expect(asked.map((u) => u.split('/').pop())).toEqual(['yacare.webp']);
+    // Se borra el primer país: queda lo que usa el otro (puma y yacaré), sin bajar nada.
+    asked = fakeNet({});
+    await removePackPhotos('fauna', new Set(['puma.webp', 'yacare.webp']));
+    expect(asked).toHaveLength(0);
+    expect(store.has(photo('guanaco.webp'))).toBe(false);
+    expect(store.get(photo('puma.webp'))).toBe('P');
+    expect(await pendingPhotos('fauna', new Set(['puma.webp', 'yacare.webp']))).toEqual({ full: false, names: [], removed: [], bytes: 0 });
+    // Sin ningún paquete: se borra todo.
+    await removePackPhotos('fauna', new Set());
+    expect([...store.keys()].filter((k) => k.endsWith('.webp'))).toEqual([]);
   });
 });

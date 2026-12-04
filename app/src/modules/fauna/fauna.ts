@@ -194,6 +194,24 @@ export function loadFaunaData(country: Country): Promise<FaunaData | null> {
   return p;
 }
 
+/**
+ * Las fotos que nombran los paquetes de fauna guardados, de todos los países: son las que se bajan (core/storage/packPhotos.ts). Una
+ * especie que está en dos países tiene una sola foto y se baja una vez. `null` si algún paquete guardado no se pudo leer (entonces no
+ * se sabe cuáles hacen falta y no se filtra ni se borra nada).
+ */
+export async function faunaPhotoNames(): Promise<Set<string> | null> {
+  // Se relee lo guardado: el paquete pudo haberse actualizado recién (especies nuevas).
+  forgetLoadedFauna();
+  const out = new Set<string>();
+  for (const c of FAUNA_COUNTRIES) {
+    if (!(await hasFaunaData(c))) continue;
+    const d = await loadFaunaData(c);
+    if (!d) return null;
+    for (const sp of d.species) if (sp.image) out.add(sp.image);
+  }
+  return out;
+}
+
 /** Color del mapa para cada estado (variables del tema; el rojo es para «prohibida», el naranja para «judicializada»). */
 export const STATUS_COLOR: Record<ProvinceStatus, string> = {
   vigente: 'var(--ok)',
