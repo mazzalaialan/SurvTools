@@ -5,7 +5,7 @@ import { fileStates, hasDataFile } from './dataFile';
 import { SERVICE_CATEGORIES } from './services';
 import sizes from './data-sizes.json';
 import { availablePacks, geologyFile } from '@/modules/layers/geology';
-import { FAUNA_CATALOG } from '@/modules/fauna/fauna';
+import { FAUNA_CATALOG, FAUNA_COUNTRIES } from '@/modules/fauna/fauna';
 import { FISH_CATALOG } from '@/modules/fishing/fishing';
 import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
@@ -69,7 +69,8 @@ export const isSharedPackFile = (file: string): boolean => file.endsWith('-espec
  * paquete del país (`fauna-<país>.json`), el catálogo común de fichas y los límites del país.
  */
 export function faunaFiles(country: Country): string[] {
-  return fileBytes(`fauna-${country}.json`) > 0 ? [FAUNA_CATALOG, `fauna-${country}.json`, ...limitsOf(country)] : [];
+  // Solo los países habilitados en Fauna: un paquete en preparación (en el índice pero sin sus fichas) no se ofrece para bajar.
+  return FAUNA_COUNTRIES.includes(country) && fileBytes(`fauna-${country}.json`) > 0 ? [FAUNA_CATALOG, `fauna-${country}.json`, ...limitsOf(country)] : [];
 }
 
 /** Cómo está el paquete de fauna de un país (null si el país no tiene). */
