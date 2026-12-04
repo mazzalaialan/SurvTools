@@ -73,11 +73,28 @@ export interface Wood {
 export interface WoodRegion {
   id: string;
   name: string;
-  /** Provincias que entran en la región (para elegir la de tu ubicación). */
+  /** Provincias argentinas que entran en la región (para elegir la de tu ubicación). */
   provinces: string[];
+  /**
+   * Regiones de otros países con el mismo monte, como «CL:La Araucanía» (las leñas van por ecorregión, no por país; los nombres son los del
+   * mapa base y se repiten entre países: Misiones, Río Negro, Amazonas).
+   */
+  areas?: string[];
   context?: string;
   woods: Wood[];
   tinder: Wood[];
+}
+
+/** Lo que cambia por país fuera de Argentina (Argentina usa `law`, `parks`, `seasons`, `nationalPhones` y `provinces`). */
+export interface CountryFire {
+  /** Quién fija las reglas de fuego y combate los incendios forestales. */
+  authority: Item;
+  law: Item[];
+  parks: Item[];
+  seasons?: { region: string; provinces: string[]; months: string }[];
+  phones: Phone[];
+  /** Primer paso de «si se escapa tu fuego» (el de Argentina nombra sus números). */
+  escapedCall?: Item;
 }
 
 export interface FireData {
@@ -113,7 +130,11 @@ export interface FireData {
   escaped: Item[];
   /** Si te alcanza un incendio: lo oficial y lo complementario sin revisar por un brigadista (se muestra con aviso, decisión del dueño). */
   wildfire: { official: Item[]; unreviewed: Item[] };
+  /** Normas, temporadas y teléfonos de los demás países, donde hay fuente (docs/investigaciones/cobertura-por-pais.md, punto 2). */
+  countries?: Partial<Record<string, CountryFire>>;
 }
+
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Minutos de hervor para una altura (m): el CDC da 1 minuto y 3 por encima de unos 2000 m; sin altura, el más largo. */
 export function boilMinutes(byAltitude: FireData['boil']['byAltitude'], altitudeM: number | null): number {
@@ -122,11 +143,18 @@ export function boilMinutes(byAltitude: FireData['boil']['byAltitude'], altitude
   return hit ? hit.minutes : Math.max(...byAltitude.map((b) => b.minutes));
 }
 
-/** La región de leñas de una provincia (por nombre), o null. */
-export function regionOf(regions: WoodRegion[], province: string | null): WoodRegion | null {
+/** La región de leñas de una provincia (por nombre) del país, o null. Fuera de Argentina se busca en `areas` («CL:La Araucanía»). */
+export function regionOf(regions: WoodRegion[], province: string | null, country = 'AR'): WoodRegion | null {
   if (!province) return null;
-  const p = province.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  return regions.find((r) => r.provinces.some((x) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() === p)) ?? null;
+  const p = fold(province);
+  if (country === 'AR') return regions.find((r) => r.provinces.some((x) => fold(x) === p)) ?? null;
+  const key = `${country}:${p}`;
+  return regions.find((r) => r.areas?.some((x) => fold(x) === key.toLowerCase())) ?? null;
+}
+
+/** Las normas y teléfonos de un país que no es Argentina, si están cargados. */
+export function countryFire(data: FireData, country: string): CountryFire | undefined {
+  return country === 'AR' ? undefined : data.countries?.[country];
 }
 
 /** Las 24 provincias argentinas, para elegir la tuya (aunque no tenga reglas cargadas, sirve para la región de leñas y la temporada). */
@@ -134,8 +162,6 @@ export const AR_PROVINCES = [
   'Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Ciudad de Buenos Aires', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja',
   'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán',
 ];
-
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** Las reglas y teléfonos cargados de una provincia (por nombre), si los hay. */
 export function provinceFire(data: FireData, name: string): ProvinceFire | undefined {
@@ -157,12 +183,12 @@ function inRing(lon: number, lat: number, r: number[]): boolean {
 }
 
 /**
- * La provincia argentina donde cae un punto, con los contornos del mapa base que viene en la app (Natural Earth, sin conexión y sin
- * paquete): `null` fuera de Argentina. Los agujeros (anillos dentro de otro) se cuentan con la regla par-impar.
+ * La provincia (región, estado o departamento) del país donde cae un punto, con los contornos del mapa base que viene en la app (Natural
+ * Earth, sin conexión y sin paquete): `null` fuera de ese país. Los agujeros (anillos dentro de otro) se cuentan con la regla par-impar.
  */
-export function provinceAt(regions: { country: string; name: string; rings: number[][] }[], lat: number, lon: number): string | null {
+export function provinceAt(regions: { country: string; name: string; rings: number[][] }[], lat: number, lon: number, country = 'AR'): string | null {
   for (const r of regions) {
-    if (r.country !== 'AR' || r.name === 'Islas Malvinas') continue;
+    if (r.country !== country || r.name === 'Islas Malvinas') continue;
     let n = 0;
     for (const ring of r.rings) if (inRing(lon, lat, ring)) n++;
     if (n % 2 === 1) return r.name;

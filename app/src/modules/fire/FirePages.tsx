@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { Flame, LocateFixed, Phone as PhoneIcon, TriangleAlert, MountainSnow } from 'lucide-react';
@@ -10,7 +10,7 @@ import { currentPosition } from '@/core/geo/useGeolocation';
 import es from './fire-AR.json';
 import en from './fire-en.json';
 import pt from './fire-pt.json';
-import { AR_PROVINCES, boilMinutes, provinceAt, provinceFire, regionOf, type FireData, type Phone, type Technique } from './fire';
+import { AR_PROVINCES, boilMinutes, countryFire, provinceAt, provinceFire, regionOf, type FireData, type Item, type Phone, type Technique } from './fire';
 import { loadGeoData } from '@/modules/weathermap/geo';
 import { FireFigure } from './FireFigure';
 import { useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
@@ -21,6 +21,38 @@ function useFireData(): FireData {
   const { i18n } = useTranslation();
   const l = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('pt') ? 'pt' : 'es';
   return BY_LANG[l];
+}
+
+/** El país de Ajustes: Fuego muestra sus normas, regiones y teléfonos. */
+const useFireCountry = () => useSettings((s) => s.settings.country);
+
+/**
+ * La provincia (región, estado o departamento) elegida, si es del país de Ajustes. Fuera de Argentina se guarda con el país adelante
+ * («CL:La Araucanía»): los nombres se repiten entre países (Misiones, Río Negro, Amazonas) y las provincias argentinas ya guardadas sin
+ * prefijo siguen valiendo.
+ */
+function useFireProvince(): string {
+  const country = useFireCountry();
+  const value = useSettings((s) => s.settings.fireProvince);
+  if (country === 'AR') return value.includes(':') ? '' : value;
+  return value.startsWith(`${country}:`) ? value.slice(country.length + 1) : '';
+}
+
+/** Las provincias del país para elegir: las 24 argentinas fijas; las de los demás, del mapa base que viene en la app. */
+function useProvinceNames(country: string): string[] {
+  const [names, setNames] = useState<{ country: string; list: string[] } | null>(null);
+  useEffect(() => {
+    if (country === 'AR') return;
+    let alive = true;
+    void loadGeoData().then((geo) => {
+      if (alive) setNames({ country, list: geo.regions.filter((r) => r.country === country).map((r) => r.name).sort((a, b) => a.localeCompare(b, 'es')) });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [country]);
+  if (country === 'AR') return AR_PROVINCES;
+  return names?.country === country ? names.list : [];
 }
 
 /** «103 (Protección Civil)» → «tel:103». */
@@ -55,27 +87,30 @@ export function FireNotice() {
  */
 function ProvincePicker() {
   const { t } = useTranslation();
-  const value = useSettings((s) => s.settings.fireProvince);
+  const country = useFireCountry();
+  const value = useFireProvince();
+  const names = useProvinceNames(country);
   const update = useSettings((s) => s.update);
+  const save = (name: string) => update({ fireProvince: name && country !== 'AR' ? `${country}:${name}` : name });
   const [state, setState] = useState<'idle' | 'busy' | 'outside' | 'error'>('idle');
   const locate = () => {
     setState('busy');
     void Promise.all([currentPosition(), loadGeoData()])
       .then(([fix, geo]) => {
-        const name = provinceAt(geo.regions, fix.lat, fix.lon);
+        const name = provinceAt(geo.regions, fix.lat, fix.lon, country);
         if (!name) return setState('outside');
         setState('idle');
-        return update({ fireProvince: name });
+        return save(name);
       })
       .catch(() => setState('error'));
   };
   return (
     <div className="stack" style={{ gap: 'var(--sp-1)' }}>
       <label className="field">
-        <span>{t('fire.province')}</span>
-        <select className="select" value={value} onChange={(e) => void update({ fireProvince: e.target.value })} data-testid="fire-province">
+        <span>{t(`fire.provinceOf.${country}`)}</span>
+        <select className="select" value={names.includes(value) ? value : ''} onChange={(e) => void save(e.target.value)} data-testid="fire-province">
           <option value="">{t('fire.provinceNone')}</option>
-          {AR_PROVINCES.map((n) => (
+          {names.map((n) => (
             <option key={n} value={n}>
               {n}
             </option>
@@ -85,7 +120,7 @@ function ProvincePicker() {
       <button className="btn" type="button" onClick={locate} disabled={state === 'busy'} data-testid="fire-locate">
         <LocateFixed size={16} aria-hidden /> {state === 'busy' ? t('fire.locating') : t('fire.useLocation')}
       </button>
-      {state === 'outside' && <p className="hint">{t('fire.outside')}</p>}
+      {state === 'outside' && <p className="hint">{t('fire.outside', { country: t(`country.${country}`) })}</p>}
       {state === 'error' && <p className="hint">{t('fire.locateFail')}</p>}
     </div>
   );
@@ -113,8 +148,9 @@ export function FireCall() {
   const { t } = useTranslation();
   const help = useCountryHelp();
   const data = useFireData();
-  const provName = useSettings((s) => s.settings.fireProvince);
-  const prov = provinceFire(data, provName);
+  const country = useFireCountry();
+  const provName = useFireProvince();
+  const prov = country === 'AR' ? provinceFire(data, provName) : undefined;
   return (
     <section className="fauna-warning fungi-emergency" data-status="prohibida" aria-labelledby="fire-call-title" data-testid="fire-call">
       <h2 id="fire-call-title" className="fauna-bite-title">
@@ -253,7 +289,9 @@ export function FireTechniquePage() {
 export function FireBeforePage() {
   const { t } = useTranslation();
   const data = useFireData();
-  const provName = useSettings((s) => s.settings.fireProvince);
+  const country = useFireCountry();
+  const provName = useFireProvince();
+  if (country !== 'AR') return <FireBeforeCountry />;
   const prov = provinceFire(data, provName);
   const season = provName ? data.seasons.find((s) => s.provinces.includes(provName)) : null;
   const items = [data.triangle, ...data.place, ...data.law, ...data.parks, ...(prov?.rules ?? [])];
@@ -287,6 +325,63 @@ export function FireBeforePage() {
           ))}
         </ul>
       </Collapsible>
+      <FireBasics />
+    </Page>
+  );
+}
+
+/**
+ * «¿Se puede hacer fuego?» fuera de Argentina: la autoridad, la ley, las áreas protegidas y la temporada del país donde hay fuente; si no,
+ * un aviso neutro para preguntar en el lugar (antes se mostraban las normas argentinas a todos).
+ */
+function FireBeforeCountry() {
+  const { t } = useTranslation();
+  const data = useFireData();
+  const country = useFireCountry();
+  const provName = useFireProvince();
+  const cf = countryFire(data, country);
+  const name = t(`country.${country}`);
+  const season = cf?.seasons && provName ? cf.seasons.find((s) => s.provinces.includes(provName)) : null;
+  const items = [data.triangle, ...data.place, ...(cf ? [cf.authority, ...cf.law, ...cf.parks] : [])];
+  return (
+    <Page title={t('modules.fireBefore.title')} src={[...srcOf(items), ...srcOf(data.materials)]}>
+      <h2 className="section-title">{t('fire.canI')}</h2>
+      <ProvincePicker />
+      {cf ? (
+        <>
+          <Items items={[cf.authority]} testId="fire-country-authority" />
+          {season && <p data-testid="fire-season">{t('fire.season', { months: season.months, region: season.region })}</p>}
+          <h3>{t('fire.protectedAreas')}</h3>
+          <Items items={cf.parks} />
+          <Collapsible id="fire-law" title={t('fire.countryLaw', { country: name })}>
+            <Items items={cf.law} testId="fire-country-law" />
+            {cf.seasons && (
+              <ul className="hint">
+                {cf.seasons.map((s) => (
+                  <li key={s.region}>
+                    {s.region}: {s.months}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Collapsible>
+        </>
+      ) : (
+        <p className="hint" data-testid="fire-no-country-rules">
+          {t('fire.noCountryRules', { country: name })}
+        </p>
+      )}
+      <FireBasics />
+    </Page>
+  );
+}
+
+/** Lo universal de «Antes de encender» (FM 3-05.70 y CDC): el lugar, el triángulo del fuego y los materiales. */
+function FireBasics() {
+  const { t } = useTranslation();
+  const data = useFireData();
+  return (
+    <>
       <h2 className="section-title">{t('fire.place')}</h2>
       <Items items={data.place} testId="fire-place" />
       <h2 className="section-title">{t('fire.triangle')}</h2>
@@ -302,7 +397,7 @@ export function FireBeforePage() {
           <span className="hint">{t('fire.examples', { list: m.examples.join(', ') })}</span>
         </div>
       ))}
-    </Page>
+    </>
   );
 }
 
@@ -335,13 +430,17 @@ export function FireConditionsPage() {
 export function FireWoodPage() {
   const { t } = useTranslation();
   const data = useFireData();
-  const provName = useSettings((s) => s.settings.fireProvince);
+  const country = useFireCountry();
+  const provName = useFireProvince();
   const [pickFor, setPickFor] = useState<{ province: string; id: string }>({ province: '', id: '' });
   // Una región elegida a mano vale hasta que cambie la provincia (por la ubicación o el selector).
   const pick = pickFor.province === provName ? pickFor.id : '';
   const setPick = (id: string) => setPickFor({ province: provName, id });
-  const auto = regionOf(data.regions, provName || null);
+  const auto = regionOf(data.regions, provName || null, country);
   const region = data.regions.find((r) => r.id === pick) ?? auto ?? data.regions[0]!;
+  // Fuera de Argentina, una zona sin monte parecido cargado (Amazonía, Cerrado, Mata Atlántica, altiplano) lo avisa en vez de mostrar
+  // la Patagonia como si fuera la suya.
+  const noMatch = country !== 'AR' && !!provName && !auto && !pick;
   return (
     <Page title={t('modules.fireWood.title')} src={[...srcOf(data.woodRules), ...srcOf(region.woods), ...srcOf(region.tinder), ...srcOf(data.noBurn)]}>
       <Items items={data.woodRules} />
@@ -361,6 +460,11 @@ export function FireWoodPage() {
           ))}
         </select>
       </label>
+      {noMatch && (
+        <p className="hint" data-testid="fire-no-wood-region">
+          {t('fire.noWoodRegion')}
+        </p>
+      )}
       {region.context && <p className="hint">{region.context}</p>}
       <h2 className="section-title">{t('fire.woods')}</h2>
       <ul className="fire-items" data-testid="fire-woods">
@@ -491,23 +595,36 @@ export function FireUsesPage() {
 export function FireEmergencyPage() {
   const { t } = useTranslation();
   const data = useFireData();
-  const provName = useSettings((s) => s.settings.fireProvince);
-  const prov = provinceFire(data, provName);
-  const all = [...data.escaped, ...data.wildfire.official, ...data.wildfire.unreviewed, ...data.nationalPhones];
-  const phones = useMemo(() => data.nationalPhones, []);
+  const country = useFireCountry();
+  const help = useCountryHelp();
+  const provName = useFireProvince();
+  const prov = country === 'AR' ? provinceFire(data, provName) : undefined;
+  const cf = countryFire(data, country);
+  // El primer paso de «si se escapa» nombra los números argentinos: en otro país va el de su autoridad o uno neutro con sus números.
+  const escaped = useMemo<Item[]>(() => {
+    if (country === 'AR') return data.escaped;
+    const call: Item = cf?.escapedCall ?? { text: t('fire.escapedCall', { fire: help.fire, emergency: help.emergency }), conf: 'oficial', src: [] };
+    return [call, ...data.escaped.slice(1)];
+  }, [country, data, cf, help.fire, help.emergency, t]);
+  const phones = country === 'AR' ? data.nationalPhones : (cf?.phones ?? []);
+  const all = [...escaped, ...data.wildfire.official, ...data.wildfire.unreviewed, ...phones];
   return (
     <Page title={t('modules.fireEmergency.title')} src={srcOf(all)}>
       <FireCall />
       <h2 className="section-title">{t('fire.escaped')}</h2>
-      <Items items={data.escaped} testId="fire-escaped" />
+      <Items items={escaped} testId="fire-escaped" />
       <h2 className="section-title">{t('fire.wildfire')}</h2>
       <Items items={data.wildfire.official} testId="fire-wildfire" />
       <div className="fauna-warning" data-status="vieja" role="note" data-testid="fire-unreviewed">
         <TriangleAlert size={18} aria-hidden /> {t('fire.unreviewed')}
       </div>
       <Items items={data.wildfire.unreviewed} />
-      <h2 className="section-title">{t('fire.phones')}</h2>
-      <PhoneList phones={phones} testId="fire-national-phones" />
+      {phones.length > 0 && (
+        <>
+          <h2 className="section-title">{t('fire.phones')}</h2>
+          <PhoneList phones={phones} testId="fire-national-phones" />
+        </>
+      )}
       <ProvincePicker />
       {prov && (
         <>

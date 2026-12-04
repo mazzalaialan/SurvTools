@@ -48,6 +48,25 @@ describe('Fuego', () => {
     expect(AR_PROVINCES).toHaveLength(24);
   });
 
+  it('fuera de Argentina: la región del país según la ubicación y las leñas por zona, sin confundir nombres repetidos', async () => {
+    const geo = (await import('@/modules/weathermap/geo-data.json')).default as { regions: { country: string; name: string; rings: number[][] }[] };
+    expect(provinceAt(geo.regions, -34.9011, -56.1645, 'UY')).toBe('Montevideo');
+    expect(provinceAt(geo.regions, -39.8142, -73.2459, 'CL')).toBe('Los Ríos'); // Valdivia
+    expect(provinceAt(geo.regions, -41.1335, -71.3103, 'CL')).toBeNull(); // Bariloche no es Chile
+    // Valdivia: bosque de Nothofagus, como la Patagonia andina; Paraguay y Uruguay, como el Litoral.
+    expect(regionOf(data.regions, 'Los Ríos', 'CL')?.id).toBe('patagonia-andina');
+    expect(regionOf(data.regions, 'Misiones', 'PY')?.id).toBe('nea-litoral');
+    expect(regionOf(data.regions, 'Rio Negro', 'UY')?.id).toBe('nea-litoral');
+    // Río Negro de Argentina sigue siendo la Patagonia, y un nombre argentino no vale en otro país.
+    expect(regionOf(data.regions, 'Río Negro')?.id).not.toBe('nea-litoral');
+    expect(regionOf(data.regions, 'Neuquén', 'CL')).toBeNull();
+    // Sin monte parecido cargado (Amazonía, Cerrado): ninguna.
+    expect(regionOf(data.regions, 'Amazonas', 'BR')).toBeNull();
+    // Cada zona asignada existe en el mapa base con ese nombre.
+    const names = new Set(geo.regions.map((r) => `${r.country}:${r.name}`));
+    for (const a of data.regions.flatMap((r) => r.areas ?? [])) expect(names.has(a), a).toBe(true);
+  });
+
   // Los 16 dibujos van en la primera versión publicada (decisión del dueño).
   it('cada técnica tiene su dibujo', () => {
     const missing = [...data.lays, ...data.methods].map((x) => x.id).filter((id) => !hasFireFigure(id));
