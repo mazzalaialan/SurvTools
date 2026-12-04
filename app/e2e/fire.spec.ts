@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openContinent } from './countryPicker';
 
 // Sección Fuego (pedido del dueño, 2026-11-30): datos dentro de la app (sin paquete), aviso fijo y llamada, provincia elegida con sus
 // teléfonos, técnicas paso a paso, apagar como lista y el hervido según la altura.
@@ -58,3 +59,37 @@ test('fuego: aviso y llamada, provincia con sus teléfonos, una fogata paso a pa
   await expect(page.getByTestId('fire-translation')).toContainText('Tradução automática');
   await expect(page.getByTestId('fire-out-steps')).toContainText('água');
 });
+
+// Fuera de Argentina (pedido del dueño, punto 15 de PENDIENTES): con Chile en Ajustes y el GPS en Valdivia, la región es Los Ríos, salen
+// las normas de CONAF y no las argentinas, la leña es la del bosque de Nothofagus y «si se escapa» llama a los números de Chile.
+test.describe('fuego en Chile', () => {
+  test.use({ geolocation: { latitude: -39.8142, longitude: -73.2459 }, permissions: ['geolocation'] });
+  test('fuego en Chile: región por ubicación, normas de CONAF, leña del sur y números del país', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+    await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Crear bóveda' }).click();
+    await page.getByLabel('Ya la anoté en un lugar seguro').check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
+    await page.goto('/#/settings');
+    await openContinent(page);
+    await page.getByRole('group', { name: 'País' }).getByRole('button', { name: 'Chile', exact: true }).click();
+
+    await page.goto('/#/fire/before');
+    await expect(page.getByText('Tu región', { exact: true })).toBeVisible();
+    await page.getByTestId('fire-locate').click();
+    await expect(page.getByTestId('fire-province')).toHaveValue('Los Ríos');
+    await expect(page.getByTestId('fire-country-authority')).toContainText('CONAF');
+    await expect(page.locator('main')).not.toContainText('Ley 26.815');
+
+    await page.goto('/#/fire/wood');
+    await expect(page.getByTestId('fire-region')).toHaveValue('patagonia-andina');
+
+    await page.goto('/#/fire/emergency');
+    await expect(page.getByTestId('fire-escaped')).toContainText('130');
+    await expect(page.getByTestId('fire-escaped')).not.toContainText('103');
+    await expect(page.getByTestId('fire-national-phones')).toContainText('132');
+  });
+});
+

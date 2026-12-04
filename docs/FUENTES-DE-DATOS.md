@@ -356,6 +356,16 @@ Para la guía de mordedura de serpiente (`{snakes}` y `{antivenom}` en `app/src/
 - **Chile:** sin serpientes de importancia médica; la culebra de cola larga (*Philodryas chamissonis*) tiene casos de envenenamiento local (Toxins 2019, 11(12):697). No se encontró fuente del MINSAL ni del ISP.
 - **Pendiente:** teléfono de algún centro de RETOXBOL y de antiveneno en Bolivia; CNTox en una fuente oficial; nombres comunes bolivianos con fuente oficial; guía del MINSAL o del ISP para Chile.
 
+## Fuego fuera de Argentina (2026-12-04)
+Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.json` (y sus traducciones). Copia de trabajo en `~/vikarg-fishing-work/fuego/app/`, copiada con `node tools/fire-data/build.mjs ~/vikarg-fishing-work/fuego`. Paráfrasis propia; las normas son texto oficial y las páginas no declaran licencia (se usan con atribución).
+- **Chile:** Ley 20.653 (arts. 22, 22 bis y 22 ter de la Ley de Bosques; leída en la copia de LeyChile, `bcn.cl/2f9uw`); CONAF, «Actualización de la situación del uso del fuego en regiones» (1-oct-2026; denuncias al 130; las quemas cambian por región, por eso la app manda a mirar la página); Ley 21.744 (CONAF pasa a Servicio Nacional Forestal; la fecha de inicio no se encontró); ISL, «Incendios» (130, 132, 133 y 134). No se encontró una prohibición general de fogatas fuera de las áreas protegidas, ni el reglamento de visitas del SNASPE.
+- **Uruguay:** Decreto 245/025 (IMPO; prohibición del 1-nov al 30-abr, ampliable; excepciones de parrilleros, campings y fogones con círculo de 5 m) y la nota del SINAE (15-nov-2025). **El decreto anterior (436/007, 1-dic a 15-abr) ya no rige.** El 104 de Bomberos no se confirmó para incendios forestales: solo se carga el 911.
+- **Brasil:** Lei 9.605 art. 41, Decreto 6.514/2008 art. 58 (planalto.gov.br) e Ibama/Prevfogo (queima controlada; período proibitivo por estado, sin lista nacional; 0800 061 8080). Sin regla del ICMBio para las unidades de conservación.
+- **Paraguay:** Ley 6818/2021 (BACN). Los teléfonos del INFONA (0981 641 717) y el 132 (con fallas en 2026 según la prensa) no se cargan como propios de fuego.
+- **Bolivia:** Ley 1171/2019 (copia de FAOLEX). El 119 solo sale de avisos de viaje de otros gobiernos.
+- **Perú:** sin fuente oficial de SERFOR ni SERNANP (gob.pe respondió con un bloqueo anti-bot y no se insistió): queda el aviso neutro.
+- **Leñas por zona** (decisión del 2026-12-04, `areas` de cada región): sur de Chile (La Araucanía a Magallanes) como la Patagonia andina; Tarija y Chuquisaca como el Noroeste; Paraguay y Uruguay como el Noreste y Litoral. Sin asignar: Brasil, Perú, el altiplano y la Amazonía de Bolivia, y el centro y norte de Chile.
+
 ## Departamentos de Argentina (mapa de caza de Fauna)
 
 - **Fuente:** Instituto Geográfico Nacional (IGN), capa «departamento» del WFS oficial (`https://wms.ign.gob.ar/geoserver/ign/ows`, `typeName=ign:departamento`), bajada el 2026-11-26.

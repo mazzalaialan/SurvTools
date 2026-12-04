@@ -351,8 +351,12 @@ function FireBeforeCountry() {
         <>
           <Items items={[cf.authority]} testId="fire-country-authority" />
           {season && <p data-testid="fire-season">{t('fire.season', { months: season.months, region: season.region })}</p>}
-          <h3>{t('fire.protectedAreas')}</h3>
-          <Items items={cf.parks} />
+          {cf.parks.length > 0 && (
+            <>
+              <h3>{t('fire.protectedAreas')}</h3>
+              <Items items={cf.parks} />
+            </>
+          )}
           <Collapsible id="fire-law" title={t('fire.countryLaw', { country: name })}>
             <Items items={cf.law} testId="fire-country-law" />
             {cf.seasons && (
