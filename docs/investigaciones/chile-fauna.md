@@ -17,7 +17,7 @@ Punto 15 de `docs/PENDIENTES.md`: Chile como primer país de contenido, empezand
 - [x] **2. Generadores por país** (hecho 2026-12-04, ver notas): `occurrences.mjs` y los límites reciben el país; `build.mjs` arma el catálogo común con los dos países y escribe `fauna-AR.json` y `fauna-CL.json`. Una foto con un id existente no se pisa (si es distinta, el generador corta).
 - [x] **3. Textos** (3a, 3b, 3c-1 y 3c-2 hechas, ver notas): `habitat_distribucion` y `origen` al paquete del país (Argentina verificada igual campo por campo); textos de Chile nuevos; revisión de las demás fichas de especies presentes en Chile.
 - [x] **4. App** (4a y 4b hechas, ver notas): `CL` en `FAUNA_COUNTRIES`, mapa por país, caza por región y provincia, textos es, en y pt. **4b:** trampas con la ley del país.
-- [ ] **5. Pruebas y documentos:** e2e una vez al final; `FUENTES-DE-DATOS.md` y `PENDIENTES.md`. Sin publicar.
+- [x] **5. Pruebas y documentos** (2026-12-04; publicada por pedido del dueño): e2e una vez al final; `FUENTES-DE-DATOS.md` y `PENDIENTES.md`. Sin publicar.
 
 Pesca (Sernapesca), plantas, hongos y fuego de Chile van en sesiones aparte.
 
