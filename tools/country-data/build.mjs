@@ -574,18 +574,24 @@ const RADIO_PY = [
 
 /**
  * Rádio Nacional de Brasil (EBC, empresa pública), de la página oficial https://www.ebc.com.br/sobre/radio-nacional (consultada el
- * 2026-11-20): solo las emisoras con frecuencia publicada ahí. Rio de Janeiro y São Paulo: FM 87,1 (la página no da AM); Brasília: AM 980 y
- * FM 96,1; São Luís: FM 93,7; Alto Solimões: FM 96,1 (Tabatinga). Recife figura entre las emisoras propias pero sin frecuencia: queda afuera.
+ * 2026-11-20) y del «Saiba como sintonizar» de la nota de prensa de la EBC del 2026-06-16
+ * (https://www.ebc.com.br/imprensa/2026/ebc-lanca-novos-sites-das-radios-nacional-e-mec-nesta-quarta-feira-17, consultada el 2026-12-03).
+ * Rio de Janeiro: FM 87,1 y AM 1130; São Paulo: FM 87,1; Recife: FM 87,1; Brasília: AM 980 y FM 96,1; São Luís: FM 93,7; Alto Solimões:
+ * FM 96,1 (Tabatinga). Rio, São Paulo y Recife comparten la 87,1 porque es la banda FM extendida (eFM, por debajo de 87,5), y están a cientos de
+ * km. Ojo: muchas radios viejas no llegan a esa banda.
  * La Rádio Nacional da Amazônia (onda corta, 11.780 y 6.180 kHz) no tiene un lugar fijo: va en el texto de la app. Cada emisora va en el
  * sector donde está. Las coordenadas son las del centro de la ciudad. No se agregan emisoras comerciales ni de otras redes sin fuente oficial.
  */
 const RADIO_BR = {
   sudeste: [
-    ['Rádio Nacional do Rio de Janeiro', 'Rio de Janeiro', null, 87.1, { province: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729 }],
+    ['Rádio Nacional do Rio de Janeiro', 'Rio de Janeiro', 1130, 87.1, { province: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729 }],
     ['Rádio Nacional de São Paulo', 'São Paulo', null, 87.1, { province: 'São Paulo', lat: -23.5505, lon: -46.6333 }],
   ],
   'centro-oeste': [['Rádio Nacional de Brasília', 'Brasília', 980, 96.1, { province: 'Distrito Federal', lat: -15.7939, lon: -47.8828 }]],
-  nordeste: [['Rádio Nacional de São Luís', 'São Luís', null, 93.7, { province: 'Maranhão', lat: -2.5307, lon: -44.3068 }]],
+  nordeste: [
+    ['Rádio Nacional de São Luís', 'São Luís', null, 93.7, { province: 'Maranhão', lat: -2.5307, lon: -44.3068 }],
+    ['Rádio Nacional de Recife', 'Recife', null, 87.1, { province: 'Pernambuco', lat: -8.0476, lon: -34.877 }],
+  ],
   norte: [['Rádio Nacional do Alto Solimões', 'Tabatinga', null, 96.1, { province: 'Amazonas', lat: -4.253, lon: -69.938 }]],
   sul: [],
 };
@@ -598,7 +604,7 @@ if (!only || only === 'BO') await build('BO', RADIO_BO, { fire: 'Bomberos', poli
 if (!only || only === 'PE') await build('PE', RADIO_PE, { fire: 'Bomberos', police: 'Comisaría', health: 'Centro de salud', radioSource: 'Radio Nacional del Perú (IRTP, datos abiertos de datosabiertos.gob.pe, ODC-By, planilla de 2021)' });
 if (!only || only === 'PY') await build('PY', RADIO_PY, { fire: 'Bomberos', police: 'Policía', health: 'Centro de salud', radioSource: 'Radio Nacional del Paraguay (radionacional.gov.py, sitio oficial, 2026-11-16)' });
 // Brasil: `BR` arma los sectores que tengan archivo local; `BR-<sector>` uno solo.
-const BR_LABELS = { fire: 'Bombeiros', police: 'Polícia', health: 'Unidade de saúde', radioSource: 'Rádio Nacional (EBC, ebc.com.br/sobre/radio-nacional, sitio oficial, consultado el 2026-11-20)' };
+const BR_LABELS = { fire: 'Bombeiros', police: 'Polícia', health: 'Unidade de saúde', radioSource: 'Rádio Nacional (EBC, ebc.com.br/sobre/radio-nacional y nota de prensa del 2026-06-16, sitio oficial, consultado el 2026-12-03)' };
 for (const sector of BR_SECTORS) {
   const cc = `BR-${sector}`;
   if (only === cc || only === 'BR' || (!only && hasLocal(cc))) {
