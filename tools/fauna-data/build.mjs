@@ -248,6 +248,37 @@ if (presence) for (const sp of species) if (presence.species[sp.id]) sp.presence
     species.push({ ...rest, group: 'shellfish', image, imageCredit: c?.file ? { author: c.credit, license: c.license, url: c.url } : undefined, fishLink: `/fishing/shellfish/${sp.id}`, redTide: marea_roja || undefined, invasive: invasora || undefined, whyListed: por_que || undefined, presence: presence?.species[sp.id]?.depts });
   }
 }
+// Especies que no están en Argentina, con ficha propia por otro país (Chile: `chile/fichas-nuevas.json`, etapa 3b de
+// docs/investigaciones/chile-fauna.md). Entran al catálogo común, pero no al paquete de Argentina: lo del país (origen, hábitat,
+// nombres locales) lo pone el generador de ese país (build-cl.mjs). Fotos en `chile/imagenes/<id>.webp`, créditos en `chile/imagenes.json`.
+const onlyAbroad = new Set();
+for (const dir of ['chile']) {
+  const d = opt(join(work, dir, 'fichas-nuevas.json'));
+  if (!d) continue;
+  const fotoCredits = opt(join(work, dir, 'imagenes.json')) ?? {};
+  for (const sp of d.especies) {
+    // El catálogo es común: un id repetido pisaría la ficha (y la foto) de otra especie.
+    if (species.some((s) => s.id === sp.id)) throw new Error(`${dir}/fichas-nuevas.json: «${sp.id}» ya tiene ficha en el catálogo`);
+    const img = join(work, dir, 'imagenes', `${sp.id}.webp`);
+    let image;
+    if (existsSync(img)) {
+      copyFileSync(img, join(imgOut, `${sp.id}.webp`));
+      image = `${sp.id}.webp`;
+    }
+    const c = fotoCredits[sp.id];
+    const { grupo, venenosa, mordedura, picadura, vector, por_que: _p, caza: _c, monumento_natural: _m, fecha_ficha: _f, nota_identificacion: _n, ...rest } = sp;
+    species.push({
+      ...rest,
+      group: grupo,
+      image,
+      imageCredit: c ? { author: c.credit, license: c.license, url: c.url } : undefined,
+      venomous: venenosa || undefined,
+      bite: mordedura || picadura || undefined,
+      vector: vector || undefined,
+    });
+    onlyAbroad.add(sp.id);
+  }
+}
 const known = new Set(species.map((s) => s.id));
 const unknown = new Set(provinces.flatMap((p) => p.zones.flatMap((z) => z.species.map((s) => s.id))).filter((id) => !known.has(id)));
 if (unknown.size) console.warn(`Especies de las zonas sin ficha: ${[...unknown].join(', ')}`);
@@ -331,7 +362,7 @@ const country = {
   catalog: 'fauna-especies.json',
   limits: 'limites-AR.json',
   provinces: provinces.map(({ departments: _d, ...p }) => p),
-  species: local,
+  species: local.filter((s) => !onlyAbroad.has(s.id)),
   presenceSource: presence ? { name: presence.source, date: presence.date } : undefined,
 };
 const outs = [

@@ -18,7 +18,7 @@
  *   se muestran como protegidos (no se cazan) hasta que el SAG lo aclare;
  * - el «pato criollo» (Cairina moschata) de la tabla del art. 5 no se carga: la lectura de la imagen no es segura y no es nativo de Chile.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -35,6 +35,9 @@ const amenaza = new Map(read(join(work, 'amenaza.json')).especies.map((e) => [e.
 const presencia = read(join(work, 'gbif', 'presencia.json'));
 const limits = read(app('limites-CL.json'));
 const catalog = new Set(read(app('fauna-especies.json')).species.map((s) => s.id));
+// Fichas de las especies que no están en Argentina (etapa 3b): su origen, su hábitat en Chile y sus otros nombres son de Chile y van a
+// este paquete (la ficha común la arma build.mjs).
+const fichasNuevas = new Map((existsSync(join(work, 'fichas-nuevas.json')) ? read(join(work, 'fichas-nuevas.json')).especies : []).map((f) => [f.id, f]));
 
 // Las zonas del reglamento (art. 3) y a cuál pertenece cada región (nombres como en limites-CL.json).
 const ZONE = {
@@ -168,9 +171,12 @@ const CAT = { CR: 'En peligro crítico', EN: 'En peligro', 'EN-R': 'En peligro (
 const prohibidas = new Set(caza.especies_prohibidas.verificadas_en_la_imagen.map((x) => x.id_catalogo).filter(Boolean));
 const lista = [
   ...especies.compartidas.map((x) => ({ id: x.id, names: x.nombres_en_chile, origen: x.origen_en_chile })),
-  ...especies.nuevas.map((x) => ({ id: x.id_propuesto, names: [x.nombre_comun_en_chile], origen: undefined })),
+  ...especies.nuevas.map((x) => {
+    const f = fichasNuevas.get(x.id_propuesto);
+    return { id: x.id_propuesto, names: f?.otros_nombres ?? [x.nombre_comun_en_chile], origen: f?.origen, habitat: f?.habitat_distribucion };
+  }),
 ];
-const species = lista.map(({ id, names, origen }) => {
+const species = lista.map(({ id, names, origen, habitat }) => {
   const a = amenaza.get(id);
   const cat = a?.categoria_vigente;
   const label = cat ? (CAT[cat] ? `${CAT[cat]} (${cat})` : cat) : undefined;
@@ -180,6 +186,7 @@ const species = lista.map(({ id, names, origen }) => {
     ...(presencia.species[id] && Object.keys(presencia.species[id].depts).length && { presence: presencia.species[id].depts }),
     ...(names?.length && { otros_nombres: names }),
     ...(origen && { origen }),
+    ...(habitat && { habitat_distribucion: habitat }),
     ...(label && { estado_conservacion: { nacional_chile: `${label}. ${a.fuente_de_categoria ?? 'RCE'}, proceso ${a.proceso_RCE ?? '¿?'}${a.decreto_o_referencia ? `, ${a.decreto_o_referencia}` : ''} (Ministerio del Medio Ambiente).` } }),
     ...(threatened && { threatened }),
     ...((threatened || prohibidas.has(id)) && { protectedOnly: true }),
