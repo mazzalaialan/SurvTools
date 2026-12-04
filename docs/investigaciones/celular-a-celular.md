@@ -1,0 +1,349 @@
+# Celular a celular sin señal
+
+Análisis del 2026-12-03 (punto 13 de `docs/PENDIENTES.md`). **Solo análisis: no hay nada implementado.**
+
+**Objetivo:** que un grupo de compañeros de ruta, sin red celular ni internet:
+
+1. se mande mensajes de texto;
+2. reciba avisos del grupo («a las 9 salimos para la cumbre»), también con la app cerrada o la pantalla apagada;
+3. vea en el mapa offline la última ubicación de cada compañero, que se actualiza sola.
+
+**Fuentes:** la investigación web la hizo el agente vikarg-investigador el 2026-12-03. Sus notas de trabajo quedaron fuera del repositorio. Cada dato lleva su confianza:
+
+- **oficial:** documentación o código del dueño de la tecnología, leído ese día;
+- **terceros:** blogs, foros, issues o paquetes de otros;
+- **inferencia:** deducción nuestra;
+- **sin verificar:** dato de memoria, o de una página que no se pudo abrir.
+
+No se saltó ninguna protección: dos sitios respondieron 403 o mostraron un desafío anti-bot y se dejaron.
+
+## Conclusión
+
+- **Nearby Connections sirve para empezar.** Es gratis, no tiene clave y viene en los servicios de Google Play de casi todos los Android. Deja aceptar conexiones sin que nadie toque nada y la estrategia P2P_CLUSTER arma redes de muchos a muchos.
+- **El alcance es corto.** Google dice «~100 m», pero es una cifra de diseño y no hay mediciones publicadas en el monte. Con el teléfono en el bolsillo y árboles en el medio hay que esperar bastante menos. Sirve dentro de un campamento, un refugio o un grupo que camina disperso, no entre dos grupos separados por una loma.
+- **Lo de la app cerrada o la pantalla apagada se puede, pero no está garantizado.**
+  - Hace falta un servicio en primer plano propio, con una notificación fija mientras el «modo grupo» está prendido.
+  - También hay que pedir que la app quede fuera de la optimización de batería.
+  - Hay reportes de que el descubrimiento se frena en Doze y de que algunas marcas (Xiaomi) cortan Bluetooth con la pantalla apagada.
+  - Por eso el diseño tiene que funcionar igual cuando esto falla. Un aviso que no llegó en el momento llega cuando los teléfonos se vuelven a ver (guardar y reenviar).
+- **iPhone queda afuera.** Nearby no existe para iPhone y no hay otra tecnología probada que una Android con iPhone sin hardware extra.
+- **Para kilómetros, hace falta una radio LoRa (Meshtastic o MeshCore).** Ningún sistema de teléfono a teléfono da kilómetros. Es hardware extra, de unos US$25-60 por persona (sin verificar en Argentina). Meshtastic tiene licencia GPL-3.0, y eso pide una decisión del dueño o del abogado.
+- **Recomendación:** primero una **prueba de campo** con un prototipo mínimo (etapa 0, ~14 h), antes de invertir en el resto. Si el alcance y el segundo plano andan en el Motorola y en un Samsung o un Xiaomi, se avanza por etapas: mensajes, avisos con la app cerrada, mapa y malla (~80-110 h). El formato de los mensajes se diseña desde el principio para que después pueda viajar también por LoRa.
+
+## 1. Cómo funciona Nearby Connections
+
+Biblioteca `com.google.android.gms:play-services-nearby`, versión **19.5.1 del 2026-09-28** (oficial, [notas de versión](https://developers.google.com/android/guides/releases)). Funciona sin internet: busca teléfonos cercanos que anuncian el mismo `serviceId`, los conecta y manda bytes, archivos o flujos de datos.
+
+### Estrategias
+
+Datos oficiales de [strategies](https://developers.google.com/nearby/connections/strategies):
+
+| Estrategia | Forma | Ancho de banda | Para VikArg |
+|---|---|---|---|
+| **P2P_CLUSTER** | Muchos a muchos: cada uno se conecta con varios y acepta a varios | el menor | **La que sirve.** No depende de un teléfono central y permite la malla. Mensajes y posiciones pesan poco. |
+| P2P_STAR | Uno a muchos: un centro y varios satélites | mayor | Si el centro (el guía) se aleja, se corta todo. |
+| P2P_POINT_TO_POINT | Uno a uno | el mayor | Para pasar archivos grandes (un mapa, un recorrido), no para el grupo. |
+
+### Medios
+
+- Usa Bluetooth clásico, Bluetooth LE y Wi-Fi, y «sube» la conexión a un medio más rápido cuando puede, sin que la app haga nada (oficial, [anuncio de la versión 2.0](https://android-developers.googleblog.com/2017/07/announcing-nearby-connections-20-fully.html), 2017).
+- La documentación actual **no dice** qué medio usa cada estrategia ni cuándo cambia. Un proyecto de terceros dice que descubre por BLE y pasa los datos por Wi-Fi directo (terceros, sin método).
+- No menciona UWB.
+- **No usa la red celular:** anda con el teléfono en modo avión si se vuelven a prender el Bluetooth y el Wi-Fi. Eso conviene en la montaña porque ahorra la batería que se gasta buscando señal.
+- **Cambio de Google (oficial, [blog de Android, 2026-07-20](https://android-developers.googleblog.com/2026/07/upcoming-changes-nearby-connections-api.html)):** desde fines de 2026 la API deja de prender sola el Wi-Fi y el Bluetooth. La app tiene que verificar que estén prendidos y pedirle a la persona que los prenda.
+
+### Alcance real
+
+- **Oficial:** «~100 m» para las tres estrategias. Es una cifra de diseño, no una medición.
+- **Mediciones en campo abierto o en el monte: no hay.** Se buscó en la documentación, en los issues de google/nearby y en artículos. Un tercero sin método habla de 30-50 m por BLE y hasta 200 m por Wi-Fi directo. Un estudio de campo con redes de teléfonos, que no es de Nearby, encontró el 90 % de los enlaces dentro de los 110 m ([arXiv 1808.04684](https://arxiv.org/pdf/1808.04684)).
+- **Inferencia:** el cuerpo, la mochila, el bosque y la lluvia absorben mucho a 2,4 GHz. En campo abierto, con el teléfono a la vista, se puede esperar del orden de 50-100 m. En el bosque, con el teléfono en el bolsillo, quizás 20-40 m. **Hay que medirlo** (etapa 0).
+
+### Cuántos teléfonos a la vez
+
+- La documentación no da un número. Una guía de Google en Medium hablaría de «~4 conexiones Bluetooth a la vez», pero no se pudo abrir (403). Un proyecto de terceros usa 4 por teléfono. Sin verificar.
+- **Inferencia:** con 3-4 conexiones por teléfono y malla (sección 3), un grupo de 6-12 personas queda cubierto si no están todos en fila. Igual hay que probarlo con 3 o 4 teléfonos.
+- Google avisa que **descubrir es pesado para la radio** y puede cortar conexiones que ya están hechas. Por eso recomienda dejar de descubrir cuando ya se encontró a los que se buscaba (oficial, [discover-devices](https://developers.google.com/nearby/connections/android/discover-devices)).
+
+### Descubrir y conectar sin tocar nada
+
+- **Se puede** (oficial, [manage-connections](https://developers.google.com/nearby/connections/android/manage-connections)). En `onConnectionInitiated()` los dos lados llaman a `acceptConnection()`. No hay diálogo del sistema: el diálogo lo pone la app si quiere.
+- Google recomienda comparar un código corto de autenticación entre los dos teléfonos. Si se acepta sola, la conexión queda sin autenticar. Esto se resuelve con la clave del grupo (sección 5, «Privacidad»): un extraño se puede conectar, pero no puede leer ni falsificar nada, y se lo desconecta enseguida.
+- Un mensaje de bytes puede pesar hasta **32 KB**. Sobra para texto y posiciones.
+
+### Batería
+
+- **No hay cifras oficiales ni mediciones publicadas.** Lo único oficial: descubrir consume, así que hay que pararlo cuando no hace falta.
+- **Propuesta para la prueba:**
+  - anunciar siempre mientras el modo grupo está prendido;
+  - descubrir en ráfagas (por ejemplo, 30 s cada 3 minutos) y solo si el teléfono tiene menos de 2 vecinos conectados;
+  - mandar la posición cada 3-5 minutos o al moverse más de 50 m.
+- La batería por hora se mide en la etapa 0, con y sin grabación de recorrido.
+
+### Segundo plano y pantalla apagada
+
+- Nearby **no documenta nada** sobre segundo plano.
+- **Lo que da Android** (oficial, [BLE en segundo plano](https://developer.android.com/develop/connectivity/bluetooth/ble/background)):
+  - un servicio en primer plano de tipo **`connectedDevice`**, con el permiso `FOREGROUND_SERVICE_CONNECTED_DEVICE` desde Android 14;
+  - mientras el proceso vive, no hay límite para escanear ni conectar con la app fuera de la vista;
+  - desde Android 12, el servicio no se puede arrancar desde segundo plano: se prende con la app abierta, al activar el modo grupo.
+- **Lo que se reporta:**
+  - en StackOverflow, el descubrimiento desde un servicio en primer plano se cortaba en Doze con la pantalla apagada. Sacar la app de la optimización de batería lo arreglaba, pero descubrir tardaba 30-45 s (terceros, sin confirmar);
+  - Xiaomi/HyperOS corta los escaneos BLE en Doze profundo ([foro de Nordic](https://devzone.nordicsemi.com/f/nordic-q-a/129338/), terceros).
+- **App cerrada** (deslizada de «recientes»): pasa lo mismo que con el pulso (`HeartLogPlugin`). La parte web se destruye y el proceso sigue vivo solo por el servicio. **Todo lo que tenga que andar con la app cerrada va del lado nativo:**
+  - recibir;
+  - descifrar;
+  - reenviar;
+  - guardar;
+  - mostrar la notificación del aviso.
+
+  La web lo junta al volver.
+- **Google Play** pide declarar el tipo de servicio en primer plano, con una descripción y un video ([ayuda de Play Console](https://support.google.com/googleplay/android-developer/answer/16965181)). Para la APK de prueba no hace falta.
+
+## 2. Requisitos
+
+### Servicios de Google Play
+
+- Nearby es parte de los servicios de Google Play. **Sin ellos no anda.** Eso incluye los Huawei nuevos, los teléfonos con sistemas «des-googleados» y las copias que se distribuyan por F-Droid.
+- Huawei tiene su propio «Nearby Service», un SDK distinto que no se entiende con el de Google (inferencia).
+- **Por la filosofía de VikArg** (todo lo local y propio, terceros reemplazables):
+  - la función va detrás de una capa de «transporte» con Nearby como primera implementación;
+  - si el teléfono no tiene servicios de Google, la pantalla lo dice y ofrece la alternativa (más adelante, Bluetooth propio o una radio LoRa);
+  - nada más de la app depende de esto.
+- Es una biblioteca que corre en el teléfono y no manda nada a Google para funcionar (inferencia: no usa red).
+- Los términos de uso y las cuotas **no se verificaron**. No se encontró ningún cobro ni clave. Revisarlos antes de Google Play.
+
+### Permisos
+
+Datos oficiales de [get-started](https://developers.google.com/nearby/connections/android/get-started). La APK tiene minSdk 24 y targetSdk 36.
+
+| Permiso | Versiones de Android | Se pide en uso |
+|---|---|---|
+| `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE` | hasta 12L (API 32) | no |
+| `BLUETOOTH`, `BLUETOOTH_ADMIN` | hasta 11 (API 30) | no |
+| `ACCESS_COARSE_LOCATION` | hasta 12L | sí |
+| `ACCESS_FINE_LOCATION` | 10-12L (API 29-32) | sí (ya lo tenemos por el GPS) |
+| `BLUETOOTH_SCAN` (con `neverForLocation`), `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT` | 12+ (API 31) | sí, juntos como «Dispositivos cercanos» |
+| `NEARBY_WIFI_DEVICES` (con `neverForLocation`) | 13+ (API 33) | sí |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` | 14+ para el tipo | no |
+| `POST_NOTIFICATIONS` | 13+ | sí (ya se pide para los avisos) |
+| `ACCESS_LOCAL_NETWORK` | solo con targetSdk 37+ y Wi-Fi LAN | futuro |
+
+- Sin los permisos, la API no deja anunciar ni descubrir.
+- **Inferencia:** hasta Android 11, escanear BLE exige además tener prendida la ubicación del sistema. Hay que avisarlo en la pantalla.
+- La app ya usa `@capacitor-community/bluetooth-le` para la banda de pulso, así que parte del pedido de permisos Bluetooth ya está resuelto.
+
+### Licencia y condiciones
+
+- La biblioteca es parte de los servicios de Google Play, con sus términos generales. Es gratis y no tiene clave (sin verificar los términos).
+- El repositorio abierto [google/nearby](https://github.com/google/nearby) es Apache-2.0, pero el propio README aclara que no es un producto con soporte oficial.
+- No hay problema de licencia para usarla en una app gratuita ni en una paga (inferencia; confirmar con los términos).
+
+### iPhone
+
+- **No existe Nearby Connections oficial para iPhone.**
+  - google/nearby tiene un port en Swift sin versionar.
+  - En 2023 un mantenedor dijo que en iOS no usa BLE ni anuncia en segundo plano: solo anda por una red Wi-Fi compartida, que en el monte no hay.
+  - No hay ningún reporte de que ande entre Android e iPhone.
+- **Alternativas para mezclar Android y iPhone:**
+  1. **Radio LoRa (Meshtastic/MeshCore):** cada persona lleva un nodo y lo conecta por Bluetooth a su teléfono, Android o iPhone. Es lo único probado hoy para grupos mixtos. Mientras VikArg no hable con el nodo, la del iPhone usa la app oficial de Meshtastic y los mensajes de texto se cruzan igual (ver la sección 4).
+  2. **Bluetooth LE propio:** Android e iPhone hablan BLE estándar. Es lo que hace Bitchat. iOS deja anunciar en segundo plano, pero recortado (el identificador va a un área que solo encuentra quien lo busca por UUID). Es mucho trabajo y menos confiable con el iPhone bloqueado (sin verificar hoy).
+  3. **Wi-Fi Aware en iOS 26:** Apple lo agregó por exigencia de la Unión Europea. La compatibilidad con Android **no está demostrada**: hay fallas en los foros de Apple y en septiembre de 2026 un desarrollador todavía buscaba testers (terceros).
+  4. **Multipeer Connectivity:** solo entre equipos Apple.
+- **Inferencia:** VikArg todavía no tiene app de iPhone (`native-app-stages`: primero Android). Lo razonable es Android primero y, para grupos mixtos, LoRa.
+
+## 3. Malla: reenvío de teléfono en teléfono
+
+- Nearby conecta vecinos, pero **no reenvía**: la malla la programamos nosotros.
+- La idea se toma de Meshtastic ([algoritmo](https://meshtastic.org/docs/overview/mesh-algo/), oficial):
+  - inundación con límite de saltos;
+  - identificador de paquete;
+  - no repetir lo ya oído.
+- También de Bitchat (README oficial): hasta 7 saltos, cola con reintentos.
+- **Lo que hay que programar:**
+
+1. **Identificador único por mensaje:** `origen` (8 bytes al azar por teléfono y grupo) + `contador` (4 bytes). Con eso no hace falta un reloj común.
+2. **Evitar duplicados:** cada teléfono guarda los identificadores vistos, con vencimiento, unas 24 h o lo que dure el mensaje. Si llega uno visto, se descarta y no se reenvía.
+3. **Saltos:** `ttl` arranca en 4 y baja en cada reenvío. En 0 se entrega pero no se reenvía. Con vecinos a ~50 m, son unos 200 m de punta a punta en el mejor caso.
+4. **Reenvío:** al recibir algo nuevo, se lo manda a todos los vecinos conectados menos al que lo trajo. Con 3-4 conexiones y grupos chicos no hace falta el jitter de Meshtastic, que sirve para radio compartida. Nearby usa conexiones punto a punto.
+5. **Vencimiento:**
+   - los avisos traen `vence` (por ejemplo, «a las 9 salimos» vence a las 9:30);
+   - los mensajes de texto, a las 24 h;
+   - las posiciones no vencen, pero **solo vale la más nueva de cada compañero**. Una posición más vieja que la guardada no se guarda ni se reenvía.
+6. **Guardar y reenviar (lo más importante en la práctica):** cuando dos teléfonos se conectan, cada uno manda la lista corta de lo que tiene vigente (identificadores + la hora de la última posición de cada uno) y el otro le pide lo que le falta. Si el grupo se separa en la subida y se junta en el refugio, el aviso y las posiciones llegan igual, aunque nunca haya habido un camino directo.
+7. **Confirmación de lectura (opcional, etapa 4):** un `ack` chico del destinatario, para mostrar «lo recibieron 3 de 5». Viaja por la malla como cualquier mensaje.
+
+- Todo esto es lógica pura, sin radio. Se prueba con Vitest simulando una red de teléfonos en memoria (alcance, separación y reencuentro) sin teléfonos reales.
+
+## 4. Alternativas y complementos
+
+| Opción | Alcance | Costo | Depende de | Plataformas | Comentario |
+|---|---|---|---|---|---|
+| **Nearby Connections** | ~100 m según Google, sin mediciones; menos en el monte (inferencia) | gratis | servicios de Google Play | Android | La más rápida de programar. El segundo plano no está documentado. |
+| **Bluetooth LE propio** | decenas de metros; con BLE 5 «Coded PHY» más, pero depende del modelo (sin verificar) | gratis | nadie | Android y iPhone | Mucho trabajo: hay que programar conexión, fragmentación y reintentos. Es lo que hace Bitchat. Sirve para salir de Google y sumar iPhone más adelante. |
+| **Wi-Fi Aware** | mayor que Bluetooth (sin cifras) | gratis | el chip del teléfono | Android 8+ con soporte; iPhone 26 sin compatibilidad probada | Mensajes de hasta ~255 B sin entrega garantizada ([doc oficial](https://developer.android.com/develop/connectivity/wifi/wifi-aware)). No anda con el Wi-Fi o la ubicación apagados ni con el hotspot prendido. No se sabe qué teléfonos de gama media de la región lo tienen. |
+| **Meshtastic (LoRa)** | kilómetros: entre 1 y 10 km a pie con relieve (inferencia). Récord de 331 km con línea de vista (oficial) | un nodo por persona, ~US$25-60 (sin verificar en Argentina) | hardware extra; GPL-3.0 | Android e iPhone por Bluetooth | La única opción con alcance real de montaña. |
+| **MeshCore (LoRa)** | parecido a Meshtastic | igual que Meshtastic | hardware; MIT | Android e iPhone | Licencia más cómoda. No se investigó cómo habla con el teléfono. |
+| Bitchat | BLE, hasta 7 saltos | gratis | otra app | Android e iPhone | Es una app, no una biblioteca. La licencia de Android es contradictoria (el README dice dominio público y GitHub, GPL-3.0). Sirve de referencia de diseño. |
+| Bridgefy | BLE | pago por usuario activo | empresa | Android e iPhone | Choca con la filosofía del proyecto: descartada. |
+| Briar | Bluetooth y Wi-Fi | gratis | otra app; AGPL (sin verificar) | Android | Es una app de mensajería, no se integra. |
+| goTenna | radio propia | hardware propietario | empresa | — | No tiene SDK público. |
+
+### Meshtastic en detalle
+
+- **API del teléfono** (oficial, [client-api](https://meshtastic.org/docs/development/device/client-api/)):
+  - el nodo expone un servicio BLE `6ba1b218-15a8-461f-9fa8-5dcae273eafd`, con ToRadio (escribir), FromRadio (leer) y FromNum (avisa que hay algo para leer);
+  - se pide MTU 512, se manda `want_config_id`, se lee hasta que venga vacío y después se escucha FromNum;
+  - los mensajes son protobufs (`mesh.proto`) y el texto puede ocupar hasta 237 B;
+  - los números de puerto 256-511 son para apps privadas: VikArg podría mandar su propio formato por ahí, cifrado con la clave del grupo.
+  - Técnicamente es el mismo patrón que `HeartLogPlugin` (GATT con notificaciones).
+- **Licencia:**
+  - firmware, app de Android y definiciones de protobufs: **GPL-3.0** (oficial).
+  - Hablar por Bluetooth con un nodo no vuelve GPL a VikArg. Meter en la app los `.proto` de Meshtastic, o el código que se genera a partir de ellos, **puede** arrastrar la GPL (inferencia, alerta).
+  - Para el dueño o el abogado: (a) se acepta, como el share-alike de IDEAM, en un módulo aparte; (b) se escribe un codificador propio mínimo a partir de la documentación; (c) se usa MeshCore (MIT).
+  - Esto no se decide acá.
+- **¿Otra app le puede pedir a la de Meshtastic que mande un mensaje?** Hoy no. En la versión 2.8.5 (2026-11-27) no hay interfaz AIDL y el servicio no acepta conexiones de otras apps (oficial, leído del código). Hay que hablarle al nodo directo, y entonces la app oficial no puede estar conectada a la vez.
+- **Región y regulación:** Meshtastic pone a Argentina y Chile en la región ANZ (915-928 MHz). ENACOM declara 915-928 MHz de uso compartido sin autorización ([Res. 581/18](https://www.enacom.gob.ar/bandas-de-uso-compartido-sin-autorizacion_p680)). La potencia máxima está en la Res. 4653/19, que no se leyó. Uruguay, Bolivia y Perú no figuran en la tabla de Meshtastic.
+- **Hardware:**
+  - Heltec V3/V4, sin GPS y la más barata;
+  - T-Echo y RAK4631, con GPS;
+  - T1000-E, tipo tarjeta, con GPS.
+  - Precios sueltos: una Heltec V3 sola ronda los 25 € en Europa, y en una tienda de importación argentina una «LoRa V3 + caja» figuraba a AR$ 253.944 (junio de 2026). Verificar en Mercado Libre.
+- **Mientras VikArg no integre LoRa:** el grupo puede llevar nodos con la app oficial de Meshtastic para los avisos de larga distancia y usar VikArg para el mapa y los mensajes cercanos. Para la persona es incómodo, pero no cuesta desarrollo.
+
+## 5. Diseño propuesto
+
+### Plugin nativo `GroupLinkPlugin` (Capacitor, Java, como `HeartLogPlugin`)
+
+**Del lado nativo**, que sigue vivo con la app cerrada:
+
+- **`GroupLinkService`**, un servicio en primer plano de tipo `connectedDevice`. Lleva una notificación fija («Grupo Cumbre: 3 compañeros cerca») con un botón «Salir del modo grupo». Contiene:
+  - Nearby (P2P_CLUSTER, `serviceId` = `ar.vikarg.survtools.grupo`);
+  - la malla: duplicados, saltos y guardar y reenviar;
+  - el cifrado AES-GCM con `javax.crypto`, que es compatible con el Web Crypto que ya usa la app;
+  - un almacén chico, un archivo con los mensajes vigentes y la última posición de cada compañero;
+  - la **notificación del sistema** cuando llega un aviso o un mensaje y la web no está.
+- **La posición propia:** si se está grabando un recorrido, el servicio la toma del plugin de ubicación (`@capgo/background-geolocation`). Si no, pide una posición cada 3-5 minutos con `FusedLocation`, o con `LocationManager` si no hay servicios de Google. En ese caso el tipo del servicio es `connectedDevice|location`.
+
+**Métodos para la web:**
+
+- `start(grupo)` y `stop()`;
+- `send(tipo, cuerpo)`;
+- `drain()`: lo recibido mientras la web no estaba, como en el pulso;
+- `status()`: vecinos conectados, Bluetooth y Wi-Fi prendidos, servicios de Google;
+- `requestBatteryExemption()`.
+
+**Eventos:** `message`, `position` y `peers`.
+
+**Del lado web** (`app/src/modules/group/`):
+
+- la capa de transporte (`transport.ts`), con Nearby como implementación y otra falsa para pruebas;
+- el formato y la malla en TypeScript, probados con Vitest;
+- las pantallas.
+
+**Decisión de diseño.** La lógica de la malla tiene que vivir en Java, porque con la app cerrada no hay JavaScript. Para no programarla dos veces:
+
+- se deja en Java lo mínimo: duplicados, saltos, vencimiento y la última posición;
+- se le escriben pruebas unitarias de Java (JUnit, ya lo tiene el proyecto Android);
+- la web solo muestra y manda.
+
+### Formato de los mensajes
+
+- Binario y compacto: **menos de 200 B**, para que el mismo paquete pueda viajar después por LoRa.
+- **Cabecera en claro**, con lo que necesita un teléfono para reenviar sin leer:
+
+| Campo | Bytes | Qué es |
+|---|---|---|
+| versión | 1 | 1 |
+| tipo | 1 | texto, aviso, posición, resumen (para guardar y reenviar), pedido, confirmación |
+| etiqueta del grupo | 4 | los primeros bytes del HMAC de la clave del grupo: descarta rápido lo de otros grupos |
+| origen | 8 | identificador del teléfono en ese grupo (al azar, no el nombre del aparato) |
+| contador | 4 | sube con cada mensaje del origen |
+| creado | 4 | segundos Unix |
+| vence | 4 | segundos Unix (0 = no vence: posiciones) |
+| ttl | 1 | saltos restantes; **no** entra en la autenticación porque cambia al reenviar |
+
+- **Cuerpo cifrado:** AES-256-GCM con la clave del grupo. Lleva un IV de 12 B y una etiqueta de 16 B. La cabecera, salvo el `ttl`, va como dato autenticado: nadie la puede cambiar sin que se note.
+- **Qué va dentro de cada tipo:**
+  - **texto:** el texto, de hasta ~150 B;
+  - **aviso:** el texto más la hora del evento opcional (por ejemplo, 9:00), y suena aunque el teléfono esté en silencio si la persona lo eligió;
+  - **posición:** latitud y longitud (en enteros de 1e-5°, 4 B cada una), altura, precisión, hora y batería, en unos 20 B;
+  - **mensajes rápidos:** «Estoy bien», «Paro acá», «Necesito ayuda» (prioridad alta), «Vuelvo».
+- El nombre de quien manda no viaja en cada mensaje: va en la ficha del miembro (tipo `hola`), que se manda al conectarse.
+
+### Cómo se forma y se une un grupo
+
+1. **Crear:** «Grupo → Nuevo», con el nombre de la salida y el nombre propio. El teléfono genera una **clave de 256 bits** al azar y el identificador del grupo.
+2. **Invitar con QR:** la pantalla muestra un QR (la app ya tiene `qrcode-generator` y un escáner de códigos) con `vikarg-grupo:1:<nombre>:<clave en base32>`. Se hace en persona, antes de salir y sin red.
+3. **Invitar con código** (si la cámara no anda): unos 26 caracteres en grupos de 4 (`K7QM-2XPA-…`), unos 128 bits. Es largo para dictar, pero un código corto, de 6 dígitos, se adivina. Se puede leer en voz alta en el refugio.
+4. **Unirse:** escanear o tipear, y poner el nombre propio. Desde ese momento el teléfono anuncia y busca a los del grupo.
+5. **Salir o cerrar:**
+   - «Salir del grupo» borra la clave, los mensajes y las posiciones de ese grupo;
+   - el grupo no tiene «dueño», como un canal de Meshtastic;
+   - para echar a alguien se arma un grupo nuevo.
+
+Etapa 1: un grupo activo por vez.
+
+### Privacidad
+
+- **La posición viaja solo cifrada con la clave del grupo.** Un teléfono ajeno puede ver que cerca hay alguien con VikArg en modo grupo, pero no puede leer nada ni hacerse pasar por un miembro.
+- **Lo que se anuncia al aire no identifica a nadie:**
+  - el nombre del punto en Nearby es un valor que cambia cada día (HMAC de la clave y la fecha), no el nombre del teléfono ni de la persona;
+  - un extraño no puede seguir al mismo teléfono de un día al otro;
+  - los compañeros reconocen el valor del día y se conectan; a los demás se los desconecta enseguida.
+- **Nada del grupo va al servidor.** La «última ubicación conocida» que se manda al servidor por defecto no incluye nunca las posiciones de los compañeros, y el modo grupo no usa internet aunque haya.
+- **Limitación conocida:** la clave es compartida, así que cualquier miembro puede hacerse pasar por otro miembro. Para un grupo de amigos alcanza. Las firmas por persona (Ed25519) quedan para más adelante si hiciera falta.
+
+### Qué se guarda en el teléfono
+
+- **Dexie, en la web:**
+  - `grupos`: identificador, nombre y clave. La clave es secreta: va en el almacén nativo y, si el baúl está activo, cifrada como los demás secretos;
+  - `miembros`: origen, nombre y color;
+  - `mensajes`: hasta su vencimiento, y como máximo 7 días;
+  - `posiciones`: la última de cada miembro, más una cola corta de las últimas 50 para dibujar el rastro;
+  - un resumen de lo enviado.
+- **Del lado nativo:** solo lo vigente y la última posición de cada uno, con un tope (por ejemplo, 500 mensajes).
+- **Copias de seguridad:** los mensajes y las posiciones del grupo **no** entran en el backup `.vikarg`. La clave tampoco, salvo que se decida otra cosa.
+- **Al salir del grupo:** se borra todo lo de ese grupo.
+
+### Mapa y pantalla de mensajes
+
+- **Mapa:**
+  - una capa «Compañeros» en `MapView`, con un punto de color por persona y sus iniciales;
+  - debajo, «hace 4 min»;
+  - el punto queda gris después de 30 minutos y lleva el círculo de precisión;
+  - al tocar el punto se ven el nombre, la hora, la batería, la distancia y el rumbo, con el botón «Ir hacia acá», que usa la pantalla de ir a un punto que ya existe;
+  - un botón «Centrar en el grupo» encuadra a todos;
+  - todo anda con el mapa offline, porque es una capa GeoJSON local.
+- **Pantalla «Grupo»**, un módulo nuevo:
+  - arriba, el estado: «3 de 5 cerca · Bluetooth y Wi-Fi prendidos · servicio activo», o el problema y cómo resolverlo;
+  - la lista de mensajes con hora y autor;
+  - los avisos destacados y fijados arriba hasta que vencen;
+  - botones grandes de mensajes rápidos (para usar con una mano);
+  - el campo de texto con el interruptor «Aviso».
+- **Un aviso** se convierte en notificación del sistema en el teléfono que lo recibe, también con la app cerrada. Si trae hora, además se programa un recordatorio local 10 minutos antes.
+
+## 6. Recomendación por etapas
+
+Las horas son de desarrollo con pruebas, sin contar las pruebas de campo del dueño.
+
+| Etapa | Qué | Horas | Necesita |
+|---|---|---|---|
+| **0. Prueba de campo** | Plugin mínimo: anunciar, descubrir, conectar solo, un «ping» cada 10 s con la posición GPS y un registro (distancia en la que se cortó, cuánto tardó en reconectar, batería por hora). Pantalla de prueba escondida. Probar con los teléfonos en el bolsillo en campo abierto y en el bosque, con la pantalla apagada y el servicio en primer plano, y con 3-4 teléfonos a la vez. | 12-16 | **2 teléfonos como mínimo** (ideal 3-4, uno Samsung o Xiaomi) y una salida |
+| 1. Grupo y mensajes (app abierta) | QR y código, cifrado, formato, Dexie, pantalla Grupo, mensajes rápidos, capa de transporte con su versión falsa y pruebas | 22-30 | — |
+| 2. App cerrada y pantalla apagada | Servicio en primer plano, almacén nativo, notificación nativa de avisos, `drain`, exclusión de batería, verificación de Bluetooth y Wi-Fi (el cambio de fines de 2026) | 18-26 | otra prueba en teléfonos |
+| 3. Compañeros en el mapa | Posición periódica desde el servicio, capa del mapa, detalle e «Ir hacia acá» | 10-14 | — |
+| 4. Malla y guardar y reenviar | Reenvío con saltos, duplicados, resumen e intercambio al reencontrarse, confirmaciones de lectura, simulación en Vitest | 16-24 | prueba con 3+ teléfonos |
+| **Subtotal 0-4** | | **~80-110** | |
+| 5. LoRa (opcional) | Plugin BLE para un nodo Meshtastic o MeshCore, mismo formato en el puerto privado | 30-50 | **decisión de licencia**, 2 nodos (~US$50-120) |
+
+**Riesgos:**
+
+1. **Alcance menor que el esperado en el monte.** Es la razón de la etapa 0: si en el bosque se corta a 20 m, la función sirve solo para el campamento y conviene ir antes a LoRa.
+2. **Marcas que matan el servicio** (Xiaomi, algunos Samsung) aunque esté fuera de la optimización de batería. Mitigación: guardar y reenviar, más un aviso en la pantalla con los pasos de cada marca.
+3. **Dependencia de Google.** No anda sin servicios de Google, y Google ya cambió la API este año y retiró Nearby Messages en 2023 (de memoria, sin verificar hoy). Mitigación: la capa de transporte, para poder cambiar a BLE propio sin tocar el resto.
+4. **Batería:** sin cifras. Se mide en la etapa 0.
+5. **Google Play:** declarar el servicio `connectedDevice` con un video. No afecta la APK de prueba.
+6. **iPhone:** fuera de alcance hasta que haya app de iPhone. Para grupos mixtos, LoRa.
+7. **Pruebas automáticas:** la radio no se puede probar en la e2e. Formato, cifrado y malla van con Vitest y JUnit, y la radio, a mano en teléfonos.
+
+**Para probar en teléfonos:** hacen falta dos con la APK (el Motorola del dueño y otro). Antes de instalar se pide el puerto de adb y se pregunta si se está grabando un recorrido, porque instalar corta la grabación.
