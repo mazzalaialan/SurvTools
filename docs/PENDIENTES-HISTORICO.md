@@ -2,6 +2,10 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Capa de ozono en el mapa del clima (idea del dueño, 2026-12-04)
+
+Pedido: revisar si se puede sumar al mapa del clima una capa con el agujero de la capa de ozono, de alguna fuente disponible. Interesa sobre todo en Patagonia y Tierra del Fuego en primavera (septiembre a noviembre), cuando el agujero antártico llega a veces al sur del continente y sube el índice UV. Hay que mirar qué fuentes hay, con su licencia, formato (WMS, mosaicos, NetCDF), resolución, frecuencia y si sirve sin red una vez bajado. La regla de siempre: anotar fuente, licencia y fecha, y que la capa sea opcional. Todavía no se investigó nada. Candidatas a revisar, sin verificar: NASA Ozone Watch y GIBS (OMPS/OMI), Copernicus CAMS, NOAA, y el SMN o el Servicio Meteorológico de Chile si publican el UV o el ozono.
+
 ## RELEVO de la 0.142.0, versión corta (reemplazado al publicar la 0.143.0)
 
 - **Publicada la 0.142.0** (`4e787d28`, con APK). Pruebas: app 1332, servidor 371 y e2e 206. El aviso de actualización no se mandó. El Motorola tiene una APK de prueba, no la 0.142.0.
