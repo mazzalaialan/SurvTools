@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { PickedPlace } from '@/modules/waypoints/PlacePicker';
 import { usePlaceCountries } from '@/modules/emergency/usePlaceCountry';
 import { CYANO_SOURCES, CYANO_RADIUS_KM, cyanoDataDate, cyanoPoints, cyanoStale, isAlert, isCaution, nearbyCyano, useCyano, type CyanoLevel } from './cyano';
+import { useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
 
 const LEVEL_CLASS: Record<CyanoLevel, string> = { VERDE: 'river-ok', AMARILLO: 'river-alert', NARANJA: 'river-evac', ROJO: 'river-evac', 'SIN DATOS': 'hint' };
 const LEVEL_KEY: Record<CyanoLevel, string> = { VERDE: 'green', AMARILLO: 'yellow', NARANJA: 'orange', ROJO: 'red', 'SIN DATOS': 'none' };
@@ -31,6 +32,7 @@ const GUIDES = [
  */
 export function CyanoCard({ place }: { place: PickedPlace | null }) {
   const { t, i18n } = useTranslation();
+  const help = useCountryHelp();
   const { country, near } = usePlaceCountries(place);
   const relevant = country === 'AR' || country === 'UY' || near.includes('AR') || near.includes('UY');
   const { data, state, server } = useCyano(relevant);
@@ -130,7 +132,7 @@ export function CyanoCard({ place }: { place: PickedPlace | null }) {
         <summary>{t('navigation.cyano.guideTitle')}</summary>
         <ul className="stack" style={{ margin: 0, paddingLeft: 18 }}>
           {(['look', 'noSwim', 'kids', 'animals', 'noDrink', 'boil', 'fish', 'wash', 'symptoms'] as const).map((k) => (
-            <li key={k}>{k === 'boil' ? <strong>{t(`navigation.cyano.guide.${k}`)}</strong> : t(`navigation.cyano.guide.${k}`)}</li>
+            <li key={k}>{k === 'boil' ? <strong>{t(`navigation.cyano.guide.${k}`)}</strong> : t(`navigation.cyano.guide.${k}`, { medical: help.medical })}</li>
           ))}
         </ul>
         <p className="hint" style={{ marginBottom: 0 }}>

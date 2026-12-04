@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COUNTRIES } from '@/core/settings/settings';
 import { NATIONAL_NUMBERS } from '@/modules/emergency/national';
 import { CONTACT_KINDS } from '@/modules/emergency/parts';
 import en from './en.json';
@@ -63,5 +64,11 @@ describe('traducciones', () => {
       expect(en.emergency.kind, kind).toHaveProperty(kind);
       expect(pt.emergency.kind, kind).toHaveProperty(kind);
     }
+  });
+
+  it('las claves armadas con el país existen para los 7 países (en Brasil se veía el nombre de la clave)', () => {
+    const all = new Set(keys(es));
+    const missing = COUNTRIES.flatMap((c) => [`emergency.localNote${c}`, `radio.park.noRadio${c}`, `radio.park.sourceOf${c}`]).filter((k) => !all.has(k));
+    expect(missing).toEqual([]);
   });
 });

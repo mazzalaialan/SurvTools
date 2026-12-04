@@ -15,6 +15,7 @@ import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
 import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 import { PLANTS_COUNTRIES, hasPlantsData, loadPlantsData, type Plant, type PlantGroup, type PlantsData } from './plants';
+import { PoisonCallButtons, useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
 
 /**
  * Plantas silvestres (docs/PLANTAS.md): para identificar venenosas, comestibles silvestres y frutales. Los datos van dentro de la app
@@ -187,15 +188,16 @@ const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 /** Aviso fijo: identificar una planta por una foto o una ficha no es seguro; ante la duda, no se come. */
 function PlantsNotice() {
   const { t } = useTranslation();
+  const help = useCountryHelp();
   return (
     <div className="fauna-warning" role="note" data-testid="plants-notice">
       <strong className="fauna-bite-title">
         <AlertTriangle size={18} aria-hidden /> {t('plants.noticeTitle')}
       </strong>
       {/* Corto arriba, con el porqué plegado: el aviso entero ocupaba 620 de 844 px y tapaba el buscador (revisión, 2026-11-30). */}
-      <p>{t('plants.noticeShort')}</p>
+      <p>{t('plants.noticeShort', { number: help.poison ?? help.ambulance })}</p>
       <Collapsible inline id="plants-notice-why" title={t('plants.noticeWhy')}>
-        <p>{t('plants.notice')}</p>
+        <p>{t('plants.notice', { help: help.help })}</p>
       </Collapsible>
     </div>
   );
@@ -283,6 +285,7 @@ export function PlantDetailPage() {
 
 function PlantDetail() {
   const { t, i18n } = useTranslation();
+  const help = useCountryHelp();
   const { id = '' } = useParams();
   const p = usePlantsData().species.find((x) => x.id === id);
   if (!p) return <Navigate to="/plants" replace />;
@@ -301,15 +304,8 @@ function PlantDetail() {
           <strong className="fauna-bite-title">
             <Skull size={18} aria-hidden /> {t('plants.poisonTitle')}
           </strong>
-          <p>{t('plants.poisonCall')}</p>
-          <div className="farm-actions">
-            <a className="btn btn-primary" href="tel:08003330160" data-testid="plant-call-cni">
-              {t('plants.callCni')}
-            </a>
-            <a className="btn" href="tel:107">
-              {t('plants.call107')}
-            </a>
-          </div>
+          <p>{t('plants.poisonCall', { help: help.help })}</p>
+          <PoisonCallButtons testId="plant-call-cni" />
         </div>
       ) : (
         <PlantsNotice />

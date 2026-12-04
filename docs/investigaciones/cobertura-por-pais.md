@@ -10,7 +10,14 @@ Complementa `docs/PAISES-E-IDIOMAS.md`. Esa guía dice qué tocar para sumar un 
 
 ## 0. Errores que ya ve gente de otros países (arreglar primero)
 
-Son chicos (de minutos a 2 h cada uno) y no dependen de investigar fuentes.
+**Hechos el 2026-12-03** (los puntos 1 a 5):
+- las claves de Brasil, con una prueba que controla las claves armadas con el país para los 7 países (`locales.test.ts`);
+- el aviso del clima nombra al servicio de cada país con su enlace (`legal.other`);
+- los botones y textos de llamada de plantas, hongos, fauna, fuego y cianobacterias usan `countryHelp` (`firstAid/guides/types.ts`), con el componente `PoisonCallButtons` y pruebas en `countryHelp.test.ts`. Si el país no tiene centro toxicológico cargado (BO y PY), queda la ambulancia como botón principal. La voz dice «llamar emergencias», que anda en todos los países;
+- los textos push son neutros («el servicio meteorológico de cada país (en Argentina, el SMN)»);
+- los créditos de Licencias están completos (DMC, INUMET, INMET, SNAP, MADES, CNUC, CNES, Ministerio del Interior y ASSE, radios públicas).
+
+**Queda del punto 0:** el 6 (`update-data.sh` y Brasil), porque toca la actualización de datos de producción y hay que probarlo con cuidado. Abajo queda el detalle original de cada punto.
 
 1. **En Brasil se ve el nombre de la clave en vez del texto.** Faltan en `es`, `en` y `pt`:
    - `emergency.localNoteBR` (`emergency/ContactsPage.tsx:339`);

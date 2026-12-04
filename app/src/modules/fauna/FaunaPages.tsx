@@ -13,6 +13,7 @@ import { SeasonBadge } from '@/modules/fishing/parts';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { ZoomSvg } from './ZoomSvg';
+import { useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
 import {
   FAUNA_COUNTRIES,
   deptState,
@@ -112,11 +113,12 @@ export function Gate({ children }: { children: (data: FaunaData) => ReactNode })
 /** Aviso fijo: la información es orientativa, manda la norma vigente. */
 function Notice({ data, health = false }: { data: FaunaData; health?: boolean }) {
   const { t } = useTranslation();
+  const help = useCountryHelp();
   return (
     <p className="notice-unofficial" role="note" data-testid="fauna-notice">
       <AlertTriangle size={18} aria-hidden className="notice-unofficial-icon" />
       <span>
-        <strong>{t('fauna.noticeTitle')}</strong> {t(health ? 'fauna.noticeHealth' : 'fauna.notice', { date: data.generatedAt.slice(0, 10) })}
+        <strong>{t('fauna.noticeTitle')}</strong> {t(health ? 'fauna.noticeHealth' : 'fauna.notice', { date: data.generatedAt.slice(0, 10), help: help.help })}
       </span>
     </p>
   );

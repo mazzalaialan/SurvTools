@@ -87,6 +87,34 @@ const POISON_NAME: Record<Country, LG> = {
 };
 
 /**
+ * Los teléfonos del país para los avisos fuera de las guías (plantas, hongos, fauna, fuego, cianobacterias): antes tenían los de Argentina
+ * fijos (0800-333-0160, 107, 100, 911) y los veía gente de cualquier país (docs/investigaciones/cobertura-por-pais.md, punto 0.3).
+ * - `poison`: el número del centro toxicológico, si el país tiene uno cargado (Bolivia y Paraguay, todavía no);
+ * - `help`: la frase para «llamá al …»: el centro toxicológico con su número y la ambulancia, o solo ambulancia y emergencias si no hay centro.
+ */
+export function countryHelp(country: Country, lang: GuideLang) {
+  const calls = CALLS[country];
+  const emergency = calls.emergency ?? '911';
+  const ambulance = calls.same ?? emergency;
+  const or = lang === 'es' ? 'o al' : lang === 'pt' ? 'ou' : 'or';
+  const medical = ambulance === emergency ? ambulance : `${ambulance} ${or} ${emergency}`;
+  const poisonName = POISON_NAME[country][lang];
+  const poison = calls.poison;
+  return {
+    emergency,
+    ambulance,
+    fire: calls.fire ?? emergency,
+    medical,
+    poison,
+    poisonName,
+    help: poison ? `${poisonName} (${poison}) ${or} ${ambulance}` : medical,
+  };
+}
+
+/** «0800-333-0160» → «tel:08003330160». */
+export const telOf = (number: string): string => `tel:${number.replace(/[^\d+]/g, '')}`;
+
+/**
  * Completa el texto de la guía con los números del país: {same} (ambulancia),
  * {emergency}, {fire}, {medical} ("107 o al 911", o uno solo si es el mismo) y
  * {poison} (nombre del centro toxicológico).

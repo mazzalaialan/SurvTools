@@ -12,6 +12,7 @@ import { useSettings } from '@/core/settings/settings';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
 import { dataLang, FUNGI_COUNTRIES, FUNGUS_GROUPS, fungusFields, fungusName, hasFungiData, loadFungiData, type FungiData, type Fungus, type FungusGroup } from './fungi';
+import { PoisonCallButtons, useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
 
 /**
  * Hongos (docs/HONGOS.md): mortales, tóxicos y comestibles de Argentina, para RECONOCERLOS. La regla de toda la sección: los hongos no
@@ -97,6 +98,7 @@ const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 /** Aviso fijo de toda la sección (arriba en cada pantalla): corto, con el porqué en un desplegable (revisión de UX, 2026-11-29). */
 export function FungiNotice() {
   const { t } = useTranslation();
+  const help = useCountryHelp();
   return (
     <div className="fauna-warning" data-status="prohibida" role="note" data-testid="fungi-notice">
       <strong className="fauna-bite-title">
@@ -104,7 +106,7 @@ export function FungiNotice() {
       </strong>
       <p>{t('fungi.noticeShort')}</p>
       <Collapsible inline id="fungi-notice-why" title={t('fungi.noticeWhy')}>
-        <p>{t('fungi.notice')}</p>
+        <p>{t('fungi.notice', { help: help.help })}</p>
       </Collapsible>
     </div>
   );
@@ -116,6 +118,7 @@ export function FungiNotice() {
  */
 export function FungiEmergency() {
   const { t } = useTranslation();
+  const help = useCountryHelp();
   return (
     <section className="fauna-warning fungi-emergency" data-status="prohibida" aria-labelledby="fungi-emergency-title" data-testid="fungi-emergency">
       <h2 id="fungi-emergency-title" className="fauna-bite-title">
@@ -123,17 +126,10 @@ export function FungiEmergency() {
       </h2>
       <ol className="fungi-emergency-steps">
         {(['call', 'early', 'keep', 'others'] as const).map((k) => (
-          <li key={k}>{t(`fungi.emergency.${k}`)}</li>
+          <li key={k}>{t(`fungi.emergency.${k}`, { help: help.help })}</li>
         ))}
       </ol>
-      <div className="farm-actions">
-        <a className="btn btn-primary" href="tel:08003330160" data-testid="fungi-call-cni">
-          {t('plants.callCni')}
-        </a>
-        <a className="btn" href="tel:107">
-          {t('plants.call107')}
-        </a>
-      </div>
+      <PoisonCallButtons testId="fungi-call-cni" />
     </section>
   );
 }
@@ -310,6 +306,7 @@ export function FungusDetailPage() {
 
 function FungusDetail() {
   const { t, i18n } = useTranslation();
+  const help = useCountryHelp();
   const { id = '' } = useParams();
   const f = useFungiData().species.find((x) => x.id === id);
   if (!f) return <Navigate to="/fungi" replace />;
@@ -348,15 +345,8 @@ function FungusDetail() {
           <h2 id="fungus-danger-title" className="fauna-bite-title">
             <Skull size={18} aria-hidden /> {t(`fungi.dangerTitle.${f.group}`)}
           </h2>
-          <p>{t('fungi.dangerCall')}</p>
-          <div className="farm-actions">
-            <a className="btn btn-primary" href="tel:08003330160" data-testid="fungus-call-cni">
-              {t('plants.callCni')}
-            </a>
-            <a className="btn" href="tel:107">
-              {t('plants.call107')}
-            </a>
-          </div>
+          <p>{t('fungi.dangerCall', { help: help.help })}</p>
+          <PoisonCallButtons testId="fungus-call-cni" />
         </section>
       )}
       {src && f.group !== 'edible' && <FungusPhoto f={f} name={name} src={src} />}

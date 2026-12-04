@@ -13,6 +13,7 @@ import pt from './fire-pt.json';
 import { AR_PROVINCES, boilMinutes, provinceAt, provinceFire, regionOf, type FireData, type Phone, type Technique } from './fire';
 import { loadGeoData } from '@/modules/weathermap/geo';
 import { FireFigure } from './FireFigure';
+import { useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
 
 const BY_LANG = { es, en, pt } as unknown as Record<'es' | 'en' | 'pt', FireData>;
 /** Los datos en el idioma de la app (inglés y portugués: traducción automática pendiente de revisión, con aviso). */
@@ -110,6 +111,7 @@ function PhoneList({ phones, testId }: { phones: Phone[]; testId?: string }) {
 /** Botón grande «Incendio: llamá» (100 y 911) y los teléfonos de tu provincia, si la elegiste. */
 export function FireCall() {
   const { t } = useTranslation();
+  const help = useCountryHelp();
   const data = useFireData();
   const provName = useSettings((s) => s.settings.fireProvince);
   const prov = provinceFire(data, provName);
@@ -120,12 +122,14 @@ export function FireCall() {
       </h2>
       <p style={{ margin: 0 }}>{t('fire.call.text')}</p>
       <div className="farm-actions">
-        <a className="btn btn-primary" href="tel:100" data-testid="fire-call-100">
-          {t('fire.call.firefighters')}
+        <a className="btn btn-primary" href={telOf(help.fire)} data-testid="fire-call-100">
+          {t('fire.call.firefighters', { number: help.fire })}
         </a>
-        <a className="btn" href="tel:911">
-          {t('fire.call.emergencies')}
-        </a>
+        {help.emergency !== help.fire && (
+          <a className="btn" href={telOf(help.emergency)}>
+            {t('fire.call.emergencies', { number: help.emergency })}
+          </a>
+        )}
       </div>
       {prov && prov.phones.length > 0 && (
         <>
