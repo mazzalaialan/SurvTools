@@ -2,13 +2,12 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-03, 0.143.0)
+## RELEVO (2026-12-04, 0.144.0)
 
-- **Publicada la 0.143.0** (`7ac37384`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.143.0/VikArg-0.143.0.apk. Pruebas: app 1340, servidor 371 y e2e 206 (3 saltadas por diseño). El aviso de actualización no se mandó. **No está instalada en el Motorola.**
-- **Entró:**
-  - arreglos para otros países (punto 15): claves de Brasil, aviso del clima por país, llamadas con los números del país en plantas, hongos, fauna, fuego y cianobacterias, push neutros y créditos;
-  - la pantalla escondida de prueba de celular a celular (punto 13).
-- **Producción sana** (2026-12-03): `sourcesDown` solo `fecal-iat` (ver el 18/12, punto 2).
+- **Publicada la 0.144.0** (`4699c36f`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.144.0/VikArg-0.144.0.apk. Pruebas: app 1344, servidor 371 y e2e 206 (3 saltadas por diseño). El aviso de actualización no se mandó. Instalada en el Motorola.
+- **Entró el podómetro** (pedido del dueño, 2026-12-04): pasos al grabar a pie en la APK (`StepLogPlugin`, `tracks/steps.ts`). En vivo, pasos y pasos por minuto: cada 1 s con la pantalla en vivo abierta y cada 30 s en las demás. En el recorrido, pasos, cadencia y largo del paso. **Falta:** probarlo caminando en el Motorola. No anda en iPhone ni en la web, y los entrenamientos todavía no guardan los pasos.
+- **La 0.143.0** trajo los arreglos para otros países (punto 15) y la prueba escondida de celular a celular (punto 13).
+- **Producción sana** (2026-12-04): `sourcesDown` solo `fecal-iat` (ver el 18/12, punto 2).
 - **Lo próximo (punto 15, en este orden):**
   1. **Salud por país:** toxicología de BO y PY (`CALLS` y `national.ts`), serpientes peligrosas por país en la guía de mordeduras (`topics-2.ts:505`) y centros de antiveneno. Primero investigar con vikarg-investigador; no inventar números.
   2. **Regenerar Brasil en `server/src/data/update-data.sh`** (paquetes `BR-*`, `parks-BR-*` y servicios por sector), y también `emergency-data.json` de AR y `repeaters-CL.json`. Probarlo en local antes de producción.
