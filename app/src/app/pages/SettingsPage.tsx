@@ -198,6 +198,12 @@ export function SettingsPage() {
       <AccountSection />
 
       {connections.visible && <ConnectionsSection settings={settings} onSave={update} />}
+      {/* Prueba de campo de celular a celular (etapa 0, docs/investigaciones/celular-a-celular.md): escondida como Conexiones, solo en la APK. */}
+      {connections.visible && isAndroid() && (
+        <Link className="btn" to="/settings/group-probe" data-testid="group-probe-link">
+          Prueba celular a celular (Nearby)
+        </Link>
+      )}
 
       <section className="card">
         <h2 className="section-title" style={{ marginTop: 0 }}>{t('settings.about')}</h2>

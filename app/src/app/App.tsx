@@ -37,6 +37,7 @@ loaders.push(() => import('@/modules/weathermap/geo').then((m) => m.loadGeoData(
 const AstronomyPage = page(() => import('@/modules/astronomy/AstronomyPage').then((m) => ({ default: m.AstronomyPage })));
 const BackupPage = page(() => import('@/modules/backup/BackupPage').then((m) => ({ default: m.BackupPage })));
 const SharePage = page(() => import('@/modules/share/SharePage').then((m) => ({ default: m.SharePage })));
+const GroupProbePage = page(() => import('@/modules/group/probe/ProbePage').then((m) => ({ default: m.ProbePage })));
 const DocumentEditPage = page(() => import('@/modules/documents/DocumentEditPage').then((m) => ({ default: m.DocumentEditPage })));
 const DocumentsPage = page(() => import('@/modules/documents/DocumentsPage').then((m) => ({ default: m.DocumentsPage })));
 const KitPage = page(() => import('@/modules/firstAid/KitPage').then((m) => ({ default: m.KitPage })));
@@ -186,6 +187,7 @@ const router = createHashRouter([
       { path: '/inventory/alerts', element: <AlertsPage /> },
       { path: '/settings/backup', element: <BackupPage /> },
       { path: '/settings/share', element: <SharePage /> },
+      { path: '/settings/group-probe', element: <GroupProbePage /> },
       // Ruta anterior a v0.7.4 (el backup estaba en Inventario).
       { path: '/inventory/backup', element: <Navigate to="/settings/backup" replace /> },
       { path: '/inventory/recommendations', element: <RecommendationsPage /> },
