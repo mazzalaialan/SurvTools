@@ -59,7 +59,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
     - texto en español de las releases.
 
     Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
-15. **Cobertura por país** (relevado el 2026-12-03, `docs/investigaciones/cobertura-por-pais.md`). **Arreglado el mismo día:** claves de Brasil, aviso del clima por país, llamadas con los números del país (plantas, hongos, fauna, fuego, cianobacterias), push neutros y créditos. **Falta:** `update-data.sh` no regenera Brasil; fuego por país (normas, temporadas y leñas por ecorregión); catálogo común de especies (hecho para fauna; falta pesca, plantas y hongos); Chile como primer país de contenido.
+15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho y publicado en la 0.145.0: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna. **Falta:** lo anotado en el RELEVO (vizcachas en trampas, dudas de Chile, temporadas de Brasil, SERFOR/SERNANP, RETOXBOL, CNTox) y Chile en Pesca, Plantas y Hongos.
 16. **Capa de ozono en el mapa del clima** (pedido del dueño, 2026-12-04): ver si hay una fuente abierta del agujero de ozono (columna total o índice UV) para sumarla como capa. Sin investigar. Detalle: «Capa de ozono en el mapa del clima».
 
 ## Cómo mantener este archivo
