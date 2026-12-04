@@ -8,10 +8,11 @@ import { fecalLevel, UA, type FecalPoint, type FecalState } from './types.ts';
  * temporada (`b1`…`b11`, con su fecha en `b1_data`…, que a veces viene vacía). La fecha del dato es la del último boletín con
  * condición; si ese boletín no trae fecha, queda sin fecha y la app no lo muestra como dato al día (así la temporada pasada no aparece
  * como actual). Sin licencia declarada (`licenseInfo` vacío): se usa con el crédito. A verificar el 18/12/2026, cuando empieza la
- * temporada 2026-27, que esta capa se renueve. Muestras: ~/vikarg-fishing-work/cianobacterias/muestras3/.
+ * temporada 2026-27, que esta capa se renueve. El 2026-12-03 el IAT la mudó de `Geoprocessamento/balneabilidade` a
+ * `Boletins_Balneabilidade` (mismos campos y puntos; la encontramos en su app «Balneabilidade» del portal). Muestras: ~/vikarg-fishing-work/cianobacterias/muestras3/.
  */
 
-export const IAT_LAYER = 'https://geopr.iat.pr.gov.br/server/rest/services/Geoprocessamento/balneabilidade/FeatureServer/0';
+export const IAT_LAYER = 'https://geopr.iat.pr.gov.br/server/rest/services/Boletins_Balneabilidade/FeatureServer/0';
 export const IAT_QUERY = `${IAT_LAYER}/query?where=1%3D1&outFields=*&outSR=4326&f=geojson`;
 export const IAT_VIEWER = 'https://www.iat.pr.gov.br/Pagina/Balneabilidade';
 const KEY = 'fecal:iat';
