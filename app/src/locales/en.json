@@ -2713,7 +2713,7 @@
     "quick": "Most urgent",
     "myLocation": "My location (for rescuers)",
     "ptPending": "Portuguese translation pending review by a person.",
-    "disclaimer": "Guide based on the first aid recommendations of the European Resuscitation Council, the Red Cross and the Argentine Ministry of Health. It does not replace a course: take a CPR and first aid course. When in doubt, call {{medical}}.",
+    "disclaimer": "Guide based on the first aid recommendations of the European Resuscitation Council, the Red Cross and the Argentine Ministry of Health. It does not replace a course: take a CPR and first aid course. When in doubt, call {{medical}}. Snakes and antivenom by country: snakebite guide of the Ministry of Health (Argentina), MSP (Uruguay), Ministério da Saúde (Brazil), MINSA (Peru) and PAHO.",
     "env": {
       "label": "Where you are",
       "city": "City",

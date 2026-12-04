@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveNext, TOPIC_BY_ID, TOPICS } from './content';
 import { COUNTRIES } from '@/core/settings/settings';
-import { fillGuideText, type L } from './types';
+import { CALLS, fillGuideText, type L } from './types';
 
 const texts = (l: L) => [l.es, l.en, l.pt ?? ''];
 
@@ -115,6 +115,25 @@ describe('guía de primeros auxilios', () => {
       'Otra cosa o no sé',
     ])
       expect(labels, label).toContain(label);
+  });
+
+  it('la mordedura de serpiente nombra las serpientes y el antiveneno del país, no las de Argentina', () => {
+    const t = 'Toda mordedura se trata como venenosa. {snakes}';
+    expect(fillGuideText(t, 'AR', 'es')).toContain('En Argentina las peligrosas son la yarará');
+    expect(fillGuideText(t, 'UY', 'es')).toContain('la crucera y la yara');
+    expect(fillGuideText(t, 'BR', 'pt')).toContain('surucucu');
+    expect(fillGuideText(t, 'PE', 'es')).toContain('shushupe');
+    expect(fillGuideText(t, 'CL', 'es')).toContain('En Chile no hay serpientes peligrosas');
+    for (const c of ['CL', 'UY', 'BO', 'PE', 'PY', 'BR'] as const) expect(fillGuideText(t, c, 'es')).not.toContain('Argentina');
+    // En Chile no hay dato de antiveneno: la frase termina sin espacio de más.
+    expect(fillGuideText('El antiveneno es el único tratamiento. {antivenom}', 'CL', 'es')).toBe('El antiveneno es el único tratamiento.');
+    expect(fillGuideText('O soro antiofídico é o único tratamento. {antivenom}', 'BR', 'pt')).toContain('SUS');
+  });
+
+  it('Paraguay tiene botón del CNTox y Bolivia manda al hospital más cercano (no hay centro nacional)', () => {
+    expect(CALLS.PY.poison).toBe('021 220 418');
+    expect(CALLS.BO.poison).toBeUndefined();
+    expect(fillGuideText('Llamá al {poison}.', 'BO', 'es')).toBe('Llamá al hospital más cercano (hay centros toxicológicos en Santa Cruz, Cochabamba y Sucre).');
   });
 
   it('en portugués, el centro toxicológico y la ambulancia salen con los números de cada país', () => {

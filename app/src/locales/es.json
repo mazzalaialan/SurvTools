@@ -2712,7 +2712,7 @@
     "quick": "Lo más urgente",
     "myLocation": "Mi ubicación (para el rescate)",
     "ptPending": "Traducción al portugués pendiente de revisión por una persona.",
-    "disclaimer": "Guía basada en las recomendaciones de primeros auxilios del Consejo Europeo de Resucitación, la Cruz Roja y el Ministerio de Salud. No reemplaza un curso: hacé uno de RCP y primeros auxilios. Ante la duda, llamá al {{medical}}.",
+    "disclaimer": "Guía basada en las recomendaciones de primeros auxilios del Consejo Europeo de Resucitación, la Cruz Roja y el Ministerio de Salud. No reemplaza un curso: hacé uno de RCP y primeros auxilios. Ante la duda, llamá al {{medical}}. Serpientes y antiveneno de cada país: guía de ofidismo del Ministerio de Salud (Argentina), MSP (Uruguay), Ministério da Saúde (Brasil), MINSA (Perú) y OPS.",
     "env": {
       "label": "Dónde estás",
       "city": "Ciudad",

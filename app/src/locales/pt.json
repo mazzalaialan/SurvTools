@@ -4073,7 +4073,7 @@
   "quick": "O mais urgente",
   "myLocation": "Minha localização (para o resgate)",
   "ptPending": "Tradução pendente de revisão por uma pessoa.",
-  "disclaimer": "Guia baseado nas recomendações de primeiros socorros do Conselho Europeu de Ressuscitação, da Cruz Vermelha e do Ministério da Saúde. Não substitui um curso: faça um de RCP e primeiros socorros. Na dúvida, ligue para o {{medical}}.",
+  "disclaimer": "Guia baseado nas recomendações de primeiros socorros do Conselho Europeu de Ressuscitação, da Cruz Vermelha e do Ministério da Saúde. Não substitui um curso: faça um de RCP e primeiros socorros. Na dúvida, ligue para o {{medical}}. Cobras e soro de cada país: guia de ofidismo do Ministério da Saúde (Argentina), MSP (Uruguai), Ministério da Saúde (Brasil), MINSA (Peru) e OPAS.",
   "env": {
    "label": "Onde você está",
    "city": "Cidade",

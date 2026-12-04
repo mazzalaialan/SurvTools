@@ -21,7 +21,10 @@ import type { Country } from '@/core/settings/settings';
  * - Paraguay (consultado el 2026-11-16): el 911 (Policía y sistema nacional de emergencias, Ley 4739) lo traen la Embajada de Alemania y la
  *   ley; el 132 (Bomberos Voluntarios) y el 141 (SEME del Ministerio de Salud) salen de los sitios oficiales del CBVP y del MSPBS (el 132
  *   tuvo fallas técnicas en 2025: ver la nota del país); el de la SEN (Defensa Civil) de sen.gov.py/contacto. Sin confirmar en fuente oficial:
- *   CNTox (solo una nota de prensa), la línea 155 de salud mental (prensa y la Agencia IP), el 137 (violencia) y el 147 (niñez).
+ *   CNTox (dos diarios con el mismo número: ABC Color, 2016, y Hoy, 2023, citando al CNTox; mspbs.gov.py no lo publica, revisado el
+ *   2026-12-04), la línea 155 de salud mental (prensa y la Agencia IP), el 137 (violencia) y el 147 (niñez).
+ * - Bolivia, toxicología (relevado el 2026-12-04): no hay centro nacional; la red RETOXBOL tiene centros en Santa Cruz, Cochabamba y Sucre,
+ *   sin teléfono publicado. No se carga ninguno.
  *
  * - Brasil (consultado el 2026-11-19): los números salen de la lista de la Anatel (190 Policía Militar, 191 Policía Rodoviária Federal, 192 SAMU,
  *   193 Bomberos, 197 Policía Civil, 199 Defensa Civil, 188 CVV, 180 Atención a la Mujer); el 112 es solo celular y llega a la Policía Militar.

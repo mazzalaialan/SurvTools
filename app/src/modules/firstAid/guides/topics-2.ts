@@ -501,11 +501,8 @@ export const TOPICS_2: Topic[] = [
             'Move away from the snake; do not try to catch or kill it. If it is safe, take a photo from a distance.',
             'Afaste-se da cobra; não tente pegá-la nem matá-la. Se der sem risco, tire uma foto de longe.',
           ),
-          s(
-            'Toda mordedura se trata como venenosa. En Argentina las peligrosas son la yarará, la cascabel y la coral.',
-            'Treat every bite as venomous. In Argentina the dangerous ones are the pit vipers (yarará), rattlesnake and coral snake.',
-            'Toda picada é tratada como peçonhenta. Na Argentina, as perigosas são as jararacas (yarará), a cascavel e a coral.',
-          ),
+          // {snakes}: las serpientes peligrosas del país (types.ts, SNAKES).
+          s('Toda mordedura se trata como venenosa. {snakes}', 'Treat every bite as venomous. {snakes}', 'Toda picada é tratada como peçonhenta. {snakes}'),
           s(
             'Calmala y que no se mueva: el movimiento esparce el veneno.',
             'Keep them calm and still: movement spreads the venom.',
@@ -562,7 +559,12 @@ export const TOPICS_2: Topic[] = [
             'Take them to that hospital now (or call {same}).',
             'Leve a pessoa já a esse hospital (ou ligue para o {same}).',
           ),
-          s('El antiveneno es el único tratamiento.', 'Antivenom is the only treatment.', 'O soro antiofídico é o único tratamento.'),
+          // {antivenom}: dónde se consigue en el país (types.ts, ANTIVENOM); en Chile queda vacío.
+          s(
+            'El antiveneno es el único tratamiento. {antivenom}',
+            'Antivenom is the only treatment. {antivenom}',
+            'O soro antiofídico é o único tratamento. {antivenom}',
+          ),
           sw(
             'Lo ideal es que la saquen otros (camilla, vehículo).',
             'Ideally others carry them out (stretcher, vehicle).',
