@@ -6,8 +6,9 @@ import { AlertTriangle, Apple, ChevronLeft, ChevronRight, Images, Leaf, Skull } 
 import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
 import { Collapsible } from '@/ui/Collapsible';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
-import { Gate, ZoneMap } from '@/modules/fauna/FaunaPages';
-import { locateDept, type FaunaData } from '@/modules/fauna/fauna';
+import { ZoneMap } from '@/modules/fauna/FaunaPages';
+import { LimitsGate } from '@/modules/regions/LimitsGate';
+import { deptsOf, findDept, locateIn, type LimitsData } from '@/modules/regions/limits';
 import { Loader2 } from 'lucide-react';
 import { createContext, useContext } from 'react';
 import { useSettings } from '@/core/settings/settings';
@@ -356,11 +357,11 @@ export function PlantsZonePage() {
       <h1 className="page-title">{t('modules.plantsZone.title')}</h1>
       <PlantsGate>
       <PlantsNotice />
-      <Gate>
-        {(geo: FaunaData) => {
-          const located = place ? locateDept(geo, place.lat, place.lon) : null;
-          const sel = manual ?? (located ? { prov: located.province.name, dept: located.dept } : null);
-          const province = sel ? geo.provinces.find((p) => p.name === sel.prov) : undefined;
+      <LimitsGate offer={<p className="muted">{t('plants.missing')}</p>}>
+        {(geo: LimitsData) => {
+          const located = place ? locateIn(geo, place.lat, place.lon) : null;
+          const sel = manual ?? (located ? { prov: located.region, dept: located.dept } : null);
+          const province = sel && deptsOf(geo, sel.prov).length ? { name: sel.prov, departments: deptsOf(geo, sel.prov) } : undefined;
           return (
             <>
               <section className="card stack" data-testid="plants-zone-place">
@@ -376,7 +377,7 @@ export function PlantsZonePage() {
             </>
           );
         }}
-      </Gate>
+      </LimitsGate>
       <ZoneNote />
       </PlantsGate>
     </div>
@@ -388,11 +389,11 @@ function ZoneNote() {
   return <p className="muted small">{t('plants.zoneNote', { date: usePlantsData().presenceSource?.date ?? '' })}</p>;
 }
 
-function ZonePlants({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; dept: string; lang: string }) {
+function ZonePlants({ geo, prov, dept, lang }: { geo: LimitsData; prov: string; dept: string; lang: string }) {
   const { t } = useTranslation();
   const PLANTS = usePlantsData().species;
   const neighbors = useMemo(() => {
-    const d = geo.provinces.find((p) => p.name === prov)?.departments?.find((x) => x.name === dept);
+    const d = findDept(geo, prov, dept);
     return (d?.neighbors ?? []).map((n) => n.split('|') as [string, string]);
   }, [geo, prov, dept]);
   const near = (p: Plant) => neighbors.filter(([pv, dn]) => recordsIn(p, pv, dn) > 0).map(([, dn]) => dn);

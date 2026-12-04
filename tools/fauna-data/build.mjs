@@ -1,5 +1,6 @@
 /**
- * Arma el paquete de la sección Fauna (`app/public/data/fauna-AR.json`) y copia las fotos a `app/public/fauna/`.
+ * Arma el paquete de la sección Fauna (catálogo común `fauna-especies.json`, paquete del país `fauna-AR.json` y límites
+ * `limites-AR.json`, en `app/public/data/`) y copia las fotos a `app/public/fauna/`.
  *
  * Uso: `node tools/fauna-data/build.mjs ~/vikarg-fishing-work/fauna`
  *
@@ -324,14 +325,61 @@ if (depts)
       (c.d.neighbors ??= []).push(`${a.p}|${a.d.name}`);
     }
 }
-const out = {
+// Se escriben tres archivos (punto 15, especies compartidas entre países; docs/investigaciones/cobertura-por-pais.md §4):
+// - `fauna-especies.json`: el catálogo común (lo que no depende del país: ficha, foto, traducciones, UICN), uno para todos los países;
+// - `fauna-AR.json`: el paquete del país (qué especies están, dónde se las vio, nombres locales, caza, amenaza nacional);
+// - `limites-AR.json`: los límites de 2.º nivel (departamentos del IGN), que usan Fauna, Plantas, Hongos y Granja.
+// La app los vuelve a unir en la misma forma de antes (app/src/modules/fauna/fauna.ts, `mergeFauna`).
+// Con hora: la app compara esta marca para saber si la copia guardada es vieja (con solo la fecha, dos versiones del mismo día no se actualizaban).
+const generatedAt = new Date().toISOString().slice(0, 19) + 'Z';
+/** Campos de la ficha que dependen del país (van al paquete del país). El resto va al catálogo común. */
+const COUNTRY_FIELDS = ['presence', 'otros_nombres', 'sinonimos', 'threatened', 'protectedOnly', 'naturalMonument', 'regulated', 'whyListed', 'provincias_con_caza', 'regiones_con_caza_en_normativa_relevada', 'aviso', 'aviso_exotica_regional'];
+/** Del estado de conservación, solo la UICN es común; lo nacional y provincial va con el país. */
+const COMMON_STATUS = ['uicn'];
+const catalog = [];
+const local = [];
+for (const sp of JSON.parse(JSON.stringify(species))) {
+  const own = { id: sp.id };
+  for (const f of COUNTRY_FIELDS) if (f in sp) {
+    own[f] = sp[f];
+    delete sp[f];
+  }
+  const ec = sp.estado_conservacion;
+  if (ec && typeof ec === 'object') {
+    const rest = Object.fromEntries(Object.entries(ec).filter(([k]) => !COMMON_STATUS.includes(k)));
+    if (Object.keys(rest).length) own.estado_conservacion = rest;
+    sp.estado_conservacion = Object.fromEntries(Object.entries(ec).filter(([k]) => COMMON_STATUS.includes(k)));
+  }
+  catalog.push(sp);
+  local.push(own);
+}
+const limits = {
   version: 1,
-  // Con hora: la app compara esta marca para saber si la copia guardada es vieja (con solo la fecha, dos versiones del mismo día no se actualizaban).
-  generatedAt: new Date().toISOString().slice(0, 19) + 'Z',
-  provinces,
-  species,
+  generatedAt,
+  country: 'AR',
+  /** Nombre del 1.º y 2.º nivel en este país (en Buenos Aires, «partido»). */
+  levels: ['provincia', 'departamento'],
+  source: { name: 'Instituto Geográfico Nacional (IGN)', license: 'CC BY 4.0', url: 'https://wms.ign.gob.ar/geoserver/ign/ows', date: '2026-11-26' },
+  regions: provinces.filter((p) => p.departments).map((p) => ({ name: p.name, depts: p.departments })),
+};
+const country = {
+  version: 2,
+  generatedAt,
+  country: 'AR',
+  catalog: 'fauna-especies.json',
+  limits: 'limites-AR.json',
+  provinces: provinces.map(({ departments: _d, ...p }) => p),
+  species: local,
   presenceSource: presence ? { name: presence.source, date: presence.date } : undefined,
 };
-const dest = here('../../app/public/data/fauna-AR.json');
-writeFileSync(dest, JSON.stringify(out));
-console.log(`${provinces.length} provincias, ${provinces.reduce((n, p) => n + p.zones.length, 0)} zonas, ${species.length} fichas → ${dest} (${Math.round(JSON.stringify(out).length / 1024)} KB)`);
+const outs = [
+  ['fauna-especies.json', { version: 1, generatedAt, species: catalog }],
+  ['fauna-AR.json', country],
+  ['limites-AR.json', limits],
+];
+for (const [file, data] of outs) {
+  const dest = here(`../../app/public/data/${file}`);
+  writeFileSync(dest, JSON.stringify(data));
+  console.log(`${file}: ${Math.round(JSON.stringify(data).length / 1024)} KB`);
+}
+console.log(`${provinces.length} provincias, ${provinces.reduce((n, p) => n + p.zones.length, 0)} zonas, ${species.length} fichas`);

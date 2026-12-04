@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { countryFiles, downloadsSilently, fileBytes, formatBytes, networkInfo } from './countryDownload';
+import { countryFiles, downloadsSilently, faunaFiles, fileBytes, formatBytes, isSharedPackFile, networkInfo, plantsFiles } from './countryDownload';
 import { SERVICE_CATEGORIES } from './services';
 
 describe('descarga de los datos de un país', () => {
@@ -19,6 +19,14 @@ describe('descarga de los datos de un país', () => {
     expect(ar).toEqual(expect.arrayContaining(['fuel-AR.json', 'parks-CL.json', 'repeaters-CL.json']));
     expect(countryFiles('UY')).toContain('parks-UY.json');
     expect(countryFiles('PY')).toEqual(expect.arrayContaining(['PY.json', 'parks-PY.json', 'fuel-PY.json']));
+  });
+
+  it('fauna trae el catálogo común y los límites del país; plantas también trae los límites (lo compartido no decide si está bajado)', () => {
+    expect(faunaFiles('AR')).toEqual(['fauna-especies.json', 'fauna-AR.json', 'limites-AR.json']);
+    expect(plantsFiles('AR')).toEqual(expect.arrayContaining(['plants-AR.json', 'limites-AR.json']));
+    expect(faunaFiles('CL')).toEqual([]);
+    expect(['fauna-especies.json', 'limites-AR.json'].every(isSharedPackFile)).toBe(true);
+    expect(['fauna-AR.json', 'plants-AR.json', 'fungi-AR.json'].some(isSharedPackFile)).toBe(false);
   });
 
   it('los pesos coinciden con los archivos de public/data (si esta prueba falla: `npm run data-sizes`)', () => {

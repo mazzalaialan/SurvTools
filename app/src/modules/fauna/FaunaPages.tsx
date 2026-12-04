@@ -13,6 +13,7 @@ import { SeasonBadge } from '@/modules/fishing/parts';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { ZoomSvg } from './ZoomSvg';
+import type { Dept } from '@/modules/regions/limits';
 import { useCountryHelp } from '@/modules/firstAid/guides/CountryCalls';
 import {
   FAUNA_COUNTRIES,
@@ -1007,7 +1008,8 @@ export function FaunaZonePage() {
 }
 
 /** Mapa de la provincia con el departamento elegido; tocar otro lo elige. Debajo, la misma elección en una lista (sin mapa). */
-export function ZoneMap({ province, dept, onPick }: { province: HuntProvince; dept: string; onPick: (d: string) => void }) {
+/** Mapa de los departamentos de una provincia (lo usan también Plantas y Hongos «en mi zona», con los límites del país). */
+export function ZoneMap({ province, dept, onPick }: { province: { name: string; departments?: Dept[] }; dept: string; onPick: (d: string) => void }) {
   const { t } = useTranslation();
   const depts = province.departments ?? [];
   const box = useMemo(() => {

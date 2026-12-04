@@ -6,8 +6,9 @@ import { AlertTriangle, Bird, Bug, Fish, PawPrint, Rabbit } from 'lucide-react';
 import { ModuleGrid } from '@/ui/ModuleGrid';
 import { Collapsible } from '@/ui/Collapsible';
 import { ZoomSvg } from '@/modules/fauna/ZoomSvg';
-import { FaunaPackOffer, useFaunaData } from '@/modules/fauna/FaunaPages';
-import type { FaunaData } from '@/modules/fauna/fauna';
+import { FaunaPackOffer } from '@/modules/fauna/FaunaPages';
+import { useLimits } from '@/modules/regions/LimitsGate';
+import { allDepts, type LimitsData } from '@/modules/regions/limits';
 import data from './farm-AR.json';
 
 /**
@@ -303,17 +304,18 @@ function FarmRange({ sp }: { sp: FarmSpecies }) {
   );
 }
 
+/** Mapa por departamento: usa los límites del país (vienen con el paquete de fauna o con el de plantas; si no hay, ofrece fauna). */
 function FarmRangeMap({ r }: { r: NonNullable<FarmSpecies['range']> }) {
-  const state = useFaunaData();
+  const state = useLimits();
   if (state.status === 'notDownloaded') return <FaunaPackOffer />;
   if (state.status !== 'ready') return null;
   return <RangeSvg r={r} geo={state.data} />;
 }
 
-function RangeSvg({ r, geo }: { r: NonNullable<FarmSpecies['range']>; geo: FaunaData }) {
+function RangeSvg({ r, geo }: { r: NonNullable<FarmSpecies['range']>; geo: LimitsData }) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState<{ prov: string; dept: string; n: number } | null>(null);
-  const all = useMemo(() => geo.provinces.flatMap((p) => (p.departments ?? []).map((d) => ({ prov: p.name, ...d }))), [geo]);
+  const all = useMemo(() => allDepts(geo), [geo]);
   const box = useMemo(() => {
     let w = 180, e = -180, s = 90, n = -90;
     for (const d of all)

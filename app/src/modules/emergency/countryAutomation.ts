@@ -5,11 +5,11 @@ import { useSettings, type BrSector, type Country } from '@/core/settings/settin
 import { distanceMeters } from '@/core/geo/geo';
 import { useMapZones } from '@/modules/maps/store';
 import { loadBorders } from './borders';
-import { countryFiles, downloadPhotosOf, downloadsSilently, faunaFiles, fishFiles, networkInfo, pendingPhotosOf, plantsFiles, sectorPackState } from './countryDownload';
+import { countryFiles, downloadPhotosOf, downloadsSilently, networkInfo, pendingPhotosOf, sectorPackState, storedPackFiles } from './countryDownload';
 import type { PackPhotoDir } from '@/core/storage/packPhotos';
 import { downloadSector } from './countryDelete';
 import { sectorAt } from './sectors';
-import { hasDataFile, refreshStored } from './dataFile';
+import { hasDataFile, loadDataFile, refreshStored } from './dataFile';
 import { createCountryDetector, type DetectedCountries } from './countryDetector';
 
 /**
@@ -101,9 +101,7 @@ export async function downloadSectorFor(at: { lat: number; lon: number }): Promi
 export async function updateStored(countries: Country[]): Promise<number> {
   if (!navigator.onLine) return 0;
   // Paquetes aparte ya bajados (pesca, fauna, plantas y hongos): sus datos y sus fotos.
-  const packs = countries.flatMap((c) => [...fishFiles(c), ...faunaFiles(c), ...plantsFiles(c)]);
-  const stored = await Promise.all(packs.map((f) => hasDataFile(f)));
-  const mine = packs.filter((_, i) => stored[i]);
+  const mine = await storedPackFiles(countries);
   if (!downloadsSilently(networkInfo())) {
     // Con datos móviles: los datos de los paquetes se actualizan al abrir cada sección (pesan poco); las fotos nuevas se preguntan.
     const photos = await pendingPhotosOf(mine).catch(() => ({ dirs: [], bytes: 0 }));
@@ -113,7 +111,9 @@ export async function updateStored(countries: Country[]): Promise<number> {
   }
   // Con Wi-Fi, todo solo: los datos que cambiaron y las fotos nuevas o cambiadas (las versiones de antes del 2026-11-30 traían las fotos
   // dentro de la app, así que a quien ya tenía los paquetes se le bajan acá).
-  const n = await refreshStored([...countries.flatMap(countryFiles), ...mine]);
+  let n = await refreshStored([...countries.flatMap(countryFiles), ...mine]);
+  // Lo compartido que falte de un paquete bajado (el catálogo de especies o los límites, que antes venían dentro del paquete del país).
+  for (const f of mine) if (!(await hasDataFile(f))) n += await loadDataFile(f).then(() => 1, () => 0);
   await downloadPhotosOf(mine).catch(() => 0);
   return n;
 }

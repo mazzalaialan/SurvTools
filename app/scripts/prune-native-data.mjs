@@ -7,10 +7,11 @@ import { join } from 'node:path';
 
 /**
  * Qué archivos de `data/` quedan dentro de la app nativa: el índice, lo de Argentina (`*-AR.json`) y lo que usa Argentina o todos los países:
- * ecorregiones, mareas, estaciones del IOC y los parques y repetidoras de Chile (Argentina los muestra cerca de la cordillera).
+ * ecorregiones, mareas, estaciones del IOC, los parques y repetidoras de Chile (Argentina los muestra cerca de la cordillera) y el catálogo
+ * común de fauna (las fichas de las especies de `fauna-AR.json`).
  */
 export function keepInNativeApp(file) {
-  return file === 'index.json' || /-AR\.json$/.test(file) || ['ecoregions.json', 'tides.json', 'tides-official.json', 'ioc-stations.json', 'parks-CL.json', 'repeaters-CL.json'].includes(file);
+  return file === 'index.json' || /-AR\.json$/.test(file) || ['ecoregions.json', 'tides.json', 'tides-official.json', 'ioc-stations.json', 'parks-CL.json', 'repeaters-CL.json', 'fauna-especies.json'].includes(file);
 }
 
 export function pruneNativeData(dir) {

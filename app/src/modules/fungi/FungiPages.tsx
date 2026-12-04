@@ -6,8 +6,9 @@ import { AlertTriangle, Images, Loader2, Skull, Sprout, TriangleAlert, Utensils 
 import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
 import { Collapsible } from '@/ui/Collapsible';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
-import { Gate, ZoneMap } from '@/modules/fauna/FaunaPages';
-import { locateDept, type FaunaData } from '@/modules/fauna/fauna';
+import { ZoneMap } from '@/modules/fauna/FaunaPages';
+import { LimitsGate } from '@/modules/regions/LimitsGate';
+import { deptsOf, findDept, locateIn, type LimitsData } from '@/modules/regions/limits';
 import { useSettings } from '@/core/settings/settings';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
@@ -441,11 +442,11 @@ export function FungiZonePage() {
       <FungiNotice />
       <FungiEmergency />
       <FungiGate>
-        <Gate>
-          {(geo: FaunaData) => {
-            const located = place ? locateDept(geo, place.lat, place.lon) : null;
-            const sel = manual ?? (located ? { prov: located.province.name, dept: located.dept } : null);
-            const province = sel ? geo.provinces.find((p) => p.name === sel.prov) : undefined;
+        <LimitsGate offer={<p className="muted">{t('fungi.missing')}</p>}>
+          {(geo: LimitsData) => {
+            const located = place ? locateIn(geo, place.lat, place.lon) : null;
+            const sel = manual ?? (located ? { prov: located.region, dept: located.dept } : null);
+            const province = sel && deptsOf(geo, sel.prov).length ? { name: sel.prov, departments: deptsOf(geo, sel.prov) } : undefined;
             return (
               <>
                 <section className="card stack" data-testid="fungi-zone-place">
@@ -461,7 +462,7 @@ export function FungiZonePage() {
               </>
             );
           }}
-        </Gate>
+        </LimitsGate>
         <ZoneNote />
       </FungiGate>
     </div>
@@ -474,11 +475,11 @@ function ZoneNote() {
   return date ? <p className="muted small">{t('fungi.zoneNote', { date })}</p> : <p className="muted small">{t('fungi.zoneNoData')}</p>;
 }
 
-function ZoneFungi({ geo, prov, dept, lang }: { geo: FaunaData; prov: string; dept: string; lang: string }) {
+function ZoneFungi({ geo, prov, dept, lang }: { geo: LimitsData; prov: string; dept: string; lang: string }) {
   const { t } = useTranslation();
   const ALL = useFungiData().species;
   const neighbors = useMemo(() => {
-    const d = geo.provinces.find((p) => p.name === prov)?.departments?.find((x) => x.name === dept);
+    const d = findDept(geo, prov, dept);
     return (d?.neighbors ?? []).map((n) => n.split('|') as [string, string]);
   }, [geo, prov, dept]);
   const near = (f: Fungus) => neighbors.filter(([pv, dn]) => recordsIn(f, pv, dn) > 0).map(([, dn]) => dn);

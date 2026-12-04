@@ -370,7 +370,7 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
 
 - **Fuente:** Instituto Geográfico Nacional (IGN), capa «departamento» del WFS oficial (`https://wms.ign.gob.ar/geoserver/ign/ows`, `typeName=ign:departamento`), bajada el 2026-11-26.
 - **Licencia:** CC BY 4.0: crédito visible en el mapa («límites del Instituto Geográfico Nacional, CC BY 4.0»).
-- **Uso:** `tools/fauna-data/departments.mjs` simplifica los contornos (~1 km) y `build.mjs` los mete en `fauna-AR.json` con qué departamentos nombra cada zona de caza (`~/vikarg-fishing-work/fauna/departamentos-zonas.json`, leído de las normas). Las zonas de Córdoba, Tucumán, Formosa y el Iberá se describen por rutas y se ubicaron a mano: la app las marca como aproximadas.
+- **Uso:** `tools/fauna-data/departments.mjs` simplifica los contornos (~1 km) y `build.mjs` los escribe en `limites-AR.json` (archivo propio del país, que usan Fauna, Plantas, Hongos y Granja) y anota en `fauna-AR.json` qué departamentos nombra cada zona de caza (`~/vikarg-fishing-work/fauna/departamentos-zonas.json`, leído de las normas). Las zonas de Córdoba, Tucumán, Formosa y el Iberá se describen por rutas y se ubicaron a mano: la app las marca como aproximadas.
 
 ## Caza en la Ciudad de Buenos Aires
 

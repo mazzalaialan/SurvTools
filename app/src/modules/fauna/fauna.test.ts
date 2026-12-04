@@ -1,8 +1,38 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { deptState, fieldText, locateDept, provinceBySlug, STATUSES, whereHunted, type FaunaData } from './fauna';
+import { deptState, fieldText, locateDept, mergeFauna, provinceBySlug, STATUSES, whereHunted, type FaunaCatalog, type FaunaCountryPack } from './fauna';
+import type { LimitsData } from '@/modules/regions/limits';
 
-const data = JSON.parse(readFileSync(new URL('../../../public/data/fauna-AR.json', import.meta.url), 'utf8')) as FaunaData;
+const read = <T,>(f: string) => JSON.parse(readFileSync(new URL(`../../../public/data/${f}`, import.meta.url), 'utf8')) as T;
+const catalog = read<FaunaCatalog>('fauna-especies.json');
+const pack = read<FaunaCountryPack>('fauna-AR.json');
+const limits = read<LimitsData>('limites-AR.json');
+const data = mergeFauna(catalog, pack, limits);
+
+describe('fauna separada en catálogo común, paquete del país y límites', () => {
+  it('cada especie del paquete tiene su ficha en el catálogo, y el paquete no repite la ficha', () => {
+    const ids = new Set(catalog.species.map((s) => s.id));
+    for (const s of pack.species) expect(ids.has(s.id), s.id).toBe(true);
+    expect(data.species).toHaveLength(pack.species.length);
+    for (const s of pack.species) for (const f of ['nombre', 'como_reconocerla', 'image', 'imageCredit']) expect(f in s, `${s.id}.${f}`).toBe(false);
+  });
+  it('el catálogo no trae lo del país (presencia, nombres locales, amenaza nacional)', () => {
+    for (const s of catalog.species) {
+      for (const f of ['presence', 'otros_nombres', 'threatened', 'protectedOnly']) expect(f in s, `${s.id}.${f}`).toBe(false);
+      const ec = s.estado_conservacion;
+      if (ec && typeof ec === 'object') expect(Object.keys(ec).every((k) => k === 'uicn'), s.id).toBe(true);
+    }
+  });
+  it('los límites van aparte y la unión se los devuelve a cada provincia', () => {
+    expect(pack.provinces.some((p) => 'departments' in p)).toBe(false);
+    expect(limits.regions.length).toBeGreaterThan(20);
+    expect(data.provinces.find((p) => p.name === 'Buenos Aires')?.departments?.length).toBe(135);
+  });
+  it('el estado de conservación une la UICN (común) y lo nacional (del país), en ese orden', () => {
+    const sp = data.species.find((s) => s.id === 'antilope-negro')!;
+    expect(Object.keys(sp.estado_conservacion as object).slice(0, 2)).toEqual(['uicn', 'nacional_argentina']);
+  });
+});
 
 describe('datos de fauna', () => {
   it('trae las 23 provincias y CABA, cada una con un estado que el mapa sabe pintar', () => {

@@ -5,6 +5,7 @@ import { fileStates, hasDataFile } from './dataFile';
 import { SERVICE_CATEGORIES } from './services';
 import sizes from './data-sizes.json';
 import { availablePacks, geologyFile } from '@/modules/layers/geology';
+import { FAUNA_CATALOG } from '@/modules/fauna/fauna';
 
 /**
  * Qué se baja para usar un país sin conexión, cuánto falta y si conviene bajarlo solo o preguntar antes.
@@ -48,9 +49,21 @@ export function fishFiles(country: Country): string[] {
 /** Cómo está el paquete de pesca de un país (null si el país no tiene). */
 export const fishPackState = (country: Country, force = false) => packState(fishFiles(country), force);
 
-/** Fauna (caza por provincia y fichas de especies): otra descarga aparte, con su botón con una huella al lado del de pesca. */
+/** Límites de 2.º nivel del país (modules/regions/limits.ts): van con el paquete de fauna y con el de plantas. */
+const limitsOf = (country: Country): string[] => (fileBytes(`limites-${country}.json`) > 0 ? [`limites-${country}.json`] : []);
+
+/**
+ * Archivos que comparten varios paquetes o varios países (el catálogo común de especies, los límites del país): no cuentan para saber
+ * si un paquete está bajado (eso lo dice el archivo propio del paquete) y no se borran mientras otro paquete bajado los use.
+ */
+export const isSharedPackFile = (file: string): boolean => file === FAUNA_CATALOG || file.startsWith('limites-');
+
+/**
+ * Fauna (caza por provincia y fichas de especies): otra descarga aparte, con su botón con una huella al lado del de pesca. Son el
+ * paquete del país (`fauna-<país>.json`), el catálogo común de fichas y los límites del país.
+ */
 export function faunaFiles(country: Country): string[] {
-  return fileBytes(`fauna-${country}.json`) > 0 ? [`fauna-${country}.json`] : [];
+  return fileBytes(`fauna-${country}.json`) > 0 ? [FAUNA_CATALOG, `fauna-${country}.json`, ...limitsOf(country)] : [];
 }
 
 /** Cómo está el paquete de fauna de un país (null si el país no tiene). */
@@ -61,7 +74,22 @@ export const faunaPackState = (country: Country, force = false) => packState(fau
  * con una hoja. Los hongos van en su propio archivo pero se bajan y se borran junto con las plantas (comparten zona, avisos y fuente).
  */
 export function plantsFiles(country: Country): string[] {
-  return [`plants-${country}.json`, `fungi-${country}.json`].filter((f) => fileBytes(f) > 0);
+  const own = [`plants-${country}.json`, `fungi-${country}.json`].filter((f) => fileBytes(f) > 0);
+  // «Plantas y hongos en mi zona» usan los límites del país: van con este paquete también (si ya están por fauna, no se repiten).
+  return own.length ? [...own, ...limitsOf(country)] : [];
+}
+
+/** Los paquetes aparte de un país (pesca, fauna, plantas): sus archivos, para saber cuáles están bajados. */
+export const packsOf = (country: Country): string[][] => [fishFiles(country), faunaFiles(country), plantsFiles(country)].filter((p) => p.length);
+
+/**
+ * Los archivos de los paquetes aparte que están bajados (alcanza con el archivo propio del paquete): todos los del paquete, incluso los
+ * compartidos que todavía falten (por ejemplo, quien tenía el `fauna-AR.json` de antes, con todo adentro, y ahora le falta el catálogo).
+ */
+export async function storedPackFiles(countries: Country[]): Promise<string[]> {
+  const packs = countries.flatMap(packsOf);
+  const have = await Promise.all(packs.map(async (p) => (await Promise.all(p.filter((f) => !isSharedPackFile(f)).map((f) => hasDataFile(f)))).some(Boolean)));
+  return [...new Set(packs.filter((_, i) => have[i]).flat())];
 }
 
 /** Cómo está el paquete de plantas de un país (null si el país no tiene). */
@@ -86,7 +114,8 @@ async function packState(all: string[], force: boolean): Promise<{ state: PackSt
   const files = all.filter((f) => states[f] !== 'ok');
   const dirs = photoDirsOf(all);
   const photos = await pendingPhotosOf(all);
-  const state: PackState = all.some((f) => states[f] === 'missing') ? 'missing' : files.length || photos.dirs.length ? 'outdated' : 'ready';
+  // Si falta un archivo compartido (el catálogo, los límites) pero el propio del paquete está, el paquete está bajado y falta completarlo.
+  const state: PackState = all.some((f) => states[f] === 'missing' && !isSharedPackFile(f)) ? 'missing' : files.length || photos.dirs.length ? 'outdated' : 'ready';
   const zips = dirs.reduce((n, d) => n + fileBytes(photosZip(d)), 0);
   return { state, bytes: files.reduce((n, f) => n + fileBytes(f), 0) + photos.bytes, total: all.reduce((n, f) => n + fileBytes(f), 0) + zips };
 }

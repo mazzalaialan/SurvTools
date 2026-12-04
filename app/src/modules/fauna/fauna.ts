@@ -1,9 +1,17 @@
 /**
- * Datos de la sección Fauna (tools/fauna-data/build.mjs → `fauna-AR.json`): caza deportiva por provincia (zonas, temporadas,
- * cupos, permisos, áreas protegidas, fuentes) y fichas de las especies cazables. Todo es informativo: la norma vigente manda.
+ * Datos de la sección Fauna (tools/fauna-data/build.mjs): caza deportiva por provincia (zonas, temporadas, cupos, permisos, áreas
+ * protegidas, fuentes) y fichas de las especies. Todo es informativo: la norma vigente manda.
+ *
+ * Vienen en tres archivos que se unen al leerlos (`mergeFauna`), así el resto de la app ve una sola forma (`FaunaData`):
+ * - `fauna-especies.json`: catálogo común a todos los países (ficha, foto, traducciones, UICN). Una sola ficha y una sola foto por
+ *   especie: el puma es el mismo en Neuquén y en Aysén;
+ * - `fauna-<país>.json`: lo propio del país (qué especies están, dónde se las vio, nombres locales, caza, amenaza nacional);
+ * - `limites-<país>.json`: los departamentos (modules/regions/limits.ts), que comparten Plantas, Hongos y Granja.
+ * Un teléfono puede tener guardado todavía el `fauna-AR.json` viejo, con todo adentro (versión 1): se usa tal cual hasta que se actualice.
  */
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
 import type { Country } from '@/core/settings/settings';
+import { limitsFile, locateIn, type LimitsData } from '@/modules/regions/limits';
 
 /** Estado de la norma de caza de la provincia (lo decide quien relevó las fuentes, en tools/fauna-data/status.json). */
 export type ProvinceStatus = 'vigente' | 'vieja' | 'prohibida' | 'sin-norma' | 'judicializada';
@@ -109,8 +117,50 @@ export interface FaunaData {
   presenceSource?: { name: string; date: string };
 }
 
+/** Catálogo común de especies (`fauna-especies.json`): lo que no depende del país. */
+export interface FaunaCatalog {
+  version: number;
+  generatedAt: string;
+  species: FaunaSpecies[];
+}
+
+/** Paquete de un país (`fauna-<país>.json`, versión 2): las provincias sin sus límites y, por especie, solo los campos del país. */
+export interface FaunaCountryPack {
+  version: 2;
+  generatedAt: string;
+  country: Country;
+  catalog: string;
+  limits: string;
+  provinces: HuntProvince[];
+  species: (Partial<FaunaSpecies> & { id: string })[];
+  presenceSource?: { name: string; date: string };
+}
+
 export const FAUNA_COUNTRIES: Country[] = ['AR'];
 export const faunaFile = (country: Country) => `fauna-${country}.json`;
+export const FAUNA_CATALOG = 'fauna-especies.json';
+
+/** ¿Es el paquete del país separado (versión 2) o el viejo, con todo adentro? */
+export const isCountryPack = (d: FaunaData | FaunaCountryPack): d is FaunaCountryPack => d.version === 2;
+
+/**
+ * Une el catálogo común, el paquete del país y sus límites en la forma de siempre. Las especies quedan en el orden del paquete del país
+ * y cada una lleva la ficha común con lo del país encima; del estado de conservación, la UICN (común) va primero y después lo nacional.
+ */
+export function mergeFauna(catalog: FaunaCatalog, pack: FaunaCountryPack, limits: LimitsData | null): FaunaData {
+  const byId = new Map(catalog.species.map((s) => [s.id, s]));
+  const species = pack.species.flatMap((own) => {
+    const common = byId.get(own.id);
+    if (!common) return [];
+    const merged: FaunaSpecies = { ...common, ...own };
+    const ec = common.estado_conservacion, ecOwn = own.estado_conservacion;
+    if (ec && typeof ec === 'object' && ecOwn && typeof ecOwn === 'object') merged.estado_conservacion = { ...ec, ...ecOwn };
+    return [merged];
+  });
+  const depts = new Map((limits?.regions ?? []).map((r) => [r.name, r.depts]));
+  const provinces = pack.provinces.map((p) => (depts.has(p.name) ? { ...p, departments: depts.get(p.name) } : p));
+  return { version: pack.version, generatedAt: pack.generatedAt, provinces, species, presenceSource: pack.presenceSource };
+}
 
 const cache = new Map<string, Promise<FaunaData | null>>();
 
@@ -129,7 +179,13 @@ export function loadFaunaData(country: Country): Promise<FaunaData | null> {
   const file = faunaFile(country);
   let p = cache.get(file);
   if (!p) {
-    p = loadDataFile<FaunaData>(file).catch(() => {
+    p = loadDataFile<FaunaData | FaunaCountryPack>(file)
+      .then(async (d) => {
+        if (!isCountryPack(d)) return d;
+        const [catalog, limits] = await Promise.all([loadDataFile<FaunaCatalog>(d.catalog || FAUNA_CATALOG), loadDataFile<LimitsData>(d.limits || limitsFile(country)).catch(() => null)]);
+        return mergeFauna(catalog, d, limits);
+      })
+      .catch(() => {
       cache.delete(file);
       return null;
     });
@@ -200,21 +256,11 @@ export function deptState(zone: HuntZone | undefined, name: string): { state: De
   return { state: 'unknown' };
 }
 
-/** ¿El punto cae dentro del anillo [lon, lat, …]? (rayo horizontal; alcanza con los contornos simplificados). */
-function inRing(ring: number[], lon: number, lat: number): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
-    const xi = ring[i]!, yi = ring[i + 1]!, xj = ring[j]!, yj = ring[j + 1]!;
-    if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
 /** Provincia y departamento (partido en Buenos Aires) donde cae un punto, o `null` si está fuera de los cargados. */
 export function locateDept(data: FaunaData, lat: number, lon: number): { province: HuntProvince; dept: string } | null {
-  for (const p of data.provinces)
-    for (const d of p.departments ?? []) if (d.rings.some((r) => inRing(r, lon, lat))) return { province: p, dept: d.name };
-  return null;
+  const hit = locateIn({ regions: data.provinces.map((p) => ({ name: p.name, depts: p.departments ?? [] })) }, lat, lon);
+  const province = hit && data.provinces.find((p) => p.name === hit.region);
+  return province ? { province, dept: hit.dept } : null;
 }
 
 /** ¿La caza de esta especie no está permitida en ningún lado? (amenazada en la categorización nacional o protegida). */

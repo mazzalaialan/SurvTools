@@ -8,8 +8,10 @@ import { buildSourced } from '../sourced-data/build.mjs';
 const dir = process.argv[2];
 if (!dir) throw new Error('Uso: node tools/traps-data/build.mjs <carpeta de trabajo>');
 // Las especies de cada trampa tienen que existir en el paquete de fauna y no estar protegidas ni amenazadas.
-const fauna = JSON.parse(readFileSync(fileURLToPath(new URL('../../app/public/data/fauna-AR.json', import.meta.url)), 'utf8'));
-const byId = new Map(fauna.species.map((s) => [s.id, s]));
+// La ficha común (fauna-especies.json) con lo de Argentina encima (fauna-AR.json: protegida, amenazada), como la une la app.
+const readData = (f) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../app/public/data/${f}`, import.meta.url)), 'utf8'));
+const catalog = new Map(readData('fauna-especies.json').species.map((s) => [s.id, s]));
+const byId = new Map(readData('fauna-AR.json').species.filter((s) => catalog.has(s.id)).map((s) => [s.id, { ...catalog.get(s.id), ...s }]));
 const d = buildSourced({
   dir,
   name: 'traps',
