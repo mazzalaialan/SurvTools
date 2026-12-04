@@ -136,6 +136,8 @@ Complementa `docs/PAISES-E-IDIOMAS.md`. Esa guía dice qué tocar para sumar un 
 - **La ficha está pegada al país:** cada `fauna-AR.json` trae la ficha completa (texto en español, fuentes, traducciones), con la presencia (`presence: {Provincia: {Departamento: n}}`) y lo legal de Argentina (zonas de caza, amenaza nacional) **dentro de la misma especie**.
 - **Ya hay duplicados:** los 17 mariscos están en `fauna/pancora.webp` y en `fish/shellfish-pancora.webp`.
 
+**Hecho para fauna de Argentina (2026-12-04, `0695c3c4` y `0f5b1421`):** `fauna-especies.json` + `fauna-AR.json` + `limites-AR.json` (puntos 1, 2, 3 y 6 de abajo, solo para fauna; los límites ya los usan Plantas, Hongos y Granja desde `app/src/modules/regions/`). Quedan los puntos 4 y 5, y pesca, plantas y hongos.
+
 **Propuesta: separar «qué es la especie» de «qué pasa con ella en cada país».**
 
 1. **Catálogo común de especies** por sección (`fauna-especies.json`, `fish-especies.json`, etc.), con el mismo `id` de siempre. Lleva lo que no depende del país:
