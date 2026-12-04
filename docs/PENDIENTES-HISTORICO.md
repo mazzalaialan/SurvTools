@@ -2,6 +2,14 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## RELEVO de la 0.142.0, versión corta (reemplazado al publicar la 0.143.0)
+
+- **Publicada la 0.142.0** (`4e787d28`, con APK). Pruebas: app 1332, servidor 371 y e2e 206. El aviso de actualización no se mandó. El Motorola tiene una APK de prueba, no la 0.142.0.
+- **Producción sana** (2026-12-03). `sourcesDown`: `fecal-iat` (ver el 18/12, punto 2).
+- **Sin publicar:** la etapa 0 de celular a celular (`a24ca794`, punto 13). Es una pantalla escondida y no cambia nada visible.
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
+- El detalle del RELEVO anterior está en el histórico: «Detalle sacado de PENDIENTES el 2026-12-03».
+
 ## Detalle sacado de PENDIENTES el 2026-12-03 (puntos 2, 2b, 12 y 13, y el RELEVO de la 0.142.0)
 
 ### RELEVO (2026-12-03, 0.142.0)

@@ -2,13 +2,21 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-03, 0.142.0)
+## RELEVO (2026-12-03, 0.143.0)
 
-- **Publicada la 0.142.0** (`4e787d28`, con APK). Pruebas: app 1332, servidor 371 y e2e 206. El aviso de actualización no se mandó. El Motorola tiene una APK de prueba, no la 0.142.0.
-- **Producción sana** (2026-12-03). `sourcesDown`: `fecal-iat` (ver el 18/12, punto 2).
-- **Sin publicar:** la etapa 0 de celular a celular (`a24ca794`, punto 13). Es una pantalla escondida y no cambia nada visible.
-- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. No tiene que haber archivos sin seguimiento en `app/`.
-- El detalle del RELEVO anterior está en el histórico: «Detalle sacado de PENDIENTES el 2026-12-03».
+- **Publicada la 0.143.0** (`7ac37384`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.143.0/VikArg-0.143.0.apk. Pruebas: app 1340, servidor 371 y e2e 206 (3 saltadas por diseño). El aviso de actualización no se mandó. **No está instalada en el Motorola.**
+- **Entró:**
+  - arreglos para otros países (punto 15): claves de Brasil, aviso del clima por país, llamadas con los números del país en plantas, hongos, fauna, fuego y cianobacterias, push neutros y créditos;
+  - la pantalla escondida de prueba de celular a celular (punto 13).
+- **Producción sana** (2026-12-03): `sourcesDown` solo `fecal-iat` (ver el 18/12, punto 2).
+- **Lo próximo (punto 15, en este orden):**
+  1. **Salud por país:** toxicología de BO y PY (`CALLS` y `national.ts`), serpientes peligrosas por país en la guía de mordeduras (`topics-2.ts:505`) y centros de antiveneno. Primero investigar con vikarg-investigador; no inventar números.
+  2. **Regenerar Brasil en `server/src/data/update-data.sh`** (paquetes `BR-*`, `parks-BR-*` y servicios por sector), y también `emergency-data.json` de AR y `repeaters-CL.json`. Probarlo en local antes de producción.
+  3. **Fuego por país:** selector de país y región, texto neutro sin normas cargadas, leñas por ecorregión, y después Chile (CONAF).
+  4. **Preparar especies compartidas:** catálogo común y paquete por país, límites de 2.º nivel aparte de fauna, y fotos filtradas por paquete. Primero con Argentina sola, sin cambiar lo que se ve.
+
+  El plan detallado está en `docs/investigaciones/cobertura-por-pais.md` (§0, §1, §2, §4 y §5).
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. Las capturas que deja la e2e en `app/test-results/` hay que sacarlas antes.
 
 ## Abiertos (lista numerada para elegir)
 
