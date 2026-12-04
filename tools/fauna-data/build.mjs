@@ -312,7 +312,8 @@ addNeighbors(provinces.filter((p) => p.departments).map((p) => ({ name: p.name, 
 // Con hora: la app compara esta marca para saber si la copia guardada es vieja (con solo la fecha, dos versiones del mismo día no se actualizaban).
 const generatedAt = new Date().toISOString().slice(0, 19) + 'Z';
 /** Campos de la ficha que dependen del país (van al paquete del país). El resto va al catálogo común; del estado de conservación, solo la UICN es común. */
-const COUNTRY_FIELDS = ['presence', 'otros_nombres', 'sinonimos', 'threatened', 'protectedOnly', 'naturalMonument', 'regulated', 'whyListed', 'provincias_con_caza', 'regiones_con_caza_en_normativa_relevada', 'aviso', 'aviso_exotica_regional'];
+// `origen` y `habitat_distribucion` hablan del país («introducida en Argentina…», «en el NOA…»): van al paquete de cada país (decisión del dueño, 2026-12-04).
+const COUNTRY_FIELDS = ['presence', 'origen', 'habitat_distribucion', 'otros_nombres', 'sinonimos', 'threatened', 'protectedOnly', 'naturalMonument', 'regulated', 'whyListed', 'provincias_con_caza', 'regiones_con_caza_en_normativa_relevada', 'aviso', 'aviso_exotica_regional'];
 const { catalog, local } = splitSpecies(species, { country: COUNTRY_FIELDS, nested: { estado_conservacion: ['uicn'] } });
 const limits = {
   version: 1,
