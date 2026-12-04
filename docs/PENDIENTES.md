@@ -5,7 +5,7 @@
 ## RELEVO (2026-12-04, 0.145.0)
 
 - **Publicada la 0.145.0** (`7d0c2e28`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.145.0/VikArg-0.145.0.apk. Pruebas: app 1367, servidor 372 y e2e 208 (3 saltadas por diseño). Producción sana (`sourcesDown` solo SMN: su CAP daba 503). El aviso de actualización no se mandó. Copiados a producción los 20 archivos `{places,meta,border,borders-raw}-BR-*` (sin `parks-BR`).
-- **Entró en la 0.145.0:** Chile en Fauna completo (etapas 1 a 5, plan en `docs/investigaciones/chile-fauna.md`), salud, fuego y datos del servidor por país, especies compartidas y el arreglo del IAT. **Falta, de esos:** textos de trampas que nombran vizcachas (protegidas en Chile), lo sin confirmar de Chile anotado en el plan (MINSAL, veda 2026, caiquén/canquén, Ñuble), temporadas de fuego de Brasil, SERFOR/SERNANP, el teléfono de RETOXBOL, los nombres bolivianos de las serpientes y la fuente del CNTox.
+- **Entró en la 0.145.0:** Chile en Fauna completo (etapas 1 a 5, plan en `docs/investigaciones/chile-fauna.md`), salud, fuego y datos del servidor por país, especies compartidas y el arreglo del IAT. **Falta, de esos:** lo sin confirmar de Chile anotado en el plan (MINSAL, veda 2026, caiquén/canquén, Ñuble), temporadas de fuego de Brasil, SERFOR/SERNANP, el teléfono de RETOXBOL, los nombres bolivianos de las serpientes y la fuente del CNTox.
 - **Pasos en el resumen de la sesión** (`80201062`, sin publicar; pedido del dueño tras una caminata): al terminar un entrenamiento ahora se ven los pasos, la cadencia media y el largo del paso. Instalada en el Motorola como APK 0.145.0+1. **Falta:** que el dueño lo confirme con una caminata; el podómetro no anda en iPhone ni en la web.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (exige que el último commit sea «Versión X»: no commitear encima mientras se publica). Las capturas que deja la e2e en `app/test-results/` hay que sacarlas antes.
 
@@ -59,7 +59,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
     - texto en español de las releases.
 
     Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
-15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho y publicado en la 0.145.0: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna. **Falta:** lo anotado en el RELEVO (vizcachas en trampas, dudas de Chile, temporadas de Brasil, SERFOR/SERNANP, RETOXBOL, CNTox) y Chile en Pesca, Plantas y Hongos.
+15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho y publicado en la 0.145.0: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna. **Falta:** lo anotado en el RELEVO (dudas de Chile, temporadas de Brasil, SERFOR/SERNANP, RETOXBOL, CNTox) y Chile en Pesca, Plantas y Hongos.
 16. **Capa de ozono en el mapa del clima** (pedido del dueño, 2026-12-04): ver si hay una fuente abierta del agujero de ozono (columna total o índice UV) para sumarla como capa. Sin investigar. Detalle: «Capa de ozono en el mapa del clima».
 
 ## Cómo mantener este archivo

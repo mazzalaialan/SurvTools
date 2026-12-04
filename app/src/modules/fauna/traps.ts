@@ -55,15 +55,38 @@ export interface TrapsData {
   countries?: Partial<Record<string, CountryTraps>>;
 }
 
-/** Lo que cambia por país: el aviso, la ley y qué animales sí y no. Las trampas, las reglas, los cebos y la salud son los mismos. */
+/**
+ * Lo que cambia por país: el aviso, la ley y qué animales sí y no. Las trampas, las reglas, los cebos y la salud son los mismos, salvo
+ * los textos que nombran un animal que allá está protegido o no vive (en Chile, la vizcacha): `texts` cambia ese texto entero por otro.
+ */
 export interface CountryTraps {
   notice: string;
   law: Item[];
   animals: { ok: Item[]; never: Item[] };
+  /** Texto de Argentina → texto para el país, en las señas, los cebos y las trampas (para qué sirve, dónde, pasos y cuidados). */
+  texts?: Record<string, string>;
+  /** Especies que se sacan de todas las trampas. */
+  speciesOut?: string[];
+  /** Especies que se suman a una trampa (por id de trampa). */
+  speciesIn?: Record<string, string[]>;
 }
 
 /** Los datos para un país: con los suyos encima si los hay; si no, los de Argentina. */
 export function trapsFor(data: TrapsData, country: string): TrapsData {
   const c = data.countries?.[country];
-  return c ? { ...data, notice: c.notice, law: c.law, animals: c.animals } : data;
+  if (!c) return data;
+  const tx = (s: string) => c.texts?.[s] ?? s;
+  const item = (i: Item): Item => ({ ...i, text: tx(i.text) });
+  const traps = data.traps.map((x): Trap => {
+    const species = [...(x.species ?? []).filter((id) => !c.speciesOut?.includes(id)), ...(c.speciesIn?.[x.id] ?? [])];
+    return {
+      ...x,
+      target: tx(x.target),
+      where: tx(x.where),
+      steps: x.steps.map(tx),
+      ...(x.cautions && { cautions: x.cautions.map(tx) }),
+      ...(x.species && { species }),
+    };
+  });
+  return { ...data, notice: c.notice, law: c.law, animals: c.animals, signs: data.signs.map(item), bait: data.bait.map(item), traps };
 }

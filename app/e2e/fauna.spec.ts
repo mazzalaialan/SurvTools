@@ -137,5 +137,8 @@ test.describe('fauna en Chile', () => {
     await page.getByTestId('traps-law-toggle').click();
     await expect(page.getByTestId('traps-law')).toContainText('art. 25');
     await expect(page.getByTestId('traps-law')).not.toContainText('22.421');
+    // La vizcacha está protegida en Chile: las trampas no la nombran como presa.
+    await expect(page.getByTestId('trap-lazo-cueva')).toContainText('Conejos');
+    await expect(page.getByTestId('traps-list')).not.toContainText(/vizcacha/i);
   });
 });

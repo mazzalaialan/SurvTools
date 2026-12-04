@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import raw from './traps-AR.json';
+import rawEn from './traps-en.json';
+import rawPt from './traps-pt.json';
 import { trapsFor, type TrapsData } from './traps';
 import { hasTrapFigure } from './TrapFigure';
 
@@ -20,7 +22,7 @@ describe('trampas de supervivencia', () => {
     expect(data.health.map((i) => i.text).join(' ')).toMatch(/hantavirus/i);
   });
 
-  it('Chile: su ley (Ley 19.473 y el reglamento, que prohíbe las trampas) y sus animales en lugar de los de Argentina; las trampas, iguales', () => {
+  it('Chile: su ley (Ley 19.473 y el reglamento, que prohíbe las trampas) y sus animales en lugar de los de Argentina; las trampas, sin la vizcacha (allá está protegida)', () => {
     const cl = trapsFor(data, 'CL');
     const law = cl.law.map((i) => i.text).join(' ');
     expect(law).toMatch(/19\.473/);
@@ -28,7 +30,18 @@ describe('trampas de supervivencia', () => {
     expect(law).not.toMatch(/22\.421/);
     expect(cl.notice).toMatch(/Chile/);
     expect(cl.animals.never.map((i) => i.text).join(' ')).toMatch(/coipo/);
-    expect(cl.traps).toBe(data.traps);
+    // Las trampas no nombran a la vizcacha como presa, en ningún idioma; cada reemplazo encuentra su texto de Argentina.
+    for (const d of [data, rawEn as unknown as TrapsData, rawPt as unknown as TrapsData]) {
+      const c = trapsFor(d, 'CL');
+      const all = JSON.stringify([c.signs, c.bait, c.traps.map(({ name, target, where, steps, cautions }) => [name, target, where, steps, cautions])]);
+      expect(all).not.toMatch(/vi[sz]cach/i);
+      expect(c.traps.flatMap((x) => x.species ?? [])).not.toContain('vizcacha');
+      const original = JSON.stringify([d.signs, d.bait, d.traps]);
+      for (const k of Object.keys(d.countries!.CL!.texts!)) expect(original, k).toContain(JSON.stringify(k).slice(1, -1));
+    }
+    expect(cl.traps.find((x) => x.id === 'foso')!.species).toEqual(['conejo-europeo']);
+    // Argentina sigue igual.
+    expect(JSON.stringify(data.traps)).toMatch(/vizcacha/);
     const ids = new Set(data.sources.map((s) => s.id));
     for (const i of [...cl.law, ...cl.animals.ok, ...cl.animals.never]) for (const s of i.src) expect(ids.has(s), s).toBe(true);
     // Un país sin datos propios ve los de Argentina.
