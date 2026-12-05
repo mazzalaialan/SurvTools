@@ -439,7 +439,7 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
 - **Fotos de las nuevas:**
   - loyo: Mycotheca, CC0, Commons;
   - hongo liebre: Viviana E. Salazar Vidal, CC BY-SA 3.0, Commons;
-  - pique: Pablo Silva, CC BY 4.0, iNaturalist;
+  - pique: Cristóbal Ponce Figueroa, CC BY 4.0, iNaturalist (cargada como *Armillaria procera*, sinónimo);
   - falsa morilla (chicharrón de monte): nitsuga74, CC BY 4.0, iNaturalist.
 - **No se pudo (sin saltear protecciones):** Lazo, «Hongos venenosos en Chile» (repositorio de la U. de Chile con anti-bot), minsal.cl (403), ISP (sin respuesta), LeyChile (pide clave). Pedidos en borrador en `chile/pedidos.md`.
 
