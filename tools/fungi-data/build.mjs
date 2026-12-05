@@ -5,6 +5,8 @@
  * generalidades.json) y los registros de GBIF por departamento en gbif/presencia.json
  * (`node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/hongos Fungi`).
  *
+ * Chile (docs/investigaciones/chile-hongos.md) está en la subcarpeta chile/: ver más abajo.
+ *
  * Uso: node tools/fungi-data/build.mjs ~/vikarg-fishing-work/hongos
  *
  * Licencias: textos propios con sus fuentes (Ministerio de Salud, CIEFAP, INTA, CONICET, universidades), que se citan sin copiar;
@@ -23,15 +25,12 @@ if (!dir || !existsSync(dir)) {
   console.error('Uso: node tools/fungi-data/build.mjs <carpeta de hongos>');
   process.exit(1);
 }
-// Los tóxicos primero: si una especie está en las dos listas, gana la ficha de tóxico (lo más prudente).
-const files = readdirSync(dir)
-  .filter((f) => /^especies-.*\.json$/.test(f))
-  .sort((a, b) => (b.includes('toxic') ? 1 : 0) - (a.includes('toxic') ? 1 : 0));
-const credits = Object.assign({}, ...readdirSync(dir).filter((f) => /^imagenes-.*\.json$/.test(f)).map((f) => read(join(dir, f))));
+// Los tóxicos primero (en fichas()): si una especie está en las dos listas, gana la ficha de tóxico (lo más prudente).
 const presence = existsSync(join(dir, 'gbif', 'presencia.json')) ? read(join(dir, 'gbif', 'presencia.json')) : null;
 const general = existsSync(join(dir, 'generalidades.json')) ? read(join(dir, 'generalidades.json')) : null;
 // Traducciones de los textos (inglés y portugués): automáticas, pendientes de revisión por una persona (la app lo avisa).
-const translations = Object.fromEntries(['en', 'pt'].map((l) => [l, existsSync(join(dir, `traduccion-${l}.json`)) ? read(join(dir, `traduccion-${l}.json`)) : null]));
+const translationsOf = (d) => Object.fromEntries(['en', 'pt'].map((l) => [l, existsSync(join(d, `traduccion-${l}.json`)) ? read(join(d, `traduccion-${l}.json`)) : null]));
+const translations = translationsOf(dir);
 const out = here('../../app/public/fungi/');
 mkdirSync(out, { recursive: true });
 
@@ -76,9 +75,15 @@ const GROUP = { mortal: 'deadly', toxico: 'toxic', tóxico: 'toxic', comestible:
 const sources = (list) => (list ?? []).map((s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha, license: s.licencia }));
 
 const seen = new Set();
+/** Fichas completas de una carpeta (Argentina, o las nuevas de un país en su subcarpeta), con fotos, traducciones y presencia. */
+function fichas(d, presence, translations) {
+const files = readdirSync(d)
+  .filter((f) => /^especies-.*\.json$/.test(f))
+  .sort((a, b) => (b.includes('toxic') ? 1 : 0) - (a.includes('toxic') ? 1 : 0));
+const credits = Object.assign({}, ...readdirSync(d).filter((f) => /^imagenes-.*\.json$/.test(f)).map((f) => read(join(d, f))));
 const species = [];
 for (const f of files) {
-  for (const sp of read(join(dir, f)).especies ?? []) {
+  for (const sp of read(join(d, f)).especies ?? []) {
     if (seen.has(sp.id)) continue;
     const group = GROUP[String(sp.grupo ?? '').toLowerCase()];
     if (!group) {
@@ -89,10 +94,10 @@ for (const f of files) {
     const c = credits[sp.id];
     let image;
     // Una foto sin crédito (autor y licencia) no entra: no se puede mostrar sin atribución.
-    if (existsSync(join(dir, 'listas', `${sp.id}.webp`)) && c?.license) {
-      copyFileSync(join(dir, 'listas', `${sp.id}.webp`), join(out, `${sp.id}.webp`));
+    if (existsSync(join(d, 'listas', `${sp.id}.webp`)) && c?.license) {
+      copyFileSync(join(d, 'listas', `${sp.id}.webp`), join(out, `${sp.id}.webp`));
       image = `${sp.id}.webp`;
-    } else if (existsSync(join(dir, 'listas', `${sp.id}.webp`))) console.warn(`  ${sp.id}: foto sin crédito, no se usa`);
+    } else if (existsSync(join(d, 'listas', `${sp.id}.webp`))) console.warn(`  ${sp.id}: foto sin crédito, no se usa`);
     species.push({
       id: sp.id,
       group,
@@ -116,36 +121,122 @@ for (const f of files) {
     });
   }
 }
+return species;
+}
+/**
+ * Campos que dependen del país y van en su paquete, no en el catálogo común (docs/investigaciones/chile-hongos.md): qué hacer (lleva el
+ * teléfono de toxicología del país), en qué provincias o regiones está, cuándo sale y las normas. Sus traducciones van con ellos.
+ */
+export const COUNTRY_FIELDS = ['que_hacer', 'distribucion', 'temporada', 'normas'];
+/** Fuentes del país: el centro de toxicología, cuyo teléfono va en «qué hacer». */
+const isCountrySource = (s) => /Posadas|Centro Nacional de Intoxicaciones|CITUC|Salud Responde/.test(`${s.org ?? ''} ${s.title ?? ''}`);
+
+/** Parte fichas completas en catálogo común y paquete del país: campos, traducciones de esos campos y fuentes del país van al paquete. */
+function split(list) {
+  const { catalog, local } = splitSpecies(list, { country: ['aka', 'origin', 'presence'], fieldKeys: { fields: COUNTRY_FIELDS } });
+  catalog.forEach((c, i) => {
+    const mine = c.sources.filter(isCountrySource);
+    c.sources = c.sources.filter((s) => !isCountrySource(s));
+    if (mine.length) local[i].sources = mine;
+    const tr = {};
+    for (const [l, v] of Object.entries(c.i18n ?? {})) {
+      // El origen también es del país («introducida en Chile»): su traducción va con él.
+      const own = Object.fromEntries(Object.entries(v.fields ?? {}).filter(([k]) => COUNTRY_FIELDS.includes(k)));
+      if (Object.keys(own).length || v.origin) tr[l] = { fields: own, ...(v.origin && { origin: v.origin }) };
+      v.fields = Object.fromEntries(Object.entries(v.fields ?? {}).filter(([k]) => !COUNTRY_FIELDS.includes(k)));
+      delete v.origin;
+    }
+    if (Object.keys(tr).length) local[i].i18n = tr;
+  });
+  return { catalog, local };
+}
 // Los puntos marcados «(para el equipo)» son notas internas de los investigadores: no van a la app.
-const generalPoints = (general?.puntos ?? []).filter((p) => !/para el equipo/i.test(p.tema ?? '')).map((p) => ({ topic: p.tema, text: txt(p.texto), sources: sources(p.fuentes) })).filter((p) => p.text);
+const generalOf = (g) => (g?.puntos ?? []).filter((p) => !/para el equipo/i.test(p.tema ?? '')).map((p) => ({ topic: p.tema, text: txt(p.texto), sources: sources(p.fuentes) })).filter((p) => p.text);
+/** Los puntos generales traducidos, en el mismo orden (solo si coinciden en cantidad: si no, se muestra el castellano). */
+const generalI18nOf = (tr, points) =>
+  Object.fromEntries(
+    Object.entries(tr)
+      .filter(([, t]) => Array.isArray(t?.general) && t.general.length === points.length)
+      .map(([l, t]) => [l, t.general.map((g) => ({ topic: g.topic, text: g.text }))]),
+  );
+
+const ar = split(fichas(dir, presence, translations));
+const catalog = [...ar.catalog];
+const arGeneral = generalOf(general);
+const packs = { AR: { local: ar.local, presence, general: arGeneral, generalI18n: generalI18nOf(translations, arGeneral) } };
+
+/**
+ * Chile (docs/investigaciones/chile-hongos.md), en `<carpeta>/chile/`:
+ * - `especies.json` (prepare-cl.mjs): las compartidas con Argentina que están en Chile y las nuevas;
+ * - fichas completas de las nuevas (`especies-*.json`, fotos en `listas/` e `imagenes-*.json`), como las de Argentina;
+ * - `textos.json`: por id, lo de Chile de cada compartida (los campos de COUNTRY_FIELDS, `otros_nombres`, `origen`, `fuentes`, y
+ *   `nombre`/`cientifico` cuando en Chile se la conoce con otro nombre; `donde_crece`, `precaucion` o `en_supervivencia` de Chile
+ *   reemplazan a los comunes);
+ * - `generalidades.json` (los temas generales con el CITUC) y `gbif/presencia.json`, como en Argentina.
+ * Una especie de la lista que todavía no tiene ficha común queda fuera del paquete (y se avisa).
+ */
+const cl = join(dir, 'chile');
+if (existsSync(join(cl, 'especies.json'))) {
+  const lista = read(join(cl, 'especies.json'));
+  const clPresence = read(join(cl, 'gbif', 'presencia.json'));
+  const nuevas = split(fichas(cl, clPresence, translationsOf(cl)));
+  catalog.push(...nuevas.catalog);
+  const textos = existsSync(join(cl, 'textos.json')) ? read(join(cl, 'textos.json')) : {};
+  const ids = new Set(catalog.map((s) => s.id));
+  const nuevasById = new Map(nuevas.local.map((s) => [s.id, s]));
+  const local = [];
+  const missing = [];
+  for (const id of [...lista.compartidas.map((x) => x.id), ...lista.nuevas.map((x) => x.id_propuesto)]) {
+    if (!ids.has(id)) {
+      missing.push(id);
+      continue;
+    }
+    if (nuevasById.has(id)) {
+      local.push(nuevasById.get(id));
+      continue;
+    }
+    const t = textos[id] ?? {};
+    const fields = [...COUNTRY_FIELDS, 'donde_crece', 'precaucion', 'en_supervivencia'].map((k) => [k, txt(t[k])]).filter(([, v]) => v);
+    const aka = Array.isArray(t.otros_nombres) ? t.otros_nombres : t.otros_nombres ? String(t.otros_nombres).split(/[,;]\s*/) : [];
+    const depts = clPresence.species?.[id]?.depts;
+    local.push({
+      id,
+      ...(t.nombre && { name: t.nombre }),
+      ...(t.cientifico && { scientific: t.cientifico }),
+      ...(aka.length && { aka }),
+      ...(t.origen && { origin: t.origen }),
+      ...(fields.length && { fields }),
+      ...(t.fuentes?.length && { sources: sources(t.fuentes) }),
+      ...(depts && Object.keys(depts).length && { presence: depts }),
+    });
+  }
+  const clGeneral = existsSync(join(cl, 'generalidades.json')) ? generalOf(read(join(cl, 'generalidades.json'))) : [];
+  packs.CL = { local, presence: clPresence, general: clGeneral, generalI18n: generalI18nOf(translationsOf(cl), clGeneral) };
+  if (missing.length) console.log(`Chile: ${missing.length} sin ficha común todavía (quedan fuera del paquete): ${missing.join(', ')}`);
+}
+
 // Paquete aparte: se baja junto con las plantas silvestres (Ajustes → País, botón de la hoja). Va en dos archivos (especies compartidas
 // entre países, docs/investigaciones/cobertura-por-pais.md §4): el catálogo común (`fungi-especies.json`: ficha, foto, traducciones) y el
-// paquete del país (`fungi-AR.json`: qué hongos, dónde se los vio, nombres locales, origen en el país y los puntos generales, que traen
-// los teléfonos del país). La app los une (app/src/modules/fungi/fungi.ts).
+// paquete de cada país (`fungi-<PAÍS>.json`: qué hongos, dónde se los vio, nombres locales, origen, qué hacer, distribución, temporada,
+// normas y los puntos generales, que traen los teléfonos del país). La app los une (mergeFungi, app/src/modules/fungi/fungi.ts).
 const date = new Date().toISOString().slice(0, 10);
 const generatedAt = new Date().toISOString().slice(0, 19) + 'Z';
-const { catalog, local } = splitSpecies(species, { country: ['aka', 'origin', 'presence'] });
-const file = here('../../app/public/data/fungi-AR.json');
 writeFileSync(here('../../app/public/data/fungi-especies.json'), JSON.stringify({ version: 1, generatedAt, date, species: catalog }));
-writeFileSync(
-  file,
-  JSON.stringify({
+for (const [cc, p] of Object.entries(packs)) {
+  const data = {
     version: 2,
     generatedAt,
     date,
-    country: 'AR',
+    country: cc,
     catalog: 'fungi-especies.json',
-    presenceSource: presence ? { name: presence.source, date: presence.date } : undefined,
-    general: generalPoints,
-    // Los puntos generales traducidos, en el mismo orden (solo si coinciden en cantidad: si no, se muestra el castellano).
-    generalI18n: Object.fromEntries(
-      Object.entries(translations)
-        .filter(([, tr]) => Array.isArray(tr?.general) && tr.general.length === generalPoints.length)
-        .map(([l, tr]) => [l, tr.general.map((g) => ({ topic: g.topic, text: g.text }))]),
-    ),
-    species: local,
-  }),
-);
-const by = (g) => species.filter((s) => s.group === g).length;
-const photos = species.filter((s) => s.image).length;
-console.log(`${species.length} hongos (mortales ${by('deadly')}, tóxicos ${by('toxic')}, comestibles ${by('edible')}; ${photos} con foto; ${generalPoints.length} puntos generales) → ${file} (${Math.round(readFileSync(file).length / 1024)} KB)`);
+    presenceSource: p.presence ? { name: p.presence.source, date: p.presence.date } : undefined,
+    general: p.general,
+    generalI18n: p.generalI18n,
+    species: p.local,
+  };
+  writeFileSync(here(`../../app/public/data/fungi-${cc}.json`), JSON.stringify(data));
+  console.log(`fungi-${cc}.json: ${Math.round(JSON.stringify(data).length / 1024)} KB, ${data.species.length} hongos, ${data.general.length} puntos generales`);
+}
+const by = (g) => catalog.filter((s) => s.group === g).length;
+const photos = catalog.filter((s) => s.image).length;
+console.log(`Catálogo: ${catalog.length} hongos (mortales ${by('deadly')}, tóxicos ${by('toxic')}, comestibles ${by('edible')}; ${photos} con foto)`);

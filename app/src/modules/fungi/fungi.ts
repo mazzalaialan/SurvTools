@@ -54,14 +54,56 @@ export interface FungiCountryPack extends Omit<FungiData, 'species'> {
 export const FUNGI_COUNTRIES: Country[] = ['AR'];
 export const FUNGI_CATALOG = 'fungi-especies.json';
 
-/** Une el catálogo común y el paquete del país en la forma de siempre. */
-export const mergeFungi = (catalog: Fungus[], pack: FungiCountryPack): FungiData => ({
-  date: pack.date,
-  presenceSource: pack.presenceSource,
-  general: pack.general,
-  generalI18n: pack.generalI18n,
-  species: mergeSpecies(catalog, pack.species),
-});
+/** Campos de la ficha en el orden en que se muestran (FIELDS en tools/fungi-data/build.mjs); al unir, los del país vuelven a su lugar. */
+export const FIELD_ORDER = [
+  'como_reconocerlo',
+  'se_confunde_con',
+  'sindrome',
+  'latencia',
+  'sintomas',
+  'que_hacer',
+  'toxico_para_animales',
+  'como_se_come',
+  'precaucion',
+  'donde_crece',
+  'distribucion',
+  'temporada',
+  'normas',
+  'en_supervivencia',
+];
+const fieldRank = (k: string) => (FIELD_ORDER.includes(k) ? FIELD_ORDER.indexOf(k) : FIELD_ORDER.length);
+
+/**
+ * Une el catálogo común y el paquete del país (docs/investigaciones/chile-hongos.md): los campos del país (qué hacer, distribución,
+ * temporada, normas) se suman a los de la ficha y, si la ficha ya traía uno con la misma clave (un catálogo guardado viejo, o
+ * `donde_crece` de Chile), gana el del país. Lo mismo con las traducciones: la de un campo que el país reemplaza sin traducirlo se
+ * descarta, para no mostrar en inglés el teléfono de otro país.
+ */
+export function mergeFungi(catalog: Fungus[], pack: FungiCountryPack): FungiData {
+  const commonById = new Map(catalog.map((c) => [c.id, c]));
+  const ownById = new Map(pack.species.map((o) => [o.id, o as Partial<Fungus>]));
+  return {
+    date: pack.date,
+    presenceSource: pack.presenceSource,
+    general: pack.general,
+    generalI18n: pack.generalI18n,
+    species: mergeSpecies(catalog, pack.species).map((f) => {
+      const common = commonById.get(f.id)!;
+      const own = ownById.get(f.id)!;
+      const mine = new Set((own.fields ?? []).map(([k]) => k));
+      const fields = [...common.fields.filter(([k]) => !mine.has(k)), ...(own.fields ?? [])].sort((a, b) => fieldRank(a[0]) - fieldRank(b[0]));
+      const i18n: Fungus['i18n'] = {};
+      for (const l of ['en', 'pt'] as const) {
+        const c = common.i18n?.[l];
+        const o = own.i18n?.[l];
+        if (!c && !o) continue;
+        const kept = Object.fromEntries(Object.entries(c?.fields ?? {}).filter(([k]) => !mine.has(k)));
+        i18n[l] = { fields: { ...kept, ...(o?.fields ?? {}) }, origin: o?.origin ?? (own.origin === undefined ? c?.origin : null) };
+      }
+      return { ...f, fields, sources: [...common.sources, ...(own.sources ?? [])], i18n };
+    }),
+  };
+}
 export const fungiFile = (country: Country) => `fungi-${country}.json`;
 
 /** Los que pueden matar primero; después los tóxicos y al final los comestibles. */
