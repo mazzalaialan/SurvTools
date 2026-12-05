@@ -25,7 +25,7 @@ export interface LimitsData {
   regions: { name: string; depts: Dept[] }[];
 }
 
-export const LIMITS_COUNTRIES: Country[] = ['AR'];
+export const LIMITS_COUNTRIES: Country[] = ['AR', 'CL'];
 export const limitsFile = (country: Country) => `limites-${country}.json`;
 
 const cache = new Map<string, Promise<LimitsData | null>>();

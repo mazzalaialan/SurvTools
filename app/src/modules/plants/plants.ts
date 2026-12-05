@@ -45,7 +45,7 @@ export interface PlantsCountryPack {
   species: OwnSpecies[];
 }
 
-export const PLANTS_COUNTRIES: Country[] = ['AR'];
+export const PLANTS_COUNTRIES: Country[] = ['AR', 'CL'];
 export const PLANTS_CATALOG = 'plants-especies.json';
 
 /**

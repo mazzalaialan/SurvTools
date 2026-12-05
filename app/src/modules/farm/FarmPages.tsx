@@ -8,6 +8,7 @@ import { Collapsible } from '@/ui/Collapsible';
 import { ZoomSvg } from '@/modules/fauna/ZoomSvg';
 import { FaunaPackOffer } from '@/modules/fauna/FaunaPages';
 import { useLimits } from '@/modules/regions/LimitsGate';
+import { useSettings } from '@/core/settings/settings';
 import { allDepts, type LimitsData } from '@/modules/regions/limits';
 import data from './farm-AR.json';
 
@@ -307,6 +308,9 @@ function FarmRange({ sp }: { sp: FarmSpecies }) {
 /** Mapa por departamento: usa los límites del país (vienen con el paquete de fauna o con el de plantas; si no hay, ofrece fauna). */
 function FarmRangeMap({ r }: { r: NonNullable<FarmSpecies['range']> }) {
   const state = useLimits();
+  // Los datos de Granja son de Argentina (farm-AR.json): en otro país no hay mapa ni se ofrece bajar fauna para verlo.
+  const country = useSettings((st) => st.settings.country);
+  if (country !== 'AR') return null;
   if (state.status === 'notDownloaded') return <FaunaPackOffer />;
   if (state.status !== 'ready') return null;
   return <RangeSvg r={r} geo={state.data} />;

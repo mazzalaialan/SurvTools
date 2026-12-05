@@ -287,6 +287,7 @@ export function PlantDetailPage() {
 function PlantDetail() {
   const { t, i18n } = useTranslation();
   const help = useCountryHelp();
+  const country = useSettings((s) => s.settings.country);
   const { id = '' } = useParams();
   const p = usePlantsData().species.find((x) => x.id === id);
   if (!p) return <Navigate to="/plants" replace />;
@@ -314,7 +315,7 @@ function PlantDetail() {
       <PlantPhotos p={p} name={name} />
       {p.fields.filter(([k]) => !(COMMERCIAL_BUILD && p.nonCommercialFields?.includes(k))).map(([k, v]) => (
         <section key={k} className={`card stack${k === 'que_hacer' ? ' fauna-survival' : ''}`}>
-          <h2 className="section-title">{t(`plants.field.${k}`)}</h2>
+          <h2 className="section-title">{t(`plants.field.${k}`, { context: country })}</h2>
           <p>{v}</p>
         </section>
       ))}
@@ -348,6 +349,7 @@ const recordsIn = (p: Plant, prov: string, dept: string) => p.presence?.[prov]?.
 /** «Plantas en mi zona»: lo registrado en el departamento del lugar y en sus vecinos (GBIF), con las venenosas primero. */
 export function PlantsZonePage() {
   const { t, i18n } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
   const { place, picker } = usePlacePicker(undefined, { report: false });
   const [manual, setManual] = useState<{ prov: string; dept: string } | null>(null);
   const placeKey = place ? `${place.lat.toFixed(4)},${place.lon.toFixed(4)}` : '';
@@ -366,7 +368,7 @@ export function PlantsZonePage() {
             <>
               <section className="card stack" data-testid="plants-zone-place">
                 {picker}
-                {place && !located && !manual && <p className="muted">{t('fauna.finder.outside')}</p>}
+                {place && !located && !manual && <p className="muted">{t('fauna.finder.outside', { context: country })}</p>}
               </section>
               {province && sel && (
                 <>
@@ -386,7 +388,8 @@ export function PlantsZonePage() {
 
 function ZoneNote() {
   const { t } = useTranslation();
-  return <p className="muted small">{t('plants.zoneNote', { date: usePlantsData().presenceSource?.date ?? '' })}</p>;
+  const country = useSettings((s) => s.settings.country);
+  return <p className="muted small">{t('plants.zoneNote', { context: country, date: usePlantsData().presenceSource?.date ?? '' })}</p>;
 }
 
 function ZonePlants({ geo, prov, dept, lang }: { geo: LimitsData; prov: string; dept: string; lang: string }) {
@@ -399,7 +402,7 @@ function ZonePlants({ geo, prov, dept, lang }: { geo: LimitsData; prov: string; 
   const near = (p: Plant) => neighbors.filter(([pv, dn]) => recordsIn(p, pv, dn) > 0).map(([, dn]) => dn);
   const list = PLANTS.filter((p) => recordsIn(p, prov, dept) > 0 || near(p).length > 0);
   const [gallery, setGallery] = useState<number | null>(null);
-  if (!list.length) return <p className="muted">{t('plants.zoneNone', { dept })}</p>;
+  if (!list.length) return <p className="muted">{t('plants.zoneNone', { context: geo.country, dept })}</p>;
   const sorted = (g: Group) => list.filter((p) => p.group === g).sort((a, b) => recordsIn(b, prov, dept) - recordsIn(a, prov, dept) || nameOf(a, lang).localeCompare(nameOf(b, lang), 'es'));
   // Visor a pantalla completa: todas, en el orden de la lista (venenosas primero).
   const ordered = GROUPS.flatMap(sorted);
