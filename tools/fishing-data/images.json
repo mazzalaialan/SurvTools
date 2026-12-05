@@ -745,5 +745,29 @@
   "credit": "Yuri Hooker (Wikimedia Commons)",
   "license": "CC BY 3.0",
   "url": "https://commons.wikimedia.org/wiki/File:Labrisomus_philippi.jpg"
+ },
+ "acha": {
+  "file": "acha.webp",
+  "credit": "Eduardo Dios Alemán (iNaturalist)",
+  "license": "CC BY-SA 4.0",
+  "url": "https://www.inaturalist.org/observations/183398851"
+ },
+ "vieja-colorada": {
+  "file": "vieja-colorada.webp",
+  "credit": "Eduardo Dios Alemán (iNaturalist)",
+  "license": "CC BY-SA 4.0",
+  "url": "https://www.inaturalist.org/observations/267612037"
+ },
+ "tollo-chilensis": {
+  "file": "tollo-chilensis.webp",
+  "credit": "Arratia y otros, PeerJ 5:e2991 (2017), fig. 4A (dibujo)",
+  "license": "CC BY 4.0",
+  "url": "https://doi.org/10.7717/peerj.2991"
+ },
+ "bagre-camposensis": {
+  "file": "bagre-camposensis.webp",
+  "credit": "Arratia y otros, PeerJ 5:e2991 (2017), fig. 4D (dibujo)",
+  "license": "CC BY 4.0",
+  "url": "https://doi.org/10.7717/peerj.2991"
  }
 }
