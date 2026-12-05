@@ -13,6 +13,9 @@
 # Salida: JSON con permissionDecision "ask" cuando hay que preguntar; nada si no.
 set -u
 
+# Pausa: si existe .claude/hooks/guardia.pausada (pedido del dueño, 2026-12-05), no pregunta nada. Para reactivarla, borrar el archivo.
+[ -f "${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/guardia.pausada" ] && exit 0
+
 cmd=$(jq -r '.tool_input.command // empty')
 [ -z "$cmd" ] && exit 0
 
