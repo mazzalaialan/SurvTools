@@ -48,6 +48,59 @@ Ejemplo de GIBS probado (devuelve 23 KB con datos):
 - Leyenda: `https://gibs.earthdata.nasa.gov/legends/OMI_Ozone_DOAS_Total_Column_H.png` (o `.svg`).
 - Paleta: `https://gibs.earthdata.nasa.gov/colormaps/v1.3/OMI_Ozone_DOAS_Total_Column.xml`, en DU, con pasos de 2,5.
 
+## TEMIS o CAMS: verificación del 2026-12-04 (pedido del dueño)
+
+El dueño prefiere TEMIS o CAMS antes que GIBS. Las dos se pueden usar. La diferencia está en las condiciones.
+
+### TEMIS (KNMI/ESA): se puede usar, avisándoles
+
+- **Permiso:** la FAQ de `https://www.temis.nl/contact.php` responde a «I want to use the UV index values for my app, is that allowed?» con «Yes, on the condition that you inform us how you use the data and that you add some form of credits», con el ejemplo «Copyright © KNMI/ESA; https://www.temis.nl/». También dice «we give no guarantees on data continuity». (Alta)
+- **Condición:** hay que **avisarles por mail cómo lo usamos** antes de publicar, desde `contacto.vikarg@gmail.com`. El correo de contacto del servicio de UV figura en esa misma página. Es un correo nuevo a un tercero: lo manda o lo aprueba el dueño.
+- **Crédito:** «Copyright © KNMI/ESA; https://www.temis.nl/», visible en la capa y en el dato puntual. El aviso «Copyright © KNMI / TEMIS» de las páginas no prohíbe redistribuir: la FAQ autoriza el uso en apps.
+- **Archivo:** `https://d1qb6yzwaaq4he.cloudfront.net/uvradiation/UVI/uvief_fc.nc`.
+  - NetCDF4/HDF5 de 27,6 MB, actualizado a diario hacia las 01:42 UTC. Sin clave ni anti-bot. Bajado entero el 2026-12-04.
+  - Contiene «Erythemal UV index (cloud-free) at local solar noon» con su error, y «Assimilated global ozone field at local solar noon» (ozono total).
+  - Grilla de 0,25° con índices de latitud y longitud. Pronóstico de varios días (el archivo dice «9-day UV index & ozone column forecast data»). DOI 10.21944/temis-uv-oper-v2.
+- **Limitación:** el UV es **de cielo despejado y sin nieve**: es el máximo posible, no el real con nubes. Para el UV con nubes del día, sigue haciendo falta Open-Meteo o CAMS.
+- **Cómo se usaría:**
+  - El servidor baja el archivo una vez por día y recorta el Cono Sur (lat −10 a −56, lon −82 a −34: unas 185 × 190 celdas).
+  - Arma una imagen por día para la capa, con ozono en DU y UV, y una grilla chica en JSON para el dato puntual.
+  - El teléfono guarda las dos cosas para usarlas sin red.
+  - Para leer HDF5 en Node hace falta una biblioteca (por ejemplo `h5wasm`) o un paso con `ncdump` o Python en las herramientas: es una decisión de la etapa 2.
+
+### CAMS (Copernicus/ECMWF): se puede usar, con cuenta
+
+- **Licencia:** CC BY 4.0, declarada en el catálogo del ADS (`license: CC-BY-4.0`, proveedor ECMWF). Se permite el uso comercial: no hace falta interruptor para la copia paga. (Alta)
+- **Variables confirmadas en la API:**
+  - `total_column_ozone`;
+  - `uv_biologically_effective_dose` (con nubes);
+  - `uv_biologically_effective_dose_clear_sky`.
+  
+  La dosis × 40 da el índice UV. La API acepta un recorte por `area`, así que el servidor puede bajar solo el Cono Sur.
+- **Acceso:** `POST .../api/retrieve/v1/processes/cams-global-atmospheric-composition-forecasts/execution` responde **401 «authentication required»**. Hace falta:
+  - una cuenta gratuita de ECMWF;
+  - aceptar la licencia en la página del conjunto;
+  - una clave personal (PAT).
+  
+  Los pedidos van a una cola: tardan de minutos a horas. La cuenta tendría que ser de VikArg (`contacto.vikarg@gmail.com`) y crearla el dueño. No se creó.
+- **Ventajas sobre TEMIS:**
+  - da el UV **con nubes** además del de cielo despejado;
+  - corre dos veces por día y llega hasta 5 días;
+  - la licencia es más clara y permite el uso comercial.
+- **Desventajas:**
+  - requiere cuenta y clave;
+  - el pedido es asíncrono;
+  - la grilla es más gruesa (0,4°);
+  - viene en GRIB o NetCDF (ídem: hay que leerlo en el servidor).
+- **Crédito:** «Contiene información modificada del Copernicus Atmosphere Monitoring Service [año]» (redacción habitual de Copernicus; confirmarla en la página de la licencia al crear la cuenta).
+
+### Recomendación
+
+- **CAMS si el dueño puede crear la cuenta:** tiene la licencia más limpia, da el UV real con nubes y el ozono en una sola fuente, y no necesita mail de aviso.
+- **TEMIS si se prefiere no registrarse:** anda ya, sin clave, pero hay que mandarles el aviso y solo da el UV de cielo despejado.
+
+Las dos dejan de lado el problema de las franjas de OMI en GIBS.
+
 ## Plan por etapas (después de que el dueño elija)
 
 1. **Etapa 2: UV en la ubicación.** Una tarjeta o renglón «Índice UV hoy» (máximo del día, con nubes y a cielo despejado) en el clima del lugar, desde Open-Meteo, con la escala de la OMS (1-2 bajo … 11+ extremo) y un consejo corto de protección. Sin conexión queda el último dato guardado. Crédito de Open-Meteo e interruptor de licencia. Pruebas unitarias del parseo con una respuesta real bajada (regla de `verify-external-apis`).

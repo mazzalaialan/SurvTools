@@ -61,8 +61,22 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 
     Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
 15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho y publicado en la 0.145.0: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna. **Falta:** lo anotado en el RELEVO (dudas de Chile, temporadas de Brasil, SERFOR/SERNANP, RETOXBOL, CNTox) y Chile en Pesca, Plantas y Hongos.
-16. **Capa de ozono e índice UV en el mapa del clima** (pedido del dueño, 2026-12-04). Investigado: `docs/investigaciones/ozono.md`. Recomendación: UV del día en el lugar con Open-Meteo, y capa de ozono con GIBS `OMI_Ozone_DOAS_Total_Column` (OMPS está cortada desde el 2026-11-02). **Sigue la etapa 2 (implementación)** cuando el dueño elija la fuente.
-17. **Alertas nuevas** (pedido del dueño, 2026-12-04). Investigado: `docs/investigaciones/alertas-nuevas.md`. Ranking: tsunami de PTWC, clima espacial de SWPC, humo del HMS, crecida de Open-Meteo Flood, FWI de GWIS, sismos del IGP Perú, calidad del aire y ANMAT. Falta que el dueño elija; también verificar que el calor extremo de la CAP del SMN se muestre bien.
+16. **Capa de ozono e índice UV en el mapa del clima** (`docs/investigaciones/ozono.md`). El dueño prefiere TEMIS o CAMS (2026-12-04). Las dos se pueden usar:
+    - **CAMS:** CC BY 4.0, pide una cuenta gratuita de ECMWF y una clave, y da el UV con nubes;
+    - **TEMIS:** sin clave, pero hay que avisarles por mail cómo se usa, y da el UV de cielo despejado.
+
+    **Sigue la etapa 2 (implementación)** cuando el dueño elija y, si es CAMS, cree la cuenta.
+17. **Alertas nuevas para revisar con el dueño** (`docs/investigaciones/alertas-nuevas.md`, 2026-12-04):
+    - tsunami de PTWC;
+    - clima espacial de SWPC;
+    - humo del HMS (NOAA);
+    - crecida con Open-Meteo Flood;
+    - peligro de incendio FWI de GWIS;
+    - sismos del IGP Perú;
+    - calidad del aire de Open-Meteo;
+    - alertas de ANMAT;
+    - verificar que el calor extremo de la CAP del SMN se vea bien;
+    - pedidos formales: VAAC y peligro de incendio al SMN, SNMF, SENAPRED, SHOA.
 
 ## Cómo mantener este archivo
 
