@@ -28,9 +28,9 @@ Punto 15 de `docs/PENDIENTES.md`: Chile en Plantas (venenosas, comestibles silve
 - **Licencias:** Catálogo del Cono Sur CC BY-NC-SA 4.0 (campo aparte no comercial, ya aceptado); GBIF por registro; Wikipedia CC BY-SA; Díaz et al. 2025 (MDPI *Plants*) CC BY 4.0; listado de plantas tóxicas del ISP (2021) sin licencia declarada (CC BY por la regla); tesis Caro Moreira 2025 (U. de Chile) CC BY-NC-ND, con anti-bot en el PDF (no se salteó); HerbarioDigital.cl CC BY-NC-ND; **Chileflora.com: «All Rights Reserved», no se usa**.
 - **No se pudo (sin saltear protecciones):** minsal.cl y saludresponde (403 de Cloudflare), ispch.gob.cl (certificado incompleto), florachilena.cl y chilebosque.cl (certificado vencido), FAO y PDF del SAG (403). Falta leer INFOR (productos forestales no madereros) y Hoffmann, que darían una segunda fuente para los usos.
 
-## Decisiones para el dueño (pendientes)
+## Decisiones del dueño (2026-12-05)
 
-1. **Especies de la primera pasada:** las compartidas que están en Chile (29 venenosas y 33 comestibles) más las candidatas con fuente de toxicidad o de uso. Las dudosas y las que no tienen fuente quedan afuera.
-2. **Usos de una sola fuente no oficial** (Wikipedia): se cargan con la marca «dato sin confirmar» o se espera una segunda fuente (INFOR, Hoffmann).
-3. **Qué hacer ante una intoxicación en Chile:** el texto de Argentina con el CITUC y Salud Responde («no provocar el vómito, llevar la planta»), citando el CITUC por fuente secundaria, o solo «llamá al CITUC y buscá atención médica» (lo único oficial leído).
-4. **Pedidos formales** (opcionales): la tesis de la U. de Chile, el listado del ISP y la consulta a CONAF por el piñón caído y la recolección en parques.
+1. **Especies de la primera pasada:** las compartidas que están en Chile (29 venenosas y 33 comestibles) más las candidatas chilenas con fuente de toxicidad o de uso. Las dudosas y las que no tienen fuente quedan afuera.
+2. **Usos de una sola fuente no oficial:** se cargan con la marca «dato sin confirmar» en la ficha; la segunda fuente (INFOR, Hoffmann) se busca después.
+3. **Qué hacer ante una intoxicación en Chile:** el mismo consejo que en Argentina (no provocar el vómito, llevar la planta o una foto) con el CITUC (+56 2 2635 3800, 24 h) y Salud Responde (600 360 7777), citando el CITUC por fuente secundaria.
+4. **Pedidos formales:** borradores en `~/vikarg-fishing-work/plantas/chile/pedidos.md` (tesis de la U. de Chile, listado del ISP, consulta a CONAF), sin enviar; los manda el dueño desde contacto.vikarg@gmail.com.
