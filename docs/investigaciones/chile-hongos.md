@@ -53,7 +53,29 @@ Punto 15 de `docs/PENDIENTES.md`: Chile en Hongos (mortales, tóxicos y comestib
     7. pedidos al CITUC y al Dr. Palfner.
 - [x] **1. Presencia** (2026-12-05): `tools/fungi-data/prepare-cl.mjs` arma `chile/especies.json` (26 compartidas y 4 nuevas: `butyriboletus-loyo`, `armillaria-montagnei`, `cortinarius-lebre` y `gyromitra-antarctica`, esta como tóxica). La investigación de la etapa 0 pasó a `chile/investigacion.json`. GBIF por provincia con `COUNTRY=CL node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/hongos/chile Fungi` → `chile/gbif/presencia.json` (30 especies, todas las provincias emparejadas). *A. gemmata* se busca como *Amanita toxica* (177 registros); morillas y digüeñes, por género. *Macrolepiota procera* da 0 registros desde 1990 (el único es de 1963): queda, con «sin registros». El pique tiene solo 2.
 - [x] **2. Generador por país** (2026-12-05): `build.mjs` arma el catálogo común (Argentina más las fichas nuevas de `chile/especies-*.json`) y escribe `fungi-AR.json` y `fungi-CL.json`. `que_hacer`, `distribucion`, `temporada` y `normas`, sus traducciones, la del origen y la fuente del centro de toxicología van al paquete del país; lo de Chile de cada compartida sale de `chile/textos.json` (también `nombre` y `cientifico`, para *A. toxica*), y los temas generales, de `chile/generalidades.json`. La app (`mergeFungi`) suma los campos del país en su lugar (`FIELD_ORDER`) y descarta la traducción de un campo que el país reemplaza sin traducir. Argentina da lo mismo que antes (comparado ficha por ficha con los archivos anteriores). `fungi-CL.json` ya sale con las 26 compartidas, sin textos de Chile; las 4 nuevas entran con su ficha (etapa 3).
-- [ ] **3. Textos y fichas nuevas de Chile:** temas generales y «qué hacer» con el CITUC; fichas nuevas con foto libre.
+- [x] **3. Textos y fichas nuevas de Chile** (2026-12-05, dos agentes vikarg-investigador más revisión):
+  - `chile/textos.json`, con las 26 compartidas:
+    - `distribucion` por región (GBIF más la literatura chilena) y `temporada` (Valenzuela, INFOR/FAO, Lazo; sin dato chileno dice «en Argentina: …» y los meses de GBIF «sin confirmar»);
+    - `normas` (Ley 21.600, art. 108 d), otros nombres y origen;
+    - `que_hacer` en las 10 tóxicas, con el CITUC y Salud Responde, sin «no provocar el vómito»;
+    - `precaucion` propia en 9 (sin el Código Alimentario Argentino) y `donde_crece` propio en 9;
+    - *A. gemmata* se muestra como «Amanita tóxica», *Amanita toxica* (Lazo) Garrido & Bresinsky.
+  - `chile/generalidades.json`: 14 temas (qué hacer y a quién llamar, latencia, cifras de Chile, casos recientes, callampa morada como aviso, dónde está prohibido recolectar, loyo En Peligro…).
+  - 4 fichas nuevas (`chile/especies-*.json`), con foto libre: loyo (CC0, Commons), hongo liebre (CC BY-SA 3.0), pique y chicharrón de monte (CC BY 4.0, iNaturalist). La discrepancia sobre el chicharrón (Furci: tóxico; Valenzuela: se come) va en «Precauciones».
+  - `chile/pedidos.md`: 4 borradores sin enviar (CONAF/SBAP, CITUC, Dr. Palfner, acceso a Lazo).
+  - `fungi-CL.json`: 30 hongos y 14 temas, sin teléfonos argentinos; Argentina igual que antes.
+  - **Dudas para el dueño (antes de publicar):**
+    - SAMU 131 sin fuente oficial leída (solo en los temas generales, «sin confirmar»);
+    - Salud Responde, solo por la Seremi de Ñuble vía prensa;
+    - se sacó de `que_hacer` la posición de costado para quien está agitado o dormido (solo tenía respaldo argentino);
+    - la foto del pique es una *Armillaria* sin especie identificada (en Chile ninguna lo está);
+    - «chicharrón de monte»: Valenzuela dice «chicharrón de campo» y para otra especie (*G.* cf. *esculenta*, en suelo quemado);
+    - los nombres en inglés y portugués de las nuevas son los científicos;
+    - contradicciones de temporada: morillas (INFOR, septiembre a noviembre; Valenzuela, abril a junio) y lengua de buey;
+    - *Ramaria flava*: introducida según Lazo, nativa según INFOR;
+    - fichas débiles: *Lepiota cristata*, *Paxillus*, *Hypholoma*, *Macrolepiota procera* y *Calvatia*;
+    - los campos comunes (cómo se come, con qué se confunde) mencionan el Código Alimentario Argentino y casos de Buenos Aires: se leen bien porque dicen que son argentinos, pero se podrían reescribir para Chile;
+    - si se suma la alerta de la OPS del 2026-11-17 (El Niño en el sur de Chile).
 - [x] **4. App** (2026-12-05, antes que la 3 porque no depende de los textos): `CL` en `FUNGI_COUNTRIES` (el paquete de plantas de Chile ya baja `fungi-CL.json` y los límites). «En mi zona» por provincia con `limites-CL.json` (ya estaba en `LIMITS_COUNTRIES`). Textos con contexto de país (`_CL`) en es, en y pt: nota y «sin registros» por provincia, «fuera de Chile», y el recuadro de emergencia y el aviso de cada ficha **sin «No provoques el vómito»** (decisión 5 del dueño). Prueba nueva de `plantsFiles('CL')`.
 - [ ] **5. Pruebas y documentos:** e2e una vez al final; `FUENTES-DE-DATOS.md` y `PENDIENTES.md`.
 
