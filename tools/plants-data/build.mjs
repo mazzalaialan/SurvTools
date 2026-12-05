@@ -52,7 +52,14 @@ const filesOf = (d) =>
     .sort((a, b) => (b.includes('venenosas') ? 1 : 0) - (a.includes('venenosas') ? 1 : 0));
 const creditsOf = (d) => Object.assign({}, ...readdirSync(d).filter((f) => /^imagenes-.*\.json$/.test(f)).map((f) => read(join(d, f))));
 const txt = (v) => (typeof v === 'string' ? v : Array.isArray(v) ? v.join(' ') : v && typeof v === 'object' ? Object.values(v).filter((x) => typeof x === 'string').join(' ') : '');
-const source = (s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha });
+/** Una fuente con licencia no comercial (NC) queda marcada: la app la oculta en una copia paga (regla de licencias, CLAUDE.md). */
+const source = (s) => ({
+  org: s.organismo,
+  title: s.titulo,
+  url: /^https?:/.test(s.url ?? '') ? s.url : undefined,
+  date: s.fecha,
+  ...(/\bNC\b|-NC/.test(s.licencia ?? '') && { license: s.licencia, nonCommercial: true }),
+});
 const akaOf = (v) => (Array.isArray(v) ? (v.length ? v : undefined) : v ? String(v).split(/[,;]\s*/) : undefined);
 /** Fuente del Catálogo del Cono Sur de una especie (uso no comercial: la app la oculta en una copia paga). */
 const darwinion = (cs) =>
@@ -147,8 +154,8 @@ const packs = { AR: { local: arSplit.local, presence: ar.presence } };
  * Chile (docs/investigaciones/chile-plantas.md), en `<carpeta>/chile/`:
  * - `especies.json` (prepare-cl.mjs): las especies compartidas con Argentina que están en Chile y las nuevas;
  * - fichas completas de las nuevas (`especies-*.json`, fotos en `listas/` e `imagenes-*.json`), como las de Argentina;
- * - `textos.json`: por id, lo de Chile de cada compartida (`que_hacer`, `habitat_distribucion`, `temporada`, `otros_nombres`, `origen`
- *   y sus `fuentes`);
+ * - `textos.json` (textos-cl.mjs): por id, lo de Chile de cada compartida (`que_hacer`, `habitat_distribucion`, `temporada`,
+ *   `otros_nombres`, `origen` y sus `fuentes`; `precaucion` o `como_reconocerla` de Chile reemplazan a los comunes);
  * - `gbif/presencia.json` y `distribucion-cono-sur.json`, como en Argentina.
  * Una especie de la lista que todavía no tiene ficha común queda fuera del paquete (y se avisa).
  */
@@ -175,7 +182,8 @@ if (existsSync(join(cl, 'especies.json'))) {
     }
     const t = textos[id] ?? {};
     const cs = conoSur[id];
-    const fields = [...['que_hacer', 'habitat_distribucion', 'temporada'].map((k) => [k, txt(t[k])]), ...(cs?.distribucion ? [['provincias', cs.distribucion]] : [])].filter(([, v]) => v);
+    // `precaucion` o `como_reconocerla` de Chile, si los hay, reemplazan a los comunes al unir (el pehuén: la norma de Chile, no la de Neuquén).
+    const fields = [...['como_reconocerla', 'que_hacer', 'precaucion', 'habitat_distribucion', 'temporada'].map((k) => [k, txt(t[k])]), ...(cs?.distribucion ? [['provincias', cs.distribucion]] : [])].filter(([, v]) => v);
     const sources = [...(t.fuentes ?? []).map(source), ...darwinion(cs)];
     const depts = presence.species?.[id]?.depts;
     local.push({
