@@ -17,6 +17,9 @@ reglamento y la tabla de carnadas):
 4. Fichas de peces que no están en Argentina (Chile: `fichas-cl.json`, fotos en `public/fish/`, créditos en `images.json`): las suma al
    catálogo común `extra-species.mjs`, también al rearmar Argentina; para sumarlas sin rearmar Argentina, `node tools/fishing-data/extra-species.mjs`.
 
+5. **Chile** (`fish-CL.json`): `build-cl.mjs` con la transcripción de `chile/continental.json`; pasos en su encabezado (`ambientes`, `locate`,
+   `build`). Qué peces hay en cada región sale de `chile/presencia-gbif.json` (GBIF). Plan y decisiones: `docs/investigaciones/chile-pesca.md`.
+
 Licencias: reglamento sin licencia declarada (atribución); OpenStreetMap ODbL; dieta de FishBase CC BY-NC (se usa mientras la app sea
 gratuita). Las carnadas son una tabla propia, orientativa.
 

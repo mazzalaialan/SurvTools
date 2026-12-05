@@ -95,6 +95,11 @@ export function speciesRules(t: (k: string, o?: Record<string, unknown>) => stri
   if (sp.forbidden) return [t('fishing.rules.forbidden'), ...(sp.note ? [sp.note] : [])];
   const until = speciesClosedUntil(sp);
   if (until) out.push(t('fishing.rules.closedUntil', { date: until.toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) }));
+  else if (sp.season) {
+    // Temporada propia de la especie (Chile): hasta cuándo sigue abierta.
+    const st = seasonStatus(sp.season);
+    if (st.state === 'open' && st.until) out.push(t('fishing.rules.openUntil', { date: st.until.toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) }));
+  }
   const fmtD = (iso: string) => iso.split('-').reverse().map(Number).slice(0, 2).join('/');
   const releaseNow = releaseActive(sp);
   const untilNow = !!sp.releaseUntil && releaseNow && sp.limit !== 0 && !sector.catchAndRelease;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { releaseActive, rulesExpired, distanceToSector, isStale, seasonStatus, sectorsInZone, sectorsNear, sectorsWithSpecies, speciesClosedUntil, speciesInZone, waters, zoneNear, type FishData, type FishSector } from './fishing';
+import { nthWeekday, releaseActive, rulesExpired, distanceToSector, isStale, seasonStatus, sectorsInZone, sectorsNear, sectorsWithSpecies, speciesClosedUntil, speciesInZone, waters, zoneNear, type FishData, type FishSector } from './fishing';
 
 const sector = (id: string, water: string, coords: [number, number][], species: string[]): FishSector => ({
   id,
@@ -114,6 +114,37 @@ describe('pesca: reglas por fecha', () => {
     const st = seasonStatus(season, new Date(2027, 6, 1));
     expect(st.state === 'closed' && st.from?.getMonth()).toBe(9);
     expect(seasonStatus(season, new Date(2027, 9, 15)).state).toBe('open');
+  });
+});
+
+describe('pesca: fechas por regla y temporada por especie (Chile)', () => {
+  it('calcula el n-ésimo día de la semana del mes', () => {
+    // 2026-27: del 13-11-2026 (2.º viernes) al 2-5-2027 (1.er domingo), según la planilla de Sernapesca.
+    expect(nthWeekday('11-fri2', 2026)).toEqual(new Date(2026, 10, 13));
+    expect(nthWeekday('05-sun1', 2027)).toEqual(new Date(2027, 4, 2));
+    // Ñuble y Biobío: 3.er viernes de octubre (16-10-2026, Res. Ex. 2347/2025); Los Ríos: último domingo de mayo (30-5-2027, Res. Ex. 04/2024).
+    expect(nthWeekday('10-fri3', 2026)).toEqual(new Date(2026, 9, 16));
+    expect(nthWeekday('05-sunL', 2027)).toEqual(new Date(2027, 4, 30));
+    expect(nthWeekday('11-01', 2026)).toBeNull();
+  });
+  it('temporada con regla que cruza el año', () => {
+    const season = { from: '11-fri2', to: '05-sun1' };
+    expect(seasonStatus(season, new Date(2026, 10, 12)).state).toBe('closed');
+    expect(seasonStatus(season, new Date(2026, 10, 13)).state).toBe('open');
+    const st = seasonStatus(season, new Date(2027, 0, 10));
+    expect(st.state === 'open' && st.until).toEqual(new Date(2027, 4, 2));
+    expect(seasonStatus(season, new Date(2027, 4, 3)).state).toBe('closed');
+  });
+  it('la temporada propia de la especie pone la veda', () => {
+    const pejerrey = { id: 'pejerrey-chileno', limit: 15, season: { from: '12-16', to: '08-15' } };
+    expect(speciesClosedUntil(pejerrey, new Date(2026, 9, 1))).toEqual(new Date(2026, 11, 16));
+    expect(speciesClosedUntil(pejerrey, new Date(2027, 0, 1))).toBeNull();
+  });
+  it('períodos de solo devolución que se repiten cada año', () => {
+    const sp = { id: 'trucha-arcoiris', limit: 3, releaseWindows: [{ from: '10-12', to: '11-09' }, { from: '04-02', to: '05-06' }] };
+    expect(releaseActive(sp, new Date(2026, 9, 20))).toBe(true);
+    expect(releaseActive(sp, new Date(2026, 11, 20))).toBe(false);
+    expect(releaseActive(sp, new Date(2027, 3, 10))).toBe(true);
   });
 });
 

@@ -1,0 +1,907 @@
+{
+  "_": "Pesca recreativa continental de Chile, temporada 2026-27 (etapa 2 de docs/investigaciones/chile-pesca.md). Lo arma build-cl.mjs. «waters»: ríos, lagos y embalses de cada región con la regla general de la región; salen de «Zonas de pesca recreativa en Chile» de Sernapesca (actualización 2021-09-21, lista descriptiva) y de las normas. «special»: aguas y tramos con norma propia; reemplazan a la entrada del mismo «water» en «waters» (o se suman si es un tramo). Donde la planilla de Sernapesca y la norma difieren, vale la norma (cotejo en ~/vikarg-fishing-work/chile-pesca/cotejo/). Coordenadas: [lon, lat], convertidas de los grados, minutos y segundos de cada resolución. «osm»: el nombre del agua en OpenStreetMap cuando es otro.",
+  "regions": {
+    "arica-y-parinacota": {
+      "name": "Arica y Parinacota",
+      "limites": "Arica y Parinacota",
+      "waters": [
+        "Lago Chungará"
+      ]
+    },
+    "tarapaca": {
+      "name": "Tarapacá",
+      "limites": "Tarapacá",
+      "waters": []
+    },
+    "antofagasta": {
+      "name": "Antofagasta",
+      "limites": "Antofagasta",
+      "waters": []
+    },
+    "atacama": {
+      "name": "Atacama",
+      "limites": "Atacama",
+      "waters": []
+    },
+    "coquimbo": {
+      "name": "Coquimbo",
+      "limites": "Coquimbo",
+      "waters": [
+        "Embalse La Paloma",
+        "Embalse Puclaro",
+        "Embalse Recoleta",
+        "Embalse Cogotí",
+        "Embalse Culimo",
+        "Río Elqui",
+        "Río Limarí",
+        "Río Choapa"
+      ]
+    },
+    "valparaiso": {
+      "name": "Valparaíso",
+      "limites": "Valparaíso",
+      "waters": [
+        "Tranque Lo Orozco",
+        "Tranque Lo Ovalle",
+        "Tranque Pitama",
+        "Lago Peñuelas",
+        "Tranque La Luz",
+        "Tranque Las Cenizas",
+        "Tranque El Plateado",
+        "Laguna Sausalito",
+        "Estero Colliguay",
+        "Tranque Las Palmas",
+        "Tranque Porvenir",
+        "Estero Limache",
+        "Río Aconcagua",
+        "Tranque El Melón",
+        "Río Putaendo",
+        "Laguna del Inca",
+        "Río Juncal",
+        "Río Riecillo",
+        "Estero Saladillo",
+        "Río Colorado",
+        "Laguna Catapilco",
+        "Río Maipo"
+      ],
+      "osm": {
+        "Río Riecillo": "Estero Riecillo"
+      }
+    },
+    "metropolitana": {
+      "name": "Metropolitana de Santiago",
+      "limites": "Región Metropolitana de Santiago",
+      "waters": [
+        "Embalse El Yeso",
+        "Río Colorado",
+        "Río Molina",
+        "Río Covarrubias",
+        "Río Caroca",
+        "Laguna Aculeo",
+        "Laguna Negra"
+      ],
+      "osm": {
+        "Río Covarrubias": "Estero Covarrubias"
+      }
+    },
+    "ohiggins": {
+      "name": "O'Higgins",
+      "limites": "Libertador General Bernardo O'Higgins",
+      "waters": [
+        "Río Cachapoal",
+        "Río Cipreses",
+        "Río Claro",
+        "Río Tinguiririca",
+        "Río Azufre",
+        "Lago Rapel"
+      ]
+    },
+    "maule": {
+      "name": "Maule",
+      "limites": "Maule",
+      "waters": [
+        "Río Mataquito",
+        "Río Teno",
+        "Río Lontué",
+        "Río Maule",
+        "Río Puelche",
+        "Río Melado",
+        "Río Loncomilla",
+        "Embalse Colbún"
+      ]
+    },
+    "nuble": {
+      "name": "Ñuble",
+      "limites": "Ñuble",
+      "waters": [
+        "Río Ñuble",
+        "Laguna Avendaño",
+        "Río Renegado"
+      ]
+    },
+    "biobio": {
+      "name": "Biobío",
+      "limites": "Bío-Bío",
+      "waters": [
+        "Laguna del Laja",
+        "Río Laja",
+        "Río Polcura",
+        "Laguna El Barco",
+        "Laguna La Mula",
+        "Embalse Ralco",
+        "Embalse Pangue",
+        "Río Queuco",
+        "Embalse Angostura",
+        "Río Huequecura",
+        "Río Duqueco",
+        "Río Biobío",
+        "Lago Lanalhue",
+        "Lago Lleu Lleu"
+      ]
+    },
+    "araucania": {
+      "name": "La Araucanía",
+      "limites": "La Araucanía",
+      "waters": [
+        "Río Toltén",
+        "Río Trancura",
+        "Río Liucura",
+        "Lago Conguillío",
+        "Lago Galletué",
+        "Lago Icalma",
+        "Lago Villarrica",
+        "Lago Colico",
+        "Lago Caburgua",
+        "Río Biobío",
+        "Río Imperial",
+        "Río Cholchol",
+        "Río Cautín",
+        "Río Quepe",
+        "Río Allipén"
+      ]
+    },
+    "los-rios": {
+      "name": "Los Ríos",
+      "limites": "Los Ríos",
+      "waters": [
+        "Río Pellaifa",
+        "Río Llancahue",
+        "Río Liquiñe",
+        "Río Fuy",
+        "Río Huenehue",
+        "Lago Calafquén",
+        "Lago Pirihueico",
+        "Lago Panguipulli",
+        "Lago Pullinque",
+        "Lago Riñihue",
+        "Río Remehue",
+        "Río Quinchilca",
+        "Río Collilelfu",
+        "Río Calle Calle",
+        "Río Valdivia",
+        "Río Futa",
+        "Río Naguilán",
+        "Río Malihue",
+        "Río Florín",
+        "Río Caunahue",
+        "Río Riñinahue",
+        "Río Nilahue",
+        "Río Cumilahue",
+        "Río Curriñe",
+        "Lago Maihue",
+        "Lago Ranco",
+        "Río Ignao",
+        "Río Bueno",
+        "Río Chirre",
+        "Río Curilelfu",
+        "Río Colún",
+        "Río Chaihuín"
+      ],
+      "osm": {
+        "Río Florín": "Estero Florín",
+        "Río Curriñe": "Río Curringue"
+      }
+    },
+    "los-lagos": {
+      "name": "Los Lagos",
+      "limites": "Los Lagos",
+      "waters": [
+        "Río Cochamó",
+        "Lago Chapo",
+        "Río Chamiza",
+        "Río Peulla",
+        "Río Chepu",
+        "Río Pudeto",
+        "Río Quempillén",
+        "Lago Tarahuín",
+        "Lago Natri",
+        "Lago Cucao",
+        "Lago Huillinco",
+        "Lago Tepuhueico",
+        "Río Cucao"
+      ]
+    },
+    "aysen": {
+      "name": "Aysén",
+      "limites": "Aisén del General Carlos Ibáñez del Campo",
+      "waters": [
+        "Río Figueroa",
+        "Río Cisnes",
+        "Lago Verde",
+        "Lago Rosselot",
+        "Lago Claro Solar",
+        "Lago Negro",
+        "Lago Risopatrón",
+        "Lago Las Torres",
+        "Río Aysén",
+        "Río Simpson",
+        "Río Emperador Guillermo",
+        "Río Pangal",
+        "Río Blanco",
+        "Río Mañihuales",
+        "Río Ñirehuao",
+        "Río Picaflor",
+        "Lago Pollux",
+        "Lago Paloma",
+        "Lago Elizalde",
+        "Lago Frío",
+        "Lago Castor",
+        "Lago Monreal",
+        "Lago Misterioso",
+        "Lago Juncos",
+        "Lago Portales",
+        "Lago Atravesado",
+        "Lago Zenteno",
+        "Lago Pedro Aguirre Cerda",
+        "Río Ibáñez",
+        "Río Claro",
+        "Río Tranquilo",
+        "Río Jeinimeni",
+        "Río Baker",
+        "Río Cochrane",
+        "Río Jaramillo",
+        "Río Mayer",
+        "Lago Tamango",
+        "Lago Las Ardillas",
+        "Lago Laparent",
+        "Lago Bertrand",
+        "Lago General Carrera",
+        "Lago Cochrane",
+        "Laguna Esmeralda",
+        "Lago Vargas",
+        "Lago Cisnes",
+        "Lago O'Higgins"
+      ],
+      "osm": {
+        "Lago General Carrera": "Lago General Carrera / Lago Buenos Aires",
+        "Lago Cochrane": "Lago Cochrane / Lago Pueyrredón",
+        "Lago O'Higgins": "Lago O'Higgins / Lago San Martín",
+        "Lago Pedro Aguirre Cerda": "Lago Aguirre Cerda",
+        "Río Jeinimeni": "Río Jeinemeni"
+      }
+    },
+    "magallanes": {
+      "name": "Magallanes",
+      "limites": "Magallanes y Antártica Chilena",
+      "waters": [
+        "Laguna Sofía",
+        "Río Hollenberg",
+        "Lago Balmaceda",
+        "Río Serrano",
+        "Lago del Toro",
+        "Río Rubens",
+        "Río Penitente",
+        "Río San Juan",
+        "Río Pérez",
+        "Lago Blanco",
+        "Lago Lynch",
+        "Lago Navarino",
+        "Lago Windhond"
+      ],
+      "osm": {
+        "Río Hollenberg": "Río Hollemberg"
+      }
+    }
+  },
+  "special": [
+    {
+      "key": "ojos-de-agua",
+      "region": "valparaiso",
+      "water": "Estero Ojos de Agua",
+      "name": "Desde su nacimiento hasta su desembocadura en el río Juncal, con sus afluentes",
+      "closed": true,
+      "source": "ds-421",
+      "notes": "Pesca prohibida de forma indefinida para todas las especies (Decreto 421 de 1977, según la planilla de Sernapesca: el texto del decreto no se encontró en LeyChile)."
+    },
+    {
+      "key": "conaripe",
+      "region": "los-rios",
+      "water": "Río Coñaripe",
+      "name": "Del lago Pellaifa al lago Calafquén, con sus afluentes (y 500 m dentro de los dos lagos)",
+      "rule": "flyRelease1Salmon",
+      "source": "re-02-2020",
+      "validUntil": "2030-05-26",
+      "notes": "Solo mosca, anzuelo simple sin rebarba; devolución obligatoria de las truchas y de los peces nativos; se puede retener 1 salmón (coho, del Atlántico o chinook) por día. Temporadas 2020-21 a 2029-30."
+    },
+    {
+      "key": "llanquihue-lr",
+      "region": "los-rios",
+      "water": "Río Llanquihue",
+      "name": "Desde la unión de los ríos Neltume y Fuy hasta el lago Panguipulli, con sus afluentes (y 1.000 m dentro del lago)",
+      "rule": "flyRelease1Salmon",
+      "source": "re-02-2020",
+      "validUntil": "2030-05-26",
+      "notes": "Solo mosca (se permite la mosca remolcada en tándem, «dropper»), anzuelo simple sin rebarba; devolución obligatoria de todas las especies salvo 1 salmón (coho, del Atlántico o chinook) por día. Temporadas 2020-21 a 2029-30."
+    },
+    {
+      "key": "enco",
+      "region": "los-rios",
+      "water": "Río Enco",
+      "name": "Desde el lago Panguipulli hasta el lago Riñihue",
+      "rule": "flyRelease1Salmon",
+      "source": "re-02-2020",
+      "validUntil": "2030-05-26",
+      "notes": "Mismas medidas que el río Llanquihue (Res. Ex. 02/2020; la planilla de Sernapesca lo omite). Solo mosca, devolución de todo salvo 1 salmón por día."
+    },
+    {
+      "key": "san-pedro",
+      "region": "los-rios",
+      "water": "Río San Pedro",
+      "name": "Todo el río; el tramo de solo mosca va del lago Riñihue (con el río Mañío) a la confluencia con el río Malihue",
+      "rule": "flyRelease1Salmon",
+      "source": "re-02-2020",
+      "validUntil": "2030-05-26",
+      "approx": "el río Malihue no está en OpenStreetMap: se pintó todo el San Pedro con la regla del tramo de solo mosca; aguas abajo del Malihue rige la regla general de Los Ríos (3 ejemplares o 15 kg)",
+      "notes": "Del lago Riñihue a la confluencia con el Malihue: solo mosca, anzuelo simple sin rebarba, devolución de todas las especies salvo 1 salmón (coho, del Atlántico o chinook) por día."
+    },
+    {
+      "key": "manio",
+      "region": "los-rios",
+      "water": "Río Mañío",
+      "name": "Todo el río",
+      "rule": "flyRelease1Salmon",
+      "source": "re-02-2020",
+      "validUntil": "2030-05-26",
+      "notes": "Incluido en el tramo del río San Pedro de la Res. Ex. 02/2020: solo mosca y devolución, salvo 1 salmón por día."
+    },
+    {
+      "key": "huishue",
+      "region": "los-rios",
+      "water": "Lago Huishue",
+      "name": "Todo el lago",
+      "rule": "flyReleaseAll",
+      "source": "re-01-2025",
+      "validUntil": "2030-05-26",
+      "notes": "Solo mosca, anzuelo simple sin rebarba, devolución obligatoria de todos los ejemplares de todas las especies (temporadas 2024-25 a 2029-30). Lavar equipo y botes por el didymo; peces con heridas en el dorso, el vientre o los costados se toman como capturados con arte no autorizado."
+    },
+    {
+      "key": "gris",
+      "region": "los-rios",
+      "water": "Lago Gris",
+      "name": "Todo el lago",
+      "rule": "flyReleaseAll",
+      "source": "re-01-2025",
+      "validUntil": "2030-05-26",
+      "notes": "Solo mosca, devolución obligatoria de todo (Res. Ex. 01/2025)."
+    },
+    {
+      "key": "cholchol-ranco",
+      "region": "los-rios",
+      "water": "Río Cholchol",
+      "name": "Comuna de Lago Ranco",
+      "rule": "flyReleaseAll",
+      "source": "re-01-2025",
+      "validUntil": "2030-05-26",
+      "notes": "Solo mosca, devolución obligatoria de todo (Res. Ex. 01/2025).",
+      "cut": {
+        "clip": [
+          -72.6,
+          -40.5,
+          -71.7,
+          -40.05
+        ]
+      }
+    },
+    {
+      "key": "blanco-ranco",
+      "region": "los-rios",
+      "water": "Río Blanco",
+      "name": "Comuna de Lago Ranco",
+      "rule": "flyReleaseAll",
+      "source": "re-01-2025",
+      "validUntil": "2030-05-26",
+      "notes": "Solo mosca, devolución obligatoria de todo (Res. Ex. 01/2025).",
+      "cut": {
+        "clip": [
+          -72.6,
+          -40.5,
+          -71.7,
+          -40.05
+        ]
+      }
+    },
+    {
+      "key": "calcurrupe",
+      "region": "los-rios",
+      "water": "Río Calcurrupe",
+      "name": "Del lago Maihue al lago Ranco, con sus afluentes (y 1.000 m dentro de los dos lagos)",
+      "rule": "calcurrupe",
+      "source": "re-2256-2026",
+      "validUntil": "2036-10-04",
+      "notes": "Devolución obligatoria de truchas arcoíris y café y de los nativos del 5-10-2026 al 4-10-2036: señuelo simple, anzuelo sin rebarba, devolver enseguida, vivos y en el mismo lugar. Chinook: hasta 3 por día sin límite de peso; los demás salmónidos, como el DS 320. La resolución no fija fechas: rige la temporada de la región."
+    },
+    {
+      "key": "maullin",
+      "region": "los-lagos",
+      "water": "Río Maullín",
+      "name": "Todo el río, con afluentes y efluentes",
+      "rule": "losLagos",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "pilmaiquen",
+      "region": "los-lagos",
+      "water": "Río Pilmaiquén",
+      "name": "Todo el río, con afluentes y efluentes",
+      "rule": "losLagos",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "llanquihue-lago",
+      "region": "los-lagos",
+      "water": "Lago Llanquihue",
+      "name": "Todo el lago",
+      "rule": "losLagos",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "rupanco",
+      "region": "los-lagos",
+      "water": "Lago Rupanco",
+      "name": "Todo el lago",
+      "rule": "losLagos",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "puyehue",
+      "region": "los-lagos",
+      "water": "Lago Puyehue",
+      "name": "Todo el lago (salvo el sector Las Compuertas)",
+      "rule": "losLagos",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "las-compuertas",
+      "region": "los-lagos",
+      "water": "Lago Puyehue",
+      "name": "Sector Las Compuertas",
+      "cut": {
+        "at": [
+          -72.60042,
+          -40.67945
+        ],
+        "point": true
+      },
+      "closed": true,
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-06",
+      "approx": "un círculo de unos 300 m en la coordenada de la resolución",
+      "notes": "Pesca prohibida en el sector Las Compuertas (40°40'46,02\" S, 72°36'01,52\" O; Res. Ex. 2075/2025)."
+    },
+    {
+      "key": "rahue",
+      "region": "los-lagos",
+      "water": "Río Rahue",
+      "name": "Todo el río, con afluentes y efluentes",
+      "rule": "losLagosMay31",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-31"
+    },
+    {
+      "key": "puelo",
+      "region": "los-lagos",
+      "water": "Río Puelo",
+      "name": "Bajo, medio y alto, desde Los Hitos hasta el estuario de Reloncaví (con el Ventisquero, el Manso, el Traidor y el Puelo Chico)",
+      "rule": "losLagosMay31",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-31"
+    },
+    {
+      "key": "tagua-tagua",
+      "region": "los-lagos",
+      "water": "Lago Tagua Tagua",
+      "name": "Todo el lago (cuenca del Puelo)",
+      "rule": "losLagosMay31",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-31"
+    },
+    {
+      "key": "candelaria",
+      "region": "los-lagos",
+      "water": "Laguna Candelaria",
+      "name": "Toda la laguna (cuenca del Puelo)",
+      "rule": "candelaria",
+      "source": "re-2075-2025",
+      "validUntil": "2029-05-31",
+      "notes": "Devolución obligatoria de todas las especies toda la temporada; anzuelos sin rebarba y mosca artificial; solo motores eléctricos. La planilla de Sernapesca dice «hasta el tercer domingo de mayo»; la resolución no lo dice (rige el cierre de la cuenca del Puelo, 31 de mayo). Lo mismo vale para la laguna Sin Nombre, que no está en el mapa."
+    },
+    {
+      "key": "petrohue",
+      "region": "los-lagos",
+      "water": "Río Petrohué",
+      "name": "Todo el río (salvo el sector Los Patos)",
+      "rule": "palena",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06",
+      "notes": "Prohibido navegar con el motor encendido en todo el Petrohué hasta el puente Petrohué (41°22'44,3\" S, 72°18'38,0\" O)."
+    },
+    {
+      "key": "los-patos",
+      "region": "los-lagos",
+      "water": "Río Petrohué",
+      "name": "Sector Los Patos",
+      "cut": {
+        "path": [
+          [
+            -72.45175,
+            -41.17419
+          ],
+          [
+            -72.45788,
+            -41.18257
+          ]
+        ]
+      },
+      "closed": true,
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06",
+      "notes": "Pesca prohibida entre 41°10'27,1\" S, 72°27'6,3\" O y 41°10'57,26\" S, 72°27'28,35\" O (Res. Ex. 2428/2025)."
+    },
+    {
+      "key": "todos-los-santos",
+      "region": "los-lagos",
+      "water": "Lago Todos los Santos",
+      "name": "Todo el lago",
+      "rule": "palena",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "futaleufu-alto",
+      "region": "los-lagos",
+      "water": "Río Futaleufú",
+      "name": "Futaleufú alto: del límite internacional al sector Sofía",
+      "cut": {
+        "path": [
+          [
+            -71.76,
+            -43.17688
+          ],
+          [
+            -71.89065,
+            -43.26169
+          ]
+        ]
+      },
+      "rule": "palenaRelease",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06",
+      "notes": "Devolución obligatoria de todos los salmónidos entre el límite internacional (43°10'36,78\" S, 71°45'36\" O) y el sector Sofía (43°15'42,10\" S, 71°53'26,35\" O)."
+    },
+    {
+      "key": "futaleufu",
+      "region": "los-lagos",
+      "water": "Río Futaleufú",
+      "name": "Desde el sector Sofía hasta su fin",
+      "cut": {
+        "from": [
+          -71.89065,
+          -43.26169
+        ],
+        "to": {
+          "end": "desembocadura",
+          "away": [
+            -71.76,
+            -43.17688
+          ]
+        }
+      },
+      "rule": "palena",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "palena",
+      "region": "los-lagos",
+      "water": "Río Palena",
+      "name": "Provincia de Palena",
+      "rule": "palena",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "yelcho-lago",
+      "region": "los-lagos",
+      "water": "Lago Yelcho",
+      "name": "Todo el lago (provincia de Palena)",
+      "rule": "palena",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "yelcho-rio",
+      "region": "los-lagos",
+      "water": "Río Yelcho",
+      "name": "Todo el río (provincia de Palena)",
+      "rule": "palena",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "espolon",
+      "region": "los-lagos",
+      "water": "Lago Espolón",
+      "name": "Todo el lago (provincia de Palena)",
+      "rule": "palena",
+      "source": "re-2428-2025",
+      "validUntil": "2029-05-06"
+    },
+    {
+      "key": "pescado",
+      "region": "los-lagos",
+      "water": "Río Pescado",
+      "name": "Con sus afluentes, hasta 1.000 m dentro del lago Llanquihue",
+      "cut": {
+        "clip": [
+          -72.75,
+          -41.35,
+          -72.3,
+          -41.05
+        ]
+      },
+      "rule": "pescadoSur",
+      "source": "ds-224",
+      "notes": "1 ejemplar por día de trucha arcoíris, trucha café o salmón plateado (coho); el resto se libera. Anzuelos sin rebarba y mosca artificial; prohibido usar embarcaciones (Decreto 224 de 1985, según la planilla de Sernapesca y la Res. Ex. 2075/2025: el texto del decreto no se encontró)."
+    },
+    {
+      "key": "sur",
+      "region": "los-lagos",
+      "water": "Río Sur",
+      "name": "Con sus afluentes, hasta 1.000 m dentro del lago Llanquihue",
+      "rule": "pescadoSur",
+      "source": "ds-224",
+      "notes": "1 ejemplar por día de trucha arcoíris, trucha café o salmón plateado (coho); el resto se libera. Anzuelos sin rebarba y mosca artificial; prohibido usar embarcaciones (Decreto 224 de 1985, según la planilla de Sernapesca)."
+    },
+    {
+      "key": "paloma-rio",
+      "region": "aysen",
+      "water": "Río Paloma",
+      "name": "Todo el río",
+      "rule": "aysenRelease",
+      "source": "re-3004-2024",
+      "validUntil": "2027-10-11",
+      "notes": "Solo devolución todo el período de pesca (12 de octubre al 6 de mayo); veda total del 7 de mayo al 11 de octubre."
+    },
+    {
+      "key": "desove-nirehuao",
+      "region": "aysen",
+      "water": "Río Ñirehuao",
+      "name": "Zona de protección de desove (sector Mañihuales; salmón chinook, abril y mayo)",
+      "cut": {
+        "path": [
+          [
+            -72.12991,
+            -45.16259
+          ],
+          [
+            -72.13578,
+            -45.16502
+          ]
+        ]
+      },
+      "closed": true,
+      "source": "re-893-2025",
+      "validUntil": "2027-10-11",
+      "notes": "Prohibida toda extracción todo el año, incluso con devolución (Res. Ex. 3004/2024 y 893/2025). Coordenadas leídas de la imagen de la resolución: verificar."
+    },
+    {
+      "key": "desove-manihuales",
+      "region": "aysen",
+      "water": "Río Mañihuales",
+      "name": "Zona de protección de desove (sector El Toqui; salmón chinook, abril y mayo)",
+      "cut": {
+        "path": [
+          [
+            -72.13674,
+            -45.01165
+          ],
+          [
+            -72.14112,
+            -45.01041
+          ]
+        ]
+      },
+      "closed": true,
+      "source": "re-893-2025",
+      "validUntil": "2027-10-11",
+      "notes": "Prohibida toda extracción todo el año, incluso con devolución (Res. Ex. 3004/2024 y 893/2025). Coordenadas leídas de la imagen de la resolución: verificar."
+    },
+    {
+      "key": "desove-pollux",
+      "region": "aysen",
+      "water": "Desagüe del lago Pollux",
+      "tipo": "Río",
+      "name": "Zona de protección de desove (trucha arcoíris, septiembre a noviembre)",
+      "cut": {
+        "path": [
+          [
+            -71.87447,
+            -45.6708
+          ],
+          [
+            -71.87927,
+            -45.66893
+          ]
+        ]
+      },
+      "closed": true,
+      "source": "re-893-2025",
+      "validUntil": "2027-10-11",
+      "notes": "Prohibida toda extracción todo el año, incluso con devolución (Res. Ex. 3004/2024 y 893/2025). Coordenadas leídas de la imagen de la resolución: verificar."
+    },
+    {
+      "key": "desove-frio",
+      "region": "aysen",
+      "water": "Desagüe del lago Frío",
+      "tipo": "Río",
+      "name": "Zona de protección de desove (trucha arcoíris, agosto y septiembre)",
+      "cut": {
+        "path": [
+          [
+            -71.95901,
+            -45.66249
+          ],
+          [
+            -71.96324,
+            -45.66464
+          ]
+        ]
+      },
+      "closed": true,
+      "source": "re-893-2025",
+      "validUntil": "2027-10-11",
+      "notes": "Prohibida toda extracción todo el año, incluso con devolución (Res. Ex. 3004/2024 y 893/2025). Coordenadas leídas de la imagen de la resolución: verificar."
+    },
+    {
+      "key": "desove-ibanez",
+      "region": "aysen",
+      "water": "Río Claro",
+      "name": "Zona de protección de desove: Pozón Ibáñez (trucha café, septiembre)",
+      "cut": {
+        "path": [
+          [
+            -72.00151,
+            -46.26127
+          ],
+          [
+            -72.00854,
+            -46.25817
+          ]
+        ]
+      },
+      "closed": true,
+      "source": "re-893-2025",
+      "validUntil": "2027-10-11",
+      "notes": "Prohibida toda extracción todo el año, incluso con devolución (Res. Ex. 3004/2024 y 893/2025). Coordenadas leídas de la imagen de la resolución: verificar."
+    },
+    {
+      "key": "parrillar",
+      "region": "magallanes",
+      "water": "Laguna Parrillar",
+      "name": "Toda la laguna",
+      "rule": "parrillar",
+      "source": "re-1840-2024",
+      "validUntil": "2028-02-29",
+      "notes": "Trucha de arroyo con devolución obligatoria, un solo anzuelo sin rebarba, spinning o mosca; temporada del 16 de octubre al 28 de febrero (2024-25 a 2027-28), veda del 1 de marzo al 15 de octubre."
+    },
+    {
+      "key": "deseado",
+      "region": "magallanes",
+      "water": "Lago Deseado",
+      "name": "Todo el lago (Timaukel, Tierra del Fuego)",
+      "rule": "tdfRelease",
+      "source": "re-1675-2025",
+      "validUntil": "2027-04-14"
+    },
+    {
+      "key": "despreciado",
+      "region": "magallanes",
+      "water": "Lago Despreciado",
+      "name": "Todo el lago (Timaukel, Tierra del Fuego)",
+      "rule": "tdfRelease",
+      "source": "re-1675-2025",
+      "validUntil": "2027-04-14"
+    },
+    {
+      "key": "grande-tdf",
+      "region": "magallanes",
+      "water": "Río Grande",
+      "name": "Tierra del Fuego (comuna de Timaukel)",
+      "cut": {
+        "clip": [
+          -70.2,
+          -54.3,
+          -68.6,
+          -53.6
+        ]
+      },
+      "rule": "tdfRelease",
+      "source": "re-1675-2025",
+      "validUntil": "2027-04-14"
+    },
+    {
+      "key": "grande-riesco",
+      "region": "magallanes",
+      "water": "Río Grande",
+      "name": "Isla Riesco",
+      "cut": {
+        "clip": [
+          -72.6,
+          -53.2,
+          -71.4,
+          -52.6
+        ]
+      },
+      "rule": "default",
+      "source": "ds-320"
+    },
+    {
+      "key": "blanco-tdf",
+      "region": "magallanes",
+      "water": "Río Blanco",
+      "name": "Tierra del Fuego (comuna de Timaukel)",
+      "cut": {
+        "clip": [
+          -70.2,
+          -54.3,
+          -68.6,
+          -53.6
+        ]
+      },
+      "rule": "tdfRelease",
+      "source": "re-1675-2025",
+      "validUntil": "2027-04-14"
+    },
+    {
+      "key": "garcia",
+      "region": "magallanes",
+      "water": "Río García",
+      "name": "Tierra del Fuego (comuna de Timaukel)",
+      "cut": {
+        "clip": [
+          -70.2,
+          -54.3,
+          -68.6,
+          -53.6
+        ]
+      },
+      "rule": "tdfRelease",
+      "source": "re-1675-2025",
+      "validUntil": "2027-04-14"
+    },
+    {
+      "key": "fagnano",
+      "region": "magallanes",
+      "water": "Lago Fagnano",
+      "name": "Parte chilena del lago",
+      "rule": "allYear",
+      "source": "ds-320",
+      "notes": "Pesca de salmónidos todo el año (DS 320/1981, art. 4)."
+    }
+  ]
+}

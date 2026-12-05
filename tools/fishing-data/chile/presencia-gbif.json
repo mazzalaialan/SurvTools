@@ -1,0 +1,543 @@
+{
+ "_": "Regiones de Chile con registros de cada pez de agua dulce en GBIF (ocurrencias con país CL, agrupadas por el campo stateProvince; CC BY 4.0 y CC0 según el conjunto). Consulta del 2026-12-05 (https://api.gbif.org/v1/occurrence/search). Los registros de antes de 2018 de Ñuble figuran en Biobío: se toma Biobío también para Ñuble. Los registros sin región o con otro nombre (país, comuna suelta) no cuentan. Que no haya registro no prueba que no esté.",
+ "species": {
+  "salmon-coho": {
+   "gbifKey": 5204034,
+   "scientific": "Oncorhynchus kisutch",
+   "total": 264,
+   "regions": {
+    "magallanes": 89,
+    "aysen": 75,
+    "los-lagos": 17,
+    "los-rios": 9,
+    "biobio": 5,
+    "araucania": 2,
+    "nuble_desde_biobio": true
+   }
+  },
+  "pejerrey-chileno": {
+   "gbifKey": 2412261,
+   "scientific": "Basilichthys australis",
+   "total": 429,
+   "regions": {
+    "biobio": 168,
+    "ohiggins": 38,
+    "los-rios": 37,
+    "valparaiso": 34,
+    "metropolitana": 30,
+    "araucania": 30,
+    "coquimbo": 7,
+    "maule": 9,
+    "los-lagos": 8,
+    "nuble": 1
+   }
+  },
+  "puye": {
+   "gbifKey": 5214265,
+   "scientific": "Galaxias maculatus",
+   "total": 1541,
+   "regions": {
+    "aysen": 138,
+    "los-rios": 105,
+    "biobio": 122,
+    "los-lagos": 121,
+    "magallanes": 98,
+    "araucania": 52,
+    "valparaiso": 13,
+    "coquimbo": 8,
+    "maule": 5,
+    "ohiggins": 2,
+    "nuble": 1,
+    "atacama": 1
+   }
+  },
+  "tenca": {
+   "gbifKey": 2362524,
+   "scientific": "Tinca tinca",
+   "total": 2,
+   "regions": {}
+  },
+  "trucha-negra": {
+   "gbifKey": 2380444,
+   "scientific": "Percichthys melanops",
+   "total": 65,
+   "regions": {
+    "biobio": 30,
+    "maule": 13,
+    "metropolitana": 6,
+    "araucania": 4,
+    "valparaiso": 1,
+    "ohiggins": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "lamprea-agua-dulce": {
+   "gbifKey": 2421258,
+   "scientific": "Mordacia lapicida",
+   "total": 66,
+   "regions": {
+    "biobio": 30,
+    "araucania": 10,
+    "los-lagos": 5,
+    "valparaiso": 4,
+    "los-rios": 5,
+    "magallanes": 2,
+    "nuble_desde_biobio": true
+   }
+  },
+  "peladilla-taeniatus": {
+   "gbifKey": 2410621,
+   "scientific": "Aplochiton taeniatus",
+   "total": 224,
+   "regions": {
+    "los-rios": 30,
+    "los-lagos": 23,
+    "magallanes": 11,
+    "aysen": 5,
+    "araucania": 5,
+    "biobio": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "peladilla-zebra": {
+   "gbifKey": 2410618,
+   "scientific": "Aplochiton zebra",
+   "total": 401,
+   "regions": {
+    "aysen": 60,
+    "los-lagos": 45,
+    "magallanes": 31,
+    "los-rios": 23,
+    "araucania": 16,
+    "biobio": 16,
+    "nuble_desde_biobio": true
+   }
+  },
+  "puye-globiceps": {
+   "gbifKey": 5214258,
+   "scientific": "Galaxias globiceps",
+   "total": 12,
+   "regions": {
+    "los-lagos": 7,
+    "metropolitana": 1,
+    "los-rios": 1
+   }
+  },
+  "bagre-grande": {
+   "gbifKey": 2338998,
+   "scientific": "Nematogenys inermis",
+   "total": 211,
+   "regions": {
+    "ohiggins": 52,
+    "biobio": 61,
+    "araucania": 10,
+    "metropolitana": 8,
+    "maule": 6,
+    "nuble_desde_biobio": true
+   }
+  },
+  "bagre-camposensis": {
+   "gbifKey": 2341844,
+   "scientific": "Diplomystes camposensis",
+   "total": 70,
+   "regions": {
+    "los-rios": 41,
+    "araucania": 4,
+    "los-lagos": 3,
+    "biobio": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "tollo-chilensis": {
+   "gbifKey": 2341845,
+   "scientific": "Diplomystes chilensis",
+   "total": 43,
+   "regions": {
+    "araucania": 3,
+    "biobio": 4,
+    "maule": 3,
+    "metropolitana": 4,
+    "los-rios": 2,
+    "ohiggins": 1,
+    "nuble": 1
+   }
+  },
+  "tollo-nahuelbuta": {
+   "gbifKey": 2341854,
+   "scientific": "Diplomystes nahuelbutaensis",
+   "total": 247,
+   "regions": {
+    "biobio": 180,
+    "araucania": 21,
+    "maule": 7,
+    "valparaiso": 2,
+    "coquimbo": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "carmelita": {
+   "gbifKey": 2386042,
+   "scientific": "Percilia gillissi",
+   "total": 671,
+   "regions": {
+    "biobio": 203,
+    "los-rios": 61,
+    "maule": 43,
+    "araucania": 33,
+    "metropolitana": 43,
+    "ohiggins": 17,
+    "los-lagos": 9,
+    "nuble": 6,
+    "valparaiso": 4
+   }
+  },
+  "carmelita-concepcion": {
+   "gbifKey": 2386040,
+   "scientific": "Percilia irwini",
+   "total": 458,
+   "regions": {
+    "biobio": 274,
+    "araucania": 26,
+    "los-lagos": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "cauque-maule": {
+   "gbifKey": 2412338,
+   "scientific": "Odontesthes mauleanum",
+   "total": 188,
+   "regions": {
+    "biobio": 52,
+    "los-rios": 20,
+    "ohiggins": 13,
+    "maule": 16,
+    "los-lagos": 26,
+    "araucania": 9,
+    "valparaiso": 11,
+    "coquimbo": 6,
+    "nuble": 3
+   }
+  },
+  "cauque-norte": {
+   "gbifKey": 2412379,
+   "scientific": "Odontesthes brevianalis",
+   "total": 127,
+   "regions": {
+    "coquimbo": 38,
+    "valparaiso": 16,
+    "biobio": 2,
+    "ohiggins": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "bagrecito-bullockia": {
+   "gbifKey": 5202893,
+   "scientific": "Bullockia maldonadoi",
+   "total": 208,
+   "regions": {
+    "biobio": 130,
+    "araucania": 14,
+    "los-lagos": 2,
+    "nuble_desde_biobio": true
+   }
+  },
+  "bagrecito-areolatus": {
+   "gbifKey": 2342975,
+   "scientific": "Trichomycterus areolatus",
+   "total": 1723,
+   "regions": {
+    "biobio": 467,
+    "coquimbo": 128,
+    "ohiggins": 64,
+    "metropolitana": 72,
+    "los-rios": 54,
+    "maule": 55,
+    "los-lagos": 59,
+    "araucania": 52,
+    "valparaiso": 40,
+    "nuble": 1,
+    "atacama": 1
+   }
+  },
+  "bagrecito-chiltoni": {
+   "gbifKey": 2343208,
+   "scientific": "Trichomycterus chiltoni",
+   "total": 54,
+   "regions": {
+    "biobio": 19,
+    "araucania": 16,
+    "los-lagos": 2,
+    "maule": 2,
+    "nuble_desde_biobio": true
+   }
+  },
+  "bagrecito-rivulatus": {
+   "gbifKey": 2343081,
+   "scientific": "Trichomycterus rivulatus",
+   "total": 24,
+   "regions": {
+    "arica-y-parinacota": 13,
+    "tarapaca": 4
+   }
+  },
+  "bagrecito-chungaraensis": {
+   "gbifKey": 2343192,
+   "scientific": "Trichomycterus chungaraensis",
+   "total": 14,
+   "regions": {
+    "arica-y-parinacota": 10
+   }
+  },
+  "bagrecito-laucaensis": {
+   "gbifKey": 2343136,
+   "scientific": "Trichomycterus laucaensis",
+   "total": 32,
+   "regions": {
+    "arica-y-parinacota": 31
+   }
+  },
+  "karachi-agassii": {
+   "gbifKey": 5203423,
+   "scientific": "Orestias agassii",
+   "total": 34,
+   "regions": {
+    "tarapaca": 7,
+    "arica-y-parinacota": 3
+   }
+  },
+  "karachi-ascotanensis": {
+   "gbifKey": 5203459,
+   "scientific": "Orestias ascotanensis",
+   "total": 45,
+   "regions": {
+    "antofagasta": 21,
+    "tarapaca": 1
+   }
+  },
+  "karachi-chungarensis": {
+   "gbifKey": 5203451,
+   "scientific": "Orestias chungarensis",
+   "total": 15,
+   "regions": {
+    "arica-y-parinacota": 13
+   }
+  },
+  "karachi-laucaensis": {
+   "gbifKey": 5203455,
+   "scientific": "Orestias laucaensis",
+   "total": 76,
+   "regions": {
+    "arica-y-parinacota": 34,
+    "tarapaca": 3
+   }
+  },
+  "karachi-parinacotensis": {
+   "gbifKey": 5203439,
+   "scientific": "Orestias parinacotensis",
+   "total": 13,
+   "regions": {
+    "arica-y-parinacota": 8,
+    "tarapaca": 4
+   }
+  },
+  "pejerrey-semotilus": {
+   "gbifKey": 2412253,
+   "scientific": "Basilichthys semotilus",
+   "total": 21,
+   "regions": {
+    "arica-y-parinacota": 8,
+    "antofagasta": 7,
+    "tarapaca": 3
+   }
+  },
+  "pejerrey-norte": {
+   "gbifKey": 2412258,
+   "scientific": "Basilichthys microlepidotus",
+   "total": 472,
+   "regions": {
+    "coquimbo": 174,
+    "biobio": 66,
+    "valparaiso": 38,
+    "metropolitana": 15,
+    "maule": 13,
+    "los-rios": 11,
+    "araucania": 8,
+    "atacama": 4,
+    "ohiggins": 4,
+    "los-lagos": 4,
+    "nuble_desde_biobio": true
+   }
+  },
+  "pocha-pisciculus": {
+   "gbifKey": 2353786,
+   "scientific": "Cheirodon pisciculus",
+   "total": 297,
+   "regions": {
+    "coquimbo": 78,
+    "metropolitana": 42,
+    "valparaiso": 31,
+    "ohiggins": 9,
+    "maule": 3,
+    "atacama": 3
+   }
+  },
+  "pocha-galusdae": {
+   "gbifKey": 2353774,
+   "scientific": "Cheirodon galusdae",
+   "total": 455,
+   "regions": {
+    "biobio": 184,
+    "maule": 32,
+    "araucania": 9,
+    "atacama": 1,
+    "los-lagos": 1,
+    "coquimbo": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "pocha-australe": {
+   "gbifKey": 2353791,
+   "scientific": "Cheirodon australe",
+   "total": 158,
+   "regions": {
+    "los-rios": 61,
+    "los-lagos": 37,
+    "araucania": 7,
+    "biobio": 2,
+    "nuble_desde_biobio": true
+   }
+  },
+  "pochita": {
+   "gbifKey": 2353790,
+   "scientific": "Cheirodon kiliani",
+   "total": 23,
+   "regions": {
+    "los-rios": 15,
+    "biobio": 4,
+    "araucania": 2,
+    "los-lagos": 1,
+    "coquimbo": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "trucha-arcoiris": {
+   "gbifKey": 5204019,
+   "scientific": "Oncorhynchus mykiss",
+   "total": 1339,
+   "regions": {
+    "los-lagos": 241,
+    "los-rios": 129,
+    "araucania": 51,
+    "biobio": 43,
+    "aysen": 23,
+    "arica-y-parinacota": 10,
+    "maule": 6,
+    "coquimbo": 2,
+    "antofagasta": 1,
+    "magallanes": 1,
+    "nuble": 1,
+    "metropolitana": 1,
+    "valparaiso": 1
+   }
+  },
+  "trucha-marron": {
+   "gbifKey": 8215487,
+   "scientific": "Salmo trutta",
+   "total": 908,
+   "regions": {
+    "los-lagos": 142,
+    "aysen": 83,
+    "los-rios": 14,
+    "magallanes": 13,
+    "araucania": 7,
+    "biobio": 9,
+    "coquimbo": 4,
+    "valparaiso": 1,
+    "ohiggins": 1,
+    "metropolitana": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "trucha-arroyo": {
+   "gbifKey": 2351271,
+   "scientific": "Salvelinus fontinalis",
+   "total": 16,
+   "regions": {
+    "los-lagos": 9,
+    "magallanes": 1
+   }
+  },
+  "salmon-atlantico": {
+   "gbifKey": 7595433,
+   "scientific": "Salmo salar",
+   "total": 134,
+   "regions": {
+    "biobio": 18,
+    "los-rios": 3,
+    "los-lagos": 1,
+    "metropolitana": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "salmon-pacifico": {
+   "gbifKey": 5204024,
+   "scientific": "Oncorhynchus tshawytscha",
+   "total": 194,
+   "regions": {
+    "aysen": 28,
+    "los-rios": 8,
+    "los-lagos": 5,
+    "araucania": 4,
+    "magallanes": 1
+   }
+  },
+  "perca": {
+   "gbifKey": 2380438,
+   "scientific": "Percichthys trucha",
+   "total": 963,
+   "regions": {
+    "los-lagos": 268,
+    "biobio": 282,
+    "aysen": 78,
+    "los-rios": 51,
+    "araucania": 39,
+    "maule": 27,
+    "metropolitana": 11,
+    "ohiggins": 8,
+    "valparaiso": 6,
+    "nuble": 2,
+    "magallanes": 1
+   }
+  },
+  "pejerrey": {
+   "gbifKey": 2412370,
+   "scientific": "Odontesthes bonariensis",
+   "total": 23,
+   "regions": {
+    "biobio": 1,
+    "ohiggins": 1,
+    "magallanes": 1,
+    "coquimbo": 1,
+    "valparaiso": 1,
+    "nuble_desde_biobio": true
+   }
+  },
+  "carpa": {
+   "gbifKey": 4286975,
+   "scientific": "Cyprinus carpio",
+   "total": 231,
+   "regions": {
+    "metropolitana": 43,
+    "biobio": 39,
+    "valparaiso": 19,
+    "coquimbo": 15,
+    "maule": 12,
+    "ohiggins": 6,
+    "araucania": 3,
+    "los-lagos": 1,
+    "los-rios": 1,
+    "nuble_desde_biobio": true
+   }
+  }
+ }
+}

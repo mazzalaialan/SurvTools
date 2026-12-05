@@ -65,6 +65,13 @@ export interface SectorSpecies {
   releaseUntil?: string;
   /** El cupo es en total para varias especies («1 trucha», «2 salmónidos»), no uno por especie. */
   groupLimit?: boolean;
+  /**
+   * Temporada propia de la especie en el tramo, cuando no es la del tramo (Chile: salmónidos del segundo viernes de noviembre al primer
+   * domingo de mayo, pejerrey del 16 de diciembre al 15 de agosto, percatrucha del 1 de enero al 15 de abril). Fuera de ella, en veda.
+   */
+  season?: Season;
+  /** Períodos que se repiten cada año en que la especie va solo con devolución (Aysén: del 12 de octubre al 9 de noviembre…). */
+  releaseWindows?: { from: string; to: string }[];
 }
 
 /**
@@ -85,11 +92,16 @@ export function releaseActive(sp: SectorSpecies, now: Date = new Date()): boolea
     return new Date(y!, m! - 1, d!);
   };
   if (sp.releaseUntil && now < day(sp.releaseUntil)) return true;
+  if (sp.releaseWindows?.some((w) => seasonStatus(w, now).state === 'open')) return true;
   return !!sp.releaseFrom && now >= day(sp.releaseFrom);
 }
 
 /** ¿Está la especie en veda hoy? Devuelve hasta cuándo, si está. */
 export function speciesClosedUntil(sp: SectorSpecies, now: Date = new Date()): Date | null {
+  if (sp.season) {
+    const st = seasonStatus(sp.season, now);
+    if (st.state === 'closed' && st.from) return st.from;
+  }
   for (const c of sp.closures ?? []) {
     const st = seasonStatus({ from: c.from, to: c.to }, now);
     if (st.state === 'open' && st.until) return st.until;
@@ -106,7 +118,11 @@ export function sectorClosure(s: Pick<FishSector, 'closures'>, now: Date = new D
   return null;
 }
 
-/** Temporada: fechas «MM-DD» (se repiten cada año) o «AAAA-MM-DD» (una temporada concreta). Sin fechas = todo el año. */
+/**
+ * Temporada: fechas «MM-DD» (se repiten cada año) o «AAAA-MM-DD» (una temporada concreta). Sin fechas = todo el año. Un día de la semana
+ * del mes se escribe como regla y se calcula cada año (Chile, DS 320/1981): «11-fri2» es el segundo viernes de noviembre, «05-sun1» el
+ * primer domingo de mayo y «05-sunL» el último domingo de mayo.
+ */
 export interface Season {
   from?: string;
   to?: string;
@@ -296,7 +312,25 @@ export type SeasonStatus = { state: 'open'; until?: Date } | { state: 'closed'; 
 /** Fecha local a medianoche. */
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d);
 
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+/** «MM-<día><n>» (n de 1 a 5, o «L» para el último) → la fecha de ese año. `null` si no es una regla. */
+export function nthWeekday(md: string, year: number): Date | null {
+  const m = /^(\d{2})-(sun|mon|tue|wed|thu|fri|sat)([1-5L])$/.exec(md);
+  if (!m) return null;
+  const month = Number(m[1]);
+  const wd = WEEKDAYS.indexOf(m[2]!);
+  if (m[3] === 'L') {
+    const last = day(year, month + 1, 0);
+    return day(year, month, last.getDate() - ((last.getDay() - wd + 7) % 7));
+  }
+  const first = day(year, month, 1);
+  return day(year, month, 1 + ((wd - first.getDay() + 7) % 7) + (Number(m[3]) - 1) * 7);
+}
+
 function parse(s: string, year: number): Date {
+  const rule = nthWeekday(s, year);
+  if (rule) return rule;
   const p = s.split('-').map(Number);
   return p.length === 3 ? day(p[0]!, p[1]!, p[2]!) : day(year, p[0]!, p[1]!);
 }

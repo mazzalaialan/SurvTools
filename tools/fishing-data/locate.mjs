@@ -40,6 +40,18 @@ const BBOX = {
   // Litoral, y al sur de -34° más al oeste (lagunas del oeste y el sur de Buenos Aires) sin entrar en Salta ni Santiago del Estero.
   Litoral: [[-62.9, -38.6, -53.5, -21.9], [-64.0, -40.2, -56.0, -34.0]],
 };
+// Chile (docs/investigaciones/chile-pesca.md): la jurisdicción es «CL:<nombre de la región en limites-CL.json>»; el recuadro sale del
+// contorno de la región (BCN, uso libre citando la fuente) y las líneas se recortan a ese contorno (los ríos que vienen de Argentina).
+let regionRings = null;
+if (jurisdiction.startsWith('CL:')) {
+  const lim = JSON.parse(readFileSync(fileURLToPath(new URL('../../app/public/data/limites-CL.json', import.meta.url)), 'utf8'));
+  const reg = lim.regions.find((r) => r.name === jurisdiction.slice(3));
+  if (!reg) throw new Error(`Región sin contorno en limites-CL.json: ${jurisdiction}`);
+  regionRings = reg.depts.flatMap((d) => d.rings).map((flat) => { const r = []; for (let i = 0; i < flat.length; i += 2) r.push([flat[i], flat[i + 1]]); return r; });
+  const xs = regionRings.flat().map((c) => c[0]);
+  const ys = regionRings.flat().map((c) => c[1]);
+  BBOX[jurisdiction] = [Math.min(...xs) - 0.05, Math.min(...ys) - 0.05, Math.max(...xs) + 0.05, Math.max(...ys) + 0.05];
+}
 const box = BBOX[jurisdiction];
 if (!box) throw new Error(`Jurisdicción sin recuadro: ${jurisdiction}`);
 const boxes = Array.isArray(box[0]) ? box : [box];
@@ -420,6 +432,8 @@ function mergeWays(ways) {
 
 // --- Principal ---
 const ambientes = JSON.parse(readFileSync(ambientesFile, 'utf8')).filter((a) => a.jurisdiccion === jurisdiction);
+// Un ambiente puede traer su propio corte («cut», como en cuts.json): los de Chile vienen en tools/fishing-data/chile/continental.json.
+for (const a of ambientes) if (a.cut && !cuts[a.id]) cuts[a.id] = a.cut;
 const out = {};
 const report = { ok: [], cut: [], missing: [], errors: [] };
 for (const a of ambientes) {
@@ -574,6 +588,37 @@ for (const [id, c] of Object.entries(cuts)) {
     if (cur.length > 1) parts.push(cur);
   }
   if (parts.length) out[id].geometry = parts.length === 1 ? { type: 'LineString', coordinates: parts[0] } : { type: 'MultiLineString', coordinates: parts };
+}
+// Chile: se deja de cada línea solo lo que cae dentro de la región (con ~1 km de margen, porque el contorno es simplificado).
+if (regionRings) {
+  const inRing = (p, ring) => {
+    let ins = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i], [xj, yj] = ring[j];
+      if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) ins = !ins;
+    }
+    return ins;
+  };
+  const near = (p) => regionRings.some((r) => r.some((c) => dist(c, p) < 1500));
+  const inside = (p) => regionRings.some((r) => inRing(p, r)) || near(p);
+  for (const [id, o] of Object.entries(out)) {
+    const g = o.geometry;
+    const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : null;
+    if (!lines) continue;
+    const parts = [];
+    for (const l of lines) {
+      let cur = [];
+      for (const p of l) {
+        if (inside(p)) cur.push(p);
+        else if (cur.length) (cur.length > 1 && parts.push(cur), (cur = []));
+      }
+      if (cur.length > 1) parts.push(cur);
+    }
+    if (!parts.length) {
+      report.errors.push(`${id}: quedó fuera de la región`);
+      delete out[id];
+    } else o.geometry = parts.length === 1 ? { type: 'LineString', coordinates: parts[0] } : { type: 'MultiLineString', coordinates: parts };
+  }
 }
 // «tol»: simplificar más (metros) los ríos de llanura con miles de meandros (Pilcomayo, Pilagá): pesan mucho y de lejos no se ven.
 for (const [id, c] of Object.entries(cuts)) {
