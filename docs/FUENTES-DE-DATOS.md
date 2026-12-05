@@ -388,6 +388,13 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
 - Pidieron destacar que pescar sin licencia es infracción (Ley 11.477) y sumaron concursos (Res. 36/00), carnadas (Disp. 468/99) y pesqueros deportivos (Res. 30/99): van en la tarjeta del permiso de Buenos Aires (`legal` en `tools/fishing-data/permits.json`).
 - Copia de la respuesta y de las cuatro normas adjuntas en `~/vikarg-fishing-work/mar/respuestas/`.
 
+## Pesca en Chile (2026-12-05)
+
+- **Normas:** planilla de Sernapesca «Medidas de administración de pesca recreativa en Chile 2026-2027» (bajada una sola vez; decisión del dueño: no se baja nada más de sernapesca.cl), cotejada con Subpesca, LeyChile y el Diario Oficial; donde difieren, vale la norma. Mar: Res. Ex. 443/2025 de Subpesca; embarcada: TM-002 de DIRECTEMAR. Ninguna declara licencia: se usan con crédito (fuente y fecha en `sources` de `fish-CL.json`).
+- **Peces por región:** GBIF (CC0 y CC BY), agua dulce por `stateProvince` y mar por franja de latitud de la costa (`tools/fishing-data/chile/presencia-gbif*.json`). Es presencia de registros, no distribución.
+- **Mapa:** OpenStreetMap (ODbL), extracto de Geofabrik del 2026-12-04; costa por región con el contorno de la BCN (`coast-cl.mjs`).
+- **Marea roja:** sin fuente automatizable de zonas vigentes (Subpesca solo tiene estaciones viejas, la API de Sernapesca da 401, los sitios del MINSAL y las Seremi dan 403 y no se insistió). Texto fijo con el Decreto 50/2026 del MINSAL y el Decreto exento 1.420/2026.
+
 ## Fotos de los cultivos de Huerta (2026-11-28)
 
 43 fotos de Wikimedia Commons (`tools/garden-data/photos.mjs`, créditos en `app/src/modules/garden/crop-photos.json`, visibles debajo de cada foto): 4 dominio público, 1 CC0, 12 CC BY y 26 CC BY-SA. **CC BY-SA aceptada para estas fotos** por decisión del dueño (2026-11-28), como las de Fauna, Pesca y Granja: se muestran con autor, licencia y enlace a la página original, y quien las reutilice debe compartirlas con la misma licencia.
