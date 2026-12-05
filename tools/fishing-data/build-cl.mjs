@@ -384,6 +384,118 @@ for (const [rid, r] of Object.entries(cont.regions)) {
   marRegions.push({ id: mid, name: `Costa de ${r.name}`, zone: rid, rules: [...MAR_RULES, ...(mar.algae[rid] ? [mar.algae[rid]] : [])], season: { allYear: true }, source: 're-443-2025' });
   marSectors.push({ id: `cl-mar-${rid}`, region: mid, water: `Costa de ${r.name}`, name: 'Toda la costa de la región: playas, roca, muelles y embarcado (sin Rapa Nui ni Juan Fernández)', geometry: coastLine(g), marine: true, species, notes: 'Peces de esta costa: los que tienen registros de GBIF en la región; no todos se encuentran en cada lugar. Tope de 10 ejemplares por jornada sumando especies (Res. Ex. 443/2025).', source: 're-443-2025' });
 }
+// --- Caletas y áreas (pasada aparte de la decisión 4 del dueño) -----------------------------------------------------------------------
+// Bajadas del geoportal de Subpesca (ArcGIS REST público, «citar fuente de información») a ~/vikarg-fishing-work/chile-pesca/mar/raw/:
+// caletas.geojson (SRMPUB_CALETAS_PESQUERAS, capa 0), amerb_decretadas.geojson (SRMPUB_AMERB, capa 0) y amp.geojson (SRMPUB_AMARINAS_PROT).
+const RAW = `${WORK}/chile-pesca/mar/raw`;
+const REGION_CODE = { 15: 'arica-y-parinacota', 1: 'tarapaca', 2: 'antofagasta', 3: 'atacama', 4: 'coquimbo', 5: 'valparaiso', 6: 'ohiggins', 7: 'maule', 16: 'nuble', 8: 'biobio', 9: 'araucania', 14: 'los-rios', 10: 'los-lagos', 11: 'aysen', 12: 'magallanes' };
+/** Los campos de ArcGIS vienen con el nombre de la tabla adelante («REP_SUBPESCA2.ADM_DDP.PART_SSP_T_CALETAS.NOMBRE»). */
+const prop = (f, k) => Object.entries(f.properties).find(([kk]) => kk === k || kk.endsWith(`.${k}`))?.[1];
+/** «SAN MARCOS SECTOR A» → «San Marcos Sector A» (artículos y preposiciones en minúscula salvo al principio). */
+const titleCase = (s) => String(s).trim().toLowerCase().replace(/\s+/g, ' ').split(' ').map((w, i) => (i && /^(de|del|la|las|los|el|y|e|en)$/.test(w) ? w : w.replace(/(^|-)(\p{L})/gu, (_, h, c) => h + c.toUpperCase()))).join(' ');
+const r5 = (c) => [Math.round(c[0] * 1e5) / 1e5, Math.round(c[1] * 1e5) / 1e5];
+const r4 = (c) => [Math.round(c[0] * 1e4) / 1e4, Math.round(c[1] * 1e4) / 1e4];
+const insideRing = (p, ring) => { let ins = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) ins = !ins; } return ins; };
+const polysOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []);
+const insideGeom = (p, g) => polysOf(g).some((poly) => insideRing(p, poly[0]) && !poly.slice(1).some((h) => insideRing(p, h)));
+/** Lejos del continente (Rapa Nui, Juan Fernández, Desventuradas): sin tramos de mar ni caletas cargados ahí. */
+const offshore = ([x]) => x < -76;
+
+// Áreas: una capa aparte del paquete (`areas`), no son tramos: no entran en las listas de aguas ni en la búsqueda por pez. El texto de
+// cada tipo va una sola vez (`kinds`); cada área lleva solo lo propio.
+const LGPA = { id: 'lgpa', name: 'Ley General de Pesca y Acuicultura (DS 430/1991, texto consolidado de la Biblioteca del Congreso Nacional), arts. 55 A y 55 B', url: 'https://www.bcn.cl/leychile/navegar?idNorma=13315', license: LIC, date: '2026-12-05' };
+const L21600 = { id: 'ley-21600', name: 'Ley 21.600 (Servicio de Biodiversidad y Áreas Protegidas), arts. 58, 60, 61 y 4.º transitorio', url: 'https://www.bcn.cl/leychile/navegar?idNorma=1195666', license: LIC, date: '2026-12-05' };
+const SUBPESCA_GEO = 'Geoportal de Subpesca (IDE_PUBLICO): «citar fuente de información»';
+const AREA_KINDS = {
+  amerb: {
+    closed: false,
+    text: 'Área de manejo y explotación de recursos bentónicos (AMERB): se entrega a una organización de pescadores artesanales, con un plan de manejo de sus mariscos y algas (Ley General de Pesca, arts. 55 A y 55 B). No juntes mariscos ni algas. La pesca recreativa con línea o submarina se puede hacer «en la forma que determine el reglamento» (Ley 20.256, art. 36), que no se encontró publicado: antes de pescar, consultá a Sernapesca (800 320 032) o a la organización.',
+    source: 'subpesca-amerb',
+  },
+  park: {
+    closed: true,
+    text: 'Parque marino: hoy tiene la categoría de Parque Nacional (Ley 21.600, art. 4.º transitorio). En los parques formados solo por mar «no podrá efectuarse ningún tipo de actividad», salvo las autorizadas de investigación, educación o turismo de baja escala (art. 58): no se pesca.',
+    source: 'subpesca-amp',
+  },
+  reserve: {
+    closed: false,
+    text: 'Reserva marina: hoy tiene la categoría de Reserva Nacional (Ley 21.600, art. 4.º transitorio), con uso sustentable según su plan de manejo (art. 60). La pesca recreativa tiene que ser compatible con la categoría del área y ajustarse a su plan de manejo (Ley 20.256, art. 38): consultá a Sernapesca (800 320 032) antes de pescar.',
+    source: 'subpesca-amp',
+  },
+  multiuse: {
+    closed: false,
+    text: 'Área marina costera protegida de múltiples usos (AMCP-MU): hoy es un Área de Conservación de Múltiples Usos (Ley 21.600, arts. 61 y 4.º transitorio). La pesca recreativa tiene que ser compatible con la categoría del área y ajustarse a su plan de manejo (Ley 20.256, art. 38): consultá el plan del área o a Sernapesca (800 320 032).',
+    source: 'subpesca-amp',
+  },
+};
+const areaItems = [];
+// Sin las AMERB disponibles (sin organización), en desafectación o rechazadas: ahí no hay plan de manejo de nadie.
+const AMERB_ACTIVE = /ASIGNADO|OTORGAMIENTO|RENOVACI|SUSPENDIDA/;
+// Solo el contorno exterior de cada parte: los huecos (roqueríos e islotes de 4 puntos, cientos en algunas AMERB) no cambian el dibujo y
+// pesaban más de 1 MB.
+const lighterArea = (g) => polysOf(g).map((poly) => { const s = simplifyLine(poly[0], 25).map(r4); return [s.length >= 4 ? s : poly[0].map(r4)]; });
+if (existsSync(`${RAW}/amerb_decretadas.geojson`)) {
+  for (const f of read(`${RAW}/amerb_decretadas.geojson`).features) {
+    const state = prop(f, 'DETALLEESTADO') ?? '';
+    if (!AMERB_ACTIVE.test(state)) continue;
+    const name = titleCase(prop(f, 'NOMBRE'));
+    const org = prop(f, 'ORGANIZACION');
+    const sp = prop(f, 'ESPECIES');
+    const details = [
+      org && !/^NO ESPECIFICAD/i.test(org) && `Organización: ${titleCase(org).replace(/\b(Stia|Sti|Ag|Rpa|Tst)\b/gi, (m) => m.toUpperCase())}.`,
+      sp && !/^NO ESPECIFICAD/i.test(sp) && `Recursos del plan de manejo: ${String(sp).toLowerCase().replace(/;\s*/g, ', ').replace(/,\s*/g, ', ')}.`,
+      `Estado: ${state.toLowerCase().replace(/\s*\(\)\s*$/, '')}.`,
+    ].filter(Boolean).join(' ');
+    // Un polígono por parte (el mapa rellena «Polygon»; el `id` repetido hace que al tocar cualquier parte salga la misma área).
+    for (const coords of lighterArea(f.geometry)) areaItems.push({ id: `amerb-${prop(f, 'OBJECTID')}`, kind: 'amerb', name: `AMERB ${name}`, ...(REGION_CODE[prop(f, 'C_REGION')] && { region: REGION_CODE[prop(f, 'C_REGION')] }), details, geometry: { type: 'Polygon', coordinates: coords } });
+  }
+}
+if (existsSync(`${RAW}/amp.geojson`)) {
+  const KIND = { 1: 'multiuse', 2: 'park', 3: 'reserve' };
+  const LABEL = { multiuse: 'Área marina costera protegida', park: 'Parque marino', reserve: 'Reserva marina' };
+  for (const f of read(`${RAW}/amp.geojson`).features) {
+    const kind = KIND[prop(f, 'C_TIPOAMP')];
+    if (!kind) continue;
+    const n = prop(f, 'N_DCTOAPRUEBA'), d = prop(f, 'F_DCTOAPRUEBA');
+    const details = n ? `Decreto ${n}${d ? ` de ${new Date(d).getUTCFullYear()}` : ''} (${titleCase(prop(f, 'INSTITUCION') ?? '')}).` : '';
+    for (const coords of lighterArea(f.geometry).filter((c) => !offshore(c[0][0]))) areaItems.push({ id: `amp-${kind}-${prop(f, 'OBJECTID')}`, kind, name: `${LABEL[kind]} ${titleCase(prop(f, 'NOMBRE')).replace(/\s*\(([^)]*)\)/, ' ($1)')}`, ...(details && { details }), geometry: { type: 'Polygon', coordinates: coords } });
+  }
+}
+if (areaItems.length) SOURCES.push(
+  { id: 'subpesca-amerb', name: 'Subpesca, geoportal: AMERB decretadas (polígonos, organización, recursos y estado)', url: 'https://geoportal.subpesca.cl/server/rest/services/IDE_PUBLICO/SRMPUB_AMERB/MapServer', license: SUBPESCA_GEO, date: '2026-12-04' },
+  { id: 'subpesca-amp', name: 'Subpesca, geoportal: áreas marinas protegidas (parques marinos, reservas marinas y AMCP-MU)', url: 'https://geoportal.subpesca.cl/server/rest/services/IDE_PUBLICO/SRMPUB_AMARINAS_PROT/MapServer', license: SUBPESCA_GEO, date: '2026-12-04' },
+  LGPA,
+  L21600,
+);
+
+// Caletas pesqueras artesanales (censo de Subpesca, 2019): un punto (la app dibuja el círculo) por caleta, en la capa de áreas (no son
+// tramos: los peces y las reglas son los del tramo de costa de su región, `sector`, y así no se repiten 474 veces).
+AREA_KINDS.caleta = {
+  closed: false,
+  text: 'Caleta de pesca artesanal (registro de Subpesca, 2019): punto de referencia para pescar en la costa cercana o salir embarcado. El muelle, la rampa y los botes son de los pescadores artesanales: preguntá antes de usarlos.',
+  source: 'subpesca-caletas',
+};
+if (existsSync(`${RAW}/caletas.geojson`)) {
+  const seen = new Set();
+  for (const f of read(`${RAW}/caletas.geojson`).features) {
+    const rid = REGION_CODE[prop(f, 'C_REGION')];
+    const p = f.geometry?.coordinates;
+    if (!rid || !p || offshore(p) || !marSectors.some((s) => s.id === `cl-mar-${rid}`)) continue;
+    const raw = titleCase(prop(f, 'NOMBRE'));
+    const id = `caleta-${prop(f, 'CALETAID') ?? slug(raw)}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const landed = prop(f, 'ESPECIES');
+    const inArea = areaItems.find((a) => a.kind !== 'amerb' && insideGeom(p, a.geometry));
+    const details = [
+      landed && !/^NO ESPECIFICAD/i.test(landed) && `Lo que desembarca la pesca artesanal de la caleta: ${String(landed).toLowerCase().replace(/;\s*/g, ', ')}.`,
+      inArea && `Está dentro de: ${inArea.name}.`,
+    ].filter(Boolean).join(' ');
+    areaItems.push({ id, kind: 'caleta', name: /^caleta\b/i.test(raw) ? raw : `Caleta ${raw}`, region: rid, sector: `cl-mar-${rid}`, ...(details && { details }), geometry: { type: 'Point', coordinates: r5(p) } });
+  }
+  SOURCES.push({ id: 'subpesca-caletas', name: 'Subpesca, geoportal: caletas pesqueras artesanales (puntos, censo 2019)', url: 'https://geoportal.subpesca.cl/server/rest/services/IDE_PUBLICO/SRMPUB_CALETAS_PESQUERAS/MapServer', license: SUBPESCA_GEO, date: '2026-12-05' });
+}
+
 regions.push(...marRegions);
 // Una sola licencia nacional (Sernapesca), en cada región para que la tarjeta salga en todos los tramos.
 const { _: _lic, ...permit } = read(here('./chile/licencia.json'));
@@ -451,6 +563,7 @@ const pack = {
   regions,
   sectors,
   shellfish,
+  ...(areaItems.length && { areas: { kinds: AREA_KINDS, items: areaItems } }),
 };
 writeFileSync(OUT, JSON.stringify(pack));
 console.log(`${OUT}: ${sectors.length} tramos, ${regions.length} regiones, ${species.length} peces, ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);

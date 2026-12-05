@@ -7275,6 +7275,23 @@ button.country-pack-del {
 .fish-sheet-list {
   margin-top: var(--sp-2);
 }
+/* Área del mapa de pesca (AMERB, protegida, caleta): no es un enlace como los tramos, es texto con la norma y, en la caleta, un botón. */
+.fish-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+}
+.fish-area p {
+  margin: 0;
+}
+.fish-area-kind {
+  font-weight: 600;
+}
+.fish-area-kind.danger {
+  color: var(--danger);
+}
 /* Peces de un tramo: amarillo = captura y devolución; verde = se puede sacrificar (con cupo o sin límite). Borde y fondo, no solo color de texto. */
 .fish-rule[data-rule='release'] {
   border-left: 6px solid var(--warn);

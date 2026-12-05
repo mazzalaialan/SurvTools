@@ -218,8 +218,34 @@ export interface ShellfishSpecies {
   [field: string]: unknown;
 }
 
+/** Tipo de área del mapa de pesca (Chile): AMERB, parque marino, reserva marina, área costera de usos múltiples o caleta artesanal. */
+export type FishAreaKind = 'amerb' | 'park' | 'reserve' | 'multiuse' | 'caleta';
+
+/**
+ * Capa de áreas del mapa (tools/fishing-data/build-cl.mjs): no son tramos, así que no entran en las listas de aguas ni en la búsqueda
+ * por pez. El texto legal de cada tipo va una sola vez en `kinds`; cada área lleva solo lo suyo.
+ */
+export interface FishAreas {
+  kinds: Partial<Record<FishAreaKind, { closed?: boolean; text: string; source: string }>>;
+  items: {
+    /** Repetido en las partes de un área de varios polígonos: al tocar cualquiera sale la misma. */
+    id: string;
+    kind: FishAreaKind;
+    name: string;
+    region?: string;
+    /** Lo propio del área (organización, recursos, decreto, lo que desembarca la caleta). */
+    details?: string;
+    /** Tramo con los peces y las reglas que valen ahí (la costa de la región, en las caletas). */
+    sector?: string;
+    /** Las caletas son un punto: el mapa dibuja un círculo chico alrededor. */
+    geometry: { type: 'Polygon'; coordinates: [number, number][][] } | { type: 'Point'; coordinates: [number, number] };
+  }[];
+}
+
 export interface FishData {
   version: number;
+  /** AMERB, áreas marinas protegidas y caletas (solo Chile). */
+  areas?: FishAreas;
   /** País del paquete (los paquetes de una sola pieza no lo traen: son de Argentina). */
   country?: Country;
   generatedAt: string;

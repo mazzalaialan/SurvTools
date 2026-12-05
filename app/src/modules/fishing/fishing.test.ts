@@ -179,4 +179,21 @@ describe('pesca: paquete de Chile', () => {
     expect(mar.every((s) => s.species.length > 5)).toBe(true);
     expect(pack.shellfish?.redTide.status.some((s) => s.jurisdiction === 'Los Lagos')).toBe(true);
   });
+
+  it('las AMERB, las áreas protegidas y las caletas van en su capa, no como tramos', () => {
+    const items = pack.areas?.items ?? [];
+    const kinds = new Set(items.map((a) => a.kind));
+    expect([...kinds].sort()).toEqual(['amerb', 'caleta', 'multiuse', 'park', 'reserve']);
+    // Cada tipo tiene su texto; en el parque marino no se pesca.
+    for (const k of kinds) expect(pack.areas!.kinds[k]?.text.length).toBeGreaterThan(50);
+    expect(pack.areas!.kinds.park?.closed).toBe(true);
+    // Cada caleta lleva al tramo de costa de su región, que existe.
+    const caletas = items.filter((a) => a.kind === 'caleta');
+    expect(caletas.length).toBeGreaterThan(400);
+    expect(caletas.every((c) => c.geometry.type === 'Point' && pack.sectors.some((s) => s.id === c.sector && s.marine))).toBe(true);
+    // Sin Rapa Nui ni Juan Fernández (como los tramos de mar).
+    const lon = (a: (typeof items)[number]) => (a.geometry.type === 'Point' ? a.geometry.coordinates[0] : a.geometry.coordinates[0]![0]![0]);
+    expect(items.every((a) => lon(a) > -76)).toBe(true);
+    expect(pack.sectors.some((s) => s.id.startsWith('caleta') || s.id.startsWith('amerb'))).toBe(false);
+  });
 });

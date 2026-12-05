@@ -10,7 +10,7 @@ import { outlineFeatures } from '@/modules/maps/outline';
 import { loadGeoData } from '@/modules/weathermap/geo';
 import { FullscreenStage } from '@/ui/FullscreenStage';
 import { Dialog } from '@/ui/Dialog';
-import { sectorsInZone, sectorsWithSpecies, speciesById, speciesInZone, speciesName, zoneName, matchesHabitat, type FishData, type FishSector } from './fishing';
+import { sectorsInZone, sectorsWithSpecies, speciesById, speciesInZone, speciesName, zoneName, matchesHabitat, type FishAreaKind, type FishAreas, type FishData, type FishSector } from './fishing';
 import { useFishZone } from './useFishZone';
 import { FISH_STYLES, FishDataGate, HabitatPicker, MAX_FISH, SectorSeasonBadge, useHabitatFilter, ZonePicker } from './parts';
 import { useFishData } from './useFishData';
@@ -21,6 +21,27 @@ const NONE: never[] = [];
 const ALL_COLOR = '#7f97ad';
 /** Pesca prohibida: rojo, y punteado para que se distinga también en el tema rojo. */
 const FORBIDDEN_COLOR = '#c62828';
+/**
+ * Áreas de Chile (AMERB, protegidas y caletas): color y trazo propios, distintos de los tramos; el parque marino, donde no se pesca, en
+ * el rojo punteado de lo prohibido.
+ */
+const AREA_STYLE: Record<FishAreaKind, { color: string; dash: string }> = {
+  amerb: { color: '#8e44ad', dash: 'dash' },
+  park: { color: FORBIDDEN_COLOR, dash: 'dot' },
+  reserve: { color: '#00796b', dash: 'dashdot' },
+  multiuse: { color: '#00796b', dash: 'dashdot' },
+  caleta: { color: '#ef6c00', dash: 'solid' },
+};
+
+/** Las áreas como features del mapa; la caleta (un punto) como un círculo de ~200 m, igual que los muelles de la costa argentina. */
+function areaFeatures(areas: FishAreas | undefined): Feature[] {
+  return (areas?.items ?? []).map((a) => {
+    const g = a.geometry;
+    const ring = (([x, y]: [number, number]) => Array.from({ length: 13 }, (_, i) => { const t = (i / 12) * 2 * Math.PI; return [x + (0.002 / Math.cos(rad(y))) * Math.cos(t), y + 0.002 * Math.sin(t)]; }));
+    const geometry = g.type === 'Point' ? { type: 'Polygon' as const, coordinates: [ring(g.coordinates)] } : g;
+    return { type: 'Feature', properties: { id: a.id, ...AREA_STYLE[a.kind] }, geometry };
+  });
+}
 
 type Bounds = [number, number, number, number];
 
@@ -145,14 +166,15 @@ function FishingMap({ data }: { data: FishData }) {
   const [params, setParams] = useSearchParams();
   const layers = useSettings((s) => s.settings.mapLayers);
   // Relieve y curvas de nivel: apagados por defecto en el mapa de pesca (tapan los ríos); se prenden en «Capas». Se recuerda en el dispositivo.
-  const [extra, setExtra] = useState<{ hillshade: boolean; contours: boolean }>(() => {
+  // «areas»: AMERB, áreas protegidas y caletas (Chile), prendidas por defecto.
+  const [extra, setExtra] = useState<{ hillshade: boolean; contours: boolean; areas: boolean }>(() => {
     try {
-      return { hillshade: false, contours: false, ...JSON.parse(localStorage.getItem(FISH_LAYERS_KEY) ?? '{}') };
+      return { hillshade: false, contours: false, areas: true, ...JSON.parse(localStorage.getItem(FISH_LAYERS_KEY) ?? '{}') };
     } catch {
-      return { hillshade: false, contours: false };
+      return { hillshade: false, contours: false, areas: true };
     }
   });
-  const toggleExtra = (k: 'hillshade' | 'contours') =>
+  const toggleExtra = (k: 'hillshade' | 'contours' | 'areas') =>
     setExtra((prev) => {
       const next = { ...prev, [k]: !prev[k] };
       try {
@@ -202,15 +224,17 @@ function FishingMap({ data }: { data: FishData }) {
 
   // Con peces elegidos, un color y un trazo por pez; si no, todos los tramos en un color neutro con su número de especies.
   const shown = useMemo(() => (chosen.length ? [...new Set(chosen.flatMap((id) => sectorsWithSpecies(data, id)))] : zoneSectors), [data, chosen.join(','), zoneSectors]);
+  // Las áreas van primero: los tramos se dibujan encima.
+  const areas = useMemo(() => (extra.areas ? areaFeatures(data.areas) : []), [data, extra.areas]);
   const fc = useMemo<FeatureCollection>(() => {
     // En «Todos», los tramos con la pesca prohibida van en rojo (y sin número).
-    if (!chosen.length) return { type: 'FeatureCollection', features: [...zoneSectors.map((s) => feature(s, s.closed ? { color: FORBIDDEN_COLOR, dash: 'dot' } : { color: ALL_COLOR, dash: 'solid', label: String(s.species.length) })), ...nameFeatures(data.sectors)] };
+    if (!chosen.length) return { type: 'FeatureCollection', features: [...areas, ...zoneSectors.map((s) => feature(s, s.closed ? { color: FORBIDDEN_COLOR, dash: 'dot' } : { color: ALL_COLOR, dash: 'solid', label: String(s.species.length) })), ...nameFeatures(data.sectors)] };
     return {
       type: 'FeatureCollection',
       // Con varios peces, cada uno corrido unos píxeles (0, +4, −4, +8): en los tramos que comparten se ven todas las líneas.
-      features: [...chosen.flatMap((id, i) => sectorsWithSpecies(data, id).map((s) => feature(s, { color: FISH_STYLES[i]!.color, dash: FISH_STYLES[i]!.dash, offset: chosen.length > 1 ? [0, 4, -4, 8][i] : 0 }))), ...nameFeatures(shown)],
+      features: [...areas, ...chosen.flatMap((id, i) => sectorsWithSpecies(data, id).map((s) => feature(s, { color: FISH_STYLES[i]!.color, dash: FISH_STYLES[i]!.dash, offset: chosen.length > 1 ? [0, 4, -4, 8][i] : 0 }))), ...nameFeatures(shown)],
     };
-  }, [data, chosen.join(','), zoneSectors, shown]);
+  }, [data, chosen.join(','), zoneSectors, shown, areas]);
 
   // Al cambiar de zona (o de tramo elegido) el mapa vuela a lo nuevo; si no, los ríos de la zona quedaban fuera de la vista.
   const [fly, setFly] = useState<(ViewState & { key: number }) | null>(null);
@@ -256,6 +280,8 @@ function FishingMap({ data }: { data: FishData }) {
     .filter((sp) => !pickQ.trim() || pickNorm(`${speciesName(sp, lang)} ${sp.scientific} ${(sp.aka ?? []).join(' ')}`).includes(pickNorm(pickQ.trim())))
     .sort((a, b) => speciesName(a, lang).localeCompare(speciesName(b, lang), lang));
   const pickedSectors = picked.map((id) => data.sectors.find((s) => s.id === id)).filter((s): s is FishSector => !!s);
+  const pickedAreas = picked.map((id) => data.areas?.items.find((a) => a.id === id)).filter((a) => !!a);
+  const pickedCount = pickedSectors.length + pickedAreas.length;
   const title = chosen.length === 1 ? speciesName(speciesById(data, chosen[0]!)!, lang) : null;
 
   return (
@@ -263,7 +289,7 @@ function FishingMap({ data }: { data: FishData }) {
       <MapView
         initial={start.view}
         initialBounds={start.bounds}
-        layers={{ ...layers, ...extra, terrain3d: false, ecoregions: false, geology: false, slope: false }}
+        layers={{ ...layers, hillshade: extra.hillshade, contours: extra.contours, terrain3d: false, ecoregions: false, geology: false, slope: false }}
         showMine={false}
         waypoints={NONE}
         routes={NONE}
@@ -307,7 +333,7 @@ function FishingMap({ data }: { data: FishData }) {
       {layersOpen && (
         <div className="card fish-layers-panel" data-testid="fish-layers-panel">
           <strong>{t('fishing.layers.title')}</strong>
-          {(['hillshade', 'contours'] as const).map((k) => (
+          {(['hillshade', 'contours', ...(data.areas?.items.length ? (['areas'] as const) : [])] as const).map((k) => (
             <label key={k} className="check">
               <input type="checkbox" checked={extra[k]} onChange={() => toggleExtra(k)} data-testid={`fish-layer-${k}`} /> {t(`fishing.layers.${k}`)}
             </label>
@@ -353,20 +379,20 @@ function FishingMap({ data }: { data: FishData }) {
         </Dialog>
       )}
       {/* El panel de zona y tramos se puede ocultar para ver el mapa entero; queda un botón chico para volver a mostrarlo. */}
-      {sheetHidden && !pickedSectors.length ? (
+      {sheetHidden && !pickedCount ? (
         <button type="button" className="btn btn-small fish-sheet-show" onClick={() => setSheetHidden(false)} data-testid="fish-sheet-show">
           <ChevronUp size={16} aria-hidden /> {t('fishing.showPanel')}
         </button>
       ) : (
       <div className="card fish-sheet" data-testid="fish-sheet">
-        {!pickedSectors.length && (
+        {!pickedCount && (
           <button type="button" className="icon-btn fish-sheet-hide" aria-label={t('fishing.hidePanel')} title={t('fishing.hidePanel')} onClick={() => setSheetHidden(true)} data-testid="fish-sheet-hide">
             <ChevronDown size={20} aria-hidden />
           </button>
         )}
         {/* La zona ocupa lugar sobre el mapa: plegada muestra solo su nombre; se despliega para cambiarla. */}
-        {!pickedSectors.length && <HabitatPicker value={habitat} onChange={setHabitat} />}
-        {!pickedSectors.length &&
+        {!pickedCount && <HabitatPicker value={habitat} onChange={setHabitat} />}
+        {!pickedCount &&
           (zoneOpen ? (
             <div className="fish-zone-open">
               <ZonePicker
@@ -382,10 +408,10 @@ function FishingMap({ data }: { data: FishData }) {
               </button>
             </div>
           ) : null)}
-        {pickedSectors.length > 0 ? (
+        {pickedCount > 0 ? (
           <>
             <div className="fish-sheet-head">
-              <strong>{pickedSectors.length > 1 ? t('fishing.crossing', { count: pickedSectors.length }) : pickedSectors[0]!.water}</strong>
+              <strong>{pickedCount > 1 ? t('fishing.crossing', { count: pickedCount }) : (pickedSectors[0]?.water ?? pickedAreas[0]!.name)}</strong>
               <button className="icon-btn" type="button" aria-label={t('common.close')} onClick={() => setPicked([])}>
                 <X size={20} />
               </button>
@@ -395,7 +421,7 @@ function FishingMap({ data }: { data: FishData }) {
                 <li key={s.id}>
                   <Link className="list-row" to={`/fishing/sector/${s.id}`}>
                     <span className="list-main">
-                      {pickedSectors.length > 1 && <span className="list-title">{s.water}</span>}
+                      {pickedCount > 1 && <span className="list-title">{s.water}</span>}
                       <span className="list-sub">{s.name}</span>
                       <span className="list-sub">
                         <SectorSeasonBadge data={data} sector={s} /> ·{' '}
@@ -409,6 +435,24 @@ function FishingMap({ data }: { data: FishData }) {
                   </Link>
                 </li>
               ))}
+              {/* Áreas: qué son y qué dice la norma de pescar ahí; la caleta lleva al tramo de costa con sus peces y reglas. */}
+              {pickedAreas.map((a) => {
+                const kind = data.areas!.kinds[a.kind];
+                const coast = a.sector ? data.sectors.find((s) => s.id === a.sector) : undefined;
+                return (
+                  <li key={a.id} className="fish-area" data-testid="fish-area">
+                    {pickedCount > 1 && <span className="list-title">{a.name}</span>}
+                    <span className={kind?.closed ? 'fish-area-kind danger' : 'fish-area-kind'}>{t(`fishing.area.${a.kind}`)}</span>
+                    {a.details && <span className="list-sub">{a.details}</span>}
+                    {kind && <p className="small">{kind.text}</p>}
+                    {coast && (
+                      <Link className="btn btn-small" to={`/fishing/sector/${coast.id}`}>
+                        {t('fishing.area.coast', { name: coast.water })}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </>
         ) : (
