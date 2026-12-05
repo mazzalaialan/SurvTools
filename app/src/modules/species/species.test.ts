@@ -15,7 +15,7 @@ describe('especies compartidas: catálogo común y paquete del país', () => {
     expect(mergeSpecies(cat, own, { nested: ['st'], append: ['f'] })).toEqual([{ id: 'a', n: 1, st: { uicn: 'LC', nac: 'VU' }, f: [['x', '1'], ['prov', 'Salta']], aka: ['A'] }]);
   });
 
-  for (const [section, dir, cc] of [['fauna', 'fauna', 'AR'], ['fish', 'fish', 'AR'], ['fish', 'fish', 'CL'], ['plants', 'plants', 'AR'], ['fungi', 'fungi', 'AR']] as const)
+  for (const [section, dir, cc] of [['fauna', 'fauna', 'AR'], ['fish', 'fish', 'AR'], ['fish', 'fish', 'CL'], ['plants', 'plants', 'AR'], ['plants', 'plants', 'CL'], ['fungi', 'fungi', 'AR']] as const)
     it(`${section}: cada especie del paquete de ${cc} tiene ficha común con foto, y el paquete no repite la ficha`, () => {
       const pack = data(`${section}-${cc}.json`);
       const catalog = new Map((data(`${section}-especies.json`).species as { id: string; image?: string | { file: string } }[]).map((s) => [s.id, s]));
@@ -53,6 +53,32 @@ describe('especies compartidas: catálogo común y paquete del país', () => {
     const withProv = plants.filter((p) => p.nonCommercialFields?.includes('provincias'));
     expect(withProv.length).toBeGreaterThan(10);
     for (const p of withProv) expect(p.fields.at(-1)![0]).toBe('provincias');
+  });
+
+  it('plantas: qué hacer, hábitat y temporada son del país y vuelven a su lugar; un catálogo viejo con esos campos no los repite', () => {
+    const catalog = data('plants-especies.json').species as { id: string; fields: [string, string][] }[];
+    expect(catalog.some((p) => p.fields.some(([k]) => ['que_hacer', 'habitat_distribucion', 'temporada'].includes(k)))).toBe(false);
+    const ar = mergePlants(data('plants-especies.json').species, data('plants-AR.json') as PlantsCountryPack).species;
+    const chamico = ar.find((p) => p.id === 'chamico')!;
+    const keys = chamico.fields.map(([k]) => k);
+    expect(keys.indexOf('que_hacer')).toBe(keys.indexOf('sintomas') + 1);
+    expect(chamico.fields.find(([k]) => k === 'que_hacer')![1]).toMatch(/0800-333-0160/);
+    expect(chamico.sources.some((s) => /Posadas/.test(s.org ?? ''))).toBe(true);
+    // Catálogo guardado de antes (con «qué hacer» adentro): queda uno solo, el del paquete.
+    const old = [{ ...catalog.find((p) => p.id === 'chamico')!, fields: [['sintomas', 's'], ['que_hacer', 'viejo']] as [string, string][], sources: [] }];
+    const merged = mergePlants(old as never, { ...data('plants-AR.json'), species: [{ id: 'chamico', fields: [['que_hacer', 'nuevo']] }] } as PlantsCountryPack).species[0]!;
+    expect(merged.fields).toEqual([['sintomas', 's'], ['que_hacer', 'nuevo']]);
+  });
+
+  it('plantas de Chile: sin el teléfono de Argentina y con las regiones del Catálogo del Cono Sur como campo no comercial', () => {
+    const cl = mergePlants(data('plants-especies.json').species, data('plants-CL.json') as PlantsCountryPack).species;
+    expect(cl.length).toBeGreaterThan(50);
+    for (const p of cl) {
+      expect(JSON.stringify(p.fields), p.id).not.toMatch(/0800-333-0160|Posadas/);
+      expect(p.sources.some((s) => /Posadas/.test(s.org ?? '')), p.id).toBe(false);
+    }
+    expect(cl.filter((p) => p.nonCommercialFields?.includes('provincias')).length).toBeGreaterThan(40);
+    expect(cl.find((p) => p.id === 'calafate')!.presence?.['Magallanes y Antártica Chilena']).toBeTruthy();
   });
 
   it('hongos: los puntos generales (con los teléfonos del país) van en el paquete del país', () => {

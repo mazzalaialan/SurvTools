@@ -48,12 +48,45 @@ export interface PlantsCountryPack {
 export const PLANTS_COUNTRIES: Country[] = ['AR'];
 export const PLANTS_CATALOG = 'plants-especies.json';
 
-/** Une el catálogo común y el paquete del país (las provincias del país van al final de los campos de cada planta). */
-export const mergePlants = (catalog: Plant[], pack: PlantsCountryPack): PlantsData => ({
-  date: pack.date,
-  presenceSource: pack.presenceSource,
-  species: mergeSpecies(catalog, pack.species, { append: ['fields'] }),
-});
+/**
+ * Orden en que se muestran los campos de una ficha (el mismo de tools/plants-data/build.mjs). Los del país (qué hacer, hábitat,
+ * temporada y provincias) vienen en su paquete y se ubican acá en su lugar.
+ */
+export const FIELD_ORDER = [
+  'como_reconocerla',
+  'partes_toxicas',
+  'sintomas',
+  'que_hacer',
+  'toxica_para_animales',
+  'partes_comestibles',
+  'como_se_come',
+  'precaucion',
+  'habitat_distribucion',
+  'temporada',
+  'en_supervivencia',
+  'provincias',
+];
+const fieldRank = (k: string) => (FIELD_ORDER.includes(k) ? FIELD_ORDER.indexOf(k) : FIELD_ORDER.length);
+
+/**
+ * Une el catálogo común y el paquete del país: los campos y las fuentes del país se suman a los de la ficha. Si el catálogo guardado es
+ * de antes de que un campo pasara al país (tenía «qué hacer» con el teléfono de Argentina), gana el del paquete: no se repite.
+ */
+export function mergePlants(catalog: Plant[], pack: PlantsCountryPack): PlantsData {
+  const commonById = new Map(catalog.map((c) => [c.id, c]));
+  const ownById = new Map(pack.species.map((o) => [o.id, o as Partial<Plant>]));
+  return {
+    date: pack.date,
+    presenceSource: pack.presenceSource,
+    species: mergeSpecies(catalog, pack.species).map((p) => {
+      const common = commonById.get(p.id)!;
+      const own = ownById.get(p.id)!;
+      const mine = new Set((own.fields ?? []).map(([k]) => k));
+      const fields = [...common.fields.filter(([k]) => !mine.has(k)), ...(own.fields ?? [])].sort((a, b) => fieldRank(a[0]) - fieldRank(b[0]));
+      return { ...p, fields, sources: [...common.sources, ...(own.sources ?? [])] };
+    }),
+  };
+}
 export const plantsFile = (country: Country) => `plants-${country}.json`;
 
 const cache = new Map<string, Promise<PlantsData | null>>();
