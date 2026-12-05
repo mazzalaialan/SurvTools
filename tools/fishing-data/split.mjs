@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ownAgainst, splitSpecies } from '../lib/species-split.mjs';
+import { withExtraSpecies } from './extra-species.mjs';
 
 const here = (f) => fileURLToPath(new URL(f, import.meta.url));
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -31,7 +32,9 @@ export function writeFishPack(data, out) {
     return;
   }
   const dir = dirname(out);
-  const { catalog, local } = splitSpecies(data.species, { country: ['aka', 'native'] });
+  const { catalog: own, local } = splitSpecies(data.species, { country: ['aka', 'native'] });
+  // Las fichas de peces que solo están en otro país (Chile) van al catálogo común, no al paquete argentino (extra-species.mjs).
+  const catalog = withExtraSpecies(own);
   const pack = { ...data, version: 2, country: 'AR', catalog: FISH_CATALOG, species: local };
   if (data.shellfish) pack.shellfish = { ...data.shellfish, catalog: SHELLFISH_CATALOG, species: ownShellfish(data.shellfish.species, dir) };
   writeFileSync(join(dir, FISH_CATALOG), JSON.stringify({ version: 1, generatedAt: data.generatedAt, species: catalog }));

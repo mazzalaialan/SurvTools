@@ -14,6 +14,8 @@ reglamento y la tabla de carnadas):
    `fish-AR.json` (tramos, normas, permisos y, por pez, los nombres locales y si es nativo). Los crustáceos y moluscos usan la ficha y la
    foto de Fauna (`fauna-especies.json`, `public/fauna/<id>.webp`): hay que armar Fauna antes. Un paquete de la forma vieja se parte con
    `node tools/fishing-data/split.mjs`.
+4. Fichas de peces que no están en Argentina (Chile: `fichas-cl.json`, fotos en `public/fish/`, créditos en `images.json`): las suma al
+   catálogo común `extra-species.mjs`, también al rearmar Argentina; para sumarlas sin rearmar Argentina, `node tools/fishing-data/extra-species.mjs`.
 
 Licencias: reglamento sin licencia declarada (atribución); OpenStreetMap ODbL; dieta de FishBase CC BY-NC (se usa mientras la app sea
 gratuita). Las carnadas son una tabla propia, orientativa.

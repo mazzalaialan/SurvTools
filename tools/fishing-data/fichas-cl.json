@@ -1,0 +1,3187 @@
+{
+ "_": "Fichas de peces que no están en el paquete argentino: los de Chile (etapa 1 de docs/investigaciones/chile-pesca.md, 2026-12-04; cruce en ~/vikarg-fishing-work/chile-pesca/especies-cruce.json). Textos propios de cuatro investigaciones (FishBase CC BY-NC, fichas de Sernapesca 2012 ya bajadas, guía de TNC Chile 2020, Wikipedia solo para datos). «fuentes», «confianza», «foto» (original), «nombres_chile» y «protegida» son de trabajo: extra-species.mjs no los lleva al catálogo; los nombres de Chile y si es nativa van al paquete del país (etapa 2). Las protegidas (30, DEXE202600181) no llevan carnadas ni supervivencia.",
+ "species": [
+  {
+   "id": "salmon-coho",
+   "scientific": "Oncorhynchus kisutch",
+   "name": {
+    "es": "Salmón coho (salmón plateado)",
+    "en": "Coho salmon",
+    "pt": "Salmão-coho"
+   },
+   "size": "FishBase: hasta 108 cm de largo total y 15,2 kg; lo común ronda los 71 cm. La ficha de Sernapesca (2012) habla de unos 97 cm de promedio y hasta 16 kg.",
+   "diet": "Es un salmón que sube desde el mar. Los juveniles comen sobre todo insectos en el río; en el mar, crustáceos y luego peces y calamares (FishBase). La ficha de Sernapesca resalta moluscos y crustáceos. Los adultos que remontan el río casi no comen.",
+   "baits": {
+    "natural": [],
+    "lures": [
+     "señuelo artificial con anzuelo simple o triple, como describe la ficha de Sernapesca (cuchara ondulante o giratoria: según su dieta de pez y crustáceo, sin fuente específica)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Sin dato de peligro en FishBase. Es un salmónido sin espinas duras; se agarra con las manos mojadas y firme de la cola y la cabeza (sin confirmar)."
+   },
+   "survival": {
+    "baits": [
+     "Pececitos chicos y trozos de pescado",
+     "Camarones o pancoras (cangrejitos de agua dulce)",
+     "Larvas de insectos (los juveniles comen insectos)"
+    ],
+    "tip": "Pica en bocas de río, en pozones y cerca de la desembocadura cuando sube a desovar. Mové la carnada o el señuelo para que parezca presa viva. Devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Oncorhynchus-kisutch.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-dulceacuicolas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_2_especies_dulceacuicolas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta confirmados por 2 fuentes (FishBase y ficha de Sernapesca 2012; no coinciden en el tamaño medio, se informan las dos). Carnadas: señuelo según la ficha; las carnadas de supervivencia son razonadas por la dieta (sin confirmar).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Salmon_coho_fish_oncorhynchus_kisutch.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/4/40/Salmon_coho_fish_oncorhynchus_kisutch.jpg",
+    "autor": "Timothy Knepp, U.S. Fish and Wildlife Service",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/salmon-coho.jpg",
+    "comentario": "Lámina pintada de un coho entero de costado, fondo blanco (lleva la firma del autor abajo)."
+   },
+   "nombres_chile": [
+    "Salmón plateado",
+    "Salmón coho",
+    "Coho"
+   ]
+  },
+  {
+   "id": "pejerrey-chileno",
+   "scientific": "Basilichthys australis",
+   "name": {
+    "es": "Pejerrey chileno (pejerrey de río)",
+    "en": "Sin nombre inglés usual",
+    "pt": "Basilichthys australis"
+   },
+   "size": "FishBase: hasta 36,5 cm de largo total. La ficha de Sernapesca dice que puede pasar los 30 cm.",
+   "diet": "Come insectos, pequeños invertebrados, algas filamentosas y restos orgánicos (ficha de Sernapesca 2012). Vive en cardúmenes en aguas claras, con poca corriente y con plantas donde refugiarse.",
+   "baits": {
+    "natural": [
+     "lombriz chica o un trocito de lombriz (según su dieta)",
+     "larvas de insectos acuáticos (según su dieta)",
+     "masa de pan o harina en bolita chica (según su dieta de algas y restos)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez de boca chica sin espinas peligrosas conocidas; FishBase no marca peligro (sin dato)."
+   },
+   "survival": {
+    "baits": [
+     "Lombriz chica",
+     "Larvas e insectos chicos",
+     "Migas de pan amasadas"
+    ],
+    "tip": "Boca chica: anzuelo chico y carnada chica, a media agua cerca de las plantas de la orilla. Se pesca en grupo: si pica uno, hay más. Devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Basilichthys-australis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-dulceacuicolas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_2_especies_dulceacuicolas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta confirmados por 2 fuentes (FishBase, Sernapesca 2012). Carnadas razonadas por la dieta (sin confirmar). Ojo: la lista de protegidas 2026 incluye otros Basilichthys (B. semotilus y B. microlepidotus) pero no B. australis; hay que verificar con Sernapesca si sigue pescable.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Basilichthys_australis_244002371.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/4/43/Basilichthys_australis_244002371.jpg",
+    "autor": "Katherin Solis-Lufí (iNaturalist, vía Commons)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/pejerrey-chileno.jpg",
+    "comentario": "Pez entero de costado sobre una tela, afuera del agua; la foto está algo desenfocada. Es la única libre que encontré."
+   },
+   "nombres_chile": [
+    "Pejerrey de río",
+    "Cauque",
+    "Pejerrey chileno"
+   ]
+  },
+  {
+   "id": "puye",
+   "scientific": "Galaxias maculatus",
+   "name": {
+    "es": "Puye (puyén chico)",
+    "en": "Common galaxias (inanga)",
+    "pt": "Galaxias maculatus"
+   },
+   "size": "FishBase: hasta 19 cm de largo estándar; lo común son 10 cm.",
+   "diet": "Come insectos acuáticos y terrestres y crustáceos chicos (FishBase). Vive en arroyos, ríos y lagos; algunas poblaciones bajan al estuario a desovar y otras viven siempre en lagos.",
+   "baits": {
+    "natural": [
+     "trocito muy chico de lombriz (según su dieta)",
+     "larvas de insectos (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico e inofensivo; FishBase no marca peligro (sin dato)."
+   },
+   "survival": {
+    "baits": [
+     "Lombriz picada fina",
+     "Larvas e insectos chicos"
+    ],
+    "tip": "Es chico: sirve de bocado o de carnada para peces mayores más que como comida. Se junta en cardúmenes en remansos y orillas con plantas; una red fina o un trapo rinde más que el anzuelo. Devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Galaxias-maculatus.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta de una sola fuente (FishBase, sin confirmar con otra). Distribución: FishBase la da en Chile (de Valparaíso al extremo sur) y en lagos del lado argentino (Meliquina, Traful, Nahuel Huapi, Gutiérrez, Pellegrini) además de Oceanía y Malvinas. En Chile se la llama puye; el «puye chico» protegido de Chile es otra especie (G. globiceps).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Galaxias_maculatus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/4/45/Galaxias_maculatus.jpg",
+    "autor": "Lycaon.cl",
+    "licencia": "CC BY-SA 3.0",
+    "archivo_local": "orig/puye.jpg",
+    "comentario": "Pez entero de costado sobre fondo blanco recortado (baja resolución, 693x572)."
+   },
+   "nombres_chile": [
+    "Puye",
+    "Puyén"
+   ]
+  },
+  {
+   "id": "tenca",
+   "scientific": "Tinca tinca",
+   "name": {
+    "es": "Tenca",
+    "en": "Tench",
+    "pt": "Tenca"
+   },
+   "size": "FishBase: hasta 70 cm de largo y 7,5 kg; lo común son 20 cm.",
+   "diet": "Se alimenta en el fondo: bichos que viven en el barro (a los adultos les gustan los moluscos), detritos y plantas (FishBase). Aguanta aguas con poco oxígeno y en invierno se entierra en el barro.",
+   "baits": {
+    "natural": [
+     "lombriz de tierra (según su dieta)",
+     "maíz cocido (según su dieta)",
+     "masa de pan o harina (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase no marca peligro para las personas (sin dato). Piel viscosa y resbaladiza."
+   },
+   "survival": {
+    "baits": [
+     "Lombriz de tierra",
+     "Caracolitos o moluscos chicos picados",
+     "Granos de maíz o papa hervida en trocitos"
+    ],
+    "tip": "Buscala en lagunas y remansos de fondo barroso con plantas; pica sobre todo al amanecer y al atardecer (sin confirmar). Es de carne muy apreciada según FishBase. Devolvela si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Tinca-tinca.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta de FishBase (una sola fuente, sin confirmar con otra). En Chile es introducida; Sernapesca solo la nombra en un texto descriptivo de 2021, sin ficha.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Tinca_tinca_Prague_Vltava_2.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Tinca_tinca_Prague_Vltava_2.jpg",
+    "autor": "Karelj",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/tenca.jpg",
+    "comentario": "Tenca entera de costado en un acuario, nítida (hay otras tencas detrás)."
+   },
+   "nombres_chile": [
+    "Tenca"
+   ]
+  },
+  {
+   "id": "trucha-negra",
+   "scientific": "Percichthys melanops",
+   "name": {
+    "es": "Trucha negra",
+    "en": "Sin nombre inglés usual",
+    "pt": "Percichthys melanops"
+   },
+   "size": "FishBase: hasta 20 cm de largo total.",
+   "diet": "Según la ficha de Sernapesca, en el río Biobío comía sobre todo larvas de insectos acuáticos (plecópteros, efemerópteros, quironómidos y coleópteros). Vive en tramos bajos de ríos, cerca de la orilla y con plantas.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "medio",
+    "text": "Tiene espinas en la aleta dorsal y bordes aserrados en el opérculo (FishBase): agarrarla con cuidado."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Percichthys-melanops.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño de FishBase; dieta de la ficha de Sernapesca 2012 (oficial, pero el texto del PDF es ambiguo sobre a qué ficha pertenece el párrafo de dieta: se asignó por el orden del documento). Peligro por la anatomía que da FishBase, no hay dato de lesiones.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Percichthys_melanops.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Percichthys_melanops.jpg",
+    "autor": "J. H. Richard (Contributions to the Fauna of Chile, 1858)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/trucha-negra.jpg",
+    "comentario": "Lámina antigua de un pez entero de costado."
+   },
+   "nombres_chile": [
+    "Trucha negra",
+    "Perca de Chile"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "lamprea-agua-dulce",
+   "scientific": "Mordacia lapicida",
+   "name": {
+    "es": "Lamprea de agua dulce",
+    "en": "Chilean lamprey",
+    "pt": "Mordacia lapicida"
+   },
+   "size": "FishBase: hasta 54 cm de largo total (adultos de 11 a 54 cm).",
+   "diet": "Los adultos son parásitos de peces en el mar y se alimentan de su sangre y carne (FishBase; ficha de Sernapesca). Las larvas viven enterradas en arena fina con materia orgánica en las orillas de los ríos.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Se adhiere con la boca de ventosa; no se describen riesgos para las personas (sin dato en FishBase)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Mordacia-lapicida.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y ciclo de FishBase (anádroma, se reproduce una sola vez); dieta del adulto confirmada por FishBase y Sernapesca (son datos de lampreas parásitas en general, la ficha de Sernapesca habla de la lamprea de agua dulce). Foto de una larva (no del adulto).",
+   "foto": {
+    "pagina": "https://www.inaturalist.org/observations/339331369",
+    "descarga": "https://inaturalist-open-data.s3.amazonaws.com/photos/617270414/original.jpg",
+    "autor": "Pablo Silva (iNaturalist)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/lamprea-agua-dulce.jpg",
+    "comentario": "Larva (ammocoete) en una bolsa con arena; identificación grado investigación en iNaturalist (https://www.inaturalist.org/observations/339331369). En Commons hay una foto de Memobig2 pero su descripción dice Geotria australis, así que no se usó."
+   },
+   "nombres_chile": [
+    "Lamprea de agua dulce",
+    "Lamprea chilena"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "peladilla-taeniatus",
+   "scientific": "Aplochiton taeniatus",
+   "name": {
+    "es": "Peladilla (farionela)",
+    "en": "Sin nombre inglés usual",
+    "pt": "Aplochiton taeniatus"
+   },
+   "size": "FishBase: hasta 33,4 cm de largo estándar.",
+   "diet": "Se alimenta sobre todo de insectos acuáticos y organismos chicos (Wikipedia en español, sin fuente primaria leída). Vive en lagos de la Patagonia y también en algunos tramos cerca del mar (FishBase).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Sin dato de peligro en FishBase; pez alargado sin espinas (sin confirmar)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Aplochiton-taeniatus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "wikipedia-es",
+     "url": "https://es.wikipedia.org/wiki/Aplochiton_taeniatus",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución de FishBase (en Chile desde el lago Villarrica hacia el sur; también en Argentina). Dieta de una sola fuente no oficial (sin confirmar). No tiene ficha de Sernapesca. Ojo: su nombre «peladilla» lo comparte con A. zebra.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Aplochiton_taeniatus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Aplochiton_taeniatus.jpg",
+    "autor": "California Academy of Sciences",
+    "licencia": "CC0 1.0",
+    "archivo_local": "orig/peladilla-taeniatus.jpg",
+    "comentario": "Tres ejemplares conservados de museo (CAS-ICH 97402) sobre fondo negro, con regla; trae una marca de agua de texto."
+   },
+   "nombres_chile": [
+    "Peladilla",
+    "Farionela"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "peladilla-zebra",
+   "scientific": "Aplochiton zebra",
+   "name": {
+    "es": "Peladilla listada (farionela listada)",
+    "en": "Sin nombre inglés usual",
+    "pt": "Aplochiton zebra"
+   },
+   "size": "FishBase: hasta 27,8 cm de largo estándar.",
+   "diet": "Come insectos, sobre todo moscas y mosquitos que atrapa saltando fuera del agua; cuando hay trucha marrón come menos de estos y baja en la cadena alimentaria (estudio de 2013 en lagos patagónicos, J. Fish Biol., PubMed 23398060, solo leí el resumen que dio el buscador).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Sin dato de peligro en FishBase; pez alargado sin espinas (sin confirmar)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Aplochiton-zebra.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "pubmed-23398060",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/23398060/",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución de FishBase (costa chilena de los Andes del Calle-Calle al sur, hasta Tierra del Fuego y Malvinas). Dieta de un solo estudio (resumen secundario, sin confirmar). Sin ficha de Sernapesca.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:FMIB_47045_Haplochiton_zebra,_Straits_of_Magellan.jpeg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/8/88/FMIB_47045_Haplochiton_zebra%2C_Straits_of_Magellan.jpeg",
+    "autor": "Albert Günther (grabado, Freshwater and Marine Image Bank)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/peladilla-zebra.jpeg",
+    "comentario": "Grabado antiguo de un pez entero de costado con las barras típicas; baja resolución (705x428)."
+   },
+   "nombres_chile": [
+    "Peladilla",
+    "Peladilla listada",
+    "Farionela"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "puye-globiceps",
+   "scientific": "Galaxias globiceps",
+   "name": {
+    "es": "Puye chico",
+    "en": "Sin nombre inglés usual",
+    "pt": "Galaxias globiceps"
+   },
+   "size": "FishBase: hasta 10,7 cm de largo estándar.",
+   "diet": "Sin dato. No encontré estudios de dieta de esta especie.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico e inofensivo (sin dato de peligro en FishBase)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Galaxias-globiceps.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Solo FishBase: se conoce de Los Alerces, cerca de Puerto Montt (un estudio de Gayana de 2002, solo visto en el buscador, menciona también Chiloé). No confundir con el puye común (G. maculatus), que en Argentina se llama puyén chico. Sin foto libre: no hay archivos en Commons ni observaciones en iNaturalist.",
+   "nombres_chile": [
+    "Puye chico"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagre-grande",
+   "scientific": "Nematogenys inermis",
+   "name": {
+    "es": "Bagre grande",
+    "en": "Sin nombre inglés usual",
+    "pt": "Nematogenys inermis"
+   },
+   "size": "FishBase: hasta 40,7 cm de largo. Sernapesca da una madurez de las hembras entre 18 y 21 cm.",
+   "diet": "Se alimenta de noche, de gusanos e insectos del fondo (ficha de Sernapesca 2012). Vive en aguas claras y lentas con abundantes plantas sumergidas; en cautiverio no acepta alimento.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Sin espinas descritas en la ficha de Sernapesca; FishBase sin dato de peligro."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Nematogenys-inermis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño de FishBase y Sernapesca (2 fuentes); dieta de la ficha oficial de Sernapesca 2012.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Nematogenys_inermis.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/9/90/Nematogenys_inermis.jpg",
+    "autor": "J. H. Richard (Contributions to the Fauna of Chile, 1858)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/bagre-grande.jpg",
+    "comentario": "Lámina antigua de un pez entero de costado."
+   },
+   "nombres_chile": [
+    "Bagre",
+    "Bagre grande"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagre-camposensis",
+   "scientific": "Diplomystes camposensis",
+   "name": {
+    "es": "Bagre",
+    "en": "Sin nombre inglés usual",
+    "pt": "Diplomystes camposensis"
+   },
+   "size": "FishBase: hasta 25 cm de largo total.",
+   "diet": "Los adultos del género Diplomystes son carnívoros: comen crustáceos del género Aegla (pancoras), larvas y adultos de insectos y lombrices (ficha de Sernapesca 2012, sobre el género).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico con una espina ósea aserrada en la primera dorsal y en las pectorales (ficha de Sernapesca sobre el género): agarrarlo con cuidado."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Diplomystes-camposensis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño de FishBase (en Chile, región de Valdivia). La dieta es del género, no de esta especie. En la ficha de Sernapesca figura con la grafía «campoensis». Sin foto libre: no hay archivos en Commons ni observaciones en iNaturalist. Ojo con los nombres: D. camposensis es «bagre» en el decreto.",
+   "nombres_chile": [
+    "Bagre",
+    "Bagre tollo"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "tollo-chilensis",
+   "scientific": "Diplomystes chilensis",
+   "name": {
+    "es": "Tollo de agua dulce",
+    "en": "Sin nombre inglés usual",
+    "pt": "Diplomystes chilensis"
+   },
+   "size": "FishBase: hasta 23 cm de largo total.",
+   "diet": "Come crustáceos, insectos y lombrices (ficha de Sernapesca 2012). Vive en ríos y lagos, en fondos de roca y fango con mucha materia orgánica, también en ríos con fuerte corriente de la zona central.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico con una espina ósea aserrada en la primera dorsal y en las pectorales (ficha de Sernapesca sobre el género): agarrarlo con cuidado."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Diplomystes-chilensis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño de FishBase (ríos cerca de Valparaíso y Santiago); dieta de la ficha oficial de Sernapesca. Sin foto libre: no hay archivos en Commons ni observaciones en iNaturalist. Nombre: según el decreto D. chilensis es «tollo de agua dulce».",
+   "nombres_chile": [
+    "Tollo de agua dulce",
+    "Tollo"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "tollo-nahuelbuta",
+   "scientific": "Diplomystes nahuelbutaensis",
+   "name": {
+    "es": "Tollo",
+    "en": "Sin nombre inglés usual",
+    "pt": "Diplomystes nahuelbutaensis"
+   },
+   "size": "FishBase: hasta 26 cm de largo total.",
+   "diet": "Los adultos son carnívoros: crustáceos del género Aegla, larvas y adultos de insectos y lombrices (ficha de Sernapesca 2012, sobre el género). Los adultos viven en aguas más rápidas y profundas; los juveniles, en las orillas más calmas.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico con una espina ósea aserrada en la primera dorsal y en las pectorales (ficha de Sernapesca): agarrarlo con cuidado."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Diplomystes-nahuelbutaensis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño de FishBase (cuencas del Biobío y del Loncomilla); dieta de la ficha de Sernapesca (oficial). Nombre: según el decreto D. nahuelbutaensis es «tollo» (Sernapesca 2012 lo llama «tollo, bagre»).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Diplomystes_nahuelbutaensis_head_02.png",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Diplomystes_nahuelbutaensis_head_02.png",
+    "autor": "Pablo Reyes Lobao-Tello",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/tollo-nahuelbuta.png",
+    "comentario": "Pez entero de costado en el río Maule, bajo el agua (el archivo se llama «head 02» pero muestra el cuerpo entero); baja resolución (600x450)."
+   },
+   "nombres_chile": [
+    "Tollo",
+    "Bagre",
+    "Tollo de agua dulce"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "carmelita",
+   "scientific": "Percilia gillissi",
+   "name": {
+    "es": "Carmelita",
+    "en": "Sin nombre inglés usual",
+    "pt": "Percilia gillissi"
+   },
+   "size": "FishBase: hasta 9 cm de largo total.",
+   "diet": "Se alimenta de invertebrados del fondo (Wikipedia en inglés). Para el género, la ficha de Sernapesca habla de insectos y pequeños crustáceos. Vive en aguas frías, rápidas y muy oxigenadas.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico e inofensivo (sin dato de peligro en FishBase)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Percilia-gillissi.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "wikipedia-en",
+     "url": "https://en.wikipedia.org/wiki/Percilia_gillissi",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño de FishBase; dieta de Wikipedia (no oficial) y de la ficha de Sernapesca de P. irwini, el pariente del mismo género (sin confirmar para esta especie).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Percilia_gillissi.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Percilia_gillissi.jpg",
+    "autor": "J. H. Richard (Contributions to the Fauna of Chile, 1858)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/carmelita.jpg",
+    "comentario": "Lámina antigua de un pez entero de costado."
+   },
+   "nombres_chile": [
+    "Carmelita",
+    "Coloradita",
+    "Truchecita"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "carmelita-concepcion",
+   "scientific": "Percilia irwini",
+   "name": {
+    "es": "Carmelita de Concepción",
+    "en": "Sin nombre inglés usual",
+    "pt": "Percilia irwini"
+   },
+   "size": "FishBase: hasta 9,6 cm de largo total; edad máxima de 4 años. Sernapesca: no pasa los 10 cm, promedio de 5 a 6 cm.",
+   "diet": "Come sobre todo insectos y pequeños crustáceos (ficha de Sernapesca 2012). Nada bien pero hace trechos cortos y se posa sobre el fondo y las plantas.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico e inofensivo (sin dato de peligro en FishBase)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Percilia-irwini.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño confirmado por 2 fuentes (FishBase y Sernapesca); dieta de la ficha oficial.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Percilia_irwini.png",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/2/24/Percilia_irwini.png",
+    "autor": "Pablo R. Reyes Lobao-Tello",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/carmelita-concepcion.png",
+    "comentario": "Pez entero de costado en el río Biobío, bajo el agua; baja resolución (600x450)."
+   },
+   "nombres_chile": [
+    "Carmelita de Concepción"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "cauque-maule",
+   "scientific": "Odontesthes mauleanum",
+   "name": {
+    "es": "Cauque del Maule",
+    "en": "Sin nombre inglés usual",
+    "pt": "Odontesthes mauleanum"
+   },
+   "size": "FishBase: hasta 30,5 cm de largo total; Sernapesca habla de ejemplares de 30 cm y hasta 8 años.",
+   "diet": "Come pequeños invertebrados: larvas de insectos acuáticos, lombrices, crustáceos y huevos de peces; en los estuarios predomina el plancton (ficha de Sernapesca 2012). Anda en cardúmenes en ríos hondos, remansos y lagos.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez de boca chica sin espinas peligrosas conocidas; FishBase sin dato de peligro."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Odontesthes-mauleanum.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño confirmado por 2 fuentes (FishBase, Sernapesca). El párrafo de dieta del PDF de Sernapesca aparece separado del título de la ficha; se asignó por el orden del documento y por el tamaño de 30 cm (confianza media). Sin foto libre: no hay archivos en Commons ni observaciones en iNaturalist (la imagen que cita Wikipedia en inglés es de otra especie).",
+   "nombres_chile": [
+    "Cauque del Maule",
+    "Pejerrey de río",
+    "Cauque"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "cauque-norte",
+   "scientific": "Odontesthes brevianalis",
+   "name": {
+    "es": "Cauque del norte",
+    "en": "Sin nombre inglés usual",
+    "pt": "Odontesthes brevianalis"
+   },
+   "size": "FishBase: hasta 11,2 cm de largo estándar.",
+   "diet": "Sin dato de dieta en la ficha de Sernapesca ni en FishBase. Los Odontesthes jóvenes suelen comer plancton y los adultos algo más grande, pero eso es del género (sin confirmar).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Pez chico e inofensivo (sin dato de peligro en FishBase)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Odontesthes-brevianalis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño de FishBase. Vive en estuarios y lagunas costeras, de La Serena a Chiloé; tolera agua salobre (Sernapesca). Dieta: sin dato. Sin foto libre: no hay archivos en Commons ni observaciones en iNaturalist.",
+   "nombres_chile": [
+    "Cauque del norte",
+    "Pejerrey de cola corta"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagrecito-bullockia",
+   "scientific": "Bullockia maldonadoi",
+   "name": {
+    "es": "Bagrecito",
+    "en": "sin nombre inglés usual",
+    "pt": "Bullockia maldonadoi"
+   },
+   "size": "FishBase: hasta 5,7 cm de largo estándar. Es el bagrecito más chico de la lista.",
+   "diet": "Come en el fondo: larvas de insectos acuáticos, anfípodos y ácaros; en el estómago predomina detrito (Sernapesca, ficha de especies protegidas).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Bullockia-maldonadoi.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta: FishBase y ficha de Sernapesca. Dónde vive (confirmado por las dos): endémico de Chile, ríos de la zona del Biobío al Cautín (VIII a IX Región), incluidos Andalién y esteros de Nahuelbuta; hábitat de fondo con limo, arena, gravilla y bolones. Foto de Commons (CC BY 3.0, 'Río Itata'), identificada en la categoría de la especie. Los bagrecitos (Trichomycterus) son parecidos entre sí; la identificación se apoya en la cuenca donde vive.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Bullockia_maldonadoi.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Bullockia_maldonadoi.jpg",
+    "autor": "Johannes Sch (Wikimedia Commons)",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/bagrecito-bullockia.jpg",
+    "comentario": "Pez entero visto desde arriba/de costado, en agua clara, con manchas en el cuerpo y las tres barbillas."
+   },
+   "nombres_chile": [
+    "Bagrecito",
+    "Bagre"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagrecito-areolatus",
+   "scientific": "Trichomycterus areolatus",
+   "name": {
+    "es": "Bagrecito",
+    "en": "sin nombre inglés usual",
+    "pt": "Trichomycterus areolatus"
+   },
+   "size": "FishBase: hasta 17,6 cm de largo total; la ficha de Sernapesca dice que llega a unos 15 cm.",
+   "diet": "Carnívoro de fondo: crustáceos, larvas de insectos y otros invertebrados que encuentra bajo las piedras (Sernapesca).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Trichomycterus-areolatus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño: FishBase y Sernapesca (confirmado, con 17,6 vs 15 cm). Dónde vive: ríos de la vertiente del Pacífico de Chile, entre Coquimbo y Los Lagos (Sernapesca; FishBase: zona central); en aguas rápidas y frías bajo bolones, y en orillas arenosas de lagos con afluentes. Foto: lámina antigua de dominio público (Commons, categoría de la especie); hay otra foto CC BY 3.0 (Pablo Reyes Lobao-Tello) pero es de frente y borrosa (queda en orig/bagrecito-areolatus-alt-ccby-frontal.jpg). Los bagrecitos (Trichomycterus) son parecidos entre sí; la identificación se apoya en la cuenca donde vive.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Trichomycterus_areolatus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/9/92/Trichomycterus_areolatus.jpg",
+    "autor": "J. H. Richard (lámina de 1858)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/bagrecito-areolatus.jpg",
+    "comentario": "Lámina antigua: pez entero de costado, con barbillas y manchas oscuras."
+   },
+   "nombres_chile": [
+    "Bagrecito",
+    "Bagre"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagrecito-chiltoni",
+   "scientific": "Trichomycterus chiltoni",
+   "name": {
+    "es": "Bagrecito",
+    "en": "sin nombre inglés usual",
+    "pt": "Trichomycterus chiltoni"
+   },
+   "size": "FishBase: hasta 17 cm (tipo de largo sin aclarar).",
+   "diet": "Come en el fondo: se alimenta de insectos y a veces actúa como depredador, según la ficha de Sernapesca para el género en esa zona.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Trichomycterus-chiltoni.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño: FishBase. Dónde vive: ríos del oeste de la zona centro-sur, de Concepción (36°49'S) a Osorno (40°34'S) según Sernapesca; comparte cuenca con T. areolatus en el Biobío. La dieta de la ficha de Sernapesca describe el género, no medidas propias de esta especie (sin confirmar para esta especie). Foto: no hay en Commons (sin categoría ni archivos) ni en iNaturalist (0 observaciones grado investigación). Los bagrecitos (Trichomycterus) son parecidos entre sí; la identificación se apoya en la cuenca donde vive.",
+   "nombres_chile": [
+    "Bagrecito",
+    "Bagre"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagrecito-rivulatus",
+   "scientific": "Trichomycterus rivulatus",
+   "name": {
+    "es": "Bagrecito",
+    "en": "sin nombre inglés usual",
+    "pt": "Trichomycterus rivulatus"
+   },
+   "size": "FishBase: hasta 37,4 cm de largo total (el mayor del género en la lista).",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Trichomycterus-rivulatus.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente). Dónde vive: lagos y arroyos altos de los Andes centrales (Titicaca, Poopó), desde el lago Junín en Perú hasta la región de Tarapacá en Chile; en Chile es un pez del altiplano del norte. Foto: lámina de Castelnau (dominio público) en Commons, categoría de la especie. Los bagrecitos (Trichomycterus) son parecidos entre sí; la identificación se apoya en la cuenca donde vive.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Trichomycterus_rivulatus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Trichomycterus_rivulatus.jpg",
+    "autor": "François-Louis Laporte de Castelnau (lámina antigua)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/bagrecito-rivulatus.jpg",
+    "comentario": "Lámina antigua: pez entero de costado."
+   },
+   "nombres_chile": [
+    "Bagrecito"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagrecito-chungaraensis",
+   "scientific": "Trichomycterus chungaraensis",
+   "name": {
+    "es": "Bagrecito",
+    "en": "sin nombre inglés usual",
+    "pt": "Trichomycterus chungaraensis"
+   },
+   "size": "FishBase: hasta 12 cm (tipo de largo sin aclarar).",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Trichomycterus-chungaraensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente). Dónde vive: arroyos del lago Chungará, en el altiplano de Arica y Parinacota. Foto: no hay en Commons ni en iNaturalist (0 observaciones grado investigación). Los bagrecitos (Trichomycterus) son parecidos entre sí; la identificación se apoya en la cuenca donde vive.",
+   "nombres_chile": [
+    "Bagrecito"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bagrecito-laucaensis",
+   "scientific": "Trichomycterus laucaensis",
+   "name": {
+    "es": "Bagrecito",
+    "en": "sin nombre inglés usual",
+    "pt": "Trichomycterus laucaensis"
+   },
+   "size": "FishBase: hasta 14,1 cm (tipo de largo sin aclarar).",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Trichomycterus-laucaensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente). Dónde vive: cuenca del río Lauca, altiplano de Arica y Parinacota. Foto: no hay en Commons ni en iNaturalist (0 observaciones grado investigación). Los bagrecitos (Trichomycterus) son parecidos entre sí; la identificación se apoya en la cuenca donde vive.",
+   "nombres_chile": [
+    "Bagrecito"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "karachi-agassii",
+   "scientific": "Orestias agassii",
+   "name": {
+    "es": "Karachi",
+    "en": "sin nombre inglés usual",
+    "pt": "Orestias agassii"
+   },
+   "size": "FishBase: hasta 15 cm de largo estándar.",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Orestias-agassii.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente). Dónde vive: lagos andinos del sureste de Perú, este de Bolivia y norte de Chile, incluido el Titicaca y la alta cuenca amazónica; habita aguas de gran altura. No está en la ficha de Sernapesca. Foto: iNaturalist, grado investigación, CC BY, pero tomada en el lago Titicaca (Perú, isla de los Uros), no en Chile; muestra peces de la especie sobre una red, no es una foto limpia. Los karachis (Orestias) son peces del altiplano andino, parecidos entre sí; el nombre de la especie se asocia con la laguna o el río donde vive.",
+   "foto": {
+    "pagina": "https://www.inaturalist.org/observations/324609479",
+    "descarga": "https://inaturalist-open-data.s3.amazonaws.com/photos/587564655/original.jpg",
+    "autor": "Michal Honskus (iNaturalist, usuario jolinarm)",
+    "licencia": "CC BY 4.0 (iNaturalist indica CC BY)",
+    "archivo_local": "orig/karachi-agassii.jpg",
+    "comentario": "Varios peces (el grande en primer plano) sobre una red de totora, de costado; observación grado investigación en el lago Titicaca."
+   },
+   "nombres_chile": [
+    "Karachi"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "karachi-ascotanensis",
+   "scientific": "Orestias ascotanensis",
+   "name": {
+    "es": "Karachi",
+    "en": "sin nombre inglés usual",
+    "pt": "Orestias ascotanensis"
+   },
+   "size": "FishBase: hasta 7,5 cm de largo total.",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Orestias-ascotanensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente, sin confirmar). Dónde vive: laguna/salar de Ascotán (Antofagasta). Especie de distribución muy chica. Foto: en iNaturalist hay una sola observación grado investigación (CC BY, Nor Lípez, Bolivia, 2025) fuera del área conocida de la especie (FishBase: solo Ascotán, Chile); no la usé por dudas de identidad. En Commons no hay. Los karachis (Orestias) son peces del altiplano andino, parecidos entre sí; el nombre de la especie se asocia con la laguna o el río donde vive.",
+   "nombres_chile": [
+    "Karachi"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "karachi-chungarensis",
+   "scientific": "Orestias chungarensis",
+   "name": {
+    "es": "Karachi",
+    "en": "sin nombre inglés usual",
+    "pt": "Orestias chungarensis"
+   },
+   "size": "FishBase: hasta 7,0 cm de largo total.",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Orestias-chungarensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente, sin confirmar). Dónde vive: lago Chungará (Arica y Parinacota). Especie de distribución muy chica. Foto: no hay en Commons (sin categoría) y en iNaturalist tampoco hay una observación confiable de Chile. Los karachis (Orestias) son peces del altiplano andino, parecidos entre sí; el nombre de la especie se asocia con la laguna o el río donde vive.",
+   "nombres_chile": [
+    "Karachi"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "karachi-laucaensis",
+   "scientific": "Orestias laucaensis",
+   "name": {
+    "es": "Karachi",
+    "en": "sin nombre inglés usual",
+    "pt": "Orestias laucaensis"
+   },
+   "size": "FishBase: hasta 11,0 cm de largo total.",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Orestias-laucaensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente, sin confirmar). Dónde vive: cuenca del río Lauca (Arica y Parinacota). Especie de distribución muy chica. Foto: no hay en Commons (sin categoría) y en iNaturalist tampoco hay una observación confiable de Chile. Los karachis (Orestias) son peces del altiplano andino, parecidos entre sí; el nombre de la especie se asocia con la laguna o el río donde vive.",
+   "nombres_chile": [
+    "Karachi"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "karachi-parinacotensis",
+   "scientific": "Orestias parinacotensis",
+   "name": {
+    "es": "Karachi",
+    "en": "sin nombre inglés usual",
+    "pt": "Orestias parinacotensis"
+   },
+   "size": "FishBase: hasta 8,5 cm de largo total.",
+   "diet": "Sin dato en las fuentes consultadas (FishBase no trae dieta para esta especie).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Orestias-parinacotensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y distribución: FishBase (una sola fuente, sin confirmar). Dónde vive: río Parinacota y vertiente del Pacífico del norte de Chile. Especie de distribución muy chica. Foto: no hay en Commons (sin categoría) y en iNaturalist tampoco hay una observación confiable de Chile. Los karachis (Orestias) son peces del altiplano andino, parecidos entre sí; el nombre de la especie se asocia con la laguna o el río donde vive.",
+   "nombres_chile": [
+    "Karachi"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "pejerrey-semotilus",
+   "scientific": "Basilichthys semotilus",
+   "name": {
+    "es": "Pejerrey del Loa",
+    "en": "sin nombre inglés usual",
+    "pt": "Basilichthys semotilus"
+   },
+   "size": "FishBase: lista solo 3,2 cm (dato que parece de ejemplares chicos y está marcado sin tipo de largo; no sirve como máximo). La ficha de Sernapesca no da tamaño.",
+   "diet": "Los jóvenes comen plancton y, a medida que crecen, más microcrustáceos, algas filamentosas y restos de plantas; los adultos son omnívoros: plantas, insectos y larvas de otros peces (Sernapesca).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Basilichthys-semotilus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Dónde vive (Sernapesca): de Perú hasta la región de Antofagasta; en Chile en el altiplano, el salar de Huasco y los ríos Isluga, Collacagua, Loa y Codpa; corrientes oxigenadas con fondos rocosos y plantas acuáticas. FishBase: ríos de la vertiente pacífica de los Andes peruanos, por sobre 2000 m. Tamaño: sin dato confiable (FishBase 3,2 cm dudoso). Foto: no hay en Commons ni en iNaturalist. Los pejerreyes nativos de Chile (Basilichthys) son parientes de los pejerreyes pescables, pero estos están protegidos.",
+   "nombres_chile": [
+    "Pejerrey",
+    "Pejerrey del Loa"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "pejerrey-norte",
+   "scientific": "Basilichthys microlepidotus",
+   "name": {
+    "es": "Pejerrey del norte",
+    "en": "sin nombre inglés usual",
+    "pt": "Basilichthys microlepidotus"
+   },
+   "size": "FishBase: hasta 31 cm; peso máximo publicado unos 220 g. Sernapesca dice que puede pasar el kilo y rondar 40 cm (las dos fuentes no coinciden).",
+   "diet": "Los jóvenes comen plancton; los adultos suman otros alimentos (el texto de Sernapesca está cortado en la copia que se leyó). Vive entre vegetación acuática, en agua limpia y oxigenada (Sernapesca).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Basilichthys-microlepidotus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Dónde vive: de Atacama (río Huasco) a Valparaíso, solo en la vertiente chilena (FishBase y Sernapesca coinciden); aguas poco profundas (más de 40 cm), claras y con plantas. Tamaño: contradicción entre FishBase y Sernapesca, se muestran las dos. Foto: lámina antigua de dominio público (Commons, categoría de la especie); hay también una foto iNaturalist CC BY (Cautín) no usada. Los pejerreyes nativos de Chile (Basilichthys) son parientes de los pejerreyes pescables, pero estos están protegidos.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Basilichthys_microlepidotus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Basilichthys_microlepidotus.jpg",
+    "autor": "J. H. Richard (lámina de 1858)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/pejerrey-norte.jpg",
+    "comentario": "Lámina antigua: pez entero de costado."
+   },
+   "nombres_chile": [
+    "Pejerrey del norte",
+    "Pejerrey del norte chico",
+    "Cauque",
+    "Pejerrey de escama chica"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "pocha-pisciculus",
+   "scientific": "Cheirodon pisciculus",
+   "name": {
+    "es": "Pocha",
+    "en": "sin nombre inglés usual",
+    "pt": "Cheirodon pisciculus"
+   },
+   "size": "FishBase: hasta 5,5 cm de largo estándar; Sernapesca cita un máximo registrado de 6,8 cm de largo total.",
+   "diet": "Comen de todo lo pequeño: microalgas que crecen sobre las rocas, microcrustáceos e insectos chicos (Sernapesca, ficha del género). Forman cardúmenes cerca de la superficie.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Cheirodon-pisciculus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Dónde vive (FishBase y Sernapesca coinciden): zona central de Chile, de los ríos Huasco y Aconcagua al Maipo; aguas quietas cerca de la orilla con mucha vegetación. Foto: lámina antigua de dominio público (Commons, categoría de la especie). Las pochas (Cheirodon) son peces chicos y muy parecidos; se distinguen por la zona donde viven.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Cheirodon_pisciculus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/6/69/Cheirodon_pisciculus.jpg",
+    "autor": "J. H. Richard (lámina de 1858)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/pocha-pisciculus.jpg",
+    "comentario": "Lámina antigua: pez entero de costado."
+   },
+   "nombres_chile": [
+    "Pocha"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "pocha-galusdae",
+   "scientific": "Cheirodon galusdae",
+   "name": {
+    "es": "Pocha de Los Lagos",
+    "en": "sin nombre inglés usual",
+    "pt": "Cheirodon galusdae"
+   },
+   "size": "FishBase: hasta 5,9 cm de largo estándar; Sernapesca dice unos 6 cm.",
+   "diet": "Comen de todo lo pequeño: microalgas que crecen sobre las rocas, microcrustáceos e insectos chicos (Sernapesca, ficha del género).",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Cheirodon-galusdae.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Dónde vive: Sernapesca la ubica entre el Maule y La Araucanía (ríos Maule, Loncomilla, Biobío, Cautín, Andalién), intermedia entre las pochas del centro y del sur; FishBase dice 'zona media de Chile'. Foto: iNaturalist, grado investigación, CC BY, Río Boldo (Araucanía). Las pochas (Cheirodon) son peces chicos y muy parecidos; se distinguen por la zona donde viven.",
+   "foto": {
+    "pagina": "https://www.inaturalist.org/observations/133422742",
+    "descarga": "https://inaturalist-open-data.s3.amazonaws.com/photos/227257242/original.jpg",
+    "autor": "Katherin Solis-Lufí (iNaturalist)",
+    "licencia": "CC BY 4.0 (iNaturalist indica CC BY)",
+    "archivo_local": "orig/pocha-galusdae.jpg",
+    "comentario": "Un ejemplar entero de costado sobre fondo claro; observación grado investigación (Toltén, Araucanía)."
+   },
+   "nombres_chile": [
+    "Pocha",
+    "Pocha de los lagos"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "pocha-australe",
+   "scientific": "Cheirodon australe",
+   "name": {
+    "es": "Pocha del sur",
+    "en": "sin nombre inglés usual",
+    "pt": "Cheirodon australe"
+   },
+   "size": "FishBase: hasta 6,5 cm de largo total; Sernapesca: hasta 7 cm.",
+   "diet": "Comen de todo lo pequeño: microalgas que crecen sobre las rocas, microcrustáceos e insectos chicos (Sernapesca, ficha del género). Es de hábitos pelágicos y vive en pozones con vegetación, lagunas y charcas permanentes.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Cheirodon-australe.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Dónde vive: sur de Chile, de Valdivia a Chiloé según Sernapesca; FishBase da la vertiente del Pacífico del sur. En Commons e iNaturalist figura como 'Cheirodon australis' (mismo pez). Foto: Commons, tomada de iNaturalist (Llanquihue), CC BY 4.0. Las pochas (Cheirodon) son peces chicos y muy parecidos; se distinguen por la zona donde viven.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Cheirodon_australis.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/7/72/Cheirodon_australis.jpg",
+    "autor": "Inao Vasquez",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/pocha-australe.jpg",
+    "comentario": "Tres ejemplares de costado dentro de un frasco con agua; observación iNaturalist 71574017 (grado investigación)."
+   },
+   "nombres_chile": [
+    "Pocha del sur",
+    "Pocha"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "pochita",
+   "scientific": "Cheirodon kiliani",
+   "name": {
+    "es": "Pocha (pochita)",
+    "en": "sin nombre inglés usual",
+    "pt": "Cheirodon kiliani"
+   },
+   "size": "FishBase: hasta 3,0 cm de largo estándar; Sernapesca: máximo 3,96 cm de largo total. Es la más chica de las pochas.",
+   "diet": "Comen de todo lo pequeño: microalgas que crecen sobre las rocas, microcrustáceos e insectos chicos (Sernapesca, ficha del género). Se la encontró en charcas y pozones junto a C. australe.",
+   "baits": {
+    "natural": [],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "continental"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "Bajo: pez chico e inofensivo (FishBase: inofensivo)"
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Cheirodon-kiliani.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-protegidas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_1_especies_dulceacuicolas_protegidas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Dónde vive: Cordillera de la Costa, del lago Lanalhue (norte) al río Calle Calle (sur) en FishBase y Sernapesca; la ficha de Sernapesca tiene un párrafo contradictorio (dice 'X Región' y 'Maule a Araucanía'), por eso la distribución exacta es sin confirmar. Foto: Commons, CC BY-SA 3.0, categoría de la especie. Las pochas (Cheirodon) son peces chicos y muy parecidos; se distinguen por la zona donde viven.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Cheirodon_kiliani.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Cheirodon_kiliani.jpg",
+    "autor": "Lycaon.cl (Wikimedia Commons)",
+    "licencia": "CC BY-SA 3.0",
+    "archivo_local": "orig/pochita.jpg",
+    "comentario": "Pez entero de costado."
+   },
+   "nombres_chile": [
+    "Pochita",
+    "Pocha"
+   ],
+   "protegida": true,
+   "bestSeason": "No se pesca: en Chile tiene veda extractiva total del 6-10-2026 al 5-10-2046 (Decreto Exento DEXE202600181 del Ministerio de Economía, Fomento y Turismo). Si pica, se devuelve vivo al agua enseguida."
+  },
+  {
+   "id": "bonito",
+   "scientific": "Sarda chiliensis",
+   "name": {
+    "es": "Bonito",
+    "en": "Eastern Pacific bonito",
+    "pt": "Sarda chiliensis"
+   },
+   "size": "FishBase: hasta 102 cm de largo total y 11,3 kg publicados; madura hacia los 47 cm. En la pesca recreativa suelen verse ejemplares mucho más chicos.",
+   "diet": "Pez de cardumen que vive cerca de la costa y se alimenta de peces chicos que andan en cardúmenes, calamares y camarones (FishBase). Los cardúmenes se forman por tamaño, y los más viejos se alejan más de la costa que los jóvenes.",
+   "baits": {
+    "natural": [
+     "anchoveta o sardina fresca, entera o en trozos (según su dieta)",
+     "tiras de calamar (según su dieta)",
+     "camarón pelado (según su dieta)"
+    ],
+    "lures": [
+     "cucharas y jigs metálicos plateados, de tamaño parecido a una anchoveta (según su dieta)",
+     "plumas o señuelos de curricán que imiten pez forraje (según su dieta)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Es un pez rápido y fuerte que patea mucho fuera del agua: sujetalo con un trapo mojado y sacá el anzuelo con alicate, sobre todo si el señuelo tiene anzuelos triples."
+   },
+   "survival": {
+    "baits": [
+     "Anchoveta, sardina o pejerrey de mar, enteros o en trozos",
+     "Tiras de calamar",
+     "Camarones o langostinos chicos"
+    ],
+    "tip": "Pasa en cardúmenes por la costa y por muelles y rompeolas; cuando entra un cardumen, pican varios seguidos. Es de carne firme y oscura: comelo fresco, asado o frito, y guardá lo que sobre bien frío porque la carne de los escómbridos se echa a perder rápido."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Sarda-chiliensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado en FishBase: tamaño, dieta y distribución (norte de Perú a Talcahuano, Chile). Sernapesca no tiene ficha de esta especie. Carnadas y señuelos: sin fuente específica, razonados según la dieta (confianza baja). Una búsqueda halló un estudio del norte de Chile sobre su dieta (Revista de Biología Marina y Oceanografía) que cita la anchoveta como presa principal, pero no se leyó el texto (sin confirmar). Ojo: para el Atlántico sudoccidental, el pariente Sarda sarda no está confirmado.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Sarda chiliensis California.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Sarda_chiliensis_California.jpg",
+    "autor": "ianmanning (observación de iNaturalist 9804556), vía Wikimedia Commons",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/bonito.jpg",
+    "comentario": "Bonito chico entero de costado, sostenido en la mano, en California (Pacífico norte). Sin fondo limpio. Foto de la misma especie según la categoría de Commons. No hay en Commons una foto chilena mejor con licencia libre."
+   },
+   "nombres_chile": [
+    "Bonito"
+   ]
+  },
+  {
+   "id": "sierra",
+   "scientific": "Thyrsites atun",
+   "name": {
+    "es": "Sierra",
+    "en": "Snoek (barracouta)",
+    "pt": "Thyrsites atun"
+   },
+   "size": "FishBase: hasta 200 cm de largo estándar (cifra muy alta), común 75 cm, peso máximo publicado 6 kg, hasta unos 10 años; madura a los 55 cm. Sernapesca da un máximo de 90 cm después de los 10 años. Las dos fuentes no coinciden: tomá lo común (60 a 90 cm) como referencia.",
+   "diet": "Come crustáceos que flotan en el agua (eufáusidos o krill), calamares y peces como anchoveta y sardina (FishBase y Sernapesca). Anda en cardúmenes cerca del fondo o a media agua, y de noche a veces sube a la superficie.",
+   "baits": {
+    "natural": [
+     "anchoveta o sardina fresca, entera o en trozos (según su dieta)",
+     "tiras de calamar (según su dieta)"
+    ],
+    "lures": [
+     "cucharas, jigs metálicos y plumas que imiten pez forraje, con la profundidad en el fondo o a media agua (según su dieta)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Es un depredador veloz de boca grande y cuerpo largo y angosto: sujetalo con trapo por detrás de la cabeza y sacá el anzuelo con alicate largo, sin meter los dedos en la boca (consejo general, sin fuente)."
+   },
+   "survival": {
+    "baits": [
+     "Anchoveta, sardina o pejerrey, enteros o en trozos",
+     "Tiras de calamar",
+     "Trozos de otro pescado fresco"
+    ],
+    "tip": "Vive en el Atlántico sur (Uruguay, Argentina, Tierra del Fuego) y en el Pacífico sudeste (Chile) en aguas frías: busca temperaturas entre 13 y 18 °C, así que se pesca en la zona fría del mar. Se pesca con línea de fondo o a media agua y con señuelos metálicos. Es buena fresca, frita o asada; se conserva bien ahumada."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Thyrsites-atun.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y ficha de Sernapesca): dieta y hábitat. Distribución: FishBase la da en Uruguay, Argentina y Tierra del Fuego, y Sernapesca en Chile (35 a 55 °S); sirve para los dos países. Contradicción de tamaño máximo (200 cm FishBase, 90 cm Sernapesca). Carnadas y señuelos sin fuente específica, razonados según la dieta (confianza baja).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Thyrsites atun, Barracouta or snake Mackerel.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/2/22/Thyrsites_atun%2C_Barracouta_or_snake_Mackerel.jpg",
+    "autor": "Brian Gratwicke",
+    "licencia": "CC BY 2.0",
+    "archivo_local": "orig/sierra.jpg",
+    "comentario": "Pez entero de costado sobre fondo negro (ejemplar comprado en Sudáfrica, rotulado «snoek»). Otras fotos de Commons de la especie muestran al pescador con el pez en la mano."
+   },
+   "nombres_chile": [
+    "Sierra",
+    "Barracuda"
+   ]
+  },
+  {
+   "id": "baunco",
+   "scientific": "Girella laevifrons",
+   "name": {
+    "es": "Baunco",
+    "en": "sin nombre inglés usual",
+    "pt": "Girella laevifrons"
+   },
+   "size": "FishBase: hasta 38,3 cm de largo total.",
+   "diet": "Omnívoro: come sobre todo moluscos chicos y algas (guía de TNC). Anda en grupos de 5 a 10 individuos en zonas rocosas con mucho oleaje y poca profundidad.",
+   "baits": {
+    "natural": [
+     "trozos de chorito o mejillón (según su dieta)",
+     "algas verdes frescas, en pedacitos (según su dieta)",
+     "camarón de roca o cangrejo chico, pelados (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Pez chico: agarralo con la mano mojada, firme. El peligro real es el oleaje en las rocas donde se pesca."
+   },
+   "survival": {
+    "baits": [
+     "Trozos de chorito, lapa o mejillón",
+     "Algas verdes frescas",
+     "Camarones o cangrejos chicos"
+    ],
+    "tip": "Pez de rocas de la orilla con olas: tirá la línea cerca de las algas, con la marea alta. Se come entero, frito o a la plancha."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Girella-laevifrons.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-librillo-peces-litorales-2020",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y guía TNC 2020): tamaño (FishBase) y dieta (TNC). Sernapesca no tiene ficha de baunco. Carnadas razonadas según la dieta, sin fuente de pesca (confianza baja); señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://www.inaturalist.org/observations/12716878",
+    "descarga": "https://inaturalist-open-data.s3.amazonaws.com/photos/18415730/original.jpg",
+    "autor": "cstobie (iNaturalist, observación 12716878, grado investigación, Camaná, Perú)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/baunco.jpg",
+    "comentario": "Pez entero de costado sobre arena, nítido. No está en Commons: viene directo de iNaturalist (https://www.inaturalist.org/observations/12716878). Las otras fotos con licencia libre de la especie son de peces en el agua, borrosas."
+   },
+   "nombres_chile": [
+    "Baunco",
+    "Alpargata"
+   ]
+  },
+  {
+   "id": "bilagay",
+   "scientific": "Cheilodactylus variegatus",
+   "name": {
+    "es": "Bilagay",
+    "en": "Peruvian morwong",
+    "pt": "Cheilodactylus variegatus"
+   },
+   "size": "FishBase: hasta 44 cm de largo total (cifra supuesta por el género) y 1 kg publicado; madura a los 24,6 cm. Sernapesca cita ejemplares de 13 a 43 cm y de 31 a 1.035 g.",
+   "diet": "Carnívoro con presas variadas: moluscos, crustáceos, gusanos poliquetos y equinodermos (Sernapesca). Anda en pequeños cardúmenes entre los bosques de algas huiro, hasta unos 20 m de profundidad.",
+   "baits": {
+    "natural": [
+     "trozos de chorito o mejillón (según su dieta)",
+     "camarón de roca o cangrejo chico (según su dieta)",
+     "lombriz de mar o poliqueto (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene una aleta dorsal con espinas (se ve en la foto): agarralo por el cuerpo con trapo mojado y bajá la aleta con la mano antes de sacar el anzuelo."
+   },
+   "survival": {
+    "baits": [
+     "Chorito, mejillón o lapa en trozos",
+     "Camarones o cangrejos chicos",
+     "Lombrices de mar"
+    ],
+    "tip": "Pez de rocas con algas cerca de la costa: tirá con línea de fondo pegado a los huirales o a las rocas con algas. Se come frito o al horno. No hay datos de épocas ni horarios con fuente."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Cheilodactylus-variegatus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y Sernapesca): tamaño, hábitat y dieta; FishBase marca el tamaño máximo como supuesto por el género. FishBase hoy la lista como Chirodactylus variegatus (Peruvian morwong); se mantiene el científico del cruce. Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Chaylodactylus variegatus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Chaylodactylus_variegatus.jpg",
+    "autor": "rguzman (foto tomada de FishBase), vía Wikimedia Commons",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/bilagay.jpg",
+    "comentario": "Pez entero de costado, fondo blanco, nítido (se ven las bandas oscuras y las aletas amarillas). Sin firma visible."
+   },
+   "nombres_chile": [
+    "Bilagay",
+    "Pintacha",
+    "Breca",
+    "Pintadilla"
+   ]
+  },
+  {
+   "id": "rollizo",
+   "scientific": "Pinguipes chilensis",
+   "name": {
+    "es": "Rollizo",
+    "en": "Chilean sandperch",
+    "pt": "Pinguipes chilensis"
+   },
+   "size": "FishBase: hasta 51 cm de largo total y 1,6 kg publicados. Sernapesca: ejemplares medidos de 21,5 a 49 cm y de 112 a 1.574 g, y dice que los adultos llegan a unos 80 cm. Las fuentes no coinciden en el máximo.",
+   "diet": "Come animales del fondo: crustáceos, moluscos, gusanos poliquetos, equinodermos (estrellas, erizos) y piure (Sernapesca). Vive pegado al fondo, entre el submareal poco profundo y los 100 m, y se refugia en grietas y cuevas durante parte del día.",
+   "baits": {
+    "natural": [
+     "trozos de chorito o mejillón (según su dieta)",
+     "cangrejo o camarón chico, pelado (según su dieta)",
+     "lombriz de mar o poliqueto (según su dieta)",
+     "trocito de piure (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene boca con dientes chicos y puntiagudos (se ven en la lámina): agarralo desde atrás de la cabeza y sacá el anzuelo con alicate."
+   },
+   "survival": {
+    "baits": [
+     "Chorito, mejillón o lapa en trozos",
+     "Cangrejos y camarones chicos",
+     "Lombrices de mar",
+     "Piure en trocitos"
+    ],
+    "tip": "Vive entre rocas y fondos de arena o fango, de Arica a Magallanes: la línea de fondo con anzuelo grande cerca de las rocas, de día. Se come frito o en caldillo; la carne es blanca."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Pinguipes-chilensis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y Sernapesca): hábitat, dieta y distribución (Tumbes, Perú, a Magallanes). Contradicción de tamaño máximo (51 cm FishBase, 80 cm Sernapesca). Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Pinguipes chilensis.png",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/0/05/Pinguipes_chilensis.png",
+    "autor": "Edit-pi (recorte y retoque de la lámina 16 de «Le Règne Animal», de Georges Cuvier, dominio público)",
+    "licencia": "CC0 1.0",
+    "archivo_local": "orig/rollizo.png",
+    "comentario": "Lámina antigua coloreada, pez entero de costado (rotulada «Le Pinguipes du Chili»). No hay foto con licencia libre mejor en Commons."
+   },
+   "nombres_chile": [
+    "Rollizo"
+   ]
+  },
+  {
+   "id": "roncacho",
+   "scientific": "Sciaena deliciosa",
+   "name": {
+    "es": "Roncacho",
+    "en": "Lorna drum",
+    "pt": "Sciaena deliciosa"
+   },
+   "size": "FishBase: hasta 46 cm de largo total; madura a los 23,9 cm.",
+   "diet": "Se alimenta sobre todo de animales del fondo: anfípodos, gusanos poliquetos y ofiuros, y en menor medida de peces como la sardina (Sernapesca). Vive sobre fondos de arena de la plataforma continental.",
+   "baits": {
+    "natural": [
+     "lombriz de mar o poliqueto (según su dieta)",
+     "camarón chico o pulga de mar (según su dieta)",
+     "trozos de sardina o anchoveta (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene en la aleta anal una espina gruesa (la segunda) que puede pinchar: agarralo por el cuerpo y sacá el anzuelo con cuidado."
+   },
+   "survival": {
+    "baits": [
+     "Lombrices de mar o poliquetos",
+     "Camarones chicos y pulgas de mar",
+     "Trozos de sardina o anchoveta"
+    ],
+    "tip": "Pez de fondos arenosos: línea de fondo desde playas o muelles. Es de carne apreciada; comelo fresco, frito o a la plancha. Su zona va desde el norte de Perú hasta Corral (Chile)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Sciaena-deliciosa.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y Sernapesca): tamaño, hábitat, dieta y distribución (Puerto Pizarro, Perú, a Corral, Chile). Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Lorna drum.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Lorna_drum.jpg",
+    "autor": "cstobie (iNaturalist, observación 106120328, grado investigación, Islay, Perú)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/roncacho.jpg",
+    "comentario": "Pez entero de costado, muerto sobre arena y enredado en una red (sin fondo limpio). Hay también una lámina de dominio público en Commons («Sciaena deliciosa.jpg», dibujo en blanco y negro del Museo Nacional de EE. UU.) por si se prefiere."
+   },
+   "nombres_chile": [
+    "Roncacho",
+    "Lorna"
+   ]
+  },
+  {
+   "id": "sargo-chileno",
+   "scientific": "Anisotremus scapularis",
+   "name": {
+    "es": "Sargo",
+    "en": "Peruvian grunt",
+    "pt": "Anisotremus scapularis"
+   },
+   "size": "FishBase: hasta 58 cm de largo total y 896 g publicados.",
+   "diet": "Come invertebrados del fondo y materia orgánica que flota (FishBase). Anda en cardúmenes chicos sobre rocas y fondos de arena entre 3 y 30 m de profundidad (Sernapesca); los jóvenes viven en las pozas de la marea.",
+   "baits": {
+    "natural": [
+     "trozos de chorito o mejillón (según su dieta)",
+     "camarón o cangrejo chico, pelado (según su dieta)",
+     "lombriz de mar o poliqueto (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene espinas en la aleta dorsal y la anal (se ven en la foto): agarralo por el cuerpo con trapo mojado."
+   },
+   "survival": {
+    "baits": [
+     "Chorito, mejillón o lapa en trozos",
+     "Camarones o cangrejos chicos",
+     "Lombrices de mar"
+    ],
+    "tip": "Pez de rocas y fondo de arena con buena corriente; también en las pozas de marea. Línea de fondo, ligera. Se come frito o al horno. Su zona va de Ecuador a Antofagasta, así que es de la costa norte."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Anisotremus-scapularis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y Sernapesca): hábitat, dieta y distribución (Manta, Ecuador, a Antofagasta). En Perú se lo llama «chita». Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Ejemplar de chita *Anisotrremus scapularis* en Puerto Quilca (Perú).jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Ejemplar_de_chita_%2AAnisotrremus_scapularis%2A_en_Puerto_Quilca_%28Per%C3%BA%29.jpg",
+    "autor": "Savicale (usuario de Wikimedia Commons)",
+    "licencia": "CC BY-SA 4.0",
+    "archivo_local": "orig/sargo-chileno.jpg",
+    "comentario": "Pez entero de costado sobre fondo blanco, con regla, nítido (Puerto Quilca, Perú)."
+   },
+   "nombres_chile": [
+    "Sargo"
+   ]
+  },
+  {
+   "id": "corvina-chilena",
+   "scientific": "Cilus gilberti",
+   "name": {
+    "es": "Corvina",
+    "en": "Corvina drum",
+    "pt": "Cilus gilberti"
+   },
+   "size": "FishBase: hasta 92 cm de largo total.",
+   "diet": "Se alimenta de peces chicos de la costa, como sardinas y anchovetas, y de invertebrados como la pulga de mar (Emerita analoga) y misidáceos que viven en las playas de arena (Sernapesca). Vive sobre fondos blandos de la costa.",
+   "baits": {
+    "natural": [
+     "pulga de mar, viva (según su dieta)",
+     "anchoveta o sardina fresca, en trozos (según su dieta)",
+     "camarón o lombriz de mar (según su dieta)"
+    ],
+    "lures": [
+     "señuelos (vinilos, cucharas) del tamaño y color de lo que come en la zona, con recuperación lenta (programa «A la pesca», canal 13)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene espinas en la aleta dorsal y pica fuerte al sacarla del agua: sujetala desde las agallas con trapo y usá alicate."
+   },
+   "survival": {
+    "baits": [
+     "Pulgas de mar",
+     "Anchoveta o sardina en trozos",
+     "Camarones y lombrices de mar"
+    ],
+    "tip": "Pez de playas de arena: cerca de la orilla, línea de fondo o spinning pesado con caña media a pesada. Es muy buena para comer (FishBase: «pescado de mesa de primera»). Acordate de que no es la corvina argentina (otras especies)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Cilus-gilberti.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "13cl-a-la-pesca-2023",
+     "url": "https://www.13.cl/c/programas/a-la-pesca/momentos/pesca-de-orilla-o-spining-ligero-nueva-tecnica-para-lanzar-el",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y Sernapesca): hábitat, dieta y distribución (bahía de Sechura, Perú, a Puerto Montt). FishBase la da en Perú y Chile (6 a 37 °S). La carnada de pulga de mar sale de la dieta (Sernapesca y un programa de TV chileno de pesca de orilla, el único que habla de equipo; sin confirmar como técnica). FishBase: estado en la Lista Roja de la UICN «datos insuficientes». Carnadas y señuelos: confianza baja.",
+   "foto": {
+    "pagina": "https://www.inaturalist.org/observations/106120330",
+    "descarga": "https://inaturalist-open-data.s3.amazonaws.com/photos/178210170/original.jpg",
+    "autor": "cstobie (iNaturalist, observación 106120330, grado investigación, Islay, Perú)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/corvina-chilena.jpg",
+    "comentario": "Ejemplar chico entero de costado, en la mano, sobre arena. No está en Commons: viene de iNaturalist (https://www.inaturalist.org/observations/106120330)."
+   },
+   "nombres_chile": [
+    "Corvina"
+   ]
+  },
+  {
+   "id": "lenguado-chileno",
+   "scientific": "Paralichthys adspersus",
+   "name": {
+    "es": "Lenguado",
+    "en": "Fine flounder",
+    "pt": "Paralichthys adspersus"
+   },
+   "size": "FishBase: hasta 70 cm de largo total; vive entre 1 y 35 m de profundidad. El parecido P. microps (lenguado de ojos chicos) llega a 41 cm y 798 g (FishBase).",
+   "diet": "Depredador de peces chicos: le gustan sobre todo los pejerreyes, y caza hasta el borde de la playa (Sernapesca, sobre el lenguado de ojos chicos). Vive echado en fondos blandos de arena.",
+   "baits": {
+    "natural": [
+     "pejerrey o anchoveta fresca, entera o en tiras (según su dieta)",
+     "tiras de calamar (según su dieta)",
+     "camarón pelado (según su dieta)"
+    ],
+    "lures": [
+     "vinilos o cucharas livianas arrastradas por el fondo, imitando un pez chico (según su dieta)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene boca con dientes (Sernapesca): sacá el anzuelo con alicate desde el costado de la boca, sin meter los dedos."
+   },
+   "survival": {
+    "baits": [
+     "Pejerrey, anchoveta o sardina fresca",
+     "Tiras de calamar",
+     "Camarones pelados"
+    ],
+    "tip": "Se esconde en la arena: pescalo con línea de fondo en playas y fondos de arena de poca profundidad, con el cebo apoyado en el fondo. Filetes blancos: fritos o a la plancha. No lo confundas con el lenguado de ojos chicos (P. microps), parecido pero más chico y con los ojos más separados."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Paralichthys-adspersus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Paralichthys-microps.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "FishBase: tamaño y hábitat de P. adspersus (Ecuador a Chile, 2°N a 46°S). La ficha de Sernapesca es la de «lenguado de ojos chicos» (P. microps, talla máxima 41 cm, Iquique al extremo austral, 10 a 40 m): se usó solo para la dieta de ambos, con duda (la ficha dice 41 cm y también 7 kg). Los dos son «lenguado» en Chile y se les aplican las mismas normas. Carnadas y señuelos razonados según la dieta (confianza baja).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Fine flounder.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Fine_flounder.jpg",
+    "autor": "Daniel Ore Villalba (foto de FishBase), vía Wikimedia Commons",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/lenguado-chileno.jpg",
+    "comentario": "Pez entero visto desde el lado de los ojos, fondo blanco, nítido (Commons la tiene en la categoría Paralichthys adspersus)."
+   },
+   "nombres_chile": [
+    "Lenguado",
+    "Lenguado común",
+    "Lenguado de ojos chicos (P. microps, parecido)"
+   ]
+  },
+  {
+   "id": "lenguado-ojo-grande",
+   "scientific": "Hippoglossina macrops",
+   "name": {
+    "es": "Lenguado de ojo grande",
+    "en": "Bigeye flounder",
+    "pt": "Hippoglossina macrops"
+   },
+   "size": "FishBase: longitud común 35 cm; vive entre 35 y 600 m, y lo normal es 251 a 300 m (estudio del norte de Chile).",
+   "diet": "Come langostinos de roca (Pleuroncodes monodon, Cervimunida johni) y camarón de aguas profundas (Heterocarpus reedi) (FishBase). Vive en fondos blandos.",
+   "baits": {
+    "natural": [
+     "trozos de langostino o camarón (según su dieta)",
+     "tiras de calamar o pescado fresco (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Pez plano de boca chica: agarralo por el cuerpo y sacá el anzuelo con cuidado."
+   },
+   "survival": {
+    "baits": [
+     "Trozos de langostino o camarón",
+     "Tiras de calamar o de pescado"
+    ],
+    "tip": "Vive profundo (por lo general más de 100 m): desde la costa es raro que pique, salvo en lugares donde el fondo baja rápido. Si se pesca, comelo fresco, frito o a la plancha. Sin datos de pesca con caña con fuente."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Hippoglossina-macrops.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Solo FishBase (una fuente no oficial): tamaño, profundidad y dieta (sin confirmar con una segunda fuente; Sernapesca no tiene ficha). FishBase dice que la distribución exacta no se conoce bien (de México a Chile). Que sea pescable con caña desde la costa o en bote es dudoso: vive profundo. Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato. Foto: no encontrada. En Commons no hay categoría de la especie; en iNaturalist hay 5 observaciones, y las de grado investigación tienen licencia NC o sin licencia libre (CC BY-NC o sin licencia), que no se pueden usar.",
+   "nombres_chile": [
+    "Lenguado de ojo grande"
+   ]
+  },
+  {
+   "id": "acha",
+   "scientific": "Medialuna ancietae",
+   "name": {
+    "es": "Acha",
+    "en": "sin nombre inglés usual",
+    "pt": "Medialuna ancietae"
+   },
+   "size": "Sernapesca: lo común es de 25 a 35 cm. FishBase: hasta 82,5 cm (hembra) y 15 kg publicados, sin referencia. Las dos fuentes no coinciden: tomá lo de Sernapesca como lo típico y lo de FishBase como máximo extremo.",
+   "diet": "Omnívoro: come algas verdes y crustáceos chicos (anfípodos) que viven entre los choritos (Sernapesca y guía de TNC). Vive muy cerca de la orilla, entre 1 y 2,5 m, en fondos rocosos con algas.",
+   "baits": {
+    "natural": [
+     "trozos de chorito o mejillón (según su dieta)",
+     "algas verdes frescas, en pedacitos (según su dieta)",
+     "camarón de roca o cangrejo chico (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Sin más dato de peligro: agarralo por el cuerpo con trapo mojado. Desde la orilla el riesgo es el oleaje en las rocas."
+   },
+   "survival": {
+    "baits": [
+     "Chorito o mejillón en trozos",
+     "Algas verdes frescas",
+     "Camarones o cangrejos chicos"
+    ],
+    "tip": "Pez de rocas pegado a la orilla, en menos de 3 m de agua: línea corta con anzuelo chico entre las algas y los choritos. Comé la carne fresca, a la plancha o al horno."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Medialuna-ancietae.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-librillo-peces-litorales-2020",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (Sernapesca y FishBase): distribución (Chimbote, Perú, a Antofagasta, Chile) y hábitat. La guía de TNC lo cita como omnívoro y como una de las tres especies de roca más amenazadas por la pesca. Contradicción de tamaño (82,5 cm FishBase, 25 a 35 cm Sernapesca). Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato. Foto: no encontrada. En Commons no hay archivos de la especie; en iNaturalist, las observaciones de grado investigación son todas CC BY-NC (no sirven) y la única con CC BY-SA es de grado «casual» (sin identificación confirmada) (observación 183398851).",
+   "nombres_chile": [
+    "Acha"
+   ]
+  },
+  {
+   "id": "pejeperro",
+   "scientific": "Semicossyphus darwini",
+   "name": {
+    "es": "Pejeperro",
+    "en": "Galápagos sheephead wrasse",
+    "pt": "Semicossyphus darwini"
+   },
+   "size": "FishBase: hasta 70 cm de largo total y 4 kg. Sernapesca: hasta unos 80 cm y pesos de 96 g a 8,4 kg. Las fuentes no coinciden en el máximo.",
+   "diet": "Carnívoro de rocas: come moluscos (chitones, almejas), crustáceos y erizos (Sernapesca). Sus dientes fuertes le permiten romper animales de concha dura (FishBase). Hay diferencias de color y tamaño entre machos y hembras.",
+   "baits": {
+    "natural": [
+     "lapa, chorito o almeja en trozos (según su dieta)",
+     "cangrejo o jaiba, entero o partido (según su dieta)",
+     "erizo en trozos (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "medio",
+    "text": "FishBase: inofensivo. Pero tiene 2 pares de caninos grandes y curvos adelante en cada mandíbula (Sernapesca), y los machos viejos son grandes y fuertes: no metas los dedos en la boca; sacá el anzuelo con alicate largo y agarralo por el cuerpo con trapo."
+   },
+   "survival": {
+    "baits": [
+     "Lapas, choritos o almejas en trozos",
+     "Cangrejos y jaibas",
+     "Erizo en trozos"
+    ],
+    "tip": "Vive entre rocas con huiros de la costa norte y centro: línea de fondo con anzuelo grande y carnada dura (lapa, cangrejo), al lado de las rocas. Carne blanca y buena: asada o en caldillo. Es un pez que vive muchos años (TNC), así que no abuses si no es una emergencia."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Semicossyphus-darwini.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-librillo-peces-litorales-2020",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y Sernapesca): dieta y tamaño. FishBase hoy la lista como Bodianus darwini; se mantiene el científico del cruce. Contradicción de distribución: FishBase (Ecuador a Perú central y Galápagos) y Sernapesca/TNC (de Huacho, Perú, a Golfo de Arauco o Valparaíso, Chile). El nivel «medio» de peligro es mío, por los caninos descritos por Sernapesca (FishBase dice «inofensivo»). Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Semicossyphus darwini - Peru.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/9/91/Semicossyphus_darwini_-_Peru.jpg",
+    "autor": "Yuri Hooker (Wikimedia Commons)",
+    "licencia": "CC BY-SA 3.0",
+    "archivo_local": "orig/pejeperro.jpg",
+    "comentario": "Pez entero de costado, fondo gris liso, nítido; macho adulto oscuro con la mancha amarilla detrás de la cabeza y mentón blanco (Perú). En Commons también hay una lámina de dominio público de Jenyns («Semicossyphus darwini.jpg»)."
+   },
+   "nombres_chile": [
+    "Pejeperro"
+   ]
+  },
+  {
+   "id": "vieja-negra",
+   "scientific": "Graus nigra",
+   "name": {
+    "es": "Vieja negra",
+    "en": "sin nombre inglés usual",
+    "pt": "Graus nigra"
+   },
+   "size": "FishBase: hasta 64,6 cm de largo total. Sernapesca: adultos de 50 a 60 cm; la ficha dice también que pesa más de 15 kg, dato dudoso para ese tamaño.",
+   "diet": "Come animales de roca: lapas, jaibas chicas, camarones, erizos negros y estrellas de mar (Sernapesca). Los jóvenes (10 a 13 cm) viven en la zona de marea y después pasan a las rocas con algas.",
+   "baits": {
+    "natural": [
+     "lapa o chorito en trozos (según su dieta)",
+     "jaiba o cangrejo chico, entero o partido (según su dieta)",
+     "camarón de roca o erizo (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene dientes anchos como incisivos (Sernapesca) y mucha fuerza: sujetala por el cuerpo con trapo y sacá el anzuelo con alicate. No metas los dedos en la boca."
+   },
+   "survival": {
+    "baits": [
+     "Lapas o choritos en trozos",
+     "Jaibas o cangrejos chicos",
+     "Camarones o erizo"
+    ],
+    "tip": "Vive en rocas profundas con huiros: línea gruesa con anzuelo grande y carnada dura (lapa, jaiba), en caletones y rocas de más de 10 m. Muy popular entre pescadores y buzos (FishBase). Comé la carne asada o en caldillo."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Graus-nigra.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "sernapesca-fichas-2012-marinas",
+     "url": "https://www.sernapesca.cl/app/uploads/2023/11/fichas_icticas_de_especies_para_la_pesca_recreativa_parte_3_especies_marinas.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Confirmado por dos fuentes (FishBase y Sernapesca): hábitat, dieta y distribución (Casma, Perú, a Concepción o Valdivia, Chile). Contradicción de peso (15 kg Sernapesca contra 64,6 cm de FishBase). Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Vieja o Mulata (Graus Nigra).JPG",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Vieja_o_Mulata_%28Graus_Nigra%29.JPG",
+    "autor": "Lawenai (Wikimedia Commons)",
+    "licencia": "CC BY-SA 4.0",
+    "archivo_local": "orig/vieja-negra.jpg",
+    "comentario": "Ejemplar grande entero de costado, apoyado en un camino; la imagen se ve girada (el pez se ve de lado con el fondo vertical). Sin fondo limpio."
+   },
+   "nombres_chile": [
+    "Vieja negra",
+    "Mulata"
+   ]
+  },
+  {
+   "id": "tollo-comun",
+   "scientific": "Mustelus whitneyi",
+   "name": {
+    "es": "Tollo común",
+    "en": "Humpback smooth-hound",
+    "pt": "Mustelus whitneyi"
+   },
+   "size": "FishBase: hasta 87 cm de largo total (hembra); al nacer mide unos 25 cm; 5 a 10 crías por camada.",
+   "diet": "Come cangrejos, camarones y peces óseos chicos (FishBase). Vive en el fondo de la plataforma continental, entre 16 y 211 m (lo normal 70 a 100 m), y prefiere fondos rocosos.",
+   "baits": {
+    "natural": [
+     "cangrejo o jaiba, entero o partido (según su dieta)",
+     "camarón o langostino pelado (según su dieta)",
+     "trozos de pescado fresco (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "medio",
+    "text": "Es un tiburón chico. FishBase lo da por inofensivo, pero igual puede morder y su piel áspera raspa la mano: sujetalo por detrás de las branquias y de la cola con guantes o trapo, nunca cerca de la boca, y usá alicate largo para sacar el anzuelo (consejo general, sin fuente)."
+   },
+   "survival": {
+    "baits": [
+     "Cangrejos o jaibas",
+     "Camarones o langostinos",
+     "Trozos de pescado fresco"
+    ],
+    "tip": "Vive en el fondo: línea de fondo con carnada de cangrejo o pescado, desde bote o desde rocas con fondo profundo. Como todo tiburón, hay que sangrarlo y limpiarlo enseguida, y cocinarlo bien: la carne de tiburón fresca puede dar olor a amoníaco y mal sabor si no se limpia (consejo general, sin fuente). Devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Mustelus-whitneyi.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Solo FishBase (una fuente no oficial): tamaño, hábitat, dieta y reproducción (sin confirmar con una segunda fuente; Sernapesca no tiene ficha). Distribución: Ecuador a sur de Chile. El nivel «medio» de peligro y los consejos de manejo y de limpieza son míos, sin fuente. Carnadas razonadas según la dieta (confianza baja). Señuelos: sin dato.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Mustelus whitneyi SI.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Mustelus_whitneyi_SI.jpg",
+    "autor": "D. Ross Robertson (Smithsonian Tropical Research Institute)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/tollo-comun.jpg",
+    "comentario": "Foto del pez entero de costado y de la boca por abajo, sobre fondo azul liso."
+   },
+   "nombres_chile": [
+    "Tollo",
+    "Tollo común"
+   ]
+  },
+  {
+   "id": "pejerrey-de-mar-pacifico",
+   "scientific": "Odontesthes regia",
+   "name": {
+    "es": "Pejerrey de mar",
+    "en": "Chilean silverside",
+    "pt": "Odontesthes regia"
+   },
+   "size": "FishBase: hasta 21 cm de largo estándar; en la costa se capturan sobre todo de 15 a 25 cm (OnWater, sin confirmar).",
+   "diet": "Vive en cardúmenes y come de día. Según FishBase se alimenta sobre todo de huevos de anchoveta; también crustáceos chicos y zooplancton (OnWater, sin confirmar).",
+   "bestSeason": "Todo el año; en verano (dic–mar) los cardúmenes se acercan más a la costa en el centro y sur (OnWater, sin confirmar).",
+   "baits": {
+    "natural": [
+     "trocitos de pescado o de pejerrey",
+     "camarón o crustáceo chico (según su dieta)"
+    ],
+    "lures": [
+     "sabiki con anzuelos chicos (n.º 8 a 12)",
+     "jigs diminutos lanzados al cardumen"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Pez chico y sin espinas peligrosas."
+   },
+   "survival": {
+    "baits": [
+     "Trocitos de pescado o de otro pejerrey",
+     "Crustáceos chicos de la orilla",
+     "Hilo con varios anzuelos chicos (tipo sabiki)"
+    ],
+    "tip": "Anda en cardúmenes cerca de la orilla, en playas calmas y desembocaduras: un hilo con varios anzuelos chicos puede traer varios de una vez. Devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Odontesthes-regia.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "onwater",
+     "url": "https://www.onwaterapp.com/cl/species/chilean-silverside-ar",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño, dieta y peligro: FishBase. Técnica de sabiki y época: una sola fuente no oficial (OnWater), sin confirmar. Carnadas naturales: razonadas según su dieta. Identidad: no se confunde con O. argentinensis (Argentina); es la especie del Pacífico.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Odontesthes_regia_-_Cristhoffer_Rodr%C3%ADguez_-_756147120.jpeg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/0/07/Odontesthes_regia_-_Cristhoffer_Rodr%C3%ADguez_-_756147120.jpeg",
+    "autor": "Cristhoffer Rodríguez (iNaturalist, vía Wikimedia Commons)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/pejerrey-de-mar-pacifico.jpg",
+    "comentario": "Pez entero, foto de campo en Chile. Alternativa en Commons: Odontesthes_regia.jpg (MaikolLobos, CC BY-SA 4.0)."
+   },
+   "nombres_chile": [
+    "pejerrey de mar",
+    "pejerrey"
+   ]
+  },
+  {
+   "id": "cabrilla-comun",
+   "scientific": "Paralabrax humeralis",
+   "name": {
+    "es": "Cabrilla común",
+    "en": "Peruvian rock seabass",
+    "pt": "Paralabrax humeralis"
+   },
+   "size": "FishBase: hasta 54,5 cm de largo total y 2,5 kg; madura hacia los 27 cm. Lo habitual en la pesca deportiva es de 25 a 40 cm (OnWater, sin confirmar).",
+   "diet": "Come sobre todo peces y algunos crustáceos, como el camarón de roca y los panchotes (guía de TNC Chile).",
+   "bestSeason": "En el norte se pesca todo el año; diciembre a marzo es la época más productiva por el mar calmo (OnWater, sin confirmar).",
+   "baits": {
+    "natural": [
+     "pescado cortado",
+     "calamar",
+     "lombriz de mar",
+     "camarón de roca (según su dieta)"
+    ],
+    "lures": [
+     "minnow o plug flotante-hundidor (se ve a una cabrilla prendida en uno en la foto de Commons)",
+     "jigs metálicos",
+     "shads de plástico blando, cerca del fondo y de las rocas"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Como otros peces de roca, tiene espinas en la aleta dorsal: agarralo con cuidado (precaución general)."
+   },
+   "survival": {
+    "baits": [
+     "Pescado cortado o calamar",
+     "Camarón o cangrejo chico de las rocas",
+     "Lombriz de mar"
+    ],
+    "tip": "Se queda junto a las rocas y al borde entre roca y arena: tirá la carnada al fondo, pegada a grietas y repisas. Vive en grupos, así que si pica una, probá en el mismo lugar. Devolvela si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Paralabrax-humeralis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-peces-litorales",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "onwater",
+     "url": "https://www.onwaterapp.com/cl/species/peruvian-rock-seabass-cl",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y peligro: FishBase. Dieta: guía de TNC Chile y FishBase (cardúmenes); carnadas y señuelos: OnWater, una sola fuente no oficial, sin confirmar. IMPORTANTE: el encargo decía Sebastes capensis, pero «cabrilla común» en Chile es Paralabrax humeralis (guía de TNC Chile, 2020, con la foto y el nombre; FishBase). FishBase pone a S. capensis en el Atlántico sudafricano; la cabrilla/cascajo chilena del género Sebastes es S. oculatus (también en TNC). Conviene revisar contra la ficha de Sernapesca antes de publicar.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Paralabrax_humeralis.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Paralabrax_humeralis.jpg",
+    "autor": "Pablo Reyes Lobao-Tello",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/cabrilla-comun.jpg",
+    "comentario": "Pez en el agua sacado con un señuelo, Mejillones (Antofagasta, Chile); no se ve entero de costado. Alternativa: Paralabrax_humeralis_704767832.jpg (Daniel Caridad, CC BY 4.0, Perú)."
+   },
+   "nombres_chile": [
+    "cabrilla",
+    "cabrilla española",
+    "cabrilla común"
+   ]
+  },
+  {
+   "id": "vieja-colorada",
+   "scientific": "Acanthistius pictus",
+   "name": {
+    "es": "Vieja colorada",
+    "en": "Brick seabass",
+    "pt": "Acanthistius pictus"
+   },
+   "size": "FishBase: hasta 47 cm de largo total (común 20 cm) y 1,9 kg.",
+   "diet": "Come principalmente camarón de roca (guía de TNC Chile, que la llama vieja tiuque); vive en grietas y cuevas de fondos rocosos.",
+   "baits": {
+    "natural": [
+     "camarón de roca o crustáceo chico (según su dieta)",
+     "trozo de pescado"
+    ],
+    "lures": [
+     "jig chico cerca del fondo rocoso"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene 11 espinas en la dorsal (FishBase): agarrala con cuidado."
+   },
+   "survival": {
+    "baits": [
+     "Camarón o cangrejo chico de las rocas",
+     "Trozo de pescado"
+    ],
+    "tip": "Se esconde en grietas y cuevas de la costa rocosa: probá con carnada al fondo, pegada a las rocas. Según TNC su población bajó en el centro-norte, así que devolvela si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Acanthistius-pictus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-peces-litorales",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y peligro: FishBase. Dieta: una sola guía (TNC Chile). Carnadas y señuelos razonados según la dieta, sin fuente de pesca (sin confirmar). Nombre «vieja colorada» tomado del cruce (Sernapesca); TNC la llama «vieja tiuque». Foto: sin foto libre verificada. En Commons no hay archivos de la especie; en iNaturalist solo hay observaciones con CC BY-SA «casual» (cautivas, de un mercado de Lima) cuya foto no pude confirmar como esta especie (parecía otra), y el resto son NC o sin licencia; se descartaron.",
+   "nombres_chile": [
+    "vieja colorada",
+    "vieja tiuque",
+    "vieja"
+   ]
+  },
+  {
+   "id": "congrio-colorado",
+   "scientific": "Genypterus chilensis",
+   "name": {
+    "es": "Congrio colorado",
+    "en": "Red cusk-eel",
+    "pt": "Genypterus chilensis"
+   },
+   "size": "FishBase: hasta 150 cm de largo estándar. Un estudio del FIP (2001-15) toma unos 60 cm como talla de referencia (sin confirmar).",
+   "diet": "Sin dato de FishBase. Vive sobre fondos rocosos de la plataforma profunda y el talud superior.",
+   "baits": {
+    "natural": [
+     "pescado cortado, graso (según otros congrios del fondo)",
+     "calamar entero"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "medio",
+    "text": "FishBase: inofensivo, pero es un pez largo, resbaloso y de boca grande con dientes (precaución general): agarralo con trapo o guante y cuidado con la boca."
+   },
+   "survival": {
+    "baits": [
+     "Pescado cortado",
+     "Calamar",
+     "Trozos de otros pescados del fondo"
+    ],
+    "tip": "Es de fondo y de agua más profunda, así que hace falta línea larga y plomada para llegar al fondo rocoso. Es un pez grande y comestible: aprovechá todo si es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Genypterus-chilensis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y hábitat: FishBase (profundo, 6°S–54°S). La carnada se dedujo de otras especies del género (sin confirmar): la fuente consultada (OnWater) era de otro congrio, G. blacodes, y no se usó. No se encontró dieta ni técnica de pesca recreativa. No confundir con el congrio dorado (G. blacodes).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Genypterus_chilensis.jpg",
+    "autor": "Javier Rubilar",
+    "licencia": "CC BY-SA 2.0",
+    "archivo_local": "orig/congrio-colorado.jpg",
+    "comentario": "Varios ejemplares colgados en un mercado de Santiago, en vertical; no es un pez entero de costado pero se ve la forma y el color. No se encontró mejor foto libre."
+   },
+   "nombres_chile": [
+    "congrio colorado",
+    "congrio"
+   ]
+  },
+  {
+   "id": "jurel",
+   "scientific": "Trachurus murphyi",
+   "name": {
+    "es": "Jurel",
+    "en": "Chilean jack mackerel",
+    "pt": "Trachurus murphyi"
+   },
+   "size": "FishBase: hasta 70 cm de largo total (común 45 cm de largo a la horquilla); vive hasta 16 años.",
+   "diet": "Come sobre todo larvas de peces y crustáceos chicos (FishBase); también zooplancton (OnWater).",
+   "bestSeason": "Enero a junio frente a Chile y Perú (OnWater, sin confirmar).",
+   "baits": {
+    "natural": [
+     "trocitos de pescado o de anchoveta",
+     "camarón chico (según su dieta)"
+    ],
+    "lures": [
+     "sabiki o plumas chicas",
+     "jig metálico chico"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene escudetes duros a lo largo de la línea lateral (característica del género): pueden raspar la mano."
+   },
+   "survival": {
+    "baits": [
+     "Trocitos de pescado",
+     "Camarón chico",
+     "Plumas o hilo con varios anzuelos"
+    ],
+    "tip": "Anda en cardúmenes de aguas abiertas y se acerca a la costa en ciertas épocas: si ves aves o peces chicos saltando, tirá un jig o un hilo con varios anzuelos. Se puede comer fresco; devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Trachurus-murphyi.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "onwater",
+     "url": "https://www.onwaterapp.com/cl/species/chilean-jack-mackerel-cl",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta: FishBase. Época: OnWater (una sola fuente no oficial; esa página dice además que no es pez deportivo, se pesca de forma comercial). Carnadas y señuelos: razonados según la dieta y el hábito de cardumen (sin confirmar). En Argentina el «jurel» es otra especie.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Trachurus_murphyi.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/1/15/Trachurus_murphyi.jpg",
+    "autor": "Kako H. Morita",
+    "licencia": "CC0 1.0",
+    "archivo_local": "orig/jurel.jpg",
+    "comentario": "Pez entero de costado, 1296 x 800 px."
+   },
+   "nombres_chile": [
+    "jurel"
+   ]
+  },
+  {
+   "id": "merluza-comun",
+   "scientific": "Merluccius gayi gayi",
+   "name": {
+    "es": "Merluza común",
+    "en": "South Pacific hake",
+    "pt": "Merluccius gayi"
+   },
+   "size": "FishBase (Merluccius gayi): hasta 87 cm de largo total; común 50 cm.",
+   "diet": "De noche sube a media agua a comer peces, calamares y eufáusidos (FishBase).",
+   "bestSeason": "Se acerca a la costa sur en verano y se va al norte y a mayor profundidad (200–500 m) en invierno y primavera (FishBase).",
+   "baits": {
+    "natural": [
+     "pescado cortado",
+     "calamar"
+    ],
+    "lures": [
+     "jigs de fondo o pirá con luz, bajados a profundidad (según su dieta)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene dientes finos y afilados en la boca (característica de las merluzas): cuidado al sacar el anzuelo."
+   },
+   "survival": {
+    "baits": [
+     "Pescado cortado",
+     "Calamar"
+    ],
+    "tip": "Vive sobre el fondo a 50–500 m, así que es difícil desde la orilla; tiene sentido solo desde un bote con línea larga y plomada, y de noche sube a media agua. Es un pez comestible: aprovechalo si es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Merluccius-gayi.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño, hábitat y dieta: FishBase para Merluccius gayi (la ficha no distingue la subespecie M. g. gayi, que es la de Chile; M. g. peruanus es la peruana). Carnadas y señuelos: razonados según la dieta, sin fuente de pesca (sin confirmar). En Argentina la merluza es Merluccius hubbsi.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Merluccius_gayi.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/4/49/Merluccius_gayi.jpg",
+    "autor": "Paul Louis Oudart sobre dibujo de Claudio Gay (lámina del siglo XIX)",
+    "licencia": "Dominio público",
+    "archivo_local": "orig/merluza-comun.jpg",
+    "comentario": "Lámina antigua de costado, 4925 x 1876 px; no se encontró foto libre."
+   },
+   "nombres_chile": [
+    "merluza común",
+    "merluza"
+   ]
+  },
+  {
+   "id": "cojinoba-del-norte",
+   "scientific": "Seriolella violacea",
+   "name": {
+    "es": "Cojinoba del norte",
+    "en": "Palm ruff",
+    "pt": "Seriolella violacea"
+   },
+   "size": "FishBase: hasta 65 cm de largo total (máximo estimado a partir del género, a confirmar) y común 35 cm.",
+   "diet": "Sin dato en FishBase. Es un pez de aguas abiertas.",
+   "baits": {
+    "natural": [
+     "pescado cortado",
+     "calamar"
+    ],
+    "lures": [
+     "jig metálico chico (sin confirmar)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo."
+   },
+   "survival": {
+    "baits": [
+     "Pescado cortado",
+     "Calamar"
+    ],
+    "tip": "Es de aguas abiertas, no de roca: desde la orilla es difícil. Si hay cardúmenes cerca de la costa, probá con un jig chico o carnada de pescado. Devolvela si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Seriolella-violacea.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "inaturalist",
+     "url": "https://www.inaturalist.org/observations/347001064",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y hábitat: FishBase (el máximo es estimado). No se encontró dieta, carnadas ni técnica de pesca: lo anotado es una suposición razonable (sin confirmar). Es pariente de la cojinoba del sur (S. porosa), que no es esta ficha.",
+   "foto": {
+    "pagina": "https://www.inaturalist.org/observations/347001064",
+    "descarga": "https://inaturalist-open-data.s3.amazonaws.com/photos/632620671/large.jpg",
+    "autor": "capacoscar (iNaturalist, observación 347001064, Lima, Perú, grado investigación)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/cojinoba-del-norte.jpg",
+    "comentario": "Pez entero en un cajón, algo oblicuo y con fondo naranja; no hay foto libre mejor (Commons no tiene fotos de la especie)."
+   },
+   "nombres_chile": [
+    "cojinoba del norte",
+    "cojinoba"
+   ]
+  },
+  {
+   "id": "cabinza",
+   "scientific": "Isacia conceptionis",
+   "name": {
+    "es": "Cabinza",
+    "en": "Cabinza grunt",
+    "pt": "Isacia conceptionis"
+   },
+   "size": "FishBase: máximo de 60 cm de largo total, pero ese valor se asumió igual al de la familia (dudoso); peso máximo publicado: 183 g.",
+   "diet": "Fondos de roca y de arena. Según FishBase come crustáceos chicos (isópodos, anfípodos), poliquetos y algas.",
+   "baits": {
+    "natural": [
+     "pedacitos de camarón o de cangrejo",
+     "poliquetos o lombriz de mar",
+     "trocitos de pescado (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo."
+   },
+   "survival": {
+    "baits": [
+     "Pedacitos de camarón o cangrejo",
+     "Lombrices de mar",
+     "Trozos de algas tiernas"
+    ],
+    "tip": "Vive entre 0 y 50 m, en fondos de arena y de roca cerca de la orilla: probá con anzuelo chico y carnada de crustáceo o lombriz, al fondo. Devolvela si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Isacia-conceptionis.html",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta: FishBase (el tamaño máximo es asumido y poco fiable; el peso publicado sugiere ejemplares chicos). Carnadas razonadas según la dieta, sin fuente de pesca (sin confirmar).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Isacia_conceptionis.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/8/86/Isacia_conceptionis.jpg",
+    "autor": "Oschmach",
+    "licencia": "CC BY-SA 3.0",
+    "archivo_local": "orig/cabinza.jpg",
+    "comentario": "Pez entero capturado en la bahía de Valparaíso, 980 x 416 px."
+   },
+   "nombres_chile": [
+    "cabinza"
+   ]
+  },
+  {
+   "id": "blanquillo",
+   "scientific": "Prolatilus jugularis",
+   "name": {
+    "es": "Blanquillo",
+    "en": "Pacific sandperch",
+    "pt": "Prolatilus jugularis"
+   },
+   "size": "FishBase: hasta 40 cm de largo total; peso máximo publicado: 199 g.",
+   "diet": "Vive en fondos de roca y de arena y come crustáceos, poliquetos y peces chicos (FishBase). TNC añade algunos moluscos y que anda en grupos de 10 a 15.",
+   "baits": {
+    "natural": [
+     "camarón o crustáceo chico",
+     "lombriz de mar",
+     "trocitos de pescado (según su dieta)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo."
+   },
+   "survival": {
+    "baits": [
+     "Camarón o cangrejo chico",
+     "Lombriz de mar",
+     "Trocitos de pescado"
+    ],
+    "tip": "Anda en grupos sobre fondos de arena y roca, de 5 a 60 m: tirá la carnada al fondo, cerca del borde entre arena y roca. Si pica uno, suelen picar más. Devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Prolatilus-jugularis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-peces-litorales",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta: FishBase y guía de TNC (coinciden). Carnadas razonadas según la dieta, sin fuente de pesca (sin confirmar).",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Blanquillo.png",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Blanquillo.png",
+    "autor": "Shaklecson",
+    "licencia": "CC BY-SA 4.0",
+    "archivo_local": "orig/blanquillo.png",
+    "comentario": "Pez entero de costado sobre fondo liso, pero de baja resolución (488 x 145 px). Está en la categoría Prolatilus jugularis de Commons. En iNaturalist las fotos de la especie son NC o sin licencia."
+   },
+   "nombres_chile": [
+    "blanquillo"
+   ]
+  },
+  {
+   "id": "apanado",
+   "scientific": "Hemilutjanus macrophthalmos",
+   "name": {
+    "es": "Apañado",
+    "en": "Grape-eye seabass",
+    "pt": "Hemilutjanus macrophthalmos"
+   },
+   "size": "FishBase: hasta 50 cm de largo estándar y 1,7 kg.",
+   "diet": "Come peces chicos y crustáceos (FishBase); TNC menciona sardinas y pejerreyes. Vive cerca de cuevas, desniveles y rocas sobre arena, a más de 10 m.",
+   "baits": {
+    "natural": [
+     "pescado chico entero o en trozos (sardina, pejerrey)",
+     "camarón de roca (según su dieta)"
+    ],
+    "lures": [
+     "jig o señuelo que imite un pez chico (según su dieta)"
+    ],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo. Tiene 10 espinas en la dorsal (FishBase): agarralo con cuidado."
+   },
+   "survival": {
+    "baits": [
+     "Sardina o pejerrey, en trozos",
+     "Camarón o cangrejo chico"
+    ],
+    "tip": "Vive en grupos junto a cuevas y rocas, a 10–55 m: hace falta línea para llegar al fondo, desde bote o desde rocas con aguas profundas. Según TNC su población bajó, así que devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Hemilutjanus-macrophthalmos.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-peces-litorales",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta: FishBase y TNC (coinciden en peces y crustáceos). Carnadas razonadas según la dieta (sin confirmar). La grafía válida es macrophthalmos (FishBase, TNC); el cruce decía «macrophthalmus» y se corrigió. Ojo de uva es un nombre alternativo.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Hemilutjanus_macrophthalmos_177100168.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Hemilutjanus_macrophthalmos_177100168.jpg",
+    "autor": "Diego Almendras (iNaturalist, vía Wikimedia Commons)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/apanado.jpg",
+    "comentario": "Foto de campo 2048 x 1536 (no se revisó el encuadre en detalle)."
+   },
+   "nombres_chile": [
+    "apañado",
+    "apañao",
+    "ojo de uva"
+   ]
+  },
+  {
+   "id": "jerguilla",
+   "scientific": "Aplodactylus punctatus",
+   "name": {
+    "es": "Jerguilla",
+    "en": "sin nombre inglés usual",
+    "pt": "Aplodactylus punctatus"
+   },
+   "size": "FishBase: hasta 43,7 cm de largo total y 862 g.",
+   "diet": "Casi solo algas, sobre todo verdes y rojas (FishBase y TNC). Vive junto a bosques de huiros.",
+   "baits": {
+    "natural": [
+     "algas verdes o rojas tiernas (según su dieta)",
+     "masa o trocito de pan en anzuelo chico (suposición para herbívoros)"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo."
+   },
+   "survival": {
+    "baits": [
+     "Algas verdes o rojas tiernas",
+     "Masa de harina o pan"
+    ],
+    "tip": "Es herbívora y vive entre algas en la costa rocosa: no pica a carnada de pescado. Probá con algas tiernas en anzuelo chico, o buscala en pozas de marea (los juveniles). FishBase la describe como muy rica a la plancha. Devolvela si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Aplodactylus-punctatus.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-peces-litorales",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño, dieta y carne: FishBase (con referencia a Russell 2000) y TNC (coinciden en que come algas). Carnada: razonada según la dieta, sin ninguna fuente de pesca (sin confirmar). FishBase la marca «sin interés» para la pesca comercial.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Aplodactylus_punctatus.jpg",
+    "autor": "Kyle Michael McDaniel",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/jerguilla.jpg",
+    "comentario": "Foto submarina en Chile, 640 x 360 px. Alternativa de dominio público: lámina Aplodactylus_punctatus_Oudert.JPG (Oudart, 697 x 546)."
+   },
+   "nombres_chile": [
+    "jerguilla"
+   ]
+  },
+  {
+   "id": "san-pedro",
+   "scientific": "Oplegnathus insignis",
+   "name": {
+    "es": "San Pedro",
+    "en": "Pacific beakfish",
+    "pt": "Oplegnathus insignis"
+   },
+   "size": "FishBase: hasta 66 cm de largo total (común 30 cm) y 1,6 kg.",
+   "diet": "Come algas e invertebrados (FishBase); TNC cita quitones, lapas y picorocos. Nada solo sobre arrecifes de roca y paredones.",
+   "baits": {
+    "natural": [
+     "lapa, picoroco o quitón (según su dieta)",
+     "cangrejo chico",
+     "mejillón u otro molusco"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "medio",
+    "text": "FishBase: inofensivo. El pico duro de dientes fusionados (característico de la familia) puede morder fuerte: cuidado con los dedos."
+   },
+   "survival": {
+    "baits": [
+     "Lapa, picoroco o mejillón",
+     "Cangrejo chico"
+    ],
+    "tip": "Está en zonas rocosas con cuevas y huirales, a 3–30 m; es de boca dura, así que usá anzuelo firme y carnada de molusco o crustáceo. Según TNC su población bajó, así que devolvelo si no es una emergencia real. Cuidado: la carne de mariscos de recolección puede tener toxinas (marea roja)."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Oplegnathus-insignis.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-peces-litorales",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y dieta: FishBase y TNC (coinciden en invertebrados). Carnadas razonadas según la dieta (sin confirmar). La foto es de Ecuador (la especie va de Perú a Antofagasta, y Galápagos), no de Chile.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Oplegnathus_insignis_557552658.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Oplegnathus_insignis_557552658.jpg",
+    "autor": "Charlotte Kirchner (iNaturalist, vía Wikimedia Commons)",
+    "licencia": "CC BY 4.0",
+    "archivo_local": "orig/san-pedro.jpg",
+    "comentario": "Foto de campo en Ecuador, 720 x 540 px. Sin fotos libres tomadas en Chile."
+   },
+   "nombres_chile": [
+    "san pedro",
+    "pan y agua"
+   ]
+  },
+  {
+   "id": "tomoyo",
+   "scientific": "Labrisomus philippii",
+   "name": {
+    "es": "Tomoyo",
+    "en": "Chalapo clinid",
+    "pt": "Labrisomus philippii"
+   },
+   "size": "FishBase: hasta 36,9 cm de largo total y 635 g.",
+   "diet": "Sin dato en FishBase para esta especie. TNC, para los tomoyos en general, cita cangrejos, panchotes y algunos moluscos. Vive pegado al fondo, hasta 5 m.",
+   "baits": {
+    "natural": [
+     "cangrejo chico o panchote (según su dieta)",
+     "trozo de molusco",
+     "camarón"
+    ],
+    "lures": [],
+    "confidence": "low"
+   },
+   "habitat": [
+    "marine"
+   ],
+   "danger": {
+    "level": "bajo",
+    "text": "FishBase: inofensivo."
+   },
+   "survival": {
+    "baits": [
+     "Cangrejo chico o panchote",
+     "Trozos de lapa o mejillón",
+     "Camarón"
+    ],
+    "tip": "Vive en pozas y orillas rocosas poco profundas (hasta 5 m): se puede probar con una línea de mano y carnada de cangrejo entre las piedras. Según TNC la población bajó, así que devolvelo si no es una emergencia real."
+   },
+   "fuentes": [
+    {
+     "id": "fishbase",
+     "url": "https://www.fishbase.se/summary/Labrisomus-philippii.html",
+     "fecha_consulta": "2026-12-04"
+    },
+    {
+     "id": "tnc-peces-litorales",
+     "url": "https://www.nature.org/content/dam/tnc/nature/en/documents/TNC_CHILE_LIBRILLO_PECES_LITORALES.pdf",
+     "fecha_consulta": "2026-12-04"
+    }
+   ],
+   "confianza": "Tamaño y hábitat: FishBase. Dieta: TNC habla del grupo («tomoyo/chalaco»), no solo de esta especie; carnadas razonadas (sin confirmar). FishBase marca «pesca comercial», aunque en Chile no es habitual.",
+   "foto": {
+    "pagina": "https://commons.wikimedia.org/wiki/File:Labrisomus_philippi.jpg",
+    "descarga": "https://upload.wikimedia.org/wikipedia/commons/4/46/Labrisomus_philippi.jpg",
+    "autor": "Yuri Hooker",
+    "licencia": "CC BY 3.0",
+    "archivo_local": "orig/tomoyo.jpg",
+    "comentario": "Foto submarina tomada en Paracas (Perú), 567 x 425 px; no hay foto libre tomada en Chile."
+   },
+   "nombres_chile": [
+    "tomoyo",
+    "chalaco",
+    "chalapo"
+   ]
+  }
+ ]
+}

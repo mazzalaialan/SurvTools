@@ -1,5 +1,5 @@
 {
- "_": "Imagen de cada pez (app/public/fish/<id>.webp, recortada y a 720 px desde el original). Validadas por vikarg-critico-dibujos el 2026-11-23; licencias confirmadas en Wikimedia Commons. Reemplazos del 2026-11-24 (perca, pejerrey, bagre blanco, pacú, raya) y nuevas (corvina, bagre negro, armado chancho, róbalo). Provisorias: corvina (en manos), armado chancho (pez muerto sobre juncos), virreyna (con otros peces alrededor). Especies del MAGyP sumadas el 2026-11-24 (anchoa de río … piraña). Provisorias: cucharon (en acuario, con otro pez atrás), chanchita (en una mano), lisa (grabado de una especie cercana), manduba (lámina de Ageneiosus militaris, con aletas rojas: buscar A. inermis gris), carpa herbívora (de tres cuartos, con la cola cortada). Peces de mar (2026-11-25): láminas antiguas de dominio público, Commons e iNaturalist con licencia libre; validadas por vikarg-critico-dibujos.",
+ "_": "Imagen de cada pez (app/public/fish/<id>.webp, recortada y a 720 px desde el original). Validadas por vikarg-critico-dibujos el 2026-11-23; licencias confirmadas en Wikimedia Commons. Reemplazos del 2026-11-24 (perca, pejerrey, bagre blanco, pacú, raya) y nuevas (corvina, bagre negro, armado chancho, róbalo). Provisorias: corvina (en manos), armado chancho (pez muerto sobre juncos), virreyna (con otros peces alrededor). Especies del MAGyP sumadas el 2026-11-24 (anchoa de río … piraña). Provisorias: cucharon (en acuario, con otro pez atrás), chanchita (en una mano), lisa (grabado de una especie cercana), manduba (lámina de Ageneiosus militaris, con aletas rojas: buscar A. inermis gris), carpa herbívora (de tres cuartos, con la cola cortada). Peces de mar (2026-11-25): láminas antiguas de dominio público, Commons e iNaturalist con licencia libre; validadas por vikarg-critico-dibujos. Peces de Chile (2026-12-04, etapa 1 de docs/investigaciones/chile-pesca.md): Commons e iNaturalist con licencia libre, elegidas por los investigadores y revisadas en hoja de contacto; las marcadas «provisoria» conviene cambiarlas.",
  "trucha-arcoiris": {
   "file": "trucha-arcoiris.webp",
   "credit": "Duane Raver, U.S. Fish and Wildlife Service (Wikimedia Commons)",
@@ -467,5 +467,283 @@
   "credit": "Valentín Alfano (iNaturalist)",
   "license": "CC BY 4.0",
   "url": "https://www.inaturalist.org/observations/259312509"
+ },
+ "salmon-coho": {
+  "file": "salmon-coho.webp",
+  "credit": "Timothy Knepp, U.S. Fish and Wildlife Service (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Salmon_coho_fish_oncorhynchus_kisutch.jpg"
+ },
+ "pejerrey-chileno": {
+  "file": "pejerrey-chileno.webp",
+  "credit": "Katherin Solis-Lufí (iNaturalist, vía Commons) (Wikimedia Commons)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Basilichthys_australis_244002371.jpg",
+  "note": "provisoria: Pez entero de costado sobre una tela, afuera del agua; la foto está algo desenfocada. Es la única libre que encontré."
+ },
+ "puye": {
+  "file": "puye.webp",
+  "credit": "Lycaon.cl (Wikimedia Commons)",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Galaxias_maculatus.jpg"
+ },
+ "tenca": {
+  "file": "tenca.webp",
+  "credit": "Karelj (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Tinca_tinca_Prague_Vltava_2.jpg"
+ },
+ "trucha-negra": {
+  "file": "trucha-negra.webp",
+  "credit": "J. H. Richard (Contributions to the Fauna of Chile, 1858) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Percichthys_melanops.jpg"
+ },
+ "lamprea-agua-dulce": {
+  "file": "lamprea-agua-dulce.webp",
+  "credit": "Pablo Silva (iNaturalist) (iNaturalist)",
+  "license": "CC BY 4.0",
+  "url": "https://www.inaturalist.org/observations/339331369",
+  "note": "provisoria: Larva (ammocoete) en una bolsa con arena; identificación grado investigación en iNaturalist (https://www.inaturalist.org/observations/339331369). En Commons hay una foto de Memobig2 pero su descripción dice Geotria australis, así que no se usó."
+ },
+ "peladilla-taeniatus": {
+  "file": "peladilla-taeniatus.webp",
+  "credit": "California Academy of Sciences (Wikimedia Commons)",
+  "license": "CC0 1.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Aplochiton_taeniatus.jpg",
+  "note": "provisoria: Tres ejemplares conservados de museo (CAS-ICH 97402) sobre fondo negro, con regla; trae una marca de agua de texto."
+ },
+ "peladilla-zebra": {
+  "file": "peladilla-zebra.webp",
+  "credit": "Albert Günther (grabado, Freshwater and Marine Image Bank) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:FMIB_47045_Haplochiton_zebra,_Straits_of_Magellan.jpeg"
+ },
+ "bagre-grande": {
+  "file": "bagre-grande.webp",
+  "credit": "J. H. Richard (Contributions to the Fauna of Chile, 1858) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Nematogenys_inermis.jpg"
+ },
+ "tollo-nahuelbuta": {
+  "file": "tollo-nahuelbuta.webp",
+  "credit": "Pablo Reyes Lobao-Tello (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Diplomystes_nahuelbutaensis_head_02.png"
+ },
+ "carmelita": {
+  "file": "carmelita.webp",
+  "credit": "J. H. Richard (Contributions to the Fauna of Chile, 1858) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Percilia_gillissi.jpg"
+ },
+ "carmelita-concepcion": {
+  "file": "carmelita-concepcion.webp",
+  "credit": "Pablo R. Reyes Lobao-Tello (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Percilia_irwini.png"
+ },
+ "bagrecito-bullockia": {
+  "file": "bagrecito-bullockia.webp",
+  "credit": "Johannes Sch (Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Bullockia_maldonadoi.jpg"
+ },
+ "bagrecito-areolatus": {
+  "file": "bagrecito-areolatus.webp",
+  "credit": "J. H. Richard (lámina de 1858) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Trichomycterus_areolatus.jpg"
+ },
+ "bagrecito-rivulatus": {
+  "file": "bagrecito-rivulatus.webp",
+  "credit": "François-Louis Laporte de Castelnau (lámina antigua) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Trichomycterus_rivulatus.jpg"
+ },
+ "karachi-agassii": {
+  "file": "karachi-agassii.webp",
+  "credit": "Michal Honskus (iNaturalist, usuario jolinarm) (iNaturalist)",
+  "license": "CC BY 4.0 (iNaturalist indica CC BY)",
+  "url": "https://www.inaturalist.org/observations/324609479",
+  "note": "provisoria: Varios peces (el grande en primer plano) sobre una red de totora, de costado; observación grado investigación en el lago Titicaca."
+ },
+ "pejerrey-norte": {
+  "file": "pejerrey-norte.webp",
+  "credit": "J. H. Richard (lámina de 1858) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Basilichthys_microlepidotus.jpg"
+ },
+ "pocha-pisciculus": {
+  "file": "pocha-pisciculus.webp",
+  "credit": "J. H. Richard (lámina de 1858) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Cheirodon_pisciculus.jpg"
+ },
+ "pocha-galusdae": {
+  "file": "pocha-galusdae.webp",
+  "credit": "Katherin Solis-Lufí (iNaturalist) (iNaturalist)",
+  "license": "CC BY 4.0 (iNaturalist indica CC BY)",
+  "url": "https://www.inaturalist.org/observations/133422742"
+ },
+ "pocha-australe": {
+  "file": "pocha-australe.webp",
+  "credit": "Inao Vasquez (Wikimedia Commons)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cheirodon_australis.jpg"
+ },
+ "pochita": {
+  "file": "pochita.webp",
+  "credit": "Lycaon.cl (Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cheirodon_kiliani.jpg"
+ },
+ "bonito": {
+  "file": "bonito.webp",
+  "credit": "ianmanning (observación de iNaturalist 9804556), vía Wikimedia Commons (Wikimedia Commons)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sarda chiliensis California.jpg"
+ },
+ "sierra": {
+  "file": "sierra.webp",
+  "credit": "Brian Gratwicke (Wikimedia Commons)",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Thyrsites atun, Barracouta or snake Mackerel.jpg"
+ },
+ "baunco": {
+  "file": "baunco.webp",
+  "credit": "cstobie (iNaturalist, observación 12716878, grado investigación, Camaná, Perú) (iNaturalist)",
+  "license": "CC BY 4.0",
+  "url": "https://www.inaturalist.org/observations/12716878"
+ },
+ "bilagay": {
+  "file": "bilagay.webp",
+  "credit": "rguzman (foto tomada de FishBase), vía Wikimedia Commons (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Chaylodactylus variegatus.jpg"
+ },
+ "rollizo": {
+  "file": "rollizo.webp",
+  "credit": "Edit-pi (recorte y retoque de la lámina 16 de «Le Règne Animal», de Georges Cuvier, dominio público) (Wikimedia Commons)",
+  "license": "CC0 1.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pinguipes chilensis.png"
+ },
+ "roncacho": {
+  "file": "roncacho.webp",
+  "credit": "cstobie (iNaturalist, observación 106120328, grado investigación, Islay, Perú) (Wikimedia Commons)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lorna drum.jpg"
+ },
+ "sargo-chileno": {
+  "file": "sargo-chileno.webp",
+  "credit": "Savicale (usuario de Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Ejemplar de chita *Anisotrremus scapularis* en Puerto Quilca (Perú).jpg"
+ },
+ "corvina-chilena": {
+  "file": "corvina-chilena.webp",
+  "credit": "cstobie (iNaturalist, observación 106120330, grado investigación, Islay, Perú) (iNaturalist)",
+  "license": "CC BY 4.0",
+  "url": "https://www.inaturalist.org/observations/106120330"
+ },
+ "lenguado-chileno": {
+  "file": "lenguado-chileno.webp",
+  "credit": "Daniel Ore Villalba (foto de FishBase), vía Wikimedia Commons (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fine flounder.jpg"
+ },
+ "pejeperro": {
+  "file": "pejeperro.webp",
+  "credit": "Yuri Hooker (Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Semicossyphus darwini - Peru.jpg"
+ },
+ "vieja-negra": {
+  "file": "vieja-negra.webp",
+  "credit": "Lawenai (Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vieja o Mulata (Graus Nigra).JPG"
+ },
+ "tollo-comun": {
+  "file": "tollo-comun.webp",
+  "credit": "D. Ross Robertson (Smithsonian Tropical Research Institute) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Mustelus whitneyi SI.jpg"
+ },
+ "pejerrey-de-mar-pacifico": {
+  "file": "pejerrey-de-mar-pacifico.webp",
+  "credit": "Cristhoffer Rodríguez (iNaturalist, vía Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Odontesthes_regia_-_Cristhoffer_Rodr%C3%ADguez_-_756147120.jpeg",
+  "note": "provisoria: Pez entero, foto de campo en Chile. Alternativa en Commons: Odontesthes_regia.jpg (MaikolLobos, CC BY-SA 4.0)."
+ },
+ "cabrilla-comun": {
+  "file": "cabrilla-comun.webp",
+  "credit": "Pablo Reyes Lobao-Tello (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Paralabrax_humeralis.jpg"
+ },
+ "congrio-colorado": {
+  "file": "congrio-colorado.webp",
+  "credit": "Javier Rubilar (Wikimedia Commons)",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg",
+  "note": "provisoria: Varios ejemplares colgados en un mercado de Santiago, en vertical; no es un pez entero de costado pero se ve la forma y el color. No se encontró mejor foto libre."
+ },
+ "jurel": {
+  "file": "jurel.webp",
+  "credit": "Kako H. Morita (Wikimedia Commons)",
+  "license": "CC0 1.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Trachurus_murphyi.jpg"
+ },
+ "merluza-comun": {
+  "file": "merluza-comun.webp",
+  "credit": "Paul Louis Oudart sobre dibujo de Claudio Gay (lámina del siglo XIX) (Wikimedia Commons)",
+  "license": "Dominio público",
+  "url": "https://commons.wikimedia.org/wiki/File:Merluccius_gayi.jpg"
+ },
+ "cojinoba-del-norte": {
+  "file": "cojinoba-del-norte.webp",
+  "credit": "capacoscar (iNaturalist, observación 347001064, Lima, Perú, grado investigación) (iNaturalist)",
+  "license": "CC BY 4.0",
+  "url": "https://www.inaturalist.org/observations/347001064"
+ },
+ "cabinza": {
+  "file": "cabinza.webp",
+  "credit": "Oschmach (Wikimedia Commons)",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Isacia_conceptionis.jpg"
+ },
+ "blanquillo": {
+  "file": "blanquillo.webp",
+  "credit": "Shaklecson (Wikimedia Commons)",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Blanquillo.png",
+  "note": "provisoria: Pez entero de costado sobre fondo liso, pero de baja resolución (488 x 145 px). Está en la categoría Prolatilus jugularis de Commons. En iNaturalist las fotos de la especie son NC o sin licencia."
+ },
+ "apanado": {
+  "file": "apanado.webp",
+  "credit": "Diego Almendras (iNaturalist, vía Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Hemilutjanus_macrophthalmos_177100168.jpg",
+  "note": "provisoria: Foto de campo 2048 x 1536 (no se revisó el encuadre en detalle)."
+ },
+ "jerguilla": {
+  "file": "jerguilla.webp",
+  "credit": "Kyle Michael McDaniel (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Aplodactylus_punctatus.jpg"
+ },
+ "san-pedro": {
+  "file": "san-pedro.webp",
+  "credit": "Charlotte Kirchner (iNaturalist, vía Wikimedia Commons) (Wikimedia Commons)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Oplegnathus_insignis_557552658.jpg"
+ },
+ "tomoyo": {
+  "file": "tomoyo.webp",
+  "credit": "Yuri Hooker (Wikimedia Commons)",
+  "license": "CC BY 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Labrisomus_philippi.jpg"
  }
 }
