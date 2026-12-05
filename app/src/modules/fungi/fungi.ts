@@ -51,7 +51,7 @@ export interface FungiCountryPack extends Omit<FungiData, 'species'> {
   species: OwnSpecies[];
 }
 
-export const FUNGI_COUNTRIES: Country[] = ['AR'];
+export const FUNGI_COUNTRIES: Country[] = ['AR', 'CL'];
 export const FUNGI_CATALOG = 'fungi-especies.json';
 
 /** Campos de la ficha en el orden en que se muestran (FIELDS en tools/fungi-data/build.mjs); al unir, los del país vuelven a su lugar. */

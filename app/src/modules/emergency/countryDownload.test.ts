@@ -28,6 +28,7 @@ describe('descarga de los datos de un país', () => {
     expect(fishFiles('AR')).toEqual(['fish-especies.json', 'fish-AR.json', 'fauna-especies.json']);
     // Chile: su paquete, el mismo catálogo común y sus límites (regiones y provincias).
     expect(faunaFiles('CL')).toEqual(['fauna-especies.json', 'fauna-CL.json', 'limites-CL.json']);
+    expect(plantsFiles('CL')).toEqual(['plants-especies.json', 'plants-CL.json', 'fungi-especies.json', 'fungi-CL.json', 'limites-CL.json']);
     // Un país sin fauna no ofrece nada.
     expect(faunaFiles('UY')).toEqual([]);
     expect(['fauna-especies.json', 'fish-especies.json', 'plants-especies.json', 'fungi-especies.json', 'limites-AR.json'].every(isSharedPackFile)).toBe(true);

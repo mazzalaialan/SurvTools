@@ -120,6 +120,7 @@ export function FungiNotice() {
 export function FungiEmergency() {
   const { t } = useTranslation();
   const help = useCountryHelp();
+  const country = useSettings((s) => s.settings.country);
   return (
     <section className="fauna-warning fungi-emergency" data-status="prohibida" aria-labelledby="fungi-emergency-title" data-testid="fungi-emergency">
       <h2 id="fungi-emergency-title" className="fauna-bite-title">
@@ -127,7 +128,7 @@ export function FungiEmergency() {
       </h2>
       <ol className="fungi-emergency-steps">
         {(['call', 'early', 'keep', 'others'] as const).map((k) => (
-          <li key={k}>{t(`fungi.emergency.${k}`, { help: help.help })}</li>
+          <li key={k}>{t(`fungi.emergency.${k}`, { help: help.help, context: country })}</li>
         ))}
       </ol>
       <PoisonCallButtons testId="fungi-call-cni" />
@@ -308,6 +309,7 @@ export function FungusDetailPage() {
 function FungusDetail() {
   const { t, i18n } = useTranslation();
   const help = useCountryHelp();
+  const country = useSettings((s) => s.settings.country);
   const { id = '' } = useParams();
   const f = useFungiData().species.find((x) => x.id === id);
   if (!f) return <Navigate to="/fungi" replace />;
@@ -346,7 +348,7 @@ function FungusDetail() {
           <h2 id="fungus-danger-title" className="fauna-bite-title">
             <Skull size={18} aria-hidden /> {t(`fungi.dangerTitle.${f.group}`)}
           </h2>
-          <p>{t('fungi.dangerCall', { help: help.help })}</p>
+          <p>{t('fungi.dangerCall', { help: help.help, context: country })}</p>
           <PoisonCallButtons testId="fungus-call-cni" />
         </section>
       )}
@@ -432,6 +434,7 @@ const recordsIn = (f: Fungus, prov: string, dept: string) => f.presence?.[prov]?
 /** «Hongos en mi zona»: lo registrado en el departamento del lugar y en sus vecinos (GBIF), con los mortales primero. */
 export function FungiZonePage() {
   const { t, i18n } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
   const { place, picker } = usePlacePicker(undefined, { report: false });
   const [manual, setManual] = useState<{ prov: string; dept: string } | null>(null);
   const placeKey = place ? `${place.lat.toFixed(4)},${place.lon.toFixed(4)}` : '';
@@ -451,7 +454,7 @@ export function FungiZonePage() {
               <>
                 <section className="card stack" data-testid="fungi-zone-place">
                   {picker}
-                  {place && !located && !manual && <p className="muted">{t('fauna.finder.outside')}</p>}
+                  {place && !located && !manual && <p className="muted">{t('fauna.finder.outside', { context: country })}</p>}
                 </section>
                 {province && sel && (
                   <>
@@ -471,8 +474,9 @@ export function FungiZonePage() {
 
 function ZoneNote() {
   const { t } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
   const date = useFungiData().presenceSource?.date;
-  return date ? <p className="muted small">{t('fungi.zoneNote', { date })}</p> : <p className="muted small">{t('fungi.zoneNoData')}</p>;
+  return date ? <p className="muted small">{t('fungi.zoneNote', { date, context: country })}</p> : <p className="muted small">{t('fungi.zoneNoData')}</p>;
 }
 
 function ZoneFungi({ geo, prov, dept, lang }: { geo: LimitsData; prov: string; dept: string; lang: string }) {
@@ -485,7 +489,7 @@ function ZoneFungi({ geo, prov, dept, lang }: { geo: LimitsData; prov: string; d
   const near = (f: Fungus) => neighbors.filter(([pv, dn]) => recordsIn(f, pv, dn) > 0).map(([, dn]) => dn);
   const list = ALL.filter((f) => recordsIn(f, prov, dept) > 0 || near(f).length > 0);
   const [gallery, setGallery] = useState<number | null>(null);
-  if (!list.length) return <p className="muted">{t('fungi.zoneNone', { dept })}</p>;
+  if (!list.length) return <p className="muted">{t('fungi.zoneNone', { dept, context: geo.country })}</p>;
   const sorted = (g: FungusGroup) => list.filter((f) => f.group === g).sort((a, b) => recordsIn(b, prov, dept) - recordsIn(a, prov, dept) || fungusName(a, lang).localeCompare(fungusName(b, lang), lang));
   const ordered = FUNGUS_GROUPS.flatMap(sorted);
   const where = (f: Fungus) => (recordsIn(f, prov, dept) > 0 ? t('fungi.here') : t('fungi.near', { list: near(f).slice(0, 3).join(', ') }));
