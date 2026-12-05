@@ -51,8 +51,17 @@ Punto 15 de `docs/PENDIENTES.md`: Chile en Hongos (mortales, tóxicos y comestib
     5. si se mantiene «no provocar el vómito»;
     6. pedido a CONAF/SBAP;
     7. pedidos al CITUC y al Dr. Palfner.
-- [ ] **1. Presencia:** lista de Chile y GBIF por provincia (`COUNTRY=CL`, reino Fungi).
+- [x] **1. Presencia** (2026-12-05): `tools/fungi-data/prepare-cl.mjs` arma `chile/especies.json` (26 compartidas y 4 nuevas: `butyriboletus-loyo`, `armillaria-montagnei`, `cortinarius-lebre` y `gyromitra-antarctica`, esta como tóxica). La investigación de la etapa 0 pasó a `chile/investigacion.json`. GBIF por provincia con `COUNTRY=CL node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/hongos/chile Fungi` → `chile/gbif/presencia.json` (30 especies, todas las provincias emparejadas). *A. gemmata* se busca como *Amanita toxica* (177 registros); morillas y digüeñes, por género. *Macrolepiota procera* da 0 registros desde 1990 (el único es de 1963): queda, con «sin registros». El pique tiene solo 2.
 - [ ] **2. Generador por país:** `fungi-CL.json`; lo argentino del catálogo común, al paquete del país.
 - [ ] **3. Textos y fichas nuevas de Chile:** temas generales y «qué hacer» con el CITUC; fichas nuevas con foto libre.
 - [ ] **4. App:** `CL` en `FUNGI_COUNTRIES`, «En mi zona» por provincia, textos es, en y pt.
 - [ ] **5. Pruebas y documentos:** e2e una vez al final; `FUENTES-DE-DATOS.md` y `PENDIENTES.md`.
+
+## Decisiones del dueño (2026-12-05: «sí a todo»)
+
+1. Primera pasada: las 26 compartidas que están en Chile; las 3 dudosas, afuera.
+2. Una sola ficha para *A. gemmata*/*A. toxica*, que en Chile se muestra como *Amanita toxica*.
+3. Fichas nuevas: loyo (con aviso de En Peligro), pique (solo cocido), hongo liebre («sin confirmar») y chicharrón de monte (tóxico). La callampa morada (*Lepista nuda*) va como aviso en «Qué hacer»; *Amanita rubescens* y *Lepiota locaniensis*, afuera.
+4. ARS Medica (CC BY-SA) e INFOR/FAO (CC BY-NC-SA): se citan datos con crédito, sin copiar textos; INFOR/FAO va marcado no comercial.
+5. «Qué hacer» en Chile: solo lo confirmado allá (urgencia inmediata o CITUC, guardar una muestra, cocinar no destruye las toxinas); sin «no provocar el vómito».
+6. y 7. Pedidos a CONAF/SBAP, al CITUC y al Dr. Palfner: borradores sin enviar; los manda el dueño desde contacto.vikarg@gmail.com.
