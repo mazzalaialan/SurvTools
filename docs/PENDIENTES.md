@@ -8,6 +8,7 @@
 - **Entró en la 0.145.0:** Chile en Fauna completo (etapas 1 a 5, plan en `docs/investigaciones/chile-fauna.md`), salud, fuego y datos del servidor por país, especies compartidas y el arreglo del IAT. **Falta, de esos:** lo sin confirmar de Chile anotado en el plan (MINSAL, veda 2026, caiquén/canquén, Ñuble), temporadas de fuego de Brasil, SERFOR/SERNANP, el teléfono de RETOXBOL, los nombres bolivianos de las serpientes y la fuente del CNTox.
 - **Pasos en el resumen de la sesión** (`80201062`, sin publicar; pedido del dueño tras una caminata): al terminar un entrenamiento ahora se ven los pasos, la cadencia media y el largo del paso. Instalada en el Motorola como APK 0.145.0+1. **Falta:** que el dueño lo confirme con una caminata; el podómetro no anda en iPhone ni en la web.
 - **Investigación del ozono y de alertas nuevas** (2026-12-04, sin código): `docs/investigaciones/ozono.md` y `alertas-nuevas.md`. **Sigue la etapa 2 del ozono (implementación)** después de que el dueño elija la fuente (puntos 16 y 17).
+- **Chile en Pesca, etapa 0** (2026-12-04, sin código): plan en `docs/investigaciones/chile-pesca.md`, datos en `~/vikarg-fishing-work/chile-pesca/`. **Espera la revisión del dueño** (5 decisiones arriba del plan; la primera, el `robots.txt` de Sernapesca).
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (exige que el último commit sea «Versión X»: no commitear encima mientras se publica). Las capturas que deja la e2e en `app/test-results/` hay que sacarlas antes.
 
 ## Abiertos (lista numerada para elegir)
