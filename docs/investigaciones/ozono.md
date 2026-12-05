@@ -1,0 +1,67 @@
+# Capa de ozono e índice UV en el mapa del clima
+
+Investigación del 2026-12-04 (punto 16 de `docs/PENDIENTES.md`). La hizo el agente vikarg-investigador contra los servicios reales; las pruebas (imágenes y respuestas) quedaron fuera del repositorio. **Etapa 1, solo investigación: no se tocó código. Falta que el dueño elija la fuente.**
+
+**Objetivo:** una capa opcional en el mapa del clima con el ozono total (unidades Dobson, DU) o el índice UV, pensada sobre todo para Patagonia y Tierra del Fuego en primavera (septiembre a noviembre), cuando el agujero antártico a veces pasa sobre el sur del continente y sube el UV. Además, un dato puntual de UV para la ubicación de la persona.
+
+Confianza de cada dato entre paréntesis: alta, media o baja.
+
+## Recomendación
+
+1. **Dato puntual de UV (lo más útil y lo más barato): Open-Meteo.** Sin clave, cubre todo el Cono Sur y la app ya usa Open-Meteo (con `openmeteo-sync` en el servidor). Lo que sirve para cuidarse del sol es el UV del día en el lugar, más que un mapa de Dobson.
+   - `api.open-meteo.com/v1/forecast?...&daily=uv_index_max,uv_index_clear_sky_max`: con nubes y a cielo despejado.
+   - `air-quality-api.open-meteo.com/v1/air-quality?...&daily=uv_index_max`: del modelo CAMS.
+   - Los dos dan valores bastante distintos: en Ushuaia, el mismo día, 5,2 y 8,65. **Hay que elegir uno y decir cuál es.** Propuesta: el del pronóstico común, que ya considera las nubes, y mostrar el de cielo despejado como «máximo posible».
+   - Licencia: CC BY 4.0, y la API gratuita es solo para uso no comercial. Es la misma situación que el resto de Open-Meteo en la app: va en el catálogo de licencias con interruptor para la copia paga. (Alta, por lo ya anotado en `docs/FUENTES-DE-DATOS.md`.)
+2. **Capa de mapa del ozono total: NASA GIBS, `OMI_Ozone_DOAS_Total_Column`, por el mismo WMS EPSG:3857 que ya usan el satélite y los focos** (`GIBS_WMS` en `app/src/modules/weathermap/sources.ts`). Casi no hay que montar nada. Problemas:
+   - El dato tiene unos 5 días de demora.
+   - Tiene huecos diarios entre las pasadas del satélite.
+   - Las franjas del «row anomaly» de OMI se pintan con colores extremos y se pueden confundir con un agujero.
+   
+   Por eso la leyenda tiene que decir la fecha del dato y avisar de las franjas.
+3. **Mejor a futuro, si la capa de GIBS no convence: CAMS** (Copernicus), con el pronóstico de ozono total y de UV a 0,4° y 5 días. Es CC BY 4.0, pero exige una cuenta gratuita de VikArg y que el servidor lo convierta en imagen. Alternativa sin registro: **TEMIS (KNMI)**, con ozono y UV de cielo despejado a 0,25°. Su licencia todavía no se leyó.
+4. **Estado del agujero (texto o gráfico, opcional): NASA Ozone Watch.** Tiene el área diaria del agujero y el ozono mínimo en tablas `.txt`, públicas, con el pedido de citar «NASA Ozone Watch».
+
+**No usar `OMPS_Ozone_Total_Column` de GIBS**, aunque sería la capa lógica: está cortada desde el 2026-11-02 (desde esa fecha devuelve imágenes vacías).
+
+## Fuentes
+
+| Fuente | Qué da | Formato | Resolución, frecuencia, demora | Licencia y crédito | Registro y límites | Servir sin red |
+|---|---|---|---|---|---|---|
+| NASA GIBS `OMI_Ozone_DOAS_Total_Column` | Ozono total (DU) | WMS/WMTS PNG, EPSG:3857 | Dato nativo de ~13×24 km. Diario, con unos 5 días de demora. Último dato: 2026-11-29 | Datos abiertos de la NASA con pedido de cita (no se leyó una página de licencia propia de GIBS: se usa con crédito). «Imagen: NASA GIBS. Datos OMI (NASA/KNMI/FMI)» | Sin clave | Sí: ~25 KB por día para la Patagonia en un PNG; unos pocos MB por día en mosaicos de zoom 3 a 6 de la región |
+| GIBS `OMI_UV_Index` | Índice UV | ídem | Diario. Último dato: 2026-11-27, con días faltantes (22-nov y del 28-nov en adelante) | ídem | Sin clave | Sí, pero con huecos |
+| GIBS `OMI_Ozone_TOMS_Total_Column` | Ozono total | ídem | ~25 días de demora | ídem | Sin clave | No vale la pena |
+| GIBS `OMPS_Ozone_Total_Column` | Ozono total | ídem | **Cortada desde el 2026-11-02** | — | — | No |
+| GIBS, TROPOMI y CERES UV | — | — | TROPOMI: en GIBS solo hay NO₂ y SO₂. CERES UV: vacía | — | — | No |
+| NASA Ozone Watch | Mapa polar diario, área del agujero, ozono mínimo y ASCII de OMPS a 1° | PNG, `.txt`, ASCII | Diario y al día (NOAA-20). El ASCII de S-NPP termina el 2026-10-31 | «Public data whose release is authorized by NASA». Pide «Please credit all material to "NASA Ozone Watch"» | Sin clave | Sí (tablas chicas). El mapa es polar: no sirve como capa del mapa |
+| Copernicus CAMS (ADS) `cams-global-atmospheric-composition-forecasts` | Ozono total (kg/m², ÷ 2,1415×10⁻⁵ = DU) y dosis UV eritémica (×40 = índice UV), con y sin nubes | GRIB o NetCDF | 0,4°, horario, 5 días, corridas de 00 y 12 UTC | CC BY 4.0 (catálogo del ADS). Crédito habitual: «Generated using Copernicus Atmosphere Monitoring Service information [año]» (redacción no verificada) | Cuenta gratuita y clave personal (no se registró nadie). Sin WMS público | Sí, con trabajo: hay que bajar el recorte del Cono Sur (cientos de KB a pocos MB por corrida, estimado) y renderizarlo en el servidor |
+| TEMIS (KNMI) | Índice UV y ozono total de cielo despejado | NetCDF global `uvief_fc.nc` (~27,6 MB por día) | 0,25°, hoy y 5 días, actualizado ~05 UTC | **No leída** | Sin registro | Sí, recortando la región en el servidor |
+| NOAA CPC UV global | Dosis eritémica (×40 = índice UV) | GRIB2 | 0,5°, horario, 120 h | Gobierno de EE.UU. (dominio público, sin declaración leída) | — | No se pudo bajar: la ruta FTP dio 404 (confianza media) |
+| SMN Argentina | Según la búsqueda web: pronóstico del índice UV (cielo despejado y con nubes), el UV del día para CABA y Ushuaia, e informes de ozono de Ushuaia y Marambio | ? | ? | ? | **Cloudflare con desafío** (403): no se esquivó | No, sin un pedido formal |
+| DMC Chile | Boletín mensual de ozono y UV en PDF; UVB máximo diario por estación (producto RE8004, Punta Arenas) | PDF y web | Mensual y diario | No encontrada | — | Poco útil: no hay pronóstico por ciudad ni API (confianza baja) |
+| Open-Meteo | `uv_index_max` y `uv_index_clear_sky_max` (pronóstico), `uv_index` y `uv_index_max` (calidad del aire, CAMS). **No da ozono total** (solo `ozone` en superficie) | JSON | Celdas de algunos km y horario | CC BY 4.0, API gratis no comercial. Crédito: Open-Meteo y sus proveedores | Sin clave, con límite de la API gratuita | Sí: el servidor lo cachea por celda y el teléfono guarda el último dato |
+
+Ejemplo de GIBS probado (devuelve 23 KB con datos):
+`https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&BBOX=-8460000,-7558000,-5790000,-4579000&WIDTH=800&HEIGHT=894&STYLES=&LAYERS=OMI_Ozone_DOAS_Total_Column&TIME=2026-11-29`.
+
+- La respuesta vacía pesa 2.852 B. Sirve para detectar la falta de dato con el mismo mecanismo de `latestGibsTime`, pero buscando hacia atrás por días.
+- Leyenda: `https://gibs.earthdata.nasa.gov/legends/OMI_Ozone_DOAS_Total_Column_H.png` (o `.svg`).
+- Paleta: `https://gibs.earthdata.nasa.gov/colormaps/v1.3/OMI_Ozone_DOAS_Total_Column.xml`, en DU, con pasos de 2,5.
+
+## Plan por etapas (después de que el dueño elija)
+
+1. **Etapa 2: UV en la ubicación.** Una tarjeta o renglón «Índice UV hoy» (máximo del día, con nubes y a cielo despejado) en el clima del lugar, desde Open-Meteo, con la escala de la OMS (1-2 bajo … 11+ extremo) y un consejo corto de protección. Sin conexión queda el último dato guardado. Crédito de Open-Meteo e interruptor de licencia. Pruebas unitarias del parseo con una respuesta real bajada (regla de `verify-external-apis`).
+2. **Etapa 3: capa «Ozono» en el mapa del clima** (`WeatherMapLayers.ozone`, apagada por defecto):
+   - Fuente: GIBS `OMI_Ozone_DOAS_Total_Column`, el último día con dato buscando hasta 10 días atrás.
+   - Leyenda en DU, con el umbral de 220 DU que define el «agujero».
+   - Fecha del dato bien visible y aviso de las franjas de OMI.
+   - Crédito a la NASA. Textos en es, en y pt.
+3. **Etapa 4, sin red:** el servidor baja una vez por día el PNG del Cono Sur (o los mosaicos de zoom bajo) y la app lo guarda como los otros recursos del mapa. Monitor de la fuente en el servidor.
+4. **Etapa 5, opcional:**
+   - Aviso push «UV extremo / agujero de ozono sobre tu zona» para lugares guardados al sur de los 45° S, solo en primavera y con UV ≥ 8 o ozono < 220 DU. Necesita un dato con números: Open-Meteo para el UV, o CAMS o TEMIS para el ozono.
+   - Si la capa OMI resulta poco confiable, reemplazarla por un render propio de CAMS o TEMIS (leer antes la licencia de TEMIS o crear la cuenta de CAMS con `contacto.vikarg@gmail.com`).
+
+**Pendiente de verificar antes de la etapa 5:**
+- la licencia de TEMIS;
+- la redacción exacta del crédito de CAMS y de GIBS;
+- si el SMN entrega el pronóstico de UV por un pedido formal (su sitio está detrás de Cloudflare).

@@ -4,7 +4,7 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 ## Capa de ozono en el mapa del clima (idea del dueño, 2026-12-04)
 
-Pedido: revisar si se puede sumar al mapa del clima una capa con el agujero de la capa de ozono, de alguna fuente disponible. Interesa sobre todo en Patagonia y Tierra del Fuego en primavera (septiembre a noviembre), cuando el agujero antártico llega a veces al sur del continente y sube el índice UV. Hay que mirar qué fuentes hay, con su licencia, formato (WMS, mosaicos, NetCDF), resolución, frecuencia y si sirve sin red una vez bajado. La regla de siempre: anotar fuente, licencia y fecha, y que la capa sea opcional. Todavía no se investigó nada. Candidatas a revisar, sin verificar: NASA Ozone Watch y GIBS (OMPS/OMI), Copernicus CAMS, NOAA, y el SMN o el Servicio Meteorológico de Chile si publican el UV o el ozono.
+Pedido: revisar si se puede sumar al mapa del clima una capa con el agujero de la capa de ozono, de alguna fuente disponible. Interesa sobre todo en Patagonia y Tierra del Fuego en primavera (septiembre a noviembre), cuando el agujero antártico llega a veces al sur del continente y sube el índice UV. Hay que mirar qué fuentes hay, con su licencia, formato (WMS, mosaicos, NetCDF), resolución, frecuencia y si sirve sin red una vez bajado. La regla de siempre: anotar fuente, licencia y fecha, y que la capa sea opcional. Investigado el 2026-12-04: ver `docs/investigaciones/ozono.md` (fuentes, recomendación y plan por etapas). Junto con eso se relevaron alertas nuevas: `docs/investigaciones/alertas-nuevas.md`.
 
 ## RELEVO de la 0.142.0, versión corta (reemplazado al publicar la 0.143.0)
 
