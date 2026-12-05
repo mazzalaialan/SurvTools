@@ -74,7 +74,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
     - alertas de ANMAT;
     - verificar que el calor extremo de la CAP del SMN se vea bien;
     - pedidos formales: VAAC y peligro de incendio al SMN, SNMF, SENAPRED, SHOA.
-18. **Mapa de zonas peligrosas** (pedido del dueño, 2026-12-05; sin investigar): ver qué fuentes abiertas hay y si conviene un mapa propio o una capa en el mapa de Orientación. Primero, definir con el dueño qué cuenta como zona peligrosa.
+18. **Mapa de zonas peligrosas: seguridad urbana** (pedido del dueño, 2026-12-05; sin investigar): delitos por zona con datos oficiales abiertos y agregados (por ejemplo, el mapa del delito de BA Data y el SNIC en Argentina, el CEAD en Chile), con fuente, licencia y fecha. Decidir si va como mapa propio o como capa en Orientación. Nada de reportes de usuarios ni puntos que señalen a personas o domicilios.
 
 ## Cómo mantener este archivo
 
