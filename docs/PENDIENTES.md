@@ -74,6 +74,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
     - alertas de ANMAT;
     - verificar que el calor extremo de la CAP del SMN se vea bien;
     - pedidos formales: VAAC y peligro de incendio al SMN, SNMF, SENAPRED, SHOA.
+18. **Mapa de zonas peligrosas** (pedido del dueño, 2026-12-05; sin investigar): ver qué fuentes abiertas hay y si conviene un mapa propio o una capa en el mapa de Orientación. Primero, definir con el dueño qué cuenta como zona peligrosa.
 
 ## Cómo mantener este archivo
 
