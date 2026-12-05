@@ -490,15 +490,18 @@ export function speciesInZone(data: FishData, zone: string | null): FishSpecies[
   return data.species.filter((sp) => count(sp.id) > 0).sort((a, b) => a.name.es.localeCompare(b.name.es, 'es'));
 }
 
-/** La zona del tramo más cercano a un punto (lon, lat), o `null` si no hay datos. */
-export function zoneNear(data: FishData, p: [number, number]): string | null {
+/** A cuánto tiene que estar el tramo más cercano para que su zona cuente como «la del lugar» (si no, se ven todas). */
+export const NEAR_ZONE_M = 50_000;
+
+/** La zona del tramo más cercano a un punto (lon, lat), o `null` si no hay datos o el tramo más cercano queda a más de `maxM` metros. */
+export function zoneNear(data: FishData, p: [number, number], maxM = Infinity): string | null {
   let best: FishSector | null = null;
   let bd = Infinity;
   for (const s of data.sectors) {
     const d = distanceToSector(p, s);
     if (d < bd) (bd = d), (best = s);
   }
-  return best ? (sectorZone(data, best) ?? null) : null;
+  return best && bd <= maxM ? (sectorZone(data, best) ?? null) : null;
 }
 
 export const zoneName = (z: FishZone, lang: string) => z.name[lang.slice(0, 2) as 'es' | 'en' | 'pt'] ?? z.name.es;

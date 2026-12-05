@@ -97,6 +97,10 @@ describe('pesca: zonas y vedas por especie', () => {
     expect(zoneNear(zoned, [-60.52, -31.74])).toBe('litoral');
     expect(zoneNear(zoned, [-71.1, -39.9])).toBe('patagonia');
   });
+  it('lejos de todo tramo no hay zona del lugar (se ven todas)', () => {
+    expect(zoneNear(zoned, [-60.52, -31.74], 50_000)).toBe('litoral');
+    expect(zoneNear(zoned, [-20, 10], 50_000)).toBeNull();
+  });
   it('veda anual de una especie (surubí del 1/11 al 31/12)', () => {
     expect(speciesClosedUntil({ id: 's', closures: [{ from: '11-01', to: '12-31' }] }, new Date(2026, 10, 24))?.getMonth()).toBe(11);
     expect(speciesClosedUntil({ id: 's', closures: [{ from: '11-01', to: '12-31' }] }, new Date(2026, 1, 1))).toBeNull();
