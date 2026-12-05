@@ -1,6 +1,6 @@
 # Capa de ozono e índice UV en el mapa del clima
 
-Investigación del 2026-12-04 (punto 16 de `docs/PENDIENTES.md`). La hizo el agente vikarg-investigador contra los servicios reales; las pruebas (imágenes y respuestas) quedaron fuera del repositorio. **Etapa 1, solo investigación: no se tocó código. Falta que el dueño elija la fuente.**
+Investigación del 2026-12-04 (punto 16 de `docs/PENDIENTES.md`). La hizo el agente vikarg-investigador contra los servicios reales; las pruebas (imágenes y respuestas) quedaron fuera del repositorio. **Etapa 1, solo investigación: no se tocó código. El dueño eligió CAMS (2026-12-04) y la cuenta ya anda.**
 
 **Objetivo:** una capa opcional en el mapa del clima con el ozono total (unidades Dobson, DU) o el índice UV, pensada sobre todo para Patagonia y Tierra del Fuego en primavera (septiembre a noviembre), cuando el agujero antártico a veces pasa sobre el sur del continente y sube el UV. Además, un dato puntual de UV para la ubicación de la persona.
 
@@ -93,6 +93,20 @@ El dueño prefiere TEMIS o CAMS antes que GIBS. Las dos se pueden usar. La difer
   - la grilla es más gruesa (0,4°);
   - viene en GRIB o NetCDF (ídem: hay que leerlo en el servidor).
 - **Crédito:** «Contiene información modificada del Copernicus Atmosphere Monitoring Service [año]» (redacción habitual de Copernicus; confirmarla en la página de la licencia al crear la cuenta).
+
+### CAMS: prueba real con la cuenta de VikArg (2026-12-04)
+
+- **Cuenta y clave:** el dueño creó la cuenta del ADS y aceptó la licencia CC BY. El token está en `deploy/.env` como `CAMS_ADS_KEY` (no se commitea). **Para publicar, también hay que copiarlo al `.env` de producción.**
+- **Pedido:**
+  - `POST https://ads.atmosphere.copernicus.eu/api/retrieve/v1/processes/cams-global-atmospheric-composition-forecasts/execution`, con la cabecera `PRIVATE-TOKEN: <clave>`;
+  - entradas: `variable` (`total_column_ozone`, `uv_biologically_effective_dose`, `uv_biologically_effective_dose_clear_sky`), `date` (`AAAA-MM-DD/AAAA-MM-DD`), `type` (`forecast`), `time` (`00:00`), `leadtime_hour` (`15`), `data_format` (`netcdf_zip`) y `area` (`[-10,-82,-56,-34]`: norte, oeste, sur, este).
+- **Respuesta:**
+  - devuelve 201 y un `jobID`;
+  - `GET .../api/retrieve/v1/jobs/<id>` pasa de `accepted` a `running` y a `successful`, en **92 s**;
+  - `GET .../jobs/<id>/results` da `asset.value.href`, un zip en el almacén de objetos de ECMWF que se baja **sin clave**.
+- **Archivo:** zip de **163 KB** con `data_sfc.nc` (NetCDF4/HDF5), con las variables `tco3` (kg m⁻²), `uvbed` y `uvbedcs`, para una hora de la región. Unos 120 × 116 puntos a 0,4°.
+- **Tamaño estimado:** con unas pocas horas por día (por ejemplo, el mediodía solar de cada día de pronóstico, cinco días), son menos de 1 MB por corrida.
+- **Leer el archivo:** en la etapa 2 hay que decidir entre leer HDF5 en el servidor (por ejemplo con `h5wasm`) o pedir `data_format: grib` y leer GRIB.
 
 ### Recomendación
 

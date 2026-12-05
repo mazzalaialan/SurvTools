@@ -61,11 +61,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 
     Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
 15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho y publicado en la 0.145.0: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna. **Falta:** lo anotado en el RELEVO (dudas de Chile, temporadas de Brasil, SERFOR/SERNANP, RETOXBOL, CNTox) y Chile en Pesca, Plantas y Hongos.
-16. **Capa de ozono e índice UV en el mapa del clima** (`docs/investigaciones/ozono.md`). El dueño prefiere TEMIS o CAMS (2026-12-04). Las dos se pueden usar:
-    - **CAMS:** CC BY 4.0, pide una cuenta gratuita de ECMWF y una clave, y da el UV con nubes;
-    - **TEMIS:** sin clave, pero hay que avisarles por mail cómo se usa, y da el UV de cielo despejado.
-
-    **Sigue la etapa 2 (implementación)** cuando el dueño elija y, si es CAMS, cree la cuenta.
+16. **Capa de ozono e índice UV en el mapa del clima** (`docs/investigaciones/ozono.md`). **El dueño eligió CAMS** (2026-12-04). La cuenta y el token andan: `CAMS_ADS_KEY` en `deploy/.env`; falta copiarlo a producción al publicar. Una prueba real tardó 92 s en la cola y dio 163 KB por hora para el Cono Sur. **Sigue la etapa 2 (implementación).**
 17. **Alertas nuevas para revisar con el dueño** (`docs/investigaciones/alertas-nuevas.md`, 2026-12-04):
     - tsunami de PTWC;
     - clima espacial de SWPC;
