@@ -99,6 +99,12 @@ const SOURCES = [
   { id: 'sernapesca-zonas', name: 'Sernapesca: «Zonas de pesca recreativa en Chile» (lista de lugares de pesca por región, actualización 2021-09-21)', url: 'https://www.sernapesca.cl/informacion-utilidad/zonas-de-pesca-recreativa/', license: 'Sin licencia declarada: se usa con atribución', date: '2021-09-21' },
   { id: 'gbif', name: 'GBIF: registros de peces de agua dulce en Chile por región (para saber qué peces hay en cada región)', url: 'https://www.gbif.org/occurrence/search?country=CL', license: 'CC BY 4.0 y CC0 (según cada conjunto de datos)', date: '2026-12-05' },
   { id: 'osm', name: 'OpenStreetMap: ríos, lagos y embalses de Chile (extracto de Geofabrik del 2026-12-04)', url: 'https://www.openstreetmap.org/copyright', license: 'ODbL', date: '2026-12-04' },
+  { id: 're-443-2025', name: 'Res. Ex. 00443/2025 de Subpesca (límites de captura de la pesca recreativa y submarina en el mar; talla del lenguado)', url: SP(124805), license: LIC, date: '2025-02-25' },
+  { id: 'sernapesca-2022-23', name: 'Sernapesca: «Medidas de administración de pesca recreativa en Chile 2022-2023» (vedas y tallas de peces de mar que la Res. Ex. 443/2025 no cambia)', url: 'https://www.sernapesca.cl/app/uploads/2023/11/medidas_de_administracion_de_pesca_recreativa_en_chile_2022-2023_v20230410.pdf', license: LIC, date: '2023-04-10' },
+  { id: 'directemar-tm002', name: 'DIRECTEMAR: Reglamento General de Deportes Náuticos TM-002 (cotejado al 3-11-2025)', url: 'https://www.directemar.cl/directemar/site/docs/20170616/20170616103959/tm_002_cotejado__03_nov__2025.pdf', license: LIC, date: '2025-11-03' },
+  { id: 'subpesca-vedas', name: 'Subpesca: decretos de veda de mariscos y algas (índice de vedas)', url: 'https://www.subpesca.cl/portal/normativa/Medidas-de-administracion-y-regimenes-de-acceso/Vedas/', license: LIC, date: '2026-12-04' },
+  { id: 'gbif-mar', name: 'GBIF: registros de peces de mar por franja de costa de cada región (para saber qué peces hay en cada costa)', url: 'https://www.gbif.org/occurrence/search?country=CL', license: 'CC BY 4.0 y CC0 (según cada conjunto de datos)', date: '2026-12-05' },
+  { id: 'osm-costa', name: 'OpenStreetMap: línea de costa (natural=coastline) para recortar la costa de cada región', url: 'https://www.openstreetmap.org/copyright', license: 'ODbL', date: '2026-12-04' },
   { id: 'bcn-limites', name: 'Biblioteca del Congreso Nacional de Chile, Mapoteca: límites regionales', url: 'https://www.bcn.cl/siit/mapas_vectoriales/index_html', license: 'Uso libre citando a la BCN', date: '2026-12-04' },
 ];
 
@@ -333,11 +339,91 @@ for (const e of entries()) {
 }
 
 const usedRegions = REGIONS.filter((rid) => sectors.some((s) => s.region === rid));
-const zones = usedRegions.map((rid) => ({ id: rid, name: { es: cont.regions[rid].name, en: cont.regions[rid].name, pt: cont.regions[rid].name } }));
 const regions = usedRegions.map((rid) => {
   const salm = salmonOf(rid);
   return { id: rid, name: cont.regions[rid].name, zone: rid, rules: [...(REGION_RULES[rid] ?? []), ...NAT, ...GENERAL], source: rid === 'aysen' ? 're-3004-2024' : salm.source, ...(salm.validUntil && { validUntil: salm.validUntil }) };
 });
+
+// --- Mar (etapa 3) -------------------------------------------------------------------------------------------------------------------
+// Un tramo por región: toda su costa (contorno de la región junto a la costa de OSM, coast-cl.mjs). Los lugares de pesca (playas,
+// muelles, caletas) y las AMERB van en otra pasada (decisión 4 del dueño). Peces de cada costa: GBIF por franja de latitud.
+const mar = read(here('./chile/mar.json'));
+const marPresence = read(here('./chile/presencia-gbif-mar.json')).species;
+const costa = existsSync(`${WORK}/chile-pesca/costa-CL.json`) ? read(`${WORK}/chile-pesca/costa-CL.json`) : {};
+const MAR_RULES = [
+  'Licencia de pesca recreativa obligatoria también en el mar (Ley 20.256, art. 6): aguas marinas, anual $8.000; marinas y continentales, anual $15.900 (precios 2026). Exentos: menores de 12, mayores de 65 y personas con discapacidad inscritas.',
+  'Tope de 10 ejemplares por jornada de 24 horas sumando todas las especies, con cupos por especie (bonito y sierra 6; baunco, bilagay, rollizo, roncacho y sargo 5; vidriola 4; corvina y lenguado 3; acha, pejeperro, chinook y vieja negra 1; tollo y peje gallo, liberación obligatoria). Lenguado: talla mínima de 40 cm. Vale desde la orilla, muelle, roca, bote o kayak y en la pesca submarina; pasado el cupo se sigue pescando, pero devolviendo (Res. Ex. 443/2025).',
+  'Un aparejo por pescador (en curricán se pueden remolcar más líneas que pescadores); señuelo de hasta 2 anzuelos; chinguillo y bichero solo para sacar el pez ya enganchado; en la pesca submarina, arpón y apnea. Prohibidos las redes, los espineles, las trampas y el «arañado» (DS 103/2012).',
+  'Prohibido vender lo pescado (Ley 20.256, art. 5). Las vedas de la Ley General de Pesca valen también para los recreativos (art. 8): la de la corvina se fiscaliza.',
+  'Mariscos y algas: la licencia cubre línea y arpón; juntar a mano no está habilitado para recreativos. Consultá a Sernapesca (800 320 032). Las vedas de cada marisco están en su ficha.',
+  'Embarcado: las embarcaciones deportivas nacionales no necesitan zarpe; el patrón avisa al club de yates o, si no hay, a la Capitanía de Puerto (TM-002, art. 34). Se inscriben en la Capitanía desde 10 HP de motor, o sin motor desde 5 m de eslora.',
+  'AMERB (áreas de manejo de pescadores artesanales) y reservas o parques marinos: la pesca recreativa depende del reglamento o del plan de manejo de cada una; no se encontró el reglamento de las AMERB. Consultá antes de pescar.',
+];
+// La costa de una región entera no necesita detalle: 2 km de tolerancia, 3 decimales y fuera los pedazos que quedan en 2 puntos (islotes).
+const coastLine = (g) => ({ type: 'MultiLineString', coordinates: g.coordinates.map((l) => simplifyLine(l, 2000).map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000])).filter((l) => l.length > 2) });
+const marSectors = [];
+const marRegions = [];
+const marIds = new Set();
+for (const [rid, r] of Object.entries(cont.regions)) {
+  const g = costa[r.limites];
+  if (!g) continue;
+  const here2 = Object.entries(marPresence).filter(([, v]) => v.regions.includes(rid)).map(([id]) => id);
+  const species = here2.flatMap((id) => {
+    const rule = mar.fish[id] ?? {};
+    if (rule.regions && !rule.regions.includes(rid)) return [{ id }];
+    const out = { id };
+    if (rule.limit !== undefined) out.limit = rule.limit;
+    if (rule.minSizeCm) out.minSizeCm = rule.minSizeCm;
+    if (rule.minSizeRegions?.regions.includes(rid)) out.minSizeCm = rule.minSizeRegions.cm;
+    if (rule.closures) out.closures = rule.closures;
+    if (rule.note) out.note = rule.note;
+    return [out];
+  });
+  for (const s of species) marIds.add(s.id);
+  const mid = `mar-${rid}`;
+  marRegions.push({ id: mid, name: `Costa de ${r.name}`, zone: rid, rules: [...MAR_RULES, ...(mar.algae[rid] ? [mar.algae[rid]] : [])], season: { allYear: true }, source: 're-443-2025' });
+  marSectors.push({ id: `cl-mar-${rid}`, region: mid, water: `Costa de ${r.name}`, name: 'Toda la costa de la región: playas, roca, muelles y embarcado (sin Rapa Nui ni Juan Fernández)', geometry: coastLine(g), marine: true, species, notes: 'Peces de esta costa: los que tienen registros de GBIF en la región; no todos se encuentran en cada lugar. Tope de 10 ejemplares por jornada sumando especies (Res. Ex. 443/2025).', source: 're-443-2025' });
+}
+regions.push(...marRegions);
+sectors.push(...marSectors);
+const zoneIds = REGIONS.filter((rid) => regions.some((r) => r.zone === rid));
+const zones = zoneIds.map((rid) => ({ id: rid, name: { es: cont.regions[rid].name, en: cont.regions[rid].name, pt: cont.regions[rid].name } }));
+
+// Mariscos: lo propio de Chile de cada uno (la ficha y la foto están en el catálogo de Fauna) y sus vedas como dato.
+const fauna = read(here('../../app/public/data/fauna-especies.json')).species;
+const faunaIds = new Set(fauna.map((f) => f.id));
+const mariscosCl = existsSync(`${WORK}/fauna/chile/fichas-mariscos.json`) ? read(`${WORK}/fauna/chile/fichas-mariscos.json`).especies : [];
+const arPack = read(here('../../app/public/data/fish-AR.json'));
+const GRUPO = { jaiba: 'crustacean', centollon: 'crustacean', centolla: 'crustacean', erizo: 'echinoderm', piure: 'tunicate' };
+const shellIds = [...new Set(mar.shellfish.flatMap((r) => r.species))];
+const missingShell = shellIds.filter((id) => !faunaIds.has(id));
+if (missingShell.length) throw new Error(`Mariscos sin ficha en fauna-especies.json: ${missingShell.join(', ')}`);
+const shellSpecies = shellIds.map((id) => {
+  const cl = mariscosCl.find((m) => m.id === id);
+  const ar = arPack.shellfish?.species.find((m) => m.id === id);
+  const rules = mar.shellfish.filter((r) => r.species.includes(id) && r.species.length < 10).map((r) => r.summary);
+  return {
+    id,
+    grupo: GRUPO[id] ?? 'mollusc',
+    agua: 'mar',
+    marea_roja: cl?.marea_roja ?? ar?.marea_roja ?? false,
+    ...((cl?.otros_nombres ?? ar?.otros_nombres) && { otros_nombres: cl?.otros_nombres ?? ar?.otros_nombres }),
+    ...(cl?.origen && { origen: cl.origen }),
+    ...(cl?.habitat_distribucion && { habitat_distribucion: cl.habitat_distribucion }),
+    reglas_resumen: rules.join(' ') || 'Sin veda nacional encontrada.',
+  };
+});
+const shellfish = {
+  catalog: 'fauna-especies.json',
+  species: shellSpecies,
+  rules: [{ jurisdiction: 'Chile', rules: mar.shellfish.map(({ species, topic, summary, norm, date, url }) => ({ species, topic, summary, norm, date, url })) }],
+  redTide: {
+    text: 'Marea roja: los mariscos que filtran agua (choritos, cholgas, almejas, machas, ostras, ostiones, navajuelas, huepos), el loco, el piure y otros pueden acumular toxinas que no se ven ni se huelen. No comas mariscos que juntes vos sin una autorización expresa de la autoridad sanitaria para esa zona. La Seremi de Salud de cada región declara las zonas prohibidas por resolución.',
+    status: [],
+    agencies: [{ name: 'Seremi de Salud de cada región', role: 'declara y levanta las zonas prohibidas', pages: [] }, { name: 'Sernapesca', role: 'monitorea y avisa; 800 320 032', pages: ['https://www.sernapesca.cl/'] }],
+    date: '2026-12-04',
+  },
+};
 
 // Nombres locales y si es nativo en Chile (lo propio del país; la ficha está en el catálogo común fish-especies.json).
 const catalogById = new Map(read(here('../../app/public/data/fish-especies.json')).species.map((s) => [s.id, s]));
@@ -366,6 +452,7 @@ const pack = {
   species,
   regions,
   sectors,
+  shellfish,
 };
 writeFileSync(OUT, JSON.stringify(pack));
 console.log(`${OUT}: ${sectors.length} tramos, ${regions.length} regiones, ${species.length} peces, ${(JSON.stringify(pack).length / 1024).toFixed(0)} KB`);

@@ -205,7 +205,7 @@ export interface FishRegion {
 /** Un crustáceo o molusco (cangrejo, camarón, almeja, mejillón…), con los textos del relevamiento en español. */
 export interface ShellfishSpecies {
   id: string;
-  grupo: 'crustacean' | 'mollusc';
+  grupo: 'crustacean' | 'mollusc' | 'echinoderm' | 'tunicate';
   agua: 'dulce' | 'mar' | 'ambas';
   invasora?: boolean;
   /** Bivalvo o caracol que acumula la toxina de la marea roja. */
@@ -220,6 +220,8 @@ export interface ShellfishSpecies {
 
 export interface FishData {
   version: number;
+  /** País del paquete (los paquetes de una sola pieza no lo traen: son de Argentina). */
+  country?: Country;
   generatedAt: string;
   /** Nombre de la temporada del reglamento (p. ej. «2025/2026»). */
   seasonLabel?: string;
@@ -255,7 +257,7 @@ export interface FishCountryPack extends Omit<FishData, 'species' | 'shellfish'>
 
 /** Une el catálogo de peces, el de Fauna (para los mariscos) y el paquete del país en la forma de siempre. */
 export function mergeFish(fish: FishSpecies[], fauna: ShellfishSpecies[] | null, pack: FishCountryPack): FishData {
-  const { catalog: _c, country: _p, shellfish, species, ...rest } = pack;
+  const { catalog: _c, shellfish, species, ...rest } = pack;
   const out: FishData = { ...rest, species: mergeSpecies(fish, species) };
   if (shellfish) {
     const { catalog: _f, species: own, ...sh } = shellfish;

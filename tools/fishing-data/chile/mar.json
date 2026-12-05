@@ -1,0 +1,377 @@
+{
+ "_": "Pesca recreativa de mar en Chile (etapa 3 de docs/investigaciones/chile-pesca.md). Lo usa build-cl.mjs. «fish»: reglas por pez para toda la costa (o las regiones que se indican). «shellfish»: vedas y tallas de mariscos como dato (decisión 2 del dueño: la licencia recreativa cubre línea y arpón; recolectar a mano no está habilitado para recreativos, así que no hay cupos). Fuentes: Res. Ex. 443/2025 de Subpesca, tabla «Medidas de administración de pesca recreativa en Chile 2022-2023» de Sernapesca (vedas y tallas de peces que la 443 no toca) y los decretos de veda de Subpesca, cotejados en ~/vikarg-fishing-work/chile-pesca/cotejo/ (donde la planilla y la norma difieren, vale la norma). Consulta: 2026-12-04.",
+ "fish": {
+  "bonito": {
+   "limit": 6,
+   "source": "re-443-2025"
+  },
+  "sierra": {
+   "limit": 6,
+   "source": "re-443-2025",
+   "note": "FishBase y Sernapesca no coinciden en la talla común: ver la ficha."
+  },
+  "baunco": {
+   "limit": 5,
+   "source": "re-443-2025"
+  },
+  "bilagay": {
+   "limit": 5,
+   "source": "re-443-2025"
+  },
+  "rollizo": {
+   "limit": 5,
+   "source": "re-443-2025"
+  },
+  "roncacho": {
+   "limit": 5,
+   "source": "re-443-2025"
+  },
+  "sargo-chileno": {
+   "limit": 5,
+   "source": "re-443-2025"
+  },
+  "pez-limon": {
+   "limit": 4,
+   "source": "re-443-2025",
+   "note": "Toremo o vidriola: 4 por jornada."
+  },
+  "corvina-chilena": {
+   "limit": 3,
+   "closures": [
+    {
+     "from": "10-01",
+     "to": "11-30"
+    }
+   ],
+   "source": "re-443-2025",
+   "note": "Veda biológica del 1 de octubre al 30 de noviembre (Decreto Exento 599/2015, modificado por el 758/2015); sin talla mínima (Res. Ex. 2058/2015). Sernapesca la fiscaliza también a los recreativos."
+  },
+  "lenguado-chileno": {
+   "limit": 3,
+   "minSizeCm": 40,
+   "source": "re-443-2025",
+   "note": "Talla mínima de 40 cm (Res. Ex. 443/2025; la tabla de Sernapesca 2022-23 decía 30 cm, por la Res. Ex. 1447/2010)."
+  },
+  "lenguado-ojo-grande": {
+   "source": "sernapesca-2022-23",
+   "note": "Sin talla mínima (Res. Ex. 3044/2019)."
+  },
+  "acha": {
+   "limit": 1,
+   "source": "re-443-2025"
+  },
+  "pejeperro": {
+   "limit": 1,
+   "source": "re-443-2025"
+  },
+  "salmon-pacifico": {
+   "limit": 1,
+   "source": "re-443-2025",
+   "note": "Salmón chinook en el mar: 1 por jornada."
+  },
+  "vieja-negra": {
+   "limit": 1,
+   "source": "re-443-2025"
+  },
+  "tollo-comun": {
+   "limit": 0,
+   "source": "re-443-2025",
+   "note": "Liberación obligatoria (Res. Ex. 443/2025)."
+  },
+  "pez-gallo": {
+   "limit": 0,
+   "source": "re-443-2025",
+   "note": "Peje gallo: liberación obligatoria (Res. Ex. 443/2025)."
+  },
+  "merluza-comun": {
+   "closures": [
+    {
+     "from": "09-01",
+     "to": "09-30"
+    }
+   ],
+   "source": "sernapesca-2022-23",
+   "note": "Veda biológica en septiembre, años 2016 a 2027 (Decreto Exento 464/2016)."
+  },
+  "cojinoba-del-norte": {
+   "closures": [
+    {
+     "from": "08-01",
+     "to": "08-31"
+    }
+   ],
+   "regions": [
+    "arica-y-parinacota",
+    "tarapaca",
+    "antofagasta",
+    "atacama",
+    "coquimbo"
+   ],
+   "minSizeRegions": {
+    "cm": 30,
+    "regions": [
+     "atacama",
+     "coquimbo"
+    ]
+   },
+   "source": "sernapesca-2022-23",
+   "note": "Veda en agosto de Arica a Coquimbo; talla mínima de 30 cm en Atacama y Coquimbo (Decreto 65/1988, Res. Ex. 1396/1995 y Decreto 116/1998)."
+  },
+  "jurel": {
+   "minSizeCm": 26,
+   "regions": [
+    "arica-y-parinacota",
+    "tarapaca",
+    "antofagasta",
+    "atacama",
+    "coquimbo",
+    "valparaiso",
+    "ohiggins",
+    "maule",
+    "nuble",
+    "biobio",
+    "araucania",
+    "los-rios",
+    "los-lagos"
+   ],
+   "source": "sernapesca-2022-23",
+   "note": "Talla mínima de 26 cm de longitud de horquilla, de Arica a Los Lagos (Decreto Exento 458/1981, Res. Ex. 1665/2012)."
+  }
+ },
+ "shellfish": [
+  {
+   "species": [
+    "loco",
+    "lapa-fissurella",
+    "erizo",
+    "macha",
+    "almeja-chilena",
+    "culengue",
+    "navajuela",
+    "choro-zapato",
+    "chorito",
+    "ostion-del-norte",
+    "ostion-patagonico",
+    "ostra-chilena",
+    "pulpo-del-sur",
+    "jaiba",
+    "centollon",
+    "piure",
+    "cholga",
+    "centolla",
+    "almeja-navaja"
+   ],
+   "topic": "Recolectar no es pesca recreativa",
+   "summary": "La licencia de pesca recreativa cubre la pesca con línea y la submarina con arpón. Juntar mariscos o algas a mano no está entre los aparejos habilitados: la Ley General de Pesca lo reserva a los recolectores de orilla inscritos en el Registro Pesquero Artesanal. Antes de juntar, consultá a Sernapesca (800 320 032). Las vedas valen para todos y se suspenden o cambian por decreto casi todos los años: verificá el decreto de la temporada.",
+   "norm": "DS 103/2012 (aparejos) y Ley General de Pesca, art. 2 n.º 28",
+   "date": "2012-12-11",
+   "url": "https://www.bcn.cl/leychile/navegar?idNorma=1046628"
+  },
+  {
+   "species": [
+    "loco"
+   ],
+   "topic": "Veda extractiva",
+   "summary": "Veda extractiva del 1 de enero de 2026 al 31 de diciembre de 2028 de Arica a Aysén: prohibido sacarlo, transportarlo o venderlo (salvo AMERB y reservas con plan de manejo). Talla mínima de 10 cm (DS 264/1988).",
+   "norm": "Decreto Exento 202600007, Subpesca",
+   "date": "2026",
+   "url": "https://www.subpesca.cl/portal/normativa/Medidas-de-administracion-y-regimenes-de-acceso/Vedas/"
+  },
+  {
+   "species": [
+    "macha"
+   ],
+   "topic": "Veda extractiva",
+   "summary": "Maule: veda extractiva por 2 años desde el 4 de agosto de 2026. De Arica a Atacama: veda extractiva por 10 años desde 2020 (hasta cerca de 2030). En Coquimbo, Biobío y Los Lagos hay decretos que no se pudieron leer.",
+   "norm": "Decreto Exento 202600119 (Maule) y Decreto Exento 35/2020 (Arica a Atacama)",
+   "date": "2026-07-24",
+   "url": "https://www.subpesca.cl/portal/615/articles-130595_documento.pdf"
+  },
+  {
+   "species": [
+    "erizo"
+   ],
+   "topic": "Veda y talla",
+   "summary": "Veda del 15 de octubre al 15 de enero de Arica a Aysén y talla mínima de 7 cm sin púas (DS 291/1987). En Los Lagos y Aysén, además, del 16 de enero al 1 de marzo (DE 439/2000), con talla de 6,5 cm en 2026 (Res. Ex. 650/2026). Subpesca la suspende o cambia casi todos los años.",
+   "norm": "DS 291/1987; DE 439/2000",
+   "date": "1987-09-30",
+   "url": "https://www.subpesca.cl/portal/615/articles-80827_documento.pdf"
+  },
+  {
+   "species": [
+    "cholga"
+   ],
+   "topic": "Veda y talla",
+   "summary": "Veda del 1 de octubre al 31 de diciembre, salvo en Tarapacá, Antofagasta y Magallanes; talla mínima de 7 cm (5,5 cm en Tarapacá y Antofagasta). En 2026 se suspendió por decreto en parte del sur.",
+   "norm": "DS 147/1986",
+   "date": "1986-04-25",
+   "url": "https://www.subpesca.cl/portal/615/articles-80940_documento.pdf"
+  },
+  {
+   "species": [
+    "choro-zapato"
+   ],
+   "topic": "Veda y talla",
+   "summary": "Veda del 15 de septiembre al 31 de diciembre; talla mínima de 10,5 cm. En 2026 se suspendió hasta el 30 de septiembre en Los Lagos y Aysén.",
+   "norm": "DS 136/1986",
+   "date": "1986",
+   "url": "https://www.subpesca.cl/portal/615/articles-131063_documento.pdf"
+  },
+  {
+   "species": [
+    "chorito"
+   ],
+   "topic": "Veda",
+   "summary": "Veda del 1 de noviembre al 31 de diciembre (no en Magallanes); en Los Ríos, del 1 de septiembre al 31 de octubre.",
+   "norm": "DS 176/1983, DS 47/1984 y DE 50/2020 (Los Ríos)",
+   "date": "2020-08-27",
+   "url": "https://www.subpesca.cl/portal/615/articles-108535_documento.pdf"
+  },
+  {
+   "species": [
+    "culengue"
+   ],
+   "topic": "Veda (Los Lagos)",
+   "summary": "Veda biológica en diciembre, enero y febrero en la Región de Los Lagos; se suspende o se alarga por decreto (en 2025-26 se suspendió del 1 al 15 de diciembre y se extendió hasta el 15 de marzo).",
+   "norm": "Decreto Exento 202100085 y 202500234",
+   "date": "2025-11-28",
+   "url": "https://www.subpesca.cl/portal/615/articles-111100_documento.pdf"
+  },
+  {
+   "species": [
+    "ostion-del-norte"
+   ],
+   "topic": "Veda extractiva",
+   "summary": "Veda extractiva de Arica a Coquimbo por 5 años desde el 1 de septiembre de 2022 (hasta el 31 de agosto de 2027).",
+   "norm": "Decreto Exento 202200104",
+   "date": "2022-07-25",
+   "url": "https://www.subpesca.cl/portal/615/articles-115321_documento.pdf"
+  },
+  {
+   "species": [
+    "ostion-patagonico"
+   ],
+   "topic": "Veda extractiva (Magallanes)",
+   "summary": "Ostión del sur y patagónico en Magallanes: veda extractiva por 4 años desde el 16 de marzo de 2023 (hasta el 15 de marzo de 2027); solo se abre del 5 de febrero al 15 de marzo de cada año.",
+   "norm": "Decreto Exento 202300018",
+   "date": "2023-03-01",
+   "url": "https://www.subpesca.cl/portal/615/articles-117519_documento.pdf"
+  },
+  {
+   "species": [
+    "pulpo-del-sur"
+   ],
+   "topic": "Veda",
+   "summary": "De Los Ríos a Magallanes: veda biológica del 15 de octubre al 15 de marzo, que suele suspenderse unos días al inicio.",
+   "norm": "Decreto Exento 791/2016",
+   "date": "2016-10-04",
+   "url": "https://www.subpesca.cl/portal/615/articles-94738_documento.pdf"
+  },
+  {
+   "species": [
+    "almeja-navaja"
+   ],
+   "topic": "Veda",
+   "summary": "Huepo: veda biológica del 1 de octubre al 30 de noviembre de Coquimbo a Aysén; se suspende algunos años.",
+   "norm": "DE 461/1998, modificado por el DE 1428/2005",
+   "date": "2005-11-22",
+   "url": "https://www.subpesca.cl/portal/615/articles-94711_documento.pdf"
+  },
+  {
+   "species": [
+    "jaiba"
+   ],
+   "topic": "Hembras con huevos y talla",
+   "summary": "Prohibido sacar hembras con huevos de todas las jaibas, siempre. Talla mínima de 120 mm de ancho de caparazón para la peluda, la marmola y la mora; se transportan vivas.",
+   "norm": "DS 9/1990",
+   "date": "1990-01-12",
+   "url": "https://www.subpesca.cl/portal/615/articles-80962_documento.pdf"
+  },
+  {
+   "species": [
+    "centolla"
+   ],
+   "topic": "Veda",
+   "summary": "De Los Ríos a Aysén, al norte de 46°30' S: veda del 15 de diciembre al 15 de marzo. Al sur de 46°30' S y en Magallanes: del 15 de diciembre al 15 de julio.",
+   "norm": "Decretos Exentos 202500230 y 202500229",
+   "date": "2025-11-14",
+   "url": "https://www.subpesca.cl/portal/615/articles-127780_documento.pdf"
+  },
+  {
+   "species": [
+    "lapa-fissurella",
+    "navajuela",
+    "almeja-chilena",
+    "piure",
+    "ostra-chilena",
+    "centollon"
+   ],
+   "topic": "Sin veda nacional encontrada",
+   "summary": "No se encontró veda nacional vigente en el índice de vedas de Subpesca. Puede haber tallas o vedas regionales: consultá a Sernapesca.",
+   "norm": "Índice de vedas de Subpesca",
+   "date": "2026-12-04",
+   "url": "https://www.subpesca.cl/portal/normativa/Medidas-de-administracion-y-regimenes-de-acceso/Vedas/"
+  }
+ ],
+ "algae": {
+  "los-lagos": "Algas: luga roja con veda del 1 de mayo al 30 de septiembre (DE 296/2014 y 442/2017); en el plan de manejo de la bahía de Ancud, del 1 de mayo al 30 de noviembre.",
+  "aysen": "Algas: luga roja con veda del 1 de mayo al 30 de septiembre (DE 296/2014 y 442/2017).",
+  "arica-y-parinacota": "Algas: veda extractiva de huiro negro, palo y flotador por 10 años (DE 202400131).",
+  "tarapaca": "Algas: veda extractiva de huiro negro, palo y flotador por 10 años (DE 202400131).",
+  "antofagasta": "Algas: veda extractiva de huiro negro, palo y flotador por 10 años (DE 202400131).",
+  "atacama": "Algas: vedas de huiro en Bahía Chasco (DE 202600080).",
+  "coquimbo": "Algas: veda de huiro por decreto regional (DE 202400204)."
+ },
+ "redTide": {
+  "_": "Etapa 4 de docs/investigaciones/chile-pesca.md. Texto fijo: no hay fuente automatizable de las zonas vigentes (ver la investigación). No se infieren zonas de noticias. Fuentes: Decreto 50/2026 del MINSAL (Diario Oficial del 30-4-2026), Decreto exento 1.420/2026 del Ministerio del Interior, lista de especies de la Seremi de Salud de Los Lagos (2025), RSA art. 333. Consultado el 2026-12-04.",
+  "text": "Marea roja (floraciones de algas nocivas): los mariscos que filtran agua (choritos, cholgas, choro zapato, almejas, machas, navajuelas, huepos, ostras y ostiones), los caracoles que se los comen (loco, caracol) y el piure acumulan toxinas que no se ven ni se huelen. La toxina paralizante puede matar por parálisis respiratoria entre 2 y 12 horas después de comer; hubo muertes en 2022. Regla: no comas mariscos que juntes vos, salvo que la autoridad sanitaria haya autorizado esa zona. La Seremi de Salud de cada región declara por resolución las zonas donde se prohíbe extraer y comer mariscos, con mapa. Síntomas (hormigueo en labios y lengua, adormecimiento, vómitos, dificultad para hablar o respirar): andá a la urgencia más cercana. Avisos y dudas: Sernapesca, 800 320 032.",
+  "status": [
+   {
+    "jurisdiction": "Los Lagos",
+    "status": "Alerta sanitaria por marea roja vigente hasta el 30-4-2027 (Decreto 50/2026 del MINSAL). Las zonas prohibidas las fija la Seremi de Salud por resolución y cambian seguido.",
+    "date": "2026-04-30"
+   },
+   {
+    "jurisdiction": "Aysén",
+    "status": "Alerta sanitaria por marea roja vigente hasta el 30-4-2027 (Decreto 50/2026 del MINSAL). Las zonas prohibidas las fija la Seremi de Salud por resolución y cambian seguido.",
+    "date": "2026-04-30"
+   },
+   {
+    "jurisdiction": "Magallanes",
+    "status": "Sin alerta sanitaria general cargada. Hay marea roja casi todo el año en canales y fiordos: las zonas prohibidas las fija la Seremi de Salud por resolución."
+   },
+   {
+    "jurisdiction": "Resto de las regiones costeras",
+    "status": "Emergencia preventiva por floraciones de algas nocivas en 15 regiones del 1-11-2026 al 30-6-2027 (Decreto exento 1.420/2026 del Interior): ordena la respuesta del Estado, pero no prohíbe nada por sí sola. Las zonas prohibidas, si las hay, las declara la Seremi de Salud de la región.",
+    "date": "2026-11-01"
+   }
+  ],
+  "agencies": [
+   {
+    "name": "Seremi de Salud de cada región",
+    "role": "declara y levanta las zonas prohibidas por resolución (con mapa)",
+    "pages": []
+   },
+   {
+    "name": "MINSAL",
+    "role": "decreta la alerta sanitaria (Los Lagos y Aysén hasta el 30-4-2027)",
+    "pages": []
+   },
+   {
+    "name": "Sernapesca",
+    "role": "monitorea los bancos de mariscos (PSMB) y atiende consultas: 800 320 032",
+    "pages": [
+     "https://www.sernapesca.cl/"
+    ]
+   },
+   {
+    "name": "IFOP",
+    "role": "monitorea la marea roja en Los Lagos, Aysén y Magallanes",
+    "pages": [
+     "https://www.ifop.cl/"
+    ]
+   }
+  ],
+  "date": "2026-12-04"
+ }
+}

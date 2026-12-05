@@ -15,9 +15,9 @@ describe('especies compartidas: catálogo común y paquete del país', () => {
     expect(mergeSpecies(cat, own, { nested: ['st'], append: ['f'] })).toEqual([{ id: 'a', n: 1, st: { uicn: 'LC', nac: 'VU' }, f: [['x', '1'], ['prov', 'Salta']], aka: ['A'] }]);
   });
 
-  for (const [section, dir] of [['fauna', 'fauna'], ['fish', 'fish'], ['plants', 'plants'], ['fungi', 'fungi']] as const)
-    it(`${section}: cada especie del paquete de Argentina tiene ficha común con foto, y el paquete no repite la ficha`, () => {
-      const pack = data(`${section}-AR.json`);
+  for (const [section, dir, cc] of [['fauna', 'fauna', 'AR'], ['fish', 'fish', 'AR'], ['fish', 'fish', 'CL'], ['plants', 'plants', 'AR'], ['fungi', 'fungi', 'AR']] as const)
+    it(`${section}: cada especie del paquete de ${cc} tiene ficha común con foto, y el paquete no repite la ficha`, () => {
+      const pack = data(`${section}-${cc}.json`);
       const catalog = new Map((data(`${section}-especies.json`).species as { id: string; image?: string | { file: string } }[]).map((s) => [s.id, s]));
       expect(pack.version).toBe(2);
       expect(pack.catalog).toBe(`${section}-especies.json`);
@@ -30,20 +30,21 @@ describe('especies compartidas: catálogo común y paquete del país', () => {
       }
     });
 
-  it('los mariscos de Pesca usan la ficha y la foto de Fauna: no hay copias shellfish-* en la carpeta de Pesca', () => {
-    const pack = data('fish-AR.json') as FishCountryPack;
-    const fish = mergeFish(data('fish-especies.json').species, data('fauna-especies.json').species, pack);
-    expect(pack.shellfish?.catalog).toBe('fauna-especies.json');
-    expect(fish.shellfish!.species.length).toBe(pack.shellfish!.species.length);
-    for (const sp of fish.shellfish!.species) {
-      expect(sp.nombre.es, sp.id).toBeTruthy();
-      expect(shellfishPhoto(sp.image!)).toMatch(new RegExp(`fauna/${sp.id}\\.webp$`));
-      expect(photo('fauna', sp.image!), sp.image).toBe(true);
-      expect(photo('fish', `shellfish-${sp.id}.webp`)).toBe(false);
-    }
-    // Lo propio de Pesca queda en el paquete (reglas, marea roja, agua).
-    expect(fish.shellfish!.species.every((s) => s.grupo && s.agua)).toBe(true);
-  });
+  for (const cc of ['AR', 'CL'])
+    it(`los mariscos de Pesca (${cc}) usan la ficha y la foto de Fauna: no hay copias shellfish-* en la carpeta de Pesca`, () => {
+      const pack = data(`fish-${cc}.json`) as FishCountryPack;
+      const fish = mergeFish(data('fish-especies.json').species, data('fauna-especies.json').species, pack);
+      expect(pack.shellfish?.catalog).toBe('fauna-especies.json');
+      expect(fish.shellfish!.species.length).toBe(pack.shellfish!.species.length);
+      for (const sp of fish.shellfish!.species) {
+        expect(sp.nombre.es, sp.id).toBeTruthy();
+        expect(shellfishPhoto(sp.image!)).toMatch(new RegExp(`fauna/${sp.id}\\.webp$`));
+        expect(photo('fauna', sp.image!), sp.image).toBe(true);
+        expect(photo('fish', `shellfish-${sp.id}.webp`)).toBe(false);
+      }
+      // Lo propio de Pesca queda en el paquete (reglas, marea roja, agua).
+      expect(fish.shellfish!.species.every((s) => s.grupo && s.agua)).toBe(true);
+    });
 
   it('plantas: las provincias del Catálogo del Cono Sur (uso no comercial) van con el país y vuelven al final de los campos', () => {
     const catalog = data('plants-especies.json').species as { fields: [string, string][] }[];

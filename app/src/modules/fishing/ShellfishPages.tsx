@@ -32,7 +32,7 @@ const CHUBUT_CACHE = 'vikarg.redtide.chubut';
  * Últimos avisos oficiales de marea roja de Chubut (feed del sitio oficial, leído por el servidor propio: /api/redtide). Se copia el
  * título y la fecha tal cual, con el enlace. Sin servidor o sin conexión, lo último que se pudo leer (guardado en el dispositivo).
  */
-function useChubutNotices(): { items: { title: string; url: string; date: string }[]; fetchedAt: string } | null {
+function useChubutNotices(enabled: boolean): { items: { title: string; url: string; date: string }[]; fetchedAt: string } | null {
   const server = useSettings((s) => s.settings.serverUrl?.trim().replace(/\/+$/, '') || null);
   const [state, setState] = useState<{ items: { title: string; url: string; date: string }[]; fetchedAt: string } | null>(() => {
     try {
@@ -42,7 +42,7 @@ function useChubutNotices(): { items: { title: string; url: string; date: string
     }
   });
   useEffect(() => {
-    if (!server || !navigator.onLine) return;
+    if (!enabled || !server || !navigator.onLine) return;
     let alive = true;
     void fetch(`${server}/api/redtide`)
       .then((r) => (r.ok ? r.json() : null))
@@ -60,15 +60,16 @@ function useChubutNotices(): { items: { title: string; url: string; date: string
     return () => {
       alive = false;
     };
-  }, [server]);
-  return state;
+  }, [server, enabled]);
+  return enabled ? state : null;
 }
 
 /** Aviso de marea roja: prevención (fija), últimos avisos oficiales de Chubut y el estado cargado de cada provincia con su fecha. */
 function RedTide({ data }: { data: FishData }) {
   const { t, i18n } = useTranslation();
   const rt = data.shellfish?.redTide;
-  const chubut = useChubutNotices();
+  // Los avisos de Chubut solo tienen sentido en el paquete de Argentina.
+  const chubut = useChubutNotices(!data.country || data.country === 'AR');
   if (!rt) return null;
   const dateFmt = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
   return (
