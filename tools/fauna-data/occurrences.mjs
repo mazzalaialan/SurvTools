@@ -134,7 +134,8 @@ function toIgn(prov, dept) {
 
 // Plantas: `Plantae` como segundo argumento; se leen todos los especies-*.json de la carpeta.
 const KINGDOM = process.argv[3] ?? 'Animalia';
-const files = KINGDOM !== 'Animalia' ? readdirSync(work).filter((f) => /^especies-.*\.json$/.test(f)) : ['especies-mamiferos.json', 'especies-aves.json', 'especies-protegidas.json', 'especies-reptiles.json', 'especies-artropodos.json', 'especies-artropodos-nuevos.json', 'especies-comunes.json', 'especies-marinas.json'];
+// Otro país: las fichas argentinas (de donde salen los `nombre_gbif`) están en la carpeta de arriba.
+const files = KINGDOM !== 'Animalia' ? readdirSync(CODE === 'AR' ? work : join(work, '..')).filter((f) => /^especies-.*\.json$/.test(f)) : ['especies-mamiferos.json', 'especies-aves.json', 'especies-protegidas.json', 'especies-reptiles.json', 'especies-artropodos.json', 'especies-artropodos-nuevos.json', 'especies-comunes.json', 'especies-marinas.json'];
 const alias = existsSync(join(work, 'alias.json')) ? read(join(work, 'alias.json')) : {};
 // Las fichas vienen como lista (`especies`) o como objeto por id (las aves).
 const listOf = (d) => (Array.isArray(d.especies) ? d.especies : Object.values(d).filter((x) => x && typeof x === 'object' && x.id));
