@@ -425,7 +425,7 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
 
 ## Hongos de Chile (2026-12-05)
 
-- **Especies:** las 26 compartidas con Argentina presentes en Chile y 4 nuevas: loyo (*Butyriboletus loyo*), pique (*Armillaria montagnei*), hongo liebre (*Cortinarius lebre*) y chicharrón de monte (*Gyromitra antarctica*, como tóxico). Plan, decisiones y dudas en `docs/investigaciones/chile-hongos.md`; trabajo en `~/vikarg-fishing-work/hongos/chile/`.
+- **Especies:** las 26 compartidas con Argentina presentes en Chile y 4 nuevas: loyo (*Butyriboletus loyo*), pique (*Armillaria montagnei*), hongo liebre (*Cortinarius lebre*) y falsa morilla (*Gyromitra antarctica*, como tóxico; «chicharrón de monte», sin confirmar). Plan, decisiones y dudas en `docs/investigaciones/chile-hongos.md`; trabajo en `~/vikarg-fishing-work/hongos/chile/`.
 - **Intoxicación:** CITUC (cituc.uc.cl, +56 2 2635 3800, 24 h, leído el 2026-12-05) y Salud Responde (600 360 7777, Seremi de Salud de Ñuble vía prensa, 2025). Sin licencia declarada: con crédito.
 - **Textos:**
   - Boletín Micológico (U. de Valparaíso): Valenzuela 2003 y Lazo 1982, 1996 y 1999 (**CC BY 3.0**).
@@ -440,7 +440,7 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
   - loyo: Mycotheca, CC0, Commons;
   - hongo liebre: Viviana E. Salazar Vidal, CC BY-SA 3.0, Commons;
   - pique: Pablo Silva, CC BY 4.0, iNaturalist;
-  - chicharrón de monte: nitsuga74, CC BY 4.0, iNaturalist.
+  - falsa morilla (chicharrón de monte): nitsuga74, CC BY 4.0, iNaturalist.
 - **No se pudo (sin saltear protecciones):** Lazo, «Hongos venenosos en Chile» (repositorio de la U. de Chile con anti-bot), minsal.cl (403), ISP (sin respuesta), LeyChile (pide clave). Pedidos en borrador en `chile/pedidos.md`.
 
 ## Plantas de Chile (2026-12-05)
