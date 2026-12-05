@@ -72,7 +72,17 @@ const txt = (v) =>
         : '';
 const confidence = (c) => (typeof c === 'string' ? c : c && typeof c === 'object' ? Object.entries(c).map(([k, v]) => `${k}: ${v}`).join(' · ') : undefined);
 const GROUP = { mortal: 'deadly', toxico: 'toxic', tóxico: 'toxic', comestible: 'edible' };
-const sources = (list) => (list ?? []).map((s) => ({ org: s.organismo, title: s.titulo, url: /^https?:/.test(s.url ?? '') ? s.url : undefined, date: s.fecha, license: s.licencia }));
+/** Una fuente con licencia no comercial (NC, como INFOR/FAO) queda marcada: una copia paga la apaga (regla de licencias, CLAUDE.md). */
+const sources = (list) =>
+  (list ?? []).map((s) => ({
+    org: s.organismo,
+    title: s.titulo,
+    url: /^https?:/.test(s.url ?? '') ? s.url : undefined,
+    date: s.fecha,
+    license: s.licencia,
+    // Solo las licencias NC de la fuente misma; GBIF («cada registro trae su licencia: CC0, CC BY o CC BY-NC») usa solo cantidades.
+    ...(/^\s*CC BY-NC/i.test(s.licencia ?? '') && { nonCommercial: true }),
+  }));
 
 const seen = new Set();
 /** Fichas completas de una carpeta (Argentina, o las nuevas de un país en su subcarpeta), con fotos, traducciones y presencia. */

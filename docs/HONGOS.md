@@ -20,10 +20,13 @@ Sección nueva dentro de Plantas, con su propio grupo en el inicio: **Hongos** (
 - **Zona:** `node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/hongos Fungi` (cantidades de registros de GBIF por departamento desde 1990; mapa de registros, no de distribución).
 - **Fuentes:** Ministerio de Salud, Centro Nacional de Intoxicaciones, CIEFAP, INTA, CONICET y universidades, con organismo, enlace, fecha y licencia por dato (`docs/FUENTES-DE-DATOS.md`); fotos de Wikimedia Commons o iNaturalist (CC0, dominio público, CC BY o CC BY-SA) con autor y licencia.
 - **Código:** `app/src/modules/fungi/` (`fungi.ts`, `FungiPages.tsx`), ícono propio `app/src/ui/icons/Mushroom.ts`.
+- **Por país (2026-12-05):** catálogo común `fungi-especies.json` (ficha, foto, traducciones) y un paquete por país, `fungi-AR.json` y `fungi-CL.json`: presencia, nombres locales, origen, los campos del país (`que_hacer`, `distribucion`, `temporada`, `normas`, con sus traducciones) y los temas generales con los teléfonos del país. La app los une con `mergeFungi`.
+- **Chile (2026-12-05):** 26 compartidas con Argentina y 4 nuevas (loyo, pique, hongo liebre, chicharrón de monte), con 14 temas generales con el CITUC (+56 2 2635 3800). *A. gemmata* se muestra como *Amanita toxica*. Por decisión del dueño, en Chile no se dice «no provoques el vómito» (no tiene fuente chilena). Trabajo en `~/vikarg-fishing-work/hongos/chile/` (`prepare-cl.mjs`, `textos.json`, `generalidades.json`, `pedidos.md`); plan y dudas en `docs/investigaciones/chile-hongos.md`.
 
 ## Falta
 
 - Detalles de baja prioridad de la revisión de UX: hechos el 2026-11-30 (etiquetas con ícono, títulos de grupo más visibles, etiqueta visible en el buscador).
 
 - Validación de alguien que sepa de micología (las fichas son de fuentes leídas, no de un experto).
-- Otros países.
+- Chile: las dudas de la etapa 3 del plan (`docs/investigaciones/chile-hongos.md`) y los pedidos en borrador.
+- Otros países (Uruguay, Bolivia, Perú, Brasil).

@@ -20,7 +20,8 @@ export interface Fungus {
   family?: string;
   origin?: string;
   fields: [string, string][];
-  sources: { org?: string; title?: string; url?: string; date?: string; license?: string }[];
+  /** `nonCommercial`: fuente de licencia no comercial (INFOR/FAO); el texto es propio y la fuente se marca para una copia paga. */
+  sources: { org?: string; title?: string; url?: string; date?: string; license?: string; nonCommercial?: boolean }[];
   confidence?: string;
   image?: string;
   imageCredit?: { author?: string; license?: string; url?: string };

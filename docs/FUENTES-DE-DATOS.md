@@ -423,6 +423,26 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
 - **Decisión del dueño (2026-11-29): se usa.** NC: mientras la app sea gratuita y sin publicidad; SA: aceptado para este conjunto. Va en un campo aparte de cada ficha («En qué provincias está registrada», `nonCommercialFields` en `plants-AR.json`) con la fuente y su licencia a la vista; en una copia paga (`VITE_COMMERCIAL=1`) ese campo y esa fuente no se muestran.
 - **Cobertura:** 47 venenosas (33 con provincias del catálogo; el resto con GBIF y Valerio et al. 2022, con confianza baja en 10). Datos de trabajo en `~/vikarg-fishing-work/plantas/distribucion-cono-sur.json` (copia de `faltantes-2026-11-29/distribucion.json`).
 
+## Hongos de Chile (2026-12-05)
+
+- **Especies:** las 26 compartidas con Argentina presentes en Chile y 4 nuevas: loyo (*Butyriboletus loyo*), pique (*Armillaria montagnei*), hongo liebre (*Cortinarius lebre*) y chicharrón de monte (*Gyromitra antarctica*, como tóxico). Plan, decisiones y dudas en `docs/investigaciones/chile-hongos.md`; trabajo en `~/vikarg-fishing-work/hongos/chile/`.
+- **Intoxicación:** CITUC (cituc.uc.cl, +56 2 2635 3800, 24 h, leído el 2026-12-05) y Salud Responde (600 360 7777, Seremi de Salud de Ñuble vía prensa, 2025). Sin licencia declarada: con crédito.
+- **Textos:**
+  - Boletín Micológico (U. de Valparaíso): Valenzuela 2003 y Lazo 1982, 1996 y 1999 (**CC BY 3.0**).
+  - INFOR/FAO/MINAGRI 2021 y FAO/INFOR 2023 (**CC BY-NC-SA 3.0 IGO**): solo datos con texto propio; marcadas `nonCommercial` en las fuentes.
+  - ARS Medica 2026, Müller-Ramírez et al., Universidad de Concepción (**CC BY-SA 4.0**): solo cifras de micetismos con crédito.
+  - Fundación Fungi y Rewilding Chile (sin licencia declarada: CC BY por la regla).
+  - Leyes 21.600 (art. 108 d) y 20.283 (BCN, dominio público).
+  - INCHEM (giromitrina).
+  - Furci, *Fungi Austral* (2007, «derechos reservados»): solo referencia citada de hechos, sin texto.
+- **Zona:** GBIF.org por provincia desde 1990 (`COUNTRY=CL node tools/fauna-data/occurrences.mjs ~/vikarg-fishing-work/hongos/chile Fungi`, 2026-12-05). *A. gemmata* se cuenta como *Amanita toxica*.
+- **Fotos de las nuevas:**
+  - loyo: Mycotheca, CC0, Commons;
+  - hongo liebre: Viviana E. Salazar Vidal, CC BY-SA 3.0, Commons;
+  - pique: Pablo Silva, CC BY 4.0, iNaturalist;
+  - chicharrón de monte: nitsuga74, CC BY 4.0, iNaturalist.
+- **No se pudo (sin saltear protecciones):** Lazo, «Hongos venenosos en Chile» (repositorio de la U. de Chile con anti-bot), minsal.cl (403), ISP (sin respuesta), LeyChile (pide clave). Pedidos en borrador en `chile/pedidos.md`.
+
 ## Plantas de Chile (2026-12-05)
 
 - **Especies:** las 62 compartidas con Argentina presentes en Chile y 33 nuevas (13 venenosas, 20 comestibles) con una fuente de toxicidad o de uso (decisión del dueño). Plan, dudas y excluidas en `docs/investigaciones/chile-plantas.md`; trabajo en `~/vikarg-fishing-work/plantas/chile/`.

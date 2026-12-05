@@ -77,7 +77,7 @@ Punto 15 de `docs/PENDIENTES.md`: Chile en Hongos (mortales, tóxicos y comestib
     - los campos comunes (cómo se come, con qué se confunde) mencionan el Código Alimentario Argentino y casos de Buenos Aires: se leen bien porque dicen que son argentinos, pero se podrían reescribir para Chile;
     - si se suma la alerta de la OPS del 2026-11-17 (El Niño en el sur de Chile).
 - [x] **4. App** (2026-12-05, antes que la 3 porque no depende de los textos): `CL` en `FUNGI_COUNTRIES` (el paquete de plantas de Chile ya baja `fungi-CL.json` y los límites). «En mi zona» por provincia con `limites-CL.json` (ya estaba en `LIMITS_COUNTRIES`). Textos con contexto de país (`_CL`) en es, en y pt: nota y «sin registros» por provincia, «fuera de Chile», y el recuadro de emergencia y el aviso de cada ficha **sin «No provoques el vómito»** (decisión 5 del dueño). Prueba nueva de `plantsFiles('CL')`.
-- [ ] **5. Pruebas y documentos:** e2e una vez al final; `FUENTES-DE-DATOS.md` y `PENDIENTES.md`.
+- [x] **5. Pruebas y documentos** (2026-12-05): e2e completa (208 pasan, 3 saltadas por diseño), 1384 de la app y tipos; Chile en `FUENTES-DE-DATOS.md` y `HONGOS.md`. Las fuentes CC BY-NC (INFOR/FAO) quedan marcadas `nonCommercial` (GBIF no: solo cantidades); RELEVO.
 
 ## Decisiones del dueño (2026-12-05: «sí a todo»)
 
