@@ -417,12 +417,7 @@ const shellfish = {
   catalog: 'fauna-especies.json',
   species: shellSpecies,
   rules: [{ jurisdiction: 'Chile', rules: mar.shellfish.map(({ species, topic, summary, norm, date, url }) => ({ species, topic, summary, norm, date, url })) }],
-  redTide: {
-    text: 'Marea roja: los mariscos que filtran agua (choritos, cholgas, almejas, machas, ostras, ostiones, navajuelas, huepos), el loco, el piure y otros pueden acumular toxinas que no se ven ni se huelen. No comas mariscos que juntes vos sin una autorización expresa de la autoridad sanitaria para esa zona. La Seremi de Salud de cada región declara las zonas prohibidas por resolución.',
-    status: [],
-    agencies: [{ name: 'Seremi de Salud de cada región', role: 'declara y levanta las zonas prohibidas', pages: [] }, { name: 'Sernapesca', role: 'monitorea y avisa; 800 320 032', pages: ['https://www.sernapesca.cl/'] }],
-    date: '2026-12-04',
-  },
+  redTide: (({ _, ...rt }) => rt)(mar.redTide),
 };
 
 // Nombres locales y si es nativo en Chile (lo propio del país; la ficha está en el catálogo común fish-especies.json).

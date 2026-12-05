@@ -72,6 +72,8 @@ function RedTide({ data }: { data: FishData }) {
   const chubut = useChubutNotices(!data.country || data.country === 'AR');
   if (!rt) return null;
   const dateFmt = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
+  // Chile: regiones y Seremi de Salud en vez de provincias (claves `_CL`).
+  const context = data.country === 'CL' ? 'CL' : undefined;
   return (
     <section className="fauna-warning fauna-bite" data-status="prohibida" data-testid="red-tide">
       <strong className="fauna-bite-title">
@@ -97,7 +99,7 @@ function RedTide({ data }: { data: FishData }) {
       <Collapsible
         inline
         id="red-tide-status"
-        title={t('fishing.shellfish.redTideStatusTitle')}
+        title={t('fishing.shellfish.redTideStatusTitle', { context })}
         // A la vista aunque esté cerrado: si algún dato tiene más de 15 días, se avisa.
         summary={rt.status.some((s) => (daysSince(s.date) ?? Infinity) > STALE_DAYS) ? <span className="red-tide-stale">{t('fishing.shellfish.staleSummary')}</span> : undefined}
       >
@@ -119,7 +121,7 @@ function RedTide({ data }: { data: FishData }) {
             );
           })}
         </ul>
-        <p className="muted small">{t('fishing.shellfish.redTideCheck')}</p>
+        <p className="muted small">{t('fishing.shellfish.redTideCheck', { context })}</p>
       </Collapsible>
     </section>
   );
