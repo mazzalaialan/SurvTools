@@ -1,0 +1,58 @@
+{
+ "_": "Licencia de pesca recreativa de Chile (Ley 20.256, art. 6; una sola, nacional, de Sernapesca). Precios 2026 y exentos según la etapa 0 de docs/investigaciones/chile-pesca.md (relevados el 2026-12-04). Revisar cada año. build-cl.mjs la pone en todas las regiones del paquete.",
+ "legal": [
+  "Obligatoria para chilenos y extranjeros, en ríos, lagos y el mar (Ley 20.256, art. 6). Es personal: llevala encima con la cédula o el pasaporte; vale la versión en el celular.",
+  "Multas: sin portarla, de 1 a 3 UTM; sin licencia, o sin respetar las temporadas y cupos, de 4 a 10 UTM (Ley 20.256, arts. 48 a 51)."
+ ],
+ "items": [
+  {
+   "type": "Residente, aguas continentales: semana",
+   "price": "$4.000"
+  },
+  {
+   "type": "Residente, aguas continentales: mes",
+   "price": "$8.000"
+  },
+  {
+   "type": "Residente, aguas continentales: año",
+   "price": "$12.000"
+  },
+  {
+   "type": "Residente, mar: año",
+   "price": "$8.000"
+  },
+  {
+   "type": "Residente, mar y aguas continentales: año",
+   "price": "$15.900"
+  },
+  {
+   "type": "Extranjero no residente (mar y aguas continentales): semana",
+   "price": "$19.900"
+  },
+  {
+   "type": "Extranjero no residente: mes",
+   "price": "$39.800"
+  },
+  {
+   "type": "Extranjero no residente: año",
+   "price": "$59.600"
+  },
+  {
+   "type": "Exentos",
+   "who": "menores de 12 años, mayores de 65 y personas con discapacidad inscritas en el Registro Nacional de la Discapacidad (chilenos y extranjeros residentes): no la sacan y pescan con la cédula"
+  }
+ ],
+ "extra": [
+  "Extranjeros no residentes: solo la licencia de mar y aguas continentales juntas.",
+  "Precios en pesos chilenos de 2026 (se calculan en UF). El pago en línea puede tardar hasta 48 horas en confirmarse: sacala antes del viaje. También se saca en las oficinas de Sernapesca.",
+  "Además de la licencia, cada región tiene sus temporadas, cupos y aparejos: están en cada tramo."
+ ],
+ "buyUrl": "https://pescarecreativa.sernapesca.cl/",
+ "phone": [
+  "800 320 032 (Sernapesca)"
+ ],
+ "requirements": "En línea con ClaveÚnica, con registro o sin registrarse; en las oficinas de Sernapesca o en puntos habilitados.",
+ "date": "2026-12-04",
+ "infoUrl": "https://www.sernapesca.cl/manuales_y_publicaciones/temporadas-de-pesca-recreativa-en-chile/",
+ "source": "Ley 20.256 y precios 2026 de Sernapesca"
+}

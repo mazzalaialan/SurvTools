@@ -270,7 +270,7 @@ export function mergeFish(fish: FishSpecies[], fauna: ShellfishSpecies[] | null,
 export const shellfishPhoto = (image: string) => `${import.meta.env.BASE_URL}${image.startsWith('shellfish-') ? 'fish' : 'fauna'}/${image}`;
 
 /** Países con datos de pesca (los demás muestran «todavía no hay datos»). */
-export const FISH_COUNTRIES: Country[] = ['AR'];
+export const FISH_COUNTRIES: Country[] = ['AR', 'CL'];
 
 const cache = new Map<string, Promise<FishData | null>>();
 

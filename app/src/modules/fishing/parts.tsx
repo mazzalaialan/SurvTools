@@ -168,14 +168,16 @@ export function FishDataGate({ state, children }: { state: FishDataState; childr
 /** Permiso de pesca de una jurisdicción: que es obligatorio, cuánto sale y dónde se saca (enlace oficial). */
 export function PermitCard({ region }: { region: FishRegion | undefined }) {
   const { t } = useTranslation();
+  // Chile: una sola licencia nacional de Sernapesca (claves `_CL`).
+  const context = useSettings((s) => (s.settings.country === 'CL' ? 'CL' : undefined));
   const p = region?.permit;
   if (!region) return null;
   return (
     <section className="card stack fish-permit" data-testid="fish-permit">
-      <h2 className="section-title">{t('fishing.permit.title', { region: region.name })}</h2>
+      <h2 className="section-title">{t('fishing.permit.title', { region: region.name, context })}</h2>
       {/* Que hace falta el permiso va resaltado: la autoridad de Buenos Aires pidió destacarlo (pescar sin licencia es infracción). */}
       <p className="fauna-warning" data-status="prohibida" data-testid="fish-permit-required">
-        <strong>{t('fishing.permit.required')}</strong>
+        <strong>{t('fishing.permit.required', { context })}</strong>
       </p>
       {p?.legal?.length ? (
         <ul className="fish-permit-legal" data-testid="fish-permit-legal">
@@ -207,7 +209,7 @@ export function PermitCard({ region }: { region: FishRegion | undefined }) {
       ) : null}
       {p?.buyUrl && (
         <a className="btn btn-primary btn-block" href={p.buyUrl} target="_blank" rel="noreferrer" data-testid="fish-permit-buy">
-          {t('fishing.permit.buy')}
+          {t('fishing.permit.buy', { context })}
         </a>
       )}
       {p?.infoUrl && (

@@ -13,6 +13,7 @@ import { FishDataGate, FishPackOffer, GroupHint, HabitatPicker, useHabitatFilter
 import { useFishZone } from './useFishZone';
 import { useFishData } from './useFishData';
 import { GalleryButton } from '@/ui/PhotoGallery';
+import { useSettings } from '@/core/settings/settings';
 
 const NEAR_RADIUS_M = 300_000;
 const NEAR_COUNT = 8;
@@ -213,6 +214,8 @@ export function Baits({ sp }: { sp: FishSpecies }) {
 export function FishPage() {
   const { id = '' } = useParams();
   const { t, i18n } = useTranslation();
+  // Chile: la carnada prohibida es la de salmónidos y percatrucha, no «casi toda la Patagonia» (clave `_CL`).
+  const survivalContext = useSettings((s) => (s.settings.country === 'CL' ? 'CL' : undefined));
   const state = useFishData();
   if (state.status === 'ready' && !speciesById(state.data, id)) return <Navigate to="/fishing/species" replace />;
   return (
@@ -287,7 +290,7 @@ export function FishPage() {
             {sp.survival && (
               <section className="card stack fish-survival" data-testid="fish-survival">
                 <h2 className="section-title">{t('fishing.survival.title')}</h2>
-                <p className="small">{t('fishing.survival.warning')}</p>
+                <p className="small">{t('fishing.survival.warning', { context: survivalContext })}</p>
                 <ul className="fish-baits">
                   {sp.survival.baits.map((b) => (
                     <li key={b}>{b}</li>

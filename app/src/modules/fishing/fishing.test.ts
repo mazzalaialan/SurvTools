@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { nthWeekday, releaseActive, rulesExpired, distanceToSector, isStale, seasonStatus, sectorsInZone, sectorsNear, sectorsWithSpecies, speciesClosedUntil, speciesInZone, waters, zoneNear, type FishData, type FishSector } from './fishing';
 
 const sector = (id: string, water: string, coords: [number, number][], species: string[]): FishSector => ({
@@ -153,5 +154,25 @@ describe('pesca: vencimiento de la norma', () => {
     expect(rulesExpired({ validUntil: '2027-10-31' }, new Date(2027, 9, 31, 12))).toBe(false);
     expect(rulesExpired({ validUntil: '2027-10-31' }, new Date(2027, 10, 1))).toBe(true);
     expect(rulesExpired({}, new Date(2030, 0, 1))).toBe(false);
+  });
+});
+
+describe('pesca: paquete de Chile', () => {
+  const pack = JSON.parse(readFileSync(new URL('../../../public/data/fish-CL.json', import.meta.url), 'utf8')) as FishData;
+
+  it('la zona del lugar es la región (Santiago, Puerto Montt, Coyhaique, Punta Arenas, Arica)', () => {
+    expect(zoneNear(pack, [-70.65, -33.45])).toBe('metropolitana');
+    expect(zoneNear(pack, [-72.94, -41.47])).toBe('los-lagos');
+    expect(zoneNear(pack, [-72.07, -45.57])).toBe('aysen');
+    expect(zoneNear(pack, [-70.91, -53.16])).toBe('magallanes');
+    expect(zoneNear(pack, [-70.31, -18.48])).toBe('arica-y-parinacota');
+  });
+
+  it('cada región tiene la licencia de Sernapesca y cada costa su tramo de mar', () => {
+    expect(pack.regions.every((r) => r.permit?.buyUrl?.includes('sernapesca'))).toBe(true);
+    const mar = pack.sectors.filter((s) => s.marine);
+    expect(mar.length).toBe(15);
+    expect(mar.every((s) => s.species.length > 5)).toBe(true);
+    expect(pack.shellfish?.redTide.status.some((s) => s.jurisdiction === 'Los Lagos')).toBe(true);
   });
 });

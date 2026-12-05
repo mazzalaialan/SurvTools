@@ -385,6 +385,9 @@ for (const [rid, r] of Object.entries(cont.regions)) {
   marSectors.push({ id: `cl-mar-${rid}`, region: mid, water: `Costa de ${r.name}`, name: 'Toda la costa de la región: playas, roca, muelles y embarcado (sin Rapa Nui ni Juan Fernández)', geometry: coastLine(g), marine: true, species, notes: 'Peces de esta costa: los que tienen registros de GBIF en la región; no todos se encuentran en cada lugar. Tope de 10 ejemplares por jornada sumando especies (Res. Ex. 443/2025).', source: 're-443-2025' });
 }
 regions.push(...marRegions);
+// Una sola licencia nacional (Sernapesca), en cada región para que la tarjeta salga en todos los tramos.
+const { _: _lic, ...permit } = read(here('./chile/licencia.json'));
+for (const r of regions) r.permit = permit;
 sectors.push(...marSectors);
 const zoneIds = REGIONS.filter((rid) => regions.some((r) => r.zone === rid));
 const zones = zoneIds.map((rid) => ({ id: rid, name: { es: cont.regions[rid].name, en: cont.regions[rid].name, pt: cont.regions[rid].name } }));
