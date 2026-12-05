@@ -2958,7 +2958,7 @@
     "restore": "Show notices again",
     "restoreHint": "Notices you hid with \"Got it\" (safety, radio, knots, etc.) show up again."
   },
-  "settings": {
+  "settings": {"cardOrderHint": "To change the order of the cards, press and hold one and drag it. The order is saved on this device.", "cardOrderReset": "Restore the default order", 
     "voiceModel": {
       "title": "Voice pack",
       "name": "Voice in {{lang}}",

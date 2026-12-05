@@ -2957,7 +2957,7 @@
     "restore": "Mostrar de nuevo los avisos",
     "restoreHint": "Los avisos que ocultaste con «Entendido» (seguridad, radio, nudos, etc.) vuelven a aparecer."
   },
-  "settings": {
+  "settings": {"cardOrderHint": "Para cambiar el orden de las tarjetas, mantené apretada una y arrastrala. El orden queda guardado en este dispositivo.", "cardOrderReset": "Volver al orden de fábrica", 
     "voiceModel": {
       "title": "Paquete de voz",
       "name": "Voz en {{lang}}",

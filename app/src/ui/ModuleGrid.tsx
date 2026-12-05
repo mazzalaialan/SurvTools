@@ -1,14 +1,20 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { useSettings } from '@/core/settings/settings';
 import { MODULES, moduleStatus, type ModuleStatus, type Section } from '@/modules/registry';
+import { applyOrder, moveId, saveModuleOrder, useModuleOrders } from './moduleOrder';
+
+/** Cuánto hay que mantener apretada una tarjeta para moverla, y cuánto se puede correr el dedo antes (si no, es desplazar la página). */
+const HOLD_MS = 450;
+const SLOP_PX = 10;
 
 export function ModuleGrid({ section }: { section: Section }) {
   const { t } = useTranslation();
   const caps = useCapabilities((s) => s.caps);
   const settings = useSettings((s) => s.settings);
+  const orders = useModuleOrders();
   const capNames = (list: string[]) => list.map((c) => t(`capabilities.${c}`)).join(', ');
 
   function badge(status: ModuleStatus): string | null {
@@ -33,18 +39,19 @@ export function ModuleGrid({ section }: { section: Section }) {
         {groups.map((g) => (
           <section key={g} className="stack" style={{ gap: 'var(--sp-2)' }}>
             {g && <h2 className="section-title">{t(`moduleGroups.${g}`)}</h2>}
-            {grid(list.filter((m) => (m.group ?? '') === g))}
+            {grid(list.filter((m) => (m.group ?? '') === g), `${section}/${g}`)}
           </section>
         ))}
       </>
     );
   }
-  return grid(list);
+  return grid(list, `${section}/`);
 
-  function grid(mods: typeof list) {
+  function grid(mods: typeof list, key: string) {
   return (
-    <div className="module-grid" data-section={section}>
-      {mods.map((m) => {
+    <SortableGrid section={section} gridKey={key} ids={applyOrder(mods, orders[key]).map((m) => m.id)}>
+      {(id) => {
+        const m = mods.find((x) => x.id === id)!;
         // Mientras se detectan las capacidades, se asume que están para no parpadear a "no disponible".
         const status: ModuleStatus = caps
           ? moduleStatus(m, caps)
@@ -67,16 +74,118 @@ export function ModuleGrid({ section }: { section: Section }) {
         );
         const usable = m.path && (status.kind === 'available' || status.kind === 'degraded');
         return usable ? (
-          <Link key={m.id} to={m.path!} className="module-card" data-status={status.kind}>
+          <Link to={m.path!} className="module-card" data-status={status.kind} data-mod={m.id} draggable={false}>
             {body}
           </Link>
         ) : (
-          <article key={m.id} className="module-card" data-status={status.kind}>
+          <article className="module-card" data-status={status.kind} data-mod={m.id}>
             {body}
           </article>
         );
-      })}
-    </div>
+      }}
+    </SortableGrid>
   );
   }
+}
+
+/**
+ * Grilla que se reordena manteniendo apretada una tarjeta (HOLD_MS) y arrastrándola; al soltar, el orden queda guardado en el
+ * dispositivo (moduleOrder.ts). Si el dedo se mueve antes de tiempo, es un desplazamiento normal de la página; mientras se arrastra,
+ * la página no se desplaza y el toque no abre la tarjeta.
+ */
+function SortableGrid({ section, gridKey, ids, children }: { section: Section; gridKey: string; ids: string[]; children: (id: string) => ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [live, setLive] = useState<string[] | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const press = useRef<{ id: string; x: number; y: number; timer: number } | null>(null);
+  const dragging = useRef<{ id: string; order: string[] } | null>(null);
+  const swallowClick = useRef(false);
+
+  // Mientras se arrastra, que el dedo no desplace la página (hace falta un oyente no pasivo: los de React lo son).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const stop = (e: TouchEvent) => {
+      if (dragging.current && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchmove', stop, { passive: false });
+    return () => el.removeEventListener('touchmove', stop);
+  }, []);
+
+  const cancelPress = () => {
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+  };
+  const finish = () => {
+    cancelPress();
+    const d = dragging.current;
+    if (!d) return;
+    dragging.current = null;
+    swallowClick.current = true;
+    window.setTimeout(() => (swallowClick.current = false), 400);
+    if (d.order.join() !== ids.join()) saveModuleOrder(gridKey, d.order);
+    setDragId(null);
+    setLive(null);
+  };
+  const cardAt = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-mod]');
+    return el && ref.current?.contains(el) ? el.dataset.mod! : null;
+  };
+
+  const order = live ?? ids;
+  return (
+    <div
+      ref={ref}
+      className="module-grid"
+      data-section={section}
+      data-sorting={dragId ? '' : undefined}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        const id = (e.target as HTMLElement).closest<HTMLElement>('[data-mod]')?.dataset.mod;
+        if (!id) return;
+        cancelPress();
+        const timer = window.setTimeout(() => {
+          press.current = null;
+          dragging.current = { id, order: ids };
+          setDragId(id);
+          setLive(ids);
+          navigator.vibrate?.(15);
+        }, HOLD_MS);
+        press.current = { id, x: e.clientX, y: e.clientY, timer };
+      }}
+      onPointerMove={(e) => {
+        const p = press.current;
+        if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > SLOP_PX) cancelPress();
+        const d = dragging.current;
+        if (!d) return;
+        const over = cardAt(e.clientX, e.clientY);
+        if (!over || over === d.id) return;
+        const next = moveId(d.order, d.id, over);
+        if (next !== d.order) {
+          d.order = next;
+          setLive(next);
+        }
+      }}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      onContextMenu={(e) => {
+        // El menú del enlace (Android) sale con el mismo gesto: no, si se está por mover o moviendo una tarjeta.
+        if (press.current || dragging.current) e.preventDefault();
+      }}
+      onClickCapture={(e) => {
+        if (swallowClick.current) {
+          e.preventDefault();
+          e.stopPropagation();
+          swallowClick.current = false;
+        }
+      }}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      {order.map((id) => (
+        <div key={id} className="module-slot" data-dragging={id === dragId ? '' : undefined}>
+          {children(id)}
+        </div>
+      ))}
+    </div>
+  );
 }

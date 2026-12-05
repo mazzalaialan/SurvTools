@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { hasCustomOrder, resetModuleOrder, useModuleOrders } from '@/ui/moduleOrder';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Archive, Check, TriangleAlert, Crosshair, Info, Loader2, Lock, LockOpen, RefreshCw, ShieldCheck, X } from 'lucide-react';
@@ -113,6 +114,7 @@ export function SettingsPage() {
           options={(['metric', 'imperial'] as const).map((u) => ({ value: u, label: t(`units.${u}`) }))}
           onChange={(units) => void update({ units })}
         />
+        <CardOrderField />
       </section>
 
       {settings.dismissedNotices.length > 0 && (
@@ -1074,6 +1076,22 @@ function VerifyDownloads() {
             </>
           )}
         </>
+      )}
+    </div>
+  );
+}
+
+/** Orden de las tarjetas (inicio y secciones): cómo se cambia y, si se cambió, el botón para volver al de fábrica. */
+function CardOrderField() {
+  const { t } = useTranslation();
+  useModuleOrders();
+  return (
+    <div className="stack" style={{ gap: 'var(--sp-2)' }} data-testid="card-order">
+      <p className="hint" style={{ margin: 0 }}>{t('settings.cardOrderHint')}</p>
+      {hasCustomOrder() && (
+        <button className="btn" type="button" onClick={resetModuleOrder} data-testid="card-order-reset">
+          {t('settings.cardOrderReset')}
+        </button>
       )}
     </div>
   );

@@ -4366,7 +4366,7 @@
   "restore": "Mostrar os avisos de novo",
   "restoreHint": "Os avisos que você ocultou com «Entendi» (segurança, rádio, nós, etc.) voltam a aparecer."
  },
- "settings": {
+ "settings": {"cardOrderHint": "Para mudar a ordem dos cartões, mantenha um pressionado e arraste-o. A ordem fica salva neste dispositivo.", "cardOrderReset": "Voltar à ordem original", 
   "voiceModel": {
    "title": "Pacote de voz",
    "name": "Voz em {{lang}}",

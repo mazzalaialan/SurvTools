@@ -81,7 +81,7 @@ export function Shell() {
       {/* data-area='emergency': solo cambia el tono de la solapa activa (rojo = Emergencias; ver docs/DISENO.md). */}
       <nav className="bottomnav" aria-label={t('nav.main')} data-area={pathname.startsWith('/first-aid') ? 'emergency' : undefined}>
         {NAV.map(({ to, key, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'}>
+          <NavLink key={to} to={to} end={to === '/'} data-nav={key}>
             <Icon size={24} aria-hidden />
             {t(`nav.${key}`)}
           </NavLink>

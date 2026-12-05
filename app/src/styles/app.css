@@ -558,6 +558,37 @@ input[type='range'] {
   gap: 8px;
 }
 
+/* Lugar de cada tarjeta en la grilla (se reordena manteniendo apretada una tarjeta y arrastrándola: ui/moduleOrder.ts). */
+.module-slot {
+  display: grid;
+}
+
+/* Sin el menú del enlace ni la selección de texto al mantener apretado (el gesto es para mover la tarjeta). */
+.module-grid .module-card {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.module-grid[data-sorting] .module-card {
+  cursor: grabbing;
+}
+
+.module-slot[data-dragging] > .module-card {
+  border-color: var(--accent, var(--text));
+  outline: 2px solid var(--accent, var(--text));
+  outline-offset: -1px;
+  transform: scale(1.04);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .module-slot > .module-card {
+    transition: transform 0.12s ease;
+  }
+}
+
 /* Tarjeta plana: borde fino, sin sombra. Ícono y título en una fila; la descripción abajo. */
 .module-card {
   display: flex;
@@ -619,7 +650,7 @@ input[type='range'] {
 }
 
 @media (max-width: 519px) {
-  .module-grid > .module-card:last-child:nth-child(odd) {
+  .module-grid > .module-slot:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
@@ -6471,7 +6502,9 @@ button.country-pack-del {
   color: var(--danger);
 }
 
-/* Menú de abajo: dentro de Emergencias la solapa activa lleva el mismo tono de peligro que los botones de llamada y los íconos de la sección. */
+/* Menú de abajo (o lateral): Emergencias (sirena y nombre) va siempre en el color de alerta, activa o no (pedido del dueño, 2026-12-05),
+   el mismo que los botones de llamada y los íconos de la sección. */
+.bottomnav a[data-nav='firstAid'],
 .bottomnav[data-area='emergency'] a.active {
   color: var(--danger);
 }
