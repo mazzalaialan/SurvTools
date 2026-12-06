@@ -7,7 +7,7 @@
 - **Publicada la 0.149.0** (`0ab8c6f4`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.149.0/VikArg-0.149.0.apk (local: `app/release/VikArg-0.149.0.apk`). Sin aviso. Entró: sismos por magnitud, ozono y UV en toda América del Sur con el gráfico del agujero visto desde el polo, buscador del mapa (a) y calles y cruces por provincia (a2).
 - **Producción (0.149.0):** sana, 0 reinicios; `cyano-pba` caída (ajena). Calles: se copiaron a mano a `~/vikarg/deploy/data-packs` los 42 archivos de la corrida del 2026-12-06 (después los renueva la corrida mensual). **Falta mirar:** `/api/ozone` todavía sin corrida de CAMS (sin `polar` en los días); `trails-AR/CL.json` no están en `data-packs` hasta la primera corrida de `update-maps.sh` + `update-data.sh` (la app usa los que trae).
 - **Falta verlo en el celular:** buscador del mapa, calles (Buenos Aires, 13 MB) y ozono. A mejorar en calles: a veces la localidad es un lugar menor (un condominio).
-- **Prioridad del dueño (2026-12-06):** primero el 22 (farmacias de turno), después el 18 (zonas peligrosas). Los dos empiezan por la investigación, sin código.
+- **Farmacias de turno (22): investigación hecha** (`docs/investigaciones/farmacias-de-turno.md`). No hay fuente nacional. Rosario tiene un PDF anual con un ciclo de 26 días, calculable sin conexión. Chile (MINSAL, CC BY) está detrás de Cloudflare: hay que pedir acceso. OSM tiene solo el 22 % de las del turnero: hay que geocodificar. **Espera que el dueño elija la etapa** (recomendado: 0 pedidos + 1 Rosario + 2 farmacias 24 h de OSM). Después sigue el 18 (zonas peligrosas), también primero investigación.
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/e2e-results/`.
 
@@ -37,7 +37,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 19. **Senderos en el mapa sin conexión** (`docs/investigaciones/senderos.md`): **etapa 1 publicada en la 0.148.0** (Argentina y Chile desde OSM, capa y ficha). Falta: los demás países, verlo en el celular con datos reales y, si el dueño quiere, el pedido formal a la APN por sus tracks.
 20. **Buscador en el mapa sin conexión**: etapas (a) y (a2, calles y cruces de AR y CL por provincia) hechas. Sigue (b): cerros, lagos, glaciares y pasos. Detalle: «Buscador del mapa: medidas».
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar): qué bandas abren y cuándo (MUF/foF2, absorción D-RAP, flujo solar F10.7, Kp). Fuentes a revisar: SWPC (ya usado en la tarjeta de clima espacial), ionosondas GIRO/KC2G y modelos tipo VOACAP, con licencia. Iría en Radio, junto a la tarjeta de clima espacial.
-22. **Farmacias de turno** (pedido del dueño, 2026-12-06; sin investigar): qué farmacias están abiertas hoy. En Argentina muchas ciudades las agrupan por letra y cada día le toca a una letra. Ver de dónde sale el dato (colegios de farmacéuticos, municipios, ministerios), con qué licencia y si se puede tener sin conexión, y dónde mostrarlo (Buscar cercanos → Farmacia, el mapa). Detalle: histórico, «Farmacias de turno».
+22. **Farmacias de turno**: investigado (`docs/investigaciones/farmacias-de-turno.md`, §5 etapas). Falta que el dueño elija la etapa.
 
 ## Cómo mantener este archivo
 
