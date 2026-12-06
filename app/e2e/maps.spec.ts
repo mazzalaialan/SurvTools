@@ -708,7 +708,11 @@ test('mapas offline: senderos del paquete del país, con su ficha al tocarlos', 
   await page.getByLabel('Ya la anoté en un lugar seguro').check();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
-  // Paquete con la forma real de tools/osm-index/trails.mjs: un sendero partido por la frontera (dos archivos, mismo id) que pasa por el
+  // Los datos del país (Argentina, el de la prueba) bajan solos los dos paquetes reales de senderos.
+  const stored = (name: string) => page.evaluate(async (n) => !!(await (await caches.open('vikarg-country')).match(new URL(`data/${n}`, location.href).href)), name);
+  await expect.poll(() => stored('trails-AR.json'), { timeout: 30_000 }).toBe(true);
+  await expect.poll(() => stored('trails-CL.json'), { timeout: 30_000 }).toBe(true);
+  // Para la prueba se reemplazan por unos chicos con la forma real de tools/osm-index/trails.mjs: un sendero partido por la frontera (dos archivos, mismo id) que pasa por el
   // centro del mapa (el GPS de la prueba) y otro sin nombre más al sur.
   const line = (lon1: number, lon2: number, lat: number) => [[[lon1, lat], [lon2, lat]]];
   const pack = (country: string, features: unknown[]) => ({ type: 'FeatureCollection', country, generatedAt: '2026-12-06T03:31:27Z', osmDate: '2026-12-05', source: 'OpenStreetMap (ODbL)', credit: '© colaboradores de OpenStreetMap (ODbL)', features });

@@ -42,7 +42,7 @@ import { downloadLayerTiles, zoneLayerTiles } from '@/modules/layers/zoneLayers'
 import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 import { circleBounds, DETAILS, downloadZone, planZone, removeZoneTiles, zoneSource, type DetailId, type DownloadProgress } from './tiles';
 import { confirmAction } from '@/ui/confirm';
-import { loadTrails, TRAILS_CREDIT, type TrailProps } from './trails';
+import { loadTrails, TRAILS_CREDIT, TRAILS_UPDATED, type TrailProps } from './trails';
 import { TrailCard } from './TrailCard';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
@@ -322,6 +322,12 @@ export function MapsPage() {
       setTrailsLoaded(true);
     });
   }, [layers.trails, trailsLoaded]);
+  // Se bajaron con los datos del país mientras el mapa estaba abierto: se vuelven a leer.
+  useEffect(() => {
+    const again = () => setTrailsLoaded(false);
+    window.addEventListener(TRAILS_UPDATED, again);
+    return () => window.removeEventListener(TRAILS_UPDATED, again);
+  }, []);
 
   const areaOn = layers.ecoregions || layers.geology;
   useEffect(() => {

@@ -76,6 +76,17 @@ export function loadTrails(): Promise<FeatureCollection<MultiLineString, TrailPr
   return pending;
 }
 
+/** Baja los paquetes de senderos (para los datos del país: Argentina y Chile bajan los dos) y deja la capa lista para volver a leerlos. */
+export async function downloadTrails(): Promise<void> {
+  await Promise.all(TRAIL_FILES.map((f) => loadDataFile<TrailPack>(f)));
+  pending = null;
+  // El mapa, si está abierto, los vuelve a leer (ver MapsPage).
+  window.dispatchEvent(new Event(TRAILS_UPDATED));
+}
+
+/** Evento de `window` cuando se bajaron los senderos. */
+export const TRAILS_UPDATED = 'vikarg:trails-updated';
+
 /** Para volver a leer después de bajar o borrar el paquete de un país. */
 export function resetTrails(): void {
   pending = null;

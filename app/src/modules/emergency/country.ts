@@ -12,6 +12,7 @@ export { CountryDataError } from './dataFile';
 import { sectorFiles } from './sectors';
 import { loadOfficialRepeaters } from './officialRepeaters';
 import { loadPlaceFinder, placeFinder, type PlaceFinder, type PlacesData } from './places';
+import { downloadTrails } from '@/modules/maps/trails';
 
 /**
  * Datos sin conexión del país elegido. Los de Argentina vienen con la app; los
@@ -128,6 +129,8 @@ export async function prefetchCountry(country: Country): Promise<void> {
     quiet(loadOfficialRepeaters(country)),
     // Áreas protegidas de Chile (CONAF): también con Argentina, por la cordillera.
     country === 'AR' || country === 'CL' ? quiet(loadParksCL()) : undefined,
+    // Senderos (OpenStreetMap): Argentina y Chile bajan los dos, por la cordillera (ver maps/trails.ts).
+    country === 'AR' || country === 'CL' ? quiet(downloadTrails()) : undefined,
     // Bolivia, Perú, Paraguay, Uruguay y Brasil: las suyas (SERNAP, SERNANP, CNUC, OpenStreetMap).
     country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY' || country === 'BR' ? quiet(loadParksFile(country)) : undefined,
   ]);
