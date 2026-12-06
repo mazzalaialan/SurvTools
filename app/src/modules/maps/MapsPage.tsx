@@ -2,7 +2,7 @@ import { requestPersistence } from '@/core/storage/persist';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Download, Layers, Locate, MapPin, Pencil, Trash2, X } from 'lucide-react';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { formatDms } from '@/core/geo/geo';
@@ -44,6 +44,8 @@ import { circleBounds, DETAILS, downloadZone, planZone, removeZoneTiles, zoneSou
 import { confirmAction } from '@/ui/confirm';
 import { loadTrails, TRAILS_CREDIT, TRAILS_UPDATED, type TrailProps } from './trails';
 import { TrailCard } from './TrailCard';
+import { osmLink, trackFromTrail } from './trailTrack';
+import type { Feature, MultiLineString } from 'geojson';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
 const RADII = [2, 5, 10, 20, 50, 100, 200];
@@ -118,6 +120,27 @@ export function MapsPage() {
   const [trails, setTrails] = useState<FeatureCollection | null>(null);
   const [trailsLoaded, setTrailsLoaded] = useState(false);
   const [pickedTrail, setPickedTrail] = useState<TrailProps | null>(null);
+  const [trailBusy, setTrailBusy] = useState(false);
+  const navigate = useNavigate();
+  /**
+   * Seguir el sendero tocado: se arma su track (tramos encadenados, alturas del relieve guardado) y se abre la pantalla de seguimiento.
+   * Queda en Tracks, como uno importado; si ya se había seguido, se reemplaza el mismo (no se duplica).
+   */
+  const followTrail = async (p: TrailProps) => {
+    const f = trails?.features.find((x) => x.properties?.id === p.id) as Feature<MultiLineString, TrailProps> | undefined;
+    if (!f) return;
+    setTrailBusy(true);
+    try {
+      const existing = [...useTracks.getState().tracks.values()].find((x) => x.link === osmLink(p.id));
+      const { track, branches } = await trackFromTrail(f, t('trails.unnamed'), existing);
+      // De dónde salió y, si tiene ramales, que se sigue el tramo continuo más largo (queda en la ficha del track).
+      const desc = [t('trails.trackDesc', { credit: TRAILS_CREDIT }), branches ? t('trails.branches', { count: branches }) : ''].filter(Boolean).join(' ');
+      await useTracks.getState().saveTrack({ ...track, desc });
+      navigate(`/orientation/tracks/${track.id}/follow`);
+    } finally {
+      setTrailBusy(false);
+    }
+  };
   const [panel, setPanel] = useState<{ name: string; radiusKm: number; detail: DetailId; editId?: string } | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [abort, setAbort] = useState<AbortController | null>(null);
@@ -589,7 +612,7 @@ export function MapsPage() {
             {tools.overlay}
             {pickedTrail && (
               <div className="maps-area-overlay">
-                <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} testId="fs-map-trail" />
+                <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} onFollow={() => void followTrail(pickedTrail)} busy={trailBusy} testId="fs-map-trail" />
               </div>
             )}
             {((picked && (layers.ecoregions || layers.geology)) || (layers.slope && !slopeHidden)) && (
@@ -686,7 +709,7 @@ export function MapsPage() {
 
       {areaInfo('')}
 
-      {pickedTrail && <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} />}
+      {pickedTrail && <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} onFollow={() => void followTrail(pickedTrail)} busy={trailBusy} />}
 
       {selectedWp && (
         <section className="card row-between" data-testid="map-waypoint">

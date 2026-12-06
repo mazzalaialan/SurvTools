@@ -38,6 +38,8 @@ Cobertura de las zonas pedidas (Argentina, antes del recorte): ANPRALE 15 sender
 - **Datos:** `tools/osm-index/trails.mjs` (OPL de osmium → GeoJSON) y los pasos en `tools/osm-index/countries.sh`, que en producción corre dos veces por mes con el extracto de Sudamérica (`server/src/maps/update-maps.sh`); `server/src/data/update-data.sh` pasa `trails-AR.json` y `trails-CL.json` a los paquetes. Un sendero que cruza la frontera queda partido (cada país con sus tramos y el mismo id) y la app lo junta.
 - **App:** vienen con los datos del país (Argentina y Chile bajan los dos). Capa «Senderos» en el mapa sin conexión, prendida por defecto y también en el menú de pantalla completa: cobre = operador público en OSM, amarillo = ruta señalizada, punteado = sendero; nombre a lo largo desde el zoom 12. Al tocar uno, su ficha (tipo, operador, dificultad SAC, visibilidad de la huella y km) con la aclaración de que no es información oficial y el crédito de OSM.
 
+**Seguir un sendero (2026-12-06):** «Seguir este sendero» en la ficha lo convierte en un track (`app/src/modules/maps/trailTrack.ts`): encadena los tramos de OSM, que vienen sueltos y en cualquier sentido, sigue el recorrido continuo más largo (los ramales que no empalman quedan afuera, y lo dice la descripción del track), toma las alturas del relieve guardado si la zona está bajada y abre la pantalla de seguimiento de siempre. Queda en Tracks con el enlace a OSM; seguirlo otra vez reemplaza el mismo track.
+
 ## Falta
 
 - Los demás países (Uruguay, Paraguay, Bolivia, Perú y Brasil): basta con sumarlos al `for` de `update-data.sh` y a `TRAIL_FILES`, midiendo el peso.

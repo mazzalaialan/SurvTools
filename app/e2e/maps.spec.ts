@@ -747,4 +747,18 @@ test('mapas offline: senderos del paquete del país, con su ficha al tocarlos', 
   await page.getByRole('button', { name: 'Senderos', exact: true }).click();
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(card).toHaveCount(0);
+
+  // Seguirlo como un track: los dos tramos (uno de cada país) encadenados, en la pantalla de seguimiento de siempre.
+  await page.getByRole('button', { name: 'Senderos', exact: true }).click();
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await card.getByRole('button', { name: 'Seguir este sendero' }).click();
+  await expect(page).toHaveURL(/#\/orientation\/tracks\/[^/]+\/follow/, { timeout: 15_000 });
+  await expect(page.getByText('Travesía de prueba').first()).toBeVisible();
+  // Queda en Tracks, con el enlace a OSM; seguirlo otra vez no lo duplica.
+  await page.goto('/#/orientation/maps');
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await card.getByRole('button', { name: 'Seguir este sendero' }).click();
+  await expect(page).toHaveURL(/\/follow/, { timeout: 15_000 });
+  await page.goto('/#/orientation/tracks');
+  await expect(page.getByText('Travesía de prueba')).toHaveCount(1);
 });

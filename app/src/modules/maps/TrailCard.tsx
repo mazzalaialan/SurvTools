@@ -1,9 +1,22 @@
 import { useTranslation } from 'react-i18next';
-import { Footprints, X } from 'lucide-react';
+import { Footprints, Navigation, X } from 'lucide-react';
 import { TRAILS_CREDIT, type TrailProps } from './trails';
 
 /** Ficha de un sendero tocado en el mapa: nombre, de quién es (según OSM), dificultad, huella y largo. */
-export function TrailCard({ trail, onClose, testId = 'map-trail' }: { trail: TrailProps; onClose: () => void; testId?: string }) {
+export function TrailCard({
+  trail,
+  onClose,
+  onFollow,
+  busy = false,
+  testId = 'map-trail',
+}: {
+  trail: TrailProps;
+  onClose: () => void;
+  /** Seguir el sendero como un track (lo guarda en Tracks y abre la pantalla de seguimiento). */
+  onFollow?: () => void;
+  busy?: boolean;
+  testId?: string;
+}) {
   const { t, i18n } = useTranslation();
   const km = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(trail.km);
   const facts = [
@@ -24,6 +37,13 @@ export function TrailCard({ trail, onClose, testId = 'map-trail' }: { trail: Tra
         </button>
       </div>
       <p style={{ margin: 0 }}>{facts.join(' · ')}</p>
+      {onFollow && (
+        <div className="row-end">
+          <button className="btn" type="button" onClick={onFollow} disabled={busy}>
+            <Navigation size={18} aria-hidden /> {busy ? t('trails.preparing') : t('trails.follow')}
+          </button>
+        </div>
+      )}
       <p className="hint" style={{ margin: 0 }}>
         {t('trails.note')} {TRAILS_CREDIT}
       </p>
