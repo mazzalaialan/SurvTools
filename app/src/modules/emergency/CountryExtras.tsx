@@ -1,17 +1,58 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, Check, Fish, Leaf, Loader2, PawPrint, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Fish, Leaf, Loader2, PawPrint, RefreshCw, Signpost, Trash2 } from 'lucide-react';
 import type { Country } from '@/core/settings/settings';
 import { confirmAction } from '@/ui/confirm';
+import { STREET_COUNTRIES, useStreetStore } from '@/modules/maps/streets';
 import { formatBytes } from './countryDownload';
 import { useCountryPacks, type SectorPack } from './useCountryPacks';
 
+/** Una provincia o región de una descarga que va por partes (las calles y cruces). */
+export interface CountryExtraPart {
+  id: string;
+  name: string;
+  state: SectorPack['state'];
+  bytes: number;
+  busy: boolean;
+  download: () => Promise<void>;
+  remove: () => Promise<void>;
+}
+
 export interface CountryExtra {
-  id: 'fish' | 'fauna' | 'plants';
+  id: 'fish' | 'fauna' | 'plants' | 'streets';
   icon: typeof Fish;
   entry: SectorPack;
   busy: boolean;
   download: () => Promise<void>;
   remove: () => Promise<void>;
+  /** Si va por partes (calles: de a una provincia), la fila se despliega en la lista y cada parte se baja y se borra sola. */
+  parts?: CountryExtraPart[];
+}
+
+/** Calles y cruces de OpenStreetMap por provincia (buscador del mapa, maps/streets.ts): solo si el servidor tiene la lista del país. */
+function useStreetExtras(): (c: Country) => CountryExtra | null {
+  const { index, regions, busy, check, download, remove } = useStreetStore();
+  useEffect(() => {
+    void check();
+  }, [check]);
+  return (c) => {
+    const idx = STREET_COUNTRIES.includes(c) ? index[c] : null;
+    if (!idx?.regions.length) return null;
+    const parts: CountryExtraPart[] = idx.regions.map((r) => ({
+      id: r.region,
+      name: r.name,
+      state: regions[r.file] ?? 'missing',
+      bytes: r.bytes,
+      busy: busy === r.file,
+      download: () => download(r.file),
+      remove: () => remove(r.file),
+    }));
+    const have = parts.filter((p) => p.state !== 'missing');
+    const state = !have.length ? 'missing' : have.some((p) => p.state === 'outdated') ? 'outdated' : 'ready';
+    const bytes = have.reduce((a, p) => a + p.bytes, 0);
+    const none = async () => undefined;
+    return { id: 'streets', icon: Signpost, entry: { state, bytes, total: bytes }, busy: parts.some((p) => p.busy), download: none, remove: none, parts };
+  };
 }
 
 /**
@@ -21,11 +62,13 @@ export interface CountryExtra {
  */
 export function useCountryExtras(): (c: Country) => CountryExtra[] {
   const { fish, busyFish, fauna, busyFauna, plants, busyPlants, downloadFish, downloadFauna, downloadPlants, removeFish, removeFauna, removePlants } = useCountryPacks();
+  const streetsOf = useStreetExtras();
   return (c) =>
     [
       fish[c] && { id: 'fish' as const, icon: Fish, entry: fish[c]!, busy: busyFish === c, download: () => downloadFish(c), remove: () => removeFish(c) },
       fauna[c] && { id: 'fauna' as const, icon: PawPrint, entry: fauna[c]!, busy: busyFauna === c, download: () => downloadFauna(c), remove: () => removeFauna(c) },
       plants[c] && { id: 'plants' as const, icon: Leaf, entry: plants[c]!, busy: busyPlants === c, download: () => downloadPlants(c), remove: () => removePlants(c) },
+      streetsOf(c),
     ].filter((x): x is CountryExtra => !!x);
 }
 
@@ -54,45 +97,112 @@ export function DeleteButton({ name, bytes, run, testId }: { name: string; bytes
  * son los de la sublista de sectores de Brasil (`[data-area='country-picker'] .country-sectors`): quien la use fuera del selector la envuelve
  * en un elemento con ese `data-area`.
  */
+/** Estado de una descarga (bajando, bajada con su peso, o botón de bajar o actualizar) y, si hay algo bajado, el botón de borrar. */
+function ExtraActions({ full, state, bytes, busy, download, remove, getId, delId, freeBytes = bytes }: { full: string; state: SectorPack['state']; bytes: number; /** Lo que se libera al borrarla (si no, `bytes`). */ freeBytes?: number; busy: boolean; download: () => Promise<void>; remove: () => Promise<void>; getId: string; delId: string }) {
+  const { t, i18n } = useTranslation();
+  const sizeText = formatBytes(bytes, i18n.language);
+  return (
+    <>
+      {busy ? (
+        <span className="country-pack-icon" role="img" aria-label={t('country.pack.downloading', { country: full })} title={t('country.pack.downloading', { country: full })}>
+          <Loader2 size={16} className="spin" aria-hidden />
+        </span>
+      ) : state === 'ready' ? (
+        <span className="country-pack-icon country-pack-ready" role="img" aria-label={t('country.pack.ready', { country: full })} title={t('country.pack.ready', { country: full })}>
+          <Check size={16} aria-hidden />
+          <span className="country-pack-size">{sizeText}</span>
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="country-pack-icon country-pack-get"
+          data-testid={getId}
+          aria-label={`${t(state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
+          title={`${t(state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
+          onClick={() => void download()}
+        >
+          {state === 'outdated' ? <RefreshCw size={16} aria-hidden /> : <ArrowDownToLine size={16} aria-hidden />}
+          <span className="country-pack-size">{sizeText}</span>
+        </button>
+      )}
+      {!busy && state !== 'missing' ? <DeleteButton name={full} bytes={freeBytes} run={remove} testId={delId} /> : null}
+    </>
+  );
+}
+
+/**
+ * Sublista de las descargas opcionales de un país: nombre con ícono, estado con peso (bajar, actualizar o tilde) y borrar aparte. Los estilos
+ * son los de la sublista de sectores de Brasil (`[data-area='country-picker'] .country-sectors`): quien la use fuera del selector la envuelve
+ * en un elemento con ese `data-area`. Las que van por partes (calles y cruces, por provincia) se despliegan en su propia sublista.
+ */
 export function CountryExtrasList({ country, list, id, prefix = 'country' }: { country: Country; list: CountryExtra[]; id?: string; /** Prefijo de los data-testid: el mapa de países usa otro, porque se abre encima del selector y la misma lista puede estar abierta en los dos. */ prefix?: string }) {
   const { t, i18n } = useTranslation();
   const name = t(`country.${country}`);
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="country-sectors country-extras" id={id} data-testid={`${prefix}-extras-${country}`}>
       <p className="hint">{t('country.extras.hint')}</p>
       <div className="country-pack" role="group" aria-label={t('country.extras.title', { country: name })}>
         {list.map((x) => {
           const full = t(`country.pack.${x.id}Name`, { country: name });
-          const sizeText = formatBytes(x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total, i18n.language);
           const Icon = x.icon;
+          const label = (
+            <span className="country-pack-select country-sector-name country-extra-name">
+              <Icon size={16} aria-hidden /> {t(`country.extras.${x.id}`)}
+            </span>
+          );
+          if (x.parts) {
+            const parts = x.parts;
+            const have = parts.filter((p) => p.state !== 'missing').length;
+            const isOpen = open === x.id;
+            const listId = `${prefix}-extra-${x.id}-${country}-parts`;
+            return (
+              <div key={x.id} className="country-extra-parts">
+                <div className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
+                  {label}
+                  <button
+                    type="button"
+                    className="country-pack-icon country-pack-toggle"
+                    data-testid={`${prefix}-${x.id}-toggle-${country}`}
+                    aria-expanded={isOpen}
+                    aria-controls={listId}
+                    aria-label={t('country.extras.partsToggle', { what: full, n: have, total: parts.length })}
+                    title={t('country.extras.partsToggle', { what: full, n: have, total: parts.length })}
+                    onClick={() => setOpen(isOpen ? null : x.id)}
+                  >
+                    {x.busy ? <Loader2 size={16} className="spin" aria-hidden /> : isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+                    <span className="country-pack-size">{have ? `${have}/${parts.length} · ${formatBytes(x.entry.bytes, i18n.language)}` : `0/${parts.length}`}</span>
+                  </button>
+                </div>
+                {isOpen && (
+                  <div className="country-sectors" id={listId} data-testid={listId}>
+                    <p className="hint">{t(`country.extras.${x.id}Hint`)}</p>
+                    {parts.map((p) => (
+                      <div key={p.id} className="country-pack-item" data-testid={`${prefix}-part-${p.id}`} data-state={p.state}>
+                        <span className="country-pack-select country-sector-name">{p.name}</span>
+                        <ExtraActions full={t('country.extras.partName', { what: full, part: p.name })} state={p.state} bytes={p.bytes} busy={p.busy} download={p.download} remove={p.remove} getId={`${prefix}-part-get-${p.id}`} delId={`${prefix}-part-del-${p.id}`} />
+                      </div>
+                    ))}
+                    <p className="hint">{t(`country.extras.${x.id}Credit`)}</p>
+                  </div>
+                )}
+              </div>
+            );
+          }
           return (
             <div key={x.id} className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
-              <span className="country-pack-select country-sector-name country-extra-name">
-                <Icon size={16} aria-hidden /> {t(`country.extras.${x.id}`)}
-              </span>
-              {x.busy ? (
-                <span className="country-pack-icon" role="img" aria-label={t('country.pack.downloading', { country: full })} title={t('country.pack.downloading', { country: full })}>
-                  <Loader2 size={16} className="spin" aria-hidden />
-                </span>
-              ) : x.entry.state === 'ready' ? (
-                <span className="country-pack-icon country-pack-ready" role="img" aria-label={t('country.pack.ready', { country: full })} title={t('country.pack.ready', { country: full })}>
-                  <Check size={16} aria-hidden />
-                  <span className="country-pack-size">{sizeText}</span>
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="country-pack-icon country-pack-get"
-                  data-testid={`${prefix}-${x.id}-get-${country}`}
-                  aria-label={`${t(x.entry.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
-                  title={`${t(x.entry.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
-                  onClick={() => void x.download()}
-                >
-                  {x.entry.state === 'outdated' ? <RefreshCw size={16} aria-hidden /> : <ArrowDownToLine size={16} aria-hidden />}
-                  <span className="country-pack-size">{sizeText}</span>
-                </button>
-              )}
-              {!x.busy && x.entry.state !== 'missing' ? <DeleteButton name={full} bytes={x.entry.total} run={x.remove} testId={`${prefix}-${x.id}-del-${country}`} /> : null}
+              {label}
+              <ExtraActions
+                full={full}
+                state={x.entry.state}
+                bytes={x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total}
+                freeBytes={x.entry.total}
+                busy={x.busy}
+                download={x.download}
+                remove={x.remove}
+                getId={`${prefix}-${x.id}-get-${country}`}
+                delId={`${prefix}-${x.id}-del-${country}`}
+              />
             </div>
           );
         })}

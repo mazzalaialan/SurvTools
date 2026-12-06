@@ -199,6 +199,39 @@ export async function loadDataFile<T>(file: string): Promise<T> {
   return data as T;
 }
 
+/**
+ * Baja del servidor propio un archivo que la app no trae (por ejemplo, las calles de una provincia: hasta 13 MB) y lo guarda tal cual, sin
+ * volver a serializarlo. Con un plazo largo: en el celular, con poca señal, 30 s no alcanzan. Devuelve si quedó guardado.
+ */
+export async function downloadServerFile(file: string, timeoutMs = 10 * 60_000): Promise<boolean> {
+  const server = serverBase();
+  if (!server || !('caches' in globalThis)) return false;
+  let text: string;
+  try {
+    const res = await fetch(`${server}/api/data/${file}`, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return false;
+    text = await res.text();
+    if (!dateOf(JSON.parse(text))) return false;
+  } catch {
+    return false;
+  }
+  await (await caches.open(DATA_CACHE)).put(keyUrl(file), new Response(text, { headers: { 'content-type': 'application/json' } }));
+  return true;
+}
+
+/**
+ * Un archivo guardado, sin revisar si hay uno más nuevo (`loadDataFile` lo actualiza solo en segundo plano: con las calles de una provincia
+ * serían megas sin que nadie los pida; esas se actualizan a mano). `null` si no está guardado.
+ */
+export async function readStoredFile<T>(file: string): Promise<T | null> {
+  if (!('caches' in globalThis)) return null;
+  const res = await (await caches.open(DATA_CACHE)).match(keyUrl(file));
+  return res ? ((await res.json()) as T) : null;
+}
+
+/** ¿Hay un servidor propio configurado? (las descargas que solo están ahí no se ofrecen sin él). */
+export const hasServer = (): boolean => !!serverBase();
+
 /** Borra la copia guardada de un archivo de `data/` (p. ej. si quedó con un formato viejo): la próxima carga lo vuelve a bajar. */
 export async function forgetDataFile(file: string): Promise<void> {
   if ('caches' in globalThis) await (await caches.open(DATA_CACHE)).delete(keyUrl(file));
