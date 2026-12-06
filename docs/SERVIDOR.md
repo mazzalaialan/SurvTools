@@ -293,6 +293,16 @@ Borra el dispositivo y, en cascada, sus vencimientos, lugares de avisos, huerta,
 
 `GET /api/vectors` devuelve los municipios del sur de Brasil y MS con dengue, chikungunya o zika en nivel 2 a 4 de InfoDengue. Con `MOSQLIMATE_API_KEY` en `deploy/.env` (clave gratuita de api.mosqlimate.org) la corrida semanal son ~19 pedidos; sin ella, ~3.810 de a uno con 1 s de pausa (~65 min). Detalle en `docs/FUENTES-DE-DATOS.md`.
 
+## Ozono e índice UV (CAMS)
+
+Con `CAMS_ADS_KEY` en `deploy/.env` (clave del ADS de Copernicus, cuenta de VikArg), el servidor mira cada 2 horas si hay una corrida nueva del pronóstico de CAMS (la de 00 UTC sale hacia las 10 UTC y la de 12, hacia las 22) y pide el recorte del Cono Sur (lat −10 a −56, lon −82 a −34, 0,4°) con las horas de 14 a 18 UTC de cada día: ~2,3 MB y unos 40 s en la cola del ADS (probado el 2026-12-06). Guarda el archivo en `DATA_DIR/ozone/cams.nc` para no pedirlo otra vez al reiniciar. Sin la clave, la capa queda apagada (`enabled: false`).
+
+- `GET /api/ozone`: corrida, límites de las imágenes y, por día (de hoy en adelante), las direcciones de las imágenes de ozono y de UV.
+- `GET /api/ozone/:kind/:date.png`: `ozone` (unidades Dobson; violeta por debajo de 220, el «agujero») o `uv` (máximo del día con nubes, colores de la OMS).
+- `GET /api/ozone/point?lat=&lon=`: por día, UV máximo con nubes y a cielo despejado y ozono medio del mediodía. 404 fuera del recorte.
+
+La fuente cae en el monitor como `cams`. Detalle y licencia en `docs/FUENTES-DE-DATOS.md`.
+
 ## Ríos: aviso anticipado con el pronóstico del INA
 
 Además del aviso en vivo, `runRiverForecastWatch` (`server/src/rivers/watch.ts`, con `rivers/forecast.ts`) avisa si el pronóstico del INA (la línea principal, no la banda) indica que el río llegará dentro de 7 días al nivel de alerta, de evacuación o a aguas bajas, y hay un lugar guardado a menos de 5 km. Solo para las estaciones con `forecast` en `rivers-AR.json` (17). El pronóstico se baja cada 3 horas como máximo y solo de las estaciones vigiladas (modelos `sim/calibrados/{id}/corridas?includeProno=true`; el del Delta, casi 1 MB, se pide solo si la estación vigilada lo necesita). Una vez por estación, lugar y nivel (claves `river-fc:` y `river-fc-low:` en `hazard_notices`); si el pronóstico después suma un nivel más grave se avisa de nuevo, y cuando deja de cruzar se borra lo avisado. Si el río ya está en ese nivel, avisa el aviso en vivo. La notificación lleva `river.forecast = true`.

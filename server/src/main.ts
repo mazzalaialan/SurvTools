@@ -48,6 +48,8 @@ import { refreshIatFecal } from './fecal/iat.ts';
 import { refreshMvdFecal } from './fecal/montevideo.ts';
 import { refreshInfoDengue } from './vectors/infodengue.ts';
 import { runFishingWatch } from './fishing/watch.ts';
+import { camsCachePath, createOzoneStore, loadCachedCams, refreshCams } from './ozone/cams.ts';
+import { stat } from 'node:fs/promises';
 
 const config = loadConfig();
 const db = openDb(config.dataDir);
@@ -79,6 +81,7 @@ const radarStore = createRadarStore();
 const officialStore = createOfficialStore();
 const officialCache = createOfficialCache();
 const senamhiPeCache = createPeCache();
+const ozoneStore = createOzoneStore();
 const app = await buildApp(
   config,
   db,
@@ -91,6 +94,7 @@ const app = await buildApp(
   officialStore,
   undefined,
   { store: radarStore },
+  ozoneStore,
 );
 
 async function tick() {
@@ -557,6 +561,29 @@ const vectorsTimer = setInterval(() => void vectorsTick(), 6 * 3_600_000);
 setTimeout(() => void vectorsTick(), 130_000);
 setTimeout(() => void fishingWatchTick(), 120_000);
 
+// Ozono y UV de CAMS (Copernicus): cada 2 horas se mira si hay una corrida más nueva (00 UTC hacia las 10 y 12 UTC hacia las 22);
+// si la hay, se pide el recorte del Cono Sur (~3 MB, de 30 s a unos minutos en la cola del ADS). Sin clave, apagado.
+let ozoneRunning = false;
+async function ozoneTick() {
+  if (!config.camsKey || ozoneRunning) return;
+  ozoneRunning = true;
+  try {
+    const got = await refreshCams(ozoneStore, config.camsKey, camsCachePath(config.dataDir));
+    if (got) app.log.info(got, 'CAMS: corrida nueva de ozono y UV');
+    await monitor.ok('cams', 'El ozono y el UV de CAMS (Copernicus)');
+  } catch (err) {
+    await monitor.fail('cams', 'El ozono y el UV de CAMS (Copernicus)', err);
+    app.log.warn(err, 'no se pudo bajar el ozono y el UV de CAMS');
+  } finally {
+    ozoneRunning = false;
+  }
+}
+const ozoneTimer = setInterval(() => void ozoneTick(), 2 * 3_600_000);
+if (config.camsKey) {
+  const cache = camsCachePath(config.dataDir);
+  void loadCachedCams(ozoneStore, cache, async () => (await stat(cache)).mtimeMs).finally(() => setTimeout(() => void ozoneTick(), 140_000));
+}
+
 // Cada 15 minutos: la helada se avisa a partir de las 17 y el riego y las tareas a la hora de aviso de cada uno.
 const gardenTimer = setInterval(() => void gardenTick(), 15 * 60_000);
 setTimeout(() => void hazardTick(), 30_000);
@@ -578,6 +605,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(cyanoTimer);
     clearInterval(fecalTimer);
     clearInterval(vectorsTimer);
+    clearInterval(ozoneTimer);
     clearInterval(rainTimer);
     clearInterval(rainMapTimer);
     clearInterval(observedRainTimer);

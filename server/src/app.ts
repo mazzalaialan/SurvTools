@@ -32,6 +32,8 @@ import { tidesRoutes } from './routes/tides.ts';
 import { iocRoutes } from './routes/ioc.ts';
 import { firesRoutes } from './routes/fires.ts';
 import { rainMapRoutes } from './routes/rainMap.ts';
+import { ozoneRoutes } from './routes/ozone.ts';
+import { createOzoneStore, type OzoneStore } from './ozone/cams.ts';
 import { radarRoutes } from './routes/radar.ts';
 import { createRadarStore, type RadarStore } from './radar/sinarame.ts';
 import { liveSessionRoutes } from './routes/liveSessions.ts';
@@ -52,6 +54,7 @@ export async function buildApp(
   official: OfficialStore = createOfficialStore(),
   osmIndex: AroundIndex | null = openAroundIndex(config.osmIndexPath),
   radar: { store: RadarStore } = { store: createRadarStore() },
+  ozone: OzoneStore = createOzoneStore(),
 ): Promise<FastifyInstance> {
   const app = Fastify({ logger, trustProxy: true });
   // Límite de pedidos por IP en los endpoints públicos que cuestan (rateLimit.ts).
@@ -76,6 +79,7 @@ export async function buildApp(
   liveSessionRoutes(app, db, config);
   lightningRoutes(app, lightning.store, lightning.wake);
   rainMapRoutes(app, rainMap.store, rainMap.wake);
+  ozoneRoutes(app, ozone, config.camsKey !== null);
   radarRoutes(app, radar.store, config.radarSinarame, { store: radar.store });
   mapRoutes(app, maps, config);
   redTideRoutes(app, db);
