@@ -47,6 +47,8 @@ interface Props {
   here: { lat: number; lon: number; accuracy: number } | null;
   zones: MapCircle[];
   preview: MapCircle | null;
+  /** Lugar elegido en el buscador (pendiente 20): una marca con su nombre. */
+  found?: { lat: number; lon: number; name: string } | null;
   /** Contorno de la región (sin conexión y fuera de las zonas, al menos se ve dónde estás). */
   outline: FeatureCollection | null;
   /** Ecorregiones (capa opcional): un polígono por ecorregión con su color y nombre. */
@@ -165,6 +167,9 @@ function data(p: Props) {
       : EMPTY) as FeatureCollection,
     zones: circlesGeo(p.zones),
     preview: circlesGeo(p.preview ? [p.preview] : []),
+    found: (p.found
+      ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: p.found.name }, geometry: { type: 'Point', coordinates: [p.found.lon, p.found.lat] } }] }
+      : EMPTY) as FeatureCollection,
     outline: p.outline ?? EMPTY,
     ecoregions: p.ecoregions ?? EMPTY,
     geology: p.geology ?? EMPTY,
@@ -400,6 +405,20 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     filter: ['==', ['get', 'end'], 'to'],
     paint: { 'circle-radius': 7, 'circle-color': c.danger, 'circle-stroke-color': c.bg, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' },
   });
+  // Lo elegido en el buscador: anillo y nombre, en el color de acento.
+  map.addLayer({
+    id: 'found',
+    type: 'circle',
+    source: 'found',
+    paint: { 'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': c.accent, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' },
+  });
+  map.addLayer({
+    id: 'found-name',
+    type: 'symbol',
+    source: 'found',
+    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top' },
+    paint: { 'text-color': c.text, 'text-halo-color': c.surface, 'text-halo-width': 2 },
+  });
   // Mirando a la pantalla: en 3D no se aplasta con la inclinación.
   map.addLayer({
     id: 'here',
@@ -564,11 +583,12 @@ export function MapView(props: Props) {
     // Puntos grabados a la vista (para las pruebas).
     container.current?.setAttribute('data-recorded', String(props.recorded?.flat().length ?? 0));
     container.current?.setAttribute('data-measure', String(props.measure?.length ?? 0));
+    container.current?.setAttribute('data-found', props.found ? props.found.name : '');
     // Rectas de corte y recorridos guardados a la vista (para las pruebas).
     container.current?.setAttribute('data-gap-lines', String(props.gapLines?.length ?? 0));
     container.current?.setAttribute('data-tracks-shown', String(props.tracks.length));
     container.current?.setAttribute('data-fishing', String(props.fishing?.features.filter((f) => f.geometry.type !== 'Point' && !f.properties?.nameLine).length ?? 0));
-  }, [props.waypoints, props.routes, props.tracks, props.done, props.recorded, props.gapLines, props.here, props.zones, props.preview, props.outline, props.ecoregions, props.geology, props.measure, props.target, props.fishing]);
+  }, [props.waypoints, props.routes, props.tracks, props.done, props.recorded, props.gapLines, props.here, props.zones, props.preview, props.outline, props.ecoregions, props.geology, props.measure, props.target, props.fishing, props.found]);
 
   useEffect(() => {
     const m = map.current;

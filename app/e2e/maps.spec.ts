@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { expect, test, type Page } from '@playwright/test';
+import { waitForServiceWorker } from './serviceWorker';
 
 // La copia propia de Open-Meteo del servidor no entra en las pruebas: 404 = «no está ahí», y la app pasa al servicio simulado de abajo.
 test.beforeEach(async ({ context }) => {
@@ -761,4 +762,50 @@ test('mapas offline: senderos del paquete del país, con su ficha al tocarlos', 
   await expect(page).toHaveURL(/\/follow/, { timeout: 15_000 });
   await page.goto('/#/orientation/tracks');
   await expect(page.getByText('Travesía de prueba')).toHaveCount(1);
+});
+
+test('buscador del mapa sin conexión: localidades, senderos y waypoints de lo guardado', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // Los senderos reales (Argentina y Chile) bajan con los datos del país; después se busca sin conexión.
+  const stored = (name: string) => page.evaluate(async (n) => !!(await (await caches.open('vikarg-country')).match(new URL(`data/${n}`, location.href).href)), name);
+  await expect.poll(() => stored('trails-CL.json'), { timeout: 30_000 }).toBe(true);
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toContainText('zoom 12', { timeout: 15_000 });
+  // Con el service worker listo, la app entera (también el nomenclátor de localidades) quedó guardada: se busca sin conexión.
+  await waitForServiceWorker(page);
+  await context.setOffline(true);
+  const input = page.getByTestId('map-search-input');
+  const items = page.getByTestId('map-search-item');
+  // Localidad (Georef, viene con la app), sin tilde: el mapa va ahí y la marca lleva el nombre.
+  await input.fill('chalten');
+  await expect(items.first()).toContainText('El Chaltén', { timeout: 15_000 });
+  await expect(items.first()).toHaveAttribute('data-kind', 'place');
+  await expect(page.getByText('Georef (INDEC/IGN) y GeoNames, CC BY 4.0')).toBeVisible();
+  await page.getByTestId('map-search-list').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-search.png` });
+  await items.first().click();
+  await expect(input).toHaveValue('');
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-found', 'El Chaltén');
+  await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 49°\d+′\d+(\.\d+)?″ S 72°\d+′\d+(\.\d+)?″ O · zoom 13$/, { timeout: 15_000 });
+
+  // Sendero (OSM, paquete de Chile): el nombre exacto primero; se encuadra y abre su ficha con «Seguir este sendero».
+  await input.fill('Circuito O');
+  await expect(items.first()).toContainText('Circuito O');
+  await expect(items.first()).toHaveAttribute('data-kind', 'trail');
+  await items.first().click();
+  const card = page.getByTestId('map-trail');
+  await expect(card).toContainText('Circuito O', { timeout: 15_000 });
+  await expect(card.getByRole('button', { name: 'Seguir este sendero' })).toBeVisible();
+  await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 5[01]°\d+′\d+(\.\d+)?″ S 7[23]°/);
+
+  // Algo que no está: lo dice, sin ir a buscarlo a la red.
+  await input.fill('zzqq lugar inexistente');
+  await expect(page.getByTestId('map-search-none')).toBeVisible();
 });

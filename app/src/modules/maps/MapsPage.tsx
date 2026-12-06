@@ -43,6 +43,8 @@ import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 import { circleBounds, DETAILS, downloadZone, planZone, removeZoneTiles, zoneSource, type DetailId, type DownloadProgress } from './tiles';
 import { confirmAction } from '@/ui/confirm';
 import { loadTrails, TRAILS_CREDIT, TRAILS_UPDATED, type TrailProps } from './trails';
+import { MapSearch } from './MapSearch';
+import { boxView, POINT_ZOOM, resetSearchItems, type SearchResult } from './search';
 import { TrailCard } from './TrailCard';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
@@ -77,7 +79,7 @@ export function MapsPage() {
   const routeMap = useWaypoints((s) => s.routes);
   const trackMap = useTracks((s) => s.tracks);
   // Desde un track ("Ver en el mapa"): el mapa arranca mostrándolo entero.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   // ?track=<id> enmarca un track; ?tracks=<id>,<id>… varios juntos (una salida de Entrenamiento).
   const focusTrack = params.get('track')
     ? trackMap.get(params.get('track')!)
@@ -120,6 +122,8 @@ export function MapsPage() {
   const [trails, setTrails] = useState<FeatureCollection | null>(null);
   const [trailsLoaded, setTrailsLoaded] = useState(false);
   const [pickedTrail, setPickedTrail] = useState<TrailProps | null>(null);
+  // Lo elegido en el buscador (pendiente 20): marca en el mapa hasta que se busca otra cosa o se cierra.
+  const [found, setFound] = useState<{ lat: number; lon: number; name: string } | null>(null);
   const [trailBusy, setTrailBusy] = useState(false);
   const navigate = useNavigate();
   /**
@@ -142,6 +146,33 @@ export function MapsPage() {
       setTrailBusy(false);
     }
   };
+  /**
+   * Un resultado del buscador: un punto centra el mapa con su marca; un sendero o un track se encuadra entero (prendiendo su capa) y el
+   * sendero abre su ficha, con «Seguir este sendero»; un waypoint abre su tarjeta.
+   */
+  const pickSearch = (r: SearchResult) => {
+    const v = r.box ? boxView(r.box) : { lat: r.lat, lon: r.lon, zoom: POINT_ZOOM[r.kind] };
+    setFlyTo({ ...v, key: Date.now() });
+    setFound(r.kind === 'trail' || r.kind === 'track' || r.kind === 'waypoint' ? null : { lat: r.lat, lon: r.lon, name: r.name });
+    if (r.kind === 'waypoint' && r.ref) setSelected(r.ref);
+    if (r.kind === 'track' && r.ref) {
+      if (!layers.tracks) setLayer('tracks', true);
+      setParams({ track: r.ref }, { replace: true });
+    }
+    if (r.kind === 'trail' && r.ref) {
+      if (!layers.trails) setLayer('trails', true);
+      void loadTrails().then((fc) => {
+        const f = fc?.features.find((x) => x.properties.id === r.ref);
+        if (f) setPickedTrail(f.properties);
+      });
+    }
+  };
+  // Lo que se pudo haber bajado o borrado desde la última vez (datos del país, refugios): el buscador lo vuelve a leer al abrir el mapa.
+  useEffect(() => resetSearchItems(), []);
+  const searchCenter = useMemo(() => ({ lat: view.lat, lon: view.lon }), [view.lat, view.lon]);
+  const searchWaypoints = useMemo(() => [...waypointMap.values()].map((w) => ({ id: w.id, name: w.name, lat: w.lat, lon: w.lon })), [waypointMap]);
+  const searchTracks = useMemo(() => [...trackMap.values()].map((tr) => ({ id: tr.id, name: tr.name, segments: tr.segments })), [trackMap]);
+  const mapSearch = (testId: string) => <MapSearch center={searchCenter} waypoints={searchWaypoints} tracks={searchTracks} onPick={pickSearch} testId={testId} />;
   const [panel, setPanel] = useState<{ name: string; radiusKm: number; detail: DetailId; editId?: string } | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [abort, setAbort] = useState<AbortController | null>(null);
@@ -348,7 +379,10 @@ export function MapsPage() {
   }, [layers.trails, trailsLoaded]);
   // Se bajaron con los datos del país mientras el mapa estaba abierto: se vuelven a leer.
   useEffect(() => {
-    const again = () => setTrailsLoaded(false);
+    const again = () => {
+      setTrailsLoaded(false);
+      resetSearchItems();
+    };
     window.addEventListener(TRAILS_UPDATED, again);
     return () => window.removeEventListener(TRAILS_UPDATED, again);
   }, []);
@@ -605,11 +639,13 @@ export function MapsPage() {
         <h1 className="page-title" style={{ flex: 1 }}>{t('modules.maps.title')}</h1>
       </div>
       {!online && <p className="hint" role="status">{t('maps.offline')}</p>}
+      {mapSearch('map-search')}
 
       <FullscreenStage
         className="maps-stage"
         overlay={
           <>
+            {mapSearch('fs-map-search')}
             {tools.overlay}
             {pickedTrail && (
               <div className="maps-area-overlay">
@@ -641,6 +677,7 @@ export function MapsPage() {
           here={here}
           zones={zoneCircles}
           preview={preview}
+          found={found}
           outline={outline}
           ecoregions={ecoGeo}
           geology={geoGeo}

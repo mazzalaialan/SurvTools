@@ -136,7 +136,7 @@ let parksCL: Promise<ParksData> | null = null;
 const parksOther = new Map<string, Promise<ParksData>>();
 
 // Argentina viene con la app; si el servidor propio la regeneró (cada mes), se usa la copia más nueva.
-const loadParksAR = () => (parksAR ??= import('./parks-data.json').then((m) => preferNewer('parks-AR.json', m.default as unknown as ParksData)));
+export const loadParksAR = (): Promise<ParksData> => (parksAR ??= import('./parks-data.json').then((m) => preferNewer('parks-AR.json', m.default as unknown as ParksData)));
 /** Chile (CONAF): archivo aparte, se baja una vez y queda guardado como los paquetes por país. */
 export function loadParksCL(): Promise<ParksData> {
   parksCL ??= loadDataFile<ParksData>('parks-CL.json');

@@ -303,6 +303,14 @@ async function geonames(cc, admin1, inside = null, onlyProvinces = null) {
   };
 }
 
+/** Las localidades de `all` que no están ya en `places` (mismo nombre a menos de ~1 km), con la provincia como índice. */
+function towns(all, places, provinces) {
+  const have = new Set(places.map(([n, , lat, lon]) => `${n}|${Math.round(lat * 100)}|${Math.round(lon * 100)}`));
+  return all
+    .filter(([n, , lat, lon]) => !have.has(`${n}|${Math.round(lat * 100)}|${Math.round(lon * 100)}`))
+    .map(([n, prov, lat, lon]) => [n, provinces.indexOf(prov === 'Federal District' ? 'Distrito Federal' : prov), lat, lon]);
+}
+
 async function admin1Names() {
   const text = new TextDecoder().decode(await getBytes('https://download.geonames.org/export/dump/admin1CodesASCII.txt'));
   return new Map(
@@ -554,6 +562,9 @@ async function build(cc, radioList, labels) {
     radio: radios(radioList, all),
     provinces,
     places,
+    // Todas las demás localidades de GeoNames (pueblos y parajes sin población cargada), solo para el buscador del mapa (pendiente 20):
+    // [nombre, provincia (índice en `provinces`, -1 si no está), lat, lon]. Medido el 2026-12-06: CL +235 KB, BO +0,9 MB, PE +1,6 MB sin comprimir.
+    towns: towns(all, places, provinces),
   };
   await mkdir(OUT_DIR, { recursive: true });
   await writeFile(`${OUT_DIR}${cc}.json`, JSON.stringify(data));
