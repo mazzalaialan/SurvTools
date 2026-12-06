@@ -36,6 +36,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 19. **Senderos en el mapa sin conexión** (`docs/investigaciones/senderos.md`): **etapa 1 publicada en la 0.148.0** (Argentina y Chile desde OSM, capa y ficha). Falta: los demás países, verlo en el celular con datos reales y, si el dueño quiere, el pedido formal a la APN por sus tracks.
 20. **Buscador en el mapa sin conexión**: etapas (a) y (a2, calles y cruces de AR y CL por provincia) hechas. Sigue (b): cerros, lagos, glaciares y pasos. Detalle: «Buscador del mapa: medidas».
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar): qué bandas abren y cuándo (MUF/foF2, absorción D-RAP, flujo solar F10.7, Kp). Fuentes a revisar: SWPC (ya usado en la tarjeta de clima espacial), ionosondas GIRO/KC2G y modelos tipo VOACAP, con licencia. Iría en Radio, junto a la tarjeta de clima espacial.
+22. **Farmacias de turno** (pedido del dueño, 2026-12-06; sin investigar): qué farmacias están abiertas hoy. En Argentina muchas ciudades las agrupan por letra y cada día le toca a una letra. Ver de dónde sale el dato (colegios de farmacéuticos, municipios, ministerios), con qué licencia y si se puede tener sin conexión, y dónde mostrarlo (Buscar cercanos → Farmacia, el mapa). Detalle: histórico, «Farmacias de turno».
 
 ## Cómo mantener este archivo
 

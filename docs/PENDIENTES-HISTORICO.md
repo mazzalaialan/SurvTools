@@ -4,6 +4,13 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 
 
+## Farmacias de turno (pedido del dueño, 2026-12-06)
+
+- **Pedido:** mostrar qué farmacias están de turno (abiertas fuera de horario) hoy. En Argentina, en muchas ciudades se agrupan por **letra** y el calendario dice qué letra le toca cada día: las farmacias de esa letra son las abiertas.
+- **A investigar:** quién publica el calendario y la letra de cada farmacia (colegios de farmacéuticos provinciales, municipios, ministerios de salud) y en qué formato (PDF, página, datos abiertos); licencia (política de datos de `CLAUDE.md`); si cambia por año o por mes, para tenerlo **sin conexión** (el calendario de un período entero se baja y se calcula el día en el teléfono); cobertura por ciudad o provincia y qué pasa en Chile, Uruguay y el resto (Chile: MINSAL publica farmacias de turno).
+- **Dónde iría:** en «Buscar cercanos» → Farmacia (ya sale de OSM, `pharmacy-XX.json`), marcando las de turno hoy y, quizá, como filtro o capa del mapa. Hay que cruzar la farmacia del calendario con la de OSM (por nombre y dirección).
+- **Cuidado:** el turno puede cambiar a último momento; mostrarlo como informativo, con la fuente y la fecha del calendario.
+
 ## Buscador del mapa: medidas (2026-12-06)
 
 - **Etapa (a), hecha:** índice en memoria armado al escribir en «Buscar» con lo que ya está guardado: localidades (Georef `places-ar.json` incluido; GeoNames en el paquete de cada país, ahora con `towns`), parques (APN incluido, `parks-XX`), refugios (`shelter-XX`, OSM), senderos con nombre (`trails-AR/CL`), bomberos, policía y salud del paquete, waypoints y tracks. Un archivo que no está bajado no se baja. Coincidencia sin tildes ni artículos (exacto, empieza, contiene, palabras en cualquier orden); orden: exactos primero y el resto por distancia al centro del mapa estirada según lo floja que es la coincidencia (×1, ×1,5, ×2), hasta 5 por tipo. Al tocar: punto con marca y nombre; sendero y track encuadrados (el sendero abre su ficha con «Seguir»); waypoint abre su tarjeta. Decisiones del dueño: completar localidades fuera de Argentina (GeoNames sin población: CL 2.916, UY 1.028, PY 4.634, BO 25.625, PE 46.772; CL +235 KB / 45 KB comprimido, BO +888 KB / 164 KB, PE +1,6 MB / 281 KB) y sumar bomberos, policía y salud (no nafta, farmacias ni cajeros: miles y con nombres genéricos).
