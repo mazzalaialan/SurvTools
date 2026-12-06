@@ -62,6 +62,15 @@ const TEXT = {
     volcanoBodyCENVUL: 'Según el Centro Vulcanológico Nacional del Instituto Geofísico del Perú (CENVUL). Tocá para ver el reporte. Seguí las indicaciones de Defensa Civil (INDECI).',
     sources: { INMET: 'INMET', SENAMHI_BO: 'SENAMHI Bolivia', SENAMHI_PE: 'SENAMHI Perú', SIGMET: 'SIGMET' } as Record<string, string>,
     volcanoLevels: { yellow: 'amarilla', orange: 'naranja', red: 'roja' },
+    tsunamiTitle: { 1: (c: string) => `Tsunami: olas de 0,3 a 1 m en la costa de ${c}`, 2: (c: string) => `Tsunami: olas de 1 a 3 m en la costa de ${c}`, 3: (c: string) => `Tsunami: olas de más de 3 m en la costa de ${c}` },
+    tsunamiPossible: (c: string) => `Posible tsunami en la costa de ${c}`,
+    tsunamiEnded: 'Terminó la amenaza de tsunami',
+    tsunamiQuake: (mag: string, where: string) => `Sismo de magnitud ${mag} en ${where}.`,
+    tsunamiEta: (place: string, when: string) => `Primera ola estimada en ${place}: ${when} (puede no ser la más grande).`,
+    tsunamiAdvice: { 1: 'Salí del agua y alejate de la playa, los muelles y las desembocaduras.', 2: 'Alejate de la costa ya: subí a un lugar alto o andá tierra adentro, sin esperar a ver el mar.' },
+    tsunamiSource: 'Boletín del Centro de Alerta de Tsunamis del Pacífico (PTWC, NOAA) para las autoridades de cada país. Aviso informativo, no oficial: seguí las indicaciones de las autoridades de tu país.',
+    tsunamiEndedBody: (where: string) => `El PTWC (NOAA) dio por terminada la amenaza por el sismo en ${where}. Puede haber corrientes fuertes por horas: volvé a la costa cuando lo digan las autoridades locales.`,
+    countries: { CHILE: 'Chile', PERU: 'Perú', ECUADOR: 'Ecuador', COLOMBIA: 'Colombia', PANAMA: 'Panamá', MEXICO: 'México' } as Record<string, string>,
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} en ${station}: ${level} m, ${status} · a ${km} km al ${dir} de ${place}`,
     riverStates: { attention: (m: string) => `sobre el nivel de atención (${m} m)`, alert: (m: string) => `sobre el nivel de alerta (${m} m)`, evac: (m: string) => `sobre el nivel de evacuación (${m} m)`, low: (m: string) => `en aguas bajas (bajo ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Pronóstico: ${river} en ${station} llegaría ${status} el ${when} · a ${km} km al ${dir} de ${place}`,
@@ -133,6 +142,15 @@ const TEXT = {
     volcanoBodyCENVUL: 'According to the National Volcano Center of the Geophysical Institute of Peru (CENVUL). Tap to see the report. Follow civil defense (INDECI) instructions.',
     sources: { INMET: 'INMET', SENAMHI_BO: 'SENAMHI Bolivia', SENAMHI_PE: 'SENAMHI Peru', SIGMET: 'SIGMET' } as Record<string, string>,
     volcanoLevels: { yellow: 'yellow', orange: 'orange', red: 'red' },
+    tsunamiTitle: { 1: (c: string) => `Tsunami: 0.3 to 1 m waves on the coast of ${c}`, 2: (c: string) => `Tsunami: 1 to 3 m waves on the coast of ${c}`, 3: (c: string) => `Tsunami: waves over 3 m on the coast of ${c}` },
+    tsunamiPossible: (c: string) => `Possible tsunami on the coast of ${c}`,
+    tsunamiEnded: 'Tsunami threat over',
+    tsunamiQuake: (mag: string, where: string) => `Magnitude ${mag} earthquake in ${where}.`,
+    tsunamiEta: (place: string, when: string) => `First wave estimated at ${place}: ${when} (it may not be the largest).`,
+    tsunamiAdvice: { 1: 'Get out of the water and away from beaches, piers and river mouths.', 2: 'Move away from the coast now: go to high ground or inland, without waiting to see the sea.' },
+    tsunamiSource: 'Bulletin from the Pacific Tsunami Warning Center (PTWC, NOAA) for national authorities. Informative, not official: follow the instructions of your country’s authorities.',
+    tsunamiEndedBody: (where: string) => `PTWC (NOAA) has ended the threat from the earthquake in ${where}. Strong currents may last for hours: go back to the coast when local authorities say so.`,
+    countries: { CHILE: 'Chile', PERU: 'Peru', ECUADOR: 'Ecuador', COLOMBIA: 'Colombia', PANAMA: 'Panama', MEXICO: 'Mexico' } as Record<string, string>,
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} at ${station}: ${level} m, ${status} · ${km} km ${dir} of ${place}`,
     riverStates: { attention: (m: string) => `above the attention level (${m} m)`, alert: (m: string) => `above the alert level (${m} m)`, evac: (m: string) => `above the evacuation level (${m} m)`, low: (m: string) => `at low water (below ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Forecast: ${river} at ${station} would reach ${status} on ${when} · ${km} km ${dir} of ${place}`,
@@ -204,6 +222,15 @@ const TEXT = {
     volcanoBodyCENVUL: 'Segundo o Centro Vulcanológico Nacional do Instituto Geofísico do Peru (CENVUL). Toque para ver o relatório. Siga as orientações da Defesa Civil (INDECI).',
     sources: { INMET: 'INMET', SENAMHI_BO: 'SENAMHI Bolívia', SENAMHI_PE: 'SENAMHI Peru', SIGMET: 'SIGMET' } as Record<string, string>,
     volcanoLevels: { yellow: 'amarelo', orange: 'laranja', red: 'vermelho' },
+    tsunamiTitle: { 1: (c: string) => `Tsunami: ondas de 0,3 a 1 m na costa de ${c}`, 2: (c: string) => `Tsunami: ondas de 1 a 3 m na costa de ${c}`, 3: (c: string) => `Tsunami: ondas de mais de 3 m na costa de ${c}` },
+    tsunamiPossible: (c: string) => `Possível tsunami na costa de ${c}`,
+    tsunamiEnded: 'Terminou a ameaça de tsunami',
+    tsunamiQuake: (mag: string, where: string) => `Terremoto de magnitude ${mag} em ${where}.`,
+    tsunamiEta: (place: string, when: string) => `Primeira onda estimada em ${place}: ${when} (pode não ser a maior).`,
+    tsunamiAdvice: { 1: 'Saia da água e afaste-se da praia, dos píeres e das desembocaduras.', 2: 'Afaste-se da costa já: suba para um lugar alto ou vá para o interior, sem esperar para ver o mar.' },
+    tsunamiSource: 'Boletim do Centro de Alerta de Tsunamis do Pacífico (PTWC, NOAA) para as autoridades de cada país. Aviso informativo, não oficial: siga as orientações das autoridades do seu país.',
+    tsunamiEndedBody: (where: string) => `O PTWC (NOAA) encerrou a ameaça pelo terremoto em ${where}. Pode haver correntes fortes por horas: volte à costa quando as autoridades locais disserem.`,
+    countries: { CHILE: 'Chile', PERU: 'Peru', ECUADOR: 'Equador', COLOMBIA: 'Colômbia', PANAMA: 'Panamá', MEXICO: 'México' } as Record<string, string>,
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} em ${station}: ${level} m, ${status} · a ${km} km ao ${dir} de ${place}`,
     riverStates: { attention: (m: string) => `acima do nível de atenção (${m} m)`, alert: (m: string) => `acima do nível de alerta (${m} m)`, evac: (m: string) => `acima do nível de evacuação (${m} m)`, low: (m: string) => `em águas baixas (abaixo de ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Previsão: ${river} em ${station} chegaria ${status} em ${when} · a ${km} km ao ${dir} de ${place}`,
@@ -430,6 +457,47 @@ export function volcanoNotification(v: VolcanoPush, lang: Lang, now = Date.now()
   const title = tx.volcano(volcanoTitle(v.name), tx.volcanoLevels[v.level], Math.max(1, v.distanceKm), dir, v.label ?? tx.officialHere);
   const extra = (v.stock?.length ? `\n${tx.hazardStock(v.stock.join(', '))}` : '') + lastFixNote(v.fixAt, lang, now);
   return { title, body: (v.source === 'CENVUL' ? tx.volcanoBodyCENVUL : tx.volcanoBody) + extra };
+}
+
+/** Boletín de tsunami del PTWC que amenaza la costa cerca de un lugar (ver server/src/tsunami/watch.ts). ⚠ Mismo tipo que `tsunami` en server/src/push.ts. */
+export interface TsunamiPush {
+  placeId: string;
+  label: string | null;
+  fixAt: string | null;
+  country: string;
+  level: 1 | 2 | 3;
+  possible?: boolean;
+  ended?: boolean;
+  magnitude?: number;
+  location: string;
+  eta?: string;
+  etaPlace?: string;
+  stock?: string[];
+  url: string;
+}
+
+/** «EL SALVADOR» → «El Salvador» (los nombres del boletín vienen en mayúsculas y en inglés). */
+const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase());
+
+export function tsunamiNotification(t: TsunamiPush, lang: Lang, now = Date.now()): { title: string; body: string } {
+  const tx = TEXT[lang];
+  const name = (s: string) => tx.countries[s.trim()] ?? titleCase(s.trim());
+  const place = t.label ?? tx.here;
+  const where = name(t.location);
+  if (t.ended) return { title: `${tx.tsunamiEnded} · ${place}`, body: tx.tsunamiEndedBody(where) };
+  const country = name(t.country);
+  const title = `${t.possible ? tx.tsunamiPossible(country) : tx.tsunamiTitle[t.level](country)} · ${place}`;
+  const mag = t.magnitude !== undefined ? new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(t.magnitude) : null;
+  const when = t.eta ? new Date(t.eta).toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null;
+  const body = [
+    mag ? tx.tsunamiQuake(mag, where) : null,
+    when && t.etaPlace ? tx.tsunamiEta(titleCase(t.etaPlace), when) : null,
+    tx.tsunamiAdvice[t.level === 1 && !t.possible ? 1 : 2],
+    t.stock?.length ? tx.hazardStock(t.stock.join(', ')) : null,
+    lastFixNote(t.fixAt, lang, now).trim() || null,
+    tx.tsunamiSource,
+  ].filter(Boolean);
+  return { title, body: body.join('\n') };
 }
 
 /** Río que llegó a su nivel de alerta, de evacuación o de aguas bajas cerca de un lugar (ver server/src/rivers/watch.ts). ⚠ Mismo tipo que `river` en server/src/push.ts. */

@@ -303,6 +303,12 @@ Con `CAMS_ADS_KEY` en `deploy/.env` (clave del ADS de Copernicus, cuenta de VikA
 
 La fuente cae en el monitor como `cams`. Detalle y licencia en `docs/FUENTES-DE-DATOS.md`.
 
+## Tsunami (PTWC)
+
+En la misma vuelta de 5 minutos que los sismos, si hay lugares con aviso, el servidor lee el feed `https://www.tsunami.gov/events/xml/PHEBAtom.xml` del PTWC. El feed trae solo el último producto del centro (muchas veces el de Guam o Hawái): se usa para saber el número de evento, y después se piden los mensajes del Pacífico de ese evento (`/events/PHEB/AAAA/MM/DD/<evento>/<n>/WEPA40/WEPA40.txt`, n = 1, 2, …) hasta que el siguiente todavía no existe (403). Cada evento se sigue un día, en memoria.
+
+Del texto del último mensaje se sacan los países y la altura prevista (0,3-1 m, 1-3 m, más de 3 m, u «olas peligrosas posibles» en el primero). Se avisa a «donde estoy», los waypoints con aviso, las reservas y la huerta que estén a menos de 20 km de la costa de un país amenazado (`server/src/tsunami/coasts.json`, de `tools/geo-data/tsunami-coasts.mjs`: Chile, Perú, Ecuador y el Pacífico de Colombia), con la llegada estimada más cercana. Otra vez si sube el nivel, y un aviso de «terminó» con el mensaje final, solo a quien había recibido uno (`hazard_notices`, clave `ptwc:<evento>`). La fuente cae en el monitor como `ptwc`.
+
 ## Ríos: aviso anticipado con el pronóstico del INA
 
 Además del aviso en vivo, `runRiverForecastWatch` (`server/src/rivers/watch.ts`, con `rivers/forecast.ts`) avisa si el pronóstico del INA (la línea principal, no la banda) indica que el río llegará dentro de 7 días al nivel de alerta, de evacuación o a aguas bajas, y hay un lugar guardado a menos de 5 km. Solo para las estaciones con `forecast` en `rivers-AR.json` (17). El pronóstico se baja cada 3 horas como máximo y solo de las estaciones vigiladas (modelos `sim/calibrados/{id}/corridas?includeProno=true`; el del Delta, casi 1 MB, se pide solo si la estación vigilada lo necesita). Una vez por estación, lugar y nivel (claves `river-fc:` y `river-fc-low:` en `hazard_notices`); si el pronóstico después suma un nivel más grave se avisa de nuevo, y cuando deja de cruzar se borra lo avisado. Si el río ya está en ese nivel, avisa el aviso en vivo. La notificación lleva `river.forecast = true`.

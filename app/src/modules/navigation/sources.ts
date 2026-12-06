@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams' | 'ptwc';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -208,6 +208,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'CC BY 4.0 (catálogo del Atmosphere Data Store), con uso comercial permitido; se muestra el crédito de Copernicus',
     url: 'https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts',
     cite: 'Contiene información modificada del Copernicus Atmosphere Monitoring Service 2026',
+  },
+  {
+    id: 'ptwc',
+    name: 'PTWC — Centro de Alerta de Tsunamis del Pacífico (NOAA/NWS)',
+    provides: 'Boletines de amenaza de tsunami para el Pacífico (países amenazados, altura de ola prevista y llegadas estimadas), leídos por el servidor cada 5 minutos para avisar a los lugares cerca de la costa de Chile, Perú, Ecuador y Colombia',
+    license: 'open',
+    licenseText: 'Producto del Gobierno de EE. UU. (dominio público); se cita la fuente. Son boletines para las autoridades nacionales: el aviso de la app es informativo, no oficial',
+    url: 'https://www.tsunami.gov/',
+    cite: 'NOAA/NWS Pacific Tsunami Warning Center (PTWC)',
   },
   {
     id: 'ioc',

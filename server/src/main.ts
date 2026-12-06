@@ -36,6 +36,8 @@ import { fetchBrLevels, type BrCatalogStation, type BrLevels } from './rivers/br
 import { brRiverLevels, brRiverStations as toRiverStations } from './rivers/brWatch.ts';
 import { loadRiverCatalog, RIVER_EVERY_MS, runRiverForecastWatch, runRiverWatch, stationsToWatch, type RiverLevel, type RiverStation } from './rivers/watch.ts';
 import { runVolcanoWatch, volcanoReadStamp, VOLCANO_EVERY_MS } from './volcanoes/watch.ts';
+import { PtwcTracker } from './tsunami/ptwc.ts';
+import { runTsunamiWatch } from './tsunami/watch.ts';
 import { createMailNotifier, createSourceMonitor } from './monitor/sources.ts';
 import { refreshChubut } from './redtide/chubut.ts';
 import { pbaCyanoState, refreshPbaCyano } from './cyano/pba.ts';
@@ -202,9 +204,10 @@ async function rainMapTick() {
   }
 }
 
-// Peligros naturales: sismos cada 5 minutos y GDACS cada 30 (cambia despacio), solo si hay lugares con aviso.
+// Peligros naturales: sismos y tsunamis (PTWC) cada 5 minutos y GDACS cada 30 (cambia despacio), solo si hay lugares con aviso.
 let gdacsEvents: HazardEvent[] = [];
 let gdacsAt = 0;
+const ptwc = new PtwcTracker();
 async function hazardTick() {
   if (!config.hazardsEnabled || !hasPlaces(db)) return;
   try {
@@ -231,6 +234,20 @@ async function hazardTick() {
     }
     const { sent, removed } = await runHazardWatch(db, push, [...quakes, ...gdacsEvents], new Date(), { ...HAZARD_DEFAULTS, hereMaxAgeMs: config.rainHereMaxAgeMs });
     if (sent || removed) app.log.info({ sent, removed }, 'avisos de peligros naturales enviados');
+    // Tsunami (PTWC): el feed y los mensajes nuevos del Pacífico de cada evento del último día.
+    const bulletins = await ptwc.tick().then(
+      async (b) => {
+        await monitor.ok('ptwc', 'Los boletines de tsunami del PTWC (NOAA)');
+        return b;
+      },
+      async (err) => {
+        await monitor.fail('ptwc', 'Los boletines de tsunami del PTWC (NOAA)', err);
+        app.log.warn(err, 'no se pudieron leer los boletines de tsunami del PTWC');
+        return [];
+      },
+    );
+    const t = await runTsunamiWatch(db, push, bulletins, new Date(), config.rainHereMaxAgeMs);
+    if (t.sent || t.removed) app.log.info(t, 'avisos de tsunami enviados');
   } catch (err) {
     app.log.error(err, 'fallaron los avisos de peligros naturales');
   }

@@ -17,7 +17,9 @@ import {
   cyanoNotification,
   type CyanoPush,
   volcanoNotification,
+  tsunamiNotification,
   type VolcanoPush,
+  type TsunamiPush,
   type AlertSummary,
   type GardenPush,
   type HazardPush,
@@ -175,7 +177,7 @@ async function show(title: string, body: string, url = ALERTS_URL) {
 
 /** Push del servidor propio: el contenido llega cifrado de punta a punta. */
 self.addEventListener('push', (event) => {
-  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
+  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; tsunami?: TsunamiPush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
   event.waitUntil(
     (async () => {
       const lang = await language();
@@ -241,6 +243,19 @@ self.addEventListener('push', (event) => {
           tag: `volcano-${v.name}`,
           renotify: true,
           ...(urgent ? { vibrate: [500, 200, 500, 200, 500], requireInteraction: true } : {}),
+          data: { url: '#/weather/map' },
+        } as NotificationOptions);
+      } else if (payload.type === 'tsunami' && payload.tsunami) {
+        const t = payload.tsunami;
+        const { title, body } = tsunamiNotification(t, lang);
+        // Lo que no terminó es urgente: vibra largo y queda fijo hasta que se toque.
+        await self.registration.showNotification(title, {
+          body,
+          icon: ICON,
+          badge: ICON,
+          tag: `tsunami-${t.placeId}`,
+          renotify: true,
+          ...(t.ended ? {} : { vibrate: [800, 200, 800, 200, 800, 200, 800], requireInteraction: true }),
           data: { url: '#/weather/map' },
         } as NotificationOptions);
       } else if (payload.type === 'river' && payload.river) {

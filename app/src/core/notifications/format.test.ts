@@ -214,3 +214,22 @@ describe('Brasil', () => {
     expect(cyanoNotification(c, 'en').body).toContain('Informational, not official');
   });
 });
+
+describe('aviso de tsunami (PTWC)', () => {
+  const t = { placeId: 'w1', label: 'Tumaco', fixAt: null, country: 'COLOMBIA', level: 2 as const, magnitude: 7.6, location: 'PANAMA', eta: '2026-10-09T19:03:00Z', etaPlace: 'TUMACO', url: 'https://www.tsunami.gov/' };
+  it('altura, país, sismo, llegada, consejo y fuente; y el final', async () => {
+    const { tsunamiNotification } = await import('./format');
+    const es = tsunamiNotification(t, 'es');
+    expect(es.title).toBe('Tsunami: olas de 1 a 3 m en la costa de Colombia · Tumaco');
+    expect(es.body).toContain('Sismo de magnitud 7,6 en Panamá.');
+    expect(es.body).toContain('Primera ola estimada en Tumaco:');
+    expect(es.body).toContain('lugar alto');
+    expect(es.body).toContain('no oficial');
+    expect(tsunamiNotification({ ...t, level: 1, possible: true, country: 'EL SALVADOR', label: null }, 'es').title).toBe('Posible tsunami en la costa de El Salvador · Donde estás');
+    expect(tsunamiNotification({ ...t, level: 1 }, 'es').body).toContain('Salí del agua');
+    expect(tsunamiNotification({ ...t, level: 3, country: 'PERU' }, 'pt').title).toBe('Tsunami: ondas de mais de 3 m na costa de Peru · Tumaco');
+    const end = tsunamiNotification({ ...t, ended: true, country: '' }, 'en');
+    expect(end.title).toBe('Tsunami threat over · Tumaco');
+    expect(end.body).toContain('Panama');
+  });
+});

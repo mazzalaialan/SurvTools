@@ -236,6 +236,14 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Formato real** (bajado el 2026-12-05): NetCDF4, variables `gtco3` (kg/m²; ÷ 2,1415×10⁻⁵ = DU), `uvbed` y `uvbedcs` (W/m²; × 40 = índice UV), con forma `[hora, corrida, lat, lon]` y latitudes del norte al sur. En el zip (`netcdf_zip`) el ozono se llama `tco3`: se aceptan los dos. Muestra en `server/test/fixtures/cams-tdf-2026-12-05.sample.nc`.
 - **Prueba real del 2026-12-06:** corrida del 2026-12-05 a las 12 UTC, 4 días, 2,3 MB, 42 s. Ozono de 228 a 348 DU en la región; UV con nubes de 12,8 en Buenos Aires y de 5,6 en Ushuaia (7,6 a cielo despejado).
 
+## Tsunami: PTWC (NOAA), en uso desde el 2026-12-06
+
+- **Fuente:** «Tsunami Threat Message» del Pacific Tsunami Warning Center (NOAA/NWS) para el Pacífico, producto WEPA40. Feed `https://www.tsunami.gov/events/xml/PHEBAtom.xml` y el texto de cada mensaje en `https://www.tsunami.gov/events/PHEB/AAAA/MM/DD/<evento>/<n>/WEPA40/WEPA40.txt`. Sin clave ni anti-bot (probado el 2026-12-06). Investigación en `docs/investigaciones/alertas-nuevas.md`.
+- **Licencia:** producto del Gobierno de EE. UU. (dominio público de hecho; sin texto explícito). Crédito: «NOAA/NWS Pacific Tsunami Warning Center (PTWC)». Sigue en la copia paga.
+- **Formato real:** el CAP de cada mensaje no sirve (en el primer mensaje del sismo de Panamá del 2026-10-09 nombraba solo a Colombia; el texto, a nueve países), así que se lee el texto: sección «TSUNAMI THREAT FORECAST» (países por altura de ola), parámetros del sismo y la tabla de llegadas estimadas. Lo de menos de 0,3 m no es amenaza. Muestras en `server/test/fixtures/ptwc-*.sample.*` (los cuatro mensajes de Panamá y un feed con un aviso para Guam).
+- **Es un boletín para las autoridades nacionales:** el aviso de la app es informativo, no oficial. El SHOA y el SNAM (Chile) tienen captcha y el SHN no publica boletines.
+- **Costas:** Natural Earth 1:50 m (dominio público), por `tools/geo-data/tsunami-coasts.mjs`.
+
 ## Focos de calor (NASA FIRMS)
 
 Listas CSV públicas, sin clave: `https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_7d.csv` (NOAA-20) y `.../noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_7d.csv` (NOAA-21), de 5 MB cada una (hay también `_24h.csv`; se usan las de 7 días para reconocer las fuentes fijas); la de Suomi NPP (`suomi-npp-viirs-c2`) estaba vacía al probarla. Columnas: `latitude, longitude, acq_date, acq_time (UTC), confidence (low/nominal/high), frp (MW), daynight`. Datos abiertos de la NASA (política de datos abiertos de ESDIS: hay que citar a NASA FIRMS). Son anomalías térmicas: incluyen incendios, quemas agrícolas y de pastura, antorchas de gas e industria. Antes la capa usaba la imagen de GIBS (`VIIRS_NOAA20_Thermal_Anomalies_375m_All`), que no distingue confianza; hoy queda como respaldo cuando no hay servidor.

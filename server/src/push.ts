@@ -18,7 +18,7 @@ export type GardenPush =
 
 /** Contenido de la notificación; la app la arma en el idioma del usuario (ver app/src/sw.ts). */
 export interface PushPayload {
-  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano';
+  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano' | 'tsunami';
   alerts?: { itemName: string; kind: string; dueDate: string | null }[];
   /** Aviso de lluvia en un lugar; `label` null = "donde estoy", y `fixAt` es de cuándo es esa ubicación. */
   rain?: { placeId: string; label: string | null; state: 'raining' | 'soon'; inMinutes: number; mm: number; fixAt: string | null; observedMmH?: number; stronger?: boolean; startsAt?: number; update?: boolean; clear?: boolean };
@@ -111,6 +111,28 @@ export interface PushPayload {
     distanceKm: number;
     bearing: number;
   };
+  /**
+   * Boletín de tsunami del PTWC que amenaza la costa de un país cerca de un lugar (ver tsunami/watch.ts). `level`: 1 = de 0,3 a 1 m
+   * (o «olas peligrosas posibles» con `possible`), 2 = de 1 a 3 m, 3 = más de 3 m. `ended`: el PTWC dio por terminada la amenaza.
+   */
+  tsunami?: {
+    placeId: string;
+    label: string | null;
+    fixAt: string | null;
+    /** Como lo escribe el boletín (en inglés y mayúsculas): «CHILE», «PERU». Vacío si `ended`. */
+    country: string;
+    level: 1 | 2 | 3;
+    possible?: boolean;
+    ended?: boolean;
+    magnitude?: number;
+    /** Dónde fue el sismo, como lo escribe el boletín. */
+    location: string;
+    /** Llegada estimada de la primera ola al punto de la tabla más cercano (ISO) y ese punto. */
+    eta?: string;
+    etaPlace?: string;
+    stock?: string[];
+    url: string;
+  };
   /** Huerta: helada (por lugar), riego (por lugar) o las tareas del día juntas (ver garden/watch.ts). */
   garden?: GardenPush;
   /** Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma (ver outings/watch.ts). */
@@ -136,7 +158,7 @@ export interface PushSender {
 
 /** Prioridad del push (RFC 8030): alta para lo que no puede esperar. */
 export function urgencyOf(payload: PushPayload): 'high' | 'normal' {
-  return payload.type === 'outing' || payload.type === 'hazard' || payload.type === 'official' || payload.type === 'volcano' || payload.type === 'river' || payload.type === 'cyano' || payload.type === 'lightning' || payload.type === 'rain' || payload.garden?.kind === 'frost' ? 'high' : 'normal';
+  return payload.type === 'outing' || payload.type === 'hazard' || payload.type === 'tsunami' || payload.type === 'official' || payload.type === 'volcano' || payload.type === 'river' || payload.type === 'cyano' || payload.type === 'lightning' || payload.type === 'rain' || payload.garden?.kind === 'frost' ? 'high' : 'normal';
 }
 
 /** Claves VAPID: se generan en el primer arranque y se guardan en la base. */
