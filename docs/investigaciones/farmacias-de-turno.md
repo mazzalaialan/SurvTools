@@ -36,6 +36,16 @@ Según el agregador Busco Farmacia, solo hay «calendario público» en La Plata
 - **Morón e Ituzaingó:** solo la lista del día del Colegio, https://www.colfarmamoron.org.ar/FarmaciaSearch.aspx?a=2&l=0&t=1 (HTML ASP.NET, sin parámetro de fecha), con nombre, dirección, teléfono y WhatsApp por localidad. Sin calendario: solo con conexión (etapa 4). El `robots.txt` del Colegio dice `use=reference, ai-train=no`, así que van pocas consultas, una por día. La web de Ituzaingó no manda bien el certificado y no se leyó.
 - **Licencia:** no declarada (CC BY, con crédito al Colegio y al municipio). **Pedido sugerido:** el calendario de rotación de los tres partidos y su conformidad, a la filial (tel. 011-7092-2340; verificar el correo al enviar).
 
+### CABA (consulta 2026-12-06)
+
+- **Norma:** Res. 1793/2014 del Ministerio de Salud de la **Nación** (no del GCBA): https://e-legis-ar.msal.gov.ar/htdocs/legisalud/migration/pdf/23686.pdf. Turno de 24 h cada 12 días, de 8 a 8, por zonas que son las jurisdicciones policiales. La fija la Dirección Nacional de Registro, Fiscalización y Sanidad de Fronteras. El Colegio (COFyBCF), ASOFAR y la CAF solo la difunden.
+- **Lo que falta:** la «Planilla de Turnos Obligatorios», con la zona y el turno (1 a 12) de cada farmacia, y qué turno toca en una fecha de referencia. No está publicada en ningún lado que se haya podido abrir. Se modifica por disposiciones nacionales, por ejemplo la Disp. 758/2024. El Boletín Oficial respondió «Acceso automatizado no permitido» y no se salteó: alguien tiene que abrirlo desde un navegador.
+- **Otras fuentes:** el CSV de farmacias del GCBA (CC BY 2.5 AR) no trae turno ni zona. El buscador del GCBA estaba en mantenimiento. El sitio del COFyBCF no publica turnos.
+- **Conclusión:** hoy **no se puede sin conexión**. Un ciclo de 12 días sin la planilla mostraría farmacias equivocadas.
+- **Pedido sugerido:**
+  - Pedirle la planilla vigente a la Dirección Nacional, por acceso a la información pública (Ley 27.275, en argentina.gob.ar).
+  - O pedírsela al COFyBCF, por el WhatsApp o el correo de su página de inicio.
+
 ### Directorios de farmacias (para ubicar y cruzar)
 
 | Dato | Fuente | Licencia | Contenido |
