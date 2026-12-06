@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import { OzoneHoleChart } from './OzoneHoleChart';
 import { localDay, OZONE_GRADIENT, OZONE_HOLE_DU, UV_COLORS, uvCategory, type OzoneCache, type OzoneDay } from './ozone';
 
 const UV_KEYS = ['low', 'moderate', 'high', 'veryHigh', 'extreme'] as const;
 
 /**
- * Opciones y explicación de la capa «Ozono y UV» debajo del mapa del clima: qué se dibuja (UV o ozono), qué día, la escala, los números
- * de tu ubicación (guardados para verlos sin conexión) y el crédito de Copernicus, que es obligatorio (CC BY 4.0).
+ * Opciones y explicación de la capa «Ozono y UV» debajo del mapa del clima: qué se dibuja (UV o ozono), qué día, la escala, con el ozono
+ * el gráfico del agujero visto desde el polo (OzoneHoleChart), los números de tu ubicación (guardados para verlos sin conexión) y el crédito de Copernicus, que es obligatorio (CC BY 4.0).
  */
 export function OzonePanel({
   data,
@@ -80,6 +81,8 @@ export function OzonePanel({
       )}
 
       <p className="hint" style={{ margin: 0 }}>{t(mode === 'uv' ? 'weatherMap.ozone.uvNote' : 'weatherMap.ozone.ozoneNote', { du: OZONE_HOLE_DU })}</p>
+
+      {mode === 'ozone' && day.polar && data.map.polarView && <OzoneHoleChart day={day} view={data.map.polarView} here={data.point} />}
 
       {point && (
         <p style={{ margin: 0 }} data-testid="ozone-here">

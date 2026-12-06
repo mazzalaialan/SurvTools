@@ -26,6 +26,13 @@ import { encodePng } from '../rain/map.ts';
  * 2026-12-06). Antes era solo del sur de Perú y Brasil a Tierra del Fuego.
  */
 export const CAMS_AREA = { north: 13, west: -92, south: -90, east: -25 } as const;
+/**
+ * Recorte del gráfico del agujero de ozono: todo el hemisferio al sur de 30° S, en una vista centrada en el polo (el agujero no se ve en
+ * el mapa común: Mercator no llega al polo). Solo ozono y una hora por día (cambia despacio): ~1,6 MB por corrida.
+ */
+export const CAMS_POLAR_AREA = { north: -30, west: -180, south: -90, east: 180 } as const;
+/** Hora UTC de la imagen polar de cada día. */
+export const POLAR_HOUR_UTC = 16;
 /** El mapa (Mercator) no llega a los polos: la imagen se corta acá. */
 const MAX_IMAGE_LAT = 85;
 /** Horas UTC del mediodía solar en la región. */
@@ -132,8 +139,9 @@ export async function readCamsFile(path: string): Promise<OzoneData> {
     const leads = Array.from(need('forecast_period').value, Number);
     const ref = Number(need('forecast_reference_time').value[0]) * 1000;
     const ozone = need('gtco3', 'tco3');
-    const uv = need('uvbed');
-    const uvClear = need('uvbedcs');
+    // El recorte polar trae solo ozono.
+    const uv = get('uvbed');
+    const uvClear = get('uvbedcs');
     const rows = lat.length;
     const cols = lon.length;
     const cells = rows * cols;
@@ -144,8 +152,8 @@ export async function readCamsFile(path: string): Promise<OzoneData> {
     if (rows > 1 && lat[1]! > lat[0]!) throw new Error('CAMS: latitudes en orden creciente');
     const step = cols > 1 ? Math.round((lon[1]! - lon[0]!) * 1000) / 1000 : 0.4;
     const o = ozone.value as ArrayLike<number>;
-    const u = uv.value as ArrayLike<number>;
-    const c = uvClear.value as ArrayLike<number>;
+    const u = (uv?.value ?? []) as ArrayLike<number>;
+    const c = (uvClear?.value ?? []) as ArrayLike<number>;
     const valid = (v: number) => Number.isFinite(v) && v < 1e30;
 
     const byDay = new Map<string, number[]>();
@@ -166,9 +174,9 @@ export async function readCamsFile(path: string): Promise<OzoneData> {
             sum += vo / KG_PER_DU;
             n++;
           }
-          const vu = u[at]!;
+          const vu = u[at] ?? NaN;
           if (valid(vu) && !(day.uv[p]! >= vu * UV_PER_DOSE)) day.uv[p] = vu * UV_PER_DOSE;
-          const vc = c[at]!;
+          const vc = c[at] ?? NaN;
           if (valid(vc) && !(day.uvClear[p]! >= vc * UV_PER_DOSE)) day.uvClear[p] = vc * UV_PER_DOSE;
         }
         if (n) day.ozone[p] = sum / n;
@@ -316,6 +324,8 @@ export function renderOzoneDay(grid: OzoneGrid, day: OzoneDay, kind: OzoneKind, 
 
 export interface OzoneStore {
   data: OzoneData | null;
+  /** El hemisferio sur entero, solo ozono (gráfico del agujero). */
+  polar: OzoneData | null;
   /** Cuándo se bajó la corrida (ms). */
   fetchedAt: number | null;
   /** Imágenes ya armadas, por `${kind}/${date}`. */
@@ -324,12 +334,104 @@ export interface OzoneStore {
   lastAttempt: number;
 }
 
-export const createOzoneStore = (): OzoneStore => ({ data: null, fetchedAt: null, images: new Map(), lastAttempt: 0 });
+export const createOzoneStore = (): OzoneStore => ({ data: null, polar: null, fetchedAt: null, images: new Map(), lastAttempt: 0 });
 
 export function setOzoneData(store: OzoneStore, data: OzoneData, fetchedAt: number): void {
   store.data = data;
   store.fetchedAt = fetchedAt;
   store.images.clear();
+}
+
+export function setPolarData(store: OzoneStore, data: OzoneData): void {
+  store.polar = data;
+  for (const k of [...store.images.keys()]) if (k.startsWith('polar/')) store.images.delete(k);
+}
+
+/** Ozono en un punto del recorte polar: como `valueAt`, pero la longitud da la vuelta (de 179,6° a -180°). */
+export function polarValueAt(grid: OzoneGrid, field: Float32Array, lat: number, lon: number): number | null {
+  const fy = (grid.north - lat) / grid.step;
+  if (fy < 0 || fy > grid.rows - 1) return null;
+  let fx = (lon - grid.west) / grid.step;
+  fx = ((fx % grid.cols) + grid.cols) % grid.cols;
+  const r0 = Math.min(Math.floor(fy), Math.max(0, grid.rows - 2));
+  const r1 = Math.min(r0 + 1, grid.rows - 1);
+  const c0 = Math.floor(fx) % grid.cols;
+  const c1 = (c0 + 1) % grid.cols;
+  const ty = fy - r0;
+  const tx = fx - Math.floor(fx);
+  const at = (r: number, c: number) => field[r * grid.cols + c]!;
+  const v = (1 - ty) * ((1 - tx) * at(r0, c0) + tx * at(r0, c1)) + ty * ((1 - tx) * at(r1, c0) + tx * at(r1, c1));
+  return Number.isFinite(v) ? v : null;
+}
+
+/** Vista polar: el polo sur al centro, `POLAR_EDGE_LAT` en el borde y América del Sur arriba (longitud `POLAR_UP_LON`). */
+export const POLAR_EDGE_LAT = -30;
+export const POLAR_UP_LON = -60;
+
+/**
+ * Punto de la vista polar (proyección azimutal equidistante, mirando el polo sur desde arriba: el este va en el sentido del reloj) en
+ * coordenadas de 0 a 1 (x a la derecha, y hacia abajo). La app usa la misma cuenta para dibujar las costas encima.
+ */
+export function polarXY(lat: number, lon: number): { x: number; y: number } {
+  const r = (lat + 90) / (POLAR_EDGE_LAT + 90) / 2;
+  const t = ((lon - POLAR_UP_LON) * Math.PI) / 180;
+  return { x: 0.5 + r * Math.sin(t), y: 0.5 - r * Math.cos(t) };
+}
+
+/** PNG cuadrado de la vista polar del ozono de un día; transparente fuera del círculo. */
+export function renderPolarDay(grid: OzoneGrid, day: OzoneDay, size = 360): Buffer {
+  const rgba = new Uint8Array(size * size * 4);
+  for (let py = 0; py < size; py++)
+    for (let px = 0; px < size; px++) {
+      const dx = (px + 0.5) / size - 0.5;
+      const dy = (py + 0.5) / size - 0.5;
+      const r = Math.hypot(dx, dy) * 2;
+      if (r > 1) continue;
+      const lat = -90 + r * (POLAR_EDGE_LAT + 90);
+      const lon = POLAR_UP_LON + (Math.atan2(dx, -dy) * 180) / Math.PI;
+      const v = polarValueAt(grid, day.ozone, Math.max(grid.north - (grid.rows - 1) * grid.step, Math.min(grid.north, lat)), lon);
+      if (v === null) continue;
+      rgba.set(ozoneColor(v), (py * size + px) * 4);
+    }
+  return encodePng(size, size, rgba);
+}
+
+/** La imagen polar de un día (armada una vez y guardada en memoria). */
+export function polarImage(store: OzoneStore, date: string): Buffer | null {
+  const day = store.polar?.days.find((d) => d.date === date);
+  if (!store.polar || !day) return null;
+  const key = `polar/${date}`;
+  let png = store.images.get(key);
+  if (!png) {
+    png = renderPolarDay(store.polar.grid, day);
+    store.images.set(key, png);
+  }
+  return png;
+}
+
+/** El ozono más bajo del hemisferio en un día (DU): para decir si hay agujero y de qué tamaño. */
+export function polarMinimum(data: OzoneData, date: string): number | null {
+  const day = data.days.find((d) => d.date === date);
+  if (!day) return null;
+  let min = Infinity;
+  for (const v of day.ozone) if (v < min) min = v;
+  return Number.isFinite(min) ? Math.round(min) : null;
+}
+
+/**
+ * Superficie con menos de `OZONE_HOLE_DU` (millones de km²), como la informa la NASA: la suma del área de cada celda de la grilla.
+ */
+export function holeAreaMkm2(data: OzoneData, date: string): number | null {
+  const day = data.days.find((d) => d.date === date);
+  if (!day) return null;
+  const { grid } = data;
+  const cellKm2 = (lat: number) => (grid.step * 111.32) ** 2 * Math.cos((lat * Math.PI) / 180);
+  let area = 0;
+  for (let r = 0; r < grid.rows; r++) {
+    const lat = grid.north - r * grid.step;
+    for (let c = 0; c < grid.cols; c++) if (day.ozone[r * grid.cols + c]! < OZONE_HOLE_DU) area += cellKm2(lat);
+  }
+  return Math.round(area / 1e5) / 10;
 }
 
 export function ozoneImage(store: OzoneStore, kind: OzoneKind, date: string): Buffer | null {
@@ -359,19 +461,21 @@ export class CamsNotAvailable extends Error {}
  * se consulta su estado hasta que termina (en la prueba del 2026-12-05 tardó
  * entre 34 y 92 s) y el archivo se baja sin clave del almacén de ECMWF.
  */
-export async function fetchCamsRun(key: string, run: CamsRun, opts: CamsFetchOptions = {}): Promise<Uint8Array> {
+export async function fetchCamsRun(key: string, run: CamsRun, opts: CamsFetchOptions = {}, polar = false): Promise<Uint8Array> {
   const f = opts.fetchImpl ?? fetch;
   const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const headers = { 'PRIVATE-TOKEN': key, 'content-type': 'application/json' };
   const body = {
     inputs: {
-      variable: ['total_column_ozone', 'uv_biologically_effective_dose', 'uv_biologically_effective_dose_clear_sky'],
+      variable: polar ? ['total_column_ozone'] : ['total_column_ozone', 'uv_biologically_effective_dose', 'uv_biologically_effective_dose_clear_sky'],
       date: [`${run.date}/${run.date}`],
       type: ['forecast'],
       time: [`${String(run.hour).padStart(2, '0')}:00`],
       leadtime_hour: run.leads.map(String),
       data_format: 'netcdf',
-      area: [CAMS_AREA.north, CAMS_AREA.west, CAMS_AREA.south, CAMS_AREA.east],
+      area: polar
+        ? [CAMS_POLAR_AREA.north, CAMS_POLAR_AREA.west, CAMS_POLAR_AREA.south, CAMS_POLAR_AREA.east]
+        : [CAMS_AREA.north, CAMS_AREA.west, CAMS_AREA.south, CAMS_AREA.east],
     },
   };
   const res = await f(`${API}/processes/${DATASET}/execution`, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) });
@@ -400,6 +504,47 @@ export async function fetchCamsRun(key: string, run: CamsRun, opts: CamsFetchOpt
 
 /** Archivo de la última corrida, para no pedirla otra vez al reiniciar el servidor. */
 export const camsCachePath = (dataDir: string) => join(dataDir, 'ozone', 'cams.nc');
+
+/** Archivo de la última corrida polar. */
+export const camsPolarCachePath = (dataDir: string) => join(dataDir, 'ozone', 'cams-polar.nc');
+
+export async function loadCachedPolar(store: OzoneStore, path: string): Promise<boolean> {
+  try {
+    setPolarData(store, await parseCams(await readFile(path)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Las horas de pronóstico de la imagen polar: una por día, a las POLAR_HOUR_UTC. */
+export const polarLeads = (run: CamsRun) => run.leads.filter((l) => (run.hour + l) % 24 === POLAR_HOUR_UTC);
+
+/**
+ * El recorte polar de la misma corrida que el mapa, si todavía no está. Aparte del mapa: si falla, el mapa sigue igual y se reintenta en
+ * la pasada siguiente.
+ */
+export async function refreshPolar(store: OzoneStore, key: string, cachePath: string | null, opts: CamsFetchOptions = {}): Promise<{ run: string; bytes: number } | null> {
+  const data = store.data;
+  if (!data || store.polar?.run === data.run) return null;
+  const [date, hh] = data.run.split('T');
+  const hour = Number(hh) as 0 | 12;
+  const today = new Date().toISOString().slice(0, 10);
+  const run: CamsRun = { date: date!, hour, leads: [] };
+  run.leads = polarLeads({ ...run, leads: leadsFor(date!, hour, data.days[0]?.date ?? today) });
+  if (!run.leads.length) return null;
+  const bytes = await fetchCamsRun(key, run, opts, true);
+  const polar = await parseCams(bytes);
+  if (!polar.days.length) throw new Error(`CAMS: el recorte polar de ${data.run} vino sin días`);
+  setPolarData(store, polar);
+  if (cachePath) {
+    await mkdir(dirname(cachePath), { recursive: true });
+    const tmp = `${cachePath}.${randomUUID()}.tmp`;
+    await writeFile(tmp, bytes);
+    await rename(tmp, cachePath);
+  }
+  return { run: polar.run, bytes: bytes.length };
+}
 
 export async function loadCachedCams(store: OzoneStore, path: string, mtime: () => Promise<number>): Promise<boolean> {
   try {

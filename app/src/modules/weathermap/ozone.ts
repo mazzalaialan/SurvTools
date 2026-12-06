@@ -10,6 +10,16 @@ export interface OzoneDay {
   /** Dirección completa de la imagen, o data URL si ya se guardó para ver sin red. */
   ozone: string;
   uv: string;
+  /** Gráfico del agujero: el hemisferio sur visto desde el polo (servidor desde la 0.149), con el mínimo del día y la superficie bajo 220 DU. */
+  polar?: string;
+  polarMinDu?: number | null;
+  holeMkm2?: number | null;
+}
+
+/** Cómo está armada la vista polar: latitud del borde y longitud que queda arriba (la misma cuenta que `polarXY` del servidor). */
+export interface PolarView {
+  edgeLat: number;
+  upLon: number;
 }
 
 export interface OzoneMap {
@@ -17,6 +27,14 @@ export interface OzoneMap {
   run: string;
   bounds: { west: number; east: number; south: number; north: number };
   days: OzoneDay[];
+  polarView?: PolarView;
+}
+
+/** Punto de la vista polar en coordenadas de 0 a 1 (x a la derecha, y hacia abajo); el este va en el sentido del reloj. */
+export function polarXY(view: PolarView, lat: number, lon: number): { x: number; y: number } {
+  const r = (lat + 90) / (view.edgeLat + 90) / 2;
+  const t = ((lon - view.upLon) * Math.PI) / 180;
+  return { x: 0.5 + r * Math.sin(t), y: 0.5 - r * Math.cos(t) };
 }
 
 export interface OzonePointDay {
@@ -53,16 +71,22 @@ export async function fetchOzoneMap(serverUrl: string, fetcher: typeof fetch = f
   // Un servidor de antes de la capa (hasta la 0.147) no tiene la ruta: es lo mismo que no tener la clave.
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`ozone ${res.status}`);
-  const data = (await res.json()) as { enabled?: boolean; run?: string | null; bounds?: OzoneMap['bounds'] | null; days?: OzoneDay[] };
+  const data = (await res.json()) as { enabled?: boolean; run?: string | null; bounds?: OzoneMap['bounds'] | null; days?: OzoneDay[]; polarView?: PolarView };
   if (!data.enabled || !data.run || !data.bounds || !data.days?.length) return null;
   return {
     run: data.run,
     bounds: data.bounds,
-    days: data.days.map((d) => ({ date: d.date, ozone: `${base}${d.ozone}`, uv: `${base}${d.uv}` })),
+    days: data.days.map((d) => ({
+      date: d.date,
+      ozone: `${base}${d.ozone}`,
+      uv: `${base}${d.uv}`,
+      ...(d.polar ? { polar: `${base}${d.polar}`, polarMinDu: d.polarMinDu ?? null, holeMkm2: d.holeMkm2 ?? null } : {}),
+    })),
+    ...(data.polarView ? { polarView: data.polarView } : {}),
   };
 }
 
-/** Los números de un lugar; `null` fuera del recorte de CAMS (Cono Sur) o sin datos. */
+/** Los números de un lugar; `null` fuera del recorte de CAMS (América del Sur y la Antártida de este lado) o sin datos. */
 export async function fetchOzonePoint(serverUrl: string, lat: number, lon: number, fetcher: typeof fetch = fetch): Promise<OzonePoint | null> {
   const res = await fetcher(`${trim(serverUrl)}/api/ozone/point?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (res.status === 404) return null;
@@ -84,7 +108,7 @@ export async function imageAsDataUrl(url: string, fetcher: typeof fetch = fetch)
 /** Baja las imágenes de todos los días y las deja como data URL (las que fallan quedan con su dirección). */
 export async function offlineMap(map: OzoneMap, fetcher: typeof fetch = fetch): Promise<OzoneMap> {
   const keep = (url: string) => imageAsDataUrl(url, fetcher).catch(() => url);
-  const days = await Promise.all(map.days.map(async (d) => ({ date: d.date, ozone: await keep(d.ozone), uv: await keep(d.uv) })));
+  const days = await Promise.all(map.days.map(async (d) => ({ ...d, ozone: await keep(d.ozone), uv: await keep(d.uv), ...(d.polar ? { polar: await keep(d.polar) } : {}) })));
   return { ...map, days };
 }
 

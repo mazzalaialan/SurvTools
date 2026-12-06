@@ -295,10 +295,11 @@ Borra el dispositivo y, en cascada, sus vencimientos, lugares de avisos, huerta,
 
 ## Ozono e índice UV (CAMS)
 
-Con `CAMS_ADS_KEY` en `deploy/.env` (clave del ADS de Copernicus, cuenta de VikArg), el servidor mira cada 2 horas si hay una corrida nueva del pronóstico de CAMS (la de 00 UTC sale hacia las 10 UTC y la de 12, hacia las 22) y pide el recorte del Cono Sur (lat −10 a −56, lon −82 a −34, 0,4°) con las horas de 14 a 18 UTC de cada día: ~2,3 MB y unos 40 s en la cola del ADS (probado el 2026-12-06). Guarda el archivo en `DATA_DIR/ozone/cams.nc` para no pedirlo otra vez al reiniciar. Sin la clave, la capa queda apagada (`enabled: false`).
+Con `CAMS_ADS_KEY` en `deploy/.env` (clave del ADS de Copernicus, cuenta de VikArg), el servidor mira cada 2 horas si hay una corrida nueva del pronóstico de CAMS (la de 00 UTC sale hacia las 10 UTC y la de 12, hacia las 22) y pide el recorte de América del Sur y la Antártida de este lado (lat 13 a −90, lon −92 a −25, 0,4°; hasta el 2026-12-06 era solo el Cono Sur, de −10 a −56) con las horas de 14 a 18 UTC de cada día: unos 10 MB y menos de un minuto en la cola del ADS. Después pide, aparte, el ozono del hemisferio sur entero (al sur de 30° S, todas las longitudes, solo ozono y una hora por día, las 16 UTC: 1,6 MB, probado el 2026-12-06) para el gráfico del agujero. Guarda los archivos en `DATA_DIR/ozone/cams.nc` y `cams-polar.nc` para no pedirlos otra vez al reiniciar; una corrida guardada con el recorte viejo se vuelve a pedir. Sin la clave, la capa queda apagada (`enabled: false`).
 
 - `GET /api/ozone`: corrida, límites de las imágenes y, por día (de hoy en adelante), las direcciones de las imágenes de ozono y de UV.
 - `GET /api/ozone/:kind/:date.png`: `ozone` (unidades Dobson; violeta por debajo de 220, el «agujero») o `uv` (máximo del día con nubes, colores de la OMS).
+- `GET /api/ozone/polar/:date.png`: el ozono del hemisferio sur visto desde el polo (proyección azimutal equidistante, 30° S en el borde, 60° O arriba; `polarView` en `/api/ozone`), 360 px. En `/api/ozone` cada día trae además `polarMinDu` (el mínimo) y `holeMkm2` (millones de km² con menos de 220 DU).
 - `GET /api/ozone/point?lat=&lon=`: por día, UV máximo con nubes y a cielo despejado y ozono medio del mediodía. 404 fuera del recorte.
 
 La fuente cae en el monitor como `cams`. Detalle y licencia en `docs/FUENTES-DE-DATOS.md`.

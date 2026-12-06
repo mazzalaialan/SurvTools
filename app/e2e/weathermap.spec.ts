@@ -924,12 +924,23 @@ test('mapa de tiempo: capa de ozono y UV (CAMS, servidor propio) con el día, la
         fetchedAt: new Date().toISOString(),
         bounds: { west: -82.2, east: -33.8, north: -9.8, south: -56.2 },
         holeDu: 220,
-        days: [today, tomorrow].map((d) => ({ date: d, ozone: `/api/ozone/ozone/${d}.png?r=1`, uv: `/api/ozone/uv/${d}.png?r=1` })),
+        days: [today, tomorrow].map((d, i) => ({
+          date: d,
+          ozone: `/api/ozone/ozone/${d}.png?r=1`,
+          uv: `/api/ozone/uv/${d}.png?r=1`,
+          polar: `/api/ozone/polar/${d}.png?r=1`,
+          polarMinDu: i === 0 ? 142 : 228,
+          holeMkm2: i === 0 ? 18.4 : 0,
+        })),
+        polarView: { edgeLat: -30, upLon: -60 },
       },
     }),
   );
   const violet = await sharp({ create: { width: 48, height: 48, channels: 4, background: { r: 145, g: 70, b: 200, alpha: 0.7 } } }).png().toBuffer();
   await context.route(/\/api\/ozone\/(uv|ozone)\/.*\.png/, (route) => route.fulfill({ headers: cors, body: violet, contentType: 'image/png' }));
+  // Imagen polar real del servidor (CAMS del 2026-12-05, renderPolarDay).
+  const polarPng = readFileSync(new URL('./fixtures/ozone-polar-2026-12-05.png', import.meta.url));
+  await context.route(/\/api\/ozone\/polar\/.*\.png/, (route) => route.fulfill({ headers: cors, body: polarPng, contentType: 'image/png' }));
   await context.route(/\/api\/ozone\/point/, (route) =>
     route.fulfill({
       headers: cors,
@@ -958,12 +969,27 @@ test('mapa de tiempo: capa de ozono y UV (CAMS, servidor propio) con el día, la
   // Ozono: la escala en DU con el umbral del agujero.
   await panel.getByTestId('ozone-mode-ozone').click();
   await expect(panel).toContainText('220: agujero');
+  // Mañana, sin agujero; hoy, el gráfico del agujero visto desde el polo, con tu ubicación (Buenos Aires, al sur de 30° S).
+  const chart = panel.getByTestId('ozone-hole-chart');
+  await expect(chart).toBeVisible();
+  await expect(chart.getByTestId('ozone-hole-summary')).toContainText('Sin agujero: el mínimo del hemisferio es de 228 DU');
+  await panel.getByRole('button', { name: 'Hoy' }).click();
+  await expect(chart.getByTestId('ozone-hole-summary')).toContainText('Hay agujero: mínimo de 142 DU y 18,4 millones de km²');
+  await expect(chart.locator('image')).toHaveAttribute('href', /^data:image\/png|\/api\/ozone\/polar\//);
+  await expect(chart.getByTestId('ozone-hole-here-dot')).toBeVisible();
+  await chart.screenshot({ path: testInfo.outputPath('ozono-agujero.png') });
   await page.screenshot({ path: testInfo.outputPath('ozono-panel.png'), fullPage: true });
+  // En UV no está.
+  await panel.getByTestId('ozone-mode-uv').click();
+  await expect(panel.getByTestId('ozone-hole-chart')).toHaveCount(0);
+  await panel.getByTestId('ozone-mode-ozone').click();
   // Sin conexión: lo guardado sigue a la vista.
   await context.setOffline(true);
   await page.goto('/#/weather');
   await page.goto('/#/weather/map');
   await expect(page.getByTestId('ozone-panel').getByTestId('ozone-here')).toContainText('UV máximo 12,8');
   await expect(page.getByTestId('ozone-credit')).toBeVisible();
+  // El gráfico del agujero también quedó guardado (la imagen como data URL).
+  await expect(page.getByTestId('ozone-hole-chart').locator('image')).toHaveAttribute('href', /^data:image\/png/);
   await context.setOffline(false);
 });

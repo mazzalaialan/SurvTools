@@ -6,6 +6,14 @@ import { loadConfig } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
 import {
   createOzoneStore,
+  holeAreaMkm2,
+  polarImage,
+  polarLeads,
+  polarMinimum,
+  polarValueAt,
+  polarXY,
+  refreshPolar,
+  setPolarData,
   imageBounds,
   loadCachedCams,
   leadsFor,
@@ -73,6 +81,65 @@ describe('ozono y UV de CAMS', () => {
     const path = new URL('./fixtures/cams-tdf-2026-12-05.sample.nc', import.meta.url);
     assert.equal(await loadCachedCams(store, path.pathname, async () => 0), false);
     assert.equal(store.data, null);
+  });
+
+  it('recorte polar real (solo ozono, todas las longitudes): mínimo, agujero, imagen y vuelta de la longitud', async () => {
+    const polar = await parseCams(await readFile(new URL('./fixtures/cams-polar-2026-12-05.sample.nc', import.meta.url)));
+    assert.deepEqual(polar.grid, { north: -30, west: -180, step: 4, rows: 31, cols: 90 });
+    assert.equal(polar.days.length, 5);
+    const day = polar.days[0]!;
+    // En diciembre el agujero se está cerrando: el mínimo anda por 220 DU.
+    const min = polarMinimum(polar, day.date)!;
+    assert.ok(min > 200 && min < 260, `mínimo ${min}`);
+    assert.ok(holeAreaMkm2(polar, day.date)! < 5);
+    // Entre la última columna (176°) y la primera (-180°) se interpola dando la vuelta.
+    const a = polarValueAt(polar.grid, day.ozone, -60, 176)!;
+    const b = polarValueAt(polar.grid, day.ozone, -60, -180)!;
+    const mid = polarValueAt(polar.grid, day.ozone, -60, 178)!;
+    assert.ok(mid >= Math.min(a, b) - 0.01 && mid <= Math.max(a, b) + 0.01);
+    assert.equal(polarValueAt(polar.grid, day.ozone, -20, 0), null);
+    const store = createOzoneStore();
+    setPolarData(store, polar);
+    const png = polarImage(store, day.date)!;
+    assert.equal(png.subarray(1, 4).toString(), 'PNG');
+    assert.equal(png.readUInt32BE(16), 360);
+    assert.equal(png.readUInt32BE(20), 360);
+  });
+
+  it('vista polar: el polo al centro, América del Sur arriba y el este en el sentido del reloj', () => {
+    assert.deepEqual(polarXY(-90, 0), { x: 0.5, y: 0.5 });
+    const sa = polarXY(-30, -60);
+    assert.ok(Math.abs(sa.x - 0.5) < 1e-9 && Math.abs(sa.y) < 1e-9);
+    // África (20° E) queda a la derecha.
+    assert.ok(polarXY(-35, 20).x > 0.9);
+  });
+
+  it('el recorte polar se pide aparte, solo con ozono y una hora por día, para la misma corrida del mapa', async () => {
+    assert.deepEqual(polarLeads({ date: '2026-12-05', hour: 12, leads: [2, 3, 4, 5, 6, 26, 27, 28] }), [4, 28]);
+    const bytes = await readFile(new URL('./fixtures/cams-polar-2026-12-05.sample.nc', import.meta.url));
+    const store = createOzoneStore();
+    setOzoneData(store, await parseCams(await sample()), 0);
+    let asked: { variable: string[]; area: number[]; leadtime_hour: string[] } | null = null;
+    const fake: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url.endsWith('/execution')) {
+        asked = (JSON.parse(String(init!.body)) as { inputs: typeof asked }).inputs;
+        return Response.json({ jobID: 'p1' }, { status: 201 });
+      }
+      if (url.endsWith('/jobs/p1')) return Response.json({ status: 'successful' });
+      if (url.endsWith('/jobs/p1/results')) return Response.json({ asset: { value: { href: 'https://object-store.example/p.nc' } } });
+      if (url === 'https://object-store.example/p.nc') return new Response(bytes);
+      return new Response('', { status: 404 });
+    };
+    const got = await refreshPolar(store, 'clave', null, { fetchImpl: fake, sleep: async () => undefined });
+    assert.ok(got);
+    assert.deepEqual(asked!.variable, ['total_column_ozone']);
+    assert.deepEqual(asked!.area, [-30, -180, -90, 180]);
+    assert.ok(asked!.leadtime_hour.length >= 1 && asked!.leadtime_hour.length <= 6);
+    assert.ok(store.polar);
+    // Ya está: no se pide otra vez hasta la corrida siguiente.
+    store.polar = { ...store.polar!, run: store.data!.run };
+    assert.equal(await refreshPolar(store, 'clave', null, { fetchImpl: fake }), null);
   });
 
   it('colores: violeta en el agujero y categorías de la OMS para el UV', () => {
@@ -155,6 +222,19 @@ describe('ozono y UV de CAMS', () => {
       const point = (await app.inject('/api/ozone/point?lat=-54.8&lon=-68.3')).json() as { days: { date: string; ozoneDu: number }[] };
       assert.equal(point.days.length, 2);
       assert.equal((await app.inject('/api/ozone/point?lat=-34.6&lon=-58.4')).statusCode, 404);
+      // Sin el recorte polar, los días no traen el gráfico del agujero; con él, sí.
+      assert.equal((meta.days[0] as { polar?: string }).polar, undefined);
+      const polar = await parseCams(await readFile(new URL('./fixtures/cams-polar-2026-12-05.sample.nc', import.meta.url)));
+      polar.days[0]!.date = today;
+      setPolarData(store, polar);
+      const withPolar = (await app.inject('/api/ozone')).json() as { days: { polar?: string; polarMinDu?: number; holeMkm2?: number }[]; polarView: { edgeLat: number; upLon: number } };
+      assert.deepEqual(withPolar.polarView, { edgeLat: -30, upLon: -60 });
+      assert.ok(withPolar.days[0]!.polarMinDu! > 200);
+      assert.equal(typeof withPolar.days[0]!.holeMkm2, 'number');
+      const polarImg = await app.inject(withPolar.days[0]!.polar!);
+      assert.equal(polarImg.statusCode, 200);
+      assert.equal(polarImg.headers['content-type'], 'image/png');
+      assert.equal((await app.inject('/api/ozone/polar/1999-01-01.png')).statusCode, 404);
     } finally {
       await app.close();
       db.close();

@@ -51,7 +51,7 @@ import { refreshIatFecal } from './fecal/iat.ts';
 import { refreshMvdFecal } from './fecal/montevideo.ts';
 import { refreshInfoDengue } from './vectors/infodengue.ts';
 import { runFishingWatch } from './fishing/watch.ts';
-import { camsCachePath, createOzoneStore, loadCachedCams, refreshCams } from './ozone/cams.ts';
+import { camsCachePath, camsPolarCachePath, createOzoneStore, loadCachedCams, loadCachedPolar, refreshCams, refreshPolar } from './ozone/cams.ts';
 import { stat } from 'node:fs/promises';
 
 const config = loadConfig();
@@ -604,7 +604,8 @@ setTimeout(() => void vectorsTick(), 130_000);
 setTimeout(() => void fishingWatchTick(), 120_000);
 
 // Ozono y UV de CAMS (Copernicus): cada 2 horas se mira si hay una corrida más nueva (00 UTC hacia las 10 y 12 UTC hacia las 22);
-// si la hay, se pide el recorte del Cono Sur (~3 MB, de 30 s a unos minutos en la cola del ADS). Sin clave, apagado.
+// si la hay, se pide el recorte de América del Sur y la Antártida (~10 MB, de 30 s a unos minutos en la cola del ADS) y después el del
+// hemisferio sur para el gráfico del agujero. Sin clave, apagado.
 let ozoneRunning = false;
 async function ozoneTick() {
   if (!config.camsKey || ozoneRunning) return;
@@ -616,6 +617,13 @@ async function ozoneTick() {
   } catch (err) {
     await monitor.fail('cams', 'El ozono y el UV de CAMS (Copernicus)', err);
     app.log.warn(err, 'no se pudo bajar el ozono y el UV de CAMS');
+  }
+  // El hemisferio sur entero, solo ozono, para el gráfico del agujero (~1,6 MB): aparte, para que una falla no tire el mapa.
+  try {
+    const polar = await refreshPolar(ozoneStore, config.camsKey, camsPolarCachePath(config.dataDir));
+    if (polar) app.log.info(polar, 'CAMS: ozono del hemisferio sur');
+  } catch (err) {
+    app.log.warn(err, 'no se pudo bajar el ozono del hemisferio sur de CAMS');
   } finally {
     ozoneRunning = false;
   }
@@ -623,7 +631,9 @@ async function ozoneTick() {
 const ozoneTimer = setInterval(() => void ozoneTick(), 2 * 3_600_000);
 if (config.camsKey) {
   const cache = camsCachePath(config.dataDir);
-  void loadCachedCams(ozoneStore, cache, async () => (await stat(cache)).mtimeMs).finally(() => setTimeout(() => void ozoneTick(), 140_000));
+  void loadCachedCams(ozoneStore, cache, async () => (await stat(cache)).mtimeMs)
+    .then(() => loadCachedPolar(ozoneStore, camsPolarCachePath(config.dataDir)))
+    .finally(() => setTimeout(() => void ozoneTick(), 140_000));
 }
 
 // Cada 15 minutos: la helada se avisa a partir de las 17 y el riego y las tareas a la hora de aviso de cada uno.

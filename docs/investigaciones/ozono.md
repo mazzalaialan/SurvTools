@@ -134,3 +134,9 @@ Las dos dejan de lado el problema de las franjas de OMI en GIBS.
 - la licencia de TEMIS;
 - la redacción exacta del crédito de CAMS y de GIBS;
 - si el SMN entrega el pronóstico de UV por un pedido formal (su sitio está detrás de Cloudflare).
+
+## Cambios del 2026-12-06 (pedido del dueño)
+
+- **Recorte más grande:** toda América del Sur (de 13° N, con Galápagos) y la Antártida de este lado (de 92° O a 25° O, los sectores antárticos argentino y chileno, hasta el polo). La imagen del mapa se corta en 85° S porque Mercator no llega al polo.
+- **Gráfico del agujero de ozono:** en el mapa común el agujero no se ve, así que debajo del mapa, en «Ozono», hay un gráfico aparte con el hemisferio sur visto desde el polo y América del Sur arriba (`app/src/modules/weathermap/OzoneHoleChart.tsx`). Muestra el ozono del día, las costas (Natural Earth 1:110 m, dominio público, `tools/geo-data/polar-coasts.mjs`), los paralelos y tu ubicación. Debajo dice el mínimo del hemisferio y cuántos millones de km² quedan por debajo de 220 DU. El servidor lo pide aparte a CAMS: solo ozono, al sur de 30° S y una hora por día (1,6 MB). El 2026-12-05 el mínimo era de 220 DU, porque en diciembre el agujero se cierra.
+

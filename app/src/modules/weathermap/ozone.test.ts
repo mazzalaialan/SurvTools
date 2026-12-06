@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS } from '@/core/settings/settings';
-import { currentDays, fetchOzoneMap, fetchOzonePoint, offlineMap, uvCategory } from './ozone';
+import { currentDays, fetchOzoneMap, fetchOzonePoint, offlineMap, polarXY, uvCategory } from './ozone';
 import { quickRows } from './quickReference';
 
 // Respuesta de /api/ozone del servidor propio con la corrida real del 2026-12-05 a las 12 UTC (ver server/test/ozone.test.ts).
@@ -23,6 +23,24 @@ describe('capa de ozono y UV', () => {
     const map = await fetchOzoneMap('https://srv.example/', async () => json(META));
     expect(map?.run).toBe('2026-12-05T12:00:00Z');
     expect(map?.days[0]!.uv).toBe('https://srv.example/api/ozone/uv/2026-12-06.png?r=2026-12-05T12');
+  });
+
+  it('el gráfico del agujero: dirección de la imagen polar, mínimo, superficie y la vista (servidor desde la 0.149)', async () => {
+    const meta = {
+      ...META,
+      days: [{ ...META.days[0]!, polar: '/api/ozone/polar/2026-12-06.png?r=x', polarMinDu: 142, holeMkm2: 18.4 }, META.days[1]!],
+      polarView: { edgeLat: -30, upLon: -60 },
+    };
+    const map = (await fetchOzoneMap('https://srv.example', async () => json(meta)))!;
+    expect(map.days[0]).toMatchObject({ polar: 'https://srv.example/api/ozone/polar/2026-12-06.png?r=x', polarMinDu: 142, holeMkm2: 18.4 });
+    expect(map.days[1]!.polar).toBeUndefined();
+    expect(map.polarView).toEqual({ edgeLat: -30, upLon: -60 });
+    // La misma proyección que el servidor: polo al centro, América del Sur arriba, África a la derecha.
+    expect(polarXY(map.polarView!, -90, 0)).toEqual({ x: 0.5, y: 0.5 });
+    expect(polarXY(map.polarView!, -30, -60).y).toBeCloseTo(0, 9);
+    expect(polarXY(map.polarView!, -35, 20).x).toBeGreaterThan(0.9);
+    const offline = await offlineMap(map, async () => new Response(new Uint8Array([137, 80, 78, 71])));
+    expect(offline.days[0]!.polar).toMatch(/^data:image\/png;base64,/);
   });
 
   it('sin la clave de CAMS en el servidor, o sin corrida, no hay capa', async () => {
