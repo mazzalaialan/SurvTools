@@ -240,10 +240,26 @@ export async function sectorPackState(id: BrSector, force = false): Promise<{ st
 }
 
 /**
- * Los archivos que se pueden borrar al quitar un país: los suyos menos los que usa otro país (las ecorregiones, que son de todos, y los parques y
- * repetidoras de Chile, que también usa Argentina). Brasil se borra por sector (`sectorFiles`).
+ * Los archivos propios de un país: los suyos menos los que usa otro país (las ecorregiones, que son de todos, y los parques, repetidoras y
+ * senderos que comparten Chile y Argentina; esos se borran solo si el otro no está bajado, ver `orphanSharedFiles`). Brasil se borra por
+ * sector (`sectorFiles`).
  */
 export function deletableFiles(country: Country): string[] {
   const others = COUNTRIES.filter((c) => c !== country).flatMap(countryFiles);
   return countryFiles(country).filter((f) => !others.includes(f));
+}
+
+/**
+ * Los archivos que el país comparte con otro (los parques, repetidoras y senderos de Chile y Argentina) y que se pueden borrar con él porque
+ * ningún otro país que los usa está bajado. `downloaded` dice si un país está bajado. Las ecorregiones, que son de todos, nunca.
+ */
+export function orphanSharedFiles(country: Country, downloaded: (c: Country) => boolean): string[] {
+  const own = deletableFiles(country);
+  const users = COUNTRIES.filter((c) => c !== country && downloaded(c));
+  return countryFiles(country).filter((f) => f !== 'ecoregions.json' && !own.includes(f) && !users.some((c) => countryFiles(c).includes(f)));
+}
+
+/** Si un país está bajado en el dispositivo: alcanza con que esté alguno de sus archivos propios (los compartidos no cuentan). */
+export async function isCountryStored(country: Country): Promise<boolean> {
+  return (await Promise.all(deletableFiles(country).map((f) => hasDataFile(f)))).some(Boolean);
 }

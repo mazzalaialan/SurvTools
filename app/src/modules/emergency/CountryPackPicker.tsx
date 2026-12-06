@@ -112,7 +112,7 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
                 const sizeText = pack && pack.bytes ? formatBytes(pack.bytes, i18n.language) : '';
                 const size = sizeText ? ` (${sizeText})` : '';
                 const name = t(`country.${c}`);
-                const bytesToFree = filesToDelete(c).reduce((n, f) => n + fileBytes(f), 0);
+                const bytesToFree = filesToDelete(c, (o) => !!packs[o] && packs[o]!.state !== 'missing').reduce((n, f) => n + fileBytes(f), 0);
                 // Brasil se baja por sectores (abajo); el país activo no se borra (se volvería a bajar solo).
                 const canDelete = c !== 'BR' && c !== country && state !== undefined && state !== 'missing' && bytesToFree > 0;
                 return (

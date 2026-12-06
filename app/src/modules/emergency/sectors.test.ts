@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { COUNTRIES, useSettings } from '@/core/settings/settings';
 import { mergeParks } from './data';
 import { mergePackages } from './country';
-import { countryFiles, deletableFiles } from './countryDownload';
+import { countryFiles, deletableFiles, orphanSharedFiles } from './countryDownload';
+import { TRAIL_FILES } from '@/modules/maps/trails';
 import { BR_SECTORS, BR_SECTOR_IDS, sectorAt, sectorFiles, sectorOfState } from './sectors';
 import { mergeServiceData, type ServiceData } from './services';
 import geo from '@/modules/weathermap/geo-data.json';
@@ -65,6 +66,14 @@ describe('archivos de Brasil según los sectores elegidos', () => {
     expect(cl).toContain('CL.json');
     expect(deletableFiles('PY')).toContain('PY.json');
     for (const c of COUNTRIES) expect(deletableFiles(c)).not.toContain('ecoregions.json');
+  });
+
+  it('lo compartido entre Argentina y Chile se borra con uno solo si el otro no está bajado', () => {
+    const shared = ['parks-CL.json', 'repeaters-CL.json', ...TRAIL_FILES.filter((f) => countryFiles('CL').includes(f))];
+    expect(orphanSharedFiles('CL', (c) => c === 'AR')).toEqual([]);
+    expect(orphanSharedFiles('CL', () => false)).toEqual(expect.arrayContaining(shared));
+    expect(orphanSharedFiles('AR', (c) => c === 'PY')).toEqual(expect.arrayContaining(shared));
+    for (const c of COUNTRIES) expect(orphanSharedFiles(c, () => false)).not.toContain('ecoregions.json');
   });
 });
 
