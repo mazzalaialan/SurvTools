@@ -243,6 +243,8 @@ Los parques nacionales de Argentina (APN e IGN) y las áreas de CONAF en Chile, 
 
 Hoy entran también los paquetes de Bolivia, Perú y Paraguay, los servicios de «Buscar cercanos» de todos los países, los datos de emergencia de Argentina (`emergency-AR.json`: la app trae una copia y baja esta solo si el índice dice que es más nueva, porque pesa 2 MB), las repetidoras de Chile (`repeaters-CL.json`: `tools/country-data/repeaters-cl.sh` busca el PDF vigente en la página de SUBTEL; corre en el equipo, necesita `pdftotext`) y **Brasil por sectores** (`BR-<sector>.json` con el CNES encima, y `<categoría>-BR-<sector>.json`).
 
+**Senderos y calles de OpenStreetMap** (Argentina y Chile): `update-maps.sh` arma, con el mismo extracto, `deploy/osm/countries/trails-<PAÍS>.json` (`countries.sh`) y `deploy/osm/streets/streets-<PAÍS>.json` con `streets-<provincia>.json` (`tools/osm-index/streets.sh`, unos 3 min por país; 35 MB Argentina y 17,5 MB Chile). `update-data.sh` los copia a `data-packs`; cada provincia se acepta por separado (JSON válido, con fecha y no mucho más chica que la anterior) y la lista del país solo si pasaron todas. Las calles las baja el teléfono por provincia, como descarga opcional del país (buscador del mapa); no vienen con la app.
+
 **Brasil necesita sus recortes de OpenStreetMap** (`deploy/osm/countries/places-BR-<sector>.jsonl`, `meta-` y `border-`). Los arma `update-maps.sh` con `tools/osm-index/brazil.sh`, del mismo extracto de Sudamérica, cuando rehace el mapa. Sin ellos, Brasil se saltea (no se consulta a Overpass). Para no esperar al próximo mapa, se pueden copiar los de una corrida a mano (`sh tools/osm-index/brazil.sh <sector> <extracto> <carpeta>`) a esa carpeta. El CNES (CSV nacional de ~57 MB comprimido) se baja en cada corrida: si falla, quedan los paquetes de Brasil anteriores. Los parques de Brasil no se regeneran solos: salen de una edición fija del CNUC.
 
 Un archivo nuevo reemplaza al anterior solo si es JSON válido, trae fecha y no es mucho más chico (si una fuente cambió de formato o falló, queda el que estaba). Registro en `deploy/data-packs/update.log`. En el crontab del usuario:
@@ -410,7 +412,7 @@ Para mudarlo: seguir «Si hubiera que pasar el servidor a otro equipo» (abajo).
 | `deploy/openmeteo-data` (clima propio) | 45 GB | Sí: `openmeteo-sync` lo vuelve a bajar solo; la primera descarga tarda horas. Crece 5–10 GB por año. |
 | `deploy/maps` (mapas offline) | 16 GB | Con `tools/maps` (horas y ~30 GB de disco temporal): mejor copiarlo. |
 | `deploy/osm` (calles y números) | 1,3 GB | Con `tools/osm-index`: mejor copiarlo. |
-| `deploy/data-packs` | 10 MB | Sí, con `server/src/data/update-data.sh`. |
+| `deploy/data-packs` | 70 MB (con las calles) | Sí, con `server/src/data/update-data.sh`. |
 | Imágenes de Docker (Open-Meteo, Caddy, VikArg) | ~1,5 GB | Se bajan solas. |
 | Código (`git clone`) | 0,7 GB | Sí. |
 

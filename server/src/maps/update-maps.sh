@@ -66,6 +66,13 @@ if [ -f "$OSM_COUNTRIES" ]; then
   echo "armando los archivos por país para las herramientas de datos"
   sh "$OSM_COUNTRIES" "$SRC/south_america.osm.pbf" "$MAPS/../osm" || echo "no se pudieron armar los archivos por país (las herramientas usan Overpass)"
 fi
+# Calles y cruces por provincia o región de Argentina y Chile (buscador del mapa, descarga opcional): quedan en $MAPS/../osm/streets y los
+# copia server/src/data/update-data.sh a los paquetes que sirve /api/data. Si falla, quedan los de la corrida anterior.
+OSM_STREETS="$HERE/../../../tools/osm-index/streets.sh"
+if [ -f "$OSM_STREETS" ]; then
+  echo "armando las calles y cruces por provincia"
+  sh "$OSM_STREETS" "$SRC/south_america.osm.pbf" "$MAPS/../osm" AR CL || echo "no se pudieron armar las calles y cruces (quedan los anteriores)"
+fi
 # Brasil va por sectores (macrorregiones del IBGE) y no se consulta a Overpass: se recorta del mismo extracto de Sudamérica, que trae las
 # fronteras completas de todos los estados (con los extractos de Geofabrik por región, los bordes entre regiones quedaban cortados).
 # Lo usa server/src/data/update-data.sh para los paquetes BR-<sector> y los servicios. Si un sector falla, queda el de la corrida anterior.

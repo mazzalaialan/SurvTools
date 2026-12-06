@@ -14,6 +14,14 @@ const SERVICE_CATEGORIES = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet',
 /** Brasil va por sectores (macrorregiones del IBGE): `BR-<sector>.json`, `parks-BR-<sector>.json` y `<categoría>-BR-<sector>.json`. */
 const BR_SECTORS = ['sul', 'sudeste', 'centro-oeste', 'nordeste', 'norte'].map((s) => `BR-${s}`);
 const SERVICE_COUNTRIES = ['AR', 'CL', 'UY', 'BO', 'PE', 'PY', ...BR_SECTORS];
+/**
+ * Calles y cruces para el buscador del mapa (tools/osm-index/streets.sh, descarga opcional por provincia): `streets-<PAÍS>.json` con la
+ * lista y el peso de cada provincia o región, y `streets-<ISO 3166-2>.json` de cada una. Códigos de las relaciones admin_level=4 de OSM.
+ */
+export const STREET_REGIONS: Record<string, string[]> = {
+  AR: 'A B C D E F G H J K L M N P Q R S T U V W X Y Z'.split(' '),
+  CL: 'AI AN AP AR AT BI CO LI LL LR MA ML NB RM TA VS'.split(' '),
+};
 export const DATA_FILES = new Set([
   // Datos de emergencia de Argentina (la app trae una copia y usa esta si es más nueva) y repetidoras de Chile (SUBTEL).
   'emergency-AR.json',
@@ -31,6 +39,10 @@ export const DATA_FILES = new Set([
   'parks-PY.json',
   'parks-UY.json',
   ...SERVICE_CATEGORIES.flatMap((c) => SERVICE_COUNTRIES.map((cc) => `${c}-${cc}.json`)),
+  // Senderos de OpenStreetMap (los arma update-maps.sh; la app trae una copia y usa esta si es más nueva).
+  'trails-AR.json',
+  'trails-CL.json',
+  ...Object.entries(STREET_REGIONS).flatMap(([cc, regions]) => [`streets-${cc}.json`, ...regions.map((r) => `streets-${cc}-${r}.json`)]),
 ]);
 
 /** Fecha de generación (`generatedAt`, AAAA-MM-DD) de un paquete; vacía si no la tiene. */

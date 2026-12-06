@@ -29,6 +29,13 @@ describe('paquetes de datos regenerados (GET /api/data/:file)', () => {
       assert.ok(DATA_FILES.has(f), f);
     assert.ok(!DATA_FILES.has('BR.json'));
   });
+  it('la lista incluye los senderos y las calles por provincia de Argentina y Chile', () => {
+    for (const f of ['trails-AR.json', 'trails-CL.json', 'streets-AR.json', 'streets-AR-B.json', 'streets-AR-C.json', 'streets-CL.json', 'streets-CL-RM.json', 'streets-CL-AR.json'])
+      assert.ok(DATA_FILES.has(f), f);
+    assert.ok(!DATA_FILES.has('streets-AR-I.json')); // no hay provincia I
+    assert.equal([...DATA_FILES].filter((f) => /^streets-AR-/.test(f)).length, 24);
+    assert.equal([...DATA_FILES].filter((f) => /^streets-CL-/.test(f)).length, 16);
+  });
   it('404 si todavía no se generó o si no está en la lista (nada de rutas arbitrarias)', async () => {
     const a = await app();
     assert.equal((await a.inject({ method: 'GET', url: '/api/data/CL.json' })).statusCode, 404);

@@ -92,6 +92,22 @@ for cc in AR CL; do
   if accept "$f"; then mv -f "$TMP/$f" "$PACKS/$f"; echo "   listo ($(wc -c <"$PACKS/$f") bytes)"; else echo "   descartado: queda el anterior"; fi
 done
 
+# Calles y cruces por provincia (OpenStreetMap, ODbL; buscador del mapa): los arma tools/osm-index/streets.sh en update-maps.sh. Cada provincia
+# se acepta o no por separado; la lista del país (streets-<PAÍS>.json, con el peso de cada una) se copia al final, si pasó.
+for cc in AR CL; do
+  dir="$REPO/deploy/osm/streets"
+  [ -s "$dir/streets-$cc.json" ] || { echo "-- streets-$cc.json: sin recorte de OpenStreetMap, quedan los anteriores"; continue; }
+  ok=0; bad=0
+  for src in "$dir"/streets-"$cc"-*.json; do
+    f=$(basename "$src")
+    cp "$src" "$TMP/$f"
+    if accept "$f"; then mv -f "$TMP/$f" "$PACKS/$f"; ok=$((ok + 1)); else echo "   $f descartado: queda el anterior"; rm -f "$TMP/$f"; bad=$((bad + 1)); fi
+  done
+  f="streets-$cc.json"
+  cp "$dir/$f" "$TMP/$f"
+  if [ "$bad" -eq 0 ] && accept "$f"; then mv -f "$TMP/$f" "$PACKS/$f"; echo "-- $f listo ($ok provincias)"; else echo "-- $f: $bad provincias descartadas, queda la lista anterior"; rm -f "$TMP/$f"; fi
+done
+
 # Repetidoras de Chile (SUBTEL): corre en el equipo, no en Docker (necesita pdftotext).
 echo "-- repeaters-CL.json"
 if VIKARG_DATA_OUT="$TMP" sh "$REPO/tools/country-data/repeaters-cl.sh"; then
