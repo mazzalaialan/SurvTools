@@ -4,11 +4,11 @@
 
 ## RELEVO (2026-12-06, 0.148.0)
 
-- **Publicada la 0.148.0** (`d82d70d1`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.148.0/VikArg-0.148.0.apk (local: `app/release/VikArg-0.148.0.apk`). Pruebas: app 1409, e2e 211 (3 omitidas), servidor 392. Sin aviso. Entró: ozono y UV (CAMS, capa en el mapa del clima), alertas de tsunami (PTWC) y tormentas solares (SWPC) con push y tarjeta «Clima espacial», senderos de OSM (AR y CL) con ficha y «Seguir este sendero», arreglo de senderos partidos y borrado de archivos compartidos AR/CL.
+- **Publicada la 0.148.0** (`d82d70d1`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.148.0/VikArg-0.148.0.apk (local: `app/release/VikArg-0.148.0.apk`). Sin aviso. Entró: ozono y UV (CAMS), tsunami (PTWC), tormentas solares (SWPC) y senderos de OSM (AR y CL) con «Seguir este sendero».
 - **Producción (0.148.0):** sana, 0 reinicios. `CAMS_ADS_KEY` ya está en `~/vikarg/deploy/.env`; `/api/ozone` responde con la corrida. `trails-AR/CL.json` se sirven (los del repo, hasta la primera corrida de `update-maps.sh`). Monitores `ptwc` y `swpc` sin fallas. Caídas ajenas: `cyano-pba` y SMN (503).
+- **Sin publicar (después de la 0.148.0):** sismos coloreados por magnitud (`76086dec`); UV y ozono en toda América del Sur y la Antártida de este lado; gráfico del agujero de ozono visto desde el polo (`7640e6a7`, servidor + app). Pruebas al día: app 1411, servidor 396 y la e2e de ozono; **falta la e2e completa antes de publicar**. Al publicar, el servidor vuelve a pedir la corrida de CAMS (recorte nuevo) y el recorte polar: mirar los logs y `/api/ozone` (con `polar` en los días).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
-- **Chile** (planes en `docs/investigaciones/chile-*.md`): Pesca, Plantas, Hongos y Fauna publicados. **Falta:** lago Juncos y río García (pedidos a Sernapesca), 7 peces sin foto (`chile-pesca.md` §9), SAMU 131 sin fuente oficial legible, Geología.
-- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/test-results/`.
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/e2e-results/`.
 
 ## Abiertos (lista numerada para elegir)
 

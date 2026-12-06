@@ -3,6 +3,11 @@
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
 
+
+## Del RELEVO del 2026-12-06 (pasado al histórico)
+
+- **Chile** (planes en `docs/investigaciones/chile-*.md`): Pesca, Plantas, Hongos y Fauna publicados. **Falta:** lago Juncos y río García (pedidos a Sernapesca), 7 peces sin foto (`chile-pesca.md` §9), SAMU 131 sin fuente oficial legible, Geología.
+
 ## Del RELEVO de la 0.147.0 (sacado el 2026-12-06)
 
 - **Publicada la 0.147.0** (`fb0bffc2`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.147.0/VikArg-0.147.0.apk. Pruebas: app 1388, e2e 208. Producción sana (solo `cyano-pba` caída desde antes). Sin aviso. Entró: orden de herramientas, Chile en Hongos, Pesca de Chile (aguas, AMERB, caletas, fotos) y lo de Fauna de Chile. **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
