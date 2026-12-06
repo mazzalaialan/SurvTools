@@ -5,6 +5,7 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 ## Del RELEVO (sacado el 2026-12-06)
 
+- **Pasos en el resumen de la sesión** (`80201062`, publicado en la 0.146.0; pedido del dueño tras una caminata): al terminar un entrenamiento ahora se ven los pasos, la cadencia media y el largo del paso. Instalada en el Motorola como APK 0.145.0+1. **Falta:** que el dueño lo confirme con una caminata; el podómetro no anda en iPhone ni en la web.
 - **Entró en la 0.145.0:** Chile en Fauna, salud, fuego y datos del servidor por país, especies compartidas y el arreglo del IAT. **Falta:** temporadas de fuego de Brasil, SERFOR/SERNANP, el teléfono de RETOXBOL, los nombres bolivianos de las serpientes y la fuente del CNTox.
 
 ## Capa de ozono en el mapa del clima (idea del dueño, 2026-12-04)
