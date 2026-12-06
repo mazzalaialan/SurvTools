@@ -1,5 +1,5 @@
 {
-  "_": "Pesca recreativa continental de Chile, temporada 2026-27 (etapa 2 de docs/investigaciones/chile-pesca.md). Lo arma build-cl.mjs. «waters»: ríos, lagos y embalses de cada región con la regla general de la región; salen de «Zonas de pesca recreativa en Chile» de Sernapesca (actualización 2021-09-21, lista descriptiva) y de las normas. «special»: aguas y tramos con norma propia; reemplazan a la entrada del mismo «water» en «waters» (o se suman si es un tramo). Donde la planilla de Sernapesca y la norma difieren, vale la norma (cotejo en ~/vikarg-fishing-work/chile-pesca/cotejo/). Coordenadas: [lon, lat], convertidas de los grados, minutos y segundos de cada resolución. «osm»: el nombre del agua en OpenStreetMap cuando es otro.",
+  "_": "Pesca recreativa continental de Chile, temporada 2026-27 (etapa 2 de docs/investigaciones/chile-pesca.md). Lo arma build-cl.mjs. «waters»: ríos, lagos y embalses de cada región con la regla general de la región; salen de «Zonas de pesca recreativa en Chile» de Sernapesca (actualización 2021-09-21, lista descriptiva) y de las normas. «special»: aguas y tramos con norma propia; reemplazan a la entrada del mismo «water» en «waters» (o se suman si es un tramo). Donde la planilla de Sernapesca y la norma difieren, vale la norma (cotejo en ~/vikarg-fishing-work/chile-pesca/cotejo/). Coordenadas: [lon, lat], convertidas de los grados, minutos y segundos de cada resolución. «osm»: el nombre del agua en OpenStreetMap cuando es otro. «cuts»: ubicación a mano (coordenada «at», con «point» si el agua no está en OSM, o «path» con dos puntos del cauce) de aguas que OSM no tiene con ese nombre; «approx»: qué se aproximó (lo muestra la ficha). Investigación del 2026-12-05 en ~/vikarg-fishing-work/chile-pesca/aguas-sin-ubicar.json (OSM ODbL, GeoNames CC BY 4.0, Wikipedia CC BY-SA). «coveredBy»: aguas que entran en una zona especial («con sus afluentes») y no llevan la regla general.",
   "regions": {
     "arica-y-parinacota": {
       "name": "Arica y Parinacota",
@@ -65,7 +65,56 @@
         "Río Maipo"
       ],
       "osm": {
-        "Río Riecillo": "Estero Riecillo"
+        "Río Riecillo": "Estero Riecillos",
+        "Tranque El Plateado": "Laguna El Plateado"
+      },
+      "cuts": {
+        "Tranque Las Palmas": {
+          "at": [
+            -71.3829,
+            -33.1456
+          ]
+        },
+        "Tranque Porvenir": {
+          "at": [
+            -71.5211,
+            -33.245
+          ]
+        },
+        "Tranque El Melón": {
+          "at": [
+            -71.1834,
+            -32.7125
+          ]
+        },
+        "Laguna Catapilco": {
+          "at": [
+            -71.286,
+            -32.5474
+          ]
+        },
+        "Estero Colliguay": {
+          "at": [
+            -71.1413,
+            -33.1685
+          ],
+          "point": true
+        },
+        "Estero Saladillo": {
+          "at": [
+            -70.2744,
+            -32.9442
+          ],
+          "point": true
+        }
+      },
+      "approx": {
+        "Tranque El Plateado": "es la «Laguna El Plateado» de OpenStreetMap (sin confirmar en una segunda fuente)",
+        "Tranque Las Palmas": "es el «Embalse Las Palmas» de OpenStreetMap, cerca de Quilpué; hay otro con ese nombre cerca de Cartagena: sin confirmar cuál es",
+        "Tranque Porvenir": "es el «Embalse El Porvenir» de OpenStreetMap (Casablanca): solo coincide el nombre",
+        "Tranque El Melón": "es el «Tranque Nogales» de OpenStreetMap, en El Melón (sin confirmar)",
+        "Estero Colliguay": "punto en Colliguay (Quilpué), sin el cauce: probablemente la cabecera del estero Puangue",
+        "Estero Saladillo": "punto en el sector Saladillo (Los Andes), sin el cauce del estero"
       }
     },
     "metropolitana": {
@@ -82,6 +131,23 @@
       ],
       "osm": {
         "Río Covarrubias": "Estero Covarrubias"
+      },
+      "cuts": {
+        "Río Caroca": {
+          "path": [
+            [
+              -70.2804,
+              -33.4476
+            ],
+            [
+              -70.3307,
+              -33.3832
+            ]
+          ]
+        }
+      },
+      "approx": {
+        "Río Caroca": "es el «Estero El Risco» de OpenStreetMap (también «Estero Caroca»), afluente del río Molina"
       }
     },
     "ohiggins": {
@@ -198,8 +264,37 @@
         "Río Chaihuín"
       ],
       "osm": {
-        "Río Florín": "Estero Florín",
-        "Río Curriñe": "Río Curringue"
+        "Río Curriñe": "Río Curringue",
+        "Río Huenehue": "Río Huanehue"
+      },
+      "cuts": {
+        "Río Florín": {
+          "at": [
+            -72.2028,
+            -40.1217
+          ],
+          "point": true
+        },
+        "Río Cumilahue": {
+          "path": [
+            [
+              -72.0417,
+              -40.1443
+            ],
+            [
+              -72.1532,
+              -40.2275
+            ]
+          ]
+        }
+      },
+      "approx": {
+        "Río Florín": "punto de GeoNames junto al río Caunahue, sin el cauce",
+        "Río Cumilahue": "probablemente el «Río Curinilahue» de OpenStreetMap, afluente del Calcurrupe (sin confirmar)"
+      },
+      "coveredBy": {
+        "Río Pellaifa": "conaripe",
+        "Río Llancahue": "conaripe"
       }
     },
     "los-lagos": {
@@ -219,7 +314,24 @@
         "Lago Huillinco",
         "Lago Tepuhueico",
         "Río Cucao"
-      ]
+      ],
+      "cuts": {
+        "Río Pudeto": {
+          "path": [
+            [
+              -73.7876,
+              -41.9478
+            ],
+            [
+              -73.7989,
+              -41.8664
+            ]
+          ]
+        }
+      },
+      "approx": {
+        "Río Pudeto": "línea recta por el estuario, en Ancud: el cauce no está trazado en OpenStreetMap"
+      }
     },
     "aysen": {
       "name": "Aysén",
@@ -277,7 +389,34 @@
         "Lago Cochrane": "Lago Cochrane / Lago Pueyrredón",
         "Lago O'Higgins": "Lago O'Higgins / Lago San Martín",
         "Lago Pedro Aguirre Cerda": "Lago Aguirre Cerda",
-        "Río Jeinimeni": "Río Jeinemeni"
+        "Río Jeinimeni": "Río Jeinemeni",
+        "Lago Laparent": "Lago Lapparent"
+      },
+      "cuts": {
+        "Lago Laparent": {
+          "at": [
+            -72.2372,
+            -46.2378
+          ]
+        },
+        "Río Picaflor": {
+          "at": [
+            -72.1772,
+            -44.9906
+          ],
+          "point": true
+        },
+        "Lago Tamango": {
+          "at": [
+            -72.13,
+            -46.1881
+          ],
+          "point": true
+        }
+      },
+      "approx": {
+        "Río Picaflor": "solo la desembocadura (GeoNames), cerca del río Mañihuales",
+        "Lago Tamango": "punto de GeoNames cerca de Villa Cerro Castillo; el lago no está en OpenStreetMap"
       }
     },
     "magallanes": {
@@ -317,11 +456,24 @@
       "key": "conaripe",
       "region": "los-rios",
       "water": "Río Coñaripe",
-      "name": "Del lago Pellaifa al lago Calafquén, con sus afluentes (y 500 m dentro de los dos lagos)",
+      "name": "Del lago Pellaifa al lago Calafquén, con sus afluentes (y 500 m dentro de los dos lagos). Según la Municipalidad de Panguipulli, «Coñaripe» es el nombre antiguo del río Pellaifa; el Llancahue le entra por el norte",
       "rule": "flyRelease1Salmon",
       "source": "re-02-2020",
       "validUntil": "2030-05-26",
-      "notes": "Solo mosca, anzuelo simple sin rebarba; devolución obligatoria de las truchas y de los peces nativos; se puede retener 1 salmón (coho, del Atlántico o chinook) por día. Temporadas 2020-21 a 2029-30."
+      "notes": "Solo mosca, anzuelo simple sin rebarba; devolución obligatoria de las truchas y de los peces nativos; se puede retener 1 salmón (coho, del Atlántico o chinook) por día. Temporadas 2020-21 a 2029-30.",
+      "cut": {
+        "path": [
+          [
+            -71.9824,
+            -39.6017
+          ],
+          [
+            -72.0247,
+            -39.581
+          ]
+        ]
+      },
+      "approx": "trazado de OpenStreetMap entre los dos lagos (ahí figura como «Río Llancahue»); los afluentes no están dibujados"
     },
     {
       "key": "llanquihue-lr",

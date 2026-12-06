@@ -40,8 +40,9 @@ function entries() {
   const specialWater = new Set(cont.special.filter((s) => !s.cut || s.cut.clip).map((s) => `${s.region}|${s.water}`));
   for (const [rid, r] of Object.entries(cont.regions))
     for (const water of r.waters) {
-      if (specialWater.has(`${rid}|${water}`)) continue;
-      out.push({ id: `cl-${rid}-${slug(water)}`, region: rid, water, rule: 'default', source: null });
+      // Dentro de una zona especial «con sus afluentes» (Pellaifa y Llancahue en la de Coñaripe): rige esa, no la general.
+      if (specialWater.has(`${rid}|${water}`) || r.coveredBy?.[water]) continue;
+      out.push({ id: `cl-${rid}-${slug(water)}`, region: rid, water, rule: 'default', source: null, ...(r.cuts?.[water] && { cut: r.cuts[water] }), ...(r.approx?.[water] && { approx: r.approx[water] }) });
     }
   for (const s of cont.special) out.push({ ...s, id: `cl-${s.region}-${s.key}` });
   return out;
