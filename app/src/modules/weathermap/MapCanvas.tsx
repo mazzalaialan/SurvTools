@@ -259,10 +259,9 @@ export function quakeRadius(mag: number): number {
   return 3 + Math.max(0, mag - 2.5) * 3;
 }
 
-/** Color por antigüedad: último día, últimos 3 días, la semana. */
-export function quakeAge(time: number, now: number): ScaleColor {
-  const hours = (now - time) / 3_600_000;
-  return hours < 24 ? 6 : hours < 72 ? 5 : 4;
+/** Color por magnitud (pedido del dueño, 2026-12-06; antes era por antigüedad): verde menos de 4, amarillo 4 a 4,9, naranja 5 a 5,9 y rojo 6 o más. */
+export function quakeLevel(mag: number): ScaleColor {
+  return mag >= 6 ? 6 : mag >= 5 ? 5 : mag >= 4 ? 4 : 3;
 }
 
 export function MapCanvas(props: Props) {
@@ -820,11 +819,11 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
     ctx.stroke();
   }
 
-  // Sismos: tamaño por magnitud, color por antigüedad; los más nuevos encima.
-  for (const q of [...(p.quakes ?? [])].reverse()) {
+  // Sismos: tamaño y color por magnitud; los más fuertes encima.
+  for (const q of [...(p.quakes ?? [])].sort((a, b) => a.mag - b.mag)) {
     const s = proj(q.lon, q.lat);
     ctx.globalAlpha = 0.8;
-    ctx.fillStyle = c[`s${quakeAge(q.time, p.now)}`]!;
+    ctx.fillStyle = c[`s${quakeLevel(q.mag)}`]!;
     ctx.beginPath();
     ctx.arc(s.x, s.y, quakeRadius(q.mag), 0, Math.PI * 2);
     ctx.fill();

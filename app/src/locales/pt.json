@@ -1804,9 +1804,10 @@
    "satRain": "Chuva estimada: 1 mm/h azul-claro, mais de 40 mm/h vermelho",
    "radar": "Chuva observada: azul fraca, verde e amarelo moderada, vermelho e violeta forte",
    "quake": {
-    "day": "Terremoto do último dia",
-    "days": "Há até 3 dias",
-    "week": "Até uma semana"
+    "m6": "Magnitude 6 ou mais: muito forte",
+    "m5": "Magnitude 5 a 5,9: forte",
+    "m4": "Magnitude 4 a 4,9: moderado",
+    "m3": "Magnitude 2,5 a 3,9: leve"
    },
    "hazard": {
     "green": "Acompanhamento",
@@ -1845,7 +1846,7 @@
    "satellite": "Satélite infravermelho GOES‑19: as cores marcam nuvens muito altas e frias, as de tempestade (NASA, a cada 10 min, ~45 min de atraso)",
    "satRain": "Chuva estimada com o infravermelho do GOES-19, a cada 10 min, pelo servidor próprio: de azul-claro (1 mm/h) a vermelho (mais de 40 mm/h). É orientativa: é calculada com a temperatura do topo das nuvens, então nuvens altas muito frias podem marcar chuva que não cai e a chuva de nuvens baixas não aparece. Onde há radar, o radar é mais preciso",
    "radar": "Radar de chuva: o que choveu nas últimas 2 horas, observado. Na Argentina, com o servidor próprio, os radares do SINARAME e do SMN (uma imagem a cada 10 minutos com cerca de 20 minutos de atraso, até 240 km de cada radar); no resto, RainViewer (na Argentina só cobre o nordeste). Cores conforme a intensidade (dBZ): de azul (fraca) a verde, amarelo e vermelho (forte), e violeta ou branco (possível granizo). Onde não há cor, não há eco, ou esse lugar está fora do alcance dos radares. É observação, não previsão, e é orientativa: o radar não vê a chuva muito perto do solo nem além do seu alcance",
-   "earthquakes": "Terremotos de magnitude 2,5 ou mais da última semana (USGS): vermelho, último dia; laranja, 3 dias; amarelo, a semana",
+   "earthquakes": "Terremotos de magnitude 2,5 ou mais da última semana (USGS): a cor e o tamanho mostram a magnitude (vermelho, 6 ou mais; laranja, 5; amarelo, 4; verde, menos de 4)",
    "volcanoes": "Vulcões ativos nos últimos 10.000 anos (Smithsonian); em laranja, os que entraram em erupção desde 1900. Com os alertas oficiais ligados, os que têm alerta técnico do OAVV (Argentina) ou do CENVUL (Peru) aparecem maiores, em amarelo, laranja ou vermelho",
    "fires": "🔥 Anomalias térmicas detectadas por satélite (VIIRS, NASA) nas últimas 24–48 h, com uma chama por grupo. Nem todas são incêndios: incluem queimadas agrícolas e de pasto, tochas de gás e indústria. Toque em um grupo para ver quantas detecções há",
    "firesConfidence": "🔥 Anomalias térmicas das últimas 24 h (NASA FIRMS, VIIRS NOAA-20 e NOAA-21): a chama vermelha marca as de alta confiança; a faísca laranja, as nominais (a maioria); a faísca amarela pequena, as de baixa confiança. Nem todas são incêndios: incluem queimadas agrícolas e de pasto, tochas de gás e indústria. Toque em uma marca para ver quantas detecções há",

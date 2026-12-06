@@ -12,16 +12,22 @@ import { encodePng } from '../rain/map.ts';
  * docs/investigaciones/ozono.md (punto 16 de PENDIENTES).
  *
  * El servidor pide a la API del ADS (con la clave de VikArg, `CAMS_ADS_KEY`)
- * el recorte del Cono Sur a 0,4° de una corrida, solo las horas alrededor del
- * mediodía solar de cada día (14 a 18 UTC: el mediodía va de las 14:15 UTC en
- * la costa atlántica de Brasil a las 17:30 en la del Pacífico). Por día y por
+ * el recorte de América del Sur y la Antártida de este lado a 0,4° de una corrida, solo las horas alrededor del
+ * mediodía solar de cada día (14 a 18 UTC: el mediodía va de las 13:40 UTC a
+ * 25° O a las 18:10 en Galápagos). Por día y por
  * punto se guarda el UV máximo (con nubes y a cielo despejado) y el ozono
- * medio en unidades Dobson. Son ~3 MB por corrida y como mucho dos pedidos por
+ * medio en unidades Dobson. Son ~10 MB por corrida y como mucho dos pedidos por
  * día; el archivo queda en disco para no volver a pedirlo al reiniciar.
  */
 
-/** Recorte pedido: norte, oeste, sur, este (el orden de `area` del ADS). Del sur de Perú y Brasil a Tierra del Fuego. */
-export const CAMS_AREA = { north: -10, west: -82, south: -56, east: -34 } as const;
+/**
+ * Recorte pedido: norte, oeste, sur, este (el orden de `area` del ADS). Toda América del Sur (de Venezuela y Colombia, con Galápagos, al
+ * Cabo de Hornos) y la Antártida de este lado: de 25° a 92° O, que abarca los sectores antárticos argentino y chileno (pedido del dueño,
+ * 2026-12-06). Antes era solo del sur de Perú y Brasil a Tierra del Fuego.
+ */
+export const CAMS_AREA = { north: 13, west: -92, south: -90, east: -25 } as const;
+/** El mapa (Mercator) no llega a los polos: la imagen se corta acá. */
+const MAX_IMAGE_LAT = 85;
 /** Horas UTC del mediodía solar en la región. */
 export const NOON_HOURS_UTC = [14, 15, 16, 17, 18];
 /** El pronóstico de CAMS llega hasta 120 h. */
@@ -274,7 +280,12 @@ const latOf = (y: number) => (Math.atan(Math.exp(y / R)) * 360) / Math.PI - 90;
 /** Límites de la imagen: los de la grilla (los puntos son centros de celda, así que la imagen cubre medio paso más). */
 export function imageBounds(grid: OzoneGrid) {
   const h = grid.step / 2;
-  return { west: grid.west - h, east: grid.west + (grid.cols - 1) * grid.step + h, north: grid.north + h, south: grid.north - (grid.rows - 1) * grid.step - h };
+  return {
+    west: grid.west - h,
+    east: grid.west + (grid.cols - 1) * grid.step + h,
+    north: Math.min(MAX_IMAGE_LAT, grid.north + h),
+    south: Math.max(-MAX_IMAGE_LAT, grid.north - (grid.rows - 1) * grid.step - h),
+  };
 }
 
 export type OzoneKind = 'ozone' | 'uv';
@@ -393,7 +404,10 @@ export const camsCachePath = (dataDir: string) => join(dataDir, 'ozone', 'cams.n
 export async function loadCachedCams(store: OzoneStore, path: string, mtime: () => Promise<number>): Promise<boolean> {
   try {
     const bytes = await readFile(path);
-    setOzoneData(store, await parseCams(bytes), await mtime());
+    const data = await parseCams(bytes);
+    // Una corrida guardada con otro recorte (de antes de ampliarlo) no sirve: se pide de nuevo.
+    if (Math.abs(data.grid.north - CAMS_AREA.north) > data.grid.step || Math.abs(data.grid.west - CAMS_AREA.west) > data.grid.step) return false;
+    setOzoneData(store, data, await mtime());
     return true;
   } catch {
     return false;

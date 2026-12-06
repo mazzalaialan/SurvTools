@@ -6,6 +6,8 @@ import { loadConfig } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
 import {
   createOzoneStore,
+  imageBounds,
+  loadCachedCams,
   leadsFor,
   ozoneColor,
   parseCams,
@@ -62,6 +64,17 @@ describe('ozono y UV de CAMS', () => {
     }
   });
 
+  it('la imagen no pasa de 85° (el mapa no llega al polo) y una corrida guardada con el recorte viejo se vuelve a pedir', async () => {
+    const b = imageBounds({ north: 13, west: -92, step: 0.4, rows: 258, cols: 168 });
+    assert.equal(b.south, -85);
+    assert.ok(b.north > 13);
+    // La muestra es del recorte viejo (norte -50, oeste -72).
+    const store = createOzoneStore();
+    const path = new URL('./fixtures/cams-tdf-2026-12-05.sample.nc', import.meta.url);
+    assert.equal(await loadCachedCams(store, path.pathname, async () => 0), false);
+    assert.equal(store.data, null);
+  });
+
   it('colores: violeta en el agujero y categorías de la OMS para el UV', () => {
     assert.deepEqual(ozoneColor(200), [150, 30, 170, 190]);
     assert.ok(ozoneColor(300)[1] > ozoneColor(300)[0]);
@@ -95,7 +108,7 @@ describe('ozono y UV de CAMS', () => {
       if (url.endsWith('/execution')) {
         const body = JSON.parse(String(init!.body)) as { inputs: { time: string[]; date: string[]; area: number[] } };
         assert.equal((init!.headers as Record<string, string>)['PRIVATE-TOKEN'], 'clave');
-        assert.deepEqual(body.inputs.area, [-10, -82, -56, -34]);
+        assert.deepEqual(body.inputs.area, [13, -92, -90, -25]);
         if (body.inputs.time[0] === '12:00') return new Response('{"detail":"not a valid combination"}', { status: 400 });
         return Response.json({ jobID: 'j1' }, { status: 201 });
       }

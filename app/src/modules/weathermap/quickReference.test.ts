@@ -17,7 +17,7 @@ describe('tabla de referencia rápida del mapa del clima', () => {
     const rows = quickRows({ ...OFF, earthquakes: true, official: true, radar: true }, opts);
     expect(rows.map((r) => r.layer)).toEqual(['official', 'radar', 'earthquakes']);
     expect(rows[0]!.entries.map((e) => e.text)).toEqual(['official.minor', 'official.severe', 'official.extreme']);
-    expect(rows[2]!.entries).toHaveLength(3);
+    expect(rows[2]!.entries).toHaveLength(4);
   });
 
   it('el clima por zona explica el valor elegido y lleva la unidad del viento', () => {

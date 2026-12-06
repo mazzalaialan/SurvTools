@@ -64,9 +64,10 @@ export function quickRows(layers: WeatherMapLayers, o: QuickOptions): QuickRow[]
   if (layers.lightning) add('lightning', [{ swatch: '#ffd400', text: 'lightning.flash' }]);
   if (layers.earthquakes) {
     add('earthquakes', [
-      { swatch: s(6), text: 'quake.day' },
-      { swatch: s(5), text: 'quake.days' },
-      { swatch: s(4), text: 'quake.week' },
+      { swatch: s(6), text: 'quake.m6' },
+      { swatch: s(5), text: 'quake.m5' },
+      { swatch: s(4), text: 'quake.m4' },
+      { swatch: s(3), text: 'quake.m3' },
     ]);
   }
   if (layers.hazards) {
