@@ -27,19 +27,14 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 11. **Reloj Redmi Watch 5 Lite por Health Connect.** Datos ya guardados, no en vivo. Detalle: «Idea (2026-12-02, consulta del dueño».
 12. **Radio AM/FM (0.142.0):** falta probar ▶ en la APK con la pantalla apagada y en Brasil, y «Abrir la radio» en un teléfono con app de radio. SDR: solo cuando el dueño lo traiga. Detalle: `docs/investigaciones/radio-fm.md`.
 13. **Celular a celular sin señal:** análisis hecho (`docs/investigaciones/celular-a-celular.md`). La **etapa 0** (prueba de campo de Nearby, `a24ca794`) **espera a que el dueño tenga un segundo teléfono** (él avisa). Está en Ajustes → 7 toques en la versión. Después vienen las etapas 1-4 (~80-110 h) y la decisión de licencia de LoRa.
-14. **Lo decide el dueño o un tercero:**
-    - correos de permiso sin enviar;
-    - copia comercial (`VITE_COMMERCIAL=1`) nunca probada;
-    - abogado;
-    - texto en español de las releases.
-
-    Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
+14. **Lo decide el dueño o un tercero:** correos de permiso sin enviar; copia comercial (`VITE_COMMERCIAL=1`) nunca probada; abogado; texto en español de las releases. Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
 15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna, Pesca, Plantas y Hongos. **Falta:** lo anotado en el RELEVO.
 16. **Ozono y UV** (`docs/investigaciones/ozono.md`): hecho con CAMS, sin publicar. Falta: copiar `CAMS_ADS_KEY` a producción al publicar, verlo en el celular, confirmar la redacción del crédito de Copernicus y, opcional, el aviso push (etapa 5).
 17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`, decisión del dueño del 2026-12-06): **etapas 1 (tsunami, PTWC) y 2 (tormentas solares, SWPC) hechas y sin publicar** (falta mostrar el boletín de tsunami vigente en el mapa). Siguen humo (HMS), crecida (Open-Meteo Flood) y calidad del aire. Sismos y volcanes ya se avisan.
 18. **Mapa de zonas peligrosas: seguridad urbana** (pedido del dueño, 2026-12-05; sin investigar): delitos por zona con datos oficiales abiertos y agregados (BA Data, SNIC, CEAD), con fuente y licencia. Sin reportes de usuarios ni puntos que señalen personas o domicilios.
 19. **Capa de senderos oficiales en el mapa sin conexión** (pedido del dueño, 2026-12-06; sin investigar): senderos conocidos y oficiales, por ejemplo los del AMPRALE y los del Parque Nacional Perito Moreno. Buscar fuentes oficiales (APN, provincias, IGN) y OSM (`route=hiking`), con licencia, y decidir si va como capa del mapa base o paquete aparte.
 20. **Buscador en el mapa sin conexión** (pedido del dueño, 2026-12-06): buscar «Torres del Paine», «El Chaltén», «Circuito O». Etapas: (a) índice con localidades (Georef/GeoNames), parques, servicios (refugios), waypoints, tracks y senderos (19), con campo «Buscar» en el mapa, resultados por tipo y distancia, y al tocar ir al punto; (b) nomenclátor de cerros, lagos, glaciares y pasos por país (GeoNames CC BY + OSM). Sin búsqueda en línea. Va después del 19.
+21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar): qué bandas abren y cuándo (MUF/foF2, absorción D-RAP, flujo solar F10.7, Kp). Fuentes a revisar: SWPC (ya usado en la tarjeta de clima espacial), ionosondas GIRO/KC2G y modelos tipo VOACAP, con licencia. Iría en Radio, junto a la tarjeta de clima espacial.
 
 ## Cómo mantener este archivo
 
