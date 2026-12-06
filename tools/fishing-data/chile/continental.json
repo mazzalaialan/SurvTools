@@ -286,11 +286,24 @@
               -40.2275
             ]
           ]
+        },
+        "Río Malihue": {
+          "path": [
+            [
+              -72.6186,
+              -39.7035
+            ],
+            [
+              -72.6616,
+              -39.7464
+            ]
+          ]
         }
       },
       "approx": {
         "Río Florín": "punto de GeoNames junto al río Caunahue, sin el cauce",
-        "Río Cumilahue": "probablemente el «Río Curinilahue» de OpenStreetMap, afluente del Calcurrupe (sin confirmar)"
+        "Río Cumilahue": "probablemente el «Río Curinilahue» de OpenStreetMap, afluente del Calcurrupe (sin confirmar)",
+        "Río Malihue": "es el «Estero Cusilelfu» de OpenStreetMap («Estero Malihue» en GeoNames), que desemboca en el río San Pedro donde termina su tramo de solo mosca"
       },
       "coveredBy": {
         "Río Pellaifa": "conaripe",
@@ -499,12 +512,38 @@
       "key": "san-pedro",
       "region": "los-rios",
       "water": "Río San Pedro",
-      "name": "Todo el río; el tramo de solo mosca va del lago Riñihue (con el río Mañío) a la confluencia con el río Malihue",
+      "name": "Del lago Riñihue (con el río Mañío) a la confluencia con el río Malihue",
       "rule": "flyRelease1Salmon",
       "source": "re-02-2020",
       "validUntil": "2030-05-26",
-      "approx": "el río Malihue no está en OpenStreetMap: se pintó todo el San Pedro con la regla del tramo de solo mosca; aguas abajo del Malihue rige la regla general de Los Ríos (3 ejemplares o 15 kg)",
-      "notes": "Del lago Riñihue a la confluencia con el Malihue: solo mosca, anzuelo simple sin rebarba, devolución de todas las especies salvo 1 salmón (coho, del Atlántico o chinook) por día."
+      "notes": "Del lago Riñihue a la confluencia con el Malihue: solo mosca, anzuelo simple sin rebarba, devolución de todas las especies salvo 1 salmón (coho, del Atlántico o chinook) por día.",
+      "cut": {
+        "from": {
+          "lake": "Lago Riñihue"
+        },
+        "to": [
+          -72.6616,
+          -39.7464
+        ]
+      }
+    },
+    {
+      "key": "san-pedro-bajo",
+      "region": "los-rios",
+      "water": "Río San Pedro",
+      "name": "De la confluencia con el río Malihue hasta su fin (regla general de Los Ríos)",
+      "rule": "default",
+      "source": null,
+      "cut": {
+        "from": [
+          -72.6616,
+          -39.7464
+        ],
+        "to": [
+          -72.7595,
+          -39.8522
+        ]
+      }
     },
     {
       "key": "manio",
