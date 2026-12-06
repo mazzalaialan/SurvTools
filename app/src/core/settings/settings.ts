@@ -84,6 +84,8 @@ export interface Settings {
   weatherMapLayers: WeatherMapLayers;
   /** Qué dato del clima se dibuja en cada provincia. */
   weatherMapValue: WeatherMapValue;
+  /** Qué muestra la capa de ozono: el índice UV máximo del día (con nubes) o el ozono total en unidades Dobson. */
+  weatherMapOzone: 'uv' | 'ozone';
   /** Mapa del clima en pantalla completa: la tabla de referencia rápida a la vista (se puede ocultar). */
   weatherMapQuickRef: boolean;
   /** Mapa del clima: velocidad de la animación de las últimas 2 horas (0,5×, 1×, 2× o 4×). */
@@ -282,6 +284,8 @@ export interface WeatherMapLayers {
    * ve con Ríos o Mareas prendidas. Pensada para sumar otras (marea roja).
    */
   bio: boolean;
+  /** Ozono total e índice UV del pronóstico de CAMS (Copernicus), desde el servidor propio; apagada por defecto. */
+  ozone: boolean;
 }
 
 export interface BioLayers {
@@ -356,8 +360,9 @@ export const DEFAULT_SETTINGS: Settings = {
   duskPlace: null,
   starmapRed: true,
   starmapLayers: { constellationLines: true, constellationNames: true, starNames: true, planets: true, guide: true, grid: true },
-  weatherMapLayers: { rings: true, satellite: true, radar: false, regionWeather: true, official: true, earthquakes: true, hazards: true, fires: false, volcanoes: true, waypoints: true, satRain: true, lightning: true, rivers: false, tides: false, waves: false, bio: true },
+  weatherMapLayers: { rings: true, satellite: true, radar: false, regionWeather: true, official: true, earthquakes: true, hazards: true, fires: false, volcanoes: true, waypoints: true, satRain: true, lightning: true, rivers: false, tides: false, waves: false, bio: true, ozone: false },
   weatherMapValue: 'temp',
+  weatherMapOzone: 'uv',
   weatherMapQuickRef: true,
   weatherMapSpeed: 1,
   fireHighOnly: false,

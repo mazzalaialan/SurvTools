@@ -4,7 +4,7 @@ import { quickRows } from './quickReference';
 
 const OFF: WeatherMapLayers = {
   rings: false, satellite: false, radar: false, regionWeather: false, official: false, earthquakes: false, hazards: false, fires: false, volcanoes: false,
-  waypoints: false, satRain: false, lightning: false, rivers: false, tides: false, waves: false, bio: false,
+  waypoints: false, satRain: false, lightning: false, rivers: false, tides: false, waves: false, bio: false, ozone: false,
 };
 const opts = { zoneValue: 'temp' as const, windUnit: 'km/h', firmsFires: false, satNoaa: false };
 

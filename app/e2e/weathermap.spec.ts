@@ -907,3 +907,63 @@ test('mapa de tiempo: alertas biológicas, cianobacterias amarillas, naranjas o 
   await page.getByRole('button', { name: 'Alertas biológicas', exact: true }).click();
   await expect(page.getByText(/Alertas biológicas: cianobacterias \(bacteria amarilla, naranja o roja\)/)).toHaveCount(0);
 });
+
+test('mapa de tiempo: capa de ozono y UV (CAMS, servidor propio) con el día, la escala, el dato de tu ubicación y el crédito, también sin conexión', async ({ page, context }, testInfo) => {
+  await mockSources(page);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = iso(new Date());
+  const tomorrow = iso(new Date(Date.now() + 86_400_000));
+  const cors = { 'access-control-allow-origin': '*' };
+  // Forma real de /api/ozone y /api/ozone/point (server/src/routes/ozone.ts).
+  await context.route(/\/api\/ozone$/, (route) =>
+    route.fulfill({
+      headers: cors,
+      json: {
+        enabled: true,
+        run: '2026-12-05T12:00:00Z',
+        fetchedAt: new Date().toISOString(),
+        bounds: { west: -82.2, east: -33.8, north: -9.8, south: -56.2 },
+        holeDu: 220,
+        days: [today, tomorrow].map((d) => ({ date: d, ozone: `/api/ozone/ozone/${d}.png?r=1`, uv: `/api/ozone/uv/${d}.png?r=1` })),
+      },
+    }),
+  );
+  const violet = await sharp({ create: { width: 48, height: 48, channels: 4, background: { r: 145, g: 70, b: 200, alpha: 0.7 } } }).png().toBuffer();
+  await context.route(/\/api\/ozone\/(uv|ozone)\/.*\.png/, (route) => route.fulfill({ headers: cors, body: violet, contentType: 'image/png' }));
+  await context.route(/\/api\/ozone\/point/, (route) =>
+    route.fulfill({
+      headers: cors,
+      json: { run: '2026-12-05T12:00:00Z', days: [{ date: today, uvMax: 12.8, uvClearMax: 13, ozoneDu: 210 }, { date: tomorrow, uvMax: 4.5, uvClearMax: 7.8, ozoneDu: 300 }] },
+    }),
+  );
+  await setup(page);
+  await page.goto('/#/weather/map');
+  await expect(page.getByTestId('weather-map')).toBeVisible();
+  // Apagada por defecto.
+  const chip = page.getByRole('button', { name: 'Ozono y UV', exact: true });
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  await chip.click();
+  const panel = page.getByTestId('ozone-panel');
+  await expect(panel.getByTestId('ozone-mode-uv')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('button', { name: 'Hoy' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByTestId('ozone-here')).toContainText('En tu ubicación: UV máximo 12,8 (extremo) · 13 con cielo despejado · ozono 210 DU');
+  await expect(panel.getByTestId('ozone-hole-here')).toContainText('Agujero de ozono sobre tu zona');
+  await expect(panel.getByTestId('ozone-credit')).toContainText('Contiene información modificada del Copernicus Atmosphere Monitoring Service 2026');
+  await expect(panel).toContainText('UV 11 o más: extremo');
+  await page.getByTestId('weather-map').screenshot({ path: testInfo.outputPath('ozono-uv.png') });
+  // Mañana: otro dato, sin agujero.
+  await panel.getByRole('button', { name: 'Mañana' }).click();
+  await expect(panel.getByTestId('ozone-here')).toContainText('UV máximo 4,5 (moderado)');
+  await expect(panel.getByTestId('ozone-hole-here')).toHaveCount(0);
+  // Ozono: la escala en DU con el umbral del agujero.
+  await panel.getByTestId('ozone-mode-ozone').click();
+  await expect(panel).toContainText('220: agujero');
+  await page.screenshot({ path: testInfo.outputPath('ozono-panel.png'), fullPage: true });
+  // Sin conexión: lo guardado sigue a la vista.
+  await context.setOffline(true);
+  await page.goto('/#/weather');
+  await page.goto('/#/weather/map');
+  await expect(page.getByTestId('ozone-panel').getByTestId('ozone-here')).toContainText('UV máximo 12,8');
+  await expect(page.getByTestId('ozone-credit')).toBeVisible();
+  await context.setOffline(false);
+});

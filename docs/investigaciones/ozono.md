@@ -2,6 +2,8 @@
 
 Investigación del 2026-12-04 (punto 16 de `docs/PENDIENTES.md`). La hizo el agente vikarg-investigador contra los servicios reales; las pruebas (imágenes y respuestas) quedaron fuera del repositorio. **Etapa 1, solo investigación: no se tocó código. El dueño eligió CAMS (2026-12-04) y la cuenta ya anda.**
 
+**Estado (2026-12-06): etapa 2 hecha con CAMS, sin publicar.** El servidor baja la corrida (`server/src/ozone/cams.ts`, rutas en `docs/SERVIDOR.md`) y la app tiene la capa «Ozono y UV» en el mapa del clima, apagada por defecto, con UV u ozono, el día, la escala, el dato de tu ubicación y el crédito, todo guardado para ver sin conexión (`app/src/modules/weathermap/ozone.ts` y `OzonePanel.tsx`). El plan por etapas de abajo era para GIBS: con CAMS, las etapas 2 a 4 quedaron juntas. El UV del día en el pronóstico común ya venía de Open-Meteo. **Queda:** confirmar la redacción del crédito en la licencia de Copernicus y, opcional, el aviso push de la etapa 5.
+
 **Objetivo:** una capa opcional en el mapa del clima con el ozono total (unidades Dobson, DU) o el índice UV, pensada sobre todo para Patagonia y Tierra del Fuego en primavera (septiembre a noviembre), cuando el agujero antártico a veces pasa sobre el sur del continente y sube el UV. Además, un dato puntual de UV para la ubicación de la persona.
 
 Confianza de cada dato entre paréntesis: alta, media o baja.

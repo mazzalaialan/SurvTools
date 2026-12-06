@@ -12,6 +12,7 @@ export const LAYER_KEYS: (keyof WeatherMapLayers)[] = [
   'radar',
   'lightning',
   'regionWeather',
+  'ozone',
   'earthquakes',
   'hazards',
   'fires',

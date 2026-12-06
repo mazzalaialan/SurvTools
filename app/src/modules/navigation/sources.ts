@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -199,6 +199,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Sin licencia declarada para los datos (el código es GPL-3.0): se usa con crédito y con la semana del dato. Las sedes del IBGE son públicas, con crédito',
     url: 'https://info.dengue.mat.br/',
     cite: 'InfoDengue (Fiocruz/FGV), alertas por municipio; sedes municipales: IBGE',
+  },
+  {
+    id: 'cams',
+    name: 'CAMS (Copernicus Atmosphere Monitoring Service, ECMWF)',
+    provides: 'Pronóstico del índice UV máximo del día (con nubes y a cielo despejado) y del ozono total en unidades Dobson para el Cono Sur, en la capa «Ozono y UV» del mapa del clima, bajado por el servidor dos veces por día',
+    license: 'open',
+    licenseText: 'CC BY 4.0 (catálogo del Atmosphere Data Store), con uso comercial permitido; se muestra el crédito de Copernicus',
+    url: 'https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts',
+    cite: 'Contiene información modificada del Copernicus Atmosphere Monitoring Service 2026',
   },
   {
     id: 'ioc',

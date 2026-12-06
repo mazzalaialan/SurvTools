@@ -1723,7 +1723,7 @@
   "usage": "Espaço usado pelo app neste dispositivo: {{mb}} MB.",
   "attribution": "Mapa: © OpenFreeMap, © OpenMapTiles, © colaboradores do OpenStreetMap. Elevação: Terrain Tiles (AWS Open Data)."
  },
- "weatherMap": {
+ "weatherMap": { "ozone": {"what": "O que mostrar", "day": "Dia", "scale": "Escala", "mode": {"uv": "Índice UV", "ozone": "Ozônio"}, "today": "Hoje", "tomorrow": "Amanhã", "holeMark": "{{du}}: buraco", "uvNote": "Índice UV máximo do dia, com as nuvens previstas. Com céu limpo pode ser maior.", "ozoneNote": "Ozônio total em unidades Dobson (DU). Abaixo de {{du}} DU fala-se em buraco de ozônio: na primavera às vezes passa sobre a Patagônia e a Terra do Fogo e o UV sobe.", "hereUv": "Na sua localização: UV máximo {{uv}} ({{level}})", "hereClear": "{{uv}} com céu limpo", "hereOzone": "ozônio {{du}} DU", "level": {"low": "baixo", "moderate": "moderado", "high": "alto", "veryHigh": "muito alto", "extreme": "extremo"}, "holeHere": "Buraco de ozônio sobre a sua região: o UV está mais alto que o normal. Proteja-se mesmo com tempo nublado.", "protect": "Procure sombra ao meio-dia e use chapéu, óculos de sol e protetor solar FPS 30 ou mais; reaplique a cada 2 horas.", "waiting": "O servidor ainda não tem a previsão de ozônio e UV.", "noData": "Sem conexão e sem uma previsão de ozônio salva.", "credit": "Previsão do CAMS, rodada de {{run}}. Contém informação modificada do Copernicus Atmosphere Monitoring Service {{year}}. Informativo, não oficial."},
   "title": "Mapa de alertas e clima",
   "loading": "Carregando o mapa…",
   "offline": "Sem conexão: aparecem o mapa, os vulcões, seus waypoints e o último que foi baixado de terremotos e clima.",
@@ -1737,13 +1737,12 @@
    "hazards": "alertas de desastres",
    "lightning": "raios",
    "satRain": "chuva estimada",
-   "official": "alertas oficiais"
-  },
+   "official": "alertas oficiais", "ozone": "ozônio e UV" },
   "layers": "Camadas",
   "layer": {
    "rings": "Círculos de distância",
    "satellite": "Satélite (nuvens)",
-   "satRain": "Chuva estimada (satélite)",
+   "satRain": "Chuva estimada (satélite)", "ozone": "Ozônio e UV",
    "radar": "Radar de chuva",
    "regionWeather": "Clima por zona",
    "earthquakes": "Terremotos",
@@ -1782,7 +1781,7 @@
   "satRainAt": "Chuva estimada {{time}}",
   "speed": "Velocidade da animação: {{speed}}",
   "speedHint": "Toque para mudar a velocidade (0,5×, 1×, 2×, 4×)",
-  "quick": {
+  "quick": { "ozone": {"du": "Ozônio total: violeta pouco, verde normal, laranja muito", "hole": "Abaixo de 220 DU: buraco de ozônio", "uv": {"low": "UV 0-2: baixo", "moderate": "UV 3-5: moderado", "high": "UV 6-7: alto", "veryHigh": "UV 8-10: muito alto", "extreme": "UV 11 ou mais: extremo"}},
    "rings": "Círculos de 10, 20 e 30 km ao seu redor",
    "title": "Referência rápida",
    "hide": "Ocultar a tabela",

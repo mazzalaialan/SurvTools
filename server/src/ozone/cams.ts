@@ -280,7 +280,7 @@ export function imageBounds(grid: OzoneGrid) {
 export type OzoneKind = 'ozone' | 'uv';
 
 /** PNG en Mercator del campo de un día, interpolado (la grilla de 0,4° se ve escalonada si no). */
-export function renderOzoneDay(grid: OzoneGrid, day: OzoneDay, kind: OzoneKind, width = 600): Buffer {
+export function renderOzoneDay(grid: OzoneGrid, day: OzoneDay, kind: OzoneKind, width = 480): Buffer {
   const b = imageBounds(grid);
   const x0 = (R * b.west * Math.PI) / 180;
   const x1 = (R * b.east * Math.PI) / 180;

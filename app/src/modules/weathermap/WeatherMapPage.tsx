@@ -24,6 +24,8 @@ import { TideGaugeLine } from './TideGaugeLine';
 import { boThreatLine } from '@/modules/navigation/bolivia';
 import { tideExtremes, tideLevelAt } from '@/modules/navigation/tides';
 import { LAYER_KEYS } from './layerKeys';
+import { OzonePanel } from './OzonePanel';
+import { currentDays, fetchOzoneMap, fetchOzonePoint, localDay, offlineMap, type OzoneCache } from './ozone';
 import { cyanoMapAlerts, cyanoPoints, useCyano } from '@/modules/navigation/cyano';
 import { fecalMapPoints, fecalPoints, useFecal } from '@/modules/navigation/fecal';
 import { DISEASES, useVectors, vectorMapPoints } from '@/modules/navigation/vectors';
@@ -78,7 +80,13 @@ const LIGHTNING_MS = 20_000;
 /** La lluvia estimada sale cada 10 minutos. */
 const RAIN_MAP_MS = 5 * 60_000;
 const VALUES: WeatherMapValue[] = ['temp', 'rain', 'wind'];
-type SourceKey = 'satellite' | 'radar' | 'zoneWeather' | 'earthquakes' | 'hazards' | 'lightning' | 'satRain' | 'sinarame' | 'official';
+type SourceKey = 'satellite' | 'radar' | 'zoneWeather' | 'earthquakes' | 'hazards' | 'lightning' | 'satRain' | 'sinarame' | 'official' | 'ozone';
+
+/** El pronóstico de ozono cambia dos veces por día: más seguido no vale la pena preguntar. */
+const OZONE_STALE_MS = 2 * 3_600_000;
+
+/** Las capas que arma el servidor propio: sin servidor, no hay. */
+const SERVER_LAYERS: (keyof WeatherMapLayers)[] = ['lightning', 'satRain', 'official', 'bio', 'ozone'];
 
 export function WeatherMapPage() {
   const { t, i18n } = useTranslation();
@@ -86,6 +94,7 @@ export function WeatherMapPage() {
   const quickRef = useSettings((s) => s.settings.weatherMapQuickRef);
   const speed = useSettings((s) => s.settings.weatherMapSpeed);
   const zoneValue = useSettings((s) => s.settings.weatherMapValue);
+  const ozoneMode = useSettings((s) => s.settings.weatherMapOzone);
   const fireHighOnly = useSettings((s) => s.settings.fireHighOnly);
   const bioLayers = useSettings((s) => s.settings.bioLayers);
   const base = useSettings((s) => s.settings.weatherUrl);
@@ -147,6 +156,12 @@ export function WeatherMapPage() {
   const showLightning = layers.lightning && !!serverUrl;
   const [rainMap, setRainMap] = useState<RainMap | null>(null);
   const showSatRain = layers.satRain && !!serverUrl;
+  // Ozono y UV (CAMS): lo guardado se ve sin conexión; `ozoneRef` evita volver a bajar las imágenes de la misma corrida.
+  const [ozone, setOzone] = useState<OzoneCache | null>(null);
+  const ozoneRef = useRef<OzoneCache | null>(null);
+  ozoneRef.current = ozone;
+  const [ozoneDayIdx, setOzoneDayIdx] = useState(0);
+  const showOzone = layers.ozone && !!serverUrl;
   // Radares argentinos (SINARAME): primero la lista de radares con su ubicación; después las imágenes de los que tocan lo que se ve.
   // Es la misma capa «Radar de lluvia»: con servidor propio suma los radares argentinos (más precisos donde hay) a los de RainViewer.
   const showSinarame = layers.radar && !!serverUrl;
@@ -162,6 +177,7 @@ export function WeatherMapPage() {
       if (cache.hazards) setHazards(cache.hazards);
       if (cache.official) setOfficial(cache.official);
       if (cache.zones) setZones(cache.zones);
+      if (cache.ozone) setOzone(cache.ozone);
     });
     const onLine = () => setOnline(navigator.onLine);
     window.addEventListener('online', onLine);
@@ -358,6 +374,58 @@ export function WeatherMapPage() {
     };
   }, [showSatRain, online, serverUrl]);
 
+  // Ozono y UV: el servidor baja una corrida nueva de CAMS dos veces por día. Se guardan las imágenes de todos los días y los números
+  // de tu ubicación, para verlos sin conexión. La ubicación se redondea (~10 km) para no pedir de nuevo con cada paso.
+  const hereLat = here ? Math.round(here.lat * 10) / 10 : null;
+  const hereLon = here ? Math.round(here.lon * 10) / 10 : null;
+  useEffect(() => {
+    if (!showOzone || !online) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const cached = ozoneRef.current;
+        let entry = cached;
+        if (!cached || Date.now() - Date.parse(cached.fetchedAt) > OZONE_STALE_MS) {
+          const map = await fetchOzoneMap(serverUrl);
+          if (cancelled) return;
+          if (!map) {
+            fail('ozone', false);
+            return;
+          }
+          const sameRun = cached?.map.run === map.run;
+          entry = { fetchedAt: new Date().toISOString(), map: sameRun ? cached.map : await offlineMap(map), point: cached?.point };
+        }
+        if (entry && hereLat !== null && hereLon !== null) {
+          const p = entry.point;
+          if (!p || p.run !== entry.map.run || Math.abs(p.lat - hereLat) > 0.05 || Math.abs(p.lon - hereLon) > 0.05) {
+            entry = { ...entry, point: (await fetchOzonePoint(serverUrl, hereLat, hereLon)) ?? undefined };
+          }
+        }
+        if (cancelled || !entry || entry === cached) return;
+        setOzone(entry);
+        fail('ozone', false);
+        await writeMapCache({ ozone: entry });
+      } catch {
+        if (!cancelled) fail('ozone', true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [showOzone, online, serverUrl, hereLat, hereLon]);
+
+  const ozoneDays = showOzone && ozone ? currentDays(ozone.map.days, localDay(new Date(now))) : [];
+  const ozoneDay = ozoneDays[Math.min(ozoneDayIdx, ozoneDays.length - 1)];
+  const ozoneUrl = ozoneDay ? (ozoneMode === 'ozone' ? ozoneDay.ozone : ozoneDay.uv) : null;
+  useEffect(() => {
+    if (!ozoneUrl) return;
+    let cancelled = false;
+    void preload(ozoneUrl).then(() => !cancelled && setVersion((v) => v + 1));
+    return () => {
+      cancelled = true;
+    };
+  }, [ozoneUrl]);
+
   // Radares argentinos: la lista de radares (sin imágenes), una sola vez.
   useEffect(() => {
     if (!showSinarame || !online || sinaSites) return;
@@ -523,6 +591,13 @@ export function WeatherMapPage() {
     const at = layers.satellite && satTimes?.length ? 1 : 0;
     overlays.splice(at, 0, { url: rainMap.image, bbox: { minX: sw.x, minY: sw.y, maxX: ne.x, maxY: ne.y }, opacity: 0.85 });
   }
+  if (ozoneUrl && ozone) {
+    // Encima del satélite y debajo de la lluvia y del radar: es un campo continuo que tapa todo.
+    const sw = toMercator(ozone.map.bounds.west, ozone.map.bounds.south);
+    const ne = toMercator(ozone.map.bounds.east, ozone.map.bounds.north);
+    const at = layers.satellite && satTimes?.length ? 1 : 0;
+    overlays.splice(at, 0, { url: ozoneUrl, bbox: { minX: sw.x, minY: sw.y, maxX: ne.x, maxY: ne.y }, opacity: 0.75 });
+  }
   if (request && gibsFires) {
     const bbox = viewBBox(request.view, request.size);
     for (const day of fireDays()) overlays.push({ url: gibsUrl(FIRE_LAYER, day, request.view, request.size, ratio), bbox, opacity: 1, fire: true });
@@ -586,14 +661,14 @@ export function WeatherMapPage() {
             layers={layers}
             effective={{ ...layers, lightning: showLightning, satRain: showSatRain, official: showOfficial, waves: layers.waves && sourceEnabled('open-meteo'), bio: bioCount > 0 }}
             keys={LAYER_KEYS.filter((k) => k !== 'waves' || sourceEnabled('open-meteo'))}
-            noServer={(key) => (key === 'lightning' || key === 'satRain' || key === 'official' || key === 'bio') && !serverUrl}
+            noServer={(key) => SERVER_LAYERS.includes(key) && !serverUrl}
             setLayer={setLayer}
             zoneValue={zoneValue}
             values={VALUES}
             setZoneValue={(v) => void update({ weatherMapValue: v })}
             quickRef={quickRef}
             setQuickRef={(on) => void update({ weatherMapQuickRef: on })}
-            options={{ zoneValue, windUnit: u.windUnit, firmsFires: layers.fires && !gibsFires, satNoaa: satSource === 'noaa', bioKinds: { cyano: (bioPoints?.length ?? 0) > 0, fecal: (fecalShown?.length ?? 0) > 0, vector: (vectorShown?.length ?? 0) > 0 } }}
+            options={{ zoneValue, windUnit: u.windUnit, firmsFires: layers.fires && !gibsFires, satNoaa: satSource === 'noaa', ozoneMode, bioKinds: { cyano: (bioPoints?.length ?? 0) > 0, fecal: (fecalShown?.length ?? 0) > 0, vector: (vectorShown?.length ?? 0) > 0 } }}
           />
           </>
         }
@@ -703,7 +778,7 @@ export function WeatherMapPage() {
         <div className="chips" role="group" aria-label={t('weatherMap.layers')}>
           {LAYER_KEYS.filter((k) => k !== 'waves' || sourceEnabled('open-meteo')).map((key) => {
             // Los rayos los junta el servidor propio: sin servidor, no hay.
-            const noServer = (key === 'lightning' || key === 'satRain' || key === 'official' || key === 'bio') && !serverUrl;
+            const noServer = SERVER_LAYERS.includes(key) && !serverUrl;
             return (
               <button
                 key={key}
@@ -734,6 +809,17 @@ export function WeatherMapPage() {
               </button>
             ))}
           </div>
+        )}
+        {showOzone && (
+          <OzonePanel
+            data={ozone}
+            days={ozoneDays}
+            dayIdx={Math.min(ozoneDayIdx, Math.max(0, ozoneDays.length - 1))}
+            setDayIdx={setOzoneDayIdx}
+            mode={ozoneMode}
+            setMode={(m) => void update({ weatherMapOzone: m })}
+            online={online}
+          />
         )}
         {layers.regionWeather && (
           <div className="chips" role="group" aria-label={t('weatherMap.zoneValue')}>

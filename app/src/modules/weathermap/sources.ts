@@ -1,4 +1,5 @@
 import { strFromU8, strToU8 } from 'fflate';
+import type { OzoneCache } from './ozone';
 import { blobStore } from '@/core/db/repository';
 import type { Size, View } from './projection';
 import { viewBBox } from './projection';
@@ -556,6 +557,8 @@ export interface MapCache {
   official?: { fetchedAt: string; items: OfficialAlert[]; volcanoes?: VolcanoAlert[] };
   hazards?: { fetchedAt: string; items: Hazard[] };
   zones?: { fetchedAt: string; items: ZoneWeather[] };
+  /** Ozono y UV de CAMS, con las imágenes como data URL (ver ozone.ts). */
+  ozone?: OzoneCache;
 }
 
 const CACHE_ID = 'weathermap-cache';

@@ -1,4 +1,5 @@
 import type { WeatherMapLayers, WeatherMapValue } from '@/core/settings/settings';
+import { OZONE_GRADIENT, UV_COLORS } from './ozone';
 
 /** Una fila de la tabla de referencia rápida: qué capa es y qué significa cada color o marca. */
 export interface QuickEntry {
@@ -26,6 +27,8 @@ export interface QuickOptions {
   satNoaa: boolean;
   /** Qué alertas biológicas hay dibujadas (sin el dato, las dos, como antes de las bacterias fecales). */
   bioKinds?: { cyano: boolean; fecal: boolean; vector?: boolean };
+  /** Qué muestra la capa de ozono (por defecto, el UV). */
+  ozoneMode?: 'uv' | 'ozone';
   /** Las capas que dependen de la fuente de oleaje y del servidor ya vienen resueltas en `layers`. */
 }
 
@@ -46,6 +49,14 @@ export function quickRows(layers: WeatherMapLayers, o: QuickOptions): QuickRow[]
   }
   if (layers.regionWeather) {
     add('regionWeather', [{ swatch: ramp(1, 2, 3, 4, 5, 6), text: `zone.${o.zoneValue}`, vars: { unit: o.windUnit } }]);
+  }
+  if (layers.ozone) {
+    add('ozone', o.ozoneMode === 'ozone'
+      ? [
+          { swatch: OZONE_GRADIENT, text: 'ozone.du' },
+          { swatch: '#961eaa', text: 'ozone.hole' },
+        ]
+      : (['low', 'moderate', 'high', 'veryHigh', 'extreme'] as const).map((k) => ({ swatch: UV_COLORS[k], text: `ozone.uv.${k}` })));
   }
   if (layers.satellite) add('satellite', [{ swatch: 'linear-gradient(90deg, #8fd0ee, #2a6fd6, #3bd23b, #f2e94e)', text: o.satNoaa ? 'satellite.noaa' : 'satellite.gibs' }]);
   if (layers.satRain) add('satRain', [{ swatch: 'linear-gradient(90deg, #78c8ff, #288cf0, #1ebe50, #fadc28, #fa8c14, #e61e1e)', text: 'satRain' }]);
