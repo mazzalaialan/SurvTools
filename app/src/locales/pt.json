@@ -3946,6 +3946,7 @@
       "nordeste": "Nordeste (MA, PI, CE, RN, PB, PE, AL, SE, BA)",
       "norte": "Norte (AC, AM, AP, PA, RO, RR, TO)"
     },
+    "extras": {"toggle": "Downloads opcionais de {{country}} ({{n}} de {{total}} baixados)", "short": "Opcionais {{n}}/{{total}}", "title": "Downloads opcionais de {{country}}", "hint": "Dados à parte, para usar sem conexão em cada seção. Baixe e apague um por um.", "fish": "Pesca", "fauna": "Fauna", "plants": "Plantas e fungos"},
     "pack": {"ready": "{{country}}: dados offline baixados e em dia", "download": "Baixar os dados offline de {{country}}", "update": "Atualizar os dados offline de {{country}}", "downloading": "Baixando os dados de {{country}}…", "delete": "Apagar os dados offline de {{country}}", "confirmDelete": "Apagar os dados offline de {{country}}{{size}}? Eles serão removidos do dispositivo e você poderá baixá-los de novo quando quiser.", "fishName": "Pesca de {{country}}", "faunaName": "Fauna de {{country}}", "plantsName": "Plantas e cogumelos de {{country}}"},
   "AR": "Argentina",
   "CL": "Chile",

@@ -84,10 +84,14 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await expect(page.getByTestId('gallery-count')).toHaveText(/^1 de \d+$/);
   await page.getByTestId('gallery-close').click();
 
-  // Ajustes → País: Argentina con su botón de plantas (hoja), ya bajado.
+  // Ajustes → País: las descargas opcionales de Argentina se despliegan con un solo botón; plantas, ya bajado.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/settings');
   await openContinent(page);
+  await expect(page.getByTestId('country-plants-del-AR')).toHaveCount(0);
+  await page.getByTestId('country-extras-toggle-AR').click();
+  await expect(page.getByTestId('country-extra-plants-AR')).toHaveAttribute('data-state', 'ready');
   await expect(page.getByTestId('country-plants-del-AR')).toBeVisible();
+  await page.getByTestId('country-extras-AR').screenshot({ path: `e2e-results/screens/country-extras-mobile.png` });
   await expect(page.getByTestId('country-pack-AR')).toContainText('País actual');
 });

@@ -44,6 +44,26 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
       return next;
     });
 
+  /** Países con las descargas opcionales desplegadas (arrancan cerradas). */
+  const [openExtras, setOpenExtras] = useState<Set<Country>>(() => new Set());
+  const toggleExtras = (c: Country) =>
+    setOpenExtras((prev) => {
+      const next = new Set(prev);
+      if (next.has(c)) next.delete(c);
+      else next.add(c);
+      return next;
+    });
+  /**
+   * Descargas opcionales de un país, en el orden en que se muestran. Para sumar una (por ejemplo, calles y cruces del buscador del mapa):
+   * su estado en useCountryPacks, una entrada acá y sus textos `country.extras.<id>` y `country.pack.<id>Name`.
+   */
+  const extrasOf = (c: Country): { id: 'fish' | 'fauna' | 'plants'; icon: typeof Fish; entry: NonNullable<typeof fish[Country]>; busy: boolean; download: () => Promise<void>; remove: () => Promise<void> }[] =>
+    [
+      fish[c] && { id: 'fish' as const, icon: Fish, entry: fish[c]!, busy: busyFish === c, download: () => downloadFish(c), remove: () => removeFish(c) },
+      fauna[c] && { id: 'fauna' as const, icon: PawPrint, entry: fauna[c]!, busy: busyFauna === c, download: () => downloadFauna(c), remove: () => removeFauna(c) },
+      plants[c] && { id: 'plants' as const, icon: Leaf, entry: plants[c]!, busy: busyPlants === c, download: () => downloadPlants(c), remove: () => removePlants(c) },
+    ].filter((x): x is NonNullable<typeof x> => !!x);
+
   /** Borrar con confirmación: dice cuánto se libera y que se puede volver a bajar. */
   async function askRemove(name: string, bytes: number, run: () => Promise<void>) {
     const size = bytes ? ` (${formatBytes(bytes, i18n.language)})` : '';
@@ -178,127 +198,72 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
                       </button>
                     ) : null}
                     {manage && canDelete && busy !== c ? deleteButton(name, bytesToFree, () => remove(c), `country-pack-del-${c}`) : null}
-                    {/* Pesca: descarga aparte, con un pez (tramos, vedas, permisos y fichas de los peces). */}
-                    {manage && fish[c] && (() => {
-                      const f = fish[c]!;
-                      const fishName = t('country.pack.fishName', { country: name });
-                      const fishSize = formatBytes(f.state === 'missing' ? f.total : f.bytes || f.total, i18n.language);
-                      if (busyFish === c)
-                        return (
-                          <span className="country-pack-icon country-pack-fish" role="img" aria-label={t('country.pack.downloading', { country: fishName })} title={t('country.pack.downloading', { country: fishName })}>
-                            <Loader2 size={16} className="spin" aria-hidden />
-                          </span>
-                        );
-                      if (f.state === 'ready')
-                        return (
-                          <button
-                            type="button"
-                            className="country-pack-icon country-pack-fish country-pack-ready"
-                            data-testid={`country-fish-del-${c}`}
-                            aria-label={`${t('country.pack.ready', { country: fishName })}. ${t('country.pack.delete', { country: fishName })}`}
-                            title={`${t('country.pack.ready', { country: fishName })}. ${t('country.pack.delete', { country: fishName })}`}
-                            onClick={() => void askRemove(fishName, f.total, () => removeFish(c))}
-                          >
-                            <Fish size={16} aria-hidden />
-                            <Check size={14} aria-hidden />
-                          </button>
-                        );
+                    {/* Descargas opcionales (pesca, fauna, plantas…): un solo botón que las despliega debajo de la fila. Antes eran tres íconos al
+                        costado y en el celular el nombre del país quedaba apretado (pedido del dueño, 2026-12-06). */}
+                    {manage && extrasOf(c).length > 0 && (() => {
+                      const list = extrasOf(c);
+                      const ready = list.filter((x) => x.entry.state === 'ready').length;
+                      const open = openExtras.has(c);
+                      const busyAny = list.some((x) => x.busy);
                       return (
                         <button
                           type="button"
-                          className="country-pack-icon country-pack-fish country-pack-get"
-                          data-testid={`country-fish-get-${c}`}
-                          aria-label={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: fishName })} (${fishSize})`}
-                          title={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: fishName })} (${fishSize})`}
-                          onClick={() => void downloadFish(c)}
+                          className="country-pack-icon country-pack-toggle country-pack-extras-toggle"
+                          data-testid={`country-extras-toggle-${c}`}
+                          aria-expanded={open}
+                          aria-controls={`country-extras-${c}`}
+                          aria-label={t('country.extras.toggle', { country: name, n: ready, total: list.length })}
+                          title={t('country.extras.toggle', { country: name, n: ready, total: list.length })}
+                          onClick={() => toggleExtras(c)}
                         >
-                          <Fish size={16} aria-hidden />
-                          {f.state === 'outdated' ? <RefreshCw size={14} aria-hidden /> : <ArrowDownToLine size={14} aria-hidden />}
-                          <span className="country-pack-size">{fishSize}</span>
-                        </button>
-                      );
-                    })()}
-                    {/* Fauna: descarga aparte, con una huella (caza por provincia y fichas de especies). */}
-                    {manage && fauna[c] && (() => {
-                      const f = fauna[c]!;
-                      const faunaName = t('country.pack.faunaName', { country: name });
-                      const faunaSize = formatBytes(f.state === 'missing' ? f.total : f.bytes || f.total, i18n.language);
-                      if (busyFauna === c)
-                        return (
-                          <span className="country-pack-icon country-pack-fish country-pack-fauna" role="img" aria-label={t('country.pack.downloading', { country: faunaName })} title={t('country.pack.downloading', { country: faunaName })}>
-                            <Loader2 size={16} className="spin" aria-hidden />
-                          </span>
-                        );
-                      if (f.state === 'ready')
-                        return (
-                          <button
-                            type="button"
-                            className="country-pack-icon country-pack-fish country-pack-fauna country-pack-ready"
-                            data-testid={`country-fauna-del-${c}`}
-                            aria-label={`${t('country.pack.ready', { country: faunaName })}. ${t('country.pack.delete', { country: faunaName })}`}
-                            title={`${t('country.pack.ready', { country: faunaName })}. ${t('country.pack.delete', { country: faunaName })}`}
-                            onClick={() => void askRemove(faunaName, f.total, () => removeFauna(c))}
-                          >
-                            <PawPrint size={16} aria-hidden />
-                            <Check size={14} aria-hidden />
-                          </button>
-                        );
-                      return (
-                        <button
-                          type="button"
-                          className="country-pack-icon country-pack-fish country-pack-fauna country-pack-get"
-                          data-testid={`country-fauna-get-${c}`}
-                          aria-label={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: faunaName })} (${faunaSize})`}
-                          title={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: faunaName })} (${faunaSize})`}
-                          onClick={() => void downloadFauna(c)}
-                        >
-                          <PawPrint size={16} aria-hidden />
-                          {f.state === 'outdated' ? <RefreshCw size={14} aria-hidden /> : <ArrowDownToLine size={14} aria-hidden />}
-                          <span className="country-pack-size">{faunaSize}</span>
-                        </button>
-                      );
-                    })()}
-                    {/* Plantas silvestres: descarga aparte, con una hoja (venenosas, comestibles y frutales). */}
-                    {manage && plants[c] && (() => {
-                      const f = plants[c]!;
-                      const plantsName = t('country.pack.plantsName', { country: name });
-                      const plantsSize = formatBytes(f.state === 'missing' ? f.total : f.bytes || f.total, i18n.language);
-                      if (busyPlants === c)
-                        return (
-                          <span className="country-pack-icon country-pack-fish country-pack-fauna country-pack-plants" role="img" aria-label={t('country.pack.downloading', { country: plantsName })} title={t('country.pack.downloading', { country: plantsName })}>
-                            <Loader2 size={16} className="spin" aria-hidden />
-                          </span>
-                        );
-                      if (f.state === 'ready')
-                        return (
-                          <button
-                            type="button"
-                            className="country-pack-icon country-pack-fish country-pack-fauna country-pack-plants country-pack-ready"
-                            data-testid={`country-plants-del-${c}`}
-                            aria-label={`${t('country.pack.ready', { country: plantsName })}. ${t('country.pack.delete', { country: plantsName })}`}
-                            title={`${t('country.pack.ready', { country: plantsName })}. ${t('country.pack.delete', { country: plantsName })}`}
-                            onClick={() => void askRemove(plantsName, f.total, () => removePlants(c))}
-                          >
-                            <Leaf size={16} aria-hidden />
-                            <Check size={14} aria-hidden />
-                          </button>
-                        );
-                      return (
-                        <button
-                          type="button"
-                          className="country-pack-icon country-pack-fish country-pack-fauna country-pack-plants country-pack-get"
-                          data-testid={`country-plants-get-${c}`}
-                          aria-label={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: plantsName })} (${plantsSize})`}
-                          title={`${t(f.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: plantsName })} (${plantsSize})`}
-                          onClick={() => void downloadPlants(c)}
-                        >
-                          <Leaf size={16} aria-hidden />
-                          {f.state === 'outdated' ? <RefreshCw size={14} aria-hidden /> : <ArrowDownToLine size={14} aria-hidden />}
-                          <span className="country-pack-size">{plantsSize}</span>
+                          {busyAny ? <Loader2 size={16} className="spin" aria-hidden /> : open ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+                          <span className="country-pack-size">{t('country.extras.short', { n: ready, total: list.length })}</span>
                         </button>
                       );
                     })()}
                   </div>
+                  {manage && openExtras.has(c) && extrasOf(c).length > 0 && (
+                    <div className="country-sectors country-extras" id={`country-extras-${c}`} data-testid={`country-extras-${c}`}>
+                      <p className="hint">{t('country.extras.hint')}</p>
+                      <div className="country-pack" role="group" aria-label={t('country.extras.title', { country: name })}>
+                        {extrasOf(c).map((x) => {
+                          const full = t(`country.pack.${x.id}Name`, { country: name });
+                          const sizeText = formatBytes(x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total, i18n.language);
+                          const Icon = x.icon;
+                          return (
+                            <div key={x.id} className="country-pack-item" data-testid={`country-extra-${x.id}-${c}`} data-state={x.entry.state}>
+                              <span className="country-pack-select country-sector-name country-extra-name">
+                                <Icon size={16} aria-hidden /> {t(`country.extras.${x.id}`)}
+                              </span>
+                              {x.busy ? (
+                                <span className="country-pack-icon" role="img" aria-label={t('country.pack.downloading', { country: full })} title={t('country.pack.downloading', { country: full })}>
+                                  <Loader2 size={16} className="spin" aria-hidden />
+                                </span>
+                              ) : x.entry.state === 'ready' ? (
+                                <span className="country-pack-icon country-pack-ready" role="img" aria-label={t('country.pack.ready', { country: full })} title={t('country.pack.ready', { country: full })}>
+                                  <Check size={16} aria-hidden />
+                                  <span className="country-pack-size">{sizeText}</span>
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="country-pack-icon country-pack-get"
+                                  data-testid={`country-${x.id}-get-${c}`}
+                                  aria-label={`${t(x.entry.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
+                                  title={`${t(x.entry.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
+                                  onClick={() => void x.download()}
+                                >
+                                  {x.entry.state === 'outdated' ? <RefreshCw size={16} aria-hidden /> : <ArrowDownToLine size={16} aria-hidden />}
+                                  <span className="country-pack-size">{sizeText}</span>
+                                </button>
+                              )}
+                              {!x.busy && x.entry.state !== 'missing' ? deleteButton(full, x.entry.total, x.remove, `country-${x.id}-del-${c}`) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   {/* Los sectores de Brasil van pegados a la fila de Brasil, sangrados, para que se entienda a qué país pertenecen. */}
           {manage && c === 'BR' && brOpen && (
             <div className="country-sectors" id="country-sectors-BR" data-testid="country-sectors-BR">

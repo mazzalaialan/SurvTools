@@ -6813,29 +6813,18 @@ button.country-pack-del {
   min-width: 0;
   display: flex;
 }
-/* En el celular, con los dos botones al costado (datos y pesca), la leyenda no entra y se encimaba con el nombre: se oculta. El país actual
-   igual se distingue (botón relleno con el ícono de ubicación) y figura arriba de la lista («País actual: …»). */
+/* En el celular, con el botón de descargas opcionales al costado, la leyenda «País actual» no entra y se encimaba con el nombre: se oculta.
+   El país actual igual se distingue (botón relleno con el ícono de ubicación) y figura arriba de la lista («País actual: …»). */
 @media (max-width: 520px) {
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-fish) .country-pack-now {
+  [data-area='country-picker'] .country-pack-item:has(.country-pack-extras-toggle) .country-pack-now {
     display: none;
   }
-  /* Con tres botones al costado (datos, pesca y fauna) el nombre del país se partía en sílabas: los botones van más angostos. */
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-fauna) {
-    gap: 6px;
-  }
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-fauna) .country-pack-icon {
-    min-width: 0;
-    flex: 0 0 auto;
-    padding: 0 4px;
-  }
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-fauna) .country-pack-size {
-    font-size: 0.72rem;
-  }
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-fauna) .country-pack-name {
-    word-break: normal;
-    overflow-wrap: normal;
-    hyphens: none;
-  }
+}
+/* Descargas opcionales de un país (pesca, fauna, plantas…): la misma sublista que los sectores de Brasil, con el ícono junto al nombre. */
+[data-area='country-picker'] .country-extras .country-extra-name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 [data-area='country-picker'] .country-pack-now {
   position: absolute;
@@ -8022,25 +8011,6 @@ figure.fauna-map {
 .collapsible-head.with-action > .collapsible-toggle { flex: 1; min-width: 0; }
 .collapsible-action { flex: none; padding-right: var(--sp-2); }
 .gallery-icon-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 var(--sp-2); font-variant-numeric: tabular-nums; }
-
-/* Con cuatro botones al costado (datos, pesca, fauna y plantas) no entran en el celular junto al nombre: el nombre va en su propia fila
-   (con la leyenda «País actual» de nuevo a la vista) y los cuatro botones debajo, alineados a la derecha. */
-@media (max-width: 520px) {
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) {
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) .country-pack-main {
-    flex: 1 1 100%;
-  }
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) .country-pack-now {
-    display: inline;
-  }
-  [data-area='country-picker'] .country-pack-item:has(.country-pack-plants) .country-pack-icon {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-}
 
 .gallery-parts { justify-content: center; margin-top: var(--sp-2); }
 /* Deslizador de fotos de una planta (ficha): foto, botones de parte (Planta, Fruto, Flor, Hojas) y crédito de la que se ve. */
