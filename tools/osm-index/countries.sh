@@ -37,14 +37,14 @@ echo "filtrando las áreas protegidas"
 osm tags-filter "/in/$SRC_NAME" nwr/boundary=protected_area,national_park nwr/leisure=nature_reserve -o parks.pbf --overwrite
 
 echo "filtrando los senderos"
-# Rutas de senderismo, path con nombre u operador y senderos de montaña (sac_scale o trail_visibility): ver trails.mjs. tags-filter suma
+# Rutas de senderismo, todos los path (trails.mjs elige los que tienen nombre o se conectan con un sendero) y senderos de montaña
+# (sac_scale o trail_visibility). tags-filter suma
 # las expresiones con O; el Y se hace filtrando dos veces.
 osm tags-filter "/in/$SRC_NAME" r/route=hiking,foot -o trails-rel.pbf --overwrite
 osm tags-filter "/in/$SRC_NAME" w/highway=path -o trails-path.pbf --overwrite
-osm tags-filter trails-path.pbf w/name w/operator -o trails-named.pbf --overwrite
 osm tags-filter "/in/$SRC_NAME" w/highway=path,footway,track,steps,bridleway -o trails-walk.pbf --overwrite
 osm tags-filter trails-walk.pbf w/sac_scale w/trail_visibility -o trails-mtn.pbf --overwrite
-osm merge trails-rel.pbf trails-named.pbf trails-mtn.pbf -o trails.pbf --overwrite
+osm merge trails-rel.pbf trails-path.pbf trails-mtn.pbf -o trails.pbf --overwrite
 OSM_DATE=$(osm fileinfo -g header.option.timestamp "/in/$SRC_NAME" | cut -c1-10)
 
 echo "extrayendo las fronteras"

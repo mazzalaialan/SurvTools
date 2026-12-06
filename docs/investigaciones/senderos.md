@@ -40,6 +40,16 @@ Cobertura de las zonas pedidas (Argentina, antes del recorte): ANPRALE 15 sender
 
 **Seguir un sendero (2026-12-06):** «Seguir este sendero» en la ficha lo convierte en un track (`app/src/modules/maps/trailTrack.ts`): encadena los tramos de OSM, que vienen sueltos y en cualquier sentido, sigue el recorrido continuo más largo (los ramales que no empalman quedan afuera, y lo dice la descripción del track), toma las alturas del relieve guardado si la zona está bajada y abre la pantalla de seguimiento de siempre. Queda en Tracks con el enlace a OSM; seguirlo otra vez reemplaza el mismo track.
 
+**Senderos partidos o sueltos (2026-12-06, aviso del dueño en el ANPRALE):** en OSM un sendero suele venir en varios tramos con el nombre escrito distinto («Sendero Cabeza del Indio» y «Cabeza del Indio»), con un tramo del medio sin nombre o con huecos chicos entre tramos. La herramienta ahora:
+- junta los tramos por conexión y nombre normalizado (sin tildes, mayúsculas ni la palabra genérica del principio);
+- suma al sendero las cadenas de path sin nombre que lo tocan a él solo;
+- une partes del mismo nombre separadas por hasta 300 m;
+- suma a una ruta (relación) los tramos de su mismo nombre que están pegados a ella.
+
+Al seguirlo, la app arma la red uniendo los empalmes en T (25 m) y cruzando en recta los huecos de hasta 300 m (`BRIDGE_M` en `trailRoute.ts`). Además se corrigió un redondeo (los tramos de dos puntos no se redondeaban y los nodos compartidos quedaban a medio metro): partía La Ruta del W en 52 pedazos.
+
+Revisión por zona después del arreglo: ANPRALE (22 con nombre), Bariloche (83), El Chaltén (16), Villa La Angostura (23), Aconcagua (9), Perito Moreno (4), Los Alerces (15), Tierra del Fuego (12) y Torres del Paine (17) quedaron todos enteros. Siguen partidos solo los recorridos largos con huecos reales en OSM: el Sendero de Chile cerca del Lanín (7 partes) y la sección 33 del Greater Patagonian Trail. Los nombres repetidos que quedan (Cerro López, Laguna Llum, Laguna Escondida) están a 500–900 m, así que son senderos distintos. Datos nuevos: Argentina 2.854 senderos y 7.185 km (0,5 MB comprimido); Chile 2.425 senderos y 11.266 km (0,8 MB).
+
 ## Falta
 
 - Los demás países (Uruguay, Paraguay, Bolivia, Perú y Brasil): basta con sumarlos al `for` de `update-data.sh` y a `TRAIL_FILES`, midiendo el peso.

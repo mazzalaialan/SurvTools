@@ -7,9 +7,9 @@
  * Sudamérica); a mano, con osmium instalado:
  *
  *   osmium tags-filter X.osm.pbf r/route=hiking,foot -o rel.pbf
- *   osmium tags-filter X.osm.pbf w/highway=path -o p.pbf && osmium tags-filter p.pbf w/name w/operator -o pn.pbf
  *   osmium tags-filter X.osm.pbf w/highway=path,footway,track,steps,bridleway -o wk.pbf && osmium tags-filter wk.pbf w/sac_scale w/trail_visibility -o wm.pbf
- *   osmium merge rel.pbf pn.pbf wm.pbf -o t.pbf && osmium extract -p PAIS.geojson t.pbf -o tc.pbf && osmium add-locations-to-ways tc.pbf -o tl.pbf
+ *   osmium tags-filter X.osm.pbf w/highway=path -o p.pbf
+ *   osmium merge rel.pbf p.pbf wm.pbf -o t.pbf && osmium extract -p PAIS.geojson t.pbf -o tc.pbf && osmium add-locations-to-ways tc.pbf -o tl.pbf
  *   osmium cat tl.pbf -t way -t relation -f opl,locations_on_ways=true | node tools/osm-index/trails.mjs AR 2026-12-05 > trails-AR.json
  *
  * (las expresiones de tags-filter se suman con O; el Y se hace filtrando dos veces).
@@ -19,7 +19,8 @@
  *
  * Qué entra:
  * - las rutas de senderismo (relaciones route=hiking o route=foot), con todos sus tramos;
- * - los highway=path con nombre u operador (los footway con nombre son veredas de ciudad y no entran);
+ * - los highway=path con nombre u operador (los footway con nombre son veredas de ciudad y no entran) y los path sin nombre que se
+ *   conectan con un sendero (los que unen senderos, refugios y caminos);
  * - cualquier path, footway, track, steps o bridleway con sac_scale o trail_visibility (senderos de montaña).
  *
  * Cada sendero sale como un MultiLineString simplificado (~8 m) con propiedades cortas:
@@ -54,11 +55,15 @@ for await (const line of createInterface({ input: process.stdin })) {
   const field = (c) => parts.find((p) => p[0] === c)?.slice(1) ?? '';
   if (id[0] === 'w') {
     const coords = [];
+    const nodes = [];
     for (const n of field('N').split(',')) {
-      const m = /x(-?[\d.]+)y(-?[\d.]+)/.exec(n);
-      if (m) coords.push([+m[1], +m[2]]);
+      const m = /^n(\d+)x(-?[\d.]+)y(-?[\d.]+)/.exec(n);
+      if (m) {
+        nodes.push(m[1]);
+        coords.push([+m[2], +m[3]]);
+      }
     }
-    if (coords.length >= 2) ways.set(id.slice(1), { tags: tagsOf(field('T')), coords });
+    if (coords.length >= 2) ways.set(id.slice(1), { tags: tagsOf(field('T')), coords, nodes });
   } else if (id[0] === 'r') {
     const members = field('M')
       .split(',')
@@ -82,8 +87,10 @@ function lengthKm(c) {
   }
   return m / 1000;
 }
+// Siempre se redondea, también los tramos de dos puntos: si no, dos tramos que comparten un nodo en OSM quedan a medio metro y no empalman.
+const round5 = ([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5];
 function simplify(c, tolM = 8) {
-  if (c.length <= 2) return c;
+  if (c.length <= 2) return c.map(round5);
   const k = Math.cos(c[0][1] * rad) * rad * R;
   const p = c.map(([x, y]) => [x * k, y * rad * R]);
   const keep = new Uint8Array(c.length);
@@ -108,7 +115,7 @@ function simplify(c, tolM = 8) {
       stack.push([a, bi], [bi, b]);
     }
   }
-  return c.filter((_, i) => keep[i]).map(([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]);
+  return c.filter((_, i) => keep[i]).map(round5);
 }
 
 /** Operadores públicos (parques nacionales y provinciales, municipios): indicio de sendero oficial. */
@@ -145,27 +152,134 @@ function feature(name, tags, wayIds, kind, id) {
 const URBAN = /aer[oó]bic|bicisenda|ciclov[ií]a|ciclorruta|acceso a (la )?playa|playa p[uú]blica|^bajada\b|costanera|plaza|skate|pista de/i;
 const urbanNoise = (p) => p.k === 'path' && !p.sac && !p.vis && ((p.n && URBAN.test(p.n)) || p.km < 0.3);
 
-// 3. Rutas primero (se llevan sus tramos); el resto de los tramos se agrupa por nombre en celdas de 0,1° (dos «Sendero 1» lejanos no se unen).
+// 3. Agrupado.
+// - Las rutas (relaciones) se llevan sus tramos.
+// - Los demás tramos con nombre se agrupan por CONEXIÓN (comparten un nodo) y mismo nombre sin tildes ni mayúsculas («Cajon del Azul» =
+//   «Cajón del Azul»); dos partes del mismo nombre separadas por menos de GAP_M también se unen (un hueco en OSM).
+// - Los path SIN nombre entran solo si se conectan (de a uno o en cadena) con un sendero: son los que unen un sendero con otro, con un
+//   refugio o con un camino. Si una cadena de ellos toca un solo sendero con nombre, pasa a ser parte de ese sendero (el tramo del medio
+//   sin nombre ya no lo corta); si toca varios o ninguno, queda como sendero sin nombre.
+// - Lo suelto sin nombre ni dificultad que no se conecta con nada no entra (urbanNoise).
+const GAP_M = 300; // el mismo hueco que la app cruza al seguir un sendero (BRIDGE_M en app/src/modules/maps/trailRoute.ts)
+// «Sendero Cabeza del Indio» = «Cabeza del Indio»: sin la palabra genérica del principio.
+const norm = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/^(sendero|senda|picada|huella|trilha|trail|path) (a |al |de |del )?/, '');
+const isPath = (w) => w.tags.highway === 'path';
+const named = (w) => !!(w.tags.name || w.tags.operator);
+const mountain = (w) => !!(SAC[w.tags.sac_scale] || VIS[w.tags.trail_visibility]);
+
 const features = [];
 const used = new Set();
+for (const r of rels) for (const id of r.members) used.add(id);
+
+// Semillas: tramos de rutas, path con nombre (que no sea ruido de ciudad) y senderos de montaña. Conectores: path sin nombre.
+const seed = new Set([...used].filter((id) => ways.has(id)));
+const connector = new Set();
+for (const [id, w] of ways) {
+  if (used.has(id)) continue;
+  if (mountain(w) || (isPath(w) && named(w) && !(w.tags.name && URBAN.test(w.tags.name)))) seed.add(id);
+  else if (isPath(w) && !named(w)) connector.add(id);
+}
+const byNode = new Map();
+for (const [id, w] of ways) for (const n of w.nodes) byNode.set(n, [...(byNode.get(n) ?? []), id]);
+const neighbors = (id) => new Set(ways.get(id).nodes.flatMap((n) => byNode.get(n) ?? []).filter((x) => x !== id));
+
+// Conectores alcanzables desde una semilla (en cadena).
+const reach = new Set();
+const queue = [...seed];
+while (queue.length) {
+  const id = queue.pop();
+  for (const nb of neighbors(id)) if (connector.has(nb) && !reach.has(nb)) {
+    reach.add(nb);
+    queue.push(nb);
+  }
+}
+
+// Unión de conjuntos sobre los tramos que no son de una ruta.
+const parent = new Map();
+const find = (x) => {
+  while (parent.get(x) !== x) {
+    parent.set(x, parent.get(parent.get(x)));
+    x = parent.get(x);
+  }
+  return x;
+};
+const union = (a, b) => parent.set(find(a), find(b));
+const loose = [...seed].filter((id) => !used.has(id)).concat([...reach]);
+for (const id of loose) parent.set(id, id);
+const nameOf = (id) => (ways.get(id).tags.name ? norm(ways.get(id).tags.name) : null);
+// Con nombre: vecinos del mismo nombre.
+for (const id of loose) {
+  const n = nameOf(id);
+  if (!n) continue;
+  for (const nb of neighbors(id)) if (parent.has(nb) && nameOf(nb) === n) union(id, nb);
+}
+// Mismo nombre separado por un hueco chico.
+const ends = new Map();
+for (const id of loose) {
+  const n = nameOf(id);
+  if (!n) continue;
+  const c = ways.get(id).coords;
+  ends.set(n, [...(ends.get(n) ?? []), [id, c[0]], [id, c[c.length - 1]]]);
+}
+const gapM = (a, b) => Math.hypot((a[0] - b[0]) * rad * Math.cos(a[1] * rad), (a[1] - b[1]) * rad) * R;
+for (const list of ends.values())
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (list[i][0] !== list[j][0] && gapM(list[i][1], list[j][1]) <= GAP_M) union(list[i][0], list[j][0]);
+// Conectores: primero las cadenas entre sí; después, cada cadena que toca un solo nombre se suma a ese sendero.
+for (const id of reach) for (const nb of neighbors(id)) if (reach.has(nb)) union(id, nb);
+const chains = new Map();
+for (const id of reach) chains.set(find(id), [...(chains.get(find(id)) ?? []), id]);
+for (const ids of chains.values()) {
+  const names = new Map();
+  for (const id of ids) for (const nb of neighbors(id)) if (parent.has(nb) && nameOf(nb)) names.set(nameOf(nb), nb);
+  if (names.size === 1) union(ids[0], [...names.values()][0]);
+}
+
+const groups = new Map();
+for (const id of loose) groups.set(find(id), [...(groups.get(find(id)) ?? []), id]);
+// Un grupo con el mismo nombre que una ruta y pegado a ella (comparte un nodo o queda a menos de GAP_M de una punta) es parte de esa ruta
+// que no está cargada en la relación de OSM: se le suma (si no, el mapa muestra dos «Cajón del Azul» uno al lado del otro).
+const relByName = new Map();
+for (const r of rels) {
+  const n = r.tags.name ? norm(r.tags.name) : null;
+  if (n) relByName.set(n, [...(relByName.get(n) ?? []), r]);
+}
+const touches = (ids, r) => {
+  const mem = new Set(r.members.filter((id) => ways.has(id)));
+  if (ids.some((id) => [...neighbors(id)].some((nb) => mem.has(nb)))) return true;
+  const endsOf = (id) => [ways.get(id).coords[0], ways.get(id).coords.at(-1)];
+  const relPts = [...mem].flatMap((id) => ways.get(id).coords);
+  return ids.some((id) => endsOf(id).some((e) => relPts.some((p) => gapM(e, p) <= GAP_M)));
+};
+for (const [root, ids] of groups) {
+  const counts = new Map();
+  for (const id of ids) if (nameOf(id)) counts.set(nameOf(id), (counts.get(nameOf(id)) ?? 0) + 1);
+  const n = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const r = n && relByName.get(n)?.find((r) => touches(ids, r));
+  if (!r) continue;
+  r.members.push(...ids);
+  groups.delete(root);
+}
 for (const r of rels) {
   const f = feature(r.tags.name ?? r.tags.ref, r.tags, r.members, 'route', `r${r.id}`);
+  if (f) features.push(f);
+}
+for (const ids of groups.values()) {
+  // El nombre del grupo: el más repetido entre sus tramos (tal como está escrito en OSM).
+  const counts = new Map();
+  for (const id of ids) if (ways.get(id).tags.name) counts.set(ways.get(id).tags.name, (counts.get(ways.get(id).tags.name) ?? 0) + 1);
+  const name = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const f = feature(name, {}, ids, 'path', `w${ids.slice().sort()[0]}`);
   if (!f) continue;
-  features.push(f);
-  for (const id of r.members) used.add(id);
-}
-const groups = new Map();
-for (const [id, wy] of ways) {
-  if (used.has(id)) continue;
-  const [x, y] = wy.coords[0];
-  const key = wy.tags.name ? `${wy.tags.name}|${Math.floor(x * 10)}|${Math.floor(y * 10)}` : `#${id}`;
-  groups.set(key, [...(groups.get(key) ?? []), id]);
-}
-for (const [key, ids] of groups) {
-  const first = ways.get(ids[0]);
-  const f = feature(first.tags.name, {}, ids, 'path', `w${ids[0]}`);
-  if (f && !urbanNoise(f.properties)) features.push(f);
-  void key;
+  // Lo conectado a un sendero entra aunque sea corto y sin nombre; lo suelto, solo si no es ruido.
+  const connected = ids.some((id) => reach.has(id)) || ids.some((id) => [...neighbors(id)].some((nb) => seed.has(nb) && !ids.includes(nb)));
+  if (connected || !urbanNoise(f.properties)) features.push(f);
 }
 
 const fc = {

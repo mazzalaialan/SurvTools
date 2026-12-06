@@ -132,9 +132,10 @@ export function MapsPage() {
     setTrailBusy(true);
     try {
       const existing = [...useTracks.getState().tracks.values()].find((x) => x.link === osmLink(p.id));
-      const { track, branches } = await trackFromTrail(f, t('trails.unnamed'), existing);
-      // De dónde salió y, si tiene ramales, que se sigue el tramo continuo más largo (queda en la ficha del track).
-      const desc = [t('trails.trackDesc', { credit: TRAILS_CREDIT }), branches ? t('trails.branches', { count: branches }) : ''].filter(Boolean).join(' ');
+      const { track, leftOutKm } = await trackFromTrail(f, t('trails.unnamed'), existing);
+      // De dónde salió y, si quedaron ramales afuera (más de 300 m), que se sigue el recorrido continuo más largo (queda en la ficha del track).
+      const km = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(leftOutKm);
+      const desc = [t('trails.trackDesc', { credit: TRAILS_CREDIT }), leftOutKm >= 0.3 ? t('trails.branches', { km }) : ''].filter(Boolean).join(' ');
       await useTracks.getState().saveTrack({ ...track, desc });
       navigate(`/orientation/tracks/${track.id}/follow`);
     } finally {
