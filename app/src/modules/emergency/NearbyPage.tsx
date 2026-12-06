@@ -13,7 +13,7 @@ const EMPTY_DATA: EmergencyData = { sources: { fire: '', police: '', health: '',
 import { useSettings } from '@/core/settings/settings';
 import { fetchOsmNearby } from './osm';
 import { NAUTICAL_IDS, nauticalIdOf, type NauticalId } from './nautical';
-import { formatDistance, KindIcon, MapLink, ParkRadioList, PhoneActions } from './parts';
+import { formatDistance, KindIcon, MapLink, OsmReportLink, ParkRadioList, PhoneActions } from './parts';
 import { useContacts } from './store';
 import { dutyItems, dutyNow, loadDuty, schemeAt, type DutyData } from './pharmacyDuty';
 import { PharmacyDuty } from './PharmacyDuty';
@@ -356,6 +356,7 @@ export function NearbyPage() {
                 {p.h24 && !p.cnes && <span className="list-sub" data-testid="nearby-h24">{t('emergency.h24Osm')}</span>}
                 {p.fuels && <span className="list-sub">{fuelList(p)}</span>}
                 <MapLink address={p.address} lat={p.lat} lon={p.lon} />
+                {p.source === 'osm' && <OsmReportLink lat={p.lat} lon={p.lon} />}
                 {p.extraPhones?.map((e) => (
                   <span key={e.phone} className="list-sub park-phone">
                     {e.label}: <PhoneActions phone={e.phone} />

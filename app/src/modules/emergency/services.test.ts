@@ -2,12 +2,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { mergeNearby, nearestPerKind } from './data';
 import { is24h, osmFuels, osmKind, parseNearby } from './osm';
+import { osmNoteUrl } from './parts';
 import { SERVICE_CATEGORIES, serviceNearby, type ServiceData } from './services';
 
 const path = (file: string) => new URL(`../../../public/data/${file}`, import.meta.url);
 const file = (category: string, cc: string) => JSON.parse(readFileSync(path(`${category}-${cc}.json`), 'utf8')) as ServiceData;
 
 describe('servicios (estaciones, farmacias, agua, refugios…)', () => {
+  it('«Reportar un error» abre la nota de OpenStreetMap centrada en el lugar', () => {
+    expect(osmNoteUrl(-34.58818, -58.62626)).toBe('https://www.openstreetmap.org/note/new#map=19/-34.58818/-58.62626');
+  });
+
   it('farmacias abiertas las 24 horas según OpenStreetMap: en vivo, en el archivo y al juntarlas', () => {
     expect(is24h('24/7')).toBe(true);
     expect(is24h(' 24/7 ')).toBe(true);

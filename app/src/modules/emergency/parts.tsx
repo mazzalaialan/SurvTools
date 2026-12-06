@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Dialog } from '@/ui/Dialog';
 import { useCapabilities } from '@/core/capabilities/capabilities';
-import { Anchor, Check, Banknote, Copy, Disc3, Droplet, ExternalLink, Flame, Fuel, Pill, Tent, Wrench, Zap, HeartPulse, Hospital, LifeBuoy, Map as MapIcon, MapPinned, Navigation, PawPrint, Phone, Radio, Shield, ShieldPlus, Stethoscope, type LucideIcon } from 'lucide-react';
+import { Anchor, Check, Banknote, Copy, Disc3, Droplet, ExternalLink, Flag, Flame, Fuel, Pill, Tent, Wrench, Zap, HeartPulse, Hospital, LifeBuoy, Map as MapIcon, MapPinned, Navigation, PawPrint, Phone, Radio, Shield, ShieldPlus, Stethoscope, type LucideIcon } from 'lucide-react';
 import type { ContactKind } from '@/core/model/types';
 import { dialable, mapsUrl } from './national';
 import type { ParkRadio } from './data';
@@ -78,6 +78,19 @@ export function PhoneActions({ phone, testId }: { phone: string; testId?: string
  * abre un cuadro con las opciones: verlo acá en el mapa o en la brújula 3D de VikArg (también sin
  * conexión), Google Maps o la app de mapas que elijas.
  */
+/** Formulario de notas de OpenStreetMap centrado en el lugar: cualquiera deja ahí «cerró», «se mudó», «el teléfono está mal», sin cuenta. */
+export const osmNoteUrl = (lat: number, lon: number): string => `https://www.openstreetmap.org/note/new#map=19/${lat.toFixed(5)}/${lon.toFixed(5)}`;
+
+/** «Reportar un error» en los lugares que vienen de OpenStreetMap: el arreglo se hace en OSM y le llega a la app con los datos siguientes. */
+export function OsmReportLink({ lat, lon }: { lat: number; lon: number }) {
+  const { t } = useTranslation();
+  return (
+    <a className="map-link" href={osmNoteUrl(lat, lon)} target="_blank" rel="noreferrer" title={t('emergency.osmReportTitle')} data-testid="osm-report">
+      <Flag size={14} aria-hidden /> {t('emergency.osmReport')}
+    </a>
+  );
+}
+
 export function MapLink({ address, lat, lon }: { address: string; lat: number | null; lon: number | null }) {
   const { t } = useTranslation();
   const caps = useCapabilities((c) => c.caps);

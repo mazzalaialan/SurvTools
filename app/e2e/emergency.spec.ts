@@ -507,6 +507,8 @@ test('buscar cercanos: farmacias de turno de Rosario: el turno del día calculad
   await expect(page.getByTestId('pharmacy-duty-list')).toContainText('Abierta las 24 horas');
   await expect(page.getByTestId('pharmacy-duty-source')).toContainText('Colegio de Farmacéuticos de Santa Fe');
   await expect(page.getByTestId('pharmacy-duty-source')).toContainText('llamá antes de ir');
+  // Las farmacias de OpenStreetMap de la lista llevan «Reportar un error», que abre la nota de OSM en ese lugar.
+  await expect(page.getByTestId('nearby-list').getByTestId('osm-report').first()).toHaveAttribute('href', /^https:\/\/www\.openstreetmap\.org\/note\/new#map=19\/-32\.\d{5}\/-60\.\d{5}$/);
   // En el mapa van junto con las demás farmacias.
   await page.getByTestId('nearby-map-toggle').click();
   await expect(page.getByTestId('nearby-map')).toBeVisible();
