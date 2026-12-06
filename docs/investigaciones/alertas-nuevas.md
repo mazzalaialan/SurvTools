@@ -20,7 +20,7 @@ Sismos chicos del IGP: **no** (no interesan). Erupciones y terremotos **ya se av
 
 **Etapa 1 hecha (2026-12-06): tsunami del PTWC**, solo aviso push (servidor y texto del aviso en la app; detalle en `docs/SERVIDOR.md` y `docs/FUENTES-DE-DATOS.md`). Sin capa en el mapa todavía.
 
-**Etapa 2a hecha (2026-12-06): tormentas solares del SWPC, aviso push** (G3+ en curso o pronosticada, R3+ en curso; uno por dispositivo). Sigue la 2b: Kp y escalas G, S y R en Meteo y Radio.
+**Etapa 2a hecha (2026-12-06): tormentas solares del SWPC, aviso push** (G3+ en curso o pronosticada, R3+ en curso; uno por dispositivo). **Etapa 2b hecha (2026-12-06):** tarjeta «Clima espacial» en Meteo y en Radio (Kp observado y máximo pronosticado, G, S y R con su efecto, probabilidades de mañana y consejo con G3 o R3 o más), pedida directo al SWPC (CORS abierto) y guardada para verla sin conexión. Sigue la etapa 3: humo (HMS).
 
 Las fuentes que ya teníamos no se repiten acá: alertas CAP del SMN, la DMC, INUMET e INMET, SENAMHI Bolivia, SIGMET, USGS, GDACS, volcanes, rayos, radar, focos de calor, ríos, mareas, oleaje, cianobacterias, bacterias fecales, dengue y marea roja de Chubut. El ozono y el UV están en `ozono.md`.
 

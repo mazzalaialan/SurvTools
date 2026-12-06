@@ -2,6 +2,11 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+
+## Del RELEVO (sacado el 2026-12-06)
+
+- **Entró en la 0.145.0:** Chile en Fauna, salud, fuego y datos del servidor por país, especies compartidas y el arreglo del IAT. **Falta:** temporadas de fuego de Brasil, SERFOR/SERNANP, el teléfono de RETOXBOL, los nombres bolivianos de las serpientes y la fuente del CNTox.
+
 ## Capa de ozono en el mapa del clima (idea del dueño, 2026-12-04)
 
 Pedido: revisar si se puede sumar al mapa del clima una capa con el agujero de la capa de ozono, de alguna fuente disponible. Interesa sobre todo en Patagonia y Tierra del Fuego en primavera (septiembre a noviembre), cuando el agujero antártico llega a veces al sur del continente y sube el índice UV. Hay que mirar qué fuentes hay, con su licencia, formato (WMS, mosaicos, NetCDF), resolución, frecuencia y si sirve sin red una vez bajado. La regla de siempre: anotar fuente, licencia y fecha, y que la capa sea opcional. Investigado el 2026-12-04: ver `docs/investigaciones/ozono.md` (fuentes, recomendación y plan por etapas). Junto con eso se relevaron alertas nuevas: `docs/investigaciones/alertas-nuevas.md`.

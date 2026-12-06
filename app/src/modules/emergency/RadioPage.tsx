@@ -19,6 +19,7 @@ import { DismissNoticeButton, Notice, useNotice } from '@/ui/Notice';
 import { useOnline } from '@/core/useOnline';
 import { nearestFm, streamSource, streamUrl } from './radioListen';
 import { PhoneRadioBlock, StreamButton, useStreamPlayer } from './ListenControls';
+import { SpaceWeatherCard } from '@/modules/weather/SpaceWeatherCard';
 
 /**
  * Radio en una emergencia: la emisora de Radio Nacional más cercana (para
@@ -276,6 +277,9 @@ export function RadioPage() {
       <BrazilRadioSection place={place} />
 
       <RepeatersSection place={place} country={country} />
+
+      {/* La HF es lo primero que cortan las tormentas solares. */}
+      <SpaceWeatherCard testId="radio-space-weather" />
 
       <HamSection country={country} />
 

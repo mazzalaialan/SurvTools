@@ -14,6 +14,7 @@ import { cachedForecast, placeKey, storeForecast } from './cache';
 import { RAIN_MM_PER_SLOT, rainOutlook, type RainSlot } from './nowcast';
 import { HERE_ID, useRainWatch } from './rainWatch';
 import { PressureAlerts } from './PressureAlerts';
+import { SpaceWeatherCard } from './SpaceWeatherCard';
 import { fetchForecast, HOURLY_DETAIL_DAYS, mmToInch, placeNow, RELIABLE_DAYS, skyOf, warningsOf, WeatherError, type Forecast } from './forecast';
 import { pressureLevel } from './levels';
 import { DayHoursDialog, DayList, DayPeriodsDialog, HourStripItem, Lvl, SkyIcon, useUnits, WindArrow, type Units } from './parts';
@@ -188,6 +189,9 @@ export function WeatherPage() {
           <p className="hint">{t('weather.source', { place: place.label })}</p>
         </>
       )}
+
+      {/* No depende del lugar: se ve aunque no haya uno elegido. */}
+      <SpaceWeatherCard />
 
       {/* Se configura una vez: queda plegado para que la pantalla muestre primero el pronóstico. */}
       <details className="more-options" data-testid="weather-alerts">

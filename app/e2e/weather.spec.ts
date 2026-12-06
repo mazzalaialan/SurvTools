@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 // La copia propia de Open-Meteo del servidor no entra en las pruebas: 404 = «no está ahí», y la app pasa al servicio simulado de abajo.
 test.beforeEach(async ({ context }) => {
   await context.route(/\/api\/om\//, (route) => route.fulfill({ status: 404, json: { error: 'sin copia propia' } }));
+  // El clima espacial va directo a la NOAA: fuera de su propia prueba, sin red (la tarjeta queda en «sin datos»).
+  await context.route('https://services.swpc.noaa.gov/**', (route) => route.abort());
 });
 
 const PASSWORD = 'prueba-segura-123';
@@ -171,7 +173,7 @@ test('clima: descarga, avisos, y sin conexión muestra lo guardado', async ({ pa
 
   // Sin conexión: queda lo guardado y avisa al intentar actualizar.
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'Actualizar' }).click();
+  await page.getByRole('button', { name: 'Actualizar', exact: true }).click();
   await expect(page.getByText('Sin conexión: el pronóstico se descarga cuando haya internet. Se muestra el último pronóstico guardado.')).toBeVisible();
   await expect(page.getByTestId('weather-temp')).toHaveText('21°');
   await context.setOffline(false);
@@ -244,4 +246,65 @@ test('aviso de lluvia por waypoint, activado desde su ficha', async ({ page, con
 
   // Con la app cerrada avisa el servidor: sin notificaciones registradas, se indica cómo activarlo.
   await expect(page.getByTestId('rain-background-hint')).toHaveText(/configurá el servidor y activá las notificaciones/);
+});
+
+test('clima espacial: Kp y escalas G, S y R en Meteo y en Radio, y sin conexión lo guardado', async ({ page, context }) => {
+  // Forma real de products/noaa-scales.json y del pronóstico de Kp del SWPC (app/src/modules/weather/fixtures/swpc-*.sample.json), con una tormenta G4 y un apagón R3.
+  const day = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+  const scales = {
+    '-1': { DateStamp: day(-1), TimeStamp: '02:47:00', R: { Scale: '0', Text: 'none', MinorProb: null, MajorProb: null }, S: { Scale: '0', Text: 'none', Prob: null }, G: { Scale: '2', Text: 'moderate' } },
+    '0': { DateStamp: day(0), TimeStamp: '02:47:00', R: { Scale: '3', Text: 'strong', MinorProb: null, MajorProb: null }, S: { Scale: '1', Text: 'minor', Prob: null }, G: { Scale: '4', Text: 'severe' } },
+    '1': { DateStamp: day(1), TimeStamp: '00:00:00', R: { Scale: null, Text: null, MinorProb: '60', MajorProb: '25' }, S: { Scale: null, Text: null, Prob: '15' }, G: { Scale: '3', Text: 'strong' } },
+  };
+  const iso = (h: number) => new Date(Math.floor(Date.now() / 10_800_000) * 10_800_000 + h * 3_600_000).toISOString().slice(0, 19);
+  const kp = [
+    { time_tag: iso(-6), kp: 6.33, observed: 'observed', noaa_scale: 'G2' },
+    { time_tag: iso(-3), kp: 8.0, observed: 'observed', noaa_scale: 'G4' },
+    { time_tag: iso(3), kp: 7.33, observed: 'predicted', noaa_scale: 'G3' },
+    { time_tag: iso(6), kp: 5.0, observed: 'predicted', noaa_scale: 'G1' },
+  ];
+  let requests = 0;
+  await context.route('https://services.swpc.noaa.gov/products/**', async (route) => {
+    requests++;
+    await route.fulfill({ json: route.request().url().includes('noaa-scales') ? scales : kp, headers: { 'access-control-allow-origin': '*' } });
+  });
+
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+
+  await page.goto('/#/weather/forecast');
+  const card = page.getByTestId('space-weather');
+  await expect(card.getByRole('heading', { name: 'Clima espacial (tormentas solares)' })).toBeVisible();
+  await expect(page.getByTestId('space-weather-kp')).toContainText('Kp 8');
+  await expect(page.getByTestId('space-weather-g')).toHaveText('G4 · severa');
+  await expect(page.getByTestId('space-weather-g')).toHaveAttribute('data-scale', '6');
+  await expect(page.getByTestId('space-weather-r')).toHaveAttribute('data-scale', '5');
+  await expect(page.getByTestId('space-weather-r')).toHaveText('R3 · fuerte');
+  await expect(page.getByTestId('space-weather-s')).toHaveText('S1 · menor');
+  await expect(card.getByText(/Kp máximo pronosticado: 7,3 \(G3\)/)).toBeVisible();
+  await expect(card.getByText('Mañana: 60 % de apagón de radio menor (R1-R2), 25 % de uno fuerte (R3 o más) y 15 % de tormenta de radiación.')).toBeVisible();
+  await expect(card.getByText(/no confíes solo en el GPS/)).toBeVisible();
+  await expect(card.getByText(/SWPC, NOAA/)).toBeVisible();
+  await card.screenshot({ path: `e2e-results/screens/${test.info().project.name}-16c-space-weather.png` });
+  expect(requests).toBe(2);
+
+  // En Radio, la misma lectura guardada (reciente: no se vuelve a pedir).
+  await page.goto('/#/first-aid/radio');
+  await expect(page.getByTestId('radio-space-weather-g')).toHaveText('G4 · severa');
+  expect(requests).toBe(2);
+
+  // Sin conexión: queda lo guardado y avisa al intentar actualizar.
+  // Una ruta simulada contesta aunque el contexto esté sin conexión: se corta a mano.
+  await context.unroute('https://services.swpc.noaa.gov/products/**');
+  await context.route('https://services.swpc.noaa.gov/products/**', (route) => route.abort());
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Actualizar el clima espacial' }).click();
+  await expect(page.getByTestId('radio-space-weather').getByText('Sin conexión o sin respuesta: se ve la última lectura guardada.')).toBeVisible();
+  await expect(page.getByTestId('radio-space-weather-r')).toHaveText('R3 · fuerte');
+  await context.setOffline(false);
 });

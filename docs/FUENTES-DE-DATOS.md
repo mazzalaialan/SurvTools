@@ -241,6 +241,7 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Fuente:** escalas G, S y R del Space Weather Prediction Center en `https://services.swpc.noaa.gov/products/noaa-scales.json` (1 KB; "-1" ayer, "0" ahora, "1" a "3" los próximos días: G con escala pronosticada, R y S solo con probabilidades). Índice Kp en `products/noaa-planetary-k-index-forecast.json` (observado y pronosticado cada 3 h, con la escala G en `noaa_scale`). Sin clave, sin anti-bot y con CORS abierto (`access-control-allow-origin: *`, probado el 2026-12-06).
 - **Licencia:** producto del Gobierno de EE. UU. (dominio público de hecho; sin texto explícito). Crédito: «NOAA Space Weather Prediction Center (SWPC)». Sigue en la copia paga.
 - **Uso:** el servidor avisa por push con G3 o más (en curso o pronosticada) o R3 o más; no depende del lugar. Muestra real (día tranquilo) en `server/test/fixtures/swpc-scales-2026-12-06.sample.json`. Es informativo, no oficial.
+- **En la app:** tarjeta «Clima espacial» en Meteo y Radio (`app/src/modules/weather/SpaceWeatherCard.tsx`), que pide los dos archivos directo a la NOAA (sin servidor propio) y guarda la última lectura cifrada para verla sin conexión.
 
 ## Tsunami: PTWC (NOAA), en uso desde el 2026-12-06
 
