@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { mergeSpecies } from './shared';
+import { commercialPhotos, mergeSpecies } from './shared';
 import { mergeFish, shellfishPhoto, type FishCountryPack } from '@/modules/fishing/fishing';
 import { mergePlants, type PlantsCountryPack } from '@/modules/plants/plants';
 import { mergeFungi, type FungiCountryPack } from '@/modules/fungi/fungi';
@@ -86,5 +86,33 @@ describe('especies compartidas: catálogo común y paquete del país', () => {
     expect(pack.general.length).toBeGreaterThan(5);
     expect('general' in data('fungi-especies.json')).toBe(false);
     expect(mergeFungi(data('fungi-especies.json').species, pack).species).toHaveLength(pack.species.length);
+  });
+});
+
+describe('fotos de licencia no comercial', () => {
+  const fish = { id: 'apanado', image: { file: 'apanado.webp', credit: 'A', license: 'CC BY-NC 4.0', url: 'u', nonCommercial: true, commercial: { file: 'apanado-libre.webp', credit: 'B', license: 'CC BY 4.0', url: 'v' } } };
+  const fishSinLibre = { id: 'cauque-maule', image: { file: 'cauque-maule.webp', credit: 'A', license: 'CC BY-NC 4.0', url: 'u', nonCommercial: true } };
+  const marisco = { id: 'loco', image: 'loco.webp', imageCredit: { author: 'A', license: 'CC BY-NC 4.0', nonCommercial: true }, commercialImage: { image: 'loco-libre.webp', imageCredit: { author: 'B', license: 'CC BY-SA 3.0' } } };
+  const libre = { id: 'trucha', image: { file: 'trucha.webp', credit: 'C', license: 'Dominio público', url: 'w' } };
+
+  it('en la app gratuita se usan tal cual', () => {
+    expect(commercialPhotos([fish, marisco, libre], false)).toEqual([fish, marisco, libre]);
+  });
+
+  it('en una copia paga van la foto libre anterior o ninguna', () => {
+    const [f, s, m, l] = commercialPhotos<Record<string, unknown>>([fish, fishSinLibre, marisco, libre], true) as [Record<string, unknown>, Record<string, unknown>, Record<string, unknown>, Record<string, unknown>];
+    expect(f.image).toEqual(fish.image.commercial);
+    expect('image' in s).toBe(false);
+    expect(m).toEqual({ id: 'loco', image: 'loco-libre.webp', imageCredit: { author: 'B', license: 'CC BY-SA 3.0' } });
+    expect(l).toBe(libre);
+  });
+
+  it('cada foto no comercial de los paquetes tiene su licencia NC y el archivo libre existe', () => {
+    const cat = JSON.parse(readFileSync('public/data/fish-especies.json', 'utf8')) as { species: { id: string; image?: { file: string; license: string; nonCommercial?: boolean; commercial?: { file: string } } }[] };
+    for (const s of cat.species) {
+      if (!s.image) continue;
+      expect(s.image.nonCommercial === true, s.id).toBe(/NC/.test(s.image.license));
+      if (s.image.commercial) expect(existsSync(`public/fish/${s.image.commercial.file}`), s.id).toBe(true);
+    }
   });
 });

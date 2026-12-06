@@ -267,13 +267,20 @@ for (const [dir, file] of [['chile', 'fichas-nuevas.json'], ['chile', 'fichas-ma
       image = `${sp.id}.webp`;
     }
     const c = fotoCredits[sp.id];
+    // Foto de licencia no comercial (iNaturalist CC BY-NC): la app la cambia por la libre anterior (`libre`) en una copia paga.
+    let commercialImage;
+    if (c?.nonCommercial && c.libre && existsSync(join(work, dir, 'imagenes', c.libre.file))) {
+      copyFileSync(join(work, dir, 'imagenes', c.libre.file), join(imgOut, c.libre.file));
+      commercialImage = { image: c.libre.file, imageCredit: { author: c.libre.credit, license: c.libre.license, url: c.libre.url } };
+    }
     const { grupo, venenosa, mordedura, picadura, vector, marea_roja, foto: _fo, por_que: _p, caza: _c, monumento_natural: _m, fecha_ficha: _f, nota_identificacion: _n, ...rest } = sp;
     species.push({
       ...rest,
       group: grupo,
       ...(grupo === 'shellfish' && { fishLink: `/fishing/shellfish/${sp.id}`, redTide: marea_roja || undefined }),
       image,
-      imageCredit: c ? { author: c.credit, license: c.license, url: c.url } : undefined,
+      imageCredit: c ? { author: c.credit, license: c.license, url: c.url, ...(c.nonCommercial && { nonCommercial: true }) } : undefined,
+      ...(commercialImage && { commercialImage }),
       venomous: venenosa || undefined,
       bite: mordedura || picadura || undefined,
       vector: vector || undefined,

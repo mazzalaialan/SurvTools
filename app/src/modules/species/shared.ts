@@ -5,6 +5,7 @@
  * tools/lib/species-split.mjs; acá se vuelven a unir en la forma de siempre, así las pantallas no cambian.
  */
 import { loadDataFile } from '@/modules/emergency/dataFile';
+import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 
 /** Catálogo común de una sección. */
 export interface SpeciesCatalog<T> {
@@ -43,3 +44,33 @@ export function mergeSpecies<T extends { id: string }>(catalog: readonly T[], ow
 
 /** Lee un catálogo común (se baja la primera vez y queda guardado, como cualquier archivo de datos). */
 export const loadCatalog = <T>(file: string) => loadDataFile<SpeciesCatalog<T>>(file);
+
+/** Foto libre que reemplaza a una de licencia no comercial en una copia paga. */
+interface PhotoFallbacks {
+  /** Pesca: la foto con su crédito; `commercial` es la libre que se usa en una copia paga. */
+  image?: unknown;
+  /** Fauna (y los mariscos que comparte con Pesca): `imageCredit.nonCommercial` y la libre en `commercialImage`. */
+  imageCredit?: { nonCommercial?: boolean };
+  commercialImage?: { image: string; imageCredit: Record<string, unknown> };
+}
+
+/**
+ * Fotos con licencia no comercial (CC BY-NC, casi todas de iNaturalist): se usan mientras la app sea gratuita y sin publicidad
+ * (política de datos de CLAUDE.md). En una copia paga se cambian por la foto libre que había antes, si la hay, o se quitan.
+ */
+export function commercialPhotos<T>(list: T[], commercial: boolean = COMMERCIAL_BUILD): T[] {
+  if (!commercial) return list;
+  return list.map((sp) => {
+    const s = sp as T & PhotoFallbacks;
+    const img = s.image as { nonCommercial?: boolean; commercial?: unknown } | string | undefined;
+    if (img && typeof img === 'object' && img.nonCommercial) {
+      const { image: _i, ...rest } = s;
+      return (img.commercial ? { ...rest, image: img.commercial } : rest) as T;
+    }
+    if (s.imageCredit?.nonCommercial) {
+      const { image: _i, imageCredit: _c, commercialImage, ...rest } = s;
+      return (commercialImage ? { ...rest, image: commercialImage.image, imageCredit: commercialImage.imageCredit } : rest) as T;
+    }
+    return sp;
+  });
+}

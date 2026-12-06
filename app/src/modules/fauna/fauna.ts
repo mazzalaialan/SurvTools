@@ -12,7 +12,7 @@
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
 import type { Country } from '@/core/settings/settings';
 import { limitsFile, locateIn, type LimitsData } from '@/modules/regions/limits';
-import { mergeSpecies, type OwnSpecies } from '@/modules/species/shared';
+import { commercialPhotos, mergeSpecies, type OwnSpecies } from '@/modules/species/shared';
 
 /** Estado de la norma de caza de la provincia (lo decide quien relevó las fuentes, en tools/fauna-data/status.json). */
 export type ProvinceStatus = 'vigente' | 'vieja' | 'prohibida' | 'sin-norma' | 'judicializada';
@@ -186,7 +186,7 @@ export const isCountryPack = (d: FaunaData | FaunaCountryPack): d is FaunaCountr
  * Las fuentes del país (p. ej. las del hábitat en Chile) se suman al final de las comunes.
  */
 export function mergeFauna(catalog: FaunaCatalog, pack: FaunaCountryPack, limits: LimitsData | null): FaunaData {
-  const species = mergeSpecies(catalog.species, pack.species as OwnSpecies[], { nested: ['estado_conservacion'], append: ['fuentes'] });
+  const species = commercialPhotos(mergeSpecies(catalog.species, pack.species as OwnSpecies[], { nested: ['estado_conservacion'], append: ['fuentes'] }));
   const depts = new Map((limits?.regions ?? []).map((r) => [r.name, r.depts]));
   const provinces = pack.provinces.map((p) => (depts.has(p.name) ? { ...p, departments: depts.get(p.name) } : p));
   return { version: pack.version, generatedAt: pack.generatedAt, provinces, species, presenceSource: pack.presenceSource };

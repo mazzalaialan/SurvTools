@@ -8,13 +8,19 @@
 import { COUNTRIES } from '@/core/settings/settings';
 import type { PackPhotoDir } from '@/core/storage/packPhotos';
 import { hasDataFile, loadDataFile, storedDate } from '@/modules/emergency/dataFile';
-import { isSplitPack, type SpeciesCatalog } from './shared';
+import { commercialPhotos, isSplitPack, type SpeciesCatalog } from './shared';
 
 type Photos = Partial<Record<PackPhotoDir, Set<string>>>;
 type Entry = { id: string; image?: string | { file?: string }; images?: { image: string }[] };
 
-/** Las fotos de una ficha: la principal (texto, o `{ file }` en Pesca) y las de sus partes (Plantas). */
-const photosOf = (sp: Entry): string[] => [typeof sp.image === 'string' ? sp.image : sp.image?.file, ...(sp.images ?? []).map((x) => x.image)].filter((x): x is string => !!x);
+/**
+ * Las fotos de una ficha: la principal (texto, o `{ file }` en Pesca) y las de sus partes (Plantas). En una copia paga, la libre en lugar
+ * de la de licencia no comercial (`commercialPhotos`).
+ */
+const photosOf = (entry: Entry): string[] => {
+  const sp = commercialPhotos([entry])[0] ?? entry;
+  return [typeof sp.image === 'string' ? sp.image : sp.image?.file, ...(sp.images ?? []).map((x) => x.image)].filter((x): x is string => !!x);
+};
 
 /** Una sección: el prefijo de sus paquetes, su carpeta de fotos y, en Pesca, los mariscos (con foto en la carpeta de Fauna). */
 const SECTIONS: { prefix: string; dir: PackPhotoDir }[] = [
@@ -59,7 +65,7 @@ async function readStored<T>(file: string): Promise<T | null> {
 /** Solo lo que hace falta para las fotos: los ids y las fotos de cada especie (no se guardan en memoria los tramos de pesca). */
 function slim(d: unknown): unknown {
   const x = d as { version?: number; catalog?: string; species?: Entry[]; shellfish?: { catalog?: string; species?: Entry[] } };
-  const pick = (l?: Entry[]) => l?.map((s) => ({ id: s.id, image: s.image, images: s.images?.map((i) => ({ image: i.image })) }));
+  const pick = (l?: Entry[]) => l && commercialPhotos(l).map((s) => ({ id: s.id, image: s.image, images: s.images?.map((i) => ({ image: i.image })) }));
   return { version: x.version, catalog: x.catalog, species: pick(x.species), shellfish: x.shellfish && { catalog: x.shellfish.catalog, species: pick(x.shellfish.species) } };
 }
 

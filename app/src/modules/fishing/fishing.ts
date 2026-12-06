@@ -1,5 +1,5 @@
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
-import { isSplitPack, loadCatalog, mergeSpecies, type OwnSpecies } from '@/modules/species/shared';
+import { commercialPhotos, isSplitPack, loadCatalog, mergeSpecies, type OwnSpecies } from '@/modules/species/shared';
 import type { Country } from '@/core/settings/settings';
 
 /**
@@ -36,7 +36,7 @@ export interface FishSpecies {
   bestSeason?: string;
   bestTime?: string;
   /** Imagen del pez (ilustración o foto con licencia libre, en `public/fish/`), con su crédito. */
-  image?: { file: string; credit: string; license: string; url: string };
+  image?: FishImage;
   /** Riesgo al manipularlo (dientes, púas, aguijón) y cómo agarrarlo. */
   danger?: { level?: string; text: string };
   /** Para una emergencia de supervivencia (cuando ya no rigen los reglamentos): carnadas naturales según lo que come y un consejo. */
@@ -282,12 +282,22 @@ export interface FishCountryPack extends Omit<FishData, 'species' | 'shellfish'>
 }
 
 /** Une el catálogo de peces, el de Fauna (para los mariscos) y el paquete del país en la forma de siempre. */
+/** Foto de un pez con su crédito. `nonCommercial`: licencia no comercial; en una copia paga va `commercial` (la libre) o ninguna. */
+export interface FishImage {
+  file: string;
+  credit: string;
+  license: string;
+  url: string;
+  nonCommercial?: boolean;
+  commercial?: Omit<FishImage, 'commercial' | 'nonCommercial'>;
+}
+
 export function mergeFish(fish: FishSpecies[], fauna: ShellfishSpecies[] | null, pack: FishCountryPack): FishData {
   const { catalog: _c, shellfish, species, ...rest } = pack;
-  const out: FishData = { ...rest, species: mergeSpecies(fish, species) };
+  const out: FishData = { ...rest, species: commercialPhotos(mergeSpecies(fish, species)) };
   if (shellfish) {
     const { catalog: _f, species: own, ...sh } = shellfish;
-    out.shellfish = { ...sh, species: mergeSpecies(fauna ?? [], own, { nested: ['estado_conservacion'] }) };
+    out.shellfish = { ...sh, species: commercialPhotos(mergeSpecies(fauna ?? [], own, { nested: ['estado_conservacion'] })) };
   }
   return out;
 }
@@ -314,7 +324,7 @@ export function loadFishData(country: Country): Promise<FishData | null> {
     p = (async () => {
       try {
         const d = await loadDataFile<FishData | FishCountryPack>(file);
-        if (!isSplitPack(d)) return d as FishData;
+        if (!isSplitPack(d)) return { ...(d as FishData), species: commercialPhotos((d as FishData).species) };
         const pack = d as FishCountryPack;
         const [fish, fauna] = await Promise.all([loadCatalog<FishSpecies>(pack.catalog), pack.shellfish ? loadCatalog<ShellfishSpecies>(pack.shellfish.catalog) : null]);
         return mergeFish(fish.species, fauna?.species ?? null, pack);

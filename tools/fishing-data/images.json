@@ -1,5 +1,5 @@
 {
- "_": "Imagen de cada pez (app/public/fish/<id>.webp, recortada y a 720 px desde el original). Validadas por vikarg-critico-dibujos el 2026-11-23; licencias confirmadas en Wikimedia Commons. Reemplazos del 2026-11-24 (perca, pejerrey, bagre blanco, pacú, raya) y nuevas (corvina, bagre negro, armado chancho, róbalo). Provisorias: corvina (en manos), armado chancho (pez muerto sobre juncos), virreyna (con otros peces alrededor). Especies del MAGyP sumadas el 2026-11-24 (anchoa de río … piraña). Provisorias: cucharon (en acuario, con otro pez atrás), chanchita (en una mano), lisa (grabado de una especie cercana), manduba (lámina de Ageneiosus militaris, con aletas rojas: buscar A. inermis gris), carpa herbívora (de tres cuartos, con la cola cortada). Peces de mar (2026-11-25): láminas antiguas de dominio público, Commons e iNaturalist con licencia libre; validadas por vikarg-critico-dibujos. Peces de Chile (2026-12-04, etapa 1 de docs/investigaciones/chile-pesca.md): Commons e iNaturalist con licencia libre, elegidas por los investigadores y revisadas en hoja de contacto; las marcadas «provisoria» conviene cambiarlas.",
+ "_": "Imagen de cada pez (app/public/fish/<id>.webp, recortada y a 720 px desde el original). Validadas por vikarg-critico-dibujos el 2026-11-23; licencias confirmadas en Wikimedia Commons. Reemplazos del 2026-11-24 (perca, pejerrey, bagre blanco, pacú, raya) y nuevas (corvina, bagre negro, armado chancho, róbalo). Provisorias: corvina (en manos), armado chancho (pez muerto sobre juncos), virreyna (con otros peces alrededor). Especies del MAGyP sumadas el 2026-11-24 (anchoa de río … piraña). Provisorias: cucharon (en acuario, con otro pez atrás), chanchita (en una mano), lisa (grabado de una especie cercana), manduba (lámina de Ageneiosus militaris, con aletas rojas: buscar A. inermis gris), carpa herbívora (de tres cuartos, con la cola cortada). Peces de mar (2026-11-25): láminas antiguas de dominio público, Commons e iNaturalist con licencia libre; validadas por vikarg-critico-dibujos. Peces de Chile (2026-12-04, etapa 1 de docs/investigaciones/chile-pesca.md): Commons e iNaturalist con licencia libre, elegidas por los investigadores y revisadas en hoja de contacto; las marcadas «provisoria» conviene cambiarlas. Chile, 2026-12-05 (etapa 9 de chile-pesca.md): 7 peces nuevos y 5 reemplazos; las de iNaturalist son CC BY-NC (`nonCommercial`) y, si había una foto libre antes, queda en `commercial` (<id>-libre.webp) para una copia paga.",
  "trucha-arcoiris": {
   "file": "trucha-arcoiris.webp",
   "credit": "Duane Raver, U.S. Fish and Wildlife Service (Wikimedia Commons)",
@@ -501,17 +501,31 @@
  },
  "lamprea-agua-dulce": {
   "file": "lamprea-agua-dulce.webp",
-  "credit": "Pablo Silva (iNaturalist) (iNaturalist)",
-  "license": "CC BY 4.0",
-  "url": "https://www.inaturalist.org/observations/339331369",
-  "note": "provisoria: Larva (ammocoete) en una bolsa con arena; identificación grado investigación en iNaturalist (https://www.inaturalist.org/observations/339331369). En Commons hay una foto de Memobig2 pero su descripción dice Geotria australis, así que no se usó."
+  "credit": "mjgarcia (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/259533489",
+  "nonCommercial": true,
+  "note": "Ejemplar entero con cinta métrica (reemplaza a la larva). Consultada el 2026-12-05; iNaturalist, grado research (1 identificación/es; taxón: Mordacia lapicida); fecha observación 2025-01-15; Avenida Torobayo, Valdivia, Región de Los Ríos, CL.",
+  "commercial": {
+   "file": "lamprea-agua-dulce-libre.webp",
+   "credit": "Pablo Silva (iNaturalist) (iNaturalist)",
+   "license": "CC BY 4.0",
+   "url": "https://www.inaturalist.org/observations/339331369"
+  }
  },
  "peladilla-taeniatus": {
   "file": "peladilla-taeniatus.webp",
-  "credit": "California Academy of Sciences (Wikimedia Commons)",
-  "license": "CC0 1.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Aplochiton_taeniatus.jpg",
-  "note": "provisoria: Tres ejemplares conservados de museo (CAS-ICH 97402) sobre fondo negro, con regla; trae una marca de agua de texto."
+  "credit": "Daniel Stange (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/152872444",
+  "nonCommercial": true,
+  "note": "Ejemplar vivo entero en mano (reemplaza a los ejemplares de museo). Consultada el 2026-12-05; iNaturalist, grado research (3 identificación/es; taxón: Aplochiton taeniatus); fecha observación 2019-09-27; Llanquihue, Los Lagos, Chile.",
+  "commercial": {
+   "file": "peladilla-taeniatus-libre.webp",
+   "credit": "California Academy of Sciences (Wikimedia Commons)",
+   "license": "CC0 1.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Aplochiton_taeniatus.jpg"
+  }
  },
  "peladilla-zebra": {
   "file": "peladilla-zebra.webp",
@@ -672,10 +686,17 @@
  },
  "pejerrey-de-mar-pacifico": {
   "file": "pejerrey-de-mar-pacifico.webp",
-  "credit": "Cristhoffer Rodríguez (iNaturalist, vía Wikimedia Commons) (Wikimedia Commons)",
-  "license": "CC BY 4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Odontesthes_regia_-_Cristhoffer_Rodr%C3%ADguez_-_756147120.jpeg",
-  "note": "provisoria: Pez entero, foto de campo en Chile. Alternativa en Commons: Odontesthes_regia.jpg (MaikolLobos, CC BY-SA 4.0)."
+  "credit": "gaston-fernandez (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/4950553",
+  "nonCommercial": true,
+  "note": "Ejemplar entero de costado (reemplaza a la foto submarina). Consultada el 2026-12-05; iNaturalist, grado research (3 identificación/es; taxón: Odontesthes regia); fecha observación 2017-01-14; lebu.",
+  "commercial": {
+   "file": "pejerrey-de-mar-pacifico-libre.webp",
+   "credit": "Cristhoffer Rodríguez (iNaturalist, vía Wikimedia Commons) (Wikimedia Commons)",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Odontesthes_regia_-_Cristhoffer_Rodr%C3%ADguez_-_756147120.jpeg"
+  }
  },
  "cabrilla-comun": {
   "file": "cabrilla-comun.webp",
@@ -685,10 +706,17 @@
  },
  "congrio-colorado": {
   "file": "congrio-colorado.webp",
-  "credit": "Javier Rubilar (Wikimedia Commons)",
-  "license": "CC BY-SA 2.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg",
-  "note": "provisoria: Varios ejemplares colgados en un mercado de Santiago, en vertical; no es un pez entero de costado pero se ve la forma y el color. No se encontró mejor foto libre."
+  "credit": "JUAN DANIEL CONCHA BAEZ (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/362493647",
+  "nonCommercial": true,
+  "note": "provisoria: tres congrios enteros en una mesa, encuadre cortado arriba (reemplaza a los colgados). Consultada el 2026-12-05; iNaturalist, grado research (5 identificación/es; taxón: Genypterus chilensis); fecha observación 2026-05-17; Biobío Region, CL.",
+  "commercial": {
+   "file": "congrio-colorado-libre.webp",
+   "credit": "Javier Rubilar (Wikimedia Commons)",
+   "license": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Genypterus_chilensis.jpg"
+  }
  },
  "jurel": {
   "file": "jurel.webp",
@@ -723,10 +751,17 @@
  },
  "apanado": {
   "file": "apanado.webp",
-  "credit": "Diego Almendras (iNaturalist, vía Wikimedia Commons) (Wikimedia Commons)",
-  "license": "CC BY 4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Hemilutjanus_macrophthalmos_177100168.jpg",
-  "note": "provisoria: Foto de campo 2048 x 1536 (no se revisó el encuadre en detalle)."
+  "credit": "Diego Almendras (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/278627093",
+  "nonCommercial": true,
+  "note": "Ejemplar entero sobre roca (reemplaza a la foto de cajón). Consultada el 2026-12-05; iNaturalist, grado research (3 identificación/es; taxón: Hemilutjanus macrophthalmos); fecha observación 2025-05-03; La Chimba, Antofagasta, Región de Antofagasta, CL.",
+  "commercial": {
+   "file": "apanado-libre.webp",
+   "credit": "Diego Almendras (iNaturalist, vía Wikimedia Commons) (Wikimedia Commons)",
+   "license": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Hemilutjanus_macrophthalmos_177100168.jpg"
+  }
  },
  "jerguilla": {
   "file": "jerguilla.webp",
@@ -769,5 +804,57 @@
   "credit": "Arratia y otros, PeerJ 5:e2991 (2017), fig. 4D (dibujo)",
   "license": "CC BY 4.0",
   "url": "https://doi.org/10.7717/peerj.2991"
+ },
+ "cauque-maule": {
+  "file": "cauque-maule.webp",
+  "credit": "Daniel Stange (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/243959655",
+  "nonCommercial": true,
+  "note": "Ejemplar entero en mano. Consultada el 2026-12-05; iNaturalist, grado research (1 identificación/es; taxón: Odontesthes mauleanum); fecha observación 2021-10-26; Osorno, CL-LL, CL."
+ },
+ "karachi-ascotanensis": {
+  "file": "karachi-ascotanensis.webp",
+  "credit": "josefwirth (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/36849531",
+  "nonCommercial": true,
+  "note": "provisoria: pez sobre arena en el agua, de Potosí (Bolivia); la especie vive también en el salar de Ascotán. Consultada el 2026-12-05; iNaturalist, grado research (2 identificación/es; taxón: Orestias ascotanensis); fecha observación 2019-10-12; Provinz Nor Lípez, Bolivien."
+ },
+ "pejerrey-semotilus": {
+  "file": "pejerrey-semotilus.webp",
+  "credit": "joseapme (iNaturalist)",
+  "license": "CC BY-NC 4.0",
+  "url": "https://www.inaturalist.org/observations/267562366",
+  "nonCommercial": true,
+  "note": "provisoria: ejemplar en mano, de Perú; tiene una marca de agua chica del celular. Consultada el 2026-12-05; iNaturalist, grado research (1 identificación/es; taxón: Basilichthys semotilus); fecha observación 2024-06-26; Zúñiga, Perú."
+ },
+ "karachi-chungarensis": {
+  "file": "karachi-chungarensis.webp",
+  "credit": "Alex Maile, University of Kansas Biodiversity Institute, colección de ictiología (KU 21655, vía GBIF)",
+  "license": "CC BY 4.0",
+  "url": "https://www.gbif.org/occurrence/657017652",
+  "note": "Paratipo fijado de museo, fondo blanco con escala. Consultada el 2026-12-05; Paratipo de museo (KU 21655), identificación taxonómica de la descripción original; Lago Chungará, cerca de la playa, 1986-05-01 (localidad tipo)."
+ },
+ "karachi-laucaensis": {
+  "file": "karachi-laucaensis.webp",
+  "credit": "Alex Maile, University of Kansas Biodiversity Institute, colección de ictiología (KU 19214, vía GBIF)",
+  "license": "CC BY 4.0",
+  "url": "https://www.gbif.org/occurrence/657013128",
+  "note": "Paratipo fijado de museo, fondo blanco con escala. Consultada el 2026-12-05; Paratipo de museo (KU 19214), identificación taxonómica de la descripción original; Río Lauca, altiplano chileno, 1979-11."
+ },
+ "karachi-parinacotensis": {
+  "file": "karachi-parinacotensis.webp",
+  "credit": "Alex Maile, University of Kansas Biodiversity Institute, colección de ictiología (KU 19212, vía GBIF)",
+  "license": "CC BY 4.0",
+  "url": "https://www.gbif.org/occurrence/657013124",
+  "note": "Paratipo fijado de museo, fondo blanco con escala. Consultada el 2026-12-05; Paratipo de museo (KU 19212), identificación taxonómica de la descripción original; Bofedales de Parinacota, altiplano chileno, 1979-11."
+ },
+ "bagrecito-chungaraensis": {
+  "file": "bagrecito-chungaraensis.webp",
+  "credit": "Alex Maile, University of Kansas Biodiversity Institute, colección de ictiología (KU 19218, vía GBIF)",
+  "license": "CC BY 4.0",
+  "url": "https://www.gbif.org/occurrence/657013136",
+  "note": "Paratipo fijado de museo, fondo blanco con escala. Consultada el 2026-12-05; Paratipo de museo (KU 19218), identificación taxonómica de la descripción original; Lago Chungará, vertiente de Mal Paso, 4500 m, 1979-11 (localidad tipo)."
  }
 }
