@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, X } from 'lucide-react';
 import { useSettings } from '@/core/settings/settings';
 import { formatDistance } from '@/core/units/units';
-import { boxOf, buildIndex, loadSearchItems, searchIndex, type SearchItem, type SearchResult } from './search';
+import { boxOf, buildIndex, groupResults, loadSearchItems, scoreIndex, type SearchItem, type SearchResult } from './search';
+import { searchStreets } from './streetSearch';
+import { loadStreetPack, storedStreetFiles, STREETS_UPDATED, type StreetPack } from './streets';
 
 interface Props {
   /** Desde dónde se ordena por distancia: el centro del mapa. */
@@ -24,6 +26,41 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
   const units = useSettings((s) => s.settings.units);
   const [q, setQ] = useState('');
   const [stored, setStored] = useState<SearchItem[] | null>(null);
+  // Calles y cruces de las provincias bajadas (etapa a2): se leen de a una (Buenos Aires pesa 13 MB) la primera vez que se escribe y se suman
+  // a los resultados a medida que están. `gen` sube cuando se baja o se borra una provincia: se vuelven a leer.
+  const [streets, setStreets] = useState<StreetPack[]>([]);
+  const [streetsLoading, setStreetsLoading] = useState(false);
+  const [gen, setGen] = useState(0);
+  const loadedGen = useRef(-1);
+  const liveGen = useRef(0);
+
+  useEffect(() => {
+    const again = () => setGen((g) => g + 1);
+    window.addEventListener(STREETS_UPDATED, again);
+    return () => {
+      window.removeEventListener(STREETS_UPDATED, again);
+      liveGen.current = -1; // desmontado: la carga en curso se descarta
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!q.trim() || loadedGen.current === gen) return;
+    loadedGen.current = gen;
+    liveGen.current = gen;
+    const alive = () => liveGen.current === gen;
+    setStreets([]);
+    void (async () => {
+      const files = await storedStreetFiles().catch(() => [] as string[]);
+      if (!alive()) return;
+      setStreetsLoading(files.length > 0);
+      for (const f of files) {
+        const pack = await loadStreetPack(f);
+        if (!alive()) return;
+        if (pack) setStreets((prev) => [...prev, pack]);
+      }
+      setStreetsLoading(false);
+    })();
+  }, [q, gen]);
 
   // El índice se arma la primera vez que se escribe (no al abrir el mapa: no hace falta leer los paquetes si no se busca).
   useEffect(() => {
@@ -47,7 +84,11 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
     return buildIndex([...own, ...stored]);
   }, [stored, waypoints, tracks]);
 
-  const results = useMemo(() => (index ? searchIndex(index, q, center) : []), [index, q, center]);
+  const and = t('mapSearch.and');
+  const results = useMemo(
+    () => (index ? groupResults([...scoreIndex(index, q, center), ...(streets.length ? searchStreets(streets, q, center, and) : [])]) : []),
+    [index, streets, q, center, and],
+  );
   const typing = q.trim().length >= 2;
 
   return (
@@ -73,8 +114,10 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
         <div className="map-search-results card" role="region" aria-label={t('mapSearch.results')}>
           {!index ? (
             <p className="hint" role="status">{t('mapSearch.loading')}</p>
-          ) : results.length === 0 ? (
+          ) : results.length === 0 && !streetsLoading ? (
             <p className="hint" role="status" data-testid={`${testId}-none`}>{t('mapSearch.none')}</p>
+          ) : results.length === 0 ? (
+            <p className="hint" role="status">{t('mapSearch.loadingStreets')}</p>
           ) : (
             <ul className="list" data-testid={`${testId}-list`}>
               {results.map((r, i) => (
@@ -103,6 +146,7 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
               ))}
             </ul>
           )}
+          {index && results.length > 0 && streetsLoading && <p className="hint" role="status">{t('mapSearch.loadingStreets')}</p>}
           <p className="hint map-search-credit">{t('mapSearch.credit')}</p>
         </div>
       )}

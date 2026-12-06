@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { expect, test, type Page } from '@playwright/test';
 import { waitForServiceWorker } from './serviceWorker';
+import { openContinent } from './countryPicker';
 
 // La copia propia de Open-Meteo del servidor no entra en las pruebas: 404 = «no está ahí», y la app pasa al servicio simulado de abajo.
 test.beforeEach(async ({ context }) => {
@@ -808,4 +809,77 @@ test('buscador del mapa sin conexión: localidades, senderos y waypoints de lo g
   // Algo que no está: lo dice, sin ir a buscarlo a la red.
   await input.fill('zzqq lugar inexistente');
   await expect(page.getByTestId('map-search-none')).toBeVisible();
+});
+
+test('calles y cruces: se baja una provincia en Ajustes → País y se busca sin conexión', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  const e5 = (x: number) => Math.round(x * 1e5);
+  // El servidor propio sirve la lista de provincias de Argentina y Mendoza (de juguete, con el formato de tools/osm-index/streets.mjs).
+  await context.route(`${SERVER}/api/data/streets-AR.json`, (route) =>
+    route.fulfill({
+      json: {
+        country: 'AR', osmDate: '2026-12-05', generatedAt: '2026-12-06', license: 'ODbL',
+        regions: [
+          { region: 'AR-C', name: 'Ciudad Autónoma de Buenos Aires', file: 'streets-AR-C.json', bytes: 628947 },
+          { region: 'AR-M', name: 'Mendoza', file: 'streets-AR-M.json', bytes: 1222515 },
+        ],
+      },
+    }),
+  );
+  await context.route(`${SERVER}/api/data/streets-AR-M.json`, (route) =>
+    route.fulfill({
+      json: {
+        country: 'AR', region: 'AR-M', regionName: 'Mendoza', generatedAt: '2026-12-06', osmDate: '2026-12-05', license: 'ODbL',
+        places: ['Mendoza', 'Godoy Cruz'],
+        names: ['San Martín', 'Belgrano'],
+        streets: [0, e5(-32.889), e5(-68.838), 0, 0, e5(-32.927), e5(-68.845), 1, 1, e5(-32.89), e5(-68.85), 0],
+        crossings: [1, 0, e5(-32.8895), e5(-68.8445), 0],
+      },
+    }),
+  );
+  await context.route(`${SERVER}/api/data/streets-CL.json`, (route) => route.fulfill({ status: 404, json: { error: 'not-found' } }));
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+
+  // Ajustes → País → Opcionales de Argentina → Calles y cruces: la lista de provincias con su peso; se baja Mendoza sola.
+  await page.goto('/#/settings');
+  await openContinent(page);
+  await page.getByTestId('country-extras-toggle-AR').click();
+  await expect(page.getByTestId('country-extra-streets-AR')).toHaveAttribute('data-state', 'missing');
+  await page.getByTestId('country-streets-toggle-AR').click();
+  await expect(page.getByTestId('country-part-AR-M')).toHaveAttribute('data-state', 'missing');
+  await expect(page.getByTestId('country-part-AR-M')).toContainText('1,2 MB');
+  await expect(page.getByText('licencia ODbL')).toBeVisible();
+  await page.getByTestId('country-part-get-AR-M').click();
+  await expect(page.getByTestId('country-part-AR-M')).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
+  await expect(page.getByTestId('country-part-AR-C')).toHaveAttribute('data-state', 'missing');
+  await expect(page.getByTestId('country-streets-toggle-AR')).toContainText('1/2');
+  await page.getByTestId('country-extras-AR').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-country-streets.png` });
+
+  // Sin conexión, en el mapa: la calle con su localidad y el cruce (escrito al revés que en el archivo).
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toContainText('zoom 12', { timeout: 15_000 });
+  await waitForServiceWorker(page);
+  await context.setOffline(true);
+  const input = page.getByTestId('map-search-input');
+  const items = page.getByTestId('map-search-item');
+  await input.fill('san martin, godoy cruz');
+  await expect(items.first()).toHaveAttribute('data-kind', 'street', { timeout: 15_000 });
+  await expect(items.first()).toContainText('San Martín');
+  await expect(items.first()).toContainText('Godoy Cruz, Mendoza');
+  await expect(items).toHaveCount(1);
+  await input.fill('Belgrano esquina San Martín');
+  await expect(items.first()).toHaveAttribute('data-kind', 'crossing');
+  await expect(items.first()).toContainText('Cruce');
+  await expect(items.first()).toContainText('Belgrano y San Martín');
+  await page.getByTestId('map-search-list').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-search-streets.png` });
+  await items.first().click();
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-found', 'Belgrano y San Martín');
+  await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 32°53′\d+(\.\d+)?″ S 68°50′\d+(\.\d+)?″ O · zoom 17$/, { timeout: 15_000 });
 });

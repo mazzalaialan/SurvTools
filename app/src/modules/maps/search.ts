@@ -17,10 +17,13 @@ import { loadTrails, type TrailProps } from './trails';
  * búsqueda, que tarda pocos milisegundos.
  */
 
-export type SearchKind = 'waypoint' | 'track' | 'place' | 'park' | 'trail' | 'shelter' | 'fire' | 'police' | 'health';
+export type SearchKind = 'waypoint' | 'track' | 'place' | 'street' | 'crossing' | 'park' | 'trail' | 'shelter' | 'fire' | 'police' | 'health';
 
-/** Orden de los grupos cuando empatan en calidad de coincidencia: lo propio primero, después lo que más se busca para ubicarse. */
-export const SEARCH_KINDS: SearchKind[] = ['waypoint', 'track', 'place', 'park', 'trail', 'shelter', 'fire', 'police', 'health'];
+/**
+ * Orden de los grupos cuando empatan en calidad de coincidencia: lo propio primero, después lo que más se busca para ubicarse. Las calles y
+ * los cruces (etapa a2) salen de las provincias bajadas aparte (streetSearch.ts).
+ */
+export const SEARCH_KINDS: SearchKind[] = ['waypoint', 'track', 'place', 'street', 'crossing', 'park', 'trail', 'shelter', 'fire', 'police', 'health'];
 
 /** Caja [sur, oeste, norte, este] de lo que ocupa (senderos, tracks y parques), para encuadrarlo entero. */
 export type Box = [number, number, number, number];
@@ -53,7 +56,7 @@ export interface SearchResult extends SearchItem {
 }
 
 const STOP = /^(de|del|la|las|los|el|y|e)$/;
-const wordsOf = (norm: string) => norm.split(' ').filter((w) => w && !STOP.test(w));
+export const wordsOf = (norm: string) => norm.split(' ').filter((w) => w && !STOP.test(w));
 
 export interface SearchIndex {
   items: Indexed[];
@@ -70,13 +73,17 @@ export function buildIndex(items: SearchItem[]): SearchIndex {
   return { items: out };
 }
 
-function scoreOf(it: Indexed, q: string, qWords: string[]): number {
-  if (it.norm === q || (qWords.length > 0 && it.words.join(' ') === qWords.join(' '))) return 0;
-  if (it.norm.startsWith(q)) return 1;
-  if (` ${it.norm} `.includes(` ${q}`)) return 2;
-  if (qWords.length && qWords.every((qw) => it.words.some((w) => w.startsWith(qw)))) return 3;
+/** Qué tan bien coincide un nombre ya normalizado (ver SearchResult.score); -1 si no coincide. */
+export function matchScore(norm: string, words: string[], q: string, qWords: string[]): number {
+  if (norm === q || (qWords.length > 0 && words.join(' ') === qWords.join(' '))) return 0;
+  if (norm.startsWith(q)) return 1;
+  if (` ${norm} `.includes(` ${q}`)) return 2;
+  if (qWords.length && qWords.every((qw) => words.some((w) => w.startsWith(qw)))) return 3;
   return -1;
 }
+
+/** Orden por distancia, estirada según lo floja que es la coincidencia (un nombre exacto va siempre primero). */
+export const rankOf = (score: number, distance: number) => (score === 0 ? -1 : distance * (1 + 0.5 * (score - 1)));
 
 /** Mismo nombre y mismo tipo a menos de esta distancia: es el mismo lugar repetido (Georef trae «Córdoba» dos veces, a 300 m). */
 const SAME_PLACE_M = 3000;
@@ -87,19 +94,33 @@ const SAME_PLACE_M = 3000;
  * SEARCH_KINDS.
  */
 export function searchIndex(index: SearchIndex, query: string, center: { lat: number; lon: number }, perKind = 5): SearchResult[] {
+  return groupResults(scoreIndex(index, query, center), perKind);
+}
+
+/** Todo lo del índice que coincide con lo buscado, sin agrupar ni recortar (para sumarle las calles antes de agrupar). */
+export function scoreIndex(index: SearchIndex, query: string, center: { lat: number; lon: number }): SearchResult[] {
   const q = normPlace(query);
   if (q.length < 2) return [];
   const qWords = wordsOf(q);
-  const byKind = new Map<SearchKind, SearchResult[]>();
+  const out: SearchResult[] = [];
   for (const it of index.items) {
-    const score = scoreOf(it, q, qWords);
+    const score = matchScore(it.norm, it.words, q, qWords);
     if (score < 0) continue;
     const { norm: _n, words: _w, ...item } = it;
-    const list = byKind.get(it.kind) ?? [];
     const distance = distanceMeters(center, it);
     // Un refugio a 20 km que «contiene» lo buscado va antes que un pueblo a 1.400 km que «empieza» igual (buscando «frey» desde Bariloche).
-    list.push({ ...item, score, distance, rank: score === 0 ? -1 : distance * (1 + 0.5 * (score - 1)) });
-    byKind.set(it.kind, list);
+    out.push({ ...item, score, distance, rank: rankOf(score, distance) });
+  }
+  return out;
+}
+
+/** Agrupa por tipo, hasta `perKind` de cada uno, sin repetir el mismo nombre a menos de 3 km; los grupos, por su mejor resultado. */
+export function groupResults(results: SearchResult[], perKind = 5): SearchResult[] {
+  const byKind = new Map<SearchKind, SearchResult[]>();
+  for (const r of results) {
+    const list = byKind.get(r.kind) ?? [];
+    list.push(r);
+    byKind.set(r.kind, list);
   }
   const groups: SearchResult[][] = [];
   for (const [, list] of byKind) {
@@ -140,7 +161,7 @@ export function boxView(box: Box): { lat: number; lon: number; zoom: number } {
 }
 
 /** Zoom al ir a un punto según qué es: una localidad se ve entera, un refugio de cerca. */
-export const POINT_ZOOM: Record<SearchKind, number> = { place: 13, park: 10, shelter: 15, waypoint: 15, track: 13, trail: 13, fire: 16, police: 16, health: 16 };
+export const POINT_ZOOM: Record<SearchKind, number> = { place: 13, street: 16, crossing: 17, park: 10, shelter: 15, waypoint: 15, track: 13, trail: 13, fire: 16, police: 16, health: 16 };
 
 // ---- Fuentes guardadas en el dispositivo ----
 
