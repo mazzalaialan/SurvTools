@@ -18,7 +18,7 @@ export type GardenPush =
 
 /** Contenido de la notificación; la app la arma en el idioma del usuario (ver app/src/sw.ts). */
 export interface PushPayload {
-  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano' | 'tsunami';
+  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano' | 'tsunami' | 'space';
   alerts?: { itemName: string; kind: string; dueDate: string | null }[];
   /** Aviso de lluvia en un lugar; `label` null = "donde estoy", y `fixAt` es de cuándo es esa ubicación. */
   rain?: { placeId: string; label: string | null; state: 'raining' | 'soon'; inMinutes: number; mm: number; fixAt: string | null; observedMmH?: number; stronger?: boolean; startsAt?: number; update?: boolean; clear?: boolean };
@@ -133,6 +133,11 @@ export interface PushPayload {
     stock?: string[];
     url: string;
   };
+  /**
+   * Tormenta solar del SWPC (ver spaceweather/swpc.ts), una por dispositivo, no por lugar. `kind`: G = tormenta geomagnética en
+   * curso, R = apagón de radio en curso, Gwatch = tormenta geomagnética pronosticada para `date` (AAAA-MM-DD, UTC). `level`: 3 a 5.
+   */
+  space?: { kind: 'G' | 'R' | 'Gwatch'; level: number; date?: string; url: string };
   /** Huerta: helada (por lugar), riego (por lugar) o las tareas del día juntas (ver garden/watch.ts). */
   garden?: GardenPush;
   /** Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma (ver outings/watch.ts). */

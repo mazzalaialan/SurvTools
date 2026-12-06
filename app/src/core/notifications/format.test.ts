@@ -233,3 +233,20 @@ describe('aviso de tsunami (PTWC)', () => {
     expect(end.body).toContain('Panama');
   });
 });
+
+describe('aviso de tormenta solar (SWPC)', () => {
+  it('G y R en curso, la pronosticada con el día, consejo y fuente', async () => {
+    const { spaceNotification } = await import('./format');
+    const url = 'https://www.swpc.noaa.gov/';
+    const g = spaceNotification({ kind: 'G', level: 3, url }, 'es');
+    expect(g.title).toBe('Tormenta geomagnética fuerte (G3) en curso');
+    expect(g.body).toContain('GPS');
+    expect(g.body).toContain('mapa y brújula');
+    expect(g.body).toContain('no oficial');
+    expect(spaceNotification({ kind: 'R', level: 4, url }, 'es').title).toBe('Apagón de radio severo (R4) por una erupción solar');
+    expect(spaceNotification({ kind: 'R', level: 4, url }, 'es').body).toContain('radio HF');
+    expect(spaceNotification({ kind: 'Gwatch', level: 5, date: '2026-12-07', url }, 'es').title).toBe('Tormenta geomagnética extrema (G5) pronosticada para el lunes 7');
+    expect(spaceNotification({ kind: 'G', level: 3, url }, 'en').title).toBe('Strong geomagnetic storm (G3) under way');
+    expect(spaceNotification({ kind: 'Gwatch', level: 4, date: '2026-12-07', url }, 'pt').body).toContain('não oficial');
+  });
+});

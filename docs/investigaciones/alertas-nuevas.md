@@ -18,7 +18,9 @@ Investigación del 2026-12-04, pedida por el dueño junto con la del ozono (`ozo
 
 Sismos chicos del IGP: **no** (no interesan). Erupciones y terremotos **ya se avisan** (USGS por magnitud; volcanes por OAVV, CENVUL y GDACS): solo revisar que anden y que el texto del aviso sea claro. Orden: una fuente por etapa, en el orden de la lista.
 
-**Etapa 1 hecha (2026-12-06): tsunami del PTWC**, solo aviso push (servidor y texto del aviso en la app; detalle en `docs/SERVIDOR.md` y `docs/FUENTES-DE-DATOS.md`). Sin capa en el mapa todavía. Sigue la etapa 2: SWPC.
+**Etapa 1 hecha (2026-12-06): tsunami del PTWC**, solo aviso push (servidor y texto del aviso en la app; detalle en `docs/SERVIDOR.md` y `docs/FUENTES-DE-DATOS.md`). Sin capa en el mapa todavía.
+
+**Etapa 2a hecha (2026-12-06): tormentas solares del SWPC, aviso push** (G3+ en curso o pronosticada, R3+ en curso; uno por dispositivo). Sigue la 2b: Kp y escalas G, S y R en Meteo y Radio.
 
 Las fuentes que ya teníamos no se repiten acá: alertas CAP del SMN, la DMC, INUMET e INMET, SENAMHI Bolivia, SIGMET, USGS, GDACS, volcanes, rayos, radar, focos de calor, ríos, mareas, oleaje, cianobacterias, bacterias fecales, dengue y marea roja de Chubut. El ozono y el UV están en `ozono.md`.
 

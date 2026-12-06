@@ -38,6 +38,7 @@ import { loadRiverCatalog, RIVER_EVERY_MS, runRiverForecastWatch, runRiverWatch,
 import { runVolcanoWatch, volcanoReadStamp, VOLCANO_EVERY_MS } from './volcanoes/watch.ts';
 import { PtwcTracker } from './tsunami/ptwc.ts';
 import { runTsunamiWatch } from './tsunami/watch.ts';
+import { fetchSpaceScales, runSpaceWeatherWatch } from './spaceweather/swpc.ts';
 import { createMailNotifier, createSourceMonitor } from './monitor/sources.ts';
 import { refreshChubut } from './redtide/chubut.ts';
 import { pbaCyanoState, refreshPbaCyano } from './cyano/pba.ts';
@@ -275,6 +276,30 @@ async function radarTickRun() {
 setInterval(() => void radarTickRun(), 60_000);
 
 const hazardTimer = setInterval(() => void hazardTick(), 5 * 60_000);
+
+// Tormentas solares (SWPC): cada 5 minutos, a cada dispositivo con los peligros naturales prendidos (no depende del lugar).
+async function spaceTick() {
+  if (!config.hazardsEnabled) return;
+  try {
+    const scales = await fetchSpaceScales().then(
+      async (s) => {
+        await monitor.ok('swpc', 'Las escalas de clima espacial del SWPC (NOAA)');
+        return s;
+      },
+      async (err) => {
+        await monitor.fail('swpc', 'Las escalas de clima espacial del SWPC (NOAA)', err);
+        app.log.warn(err, 'no se pudieron leer las escalas del SWPC');
+        return null;
+      },
+    );
+    if (!scales) return;
+    const r = await runSpaceWeatherWatch(db, push, scales);
+    if (r.sent || r.removed) app.log.info(r, 'avisos de tormenta solar enviados');
+  } catch (err) {
+    app.log.error(err, 'fallaron los avisos de tormenta solar');
+  }
+}
+const spaceTimer = setInterval(() => void spaceTick(), 5 * 60_000);
 
 // Niveles de los ríos de Argentina (INA): cada media hora, solo de las estaciones que tienen un lugar guardado a menos de 5 km.
 let riverStations: RiverStation[] | null = null;
@@ -604,6 +629,7 @@ if (config.camsKey) {
 // Cada 15 minutos: la helada se avisa a partir de las 17 y el riego y las tareas a la hora de aviso de cada uno.
 const gardenTimer = setInterval(() => void gardenTick(), 15 * 60_000);
 setTimeout(() => void hazardTick(), 30_000);
+setTimeout(() => void spaceTick(), 45_000);
 
 const timer = setInterval(() => void tick(), config.schedulerIntervalMs);
 const rainMapTimer = setInterval(() => void rainMapTick(), 2 * 60_000);
@@ -628,6 +654,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(observedRainTimer);
     clearInterval(lightningTimer);
     clearInterval(hazardTimer);
+    clearInterval(spaceTimer);
     clearInterval(riverTimer);
     clearInterval(brRiverTimer);
     clearInterval(officialTimer);

@@ -71,6 +71,17 @@ const TEXT = {
     tsunamiSource: 'Boletín del Centro de Alerta de Tsunamis del Pacífico (PTWC, NOAA) para las autoridades de cada país. Aviso informativo, no oficial: seguí las indicaciones de las autoridades de tu país.',
     tsunamiEndedBody: (where: string) => `El PTWC (NOAA) dio por terminada la amenaza por el sismo en ${where}. Puede haber corrientes fuertes por horas: volvé a la costa cuando lo digan las autoridades locales.`,
     countries: { CHILE: 'Chile', PERU: 'Perú', ECUADOR: 'Ecuador', COLOMBIA: 'Colombia', PANAMA: 'Panamá', MEXICO: 'México' } as Record<string, string>,
+    spaceTitle: {
+      G: (l: number) => `Tormenta geomagnética ${['', '', '', 'fuerte', 'severa', 'extrema'][l]} (G${l}) en curso`,
+      R: (l: number) => `Apagón de radio ${['', '', '', 'fuerte', 'severo', 'extremo'][l]} (R${l}) por una erupción solar`,
+      Gwatch: (l: number, day: string) => `Tormenta geomagnética ${['', '', '', 'fuerte', 'severa', 'extrema'][l]} (G${l}) pronosticada para el ${day}`,
+    },
+    spaceBody: {
+      G: 'El GPS puede dar errores de decenas de metros o perder la señal, y la radio HF anda mal o se corta. Puede haber auroras muy al norte de lo habitual y cortes de luz.',
+      R: 'La radio HF (onda corta, radioaficionados, BLU marina) se corta en el lado del planeta donde es de día, por una hora o más. El GPS puede dar errores.',
+    },
+    spaceAdvice: 'Llevá mapa y brújula, marcá los puntos clave a mano y usá VHF o UHF para hablar cerca.',
+    spaceSource: 'Escalas del Centro de Predicción del Clima Espacial (SWPC, NOAA). Aviso informativo, no oficial.',
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} en ${station}: ${level} m, ${status} · a ${km} km al ${dir} de ${place}`,
     riverStates: { attention: (m: string) => `sobre el nivel de atención (${m} m)`, alert: (m: string) => `sobre el nivel de alerta (${m} m)`, evac: (m: string) => `sobre el nivel de evacuación (${m} m)`, low: (m: string) => `en aguas bajas (bajo ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Pronóstico: ${river} en ${station} llegaría ${status} el ${when} · a ${km} km al ${dir} de ${place}`,
@@ -151,6 +162,17 @@ const TEXT = {
     tsunamiSource: 'Bulletin from the Pacific Tsunami Warning Center (PTWC, NOAA) for national authorities. Informative, not official: follow the instructions of your country’s authorities.',
     tsunamiEndedBody: (where: string) => `PTWC (NOAA) has ended the threat from the earthquake in ${where}. Strong currents may last for hours: go back to the coast when local authorities say so.`,
     countries: { CHILE: 'Chile', PERU: 'Peru', ECUADOR: 'Ecuador', COLOMBIA: 'Colombia', PANAMA: 'Panama', MEXICO: 'Mexico' } as Record<string, string>,
+    spaceTitle: {
+      G: (l: number) => `${['', '', '', 'Strong', 'Severe', 'Extreme'][l]} geomagnetic storm (G${l}) under way`,
+      R: (l: number) => `${['', '', '', 'Strong', 'Severe', 'Extreme'][l]} radio blackout (R${l}) from a solar flare`,
+      Gwatch: (l: number, day: string) => `${['', '', '', 'Strong', 'Severe', 'Extreme'][l]} geomagnetic storm (G${l}) forecast for ${day}`,
+    },
+    spaceBody: {
+      G: 'GPS may be off by tens of meters or lose its fix, and HF radio may fade or drop out. Auroras may be seen much farther from the poles than usual, and power cuts are possible.',
+      R: 'HF radio (shortwave, amateur, marine SSB) drops out on the sunlit side of the planet for an hour or more. GPS may be off.',
+    },
+    spaceAdvice: 'Carry a map and compass, note key points by hand and use VHF or UHF for short range.',
+    spaceSource: 'Scales from the NOAA Space Weather Prediction Center (SWPC). Informative, not official.',
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} at ${station}: ${level} m, ${status} · ${km} km ${dir} of ${place}`,
     riverStates: { attention: (m: string) => `above the attention level (${m} m)`, alert: (m: string) => `above the alert level (${m} m)`, evac: (m: string) => `above the evacuation level (${m} m)`, low: (m: string) => `at low water (below ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Forecast: ${river} at ${station} would reach ${status} on ${when} · ${km} km ${dir} of ${place}`,
@@ -231,6 +253,17 @@ const TEXT = {
     tsunamiSource: 'Boletim do Centro de Alerta de Tsunamis do Pacífico (PTWC, NOAA) para as autoridades de cada país. Aviso informativo, não oficial: siga as orientações das autoridades do seu país.',
     tsunamiEndedBody: (where: string) => `O PTWC (NOAA) encerrou a ameaça pelo terremoto em ${where}. Pode haver correntes fortes por horas: volte à costa quando as autoridades locais disserem.`,
     countries: { CHILE: 'Chile', PERU: 'Peru', ECUADOR: 'Equador', COLOMBIA: 'Colômbia', PANAMA: 'Panamá', MEXICO: 'México' } as Record<string, string>,
+    spaceTitle: {
+      G: (l: number) => `Tempestade geomagnética ${['', '', '', 'forte', 'severa', 'extrema'][l]} (G${l}) em curso`,
+      R: (l: number) => `Apagão de rádio ${['', '', '', 'forte', 'severo', 'extremo'][l]} (R${l}) por uma erupção solar`,
+      Gwatch: (l: number, day: string) => `Tempestade geomagnética ${['', '', '', 'forte', 'severa', 'extrema'][l]} (G${l}) prevista para ${day}`,
+    },
+    spaceBody: {
+      G: 'O GPS pode errar dezenas de metros ou perder o sinal, e o rádio HF fica ruim ou cai. Pode haver auroras muito mais longe dos polos do que o normal e quedas de energia.',
+      R: 'O rádio HF (ondas curtas, radioamadores, BLU marítimo) cai no lado do planeta onde é dia, por uma hora ou mais. O GPS pode errar.',
+    },
+    spaceAdvice: 'Leve mapa e bússola, anote os pontos-chave à mão e use VHF ou UHF para falar perto.',
+    spaceSource: 'Escalas do Centro de Previsão do Clima Espacial (SWPC, NOAA). Aviso informativo, não oficial.',
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} em ${station}: ${level} m, ${status} · a ${km} km ao ${dir} de ${place}`,
     riverStates: { attention: (m: string) => `acima do nível de atenção (${m} m)`, alert: (m: string) => `acima do nível de alerta (${m} m)`, evac: (m: string) => `acima do nível de evacuação (${m} m)`, low: (m: string) => `em águas baixas (abaixo de ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Previsão: ${river} em ${station} chegaria ${status} em ${when} · a ${km} km ao ${dir} de ${place}`,
@@ -498,6 +531,23 @@ export function tsunamiNotification(t: TsunamiPush, lang: Lang, now = Date.now()
     tx.tsunamiSource,
   ].filter(Boolean);
   return { title, body: body.join('\n') };
+}
+
+/** Tormenta solar del SWPC, una por dispositivo (ver server/src/spaceweather/swpc.ts). ⚠ Mismo tipo que `space` en server/src/push.ts. */
+export interface SpacePush {
+  kind: 'G' | 'R' | 'Gwatch';
+  level: number;
+  /** Solo la pronosticada: AAAA-MM-DD (UTC). */
+  date?: string;
+  url: string;
+}
+
+export function spaceNotification(p: SpacePush, lang: Lang): { title: string; body: string } {
+  const tx = TEXT[lang];
+  const level = Math.min(5, Math.max(3, p.level));
+  const day = p.date ? new Date(`${p.date}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
+  const title = p.kind === 'Gwatch' ? tx.spaceTitle.Gwatch(level, day) : tx.spaceTitle[p.kind](level);
+  return { title, body: [tx.spaceBody[p.kind === 'R' ? 'R' : 'G'], tx.spaceAdvice, tx.spaceSource].join('\n') };
 }
 
 /** Río que llegó a su nivel de alerta, de evacuación o de aguas bajas cerca de un lugar (ver server/src/rivers/watch.ts). ⚠ Mismo tipo que `river` en server/src/push.ts. */

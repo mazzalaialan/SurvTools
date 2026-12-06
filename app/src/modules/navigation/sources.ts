@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams' | 'ptwc';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams' | 'ptwc' | 'swpc';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -217,6 +217,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Producto del Gobierno de EE. UU. (dominio público); se cita la fuente. Son boletines para las autoridades nacionales: el aviso de la app es informativo, no oficial',
     url: 'https://www.tsunami.gov/',
     cite: 'NOAA/NWS Pacific Tsunami Warning Center (PTWC)',
+  },
+  {
+    id: 'swpc',
+    name: 'SWPC — Centro de Predicción del Clima Espacial (NOAA)',
+    provides: 'Índice Kp observado y pronosticado y escalas G (tormenta geomagnética), S (radiación solar) y R (apagón de radio), que afectan el GPS y la radio HF; el servidor avisa con G3 o R3 o más',
+    license: 'open',
+    licenseText: 'Producto del Gobierno de EE. UU. (dominio público); se cita la fuente. El aviso de la app es informativo, no oficial',
+    url: 'https://www.swpc.noaa.gov/',
+    cite: 'NOAA Space Weather Prediction Center (SWPC)',
   },
   {
     id: 'ioc',

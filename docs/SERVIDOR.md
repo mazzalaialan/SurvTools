@@ -303,6 +303,10 @@ Con `CAMS_ADS_KEY` en `deploy/.env` (clave del ADS de Copernicus, cuenta de VikA
 
 La fuente cae en el monitor como `cams`. Detalle y licencia en `docs/FUENTES-DE-DATOS.md`.
 
+## Tormentas solares (SWPC)
+
+Cada 5 minutos (si `HAZARDS_ENABLED` no es `false`), el servidor lee `https://services.swpc.noaa.gov/products/noaa-scales.json` del SWPC (NOAA) y manda **un aviso por dispositivo** (no por lugar: una tormenta afecta a todo el planeta) a los que no apagaron los peligros naturales, con una tormenta geomagnética G3 o más en curso, un apagón de radio R3 o más en curso, o una tormenta G3 o más pronosticada para los próximos tres días que supere a la actual (`server/src/spaceweather/swpc.ts`). Queda en `hazard_notices` con `place_id` `*` y clave `swpc:G`, `swpc:R` o `swpc:Gwatch`: se repite solo si sube el nivel o pasaron 48 horas. Monitor «swpc». El texto lo arma la app (`spaceNotification`).
+
 ## Tsunami (PTWC)
 
 En la misma vuelta de 5 minutos que los sismos, si hay lugares con aviso, el servidor lee el feed `https://www.tsunami.gov/events/xml/PHEBAtom.xml` del PTWC. El feed trae solo el último producto del centro (muchas veces el de Guam o Hawái): se usa para saber el número de evento, y después se piden los mensajes del Pacífico de ese evento (`/events/PHEB/AAAA/MM/DD/<evento>/<n>/WEPA40/WEPA40.txt`, n = 1, 2, …) hasta que el siguiente todavía no existe (403). Cada evento se sigue un día, en memoria.

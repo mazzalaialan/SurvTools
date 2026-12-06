@@ -18,6 +18,8 @@ import {
   type CyanoPush,
   volcanoNotification,
   tsunamiNotification,
+  spaceNotification,
+  type SpacePush,
   type VolcanoPush,
   type TsunamiPush,
   type AlertSummary,
@@ -177,7 +179,7 @@ async function show(title: string, body: string, url = ALERTS_URL) {
 
 /** Push del servidor propio: el contenido llega cifrado de punta a punta. */
 self.addEventListener('push', (event) => {
-  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; tsunami?: TsunamiPush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
+  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; tsunami?: TsunamiPush; space?: SpacePush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
   event.waitUntil(
     (async () => {
       const lang = await language();
@@ -258,6 +260,11 @@ self.addEventListener('push', (event) => {
           ...(t.ended ? {} : { vibrate: [800, 200, 800, 200, 800, 200, 800], requireInteraction: true }),
           data: { url: '#/weather/map' },
         } as NotificationOptions);
+      } else if (payload.type === 'space' && payload.space) {
+        const p = payload.space;
+        const { title, body } = spaceNotification(p, lang);
+        // Uno por tipo: el de nivel más alto reemplaza al anterior.
+        await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag: `space-${p.kind}`, renotify: true, data: { url: '#/weather' } } as NotificationOptions);
       } else if (payload.type === 'river' && payload.river) {
         const r = payload.river;
         const { title, body } = riverNotification(r, lang);
