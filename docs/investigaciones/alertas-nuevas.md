@@ -8,6 +8,16 @@ Investigación del 2026-12-04, pedida por el dueño junto con la del ozono (`ozo
 
 **Solo investigación: no se tocó código. Falta que el dueño elija qué sumar.**
 
+**Decisión del dueño (2026-12-06):** avisos push por waypoint (los que tienen «Avisarme de lluvia, rayos y peligros naturales», más «donde estoy», reservas y huerta, como los de sismos y volcanes) para:
+
+1. **Tsunami (PTWC):** a los lugares cerca de la costa de los países que nombra el boletín.
+2. **Tormentas solares (SWPC):** un aviso por dispositivo con G3 o más, o R3 o más (no dependen del lugar), y el índice Kp con las escalas G, S y R en la app (Meteo y Radio).
+3. **Humo de incendios (HMS).**
+4. **Crecida pronosticada (Open-Meteo Flood):** no comercial, con interruptor.
+5. **Calidad del aire (Open-Meteo Air Quality):** no comercial, con interruptor.
+
+Sismos chicos del IGP: **no** (no interesan). Erupciones y terremotos **ya se avisan** (USGS por magnitud; volcanes por OAVV, CENVUL y GDACS): solo revisar que anden y que el texto del aviso sea claro. Orden: una fuente por etapa, en el orden de la lista.
+
 Las fuentes que ya teníamos no se repiten acá: alertas CAP del SMN, la DMC, INUMET e INMET, SENAMHI Bolivia, SIGMET, USGS, GDACS, volcanes, rayos, radar, focos de calor, ríos, mareas, oleaje, cianobacterias, bacterias fecales, dengue y marea roja de Chubut. El ozono y el UV están en `ozono.md`.
 
 Las licencias sin declarar se tratan como CC BY, con crédito, según la política de datos de `CLAUDE.md`.

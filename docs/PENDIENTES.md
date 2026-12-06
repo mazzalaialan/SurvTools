@@ -38,7 +38,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
     Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
 15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna, Pesca, Plantas y Hongos. **Falta:** lo anotado en el RELEVO.
 16. **Ozono y UV** (`docs/investigaciones/ozono.md`): hecho con CAMS, sin publicar. Falta: copiar `CAMS_ADS_KEY` a producción al publicar, verlo en el celular, confirmar la redacción del crédito de Copernicus y, opcional, el aviso push (etapa 5).
-17. **Alertas nuevas para revisar con el dueño** (`docs/investigaciones/alertas-nuevas.md`, 2026-12-04): tsunami de PTWC, clima espacial de SWPC, humo del HMS, crecida de Open-Meteo Flood, FWI de GWIS, sismos del IGP, calidad del aire de Open-Meteo, ANMAT, ver el calor extremo de la CAP del SMN; pedidos a VAAC, SMN, SNMF, SENAPRED y SHOA.
+17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`, decisión del dueño del 2026-12-06): tsunami (PTWC), tormentas solares (SWPC, push con G3+ o R3+), humo (HMS), crecida (Open-Meteo Flood) y calidad del aire. Sismos y volcanes ya se avisan. Sin empezar.
 18. **Mapa de zonas peligrosas: seguridad urbana** (pedido del dueño, 2026-12-05; sin investigar): delitos por zona con datos oficiales abiertos y agregados (por ejemplo, el mapa del delito de BA Data y el SNIC en Argentina, el CEAD en Chile), con fuente, licencia y fecha. Decidir si va como mapa propio o como capa en Orientación. Nada de reportes de usuarios ni puntos que señalen a personas o domicilios.
 
 ## Cómo mantener este archivo
