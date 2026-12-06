@@ -1,0 +1,82 @@
+# Pedidos por farmacias de turno (borradores, NO enviados)
+
+Redactados el 2026-12-06 para la etapa 0 del pendiente 22 (`farmacias-de-turno.md` §5). **Ninguno se envió.** Cada pedido sale desde `contacto.vikarg@gmail.com` (el único correo permitido), y quien dirige el proyecto aprueba cada envío. No se inventaron destinatarios: el canal exacto (formulario de contacto, correo institucional u OIRS) se verifica en el sitio de cada organismo antes de enviar. No se firma con el nombre de nadie.
+
+Reglas: nada que se pueda obtener esquivando una protección. Se piden permisos, acceso y confirmaciones.
+
+## Texto común
+
+> Hola. Somos el proyecto «Herramientas de Supervivencia por VikArg», una app gratuita, sin publicidad y de código abierto (GPL-3.0). Funciona sin conexión y ayuda a prepararse para emergencias: mapas, radio, alertas, primeros auxilios y servicios cercanos. Usamos datos públicos siempre con crédito visible a la fuente, sin alterar sus valores y aclarando en pantalla que la información es «informativa, no oficial» y que conviene llamar antes de ir.
+
+Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.com. Atentamente, el equipo del proyecto Herramientas de Supervivencia por VikArg.»
+
+---
+
+## 1. MINSAL (Chile): acceso al servicio de farmacias de turno
+
+**Canal:** OIRS del MINSAL o el contacto de datos.gob.cl (conjunto «Farmacias en Chile»). Verificar al enviar.
+**Asunto:** Acceso automatizado al servicio de farmacias de turno (datos.gob.cl)
+
+> Estimados/as del Ministerio de Salud:
+>
+> [texto común]
+>
+> El conjunto «Farmacias en Chile» de datos.gob.cl, con licencia CC BY, enlaza los servicios `https://midas.minsal.cl/farmacia_v2/WS/getLocalesTurnos.php` y `getLocales.php`. Desde nuestro servidor, una consulta automatizada por día recibe un bloqueo de protección anti-bot (HTTP 403). No queremos saltear esa protección. Les pedimos:
+>
+> 1. Una forma autorizada de consultarlos una vez por día desde nuestro servidor: dirección IP habilitada, clave o un archivo descargable del día.
+> 2. Confirmar qué campos trae la respuesta (en especial, si incluye coordenadas y horario del turno) y si los turnos se publican con anticipación (semana o mes) para poder usarlos sin conexión.
+> 3. Confirmar la forma de crédito que prefieren («Fuente: MINSAL, datos.gob.cl»).
+>
+> [cierre]
+
+## 2. Colegio de Farmacéuticos de Santa Fe, 2.ª Circunscripción (Rosario)
+
+**Canal:** contacto de https://www.cfsf2.org.ar/ (Departamento de Inspección de Farmacia). Verificar al enviar.
+**Asunto:** Uso del turnero de farmacias en una app gratuita sin conexión
+
+> Estimados/as del Colegio:
+>
+> [texto común]
+>
+> Queremos mostrar las farmacias de turno de Rosario a partir del «Turnero 2026» que publican en su sitio, calculando sin conexión el turno de cada día, con crédito visible al Colegio, enlace al turnero y la aclaración de que ante cualquier cambio vale lo que publica el Colegio. Les pedimos:
+>
+> 1. Su conformidad con ese uso, o las condiciones que prefieran.
+> 2. Confirmar que el turno va de 8 a 8 y que el ciclo de 26 turnos sigue sin cortar de un año al siguiente (el 31/12/2026 es el turno 2: ¿el 1/1/2027 es el 3?).
+> 3. Saber en qué fecha suele publicarse el turnero del año siguiente y si hay una dirección fija para bajarlo, o si pueden avisarnos los cambios de mitad de año.
+>
+> [cierre]
+
+## 3. Colegio de Farmacéuticos de Salta (COFASAL)
+
+**Canal:** contacto de https://www.cofasal.org.ar/. Verificar al enviar.
+**Asunto:** Calendario de grupos de farmacias de turno 2026
+
+> Estimados/as del Colegio:
+>
+> [texto común]
+>
+> En su sitio publican la lista «Farmacias de turno 2026» con 15 grupos, pero no encontramos qué grupo está de turno cada día. Les pedimos:
+>
+> 1. El calendario de grupos del año, o la regla (por ejemplo, «el grupo 1 empieza el 1 de enero y rotan de a uno por día»).
+> 2. Su conformidad para usarlo en la app con crédito visible al Colegio, o las condiciones que prefieran.
+>
+> [cierre]
+
+## 4. Ministerio de Salud de Mendoza (Departamento de Farmacia)
+
+**Búsqueda (2026-12-06):** el sitio de Salud (`mendoza.gov.ar/salud/`) redirige a `https://informacionoficial.mendoza.gob.ar/saludydeportes`, que responde 403 de CloudFront a las consultas automáticas (no se saltea). Los PDF de `mendoza.gov.ar/wp-content/uploads/sites/7/AAAA/MM/DEPARTAMENTO.pdf` siguen bajando cuando la URL existe. El más nuevo que se encontró es de 2025-09 (Malargüe, Tunuyán, Uspallata, Medrano); ninguno de 2026, ni de Capital, Guaymallén, Las Heras, Maipú o San Rafael. **Opción sin pedido:** que el dueño abra esa página en el navegador y pase las URLs de los PDF vigentes.
+
+**Canal:** Departamento de Farmacia (dato de un buscador, sin confirmar en una página oficial: Rondeau 50, 2.º piso, Mendoza, tel. 0261-4234715). Verificar al enviar.
+**Asunto:** Calendario de farmacias de turno por departamento
+
+> Estimados/as del Departamento de Farmacia:
+>
+> [texto común]
+>
+> Queremos mostrar las farmacias de turno de Mendoza a partir de los calendarios mensuales por departamento que publica el Ministerio, con crédito visible y la fecha del calendario. Desde que el sitio de Salud se mudó a informacionoficial.mendoza.gob.ar, nuestro servidor no puede leer la página con los PDF. Les pedimos:
+>
+> 1. Una dirección fija donde se publiquen los PDF de cada mes, o un listado (planilla) con la fecha, el departamento y las farmacias de turno.
+> 2. Si es posible, la dirección de cada farmacia, porque los PDF traen solo el nombre.
+> 3. Su conformidad con ese uso.
+>
+> [cierre]
