@@ -30,3 +30,16 @@ Comparado con los paquetes actuales (hechos con Overpass), con la frontera exact
 - `rivers-near-stations.jsonl`: los ríos con nombre a menos de 12 km de las estaciones de nivel de Argentina y Bolivia (`app/public/data/rivers-AR|BO.json`), para `tools/geo-data`. Lleva una huella de la lista de estaciones: si cambia, `geo-data` no lo usa y vuelve a Overpass hasta el próximo armado mensual.
 
 Todas las herramientas siguen teniendo Overpass de respaldo si falta el archivo del país. Comparado con los paquetes hechos con Overpass (2026-11-17): Uruguay 18 áreas contra 18, Paraguay 23 contra 23, Bolivia 30 contra 30 (polígonos idénticos); Chile 112 contra 112 (111 polígonos idénticos y uno con un vértice de diferencia); ríos de `geo-data`: los mismos 649 (505 de OpenStreetMap).
+
+## Calles y cruces por provincia (buscador del mapa, descarga opcional)
+
+`sh streets.sh <extracto.osm.pbf> <salida> [AR CL]` deja en `<salida>/streets/` un `streets-<ISO3166-2>.json` por provincia o región (calles con nombre juntadas en celdas de ~5 km y cruces de calles, uno por par de nombres cada ~2 km, con la localidad más cercana; formato en `streets.mjs`) y `streets-<PAÍS>.json` con la lista y el peso de cada una. Las fronteras salen de las relaciones `admin_level=4` del mismo extracto (`regions.mjs`, como GeoJSON) y se recorta de a una provincia (todas juntas se quedaba sin memoria). Hace falta osmium 1.18 (imagen de trixie): el 1.15 se caía con la frontera del Biobío.
+
+Corrida del 2026-12-06 (OSM del 05/12), unos 3 min por país:
+
+| País | Calles | Cruces | Peso | Comprimido | Mayor |
+| --- | --- | --- | --- | --- | --- |
+| AR (24) | 250.461 | 818.677 | 35 MB | 12 MB | Buenos Aires 13 MB |
+| CL (16) | 178.344 | 335.240 | 17,5 MB | 5,8 MB | Metropolitana 5,1 MB |
+
+Datos © colaboradores de OpenStreetMap, ODbL.
