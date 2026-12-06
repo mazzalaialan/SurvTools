@@ -356,7 +356,6 @@ export function NearbyPage() {
                 {p.h24 && !p.cnes && <span className="list-sub" data-testid="nearby-h24">{t('emergency.h24Osm')}</span>}
                 {p.fuels && <span className="list-sub">{fuelList(p)}</span>}
                 <MapLink address={p.address} lat={p.lat} lon={p.lon} />
-                {p.source === 'osm' && <OsmReportLink lat={p.lat} lon={p.lon} />}
                 {p.extraPhones?.map((e) => (
                   <span key={e.phone} className="list-sub park-phone">
                     {e.label}: <PhoneActions phone={e.phone} />
@@ -366,6 +365,7 @@ export function NearbyPage() {
               </span>
               <span className="contact-actions">
                 <PhoneActions phone={p.phone} />
+                {p.source === 'osm' && <OsmReportLink lat={p.lat} lon={p.lon} />}
                 {isSaved(p) ? (
                   <span className="icon-btn" aria-label={t('emergency.saved')} title={t('emergency.saved')}>
                     <Check size={18} />

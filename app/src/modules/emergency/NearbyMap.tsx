@@ -95,10 +95,10 @@ export function NearbyMap({ places, here }: { places: NearbyPlace[]; here: { lat
             <Link className="map-link" to={goTo(selected)}>
               <Navigation size={14} aria-hidden /> {t('emergency.howToGetThere')}
             </Link>
-            {selected.source === 'osm' && <OsmReportLink lat={selected.lat} lon={selected.lon} />}
           </span>
           <span className="contact-actions">
             <PhoneActions phone={selected.phone} />
+            {selected.source === 'osm' && <OsmReportLink lat={selected.lat} lon={selected.lon} />}
             <button className="icon-btn" type="button" onClick={() => setSelected(null)} aria-label={t('common.close')} title={t('common.close')}>
               <X size={18} />
             </button>

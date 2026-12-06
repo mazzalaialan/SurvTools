@@ -81,12 +81,15 @@ export function PhoneActions({ phone, testId }: { phone: string; testId?: string
 /** Formulario de notas de OpenStreetMap centrado en el lugar: cualquiera deja ahí «cerró», «se mudó», «el teléfono está mal», sin cuenta. */
 export const osmNoteUrl = (lat: number, lon: number): string => `https://www.openstreetmap.org/note/new#map=19/${lat.toFixed(5)}/${lon.toFixed(5)}`;
 
-/** «Reportar un error» en los lugares que vienen de OpenStreetMap: el arreglo se hace en OSM y le llega a la app con los datos siguientes. */
+/**
+ * «Reportar un error» en los lugares que vienen de OpenStreetMap: el arreglo se hace en OSM y le llega a la app con los datos siguientes.
+ * Solo un ícono (una bandera) junto a las otras acciones, para no ocupar lugar (pedido del dueño); el texto va en la etiqueta y el título.
+ */
 export function OsmReportLink({ lat, lon }: { lat: number; lon: number }) {
   const { t } = useTranslation();
   return (
-    <a className="map-link" href={osmNoteUrl(lat, lon)} target="_blank" rel="noreferrer" title={t('emergency.osmReportTitle')} data-testid="osm-report">
-      <Flag size={14} aria-hidden /> {t('emergency.osmReport')}
+    <a className="icon-btn" href={osmNoteUrl(lat, lon)} target="_blank" rel="noreferrer" aria-label={t('emergency.osmReport')} title={`${t('emergency.osmReport')}. ${t('emergency.osmReportTitle')}`} data-testid="osm-report">
+      <Flag size={18} aria-hidden />
     </a>
   );
 }

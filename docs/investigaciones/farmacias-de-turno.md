@@ -29,6 +29,13 @@ Consulta: 2026-12-06 (agente `vikarg-investigador`, dos corridas: Argentina y el
 
 Según el agregador Busco Farmacia, solo hay «calendario público» en La Plata, Mar del Plata, La Pampa, Oberá, Bariloche, Viedma, Santa Fe y Tucumán. Es una sola fuente, pero coincide con lo encontrado.
 
+### Zona oeste del GBA: Hurlingham, Morón e Ituzaingó (consulta 2026-12-06)
+
+- **Quién:** la filial «Morón, Hurlingham e Ituzaingó» del Colegio de Farmacéuticos de la Provincia de Buenos Aires (sede en Morón; https://colfarma.org.ar/contacto-filiales/). El Colegio provincial no publica turnos.
+- **Hurlingham:** el municipio publica el calendario del mes en https://www.hurlingham.gob.ar/farmacias-de-turno/ (HTML; última modificación 2026-07-07). Son 8 grupos de 3 o 4 farmacias con nombre y dirección, sin teléfono, que rotan de a uno por día, de 8:30 a 8:30. Referencia: el grupo 0 es el lunes 2026-07-06. El 2026-12-06 da el grupo 1, el mismo que lista hoy el Colegio. **Sirve sin conexión como Rosario**, con la reserva de que el ciclo se infiere de julio y se contrastó un solo día.
+- **Morón e Ituzaingó:** solo la lista del día del Colegio, https://www.colfarmamoron.org.ar/FarmaciaSearch.aspx?a=2&l=0&t=1 (HTML ASP.NET, sin parámetro de fecha), con nombre, dirección, teléfono y WhatsApp por localidad. Sin calendario: solo con conexión (etapa 4). El `robots.txt` del Colegio dice `use=reference, ai-train=no`, así que van pocas consultas, una por día. La web de Ituzaingó no manda bien el certificado y no se leyó.
+- **Licencia:** no declarada (CC BY, con crédito al Colegio y al municipio). **Pedido sugerido:** el calendario de rotación de los tres partidos y su conformidad, a la filial (tel. 011-7092-2340; verificar el correo al enviar).
+
 ### Directorios de farmacias (para ubicar y cruzar)
 
 | Dato | Fuente | Licencia | Contenido |
