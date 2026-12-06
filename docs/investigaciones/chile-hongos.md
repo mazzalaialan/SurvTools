@@ -27,7 +27,7 @@ Punto 15 de `docs/PENDIENTES.md`: Chile en Hongos (mortales, tóxicos y comestib
     - «no provocar el vómito» no tiene fuente chilena;
     - estadística: 124 hospitalizaciones entre 2001 y 2024, con 8 muertes (ARS Medica 2026, CC BY-SA 4.0).
   - **Normas:**
-    - la Ley 21.600 (SBAP), art. 108 d, prohíbe «cortar o descepar hongos» en áreas protegidas; falta confirmar desde cuándo rige;
+    - la Ley 21.600 (SBAP), art. 108 d, prohíbe «cortar o descepar ejemplares de plantas, algas, hongos o líquenes» en áreas protegidas; rige desde el 6-9-2023 (el artículo no tiene vigencia diferida; lo gradual es el traspaso desde CONAF; resuelto el 2026-12-05, lectura del texto);
     - la Ley 20.283 cuenta los hongos como productos no madereros del bosque nativo, sin veda ni permiso;
     - fuera de las áreas protegidas no se encontró veda, temporada ni permiso, ni norma del SAG o del DS 977.
   - **Licencias:**

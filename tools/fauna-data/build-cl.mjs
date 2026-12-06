@@ -13,9 +13,11 @@
  * - `gbif/presencia.json`: registros de GBIF por provincia (occurrences.mjs con COUNTRY=CL).
  *
  * Lo que la norma dice en Chile y aquí se decide (anotado en cada caso, para que se vea en la app):
- * - Ñuble (región creada en 2018) no figura en el reglamento: se trata como Zona Sur, como la región del Biobío de la que salió;
- * - caiquén y canquén figuran con cupo en el art. 5, pero el RCE los clasifica en categorías que la Ley 21.600 excluye de la caza:
- *   se muestran como protegidos (no se cazan) hasta que el SAG lo aclare;
+ * - Ñuble (región creada en 2018) no figura en el reglamento: va en la Zona Sur, porque la Ley 21.033 (art. 14) manda leer lo que
+ *   nombra al Biobío o a la VIII Región como referido a las dos regiones;
+ * - caiquén y canquén figuran con cupo en el art. 5, pero la Ley 19.473 (art. 3, según el art. 149 de la Ley 21.600) prohíbe cazar
+ *   especies vulnerables o casi amenazadas, y el DS 2/2024 del MMA las clasifica así: prohibidas por ley (el reglamento no se actualizó);
+ * - vedas locales vigentes (LOCAL_BANS), leídas en el Diario Oficial (investigación del 2026-12-05, faltantes-2026-12-05.json);
  * - el «pato criollo» (Cairina moschata) de la tabla del art. 5 no se carga: la lectura de la imagen no es segura y no es nativo de Chile.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -52,6 +54,18 @@ const ZONE = {
   Ñuble: 'sur', 'Bío-Bío': 'sur', 'La Araucanía': 'sur', 'Los Ríos': 'sur', 'Los Lagos': 'sur',
   'Aisén del General Carlos Ibáñez del Campo': 'austral', 'Magallanes y Antártica Chilena': 'austral',
 };
+// Vedas locales de caza leídas en el Diario Oficial (2026-12-05). Las nacionales de 2023 (aves, gripe aviar) y 2024 (tórtola) vencieron.
+const LOCAL_BANS = {
+  'Región Metropolitana de Santiago': 'cuenca de la laguna Batuco (Chacabuco, 18.023 ha), caza y captura prohibidas por 30 años, salvo las especies dañinas (Decreto exento 75/2026 de Agricultura, Diario Oficial del 22-7-2026).',
+  Atacama: 'desembocadura del río Huasco, prohibición temporal de caza (Decreto exento 163/2025 de Agricultura, Diario Oficial del 25-9-2025; plazo sin leer: consultá al SAG).',
+  'La Araucanía': 'lago Budi, prohibición temporal de caza (Decreto exento 46/2023 de Agricultura, Diario Oficial del 5-4-2023; plazo sin leer: consultá al SAG).',
+};
+const DO = (title, url, date) => ({ title, org: 'Diario Oficial de la República de Chile', url, date, confidence: 'oficial' });
+const LOCAL_BAN_SOURCES = {
+  'Región Metropolitana de Santiago': [DO('Decreto exento 75/2026 de Agricultura (laguna Batuco)', 'https://www.diariooficial.interior.gob.cl/publicaciones/2026/07/22/44505/01/2838205.pdf', '2026-07-22')],
+  Atacama: [DO('Decreto exento 163/2025 de Agricultura (desembocadura del río Huasco)', 'https://www.diariooficial.interior.gob.cl/publicaciones/2025/09/25/44258/01/2699337.pdf', '2025-09-25')],
+  'La Araucanía': [DO('Decreto exento 46/2023 de Agricultura (lago Budi)', 'https://www.diariooficial.interior.gob.cl/publicaciones/2023/04/05/43520/01/2295560.pdf', '2023-04-05')],
+};
 const ZONE_NAME = { norte: 'Zona Norte', centro: 'Zona Centro', sur: 'Zona Sur', austral: 'Zona Austral' };
 const AYSEN = 'Aisén del General Carlos Ibáñez del Campo';
 const MAGALLANES = 'Magallanes y Antártica Chilena';
@@ -62,8 +76,8 @@ const compartidas = new Map(especies.compartidas.map((x) => [x.cientifico_catalo
 const idOf = (s) => s.id_catalogo_si_esta ?? nuevas.get(s.cientifico) ?? compartidas.get(s.cientifico);
 const SKIP = new Set(['Cairina moschata']);
 const PROTECTED_21600 = {
-  caiquen: 'El art. 5 del reglamento le da cupo en la Zona Austral, pero el RCE la clasifica como Vulnerable y la Ley 21.600 no permite cazar especies en esa categoría. Se toma como protegida hasta que el SAG lo aclare.',
-  canquen: 'El art. 5 del reglamento le da cupo en Magallanes, pero el RCE la clasifica como Casi amenazada y la Ley 21.600 no permite cazar especies en esas categorías. Se toma como protegida hasta que el SAG lo aclare.',
+  caiquen: 'Prohibida por ley: la Ley 19.473 (art. 3, reformado por la Ley 21.600 en 2023) no permite cazar especies vulnerables, y el DS 2/2024 del Ministerio del Medio Ambiente la clasifica como Vulnerable. El art. 5 del reglamento todavía le da cupo en la Zona Austral: no se actualizó (lectura propia de las normas, sin un pronunciamiento del SAG).',
+  canquen: 'Prohibida por ley: la Ley 19.473 (art. 3, reformado por la Ley 21.600 en 2023) no permite cazar especies casi amenazadas, y el DS 2/2024 del Ministerio del Medio Ambiente la clasifica como Casi amenazada. El art. 5 del reglamento todavía le da cupo en Magallanes: no se actualizó (lectura propia de las normas, sin un pronunciamiento del SAG).',
 };
 
 /** «1 junio al 31 julio» → «06-01» y «07-31» (temporada de todos los años). */
@@ -137,12 +151,13 @@ const provinces = limits.regions.map((r) => {
     if (prev) prev.note = `${prev.note}. Además, como especie dañina: ${h.note.charAt(0).toLowerCase()}${h.note.slice(1)}`;
     else if (!seen.has(h.id)) species.push({ id: h.id, note: h.note }), seen.add(h.id);
   }
-  const nuble = r.name === 'Ñuble' ? ' El reglamento no nombra la Región de Ñuble (creada en 2018, antes parte del Biobío): se toma como Zona Sur.' : '';
+  const nuble = r.name === 'Ñuble' ? ' El reglamento no nombra la Región de Ñuble (creada en 2018, antes parte del Biobío): va en la Zona Sur, porque la Ley 21.033 (art. 14) manda entender lo que se refiere al Biobío como referido a las dos regiones.' : '';
+  const bans = LOCAL_BANS[r.name] ? ` Veda local: ${LOCAL_BANS[r.name]}` : '';
   return {
     name: r.name,
     region: zone,
     status: 'vigente',
-    warning: `Norma nacional (Ley 19.473 y su reglamento, DS 5/1998), por zonas: esta región está en la ${ZONE_NAME[zone]}.${nuble} Las tablas de cupos se transcribieron de imágenes del texto oficial y la temporada de cada año puede cambiar por decreto (en 2023 hubo veda de aves por gripe aviar): confirmá con el SAG antes de salir.`,
+    warning: `Norma nacional (Ley 19.473 y su reglamento, DS 5/1998), por zonas: esta región está en la ${ZONE_NAME[zone]}.${nuble} Las tablas de cupos se transcribieron de imágenes del texto oficial y la temporada de cada año puede cambiar por decreto (en 2023 hubo veda de aves por gripe aviar): confirmá con el SAG antes de salir.${bans}`,
     zones: [
       {
         id: `cl-${zone}-${r.name.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`,
@@ -168,6 +183,9 @@ const provinces = limits.regions.map((r) => {
       { title: 'Ley 19.473 de Caza', org: 'Biblioteca del Congreso Nacional de Chile', url: caza._meta.norma_base.url, date: '2026-12-04', confidence: 'oficial' },
       { title: 'Reglamento de la Ley de Caza (DS 5/1998 MINAGRI, con los DS 65/2015 y 6/2015)', org: 'Biblioteca del Congreso Nacional de Chile', url: caza._meta.reglamento.url, date: '2026-12-04', confidence: 'oficial; tablas de los arts. 4 y 5 leídas de imágenes' },
       { title: 'Permiso de caza menor y mayor', org: 'Servicio Agrícola y Ganadero (SAG)', url: caza.permiso_de_caza.url, date: '2026-12-04' },
+      ...(protectedSpecies.length ? [{ title: 'Ley 21.600, art. 149 (reforma el art. 3 de la Ley 19.473), y DS 2/2024 del MMA (clasificación del caiquén y el canquén)', org: 'Diario Oficial de la República de Chile', url: 'https://www.diariooficial.interior.gob.cl/', date: '2026-12-05', confidence: 'oficial; la aplicación al art. 5 es lectura propia' }] : []),
+      ...(r.name === 'Ñuble' ? [{ title: 'Ley 21.033 (crea la Región de Ñuble), art. 14 (texto de LeyChile publicado por el Ministerio del Interior)', org: 'Ministerio del Interior de Chile', url: 'https://www.interior.gob.cl/transparencia/doc/MarcoNormativoAplicable/200/5636676.pdf', date: '2026-12-05', confidence: 'oficial' }] : []),
+      ...(LOCAL_BAN_SOURCES[r.name] ?? []),
     ],
   };
 });
