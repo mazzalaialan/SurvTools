@@ -3,6 +3,13 @@
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
 
+## Del RELEVO de la 0.147.0 (sacado el 2026-12-06)
+
+- **Publicada la 0.147.0** (`fb0bffc2`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.147.0/VikArg-0.147.0.apk. Pruebas: app 1388, e2e 208. Producción sana (solo `cyano-pba` caída desde antes). Sin aviso. Entró: orden de herramientas, Chile en Hongos, Pesca de Chile (aguas, AMERB, caletas, fotos) y lo de Fauna de Chile. **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
+- **Ozono (punto 16), hecho y sin publicar:** servidor (`d7d87ba1`) y capa «Ozono y UV» en el mapa del clima (commit siguiente), con e2e propia. **Al publicar:** copiar `CAMS_ADS_KEY` a `~/vikarg/deploy/.env`. Senderos (punto 19, etapa 1) hechos y sin publicar: **al publicar, la primera corrida de `update-maps.sh` en producción arma los `trails-*.json`** (hasta entonces quedan los del repo). Punto 17: tsunami (PTWC) y tormentas solares (SWPC: push `d2ee0ae7` y tarjeta en Meteo y Radio) hechos y sin publicar; sigue el humo (HMS).
+- **Chile** (planes en `docs/investigaciones/chile-*.md`): Pesca, Plantas, Hongos y Fauna publicados (0.146.0 y 0.147.0; fotos iNaturalist CC BY-NC con `commercialPhotos` para la copia paga). **Falta:** lago Juncos y río García (pedidos a Sernapesca), 7 peces sin foto (`chile-pesca.md` §9), SAMU 131 sin fuente oficial legible, Geología.
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/test-results/`.
+
 ## Del RELEVO (sacado el 2026-12-06)
 
 - **Chile** (planes en `docs/investigaciones/chile-*.md`). Pesca y Plantas, en la 0.146.0; en la 0.147.0: Hongos completo; Pesca con 19 de 21 aguas, la costa, las AMERB, áreas protegidas y caletas; Fauna con caiquén/canquén, Ñuble y vedas locales; 7 peces más con foto y 7 fotos mejores (iNaturalist CC BY-NC: en una copia paga va la libre anterior, `commercialPhotos`). **Falta:** lago Juncos y río García (pedidos a Sernapesca), 7 peces sin foto (pedidos en `chile-pesca.md` §9), SAMU 131 sin fuente oficial legible, Geología. Pruebas: app 1388, e2e 208 (2026-12-05, después de las fotos y el orden de herramientas).
