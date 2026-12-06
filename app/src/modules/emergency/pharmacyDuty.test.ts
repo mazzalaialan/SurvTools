@@ -48,6 +48,13 @@ describe('farmacias de turno', () => {
     expect(dutyDate(scheme, at(2026, 1, 1, 3))).toBe('2025-12-31');
   });
 
+  it('con cambio a las 8:30, a las 8:15 sigue el turno anterior', () => {
+    const h = { ...scheme, changeHour: 8.5 };
+    expect(dutyDate(h, new Date(2026, 11, 6, 8, 15))).toBe('2026-12-05');
+    expect(dutyDate(h, new Date(2026, 11, 6, 8, 30))).toBe('2026-12-06');
+    expect(dutyNow(h, new Date(2026, 11, 6, 9))!.until).toEqual(new Date(2026, 11, 7, 8, 30));
+  });
+
   it('dice hasta cuándo rige y si el calendario venció', () => {
     const d = dutyNow(scheme, at(2026, 12, 6, 7))!;
     expect(d.date).toBe('2026-12-05');
@@ -84,5 +91,17 @@ describe('farmacias de turno', () => {
     // Casi todas ubicadas (Georef), y todas con nombre y dirección.
     expect(all.filter((p) => p.lat != null).length / all.length).toBeGreaterThan(0.85);
     expect(all.every((p) => p.name && p.address)).toBe(true);
+  });
+
+  it('el archivo de la app trae Hurlingham: 8 grupos, el del 6/12/2026 coincide con el Colegio', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const h = data.schemes.find((s) => s.id === 'hurlingham')!;
+    expect(h.turns).toHaveLength(8);
+    expect(h.inferred).toBe(true);
+    expect(h.changeHour).toBe(8.5);
+    const d = dutyNow(h, at(2026, 12, 6))!;
+    expect(d.pharmacies.map((p) => p.name).sort()).toEqual(['Farmacia Behigo', 'Farmacia Campagnolo', 'Farmacia Moreno']);
+    expect(schemeAt(data, -34.58818, -58.62626)?.id).toBe('hurlingham');
+    expect(schemeAt(data, -32.95, -60.66)?.id).toBe('rosario');
   });
 });

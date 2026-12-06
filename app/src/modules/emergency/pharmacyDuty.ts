@@ -32,7 +32,10 @@ export interface DutyScheme {
   calendar: string;
   validFrom: string;
   validTo: string;
+  /** Hora del cambio de turno, hora local (8 en Rosario, 8.5 = 8:30 en Hurlingham). */
   changeHour: number;
+  /** El ciclo se dedujo de un calendario corto (Hurlingham: un mes): la app pide confirmarlo por teléfono. */
+  inferred?: boolean;
   source: string;
   sourceUrl: string;
   document?: string;
@@ -87,7 +90,7 @@ const utcDay = (iso: string) => Date.UTC(...partsOf(iso)) / 86_400_000;
 /** La fecha del turno vigente a esa hora (hora local): antes de `changeHour` sigue el del día anterior. */
 export function dutyDate(scheme: Pick<DutyScheme, 'changeHour'>, now: Date): string {
   const d = new Date(now);
-  if (d.getHours() < scheme.changeHour) d.setDate(d.getDate() - 1);
+  if (d.getHours() + d.getMinutes() / 60 < scheme.changeHour) d.setDate(d.getDate() - 1);
   return isoOf(d);
 }
 
@@ -119,7 +122,7 @@ export function dutyNow(scheme: DutyScheme, now: Date): DutyNow | null {
   const pharmacies = turn ? scheme.turns[turn - 1] : undefined;
   if (!turn || !pharmacies) return null;
   const [y, m, d] = partsOf(date);
-  const until = new Date(y, m, d + 1, scheme.changeHour);
+  const until = new Date(y, m, d + 1, Math.floor(scheme.changeHour), Math.round((scheme.changeHour % 1) * 60));
   return { scheme, turn, date, until, expired: date < scheme.validFrom || date > scheme.validTo, pharmacies };
 }
 

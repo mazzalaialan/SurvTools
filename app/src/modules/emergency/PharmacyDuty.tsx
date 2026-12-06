@@ -33,6 +33,11 @@ export function PharmacyDuty({ duty, items }: { duty: DutyNow; items: DutyItem[]
           <AlertTriangle size={14} aria-hidden /> {t('emergency.duty.expired', { calendar: s.calendar })}
         </p>
       )}
+      {s.inferred && (
+        <p className="hint" data-testid="pharmacy-duty-inferred" style={{ margin: 0 }}>
+          <AlertTriangle size={14} aria-hidden /> {t('emergency.duty.inferred', { calendar: s.calendar })}
+        </p>
+      )}
       <ul className="list contact-list" data-testid="pharmacy-duty-list">
         {shown.map((p) => (
           <li key={`${p.name}|${p.address}`} className="contact-row">
