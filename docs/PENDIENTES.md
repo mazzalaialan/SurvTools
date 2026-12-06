@@ -7,6 +7,7 @@
 - **Publicada la 0.149.0** (`0ab8c6f4`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.149.0/VikArg-0.149.0.apk (local: `app/release/VikArg-0.149.0.apk`). Sin aviso. Entró: sismos por magnitud, ozono y UV en toda América del Sur con el gráfico del agujero visto desde el polo, buscador del mapa (a) y calles y cruces por provincia (a2).
 - **Producción (0.149.0):** sana, 0 reinicios; `cyano-pba` caída (ajena). Calles: se copiaron a mano a `~/vikarg/deploy/data-packs` los 42 archivos de la corrida del 2026-12-06 (después los renueva la corrida mensual). **Falta mirar:** `/api/ozone` todavía sin corrida de CAMS (sin `polar` en los días); `trails-AR/CL.json` no están en `data-packs` hasta la primera corrida de `update-maps.sh` + `update-data.sh` (la app usa los que trae).
 - **Falta verlo en el celular:** buscador del mapa, calles (Buenos Aires, 13 MB) y ozono. A mejorar en calles: a veces la localidad es un lugar menor (un condominio).
+- **Prioridad del dueño (2026-12-06):** primero el 22 (farmacias de turno), después el 18 (zonas peligrosas). Los dos empiezan por la investigación, sin código.
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/e2e-results/`.
 
