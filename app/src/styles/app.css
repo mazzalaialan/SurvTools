@@ -6243,6 +6243,14 @@ button.country-pack-del {
 .country-map-key[data-state='outdated'] { background: var(--warn); }
 
 .country-map-panel { gap: 8px; }
+/* Descargas opcionales del país marcado, debajo de sus botones: separadas por una línea, con la sublista de Ajustes. */
+.country-map-extras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--border);
+}
 
 /* Brújula: cómo calibrarla (el 8 en el aire). */
 .calib-drawing {

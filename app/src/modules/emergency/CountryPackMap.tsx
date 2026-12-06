@@ -7,6 +7,7 @@ import { Dialog } from '@/ui/Dialog';
 import { toMercator } from '@/modules/weathermap/projection';
 import { loadGeoData, type GeoData } from '@/modules/weathermap/geo';
 import { formatBytes, type PackState } from './countryDownload';
+import { CountryExtrasList, useCountryExtras } from './CountryExtras';
 import { FULL_VIEW, MAX_ZOOM, MIN_ZOOM, panView, tapAction, viewForPinch, viewRect, zoomAround, type View } from './countryMapView';
 import { BR_SECTORS, sectorOfState } from './sectors';
 import { useCountryPacks } from './useCountryPacks';
@@ -129,6 +130,9 @@ export function CountryPackMap({ onClose }: { onClose: () => void }) {
     return bytes ? formatBytes(bytes, i18n.language) : '';
   };
   const sel = packOf(selected);
+  /** Descargas opcionales (pesca, fauna, plantas…) del país marcado; de Brasil, las del país entero aunque se marque un sector. */
+  const extrasOf = useCountryExtras();
+  const extras = extrasOf(zoneCountry(selected));
   const anyBusy = busy !== null || busySector !== null;
 
   /** Lo que pasa al tocar una zona: marcarla, bajarla o actualizarla, o (un país) ponerlo como el país activo. Un sector de Brasil no se «usa»: se usa Brasil desde el botón del panel. */
@@ -409,6 +413,14 @@ export function CountryPackMap({ onClose }: { onClose: () => void }) {
             </button>
           )}
         </div>
+        {/* Las descargas opcionales del país marcado, las mismas que en Ajustes (pedido del dueño, 2026-12-06): se bajan sin salir del mapa.
+            El data-area toma los estilos de la sublista del selector. */}
+        {extras.length > 0 && (
+          <div data-area="country-picker" className="country-map-extras">
+            <strong>{t('country.extras.title', { country: t(`country.${zoneCountry(selected)}`) })}</strong>
+            <CountryExtrasList country={zoneCountry(selected)} list={extras} prefix="country-map" />
+          </div>
+        )}
       </div>
     </Dialog>
   );

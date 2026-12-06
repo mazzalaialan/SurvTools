@@ -1,10 +1,10 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Fish, Loader2, Map as MapIcon, MapPin, PawPrint, Leaf, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Loader2, Map as MapIcon, MapPin, RefreshCw } from 'lucide-react';
 import { CONTINENTS, useSettings, type BrSector, type Country } from '@/core/settings/settings';
-import { confirmAction } from '@/ui/confirm';
 import { filesToDelete } from './countryDelete';
 import { formatBytes, fileBytes } from './countryDownload';
+import { CountryExtrasList, DeleteButton, useCountryExtras } from './CountryExtras';
 import { CountryPackMap } from './CountryPackMap';
 import { BR_SECTORS } from './sectors';
 import { useCountryPacks } from './useCountryPacks';
@@ -26,7 +26,9 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
   const { t, i18n } = useTranslation();
   const country = useSettings((s) => s.settings.country);
   const update = useSettings((s) => s.update);
-  const { packs, sectors, fish, busyFish, fauna, busyFauna, plants, busyPlants, busy, busySector, download, downloadSector, downloadFish, downloadFauna, downloadPlants, remove, removeFish, removeFauna, removePlants, removeSector } = useCountryPacks();
+  const { packs, sectors, busy, busySector, download, downloadSector, remove, removeSector } = useCountryPacks();
+  /** Descargas opcionales de cada país (pesca, fauna, plantas…), compartidas con el mapa de países. */
+  const extrasOf = useCountryExtras();
   const [mapOpen, setMapOpen] = useState(false);
   /** Los sectores de Brasil se muestran al tocar Brasil (y se esconden al volver a tocarlo). */
   const [brOpen, setBrOpen] = useState(false);
@@ -53,36 +55,6 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
       else next.add(c);
       return next;
     });
-  /**
-   * Descargas opcionales de un país, en el orden en que se muestran. Para sumar una (por ejemplo, calles y cruces del buscador del mapa):
-   * su estado en useCountryPacks, una entrada acá y sus textos `country.extras.<id>` y `country.pack.<id>Name`.
-   */
-  const extrasOf = (c: Country): { id: 'fish' | 'fauna' | 'plants'; icon: typeof Fish; entry: NonNullable<typeof fish[Country]>; busy: boolean; download: () => Promise<void>; remove: () => Promise<void> }[] =>
-    [
-      fish[c] && { id: 'fish' as const, icon: Fish, entry: fish[c]!, busy: busyFish === c, download: () => downloadFish(c), remove: () => removeFish(c) },
-      fauna[c] && { id: 'fauna' as const, icon: PawPrint, entry: fauna[c]!, busy: busyFauna === c, download: () => downloadFauna(c), remove: () => removeFauna(c) },
-      plants[c] && { id: 'plants' as const, icon: Leaf, entry: plants[c]!, busy: busyPlants === c, download: () => downloadPlants(c), remove: () => removePlants(c) },
-    ].filter((x): x is NonNullable<typeof x> => !!x);
-
-  /** Borrar con confirmación: dice cuánto se libera y que se puede volver a bajar. */
-  async function askRemove(name: string, bytes: number, run: () => Promise<void>) {
-    const size = bytes ? ` (${formatBytes(bytes, i18n.language)})` : '';
-    if (await confirmAction(t('country.pack.confirmDelete', { country: name, size }))) await run();
-  }
-
-  const deleteButton = (name: string, bytes: number, run: () => Promise<void>, testId: string) => (
-    <button
-      type="button"
-      className="country-pack-icon country-pack-del"
-      data-testid={testId}
-      aria-label={t('country.pack.delete', { country: name })}
-      title={t('country.pack.delete', { country: name })}
-      onClick={() => void askRemove(name, bytes, run)}
-    >
-      <Trash2 size={16} aria-hidden />
-    </button>
-  );
-
   const sectorName = (id: BrSector) => t(`country.sector.${id}`);
 
   return (
@@ -197,7 +169,7 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
                         )}
                       </button>
                     ) : null}
-                    {manage && canDelete && busy !== c ? deleteButton(name, bytesToFree, () => remove(c), `country-pack-del-${c}`) : null}
+                    {manage && canDelete && busy !== c ? <DeleteButton name={name} bytes={bytesToFree} run={() => remove(c)} testId={`country-pack-del-${c}`} /> : null}
                     {/* Descargas opcionales (pesca, fauna, plantas…): un solo botón que las despliega debajo de la fila. Antes eran tres íconos al
                         costado y en el celular el nombre del país quedaba apretado (pedido del dueño, 2026-12-06). */}
                     {manage && extrasOf(c).length > 0 && (() => {
@@ -222,48 +194,7 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
                       );
                     })()}
                   </div>
-                  {manage && openExtras.has(c) && extrasOf(c).length > 0 && (
-                    <div className="country-sectors country-extras" id={`country-extras-${c}`} data-testid={`country-extras-${c}`}>
-                      <p className="hint">{t('country.extras.hint')}</p>
-                      <div className="country-pack" role="group" aria-label={t('country.extras.title', { country: name })}>
-                        {extrasOf(c).map((x) => {
-                          const full = t(`country.pack.${x.id}Name`, { country: name });
-                          const sizeText = formatBytes(x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total, i18n.language);
-                          const Icon = x.icon;
-                          return (
-                            <div key={x.id} className="country-pack-item" data-testid={`country-extra-${x.id}-${c}`} data-state={x.entry.state}>
-                              <span className="country-pack-select country-sector-name country-extra-name">
-                                <Icon size={16} aria-hidden /> {t(`country.extras.${x.id}`)}
-                              </span>
-                              {x.busy ? (
-                                <span className="country-pack-icon" role="img" aria-label={t('country.pack.downloading', { country: full })} title={t('country.pack.downloading', { country: full })}>
-                                  <Loader2 size={16} className="spin" aria-hidden />
-                                </span>
-                              ) : x.entry.state === 'ready' ? (
-                                <span className="country-pack-icon country-pack-ready" role="img" aria-label={t('country.pack.ready', { country: full })} title={t('country.pack.ready', { country: full })}>
-                                  <Check size={16} aria-hidden />
-                                  <span className="country-pack-size">{sizeText}</span>
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="country-pack-icon country-pack-get"
-                                  data-testid={`country-${x.id}-get-${c}`}
-                                  aria-label={`${t(x.entry.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
-                                  title={`${t(x.entry.state === 'outdated' ? 'country.pack.update' : 'country.pack.download', { country: full })} (${sizeText})`}
-                                  onClick={() => void x.download()}
-                                >
-                                  {x.entry.state === 'outdated' ? <RefreshCw size={16} aria-hidden /> : <ArrowDownToLine size={16} aria-hidden />}
-                                  <span className="country-pack-size">{sizeText}</span>
-                                </button>
-                              )}
-                              {!x.busy && x.entry.state !== 'missing' ? deleteButton(full, x.entry.total, x.remove, `country-${x.id}-del-${c}`) : null}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                  {manage && openExtras.has(c) && extrasOf(c).length > 0 && <CountryExtrasList country={c} list={extrasOf(c)} id={`country-extras-${c}`} />}
                   {/* Los sectores de Brasil van pegados a la fila de Brasil, sangrados, para que se entienda a qué país pertenecen. */}
           {manage && c === 'BR' && brOpen && (
             <div className="country-sectors" id="country-sectors-BR" data-testid="country-sectors-BR">
@@ -309,7 +240,7 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
                           )}
                         </button>
                       ) : null}
-                      {busySector !== id && state && state !== 'missing' ? deleteButton(label, sp?.total ?? 0, () => removeSector(id), `country-sector-del-${id}`) : null}
+                      {busySector !== id && state && state !== 'missing' ? <DeleteButton name={label} bytes={sp?.total ?? 0} run={() => removeSector(id)} testId={`country-sector-del-${id}`} /> : null}
                     </div>
                   );
                 })}

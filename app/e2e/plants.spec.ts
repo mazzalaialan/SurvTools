@@ -94,4 +94,11 @@ test('plantas: sección con Huerta y Plantas silvestres, ficha venenosa con el a
   await expect(page.getByTestId('country-plants-del-AR')).toBeVisible();
   await page.getByTestId('country-extras-AR').screenshot({ path: `e2e-results/screens/country-extras-mobile.png` });
   await expect(page.getByTestId('country-pack-AR')).toContainText('País actual');
+
+  // El mapa de países muestra las mismas descargas opcionales del país marcado (el actual, de entrada), con sus testid propios.
+  await page.getByTestId('country-pack-map-open').click();
+  await expect(page.getByTestId('country-map-extra-plants-AR')).toHaveAttribute('data-state', 'ready');
+  await expect(page.getByTestId('country-map-plants-del-AR')).toBeVisible();
+  await expect(page.getByTestId('country-map-extra-fish-AR')).toBeVisible();
+  await page.getByTestId('country-map-panel').screenshot({ path: `e2e-results/screens/country-map-extras-mobile.png` });
 });
