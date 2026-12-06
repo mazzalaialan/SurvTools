@@ -46,7 +46,7 @@ export function NearbyMap({ places, here }: { places: NearbyPlace[]; here: { lat
   }, []);
 
   const points = useMemo<MapPoint[]>(
-    () => places.map((p) => ({ id: p.key, name: p.name || t(`emergency.kind.${p.kind}`), lat: p.lat, lon: p.lon, ...(TONE[p.kind] && { tone: TONE[p.kind] }) })),
+    () => places.map((p) => ({ id: p.key, name: p.name || t(`emergency.kind.${p.kind}`), lat: p.lat, lon: p.lon, ...(p.duty ? { tone: 'warn' as const } : TONE[p.kind] && { tone: TONE[p.kind] }) })),
     [places, t],
   );
   // Encuadre que muestra el punto de búsqueda y todos los resultados. El mapa se arma una sola vez.

@@ -254,6 +254,8 @@ async function osmPlaces(cc, category) {
         ...(type && { type }),
         ...(note && { note: note.slice(0, 160) }),
         ...(fuels.length && { fuels }),
+        // Farmacias abiertas siempre (`opening_hours=24/7`): la app lo marca, como «según OpenStreetMap».
+        ...(category === 'pharmacy' && /^\s*24\/7\s*$/.test(t.opening_hours ?? '') && { h24: true }),
       };
     })
     .filter(Boolean);

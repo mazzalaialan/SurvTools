@@ -484,3 +484,31 @@ test('buscar cercanos: Náutica con sus tipos, que se pueden sacar y poner para 
   await expect(list.getByText('Muelle Viejo')).toBeVisible();
   await expect(page.getByTestId('nautical-none')).toHaveCount(0);
 });
+
+test('buscar cercanos: farmacias de turno de Rosario: el turno del día calculado en el teléfono, la fuente y el mapa', async ({ page }) => {
+  // 6/12/2026 al mediodía: el turnero 2026 del Colegio dice turno 3 (tools/pharmacy-duty).
+  await page.clock.setFixedTime(new Date(2026, 11, 6, 12));
+  await page.context().setGeolocation({ latitude: -32.9468, longitude: -60.6393 });
+  await mockOsm(page);
+  await setup(page);
+  await page.goto('/#/first-aid/contacts/nearby');
+  await page.getByRole('button', { name: 'Salud', exact: true }).click();
+  await page.getByTestId('nearby-subfilters').getByRole('button', { name: 'Farmacias' }).click();
+  const duty = page.getByTestId('pharmacy-duty');
+  await expect(duty).toContainText('De turno ahora en Rosario');
+  await expect(page.getByTestId('pharmacy-duty-turn')).toContainText('Turno 3');
+  await expect(page.getByTestId('pharmacy-duty-expired')).toHaveCount(0);
+  // Las más cercanas primero; «Ver las N» muestra el resto (las de turno y las abiertas las 24 horas).
+  const rows = page.getByTestId('pharmacy-duty-list').locator('li');
+  await expect(rows).toHaveCount(6);
+  await expect(rows.first()).toContainText(/ m · | km · /);
+  await page.getByTestId('pharmacy-duty-more').click();
+  expect(await rows.count()).toBeGreaterThan(20);
+  await expect(page.getByTestId('pharmacy-duty-list')).toContainText('Abierta las 24 horas');
+  await expect(page.getByTestId('pharmacy-duty-source')).toContainText('Colegio de Farmacéuticos de Santa Fe');
+  await expect(page.getByTestId('pharmacy-duty-source')).toContainText('llamá antes de ir');
+  // En el mapa van junto con las demás farmacias.
+  await page.getByTestId('nearby-map-toggle').click();
+  await expect(page.getByTestId('nearby-map')).toBeVisible();
+  await expect(duty).toHaveCount(0);
+});

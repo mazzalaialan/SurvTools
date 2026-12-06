@@ -12,6 +12,7 @@ import { forgetLoadedFungi } from '@/modules/fungi/fungi';
 import { sectorFiles } from './sectors';
 import { resetTrails } from '@/modules/maps/trails';
 import { forgetLoadedService, SERVICE_CATEGORIES } from './services';
+import { forgetLoadedDuty } from './pharmacyDuty';
 
 /**
  * Borrar del dispositivo los datos sin conexión de un país o de un sector de Brasil, para liberar espacio. Lo que usa otro país bajado (los
@@ -55,6 +56,7 @@ export async function deleteCountryPack(country: Country): Promise<void> {
   if (files.includes('parks-CL.json')) forgetLoadedParks('CL');
   resetTrails();
   for (const c of SERVICE_CATEGORIES) forgetLoadedService(`${c}-${country}.json`);
+  forgetLoadedDuty(country);
 }
 
 /** Baja un sector de Brasil (lo suma a la elección) y deja al día lo que ya había de él. */

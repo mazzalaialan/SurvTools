@@ -78,4 +78,6 @@ La búsqueda en Paraguay, Bolivia y Perú rindió poco (el buscador devolvía so
 | **4. «Solo hoy» con conexión** | La Plata, Mar del Plata y Chile (si MINSAL da acceso): el servidor lo consulta una vez por día y lo sirve; el teléfono guarda la última lista con su fecha | 6-10 h |
 | 5. Capa del mapa | Capa «Farmacias de turno» en el mapa principal, si las etapas anteriores dan cobertura suficiente | 3-4 h |
 
-**Recomendación:** empezar por la 0 y la 1 (Rosario), que define el formato y la interfaz. Sumar la 2, que es barata y cubre todos los países. Ir a la 3 ciudad por ciudad, según lo que pida el dueño. Para las ciudades sin dato, Buscar cercanos no muestra la sección «De turno hoy» (no se inventan turnos). Como mucho, se pone el enlace al Colegio de la provincia.
+**Estado (2026-12-06):** el dueño eligió las etapas 0, 1 y 2, y están hechas. Pedidos en `pedidos-farmacias.md` (sin enviar). Rosario: `tools/pharmacy-duty/build.mjs` → `pharmacy-duty-AR.json` (45 KB; 503 farmacias, 475 ubicadas con Georef filtrando por la localidad censal de Rosario; 27 con teléfono de OSM). Farmacias 24 h de OSM: `h24` en `pharmacy-XX.json` (AR 99, BR sudeste 289, UY 36…).
+
+**Recomendación original:** empezar por la 0 y la 1 (Rosario), que define el formato y la interfaz. Sumar la 2, que es barata y cubre todos los países. Ir a la 3 ciudad por ciudad, según lo que pida el dueño. Para las ciudades sin dato, Buscar cercanos no muestra la sección «De turno hoy» (no se inventan turnos). Como mucho, se pone el enlace al Colegio de la provincia.

@@ -25,7 +25,7 @@ export interface Place {
   note?: string;
   /** Brasil: código del establecimiento en el CNES (Ministério da Saúde). Un pin con este campo es del CNES (oficial, CC BY-ND): no se le completa nada con OpenStreetMap. */
   cnes?: string;
-  /** CNES: atiende las 24 horas (`CO_TURNO_ATENDIMENTO` = 06). */
+  /** CNES: atiende las 24 horas (`CO_TURNO_ATENDIMENTO` = 06). Farmacias de OpenStreetMap: `opening_hours=24/7`. */
   h24?: boolean;
   /** CNES: atiende por el SUS (`CO_AMBULATORIAL_SUS` = SIM). */
   sus?: boolean;
@@ -85,6 +85,8 @@ export interface NearbyPlace {
   cnes?: string;
   h24?: boolean;
   sus?: boolean;
+  /** Farmacia de turno del calendario del Colegio (pharmacyDuty.ts): otro color en el mapa. */
+  duty?: boolean;
 }
 
 /** Combustibles de una estación de servicio: nafta (bencina, gasolina), gasoil, GNC (GNV) y GLP. */
@@ -337,6 +339,7 @@ export function mergeNearby(official: NearbyPlace[], osm: NearbyPlace[]): Nearby
       twin.phone ||= o.phone;
       twin.address ||= o.address;
       if (!twin.fuels && o.fuels) twin.fuels = o.fuels;
+      if (o.h24) twin.h24 = true;
     } else merged.push(o);
   }
   return merged.sort((a, b) => a.distance - b.distance);

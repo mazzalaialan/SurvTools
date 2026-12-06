@@ -1,0 +1,159 @@
+import { distanceMeters } from '@/core/geo/geo';
+import type { Country } from '@/core/settings/settings';
+import { loadDataFile } from './dataFile';
+import sizes from './data-sizes.json';
+
+/**
+ * Farmacias de turno sin conexión (pendiente 22; investigación y etapas en docs/investigaciones/farmacias-de-turno.md). Los calendarios
+ * que publican los Colegios de Farmacéuticos se guardan en `pharmacy-duty-<país>.json` (tools/pharmacy-duty/build.mjs): un turno por
+ * día, que se calcula en el teléfono con el ciclo del calendario (Rosario: 26 turnos que rotan de a uno por día) o, si no hay ciclo, con
+ * la lista de días. El turno cambia a la hora `changeHour` (8 de la mañana en Rosario): de 0 a 8 sigue el del día anterior.
+ *
+ * Es información informativa: el turno puede cambiar a último momento, y la app lo dice con la fuente y el año del calendario.
+ */
+
+export interface DutyPharmacy {
+  name: string;
+  address: string;
+  /** Sección de la ciudad del turnero («1», «Subcom. 21»). */
+  section?: string;
+  lat?: number;
+  lon?: number;
+  /** De OpenStreetMap, cuando la farmacia está cargada ahí a menos de 150 m. */
+  phone?: string;
+}
+
+export interface DutyScheme {
+  id: string;
+  city: string;
+  center: { lat: number; lon: number };
+  radiusKm: number;
+  /** Año (o período) del calendario, para mostrarlo. */
+  calendar: string;
+  validFrom: string;
+  validTo: string;
+  changeHour: number;
+  source: string;
+  sourceUrl: string;
+  document?: string;
+  /** Turno de una fecha: (días desde `refDate` + `refTurn` − 1) mod `length` + 1. */
+  cycle?: { length: number; refDate: string; refTurn: number };
+  /** Sin ciclo: el turno de cada fecha (AAAA-MM-DD). */
+  days?: Record<string, number>;
+  /** `turns[n - 1]` son las farmacias del turno n. */
+  turns: DutyPharmacy[][];
+  /** Abiertas siempre (las 24 horas, todos los días). */
+  allDay: DutyPharmacy[];
+}
+
+export interface DutyData {
+  country: Country;
+  generatedAt: string;
+  source: string;
+  schemes: DutyScheme[];
+}
+
+export const dutyFile = (country: Country) => `pharmacy-duty-${country}.json`;
+/** Si esta copia de la app trae calendarios de ese país. */
+export const hasDuty = (country: Country): boolean => ((sizes as Record<string, number>)[dutyFile(country)] ?? 0) > 0;
+
+const loaded = new Map<Country, Promise<DutyData | null>>();
+/** Los calendarios del país (null si no hay o no se pudieron leer). Una carga por sesión. */
+export function loadDuty(country: Country): Promise<DutyData | null> {
+  if (!hasDuty(country)) return Promise.resolve(null);
+  let p = loaded.get(country);
+  if (!p) {
+    p = loadDataFile<DutyData>(dutyFile(country)).then(
+      (d) => (Array.isArray(d?.schemes) ? d : null),
+      () => null,
+    );
+    loaded.set(country, p);
+    void p.then((d) => d ?? loaded.delete(country));
+  }
+  return p;
+}
+
+export const forgetLoadedDuty = (country: Country): void => void loaded.delete(country);
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/** «AAAA-MM-DD» → [año, mes (0-11), día]. */
+const partsOf = (iso: string): [number, number, number] => {
+  const [y = 0, m = 1, d = 1] = iso.split('-').map(Number);
+  return [y, m - 1, d];
+};
+const utcDay = (iso: string) => Date.UTC(...partsOf(iso)) / 86_400_000;
+
+/** La fecha del turno vigente a esa hora (hora local): antes de `changeHour` sigue el del día anterior. */
+export function dutyDate(scheme: Pick<DutyScheme, 'changeHour'>, now: Date): string {
+  const d = new Date(now);
+  if (d.getHours() < scheme.changeHour) d.setDate(d.getDate() - 1);
+  return isoOf(d);
+}
+
+/** El turno (1…n) de una fecha, o null si el calendario no lo dice. */
+export function turnOn(scheme: Pick<DutyScheme, 'cycle' | 'days'>, date: string): number | null {
+  if (scheme.days) return scheme.days[date] ?? null;
+  const c = scheme.cycle;
+  if (!c) return null;
+  const n = Math.round(utcDay(date) - utcDay(c.refDate));
+  return ((((n + c.refTurn - 1) % c.length) + c.length) % c.length) + 1;
+}
+
+export interface DutyNow {
+  scheme: DutyScheme;
+  turn: number;
+  /** Fecha del turno (empieza ese día a `changeHour`). */
+  date: string;
+  /** Hasta cuándo rige (el día siguiente a `changeHour`). */
+  until: Date;
+  /** La fecha está fuera del período del calendario: el ciclo se sigue calculando, pero puede haber cambiado. */
+  expired: boolean;
+  pharmacies: DutyPharmacy[];
+}
+
+/** El turno vigente de un calendario; null si el calendario no tiene esa fecha. */
+export function dutyNow(scheme: DutyScheme, now: Date): DutyNow | null {
+  const date = dutyDate(scheme, now);
+  const turn = turnOn(scheme, date);
+  const pharmacies = turn ? scheme.turns[turn - 1] : undefined;
+  if (!turn || !pharmacies) return null;
+  const [y, m, d] = partsOf(date);
+  const until = new Date(y, m, d + 1, scheme.changeHour);
+  return { scheme, turn, date, until, expired: date < scheme.validFrom || date > scheme.validTo, pharmacies };
+}
+
+/** El calendario que cubre ese lugar (el más cercano, si hubiera dos). */
+export function schemeAt(data: DutyData | null, lat: number, lon: number): DutyScheme | null {
+  if (!data) return null;
+  const here = { lat, lon };
+  const near = data.schemes.map((s) => ({ s, d: distanceMeters(here, s.center) })).filter((x) => x.d <= x.s.radiusKm * 1000);
+  near.sort((a, b) => a.d - b.d);
+  return near[0]?.s ?? null;
+}
+
+export interface DutyItem extends DutyPharmacy {
+  /** Distancia en metros (null si no se pudo ubicar). */
+  distance: number | null;
+  /** Abierta las 24 horas (de la lista fija), no por el turno. */
+  allDay: boolean;
+}
+
+/** Las de turno y las de 24 horas, de la más cercana a la más lejana (las que no se ubicaron, al final). Sin repetir. */
+export function dutyItems(duty: DutyNow, lat: number, lon: number): DutyItem[] {
+  const here = { lat, lon };
+  const seen = new Set<string>();
+  const items: DutyItem[] = [];
+  for (const [list, allDay] of [
+    [duty.pharmacies, false],
+    [duty.scheme.allDay, true],
+  ] as const) {
+    for (const p of list) {
+      const key = `${p.name}|${p.address}`.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({ ...p, allDay, distance: p.lat != null && p.lon != null ? distanceMeters(here, { lat: p.lat, lon: p.lon }) : null });
+    }
+  }
+  return items.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+}

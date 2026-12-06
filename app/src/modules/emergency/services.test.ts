@@ -1,13 +1,36 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { mergeNearby, nearestPerKind } from './data';
-import { osmFuels, osmKind, parseNearby } from './osm';
+import { is24h, osmFuels, osmKind, parseNearby } from './osm';
 import { SERVICE_CATEGORIES, serviceNearby, type ServiceData } from './services';
 
 const path = (file: string) => new URL(`../../../public/data/${file}`, import.meta.url);
 const file = (category: string, cc: string) => JSON.parse(readFileSync(path(`${category}-${cc}.json`), 'utf8')) as ServiceData;
 
 describe('servicios (estaciones, farmacias, agua, refugios…)', () => {
+  it('farmacias abiertas las 24 horas según OpenStreetMap: en vivo, en el archivo y al juntarlas', () => {
+    expect(is24h('24/7')).toBe(true);
+    expect(is24h(' 24/7 ')).toBe(true);
+    expect(is24h('24/7; PH off')).toBe(false);
+    expect(is24h('Mo-Fr 08:00-20:00')).toBe(false);
+    expect(is24h(undefined)).toBe(false);
+    const live = parseNearby(
+      [
+        { type: 'node', id: 1, lat: -34.6, lon: -58.4, tags: { amenity: 'pharmacy', name: 'Siempre', opening_hours: '24/7' } },
+        { type: 'node', id: 2, lat: -34.61, lon: -58.4, tags: { amenity: 'pharmacy', name: 'De día', opening_hours: 'Mo-Sa 08:00-21:00' } },
+      ],
+      -34.6,
+      -58.4,
+    );
+    expect(live.map((p) => p.h24 ?? false)).toEqual([true, false]);
+    const data: ServiceData = { country: 'AR', category: 'pharmacy', generatedAt: '2026-12-06', osm: true, source: '', places: [{ name: 'Siempre', lat: -34.6, lon: -58.4, h24: true }, { name: 'Otra', lat: -34.62, lon: -58.4 }] };
+    const stored = serviceNearby(data, -34.6, -58.4);
+    expect(stored.map((p) => p.h24 ?? false)).toEqual([true, false]);
+    // La guardada sin marca toma la de la consulta en vivo.
+    const [merged] = mergeNearby([{ ...stored[0]!, h24: undefined }], [live[0]!]);
+    expect(merged?.h24).toBe(true);
+  });
+
   it('OpenStreetMap: cada etiqueta da su tipo, y las estaciones sus combustibles', () => {
     expect(osmKind({ amenity: 'fuel' })).toBe('fuel');
     expect(osmKind({ amenity: 'pharmacy' })).toBe('pharmacy');

@@ -3,6 +3,7 @@ import { PACK_PHOTO_DIRS, pendingPhotos, photosZip, removePackPhotos, syncPackPh
 import { sectorFiles } from './sectors';
 import { fileStates, hasDataFile } from './dataFile';
 import { SERVICE_CATEGORIES } from './services';
+import { dutyFile } from './pharmacyDuty';
 import sizes from './data-sizes.json';
 import { availablePacks, geologyFile } from '@/modules/layers/geology';
 import { FAUNA_CATALOG, FAUNA_COUNTRIES } from '@/modules/fauna/fauna';
@@ -37,6 +38,8 @@ export function countryFiles(country: Country): string[] {
   // Pisos de vegetación de Chile (Luebert y Pliscoff, ~3,5 MB): ecorregión fina de Chile.
   if (country === 'CL') files.push('vegetation-CL.json');
   for (const cat of SERVICE_CATEGORIES) files.push(`${cat}-${country}.json`);
+  // Farmacias de turno (calendarios de los Colegios, sin conexión; ver pharmacyDuty.ts): solo los países que tienen.
+  if (fileBytes(dutyFile(country)) > 0) files.push(dutyFile(country));
   // Parques y repetidoras oficiales de Chile también sirven con Argentina (por la cordillera).
   if (country === 'AR' || country === 'CL') files.push('parks-CL.json', 'repeaters-CL.json');
   // Senderos (OpenStreetMap, ODbL; ver modules/maps/trails.ts): por la cordillera, Argentina y Chile bajan los dos.

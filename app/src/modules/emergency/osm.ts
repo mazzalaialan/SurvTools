@@ -187,6 +187,9 @@ export function osmAddress(tags: Record<string, string>): string {
   return [street, tags['addr:city'] ?? tags['addr:suburb']].filter(Boolean).join(', ');
 }
 
+/** `opening_hours` de OpenStreetMap que dice «todos los días, las 24 horas» (solo el valor pleno «24/7»: con aclaraciones, como «24/7; PH off», no cuenta). */
+export const is24h = (hours: string | undefined): boolean => /^\s*24\/7\s*$/.test(hours ?? '');
+
 export function parseNearby(elements: OsmElement[], lat: number, lon: number): NearbyPlace[] {
   const out: NearbyPlace[] = [];
   for (const e of elements) {
@@ -212,6 +215,8 @@ export function parseNearby(elements: OsmElement[], lat: number, lon: number): N
       detail: service ? serviceDetail(kind, tags) : (tags.healthcare ?? tags.amenity ?? tags.emergency ?? ''),
       ...(fuels.length > 0 && { fuels }),
       ...(note && { note: note.slice(0, 160) }),
+      // Farmacias abiertas siempre según OpenStreetMap (`opening_hours=24/7`).
+      ...(kind === 'pharmacy' && is24h(tags.opening_hours) && { h24: true }),
     });
   }
   return out;

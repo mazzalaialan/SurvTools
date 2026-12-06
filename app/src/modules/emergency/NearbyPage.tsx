@@ -15,6 +15,8 @@ import { fetchOsmNearby } from './osm';
 import { NAUTICAL_IDS, nauticalIdOf, type NauticalId } from './nautical';
 import { formatDistance, KindIcon, MapLink, ParkRadioList, PhoneActions } from './parts';
 import { useContacts } from './store';
+import { dutyItems, dutyNow, loadDuty, schemeAt, type DutyData } from './pharmacyDuty';
+import { PharmacyDuty } from './PharmacyDuty';
 
 /** El mapa va aparte: MapLibre se carga recién al tocar "Ver en el mapa". */
 const NearbyMap = lazy(() => import('./NearbyMap').then((m) => ({ default: m.NearbyMap })));
@@ -119,6 +121,36 @@ export function NearbyPage() {
       cancelled = true;
     };
   }, [service, nearKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Farmacias de turno del calendario del Colegio (sin conexión; ver pharmacyDuty.ts): solo con el filtro de farmacias.
+  const [dutyData, setDutyData] = useState<DutyData | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    setDutyData(null);
+    if (selection !== 'pharmacy') return;
+    let cancelled = false;
+    void loadDuty(country).then((d) => !cancelled && setDutyData(d));
+    // El turno cambia a una hora fija (8 de la mañana): se vuelve a calcular cada minuto.
+    const timer = setInterval(() => setNow(new Date()), 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [selection, country]);
+  const duty = useMemo(() => {
+    const scheme = place ? schemeAt(dutyData, place.lat, place.lon) : null;
+    const d = scheme ? dutyNow(scheme, now) : null;
+    return d && place ? { now: d, items: dutyItems(d, place.lat, place.lon) } : null;
+  }, [dutyData, place?.lat, place?.lon, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Las de turno en el mapa, con su color (las que se pudieron ubicar). */
+  const dutyOnMap = useMemo<NearbyPlace[]>(
+    () =>
+      (duty?.items ?? []).flatMap((p, i) =>
+        p.lat != null && p.lon != null && p.distance != null
+          ? [{ key: `duty-${i}`, kind: 'pharmacy' as const, name: p.name, phone: p.phone ?? '', address: p.address, lat: p.lat, lon: p.lon, distance: p.distance, source: 'official' as const, detail: '', duty: true, note: p.allDay ? t('emergency.duty.allDay') : t('emergency.duty.onDuty') }]
+          : [],
+      ),
+    [duty, t],
+  );
   // Parques nacionales y áreas de CONAF (intendencias, oficinas y frecuencias): Argentina y Chile.
   useEffect(() => {
     void loadParks(country).then(setParks);
@@ -209,6 +241,7 @@ export function NearbyPage() {
         showDetail(p) ? p.detail : '',
         p.note ?? '',
         cnesTags(p),
+        p.h24 && !p.cnes ? t('emergency.h24Osm') : '',
         ...(p.extraPhones ?? []).map((e) => `${e.label}: ${e.phone}`),
         ...(p.radio ?? []).map((r) => `${t('radio.vhf')} ${r.freq} (${r.label})`),
         p.fuels ? fuelList(p) : '',
@@ -289,6 +322,8 @@ export function NearbyPage() {
         </button>
       )}
 
+      {duty && !onMap && <PharmacyDuty duty={duty.now} items={duty.items} />}
+
       {!place ? (
         <p className="empty">{t('emergency.needPlace')}</p>
       ) : shown.length === 0 && fallback.length === 0 ? (
@@ -303,7 +338,7 @@ export function NearbyPage() {
         {onMap ? (
           <Suspense fallback={null}>
             {/* Se vuelve a armar si cambian los resultados, para encuadrarlos a todos. */}
-            <NearbyMap key={`${searchKey},${selection},${visible.length}`} places={visible} here={place} />
+            <NearbyMap key={`${searchKey},${selection},${visible.length},${dutyOnMap.length}`} places={[...visible, ...dutyOnMap]} here={place} />
           </Suspense>
         ) : (
         <ul className="list contact-list" data-testid="nearby-list">
@@ -318,6 +353,7 @@ export function NearbyPage() {
                 </span>
                 {p.note && <span className="list-sub">{p.note}</span>}
                 {p.cnes && <span className="list-sub">{cnesTags(p)}</span>}
+                {p.h24 && !p.cnes && <span className="list-sub" data-testid="nearby-h24">{t('emergency.h24Osm')}</span>}
                 {p.fuels && <span className="list-sub">{fuelList(p)}</span>}
                 <MapLink address={p.address} lat={p.lat} lon={p.lon} />
                 {p.extraPhones?.map((e) => (

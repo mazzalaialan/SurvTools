@@ -131,5 +131,6 @@ export function serviceNearby(data: ServiceData, lat: number, lon: number): Near
     detail: p.type ?? '',
     ...(p.note ? { note: p.note } : {}),
     ...(p.fuels?.length ? { fuels: p.fuels } : {}),
+    ...(p.h24 ? { h24: true } : {}),
   }));
 }
