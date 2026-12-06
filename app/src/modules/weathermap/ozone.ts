@@ -46,10 +46,12 @@ export const OZONE_HOLE_DU = 220;
 const TIMEOUT_MS = 20_000;
 const trim = (url: string) => url.replace(/\/+$/, '');
 
-/** Metadatos de la capa; `null` si el servidor no tiene la clave de CAMS o todavía no bajó ninguna corrida. */
+/** Metadatos de la capa; `null` si el servidor no tiene la capa o la clave de CAMS, o todavía no bajó ninguna corrida. */
 export async function fetchOzoneMap(serverUrl: string, fetcher: typeof fetch = fetch): Promise<OzoneMap | null> {
   const base = trim(serverUrl);
   const res = await fetcher(`${base}/api/ozone`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  // Un servidor de antes de la capa (hasta la 0.147) no tiene la ruta: es lo mismo que no tener la clave.
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`ozone ${res.status}`);
   const data = (await res.json()) as { enabled?: boolean; run?: string | null; bounds?: OzoneMap['bounds'] | null; days?: OzoneDay[] };
   if (!data.enabled || !data.run || !data.bounds || !data.days?.length) return null;

@@ -28,6 +28,7 @@ describe('capa de ozono y UV', () => {
   it('sin la clave de CAMS en el servidor, o sin corrida, no hay capa', async () => {
     expect(await fetchOzoneMap('https://srv.example', async () => json({ enabled: false, run: null, bounds: null, days: [] }))).toBeNull();
     expect(await fetchOzoneMap('https://srv.example', async () => json({ enabled: true, run: null, bounds: null, days: [] }))).toBeNull();
+    expect(await fetchOzoneMap('https://srv.example', async () => json({ message: 'Route GET:/api/ozone not found' }, 404))).toBeNull();
     await expect(fetchOzoneMap('https://srv.example', async () => json({}, 500))).rejects.toThrow();
   });
 
