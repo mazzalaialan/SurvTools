@@ -236,6 +236,12 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Formato real** (bajado el 2026-12-05): NetCDF4, variables `gtco3` (kg/m²; ÷ 2,1415×10⁻⁵ = DU), `uvbed` y `uvbedcs` (W/m²; × 40 = índice UV), con forma `[hora, corrida, lat, lon]` y latitudes del norte al sur. En el zip (`netcdf_zip`) el ozono se llama `tco3`: se aceptan los dos. Muestra en `server/test/fixtures/cams-tdf-2026-12-05.sample.nc`.
 - **Prueba real del 2026-12-06:** corrida del 2026-12-05 a las 12 UTC, 4 días, 2,3 MB, 42 s. Ozono de 228 a 348 DU en la región; UV con nubes de 12,8 en Buenos Aires y de 5,6 en Ushuaia (7,6 a cielo despejado).
 
+## Senderos: OpenStreetMap, en uso desde el 2026-12-06
+
+- **Fuente:** extracto de Geofabrik (el de Sudamérica en producción), filtrado con osmium: rutas `route=hiking`/`foot`, `highway=path` con nombre u operador y senderos con `sac_scale` o `trail_visibility`; recorte por la frontera de OSM de cada país (`tools/osm-index/countries.sh` y `trails.mjs`).
+- **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en la leyenda, la ficha y Ajustes; los paquetes `trails-*.json` son una base derivada y se ofrecen bajo ODbL.
+- **No hay capa oficial descargable** (APN, IGN, CONAF): investigación en `docs/investigaciones/senderos.md`. «Operador público» es lo que dice OSM, no un dato oficial.
+
 ## Tormentas solares: SWPC (NOAA), en uso desde el 2026-12-06
 
 - **Fuente:** escalas G, S y R del Space Weather Prediction Center en `https://services.swpc.noaa.gov/products/noaa-scales.json` (1 KB; "-1" ayer, "0" ahora, "1" a "3" los próximos días: G con escala pronosticada, R y S solo con probabilidades). Índice Kp en `products/noaa-planetary-k-index-forecast.json` (observado y pronosticado cada 3 h, con la escala G en `noaa_scale`). Sin clave, sin anti-bot y con CORS abierto (`access-control-allow-origin: *`, probado el 2026-12-06).

@@ -42,12 +42,14 @@ import { downloadLayerTiles, zoneLayerTiles } from '@/modules/layers/zoneLayers'
 import { COMMERCIAL_BUILD } from '@/modules/navigation/sources';
 import { circleBounds, DETAILS, downloadZone, planZone, removeZoneTiles, zoneSource, type DetailId, type DownloadProgress } from './tiles';
 import { confirmAction } from '@/ui/confirm';
+import { loadTrails, TRAILS_CREDIT, type TrailProps } from './trails';
+import { TrailCard } from './TrailCard';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
 const RADII = [2, 5, 10, 20, 50, 100, 200];
-const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'mine', 'tracks'];
+const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'trails', 'mine', 'tracks'];
 /** Capas del menú de pantalla completa que no se pisan con nada: conviven con cualquiera de las otras. */
-const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours'];
+const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails'];
 const SLOPE_ZONES = ['low', 'caution', 'avalanche', 'steep', 'extreme'] as const;
 /** Vista que muestra un track entero (centro y zoom según lo que ocupa). */
 function trackView(tr: { segments: [number, number, number | null, number?][][] }): ViewState | null {
@@ -112,6 +114,10 @@ export function MapsPage() {
   /** Punto tocado en el mapa (con la capa prendida): la ficha de ecorregión es de ese punto y no del centro. */
   const [picked, setPicked] = useState<{ lat: number; lon: number } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  // Senderos: se leen del paquete del país guardado (no se baja nada acá) cuando la capa está prendida.
+  const [trails, setTrails] = useState<FeatureCollection | null>(null);
+  const [trailsLoaded, setTrailsLoaded] = useState(false);
+  const [pickedTrail, setPickedTrail] = useState<TrailProps | null>(null);
   const [panel, setPanel] = useState<{ name: string; radiusKm: number; detail: DetailId; editId?: string } | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [abort, setAbort] = useState<AbortController | null>(null);
@@ -309,6 +315,14 @@ export function MapsPage() {
     const id = idle ? requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 2000);
     return () => (idle ? cancelIdleCallback(id as number) : clearTimeout(id as ReturnType<typeof setTimeout>));
   }, []);
+  useEffect(() => {
+    if (!layers.trails || trailsLoaded) return;
+    void loadTrails().then((fc) => {
+      setTrails(fc);
+      setTrailsLoaded(true);
+    });
+  }, [layers.trails, trailsLoaded]);
+
   const areaOn = layers.ecoregions || layers.geology;
   useEffect(() => {
     if (areaOn) setAreaBox((cur) => nextAreaBox(cur, view));
@@ -567,6 +581,11 @@ export function MapsPage() {
         overlay={
           <>
             {tools.overlay}
+            {pickedTrail && (
+              <div className="maps-area-overlay">
+                <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} testId="fs-map-trail" />
+              </div>
+            )}
             {((picked && (layers.ecoregions || layers.geology)) || (layers.slope && !slopeHidden)) && (
               <div className="maps-area-overlay" data-testid="fs-area-info">
                 {picked && (layers.ecoregions || layers.geology) && areaInfo('fs-')}
@@ -595,6 +614,8 @@ export function MapsPage() {
           outline={outline}
           ecoregions={ecoGeo}
           geology={geoGeo}
+          trails={layers.trails ? trails : null}
+          onTrailPick={(p) => setPickedTrail(p as unknown as TrailProps)}
           flyTo={flyTo}
           tilesVersion={tilesVersion}
           follow={follow && !!fix}
@@ -659,6 +680,8 @@ export function MapsPage() {
 
       {areaInfo('')}
 
+      {pickedTrail && <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} />}
+
       {selectedWp && (
         <section className="card row-between" data-testid="map-waypoint">
           <span>
@@ -686,6 +709,11 @@ export function MapsPage() {
         {layers.geology && <p className="hint" style={{ margin: 0 }}>{t('geology.credit', { credit: geoIdx?.credits.join('; ') ?? '' })}</p>}
         {layers.geology && <GeologyLegend />}
         {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
+        {layers.trails && (
+          <p className="hint" style={{ margin: 0 }} data-testid="trails-credit">
+            {trailsLoaded && !trails ? t('trails.none') : t('trails.legend', { credit: TRAILS_CREDIT })}
+          </p>
+        )}
         {layers.tracks && <TrackPicker tracks={trackMap.values()} recordingActive={recStatus !== 'idle'} />}
         {layers.slope && (
           <div className="stack" style={{ gap: 4 }} data-testid="slope-legend">

@@ -16,10 +16,31 @@ Pedido del dueño (2026-12-06): una capa con los senderos oficiales y conocidos,
 
 ## Medición con los extractos de Geofabrik (2026-12-06)
 
-Se arma con `tools/trails/build.mjs` (osmium; sin Overpass, que estaba saturado):
+Primera medición, sin recorte por frontera ni filtro urbano (osmium sobre el extracto; sin Overpass, que estaba saturado):
 
 | País | Senderos | km | Con operador público | Rutas señalizadas | Peso (JSON / gzip) |
 |---|---|---|---|---|---|
 | Chile (extracto del 2026-12-04) | 2.801 | 11.340 | 71 (CONAF) | 268 | 3,2 MB / 0,8 MB |
 
 Torres del Paine: 40 senderos (La Ruta del W, Circuito O, Mirador Grey, Glaciar Puma…).
+
+Con el recorte por frontera (el mismo de producción) y sin el ruido urbano (circuitos aeróbicos, bicisendas, tramos de menos de 300 m sin dificultad de montaña):
+
+| País | Senderos | km | Operador público | Rutas | Archivo |
+|---|---|---|---|---|---|
+| Argentina (extracto del 2026-12-05) | 2.397 | 5.669 | 5 | 82 | `trails-AR.json`, 1,8 MB (0,5 MB comprimido) |
+| Chile (extracto del 2026-12-04) | 2.160 | 10.699 | 70 | 248 | `trails-CL.json`, 3,0 MB (0,8 MB comprimido) |
+
+Cobertura de las zonas pedidas (Argentina, antes del recorte): ANPRALE 15 senderos (Cajón del Azul, Piltriquitrón, Cerro Lindo, Dedo Gordo), Bariloche y Nahuel Huapi 170, El Chaltén 136 (Laguna de los Tres, Laguna Torre, Pliegue Tumbado), Villa La Angostura 37 (Arrayanes, Cajón Negro, Huella Andina), Aconcagua 57, PN Perito Moreno 6 (el más flojo: Circuito Azara).
+
+## Cómo quedó (etapa 1, 2026-12-06)
+
+- **Datos:** `tools/osm-index/trails.mjs` (OPL de osmium → GeoJSON) y los pasos en `tools/osm-index/countries.sh`, que en producción corre dos veces por mes con el extracto de Sudamérica (`server/src/maps/update-maps.sh`); `server/src/data/update-data.sh` pasa `trails-AR.json` y `trails-CL.json` a los paquetes. Un sendero que cruza la frontera queda partido (cada país con sus tramos y el mismo id) y la app lo junta.
+- **App:** vienen con los datos del país (Argentina y Chile bajan los dos). Capa «Senderos» en el mapa sin conexión, prendida por defecto y también en el menú de pantalla completa: cobre = operador público en OSM, amarillo = ruta señalizada, punteado = sendero; nombre a lo largo desde el zoom 12. Al tocar uno, su ficha (tipo, operador, dificultad SAC, visibilidad de la huella y km) con la aclaración de que no es información oficial y el crédito de OSM.
+
+## Falta
+
+- Los demás países (Uruguay, Paraguay, Bolivia, Perú y Brasil): basta con sumarlos al `for` de `update-data.sh` y a `TRAIL_FILES`, midiendo el peso.
+- Verlo con datos reales en el celular (El Chaltén, Bariloche, ANPRALE).
+- El pedido formal a la APN por los tracks oficiales, si el dueño quiere.
+- En el tema rojo, operador público y ruta señalizada se ven del mismo color (los dos con trazo continuo).

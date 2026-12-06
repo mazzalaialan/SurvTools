@@ -36,6 +36,17 @@ osm tags-filter "/in/$SRC_NAME" \
 echo "filtrando las áreas protegidas"
 osm tags-filter "/in/$SRC_NAME" nwr/boundary=protected_area,national_park nwr/leisure=nature_reserve -o parks.pbf --overwrite
 
+echo "filtrando los senderos"
+# Rutas de senderismo, path con nombre u operador y senderos de montaña (sac_scale o trail_visibility): ver trails.mjs. tags-filter suma
+# las expresiones con O; el Y se hace filtrando dos veces.
+osm tags-filter "/in/$SRC_NAME" r/route=hiking,foot -o trails-rel.pbf --overwrite
+osm tags-filter "/in/$SRC_NAME" w/highway=path -o trails-path.pbf --overwrite
+osm tags-filter trails-path.pbf w/name w/operator -o trails-named.pbf --overwrite
+osm tags-filter "/in/$SRC_NAME" w/highway=path,footway,track,steps,bridleway -o trails-walk.pbf --overwrite
+osm tags-filter trails-walk.pbf w/sac_scale w/trail_visibility -o trails-mtn.pbf --overwrite
+osm merge trails-rel.pbf trails-named.pbf trails-mtn.pbf -o trails.pbf --overwrite
+OSM_DATE=$(osm fileinfo -g header.option.timestamp "/in/$SRC_NAME" | cut -c1-10)
+
 echo "extrayendo las fronteras"
 ids=""
 for cc in $COUNTRIES; do ids="$ids r$(relation_id "$cc")"; done
@@ -63,6 +74,11 @@ for cc in $COUNTRIES; do
   # shellcheck disable=SC2086
   osm cat "parks-$cc.pbf" -f opl -o - | jsnode --max-old-space-size=3500 /t/oplParks.mjs "/w/$cc.geojson" $others > "$OUT/parks-$cc.jsonl.new"
   mv "$OUT/parks-$cc.jsonl.new" "$OUT/parks-$cc.jsonl"
+  # Senderos del país (los que cruzan la frontera quedan partidos: cada país con sus tramos). update-data.sh los pasa a los paquetes.
+  osm extract -p "$cc.geojson" trails.pbf -o "trails-$cc.pbf" --overwrite
+  osm add-locations-to-ways "trails-$cc.pbf" -o "trails-loc-$cc.pbf" --overwrite
+  osm cat "trails-loc-$cc.pbf" -t way -t relation -f opl,locations_on_ways=true -o - | jsnode /t/trails.mjs "$cc" "$OSM_DATE" > "$OUT/trails-$cc.json.new"
+  mv "$OUT/trails-$cc.json.new" "$OUT/trails-$cc.json"
 done
 # Ríos con nombre cerca de las estaciones de nivel (tools/geo-data): solo los cercanos, hay 25 millones de nodos de ríos en Sudamérica.
 echo "ríos cerca de las estaciones"

@@ -65,6 +65,8 @@ export interface MapLayersOn {
   terrain3d: boolean;
   ecoregions?: boolean;
   geology?: boolean;
+  /** Senderos conocidos (OpenStreetMap; ver trails.ts). */
+  trails?: boolean;
 }
 
 /** Teselas de la capa de pendiente para una línea de nieve y un sotavento. */

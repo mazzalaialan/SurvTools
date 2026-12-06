@@ -5,6 +5,7 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 ## Del RELEVO (sacado el 2026-12-06)
 
+- **Chile** (planes en `docs/investigaciones/chile-*.md`). Pesca y Plantas, en la 0.146.0; en la 0.147.0: Hongos completo; Pesca con 19 de 21 aguas, la costa, las AMERB, áreas protegidas y caletas; Fauna con caiquén/canquén, Ñuble y vedas locales; 7 peces más con foto y 7 fotos mejores (iNaturalist CC BY-NC: en una copia paga va la libre anterior, `commercialPhotos`). **Falta:** lago Juncos y río García (pedidos a Sernapesca), 7 peces sin foto (pedidos en `chile-pesca.md` §9), SAMU 131 sin fuente oficial legible, Geología. Pruebas: app 1388, e2e 208 (2026-12-05, después de las fotos y el orden de herramientas).
 - **Pasos en el resumen de la sesión** (`80201062`, publicado en la 0.146.0; pedido del dueño tras una caminata): al terminar un entrenamiento ahora se ven los pasos, la cadencia media y el largo del paso. Instalada en el Motorola como APK 0.145.0+1. **Falta:** que el dueño lo confirme con una caminata; el podómetro no anda en iPhone ni en la web.
 - **Entró en la 0.145.0:** Chile en Fauna, salud, fuego y datos del servidor por país, especies compartidas y el arreglo del IAT. **Falta:** temporadas de fuego de Brasil, SERFOR/SERNANP, el teléfono de RETOXBOL, los nombres bolivianos de las serpientes y la fuente del CNTox.
 

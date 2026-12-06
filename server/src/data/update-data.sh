@@ -82,6 +82,16 @@ step PY.json /repo/tools/country-data/build.mjs PY
 # Datos de emergencia de Argentina (bomberos, seguridad, salud y Radio Nacional): la app trae una copia y usa esta si es más nueva.
 step emergency-AR.json /repo/tools/emergency-data/build.mjs
 
+# Senderos (OpenStreetMap, ODbL): los arma tools/osm-index/countries.sh desde el extracto de Sudamérica (server/src/maps/update-maps.sh).
+for cc in AR CL; do
+  f="trails-$cc.json"
+  src="$REPO/deploy/osm/countries/$f"
+  echo "-- $f"
+  if [ ! -s "$src" ]; then echo "   sin recorte de OpenStreetMap: queda el anterior"; continue; fi
+  cp "$src" "$TMP/$f"
+  if accept "$f"; then mv -f "$TMP/$f" "$PACKS/$f"; echo "   listo ($(wc -c <"$PACKS/$f") bytes)"; else echo "   descartado: queda el anterior"; fi
+done
+
 # Repetidoras de Chile (SUBTEL): corre en el equipo, no en Docker (necesita pdftotext).
 echo "-- repeaters-CL.json"
 if VIKARG_DATA_OUT="$TMP" sh "$REPO/tools/country-data/repeaters-cl.sh"; then

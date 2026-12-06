@@ -91,6 +91,13 @@ interface Props {
   fishing?: FeatureCollection | null;
   /** Toque sobre uno o más tramos de pesca (todos los que hay a 22 px del dedo); si no hay ninguno, va a `onPick`. */
   onFishingPick?: (ids: string[]) => void;
+  /**
+   * Senderos conocidos (capa opcional, ver trails.ts). Va aparte de `data()`: son varios MB y no se vuelven a mandar al mapa cada vez
+   * que cambia otra cosa (un waypoint, la posición).
+   */
+  trails?: FeatureCollection | null;
+  /** Toque sobre un sendero (el más cercano a 16 px del dedo); si no hay ninguno, va a `onPick`. */
+  onTrailPick?: (props: Record<string, unknown>) => void;
 }
 
 export interface MapTrack {
@@ -190,7 +197,38 @@ function data(p: Props) {
  * Capas de áreas (ecorregiones y geología): se agregan recién cuando se prende cada una (con sus fuentes de datos), no al crear el mapa:
  * el mapa de seguimiento y el 3D, que corren sin placa de video en las pruebas y en teléfonos modestos, no cargan capas que no se usan.
  */
+/** Capas de los senderos: se agregan al prenderla, encima del mapa base y debajo de lo propio (waypoints, rutas, tracks). */
+export const TRAIL_LAYERS = ['trail-casing', 'trail-lines', 'trail-names'];
+function ensureTrailLayers(map: MlMap, c: MapColors, p: Props) {
+  if (!p.layers.trails || !p.trails || map.getLayer('trail-lines')) return;
+  if (!map.getSource('trails')) map.addSource('trails', { type: 'geojson', data: p.trails, tolerance: 0.5 });
+  const before = map.getLayer('mine-routes') ? 'mine-routes' : undefined;
+  const width: ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], 8, 1.2, 12, 2.2, 15, 3.5];
+  // Oficial (operador público en OSM): acento; ruta señalizada: aviso; sendero suelto: texto atenuado y punteado. El trazo además
+  // distingue (tema rojo, daltonismo): continuo, continuo y punteado.
+  const color: ExpressionSpecification = ['match', ['get', 'k'], 'official', c.accent, 'route', c.warn, c.muted];
+  map.addLayer({ id: 'trail-casing', type: 'line', source: 'trails', minzoom: 8, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.bg, 'line-width': ['+', width, 2], 'line-opacity': 0.7 } }, before);
+  map.addLayer({
+    id: 'trail-lines',
+    type: 'line',
+    source: 'trails',
+    minzoom: 8,
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': color, 'line-width': width, 'line-dasharray': ['match', ['get', 'k'], 'path', ['literal', [1.5, 1.2]], ['literal', [1, 0]]] as unknown as number[] },
+  }, before);
+  map.addLayer({
+    id: 'trail-names',
+    type: 'symbol',
+    source: 'trails',
+    minzoom: 12,
+    filter: ['has', 'n'],
+    layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Italic'], 'text-size': 11.5, 'text-max-angle': 30 },
+    paint: { 'text-color': c.text, 'text-halo-color': c.surface, 'text-halo-width': 2 },
+  }, before);
+}
+
 function ensureAreaLayers(map: MlMap, c: MapColors, p: Props) {
+  ensureTrailLayers(map, c, p);
   const d = data(p);
   if (p.layers.ecoregions && !map.getLayer('ecoregion-fill')) {
     // Las capas de áreas no necesitan más detalle que ~1 km (zoom 10) ni teselas finas: menos trabajo para el proceso del mapa.
@@ -452,6 +490,11 @@ export function MapView(props: Props) {
         const ids = [...new Set(hits.map((f) => f.properties?.id as string).filter(Boolean))];
         if (ids.length) return latest.current.onFishingPick(ids);
       }
+      if (latest.current.onTrailPick && m.getLayer('trail-lines') && latest.current.layers.trails) {
+        const r = 16;
+        const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['trail-lines'] })[0];
+        if (hit?.properties) return latest.current.onTrailPick(hit.properties);
+      }
       latest.current.onPick?.({ lat: e.lngLat.lat, lon: e.lngLat.lng });
     });
     m.on('click', 'mine-waypoints', (e) => {
@@ -491,13 +534,22 @@ export function MapView(props: Props) {
     if (!m || !styleReady.current) return;
     ensureAreaLayers(m, themeColors(), props);
     for (const id of ['geology-fill', 'geology-line']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.geology ? 'visible' : 'none');
+    for (const id of TRAIL_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.trails ? 'visible' : 'none');
     for (const id of ['ecoregion-fill', 'ecoregion-line', 'ecoregion-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.ecoregions ? 'visible' : 'none');
     for (const id of ['hillshade']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.hillshade ? 'visible' : 'none');
     if (m.getLayer('slope')) m.setLayoutProperty('slope', 'visibility', props.layers.slope ? 'visible' : 'none');
     for (const id of ['contour-lines', 'contour-labels']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.contours ? 'visible' : 'none');
     for (const id of ['mine-routes', 'mine-waypoints', 'mine-waypoint-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showMine ? 'visible' : 'none');
     for (const id of ['track-lines', 'track-points', 'track-point-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showTracks ? 'visible' : 'none');
-  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.showMine, props.showTracks]);
+  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.showMine, props.showTracks]);
+
+  // Senderos: solo cuando cambia el paquete (se bajó o se borró un país).
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styleReady.current) return;
+    (m.getSource('trails') as GeoJSONSource | undefined)?.setData(props.trails ?? EMPTY);
+    container.current?.setAttribute('data-trails', String(props.trails?.features.length ?? 0));
+  }, [props.trails]);
 
   // Nueva línea de nieve: se vuelven a pintar las teselas de pendiente.
   useEffect(() => {

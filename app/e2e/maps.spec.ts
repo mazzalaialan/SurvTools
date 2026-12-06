@@ -697,3 +697,50 @@ test('mapas offline: geología (excluyente con ecorregiones) y zona descargada c
   await page.getByTestId('confirm-ok').click();
   await expect.poll(async () => (await cacheKeys(page)).filter((k) => k.startsWith('https://vikarg.local/layers/')).length, { timeout: 15_000 }).toBe(0);
 });
+
+test('mapas offline: senderos del paquete del país, con su ficha al tocarlos', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // Paquete con la forma real de tools/osm-index/trails.mjs: un sendero partido por la frontera (dos archivos, mismo id) que pasa por el
+  // centro del mapa (el GPS de la prueba) y otro sin nombre más al sur.
+  const line = (lon1: number, lon2: number, lat: number) => [[[lon1, lat], [lon2, lat]]];
+  const pack = (country: string, features: unknown[]) => ({ type: 'FeatureCollection', country, generatedAt: '2026-12-06T03:31:27Z', osmDate: '2026-12-05', source: 'OpenStreetMap (ODbL)', credit: '© colaboradores de OpenStreetMap (ODbL)', features });
+  const ar = pack('AR', [
+    { type: 'Feature', properties: { id: 'r302249', n: 'Travesía de prueba', o: 'APN', sac: 2, vis: 3, km: 12.1, k: 'official' }, geometry: { type: 'MultiLineString', coordinates: line(-58.45, -58.3816, -34.6037) } },
+    { type: 'Feature', properties: { id: 'w1', km: 0.8, k: 'path' }, geometry: { type: 'MultiLineString', coordinates: line(-58.45, -58.31, -34.64) } },
+  ]);
+  const cl = pack('CL', [{ type: 'Feature', properties: { id: 'r302249', n: 'Travesía de prueba', sac: 1, km: 14.2, k: 'route' }, geometry: { type: 'MultiLineString', coordinates: line(-58.3816, -58.31, -34.6037) } }]);
+  await page.evaluate(async (files) => {
+    const cache = await caches.open('vikarg-country');
+    for (const [name, body] of Object.entries(files)) await cache.put(new URL(`data/${name}`, location.href).href, new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } }));
+  }, { 'trails-AR.json': ar, 'trails-CL.json': cl });
+
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  // Prendida por defecto: los dos paquetes juntos (el sendero partido es uno solo) y la leyenda con el crédito de OSM.
+  await expect(page.getByRole('button', { name: 'Senderos', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-trails', '2', { timeout: 15_000 });
+  await expect(page.getByTestId('trails-credit')).toContainText('© colaboradores de OpenStreetMap (ODbL)');
+  // Tocar el sendero en el centro: la ficha con los dos tramos sumados y la aclaración de que no es oficial.
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  const card = page.getByTestId('map-trail');
+  await expect(card).toContainText('Travesía de prueba', { timeout: 10_000 });
+  await expect(card).toContainText('Sendero con operador público · operador en OSM: APN · senderismo de montaña (T2) · huella intermitente · 26,3 km');
+  await expect(card).toContainText('no son información oficial del parque');
+  await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-trails.png` });
+  await card.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(card).toHaveCount(0);
+  // Apagada: el toque ya no abre la ficha.
+  await page.getByRole('button', { name: 'Senderos', exact: true }).click();
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(card).toHaveCount(0);
+});

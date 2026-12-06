@@ -10,6 +10,7 @@ import { FISH_CATALOG } from '@/modules/fishing/fishing';
 import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
+import { TRAIL_FILES } from '@/modules/maps/trails';
 
 /**
  * Qué se baja para usar un país sin conexión, cuánto falta y si conviene bajarlo solo o preguntar antes.
@@ -38,6 +39,8 @@ export function countryFiles(country: Country): string[] {
   for (const cat of SERVICE_CATEGORIES) files.push(`${cat}-${country}.json`);
   // Parques y repetidoras oficiales de Chile también sirven con Argentina (por la cordillera).
   if (country === 'AR' || country === 'CL') files.push('parks-CL.json', 'repeaters-CL.json');
+  // Senderos (OpenStreetMap, ODbL; ver modules/maps/trails.ts): por la cordillera, Argentina y Chile bajan los dos.
+  if (country === 'AR' || country === 'CL') files.push(...TRAIL_FILES.filter((f) => fileBytes(f) > 0));
   if (country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY') files.push(`parks-${country}.json`);
   return files;
 }

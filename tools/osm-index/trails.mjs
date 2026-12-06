@@ -2,7 +2,17 @@
 /**
  * Capa de senderos por país desde un extracto de OpenStreetMap (Geofabrik, .osm.pbf), con osmium.
  *
- * Uso: node tools/trails/build.mjs <extracto.osm.pbf> <CC> <salida.json> [carpeta-de-trabajo]
+ * Lee de la entrada el OPL (con coordenadas en los tramos) de los senderos de UN país, ya recortados con su frontera, y escribe el
+ * GeoJSON en la salida. El recorte lo hace tools/osm-index/countries.sh con osmium (en producción, dos veces por mes, del extracto de
+ * Sudamérica); a mano, con osmium instalado:
+ *
+ *   osmium tags-filter X.osm.pbf r/route=hiking,foot -o rel.pbf
+ *   osmium tags-filter X.osm.pbf w/highway=path -o p.pbf && osmium tags-filter p.pbf w/name w/operator -o pn.pbf
+ *   osmium tags-filter X.osm.pbf w/highway=path,footway,track,steps,bridleway -o wk.pbf && osmium tags-filter wk.pbf w/sac_scale w/trail_visibility -o wm.pbf
+ *   osmium merge rel.pbf pn.pbf wm.pbf -o t.pbf && osmium extract -p PAIS.geojson t.pbf -o tc.pbf && osmium add-locations-to-ways tc.pbf -o tl.pbf
+ *   osmium cat tl.pbf -t way -t relation -f opl,locations_on_ways=true | node tools/osm-index/trails.mjs AR 2026-12-05 > trails-AR.json
+ *
+ * (las expresiones de tags-filter se suman con O; el Y se hace filtrando dos veces).
  *
  * Por qué OSM: no hay una capa oficial de senderos descargable (ni APN, ni IGN, ni CONAF; investigación del 2026-12-06 en
  * docs/investigaciones/senderos.md). Licencia ODbL: crédito «© colaboradores de OpenStreetMap» y la capa se ofrece bajo ODbL.
@@ -17,31 +27,15 @@
  *   k clase: 'official' (operador público: APN, CONAF, SERNANP…), 'route' (ruta señalizada en OSM) o 'path' (solo el camino).
  * La clase es un indicio, no una garantía: la app la muestra como «operador declarado en OSM».
  */
-import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-const [, , pbf, cc, out, workArg] = process.argv;
-if (!pbf || !cc || !out) {
-  console.error('Uso: node tools/trails/build.mjs <extracto.osm.pbf> <CC> <salida.json> [carpeta-de-trabajo]');
+const [, , cc, osmDate] = process.argv;
+if (!cc) {
+  console.error('Uso: … | node tools/osm-index/trails.mjs <PAÍS> [fecha-del-extracto] > trails-<PAÍS>.json');
   process.exit(1);
 }
-const work = workArg ?? join(process.env.TMPDIR ?? '/tmp', `trails-${cc}`);
-mkdirSync(work, { recursive: true });
-const w = (f) => join(work, f);
-const osmium = (...args) => execFileSync('osmium', [...args, '--overwrite'], { stdio: ['ignore', 'ignore', 'inherit'] });
 
-// 1. Recortes con osmium (las expresiones de tags-filter se suman con O; el Y se hace filtrando dos veces).
-osmium('tags-filter', '-o', w('rel.pbf'), pbf, 'r/route=hiking,foot');
-osmium('tags-filter', '-o', w('path.pbf'), pbf, 'w/highway=path');
-osmium('tags-filter', '-o', w('path-named.pbf'), w('path.pbf'), 'w/name', 'w/operator');
-osmium('tags-filter', '-o', w('walk.pbf'), pbf, 'w/highway=path,footway,track,steps,bridleway');
-osmium('tags-filter', '-o', w('walk-mtn.pbf'), w('walk.pbf'), 'w/sac_scale', 'w/trail_visibility');
-osmium('merge', '-o', w('all.pbf'), w('rel.pbf'), w('path-named.pbf'), w('walk-mtn.pbf'));
-osmium('add-locations-to-ways', '-o', w('loc.pbf'), w('all.pbf'));
-
-// 2. Lectura en OPL (una línea por objeto; los tramos ya traen las coordenadas de sus nodos).
+// 1. Lectura en OPL (una línea por objeto; los tramos ya traen las coordenadas de sus nodos).
 const unesc = (s) => s.replace(/%([0-9a-f]+)%/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
 function tagsOf(field) {
   const t = {};
@@ -54,8 +48,7 @@ function tagsOf(field) {
 }
 const ways = new Map();
 const rels = [];
-const opl = spawn('osmium', ['cat', '-f', 'opl,locations_on_ways=true', '-t', 'way', '-t', 'relation', w('loc.pbf')]);
-for await (const line of createInterface({ input: opl.stdout })) {
+for await (const line of createInterface({ input: process.stdin })) {
   const parts = line.split(' ');
   const id = parts[0];
   const field = (c) => parts.find((p) => p[0] === c)?.slice(1) ?? '';
@@ -75,7 +68,7 @@ for await (const line of createInterface({ input: opl.stdout })) {
   }
 }
 
-// 3. Geometría: Douglas-Peucker en metros (proyección local) y coordenadas a 5 decimales (~1 m).
+// 2. Geometría: Douglas-Peucker en metros (proyección local) y coordenadas a 5 decimales (~1 m).
 const R = 6371e3;
 const rad = Math.PI / 180;
 function lengthKm(c) {
@@ -124,12 +117,13 @@ const SAC = { hiking: 1, mountain_hiking: 2, demanding_mountain_hiking: 3, alpin
 const VIS = { excellent: 1, good: 2, intermediate: 3, bad: 4, horrible: 5, no: 6 };
 const maxOf = (vals) => vals.reduce((m, v) => (v && (!m || v > m) ? v : m), undefined);
 
-function feature(name, tags, wayIds, kind) {
+function feature(name, tags, wayIds, kind, id) {
   const lines = wayIds.map((id) => ways.get(id)).filter(Boolean);
   if (!lines.length) return null;
   const km = lines.reduce((s, l) => s + lengthKm(l.coords), 0);
   const operator = tags.operator ?? lines.map((l) => l.tags.operator).find(Boolean);
   const props = {
+    id,
     ...(name ? { n: name } : {}),
     ...(operator ? { o: operator } : {}),
     ...(tags.network ? { net: tags.network } : {}),
@@ -144,11 +138,18 @@ function feature(name, tags, wayIds, kind) {
   return { type: 'Feature', properties: props, geometry: { type: 'MultiLineString', coordinates: lines.map((l) => simplify(l.coords)) } };
 }
 
-// 4. Rutas primero (se llevan sus tramos); el resto de los tramos se agrupa por nombre en celdas de 0,1° (dos «Sendero 1» lejanos no se unen).
+/**
+ * Ruido de ciudad entre los «path» sueltos: circuitos aeróbicos, bicisendas, accesos a la playa y tramos cortos sin dificultad de
+ * montaña (los de las rutas y los que tienen sac_scale o trail_visibility se quedan siempre).
+ */
+const URBAN = /aer[oó]bic|bicisenda|ciclov[ií]a|ciclorruta|acceso a (la )?playa|playa p[uú]blica|^bajada\b|costanera|plaza|skate|pista de/i;
+const urbanNoise = (p) => p.k === 'path' && !p.sac && !p.vis && ((p.n && URBAN.test(p.n)) || p.km < 0.3);
+
+// 3. Rutas primero (se llevan sus tramos); el resto de los tramos se agrupa por nombre en celdas de 0,1° (dos «Sendero 1» lejanos no se unen).
 const features = [];
 const used = new Set();
 for (const r of rels) {
-  const f = feature(r.tags.name ?? r.tags.ref, r.tags, r.members, 'route');
+  const f = feature(r.tags.name ?? r.tags.ref, r.tags, r.members, 'route', `r${r.id}`);
   if (!f) continue;
   features.push(f);
   for (const id of r.members) used.add(id);
@@ -162,12 +163,20 @@ for (const [id, wy] of ways) {
 }
 for (const [key, ids] of groups) {
   const first = ways.get(ids[0]);
-  const f = feature(first.tags.name, {}, ids, 'path');
-  if (f) features.push(f);
+  const f = feature(first.tags.name, {}, ids, 'path', `w${ids[0]}`);
+  if (f && !urbanNoise(f.properties)) features.push(f);
   void key;
 }
 
-const fc = { type: 'FeatureCollection', country: cc, source: 'OpenStreetMap (ODbL)', builtAt: new Date().toISOString().slice(0, 10), features };
-writeFileSync(out, JSON.stringify(fc));
+const fc = {
+  type: 'FeatureCollection',
+  country: cc,
+  generatedAt: new Date().toISOString(),
+  osmDate: osmDate || null,
+  source: 'OpenStreetMap (ODbL), extracto de Geofabrik',
+  credit: '© colaboradores de OpenStreetMap (ODbL)',
+  features,
+};
+process.stdout.write(JSON.stringify(fc));
 const by = features.reduce((m, f) => ((m[f.properties.k] = (m[f.properties.k] ?? 0) + 1), m), {});
-console.log(JSON.stringify({ cc, ways: ways.size, routes: rels.length, features: features.length, byKind: by, km: Math.round(features.reduce((s, f) => s + f.properties.km, 0)) }));
+console.error(JSON.stringify({ cc, ways: ways.size, routes: rels.length, features: features.length, byKind: by, km: Math.round(features.reduce((s, f) => s + f.properties.km, 0)) }));

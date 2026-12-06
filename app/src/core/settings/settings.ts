@@ -245,6 +245,8 @@ export interface MapLayers {
   windLoad: boolean;
   /** Dentro del riesgo de avalancha: marcar en violeta los filos donde se pueden formar cornisas. */
   cornices: boolean;
+  /** Senderos conocidos (rutas y senderos de montaña de OpenStreetMap, con el paquete del país). */
+  trails: boolean;
   /** Relieve en 3D (el mapa se puede inclinar); apagado es el mapa plano. */
   terrain3d: boolean;
   /** Ecorregiones (RESOLVE 2017): relleno suave por ecorregión y su nombre. */
@@ -368,7 +370,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fireHighOnly: false,
   bioLayers: { cyano: true, fecal: true, vector: true },
   mapSource: 'auto',
-  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false },
+  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true },
   snowlineManual: null,
   snowlineFallback: 1500,
   trackFollowView: 'drawing',
