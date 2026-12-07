@@ -48,6 +48,8 @@ export const DATA_FILES = new Set([
   // Senderos y cerros, volcanes, pasos, glaciares y lagos de OpenStreetMap (buscador del mapa), por país y por sector de Brasil: los arma
   // update-maps.sh (countries.sh y brazil.sh); la app trae una copia y usa esta si es más nueva.
   ...SERVICE_COUNTRIES.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]),
+  // Pasos internacionales oficiales de Argentina (Ministerio de Seguridad Nacional, CC BY 4.0): tools/emergency-data/passes-ar.mjs.
+  'passes-AR.json',
   ...Object.entries(STREET_REGIONS).flatMap(([cc, regions]) => [`streets-${cc}.json`, ...regions.map((r) => `streets-${cc}-${r}.json`)]),
 ]);
 

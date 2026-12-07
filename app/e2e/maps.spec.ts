@@ -888,6 +888,7 @@ test('calles y cruces: se baja una provincia en Ajustes → País y se busca sin
   );
   await page.getByTestId('country-streets-toggle-AR').click();
   await expect(page.getByTestId('country-part-AR-C')).toHaveCount(0);
+  await expect(page.getByTestId('country-streets-all-AR')).toContainText(/todo \(\d[\d,.]* (B|KB|MB)\)/);
   await page.getByTestId('country-streets-all-AR').click();
   await expect(page.getByTestId('country-streets-toggle-AR')).toContainText('2/2', { timeout: 15_000 });
   await expect(page.getByTestId('country-extra-streets-AR')).toHaveAttribute('data-state', 'ready');

@@ -63,4 +63,17 @@ describe('cerros, pasos, glaciares y lagos del buscador (paquetes reales de OSM)
     const bad = { ...ar, items: [['X', 'river', 0, 0]] } as unknown as GeoPack;
     expect(mergeGeoPacks([bad])).toEqual([]);
   });
+
+  it('los pasos oficiales del Ministerio rellenan los que OSM no tiene, sin repetir los que sí', () => {
+    const official = JSON.parse(readFileSync(new URL('../../../public/data/passes-AR.json', import.meta.url), 'utf8')) as GeoPack;
+    expect(official.license).toContain('CC BY 4.0');
+    expect(official.items.length).toBeGreaterThan(100);
+    const all = mergeGeoPacks([ar, cl], [official]);
+    const idx = buildIndex(fromGeo(all));
+    const mendoza = { lat: -32.89, lon: -68.84 };
+    expect(searchIndex(idx, 'cristo redentor', mendoza).some((r) => r.kind === 'pass' && r.name === 'Paso Cristo Redentor')).toBe(true);
+    expect(searchIndex(idx, 'jama', { lat: -24.19, lon: -65.3 })[0]?.name).toBe('Paso Jama');
+    // Cardenal Samoré está en OSM (el portezuelo) y en el listado (el complejo, a 11 km): queda uno.
+    expect(all.filter((i) => i[0] === 'Paso Cardenal Antonio Samoré')).toHaveLength(1);
+  });
 });

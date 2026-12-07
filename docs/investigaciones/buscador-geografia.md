@@ -31,9 +31,17 @@ Pruebas a ojo: Aconcagua (6.961 m), Lanín (3.776 m), Ojos del Salado (6.891 m),
 Nahuel Huapi, Lago Todos los Santos; pasos Cardenal Samoré, Pehuenche, Pino Hachado, Mamuil Malal, Agua Negra y Sico.
 
 **Huecos conocidos:** algunos pasos internacionales grandes no están como paso en OSM sino como aduana (`barrier=border_control`) o solo
-como nombre de la ruta: **Cristo Redentor / Los Libertadores** (sale «Pico del Cristo Redentor»), **Jama**. Para cubrirlos, una etapa
-futura puede sumar la lista oficial de pasos internacionales (Argentina: Ministerio de Seguridad, `argentina.gob.ar/seguridad/pasosinternacionales`;
-Chile: `pasosfronterizos.gov.cl`), revisando licencia y formato.
+como nombre de la ruta: **Cristo Redentor / Los Libertadores** (sale «Pico del Cristo Redentor»), **Jama**.
+
+**Rellenado el 2026-12-07** con el listado oficial del Ministerio de Seguridad Nacional (el que usa su mapa
+`argentina.gob.ar/seguridad/pasosinternacionales`; JSON en `/seguridad/pasosinternacionales/listado`; CC BY 4.0, aviso del pie del sitio):
+155 pasos de Argentina con Chile (75), Paraguay (39), Brasil (22), Uruguay (14) y Bolivia (5), terrestres y fluviales. Lo arma
+`tools/emergency-data/passes-ar.mjs` en `app/public/data/passes-AR.json` (9 KB, mismo formato que `geo-<zona>.json`; el servidor lo rehace
+cada mes en update-data.sh). Lo bajan Argentina y sus cinco vecinos. El nombre queda «Paso » + el oficial («Paso Jama»; «Sistema Cristo
+Redentor» → «Paso Cristo Redentor»). La ubicación es la del Ministerio (en general el complejo fronterizo o el puente): si OSM ya tiene un
+paso con el mismo nombre a menos de ~40 km (Cardenal Samoré, a 11 km), queda solo el de OSM (`mergeGeoPacks`). El listado también trae
+el estado (abierto o cerrado) y los horarios del día: no se guardan, porque cambian. Falta el resto de las fronteras que no tocan
+Argentina (Chile con Perú y Bolivia, Brasil con sus vecinos del norte): Chile publica `pasosfronterizos.gov.cl`, sin revisar todavía.
 
 ## Formato del paquete
 

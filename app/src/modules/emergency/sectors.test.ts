@@ -56,7 +56,7 @@ describe('archivos de Brasil según los sectores elegidos', () => {
     pick(['sul']);
     // La geología de Brasil es una sola para todo el país y va con el primer sector.
     // Los senderos y los cerros van por sector, como el resto.
-    expect(countryFiles('BR')).toEqual(['ecoregions.json', ...sectorFiles('sul'), 'trails-BR-sul.json', 'geo-BR-sul.json', 'geology-BR.json']);
+    expect(countryFiles('BR')).toEqual(['ecoregions.json', ...sectorFiles('sul'), 'trails-BR-sul.json', 'geo-BR-sul.json', 'passes-AR.json', 'geology-BR.json']);
     pick(['sul', 'norte']);
     expect(countryFiles('BR')).toEqual(expect.arrayContaining([...sectorFiles('norte'), 'trails-BR-norte.json', 'geo-BR-norte.json']));
     expect(countryFiles('BR')).not.toContain('trails-BR-sudeste.json');

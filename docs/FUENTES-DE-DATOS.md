@@ -260,6 +260,8 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en el pie del buscador; los paquetes `geo-*.json` se ofrecen bajo ODbL.
 - **Huecos y fuentes oficiales posibles** (IGN, Inventario Nacional de Glaciares, DGA, listas de pasos internacionales): `docs/investigaciones/buscador-geografia.md`.
 
+- **Pasos internacionales de Argentina (desde el 2026-12-07):** listado oficial del Ministerio de Seguridad Nacional (`https://www.argentina.gob.ar/seguridad/pasosinternacionales`, datos en `/seguridad/pasosinternacionales/listado`), **CC BY 4.0** (pie de argentina.gob.ar), consultado el 2026-12-07: 155 pasos con su ubicación. Rellena los que OSM no marca como paso (Cristo Redentor, Jama, los puentes del Litoral). `tools/emergency-data/passes-ar.mjs` → `app/public/data/passes-AR.json`; crédito en el buscador del mapa. Solo nombre y ubicación (el estado y los horarios cambian en el día).
+
 ## Tormentas solares: SWPC (NOAA), en uso desde el 2026-12-06
 
 - **Fuente:** escalas G, S y R del Space Weather Prediction Center en `https://services.swpc.noaa.gov/products/noaa-scales.json` (1 KB; "-1" ayer, "0" ahora, "1" a "3" los próximos días: G con escala pronosticada, R y S solo con probabilidades). Índice Kp en `products/noaa-planetary-k-index-forecast.json` (observado y pronosticado cada 3 h, con la escala G en `noaa_scale`). Sin clave, sin anti-bot y con CORS abierto (`access-control-allow-origin: *`, probado el 2026-12-06).

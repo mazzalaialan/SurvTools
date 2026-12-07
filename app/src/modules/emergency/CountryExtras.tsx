@@ -183,7 +183,7 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
                       onClick={() => void x.downloadAll?.()}
                     >
                       <ArrowDownToLine size={16} aria-hidden />
-                      <span className="country-pack-size">{t('country.extras.partsAll')}</span>
+                      <span className="country-pack-size">{t('country.extras.partsAll', { size: formatBytes(missingBytes, i18n.language) })}</span>
                     </button>
                   )}
                   <button

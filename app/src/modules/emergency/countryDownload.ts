@@ -11,7 +11,7 @@ import { FISH_CATALOG } from '@/modules/fishing/fishing';
 import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
-import { areasOf } from '@/modules/maps/packAreas';
+import { areasOf, PASSES_COUNTRIES, PASSES_FILE } from '@/modules/maps/packAreas';
 import { CRIME_FILES } from '@/modules/maps/crime';
 import { popularFile } from '@/modules/maps/popular';
 
@@ -23,7 +23,9 @@ import { popularFile } from '@/modules/maps/popular';
 /** Senderos y accidentes geográficos (OSM) de las zonas del país (maps/packAreas.ts) que tienen paquete. */
 export function areaPackFiles(country: Country): string[] {
   const areas = areasOf(country, useSettings.getState().settings.brSectors);
-  return areas.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]).filter((f) => fileBytes(f) > 0);
+  // Brasil sin sectores elegidos no baja nada propio (tampoco los pasos).
+  const passes = PASSES_COUNTRIES.includes(country) && areas.length > 0 ? [PASSES_FILE] : [];
+  return [...areas.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]), ...passes].filter((f) => fileBytes(f) > 0);
 }
 
 /** Senderos y accidentes geográficos de un sector de Brasil (van y se borran con el sector). */

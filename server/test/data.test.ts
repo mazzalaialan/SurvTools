@@ -30,7 +30,7 @@ describe('paquetes de datos regenerados (GET /api/data/:file)', () => {
     assert.ok(!DATA_FILES.has('BR.json'));
   });
   it('la lista incluye los senderos, los accidentes geográficos y las calles por provincia de Argentina y Chile', () => {
-    for (const f of ['trails-AR.json', 'trails-CL.json', 'geo-AR.json', 'geo-CL.json', 'trails-UY.json', 'geo-PE.json', 'trails-BR-sul.json', 'geo-BR-norte.json', 'streets-AR.json', 'streets-AR-B.json', 'streets-AR-C.json', 'streets-CL.json', 'streets-CL-RM.json', 'streets-CL-AR.json'])
+    for (const f of ['trails-AR.json', 'trails-CL.json', 'geo-AR.json', 'geo-CL.json', 'trails-UY.json', 'geo-PE.json', 'trails-BR-sul.json', 'geo-BR-norte.json', 'passes-AR.json', 'streets-AR.json', 'streets-AR-B.json', 'streets-AR-C.json', 'streets-CL.json', 'streets-CL-RM.json', 'streets-CL-AR.json'])
       assert.ok(DATA_FILES.has(f), f);
     assert.ok(!DATA_FILES.has('streets-AR-I.json')); // no hay provincia I
     assert.equal([...DATA_FILES].filter((f) => /^streets-AR-/.test(f)).length, 24);
