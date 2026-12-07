@@ -8690,9 +8690,31 @@ li.small .muted {
   display: none;
 }
 
-/* Sueño (Entrenamiento y Salud): duración grande de la noche y punto de color de cada etapa. */
+/* Sueño (Entrenamiento y Salud). Colores de etapa en theme.css (--stage-*). */
+.sleep-card:focus {
+  outline: none;
+}
+.sleep-total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+}
 .sleep-total strong {
-  font-size: 1.6rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.sleep-total span {
+  color: var(--text-muted, var(--text));
+}
+.sleep-span {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+.sleep-svg text {
   font-variant-numeric: tabular-nums;
 }
 .sleep-dot {
@@ -8702,6 +8724,76 @@ li.small .muted {
   border-radius: 50%;
   vertical-align: baseline;
 }
-.splits .btn-link[aria-pressed='true'] {
+.sleep-dot-deep { background: var(--stage-deep); }
+.sleep-dot-light { background: var(--stage-light); }
+.sleep-dot-rem { background: var(--stage-rem); }
+.sleep-dot-awake { background: var(--stage-awake); }
+.sleep-dot-asleep,
+.sleep-share-asleep {
+  background: repeating-linear-gradient(45deg, var(--stage-asleep) 0 2px, color-mix(in srgb, var(--stage-asleep) 45%, transparent) 2px 5px);
+}
+.sleep-pct {
+  font-size: 0.85em;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.sleep-share {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  gap: 1px;
+}
+.sleep-verdict {
+  margin: 0;
+  font-weight: 600;
+}
+.sleep-avg-grid {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+.sleep-avg-grid dd {
+  font-size: 1.15rem;
+}
+.sleep-bar {
+  cursor: pointer;
+  outline: none;
+}
+.sleep-bar:focus-visible rect:first-child {
+  fill: color-mix(in srgb, currentColor 12%, transparent);
+}
+.sleep-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+.sleep-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sleep-row span {
+  font-weight: 500;
+}
+.sleep-row strong {
+  font-variant-numeric: tabular-nums;
+}
+.sleep-row[aria-current='true'] {
+  box-shadow: inset 3px 0 var(--accent);
   font-weight: 700;
+}
+.sleep-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }

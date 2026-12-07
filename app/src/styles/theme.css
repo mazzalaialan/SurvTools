@@ -38,6 +38,12 @@
   --text-muted: #9aa7b6;
   --accent: #c47d45; /* cobre */
   --accent-strong: #d8925a;
+  /* Etapas del sueño (ficha Sueño): 3:1 o más sobre --surface. */
+  --stage-deep: #6f8ff0;
+  --stage-light: #a9c8f2;
+  --stage-rem: #c49af0;
+  --stage-asleep: #8d9aab;
+  --stage-awake: #eaa23a;
   --on-accent: #1a1006;
   --ok: #6f9e4c; /* verde */
   --info: #5f85ad; /* azul acero */
@@ -77,6 +83,11 @@
   --text-muted: #4e5a6a;
   --accent: #9b5629;
   --accent-strong: #84461d;
+  --stage-deep: #26409c;
+  --stage-light: #4a7ec2;
+  --stage-rem: #8243be;
+  --stage-asleep: #6b7686;
+  --stage-awake: #a86200;
   --on-accent: #ffffff;
   --ok: #3f7124;
   --info: #335d86;
@@ -122,6 +133,11 @@
   --text-muted: #9e9e9e;
   --accent: #b9773f;
   --accent-strong: #cf8b52;
+  --stage-deep: #6f8ff0;
+  --stage-light: #a9c8f2;
+  --stage-rem: #c49af0;
+  --stage-asleep: #8d9aab;
+  --stage-awake: #eaa23a;
   --on-accent: #000000;
   --ok: #5f8a40;
   --info: #557aa0;
@@ -162,6 +178,12 @@
   --text-muted: #dd4430;
   --accent: #ff3b24;
   --accent-strong: #ff5a45;
+  /* Etapas del sueño: solo rojos, distinguidos por la luminancia (profundo 3,0:1 … despierto 10,3:1 sobre --surface). */
+  --stage-deep: #ad2a1d;
+  --stage-light: #d6402c;
+  --stage-rem: #f06a50;
+  --stage-asleep: #a8473c;
+  --stage-awake: #ffa08a;
   --on-accent: #000000;
   --ok: #e0402c; /* 4,77:1 sobre --surface (antes 3,83). */
   --info: #de3e2c; /* 4,67:1 sobre --surface (antes 3,09). */
