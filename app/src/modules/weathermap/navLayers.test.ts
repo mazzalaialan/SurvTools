@@ -71,3 +71,22 @@ describe('capas de Navegación del mapa', () => {
     for (const r of geo.rivers) for (const l of r.lines) expect(l.length % 2 === 0 && l.length >= 4).toBe(true);
   });
 });
+
+describe('islas con estación de marea en el mapa base', () => {
+  it('toda estación de marea tiene tierra dibujada a menos de 25 km (Fernando de Noronha, San Félix y São Pedro e São Paulo, de OpenStreetMap)', async () => {
+    const tides = JSON.parse(readFileSync(new URL('../../../public/data/tides.json', import.meta.url), 'utf8')) as { stations: { name: string; lat: number; lon: number }[] };
+    const area = (r: number[]) => {
+      let a = 0;
+      for (let i = 0; i < r.length - 2; i += 2) a += r[i]! * r[i + 3]! - r[i + 2]! * r[i + 1]!;
+      return Math.abs(a / 2);
+    };
+    const land = [...geo.regions, ...geo.neighbors, ...geo.borders].flatMap((f) => f.rings).filter((r) => area(r) >= 0.002).concat(geo.islands ?? []);
+    expect((geo.islands ?? []).length).toBeGreaterThanOrEqual(5);
+    for (const s of tides.stations) {
+      if (s.lon < -100) continue; // Isla de Pascua: fuera del mapa de América del Sur
+      let best = Infinity;
+      for (const r of land) for (let i = 0; i < r.length; i += 2) best = Math.min(best, Math.hypot((r[i]! - s.lon) * Math.cos((s.lat * Math.PI) / 180), r[i + 1]! - s.lat) * 111);
+      expect(best, s.name).toBeLessThan(25);
+    }
+  });
+});

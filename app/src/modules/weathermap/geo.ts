@@ -46,6 +46,8 @@ export interface GeoData {
   volcanoes: Volcano[];
   /** Ríos de América del Sur (Natural Earth): `rank` 1 es el mayor; cada línea es [lon, lat, lon, lat, …]. */
   rivers: { name: string; rank: number; lines: number[][] }[];
+  /** Islas oceánicas con estación de marea que Natural Earth no trae (OpenStreetMap): cada anillo es [lon, lat, lon, lat, …]. */
+  islands?: number[][];
 }
 
 /** Contorno de todos los países del mundo que no están en `GeoData` (tools/geo-data/build.mjs --solo-mundo). Se carga aparte: ~190 KB. */

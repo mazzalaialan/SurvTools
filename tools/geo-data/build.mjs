@@ -21,6 +21,7 @@
  * - `node build.mjs --solo-contornos` suma al archivo ya generado el contorno de América Central y de la Antártida (sector de la Península).
  * - `node build.mjs --solo-nombres` suma al archivo ya generado el nombre (es, en, pt) y el lugar donde escribirlo de los países de América del Norte y
  *   del Caribe que faltaban (México, Canadá, Estados Unidos, Cuba, etc.), y el nombre en portugués de los que ya estaban. No toca los contornos.
+ *   `node build.mjs --solo-islas` suma el contorno (OpenStreetMap) de las islas oceánicas con estación de marea que el mapa no dibujaba.
  *   `node build.mjs --solo-rios` reemplaza solo los ríos en el archivo ya generado (sin volver a bajar volcanos ni provincias).
  *
  * Las geometrías se simplifican (Douglas-Peucker) y se redondean: el mapa es un
@@ -354,6 +355,74 @@ if (process.argv.includes('--solo-nombres')) {
   data.countries.sort((a, b) => a.code.localeCompare(b.code));
   await writeFile(OUT, JSON.stringify(data));
   console.log(`nombres: +${added.length} (${added.join(', ')}) → ${OUT}`);
+  process.exit(0);
+}
+
+if (process.argv.includes('--solo-islas')) {
+  // Islas oceánicas con estación de marea que Natural Earth no trae o descarta por chicas (Fernando de Noronha, San Félix, los peñascos
+  // de São Pedro e São Paulo): sin ellas la estación queda «flotando» en el mar. Contornos de OpenStreetMap (ODbL) a menos de 15 km de
+  // cada estación que está a más de 20 km de la tierra ya dibujada.
+  const data = JSON.parse(await readFile(OUT, 'utf8'));
+  const tides = JSON.parse(await readFile(fileURLToPath(new URL('../../app/public/data/tides.json', import.meta.url)), 'utf8'));
+  // Los anillos chicos no cuentan como tierra visible (São Pedro e São Paulo es un triángulo de ~5 km, corrido de los peñascos).
+  const pairs = (r) => r.flatMap((v, i) => (i % 2 ? [] : [[v, r[i + 1]]]));
+  const drawn = [...data.regions, ...data.neighbors, ...data.borders].flatMap((f) => f.rings).filter((r) => area(pairs(r)) >= MIN_RING_AREA);
+  const kmTo = (lat, lon) => {
+    let best = Infinity;
+    for (const r of drawn) for (let i = 0; i < r.length; i += 2) best = Math.min(best, Math.hypot((r[i] - lon) * Math.cos((lat * Math.PI) / 180), r[i + 1] - lat));
+    return best * 111;
+  };
+  const lonely = tides.stations.filter((s) => kmTo(s.lat, s.lon) > 20);
+  console.log('estaciones sin tierra cerca:', lonely.map((s) => s.name).join(', '));
+  const q = `[out:json][timeout:180];(${lonely.map((s) => `way["place"~"^(island|islet)$"](around:15000,${s.lat},${s.lon});relation["place"~"^(island|islet)$"](around:15000,${s.lat},${s.lon});`).join('')});out geom;`;
+  const els = await overpass(q);
+  // Anillos cerrados: el de cada vía cerrada y, en las relaciones, los tramos «outer» unidos por sus puntas.
+  const closedRings = (el) => {
+    if (el.type === 'way') return el.geometry?.length >= 4 ? [el.geometry.map((p) => [p.lon, p.lat])] : [];
+    const parts = (el.members ?? []).filter((m) => m.type === 'way' && m.role !== 'inner' && m.geometry?.length >= 2).map((m) => m.geometry.map((p) => [p.lon, p.lat]));
+    const out = [];
+    const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+    while (parts.length) {
+      let ring = parts.shift();
+      for (let grown = true; grown && !same(ring[0], ring[ring.length - 1]); ) {
+        grown = false;
+        for (let i = 0; i < parts.length; i++) {
+          const w = parts[i];
+          const end = ring[ring.length - 1];
+          if (same(end, w[0])) ring = [...ring, ...w.slice(1)];
+          else if (same(end, w[w.length - 1])) ring = [...ring, ...w.slice(0, -1).reverse()];
+          else continue;
+          parts.splice(i, 1);
+          grown = true;
+          break;
+        }
+      }
+      if (ring.length >= 4 && same(ring[0], ring[ring.length - 1])) out.push(ring);
+    }
+    return out;
+  };
+  const all = els.flatMap((el) => closedRings(el).map((ring) => ({ ring, a: area(ring) })));
+  // Islotes de menos de ~0,1 km² no se ven ni con zoom; si alrededor de una estación no hay otra cosa, queda el más grande igual.
+  const MIN_ISLAND = 1e-5;
+  const keep = new Set(all.filter((x) => x.a >= MIN_ISLAND));
+  for (const s of lonely) {
+    const near = all.filter((x) => x.ring.some(([lon, lat]) => Math.hypot(lon - s.lon, lat - s.lat) < 0.15));
+    if (near.length && !near.some((x) => keep.has(x))) keep.add(near.reduce((a, b) => (b.a > a.a ? b : a)));
+  }
+  const seen = new Set();
+  data.islands = [...keep]
+    // Tolerancia según el tamaño (un islote de 200 m desaparecía con ~100 m) y 4 decimales (~10 m).
+    .map(({ ring }) => {
+      const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
+      const extent = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+      return simplify(ring, Math.min(0.001, extent / 10));
+    })
+    .filter((ring) => ring.length >= 4)
+    .map((ring) => ring.flatMap(([lon, lat]) => [Math.round(lon * 1e4) / 1e4, Math.round(lat * 1e4) / 1e4]))
+    .filter((ring) => !seen.has(ring.join()) && seen.add(ring.join()));
+  if (!/islas con estación de marea/.test(data.source)) data.source = data.source.replace('ríos cerca de estaciones de nivel)', 'ríos cerca de estaciones de nivel e islas con estación de marea)');
+  await writeFile(OUT, JSON.stringify(data));
+  console.log(`islas: ${data.islands.length} contornos → ${OUT}`);
   process.exit(0);
 }
 

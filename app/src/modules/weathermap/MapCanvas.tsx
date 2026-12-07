@@ -599,6 +599,34 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
     path(r.rings);
     ctx.fill();
   }
+  // Islas chicas con estación de marea (Fernando de Noronha, San Félix, São Pedro e São Paulo): con poco zoom miden menos de un píxel
+  // y la estación quedaba «flotando»; entonces se dibuja una mancha de tierra de tamaño mínimo, más grande que el rombo de la estación
+  // (12 px), para que se vea alrededor de él.
+  const islandDots: { x: number; y: number }[] = [];
+  for (const ring of p.geo.islands ?? []) {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < ring.length; i += 2) {
+      const s = proj(ring[i]!, ring[i + 1]!);
+      minX = Math.min(minX, s.x);
+      maxX = Math.max(maxX, s.x);
+      minY = Math.min(minY, s.y);
+      maxY = Math.max(maxY, s.y);
+    }
+    if (maxX < -10 || minX > size.width + 10 || maxY < -10 || minY > size.height + 10) continue;
+    if (Math.max(maxX - minX, maxY - minY) < 12) islandDots.push({ x: (minX + maxX) / 2, y: (minY + maxY) / 2 });
+    else {
+      path([ring]);
+      ctx.fill();
+    }
+  }
+  for (const d of islandDots) {
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Imágenes (satélite, radar, fuego), con la posición que tenían al pedirlas.
   for (const o of p.overlays) {
@@ -628,6 +656,15 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
   for (const b of [...p.geo.borders, ...p.geo.neighbors]) {
     path(b.rings);
     ctx.stroke();
+  }
+  if (p.geo.islands?.length) {
+    path(p.geo.islands);
+    ctx.stroke();
+    for (const d of islandDots) {
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
   // El resto del mundo, más fino y más tenue: es referencia, no el foco del mapa.
   if (p.world) {
