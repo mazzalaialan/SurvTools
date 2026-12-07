@@ -1,6 +1,6 @@
 # Pedidos por farmacias de turno (borradores, NO enviados)
 
-Redactados el 2026-12-06 para la etapa 0 del pendiente 22 (`farmacias-de-turno.md` §5). **Ninguno se envió.** Cada pedido sale desde `contacto.vikarg@gmail.com` (el único correo permitido), y quien dirige el proyecto aprueba cada envío. No se inventaron destinatarios: el canal exacto (formulario de contacto, correo institucional u OIRS) se verifica en el sitio de cada organismo antes de enviar. No se firma con el nombre de nadie.
+Redactados el 2026-12-06 para la etapa 0 del pendiente 22 (`farmacias-de-turno.md` §5); los 5 y 6 (CABA), el mismo día, después. **Ninguno se envió.** Cada pedido sale desde `contacto.vikarg@gmail.com` (el único correo permitido), y quien dirige el proyecto aprueba cada envío. No se inventaron destinatarios: el canal exacto (formulario de contacto, correo institucional u OIRS) se verifica en el sitio de cada organismo antes de enviar. No se firma con el nombre de nadie.
 
 Reglas: nada que se pueda obtener esquivando una protección. Se piden permisos, acceso y confirmaciones.
 
@@ -80,3 +80,42 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 > 3. Su conformidad con ese uso.
 >
 > [cierre]
+
+## 5. Colegio de Farmacéuticos y Bioquímicos de la Capital Federal (CABA)
+
+**Contexto:** en CABA los turnos los fija la Nación (Res. 1793/2014: 24 h cada 12 días, de 8 a 8, por zonas policiales) con la «Planilla de Turnos Obligatorios», que no está publicada. Los avisos del Boletín Oficial solo dan de baja domicilios (Disp. 758/2024 y 1088/2024). El Colegio la difunde (art. 13), así que puede tenerla. Ver `farmacias-de-turno.md`, «CABA».
+
+**Canal:** correo institucional de la página de inicio de https://www.cofybcf.org.ar/ (farmaceuticos@cofybcf.org.ar) o su WhatsApp (+54 9 11 4023-9685). Los dos son datos de la página de inicio y hay que verificarlos al enviar. Por WhatsApp, mandar la versión corta.
+**Asunto:** Planilla de turnos obligatorios de farmacias de CABA para una app gratuita sin conexión
+
+> Estimados/as del Colegio:
+>
+> [texto común]
+>
+> Queremos mostrar las farmacias de turno de la Ciudad de Buenos Aires sin conexión, como ya hacemos con los turneros de Rosario y Hurlingham. Según la Resolución 1793/2014 del Ministerio de Salud de la Nación, cada farmacia hace un turno de 24 horas cada 12 días según la «Planilla de Turnos Obligatorios». No encontramos esa planilla publicada. Les pedimos:
+>
+> 1. La planilla vigente, en el formato que tengan (planilla de cálculo, PDF o listado), con la farmacia, el domicilio, la zona y el número de turno (1 a 12).
+> 2. Qué turno corresponde a una fecha de referencia (por ejemplo, «el 1 de enero de 2027 está de turno el grupo N»), o el calendario del año.
+> 3. Su conformidad para usarla en la app con crédito visible al Colegio, o las condiciones que prefieran, y cómo enterarnos de las altas y bajas.
+>
+> [cierre]
+
+**Versión corta (WhatsApp):**
+
+> Hola, les escribimos del proyecto «Herramientas de Supervivencia por VikArg», una app gratuita, sin publicidad y de código abierto que funciona sin conexión. Queremos mostrar las farmacias de turno de CABA con crédito al Colegio. ¿Nos podrían pasar la «Planilla de Turnos Obligatorios» vigente (farmacia, domicilio, zona y turno 1 a 12) y qué turno toca en una fecha de referencia? Si les queda más cómodo por correo: contacto.vikarg@gmail.com. ¡Gracias!
+
+## 6. Ministerio de Salud de la Nación: acceso a la información pública (Ley 27.275)
+
+**Destinatario:** Dirección Nacional de Habilitación, Fiscalización y Sanidad de Fronteras (autoridad de aplicación de la Res. 1793/2014, art. 10).
+**Canal:** trámite «Solicitud de acceso a la información pública» en argentina.gob.ar (con Mi Argentina) o por mesa de entradas del Ministerio. El trámite pide los datos de quien solicita (nombre y documento, o la razón social si lo hace una organización): los completa quien dirige el proyecto al enviarlo, y no van en este repositorio. Plazo legal: 15 días hábiles, prorrogables por otros 15.
+**Asunto:** Planilla de Turnos Obligatorios de farmacias de la Ciudad Autónoma de Buenos Aires
+
+> En el marco de la Ley 27.275 de Derecho de Acceso a la Información Pública, solicito a la Dirección Nacional de Habilitación, Fiscalización y Sanidad de Fronteras:
+>
+> 1. La «Planilla de Turnos Obligatorios» vigente de las farmacias de la Ciudad Autónoma de Buenos Aires prevista por la Resolución 1793/2014 del Ministerio de Salud, con el nombre de cada farmacia, el domicilio, la zona y el número de turno asignado.
+> 2. La regla o el calendario que indica qué turno corresponde a cada fecha (por ejemplo, el turno que rige en una fecha de referencia), y el horario de inicio y de fin del turno.
+> 3. Las disposiciones o los actos que modificaron la planilla desde el 1 de enero de 2024, o el listado de altas y bajas de ese período.
+>
+> Solicito recibir la información en formato digital abierto (planilla de cálculo o CSV), en los términos del art. 5 de la Ley 27.275, a contacto.vikarg@gmail.com.
+>
+> Uso previsto: mostrar las farmacias de turno en una aplicación gratuita, sin publicidad y de código abierto que funciona sin conexión («Herramientas de Supervivencia por VikArg»), con crédito visible al Ministerio y la aclaración de que la información es informativa. Este uso se informa como contexto, ya que la ley no exige justificar el pedido.
