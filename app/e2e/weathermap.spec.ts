@@ -442,7 +442,9 @@ test('mapa de tiempo: capa de oleaje (franja pegada a la costa, ficha con el per
   await page.waitForTimeout(1200);
   // Una sola consulta con toda la grilla.
   expect(marineUrl).toContain('/v1/marine?latitude=');
-  expect(new URL(marineUrl).searchParams.get('latitude')!.split(',').length).toBeGreaterThanOrEqual(40);
+  expect(new URL(marineUrl).searchParams.get('latitude')!.split(',').length).toBeGreaterThanOrEqual(75);
+  // Con Brasil: el primer punto está frente al Oiapoque.
+  expect(Number(new URL(marineUrl).searchParams.get('latitude')!.split(',')[0])).toBeGreaterThan(3.5);
 
   // Tocar la franja: la altura, el estado del mar, el período, la dirección y el oleaje de fondo; es modelo, no medición.
   await tap(page, -62.0, -42.5);
