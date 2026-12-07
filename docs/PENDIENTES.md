@@ -2,11 +2,11 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-07, 0.150.0)
+## RELEVO (2026-12-07, 0.151.0)
 
-- **Publicada la 0.150.0** (`cef1616d`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.150.0/VikArg-0.150.0.apk (instalada en el Motorola). Sin aviso. Pruebas: app 1469, servidor 397, e2e 216 (3 fallas por carga que pasaron solas). Producción sana (`cyano-pba` caída desde el 2026-12-05). Entró: zonas peligrosas (18), farmacias de turno (22), oleaje y mareas de Brasil (con islas y nombres por idioma).
-- **Falta verlo en el celular:** zonas peligrosas, farmacias, oleaje en Brasil; de la 0.149.0, buscador, calles y ozono. Mirar `/api/ozone` y la corrida mensual de `trails-*` y `geo-*`.
-- **Sin publicar, puntos 19 y 20:** cerros, volcanes, pasos, glaciares y lagos en el buscador (`9ac73a7c`), con los 155 pasos oficiales de Argentina que OSM no tiene (Cristo Redentor, Jama; `passes-AR.json`, CC BY 4.0); senderos y `geo` de todos los países, Brasil por sector (`a2e8ed56`; Perú pesa 8,8 MB: se puede achicar, ver `docs/investigaciones/buscador-geografia.md`). Calles: botón «todo» con su peso, y UY, PY, BO, PE y BR por estado (`98a7ebd6`) en `~/vikarg-streets-work/out-SA/streets/` (193 MB): **al publicar**, copiarlas a `~/vikarg/deploy/osm/streets/` y correr `update-data.sh`. Falta la e2e completa.
+- **Publicada la 0.151.0** (`eacac7cd`), APK instalada en el Motorola: https://github.com/mazzalaialan/SurvTools/releases/download/v0.151.0/VikArg-0.151.0.apk. Sin aviso. Pruebas: app 1479, servidor 397, e2e 219. Entró: cerros, lagos, glaciares y pasos en el buscador (con 155 pasos oficiales de Argentina, `passes-AR.json`), senderos de todos los países y calles de UY, PY, BO, PE y BR por estado (copiadas a `deploy/data-packs` el 2026-12-07; el servidor las sirve), botón «todo» con su peso.
+- **Falta verlo en el celular:** lo de la 0.151.0 y de la 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil). Mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
+- **Respaldo a Google Drive (a medias):** `server/src/backup/backup.sh` (restic cifrado sobre rclone, `docs/SERVIDOR.md`). rclone autorizado (`gdrive`, alcance `drive.file`), clave en `~/.config/vikarg-backup/restic-pass` (el dueño tiene copia). La primera corrida falló por límites de Drive; la completa (con `.ssh`, `.env`, `secrets`) la tiene que lanzar o aprobar el dueño. Falta: primera copia, cron diario, probar restaurar y un client_id propio de Drive.
 - **Pedidos en espera:** SOHMA (Uruguay, enviado el 2026-12-07), farmacias de CABA (plazo ~2026-12-29); sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`) y farmacias (`pedidos-farmacias.md`).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` de `app/` (no tiene que haber archivos sin seguimiento).
@@ -34,8 +34,8 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 16. **Ozono y UV** (`docs/investigaciones/ozono.md`): publicado en la 0.148.0 (CAMS). Falta: verlo en el celular, confirmar la redacción del crédito de Copernicus y, opcional, el aviso push (etapa 5).
 17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0). Siguen humo, crecida y calidad del aire. Detalle en el histórico.
 18. **Zonas peligrosas** (`docs/investigaciones/zonas-peligrosas.md`): siguen la etapa 1 (Argentina por departamento, SNIC), 2 (Uruguay), 3 (Rio), 4 (Chile) y los pedidos formales. Detalle en el histórico.
-19. **Senderos sin conexión** (`docs/investigaciones/senderos.md`): etapa 1 publicada (AR y CL). Faltan los demás países y verlo en el celular. Detalle en el histórico.
-20. **Buscador en el mapa sin conexión**: (a), (a2) y (b, cerros, pasos, glaciares y lagos de AR y CL) hechas. Siguen los demás países (`docs/investigaciones/buscador-geografia.md`).
+19. **Senderos sin conexión:** todos los países publicados (0.151.0). Falta verlo en el celular; opcional, achicar Perú (8,8 MB).
+20. **Buscador en el mapa sin conexión:** todo publicado (0.151.0). Siguen: pasos oficiales de Chile (fronteras sin Argentina) y estado en vivo de los pasos con conexión (`docs/investigaciones/buscador-geografia.md`).
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar). Iría en Radio. Detalle en el histórico.
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
