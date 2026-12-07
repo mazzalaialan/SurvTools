@@ -11,7 +11,7 @@ export type HcPermission = 'granted' | 'denied' | 'prompt' | 'prompt-with-ration
 
 export interface HcStatus {
   available: boolean;
-  permissions?: { exercise: HcPermission; heartRate: HcPermission; routes: HcPermission };
+  permissions?: { exercise: HcPermission; heartRate: HcPermission; routes: HcPermission; sleep?: HcPermission };
 }
 
 export interface HcSession {
@@ -26,16 +26,26 @@ export interface HcSession {
   hasRoute: boolean;
 }
 
+/** Una noche (o siesta) de sueño: etapas aplanadas `[inicio ms, fin ms, tipo, …]` (tipos en sleep.ts). */
+export interface HcSleep {
+  id: string;
+  origin: string;
+  start: number;
+  end: number;
+  stages: number[];
+}
+
 /** Punto de ruta: [ms, lat, lon, altura en m | null, precisión horizontal en m | null]. */
 export type HcRoutePoint = [number, number, number, number | null, number | null];
 
 interface HealthLinkPlugin {
   status(): Promise<HcStatus>;
-  requestAccess(): Promise<HcStatus>;
+  requestAccess(o?: { only?: 'sleep' }): Promise<HcStatus>;
   openSettings(): Promise<void>;
   readSessions(o: { from: number; to: number }): Promise<{ sessions: HcSession[] }>;
   readHeartRate(o: { from: number; to: number }): Promise<{ samples: number[] }>;
   readRoute(o: { id: string; start: number; end: number }): Promise<{ points: HcRoutePoint[]; declined?: boolean }>;
+  readSleep(o: { from: number; to: number }): Promise<{ nights: HcSleep[] }>;
 }
 
 const plugin = Capacitor.getPlatform() === 'android' ? registerPlugin<HealthLinkPlugin>('HealthLink') : null;
@@ -45,6 +55,9 @@ export const healthConnect = {
   native: plugin !== null,
   status: async (): Promise<HcStatus> => (plugin ? plugin.status().catch(() => ({ available: false })) : { available: false }),
   requestAccess: async (): Promise<HcStatus> => (plugin ? plugin.requestAccess() : { available: false }),
+  /** Solo el permiso del sueño (ficha Sueño). */
+  requestSleep: async (): Promise<HcStatus> => (plugin ? plugin.requestAccess({ only: 'sleep' }) : { available: false }),
+  sleep: async (from: number, to: number): Promise<HcSleep[]> => (plugin ? (await plugin.readSleep({ from, to })).nights : []),
   openSettings: async (): Promise<void> => plugin?.openSettings(),
   sessions: async (from: number, to: number): Promise<HcSession[]> => (plugin ? (await plugin.readSessions({ from, to })).sessions : []),
   /** Pulso aplanado `[ms, lpm, …]`, el mismo formato que la banda (nativeLog.ts). */

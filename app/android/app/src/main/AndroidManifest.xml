@@ -147,4 +147,6 @@
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
+    <!-- Sueño (ficha Sueño): las noches y sus etapas que dejó el reloj. Se pide al abrir la ficha. -->
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
 </manifest>

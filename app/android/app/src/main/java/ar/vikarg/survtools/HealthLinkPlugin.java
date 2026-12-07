@@ -12,6 +12,7 @@ import android.health.connect.datatypes.ExerciseRoute;
 import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.Record;
+import android.health.connect.datatypes.SleepSessionRecord;
 import android.os.Build;
 import android.os.OutcomeReceiver;
 import androidx.activity.result.ActivityResult;
@@ -34,11 +35,13 @@ import java.util.function.Consumer;
 
 /**
  * Health Connect (pedido del dueño, 2026-12-07): leer lo que un reloj dejó guardado, para pegarlo a una salida. Con el Redmi Watch 5 Lite,
- * Mi Fitness escribe el pulso (cada ~10 s) y la ruta del GPS del reloj solo de los entrenamientos que se inician en el reloj; los pasos van
+ * Mi Fitness escribe el pulso (uno por segundo) y la ruta del GPS del reloj solo de los entrenamientos que se inician en el reloj; los pasos van
  * en bloques de media hora y llegan con horas de atraso. No es en vivo: para eso está la banda de pecho (HeartLogPlugin).
  *
  * Usa la API de Health Connect del propio sistema (android.health.connect, Android 14 o más nuevo): se llama desde Java sin dependencias.
  * En Android 13 o anterior Health Connect es una app aparte con otra biblioteca (Kotlin): por ahora no se usa ahí (`available: false`).
+ *
+ * También el sueño (ficha Sueño de Entrenamiento y Salud): las noches con sus etapas (despierto, liviano, profundo, REM), con su propio permiso.
  *
  * Todo queda en el teléfono: no se manda nada al servidor. Solo lectura.
  *
@@ -54,6 +57,7 @@ import java.util.function.Consumer;
         @Permission(alias = "exercise", strings = { HealthPermissions.READ_EXERCISE }),
         @Permission(alias = "heartRate", strings = { HealthPermissions.READ_HEART_RATE }),
         @Permission(alias = "routes", strings = { HealthPermissions.READ_EXERCISE_ROUTES }),
+        @Permission(alias = "sleep", strings = { HealthPermissions.READ_SLEEP }),
     }
 )
 public class HealthLinkPlugin extends Plugin {
@@ -82,6 +86,7 @@ public class HealthLinkPlugin extends Plugin {
             p.put("exercise", state("exercise"));
             p.put("heartRate", state("heartRate"));
             p.put("routes", state("routes"));
+            p.put("sleep", state("sleep"));
             ret.put("permissions", p);
         }
         return ret;
@@ -92,14 +97,18 @@ public class HealthLinkPlugin extends Plugin {
         call.resolve(statusObject());
     }
 
-    /** Pide los permisos de lectura de entrenamientos, pulso y rutas (el de rutas puede no existir en Health Connect viejo: se ignora). */
+    /**
+     * Pide permisos de lectura: por defecto entrenamientos, pulso y rutas (el de rutas puede no existir en Health Connect viejo: se ignora);
+     * con `only: "sleep"`, solo el del sueño (lo pide la ficha Sueño).
+     */
     @PluginMethod
     public void requestAccess(PluginCall call) {
         if (manager() == null) {
             call.resolve(statusObject());
             return;
         }
-        requestPermissionForAliases(new String[] { "exercise", "heartRate", "routes" }, call, "accessDone");
+        String[] aliases = "sleep".equals(call.getString("only")) ? new String[] { "sleep" } : new String[] { "exercise", "heartRate", "routes" };
+        requestPermissionForAliases(aliases, call, "accessDone");
     }
 
     @PermissionCallback
@@ -222,6 +231,42 @@ public class HealthLinkPlugin extends Plugin {
             }
             JSObject ret = new JSObject();
             ret.put("samples", arr);
+            call.resolve(ret);
+        });
+    }
+
+    /**
+     * Sueño que se cruza con [from, to] (ms): cada noche con id, app de origen, inicio, fin y sus etapas aplanadas `[inicio ms, fin ms, tipo, …]`
+     * (tipos de SleepSessionRecord.StageType: 1 despierto, 2 dormido sin detalle, 3 fuera de la cama, 4 liviano, 5 profundo, 6 REM,
+     * 7 despierto en la cama, 0 desconocido).
+     */
+    @PluginMethod
+    public void readSleep(PluginCall call) {
+        Instant from = instant(call, "from"), to = instant(call, "to");
+        if (!checkRange(call, from, to)) return;
+        if (getPermissionState("sleep") != PermissionState.GRANTED) {
+            call.reject("no-permission");
+            return;
+        }
+        readAll(call, SleepSessionRecord.class, from, to, (list) -> {
+            JSArray arr = new JSArray();
+            for (SleepSessionRecord s : list) {
+                JSObject o = new JSObject();
+                o.put("id", s.getMetadata().getId());
+                o.put("origin", s.getMetadata().getDataOrigin().getPackageName());
+                o.put("start", s.getStartTime().toEpochMilli());
+                o.put("end", s.getEndTime().toEpochMilli());
+                JSArray st = new JSArray();
+                for (SleepSessionRecord.Stage g : s.getStages()) {
+                    st.put(g.getStartTime().toEpochMilli());
+                    st.put(g.getEndTime().toEpochMilli());
+                    st.put(g.getType());
+                }
+                o.put("stages", st);
+                arr.put(o);
+            }
+            JSObject ret = new JSObject();
+            ret.put("nights", arr);
             call.resolve(ret);
         });
     }

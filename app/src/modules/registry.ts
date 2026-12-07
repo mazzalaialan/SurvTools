@@ -90,6 +90,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'workouts', section: 'training', icon: Activity, implemented: true, path: '/training/workouts', degradesWithout: ['geolocation'] },
   { id: 'outings', section: 'training', icon: Flag, implemented: true, path: '/training/outings' },
   { id: 'heart', section: 'training', icon: HeartPulse, implemented: true, path: '/training/heart' },
+  { id: 'sleep', section: 'training', icon: Moon, implemented: true, path: '/training/sleep' },
   { id: 'stopwatch', section: 'training', icon: Timer, implemented: true, path: '/training/stopwatch' },
   { id: 'metronome', section: 'training', icon: Metronome, implemented: true, path: '/training/metronome' },
   { id: 'tools', section: 'training', icon: Calculator, implemented: true, path: '/training/tools' },

@@ -8689,3 +8689,19 @@ li.small .muted {
 .map-search input::-webkit-search-cancel-button {
   display: none;
 }
+
+/* Sueño (Entrenamiento y Salud): duración grande de la noche y punto de color de cada etapa. */
+.sleep-total strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.sleep-dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  vertical-align: baseline;
+}
+.splits .btn-link[aria-pressed='true'] {
+  font-weight: 700;
+}
