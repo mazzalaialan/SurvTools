@@ -24,6 +24,8 @@ Sismos chicos del IGP: **no** (no interesan). Erupciones y terremotos **ya se av
 
 **Humo (HMS), revisado el 2026-12-07: no sirve.** Los polígonos del HMS cubren solo América del Norte (en agosto-octubre de 2026 el más al sur estaba en 10° N). Detalle en `docs/FUENTES-DE-DATOS.md`. Alternativa propuesta: avisar humo con el PM2.5 de CAMS (que incluye las emisiones de los incendios) en la etapa de calidad del aire; falta que el dueño decida.
 
+**Etapa 4 hecha (2026-12-07): calidad del aire y humo (PM2.5 de CAMS por Open-Meteo), aviso push** desde 55,5 µg/m³ de promedio en 24 h. El dueño aceptó avisar el humo con el PM2.5 (2026-12-07). Sigue, opcional, el boletín de tsunami en el mapa.
+
 **Etapa 3 hecha (2026-12-07): crecida pronosticada (GloFAS por Open-Meteo Flood), aviso push** desde la crecida de 5 años, en los lugares sin estación oficial cerca. Detalle en `docs/FUENTES-DE-DATOS.md`. Sigue la calidad del aire.
 
 Las fuentes que ya teníamos no se repiten acá: alertas CAP del SMN, la DMC, INUMET e INMET, SENAMHI Bolivia, SIGMET, USGS, GDACS, volcanes, rayos, radar, focos de calor, ríos, mareas, oleaje, cianobacterias, bacterias fecales, dengue y marea roja de Chubut. El ozono y el UV están en `ozono.md`.

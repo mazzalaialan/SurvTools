@@ -82,6 +82,11 @@ const TEXT = {
     },
     spaceAdvice: 'Llevá mapa y brújula, marcá los puntos clave a mano y usá VHF o UHF para hablar cerca.',
     spaceSource: 'Escalas del Centro de Predicción del Clima Espacial (SWPC, NOAA). Aviso informativo, no oficial.',
+    airTitle: { 1: (p: string) => `Aire insalubre en ${p}`, 2: (p: string) => `Aire muy insalubre en ${p}`, 3: (p: string) => `Aire peligroso en ${p}` },
+    airCause: { smoke: 'por humo de incendios o contaminación', dust: 'por polvo en el aire' },
+    airBody: (pm: string, when: string, cause: string) => `PM2.5 de ${pm} µg/m³ de promedio en 24 horas desde el ${when}, ${cause}.`,
+    airAdvice: { 1: 'Evitá el esfuerzo al aire libre; los chicos, los mayores y quien tenga asma o problemas del corazón, quédense adentro.', 2: 'Quedate adentro con puertas y ventanas cerradas; si salís, usá un barbijo N95 o FFP2 bien ajustado. Asma o problemas del corazón: tené a mano la medicación.' },
+    airSource: 'Pronóstico del modelo CAMS (Copernicus) por Open-Meteo, cortes de 24 horas de la EPA. Es un modelo, no una medición. Aviso informativo, no oficial.',
     floodTitle: { 1: (place: string, day: string) => `Crecida pronosticada cerca de ${place} desde el ${day.replace(',', '')}`, 2: (place: string, day: string) => `Crecida grande pronosticada cerca de ${place} desde el ${day.replace(',', '')}` },
     floodBody: (peak: string, today: string | null, q: string, years: number, km: string, dir: string) =>
       `El río a ${km} km al ${dir} llegaría a ${peak} m³/s${today ? ` (hoy ${today})` : ''}: más que una crecida de cada ${years} años (${q} m³/s).`,
@@ -178,6 +183,11 @@ const TEXT = {
     },
     spaceAdvice: 'Carry a map and compass, note key points by hand and use VHF or UHF for short range.',
     spaceSource: 'Scales from the NOAA Space Weather Prediction Center (SWPC). Informative, not official.',
+    airTitle: { 1: (p: string) => `Unhealthy air at ${p}`, 2: (p: string) => `Very unhealthy air at ${p}`, 3: (p: string) => `Hazardous air at ${p}` },
+    airCause: { smoke: 'from wildfire smoke or pollution', dust: 'from airborne dust' },
+    airBody: (pm: string, when: string, cause: string) => `24-hour average PM2.5 of ${pm} µg/m³ from ${when}, ${cause}.`,
+    airAdvice: { 1: 'Avoid outdoor exertion; children, older people and anyone with asthma or heart problems should stay indoors.', 2: 'Stay indoors with doors and windows closed; if you go out, wear a well-fitted N95 or FFP2 mask. Asthma or heart problems: keep your medication at hand.' },
+    airSource: 'Forecast from the CAMS model (Copernicus) via Open-Meteo, EPA 24-hour breakpoints. It is a model, not a measurement. Informational, not official.',
     floodTitle: { 1: (place: string, day: string) => `Flood forecast near ${place} from ${day}`, 2: (place: string, day: string) => `Major flood forecast near ${place} from ${day}` },
     floodBody: (peak: string, today: string | null, q: string, years: number, km: string, dir: string) =>
       `The river ${km} km ${dir} would reach ${peak} m³/s${today ? ` (today ${today})` : ''}: more than a once-every-${years}-years flood (${q} m³/s).`,
@@ -274,6 +284,11 @@ const TEXT = {
     },
     spaceAdvice: 'Leve mapa e bússola, anote os pontos-chave à mão e use VHF ou UHF para falar perto.',
     spaceSource: 'Escalas do Centro de Previsão do Clima Espacial (SWPC, NOAA). Aviso informativo, não oficial.',
+    airTitle: { 1: (p: string) => `Ar insalubre em ${p}`, 2: (p: string) => `Ar muito insalubre em ${p}`, 3: (p: string) => `Ar perigoso em ${p}` },
+    airCause: { smoke: 'por fumaça de queimadas ou poluição', dust: 'por poeira no ar' },
+    airBody: (pm: string, when: string, cause: string) => `PM2,5 de ${pm} µg/m³ em média de 24 horas a partir de ${when}, ${cause}.`,
+    airAdvice: { 1: 'Evite esforço ao ar livre; crianças, idosos e quem tem asma ou problemas cardíacos devem ficar dentro de casa.', 2: 'Fique dentro de casa com portas e janelas fechadas; se sair, use uma máscara N95 ou PFF2 bem ajustada. Asma ou problemas cardíacos: tenha a medicação à mão.' },
+    airSource: 'Previsão do modelo CAMS (Copernicus) via Open-Meteo, faixas de 24 horas da EPA. É um modelo, não uma medição. Aviso informativo, não oficial.',
     floodTitle: { 1: (place: string, day: string) => `Cheia prevista perto de ${place} a partir de ${day}`, 2: (place: string, day: string) => `Cheia grande prevista perto de ${place} a partir de ${day}` },
     floodBody: (peak: string, today: string | null, q: string, years: number, km: string, dir: string) =>
       `O rio a ${km} km ao ${dir} chegaria a ${peak} m³/s${today ? ` (hoje ${today})` : ''}: mais que uma cheia de cada ${years} anos (${q} m³/s).`,
@@ -597,6 +612,32 @@ export function floodNotification(f: FloodPush, lang: Lang, now = Date.now()): {
     tx.floodSource,
   ].filter(Boolean);
   return { title, body: body.join('\n') };
+}
+
+/** Aire insalubre pronosticado: humo, contaminación o polvo (ver server/src/airquality/watch.ts). ⚠ Mismo tipo que `air` en server/src/push.ts. */
+export interface AirPush {
+  placeId: string;
+  label: string | null;
+  fixAt: string | null;
+  level: 1 | 2 | 3;
+  pm25: number;
+  /** Desde cuándo (ISO). */
+  from: string;
+  dust?: boolean;
+  stock?: string[];
+}
+
+export function airNotification(a: AirPush, lang: Lang, now = Date.now()): { title: string; body: string } {
+  const tx = TEXT[lang];
+  const when = new Date(a.from).toLocaleString(lang, { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const body = [
+    tx.airBody(new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(a.pm25), when, a.dust ? tx.airCause.dust : tx.airCause.smoke),
+    tx.airAdvice[a.level === 1 ? 1 : 2],
+    a.stock?.length ? tx.hazardStock(a.stock.join(', ')) : null,
+    lastFixNote(a.fixAt, lang, now).trim() || null,
+    tx.airSource,
+  ].filter(Boolean);
+  return { title: tx.airTitle[a.level](a.label ?? tx.officialHere), body: body.join('\n') };
 }
 
 /** Río que llegó a su nivel de alerta, de evacuación o de aguas bajas cerca de un lugar (ver server/src/rivers/watch.ts). ⚠ Mismo tipo que `river` en server/src/push.ts. */

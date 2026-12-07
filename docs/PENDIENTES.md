@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-07, 0.152.0)
 
-- **Alertas nuevas, etapa 3 (crecida, GloFAS por Open-Meteo Flood): hecha, sin publicar** (commit «Alertas nuevas, etapa 3»). Aviso push desde la crecida de 5 años en los lugares sin estación del INA o la ANA cerca; tabla nueva `flood_points` (migración 17, probada con una copia de producción); `COMMERCIAL=1` la apaga. **El humo del HMS no sirve** (solo cubre América del Norte): propuesta, avisar humo con el PM2.5 de CAMS en la etapa de calidad del aire; lo decide el dueño.
+- **Alertas nuevas, etapas 3 y 4: hechas, sin publicar.** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos.
 - **⚠ `docs/SERVIDOR.md` perdió ~300 líneas en `3c2e4bf9`** (avisos, seguridad, mudanza, FCM, tsunami, SWPC, Open-Meteo propio…), al parecer sin querer: recuperarlas de `3c2e4bf9^` en una sesión aparte.
 - **Publicada la 0.152.0** (`5568227e`): pasos oficiales de todas las fronteras en el buscador y estado en vivo de los de Argentina (`GET /api/passes/status`). Release, APK (instalada) y producción actualizadas.
 - **Falta verlo en el celular:** 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
@@ -35,7 +35,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 14. **Lo decide el dueño o un tercero:** correos de permiso sin enviar; copia comercial (`VITE_COMMERCIAL=1`) nunca probada; abogado; texto en español de las releases. Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
 15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna, Pesca, Plantas y Hongos. **Falta:** lo anotado en el RELEVO.
 16. **Ozono y UV** (`docs/investigaciones/ozono.md`): publicado en la 0.148.0 (CAMS). Falta: verlo en el celular, confirmar la redacción del crédito de Copernicus y, opcional, el aviso push (etapa 5).
-17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0), etapa 3 (crecida) hecha sin publicar. Sigue la calidad del aire (con el humo por PM2.5, si el dueño acepta; el HMS no cubre Sudamérica) y, opcional, el boletín de tsunami en el mapa.
+17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0); 3 (crecida) y 4 (aire y humo) hechas sin publicar. Falta, opcional, el boletín de tsunami en el mapa.
 18. **Zonas peligrosas** (`docs/investigaciones/zonas-peligrosas.md`): siguen la etapa 1 (Argentina por departamento, SNIC), 2 (Uruguay), 3 (Rio), 4 (Chile) y los pedidos formales. Detalle en el histórico.
 19. **Senderos y buscador (puntos 19 y 20):** publicados (0.151.0) y pasos oficiales de todas las fronteras publicados (0.152.0). Falta verlo en el celular; opcional, achicar los senderos de Perú (8,8 MB) y sumar los pasos fluviales de Paraguay con Brasil.
 20. *(unido al 19)*

@@ -40,6 +40,7 @@ import { PtwcTracker } from './tsunami/ptwc.ts';
 import { runTsunamiWatch } from './tsunami/watch.ts';
 import { fetchSpaceScales, runSpaceWeatherWatch } from './spaceweather/swpc.ts';
 import { fetchForecasts as fetchFloodForecasts } from './flood/glofas.ts';
+import { AIR_EVERY_MS, airPoints, fetchAir, runAirWatch } from './airquality/watch.ts';
 import { cellsFor, FLOOD_EVERY_MS, floodPlaces, pendingPoints, resolvePoints, runFloodWatch } from './flood/watch.ts';
 import { createMailNotifier, createSourceMonitor } from './monitor/sources.ts';
 import { refreshChubut } from './redtide/chubut.ts';
@@ -422,6 +423,32 @@ async function floodTick() {
 }
 const floodTimer = setInterval(() => void floodTick(), FLOOD_EVERY_MS);
 
+// Calidad del aire y humo (PM2.5 de CAMS por Open-Meteo, no comercial): cada 6 horas, en todos los lugares con aviso.
+let airBusy = false;
+async function airTick() {
+  if (!config.hazardsEnabled || config.commercial || !hasPlaces(db) || airBusy) return;
+  airBusy = true;
+  try {
+    const now = new Date();
+    const places = watchedPlaces(db, now, config.rainHereMaxAgeMs);
+    if (!places.length) return;
+    try {
+      const forecasts = await fetchAir(airPoints(places));
+      await monitor.ok('openmeteo-air', 'La calidad del aire de CAMS (Open-Meteo Air Quality)');
+      const { sent, removed } = await runAirWatch(db, push, places, forecasts, now);
+      if (sent || removed) app.log.info({ sent, removed }, 'avisos de calidad del aire enviados');
+    } catch (err) {
+      await monitor.fail('openmeteo-air', 'La calidad del aire de CAMS (Open-Meteo Air Quality)', err);
+      app.log.warn({ err: String(err) }, 'no se pudo leer la calidad del aire');
+    }
+  } catch (err) {
+    app.log.error(err, 'fallaron los avisos de calidad del aire');
+  } finally {
+    airBusy = false;
+  }
+}
+const airTimer = setInterval(() => void airTick(), AIR_EVERY_MS);
+
 // Alertas oficiales (SMN, DMC, INUMET, INMET): cada 10 minutos, para el mapa y para avisar. Se bajan solo los CAP nuevos.
 let officialBusy = false;
 let volcanoesAt = 0;
@@ -681,6 +708,7 @@ const gardenTimer = setInterval(() => void gardenTick(), 15 * 60_000);
 setTimeout(() => void hazardTick(), 30_000);
 setTimeout(() => void spaceTick(), 45_000);
 setTimeout(() => void floodTick(), 90_000);
+setTimeout(() => void airTick(), 100_000);
 
 const timer = setInterval(() => void tick(), config.schedulerIntervalMs);
 const rainMapTimer = setInterval(() => void rainMapTick(), 2 * 60_000);
@@ -707,6 +735,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(hazardTimer);
     clearInterval(spaceTimer);
     clearInterval(floodTimer);
+    clearInterval(airTimer);
     clearInterval(riverTimer);
     clearInterval(brRiverTimer);
     clearInterval(officialTimer);

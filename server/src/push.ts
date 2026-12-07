@@ -18,7 +18,7 @@ export type GardenPush =
 
 /** Contenido de la notificación; la app la arma en el idioma del usuario (ver app/src/sw.ts). */
 export interface PushPayload {
-  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano' | 'tsunami' | 'space' | 'flood';
+  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano' | 'tsunami' | 'space' | 'flood' | 'air';
   alerts?: { itemName: string; kind: string; dueDate: string | null }[];
   /** Aviso de lluvia en un lugar; `label` null = "donde estoy", y `fixAt` es de cuándo es esa ubicación. */
   rain?: { placeId: string; label: string | null; state: 'raining' | 'soon'; inMinutes: number; mm: number; fixAt: string | null; observedMmH?: number; stronger?: boolean; startsAt?: number; update?: boolean; clear?: boolean };
@@ -157,6 +157,12 @@ export interface PushPayload {
     bearing: number;
     stock?: string[];
   };
+  /**
+   * Aire insalubre pronosticado (PM2.5 de CAMS por Open-Meteo, ver airquality/watch.ts): humo de incendios, contaminación o polvo.
+   * `level`: 1 = promedio de 24 h desde 55,5 µg/m³, 2 = desde 125,5, 3 = desde 225,5 (EPA 2024). `from`: desde cuándo (ISO).
+   * `dust`: más de la mitad es polvo, no humo.
+   */
+  air?: { placeId: string; label: string | null; fixAt: string | null; level: 1 | 2 | 3; pm25: number; from: string; dust?: boolean; stock?: string[] };
   /** Huerta: helada (por lugar), riego (por lugar) o las tareas del día juntas (ver garden/watch.ts). */
   garden?: GardenPush;
   /** Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma (ver outings/watch.ts). */

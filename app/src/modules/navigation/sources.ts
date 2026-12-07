@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams' | 'ptwc' | 'swpc' | 'glofas';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams' | 'ptwc' | 'swpc' | 'glofas' | 'openmeteo-air';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -235,6 +235,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Datos CC BY 4.0 (Copernicus); la API gratuita de Open-Meteo es solo para uso no comercial: en una copia paga el servidor no la usa (COMMERCIAL=1)',
     url: 'https://open-meteo.com/en/docs/flood-api',
     cite: 'Open-Meteo.com; GloFAS, Copernicus Emergency Management Service (CEMS); umbrales: estimación propia',
+  },
+  {
+    id: 'openmeteo-air',
+    name: 'CAMS (Copernicus) por Open-Meteo Air Quality',
+    provides: 'PM2.5, PM10 y polvo pronosticados a 4 días en cada lugar con aviso; el servidor avisa con aire insalubre (promedio de 24 horas desde 55,5 µg/m³, cortes de la EPA), que incluye el humo de los incendios',
+    license: 'non-commercial',
+    licenseText: 'Datos CC BY 4.0 (Copernicus); la API gratuita de Open-Meteo es solo para uso no comercial: en una copia paga el servidor no la usa (COMMERCIAL=1)',
+    url: 'https://open-meteo.com/en/docs/air-quality-api',
+    cite: 'Open-Meteo.com; Copernicus Atmosphere Monitoring Service (CAMS)',
   },
   {
     id: 'ioc',

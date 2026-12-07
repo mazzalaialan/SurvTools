@@ -265,3 +265,18 @@ describe('aviso de crecida pronosticada (GloFAS)', () => {
     expect(floodNotification(f, 'pt').title).toContain('Cheia prevista perto de Rosario');
   });
 });
+
+describe('aviso de aire insalubre (CAMS)', () => {
+  const a = { placeId: 'a', label: 'Viña', fixAt: null, level: 1 as const, pm25: 105, from: '2024-02-04T03:00:00Z' };
+  it('dice el PM2.5, la causa, el consejo y la fuente, en los tres idiomas', async () => {
+    const { airNotification } = await import('./format');
+    const es = airNotification(a, 'es');
+    expect(es.title).toBe('Aire insalubre en Viña');
+    expect(es.body).toContain('PM2.5 de 105 µg/m³');
+    expect(es.body).toContain('humo de incendios');
+    expect(es.body).toContain('no oficial');
+    expect(airNotification({ ...a, level: 3, dust: true, label: null }, 'en').title).toBe('Hazardous air at your location');
+    expect(airNotification({ ...a, level: 3, dust: true }, 'en').body).toContain('N95');
+    expect(airNotification({ ...a, dust: true }, 'pt').body).toContain('poeira');
+  });
+});

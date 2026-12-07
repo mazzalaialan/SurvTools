@@ -76,7 +76,7 @@ La app queda servida en `https://TU_DOMINIO/` y se puede instalar desde ahí.
 | `RAIN_INTERVAL_MINUTES` | `15` | Cada cuánto revisa la lluvia en los lugares con aviso |
 | `RAIN_HERE_MAX_AGE_HOURS` | `24` | Hasta qué antigüedad usa la última ubicación conocida para "donde estoy" (lluvia y rayos) |
 | `HAZARDS_ENABLED` | `true` | Avisos de peligros naturales cerca (sismos de USGS y eventos de GDACS). |
-| `COMMERCIAL` | (vacío) | Con `1` (copia paga, con publicidad o institucional) el servidor no usa las fuentes de uso no comercial: hoy, la crecida pronosticada de GloFAS por Open-Meteo Flood (`server/src/flood/`). |
+| `COMMERCIAL` | (vacío) | Con `1` (copia paga, con publicidad o institucional) el servidor no usa las fuentes de uso no comercial: hoy, la crecida pronosticada de GloFAS (`server/src/flood/`) y la calidad del aire de CAMS (`server/src/airquality/`), las dos por Open-Meteo. |
 | `RAIN_OBSERVED` | `true` | Lluvia estimada con el infrarrojo del GOES-19 en los avisos (además del pronóstico) |
 | `RADAR_SINARAME` | `true` | Imágenes de los 19 radares argentinos (SINARAME) para el mapa (`/api/radar`) y para el doble chequeo de avisos de lluvia; **siempre**, sin esperar a que alguien las pida: una imagen nueva por radar cada 10 minutos (~0,5 MB por vuelta con los 19), que descarta avisos sin eco cerca (`rain/radarCheck.ts`, `/api/radar/check`) |
 | `RADAR_REFRESH_MIN` | `10` | Cada cuántos minutos se busca una imagen nueva de cada radar (sale una cada 10; mínimo 5) |

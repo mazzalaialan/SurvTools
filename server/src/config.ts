@@ -60,7 +60,7 @@ export interface Config {
   radarBaseUrl: string;
   /** Avisos de peligros naturales (sismos de USGS y eventos de GDACS). */
   hazardsEnabled: boolean;
-  /** Copia paga, con publicidad o institucional (`COMMERCIAL=1`): se apagan las fuentes de uso no comercial (hoy, la crecida de GloFAS por Open-Meteo). */
+  /** Copia paga, con publicidad o institucional (`COMMERCIAL=1`): se apagan las fuentes de uso no comercial (hoy, la crecida de GloFAS y la calidad del aire de CAMS, las dos por Open-Meteo). */
   commercial: boolean;
   /** Carpeta con vector.pmtiles y elevation.pmtiles (mapas offline); sin archivos, la app usa las fuentes públicas. */
   mapsDir: string | null;
