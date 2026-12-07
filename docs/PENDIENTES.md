@@ -5,6 +5,7 @@
 ## RELEVO (2026-12-07, 0.153.0)
 
 - **Publicada la 0.153.0** (`0171431b`, release, APK y producción): alertas nuevas, etapas 3, 4 y 5. Producción: `cyano-pba` caída desde el 2026-12-05 (no es de esta versión).
+- **`cyano-pba` caída en el origen** (revisado el 2026-12-07): el CSV y el visor del cianosemáforo dan 404 en el sitio del organismo, sin bloqueo ni cambio de formato; no hay dirección nueva. Nada que arreglar en el código: se sirve lo último (dato del 26/11) y vuelve solo. Anotado en `FUENTES-DE-DATOS.md`; si sigue en enero, preguntar al organismo.
 - **Alertas nuevas, etapas 3, 4 y 5:** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos. 5: boletín de tsunami vigente del PTWC en el mapa con la capa de sismos (`GET /api/tsunami`).
 - **⚠ `docs/SERVIDOR.md` perdió ~300 líneas en `3c2e4bf9`** (avisos, seguridad, mudanza, FCM, tsunami, SWPC, Open-Meteo propio…), al parecer sin querer: recuperarlas de `3c2e4bf9^` en una sesión aparte.
 - **Falta verlo en el celular:** 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
@@ -19,7 +20,7 @@
 Verificados contra el código el 2026-12-02. El detalle de cada uno está en `docs/PENDIENTES-HISTORICO.md`: buscalo con `grep -n` por el título entre comillas y leé solo esas líneas.
 
 1. **Banda de pulso: probar la app cerrada.** Con la pantalla apagada anda (2026-12-03). Con la app cerrada se perdía el pulso: ahora lo guarda el lado nativo (`HeartLogPlugin`, `fcb84c79`). Falta probarlo en el Motorola con la JetBlack y hacer una salida real de 20-30 min. La JetBlack no informa el contacto: sin lectura manda 0.
-2. **Alertas biológicas** (0.141.0): el **18/12/2026** revisar FEPAM (RS) y que se renueve la capa del IAT; lo demás, en el histórico («Puntos 2 y 2b» y «Sacado de PENDIENTES el 2026-12-07»).
+2. **Alertas biológicas** (0.141.0): `cyano-pba` revisada el 2026-12-07 (caída en el origen, ver RELEVO). El **18/12/2026** revisar FEPAM (RS) y que se renueve la capa del IAT; lo demás, en el histórico («Puntos 2 y 2b» y «Sacado de PENDIENTES el 2026-12-07»).
 3. **Pruebas en el celular de la 0.138.0** (APK ya instalada): pasos del resumen de entrenamiento (0.146.0) en una caminata, cianobacterias, planificador, Plagas, recordatorios de hidroponía con la app cerrada, fotos con su paquete.
 4. **Nudos:** controlar el stash `stash@{0}` (dinámico, mula, cornamusa); silla de bombero sin el proceso riguroso; ocho de dos gazas sin dibujos de pasos; diagonal y frapeo de las ataduras. Detalle: «PRIMERA TAREA al reiniciarse».
 5. **Geología:** detalle fino de Uruguay, Brasil y Perú publicado en la 0.141.0 (`f762ba66`). Falta Chile (SERNAGEOMIN solo por hojas sueltas, sin servicio) y enviar los pedidos (`~/vikarg-fishing-work/geologia/pedidos.md`). Detalle: «Geología fina fuera de Argentina».
