@@ -11,7 +11,7 @@ export class CountryDataError extends Error {
   }
 }
 
-const keyUrl = (file: string) => new URL(`${import.meta.env.BASE_URL}data/${file}`, location.href).href;
+export const keyUrl = (file: string) => new URL(`${import.meta.env.BASE_URL}data/${file}`, location.href).href;
 /** Fecha de generación del archivo (`generatedAt`, AAAA-MM-DD); vacía si no tiene. */
 const dateOf = (d: unknown): string => (d && typeof d === 'object' && 'generatedAt' in d ? String((d as { generatedAt: unknown }).generatedAt) : '');
 const serverBase = () => useSettings.getState().settings.serverUrl?.trim().replace(/\/+$/, '') || null;

@@ -7,7 +7,8 @@ import { countryFiles } from './countryDownload';
 import { loadOfficialTides } from '@/modules/navigation/officialTides';
 import { downloadVegetationCL, loadEcoregions } from '@/modules/ecoregions/ecoregions';
 import { downloadGeologyPack } from '@/modules/layers/geology';
-import { CountryDataError, DATA_CACHE as CACHE, loadDataFile, refreshStored } from './dataFile';
+import { CountryDataError, DATA_CACHE as CACHE, keyUrl, loadDataFile, refreshStored } from './dataFile';
+import { resetPopular } from '@/modules/maps/popular';
 export { CountryDataError } from './dataFile';
 import { sectorFiles } from './sectors';
 import { loadOfficialRepeaters } from './officialRepeaters';
@@ -134,6 +135,12 @@ export async function prefetchCountry(country: Country): Promise<void> {
     // Bolivia, Perú, Paraguay, Uruguay y Brasil: las suyas (SERNAP, SERNANP, CNUC, OpenStreetMap).
     country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY' || country === 'BR' ? quiet(loadParksFile(country)) : undefined,
   ]);
+  // Lo que falte de la lista del país (`countryFiles`), sin tener que nombrar cada archivo arriba: los barrios populares no se bajaban y el
+  // país quedaba «con cosas pendientes» del tamaño justo de ese archivo (aviso del dueño, 2026-12-07). Un archivo nuevo entra solo.
+  const cache = 'caches' in globalThis ? await caches.open(CACHE) : null;
+  if (cache)
+    for (const f of countryFiles(country)) if (!(await cache.match(keyUrl(f)))) await quiet(loadDataFile(f));
+  resetPopular();
 }
 
 /** ¿Ya está guardado el paquete del país? (Argentina siempre). */
