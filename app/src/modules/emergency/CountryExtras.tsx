@@ -27,11 +27,13 @@ export interface CountryExtra {
   remove: () => Promise<void>;
   /** Si va por partes (calles: de a una provincia), la fila se despliega en la lista y cada parte se baja y se borra sola. */
   parts?: CountryExtraPart[];
+  /** Con partes: baja todas las que faltan o están viejas sin desplegar la lista. */
+  downloadAll?: () => Promise<void>;
 }
 
 /** Calles y cruces de OpenStreetMap por provincia (buscador del mapa, maps/streets.ts): solo si el servidor tiene la lista del país. */
 function useStreetExtras(): (c: Country) => CountryExtra | null {
-  const { index, regions, busy, check, download, remove } = useStreetStore();
+  const { index, regions, busy, check, download, downloadAll, remove } = useStreetStore();
   useEffect(() => {
     void check();
   }, [check]);
@@ -51,7 +53,17 @@ function useStreetExtras(): (c: Country) => CountryExtra | null {
     const state = !have.length ? 'missing' : have.some((p) => p.state === 'outdated') ? 'outdated' : 'ready';
     const bytes = have.reduce((a, p) => a + p.bytes, 0);
     const none = async () => undefined;
-    return { id: 'streets', icon: Signpost, entry: { state, bytes, total: bytes }, busy: parts.some((p) => p.busy), download: none, remove: none, parts };
+    const pending = idx.regions.filter((r) => (regions[r.file] ?? 'missing') !== 'ready').map((r) => r.file);
+    return {
+      id: 'streets',
+      icon: Signpost,
+      entry: { state, bytes, total: bytes },
+      busy: busy !== null && idx.regions.some((r) => r.file === busy),
+      download: none,
+      remove: none,
+      parts,
+      downloadAll: pending.length ? () => downloadAll(pending) : undefined,
+    };
   };
 }
 
@@ -154,12 +166,26 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
           if (x.parts) {
             const parts = x.parts;
             const have = parts.filter((p) => p.state !== 'missing').length;
+            const missingBytes = parts.filter((p) => p.state !== 'ready').reduce((sum, p) => sum + p.bytes, 0);
             const isOpen = open === x.id;
             const listId = `${prefix}-extra-${x.id}-${country}-parts`;
             return (
               <div key={x.id} className="country-extra-parts">
                 <div className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
                   {label}
+                  {x.downloadAll && !x.busy && (
+                    <button
+                      type="button"
+                      className="country-pack-icon country-pack-get"
+                      data-testid={`${prefix}-${x.id}-all-${country}`}
+                      aria-label={t('country.extras.partsDownloadAll', { what: full, size: formatBytes(missingBytes, i18n.language) })}
+                      title={t('country.extras.partsDownloadAll', { what: full, size: formatBytes(missingBytes, i18n.language) })}
+                      onClick={() => void x.downloadAll?.()}
+                    >
+                      <ArrowDownToLine size={16} aria-hidden />
+                      <span className="country-pack-size">{t('country.extras.partsAll')}</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="country-pack-icon country-pack-toggle"

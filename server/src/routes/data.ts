@@ -42,6 +42,9 @@ export const DATA_FILES = new Set([
   // Senderos de OpenStreetMap (los arma update-maps.sh; la app trae una copia y usa esta si es más nueva).
   'trails-AR.json',
   'trails-CL.json',
+  // Cerros, volcanes, pasos, glaciares y lagos de OpenStreetMap para el buscador del mapa (tools/osm-index/features.mjs).
+  'geo-AR.json',
+  'geo-CL.json',
   ...Object.entries(STREET_REGIONS).flatMap(([cc, regions]) => [`streets-${cc}.json`, ...regions.map((r) => `streets-${cc}-${r}.json`)]),
 ]);
 

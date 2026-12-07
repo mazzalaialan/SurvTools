@@ -47,6 +47,11 @@ osm tags-filter trails-walk.pbf w/sac_scale w/trail_visibility -o trails-mtn.pbf
 osm merge trails-rel.pbf trails-path.pbf trails-mtn.pbf -o trails.pbf --overwrite
 OSM_DATE=$(osm fileinfo -g header.option.timestamp "/in/$SRC_NAME" | cut -c1-10)
 
+echo "filtrando cerros, volcanes, pasos, glaciares y lagos"
+# Para el buscador del mapa (features.mjs elige las clases); solo con nombre. Sin -R: trae los caminos y nodos de lagos y glaciares.
+osm tags-filter "/in/$SRC_NAME" nwr/natural=peak,volcano,saddle,glacier,water nwr/mountain_pass=yes -o geo-all.pbf --overwrite
+osm tags-filter geo-all.pbf nwr/name -o geo.pbf --overwrite
+
 echo "extrayendo las fronteras"
 ids=""
 for cc in $COUNTRIES; do ids="$ids r$(relation_id "$cc")"; done
@@ -79,6 +84,10 @@ for cc in $COUNTRIES; do
   osm add-locations-to-ways "trails-$cc.pbf" -o "trails-loc-$cc.pbf" --overwrite
   osm cat "trails-loc-$cc.pbf" -t way -t relation -f opl,locations_on_ways=true -o - | jsnode /t/trails.mjs "$cc" "$OSM_DATE" > "$OUT/trails-$cc.json.new"
   mv "$OUT/trails-$cc.json.new" "$OUT/trails-$cc.json"
+  # Cerros, pasos, glaciares y lagos con nombre del país (buscador del mapa, pendiente 20 b); `smart` completa los lagos de la frontera.
+  osm extract -p "$cc.geojson" -s smart geo.pbf -o "geo-$cc.pbf" --overwrite
+  osm export "geo-$cc.pbf" -f geojsonseq --add-unique-id=type_id -o - | jsnode /t/features.mjs "$cc" "$OSM_DATE" > "$OUT/geo-$cc.json.new"
+  mv "$OUT/geo-$cc.json.new" "$OUT/geo-$cc.json"
 done
 # Ríos con nombre cerca de las estaciones de nivel (tools/geo-data): solo los cercanos, hay 25 millones de nodos de ríos en Sudamérica.
 echo "ríos cerca de las estaciones"

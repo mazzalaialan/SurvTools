@@ -137,6 +137,7 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
                     <span className="hint">
                       {[
                         r.detail,
+                        r.ele !== undefined ? t('mapSearch.ele', { m: new Intl.NumberFormat(i18n.language).format(r.ele) }) : '',
                         r.km !== undefined ? t('mapSearch.length', { km: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(r.km) }) : '',
                         t('mapSearch.away', { d: formatDistance(r.distance > 10_000 ? Math.round(r.distance / 1000) * 1000 : r.distance, units, i18n.language) }),
                       ].filter(Boolean).join(' · ')}

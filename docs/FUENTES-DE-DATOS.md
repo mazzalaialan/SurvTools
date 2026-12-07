@@ -248,6 +248,12 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en la leyenda, la ficha y Ajustes; los paquetes `trails-*.json` son una base derivada y se ofrecen bajo ODbL.
 - **No hay capa oficial descargable** (APN, IGN, CONAF): investigación en `docs/investigaciones/senderos.md`. «Operador público» es lo que dice OSM, no un dato oficial.
 
+## Cerros, volcanes, pasos, glaciares y lagos del buscador: OpenStreetMap, desde el 2026-12-07
+
+- **Fuente:** el mismo extracto de Geofabrik que los senderos (Argentina y Chile del 2026-12-05 para la primera versión), con osmium: `natural=peak`, `volcano`, `saddle`, `glacier`, `natural=water` (lagos, embalses y lagunas) y `mountain_pass=yes`, solo con nombre y recortado por la frontera. Herramienta: `tools/osm-index/features.mjs` (la llama `countries.sh`). AR 9.682 y CL 7.006 lugares (205 y 144 KB comprimidos).
+- **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en el pie del buscador; los paquetes `geo-*.json` se ofrecen bajo ODbL.
+- **Huecos y fuentes oficiales posibles** (IGN, Inventario Nacional de Glaciares, DGA, listas de pasos internacionales): `docs/investigaciones/buscador-geografia.md`.
+
 ## Tormentas solares: SWPC (NOAA), en uso desde el 2026-12-06
 
 - **Fuente:** escalas G, S y R del Space Weather Prediction Center en `https://services.swpc.noaa.gov/products/noaa-scales.json` (1 KB; "-1" ayer, "0" ahora, "1" a "3" los próximos días: G con escala pronosticada, R y S solo con probabilidades). Índice Kp en `products/noaa-planetary-k-index-forecast.json` (observado y pronosticado cada 3 h, con la escala G en `noaa_scale`). Sin clave, sin anti-bot y con CORS abierto (`access-control-allow-origin: *`, probado el 2026-12-06).
