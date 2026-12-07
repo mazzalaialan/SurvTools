@@ -2,13 +2,14 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-06, 0.149.0)
+## RELEVO (2026-12-07, 0.149.0)
 
 - **Publicada la 0.149.0** (`0ab8c6f4`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.149.0/VikArg-0.149.0.apk (local: `app/release/VikArg-0.149.0.apk`). Sin aviso. Entró: sismos por magnitud, ozono y UV en toda América del Sur con el gráfico del agujero visto desde el polo, buscador del mapa (a) y calles y cruces por provincia (a2).
 - **Producción (0.149.0):** sana. Falta mirar `/api/ozone` (sin `polar` todavía) y que `trails-AR/CL.json` lleguen a `data-packs` con la primera corrida mensual.
 - **Falta verlo en el celular:** buscador del mapa, calles (Buenos Aires, 13 MB) y ozono. A mejorar en calles: a veces la localidad es un lugar menor (un condominio).
 - **Farmacias de turno (22), sin publicar** (`docs/investigaciones/farmacias-de-turno.md`): sin conexión Rosario y Hurlingham; 24 h de OSM. CABA: falta la planilla de turnos; pedida el 2026-12-06 (Ley 27.275, plazo ~2026-12-29). Otros pedidos sin enviar (`pedidos-farmacias.md`).
 - **Zonas peligrosas (18), sin publicar:** capa «Delitos» (CABA en hexágonos, BA Data, solo zonas con 2× el promedio o más) y capa «Barrios populares» en rojo, un paquete por país: AR (RENABAP, BA Data, OSM), CL (MINVU), UY (MVOT), BR por sector (IBGE, favelas 2022) y PE/PY/BO (solo OSM, poco). Mirar otro país en el mapa lee su paquete sin guardarlo. Detalle en `docs/investigaciones/zonas-peligrosas.md`. **Falta:** verlo en el celular; la e2e completa antes de publicar.
+- **Oleaje en Brasil, sin publicar** (`ee883f75`): franja del Oiapoque al Chuí, 79 puntos en una consulta. Avisos de la Marinha (CHM): detrás de Cloudflare, sin feed; falta un pedido formal (`docs/investigaciones/avisos-marinos-brasil.md`). Mareas: la base TICON-4 trae 23 estaciones de Brasil sin cargar (sumar `BR` en `tools/tide-data`); Uruguay no tiene (SOHMA, en PDF).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/e2e-results/`.
 
