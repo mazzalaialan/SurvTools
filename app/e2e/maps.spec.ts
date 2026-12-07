@@ -806,6 +806,22 @@ test('buscador del mapa sin conexión: localidades, senderos y waypoints de lo g
   await expect(card.getByRole('button', { name: 'Seguir este sendero' })).toBeVisible();
   await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 5[01]°\d+′\d+(\.\d+)?″ S 7[23]°/);
 
+  // Cerro, paso y lago (OSM, paquetes geo-AR y geo-CL que bajan con el país): «aconcagua» es el cerro, con su altura, aunque el «Cerro
+  // Aconcagua Sur» también coincide; un lago se encuadra con la marca.
+  await expect.poll(() => stored('geo-CL.json'), { timeout: 30_000 }).toBe(true);
+  await input.fill('aconcagua');
+  await expect(items.first()).toContainText('Cerro Aconcagua', { timeout: 15_000 });
+  await expect(items.first()).toHaveAttribute('data-kind', 'peak');
+  await expect(items.first()).toContainText('6961 m');
+  await input.fill('samore');
+  await expect(page.locator('[data-testid="map-search-item"][data-kind="pass"]').first()).toContainText('Samoré');
+  await input.fill('lago nahuel huapi');
+  const lake = page.locator('[data-testid="map-search-item"][data-kind="lake"]').first();
+  await expect(lake).toContainText('Lago Nahuel Huapi');
+  await lake.click();
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-found', 'Lago Nahuel Huapi');
+  await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 4[01]°\d+′\d+(\.\d+)?″ S 71°/, { timeout: 15_000 });
+
   // Algo que no está: lo dice, sin ir a buscarlo a la red.
   await input.fill('zzqq lugar inexistente');
   await expect(page.getByTestId('map-search-none')).toBeVisible();
@@ -861,6 +877,21 @@ test('calles y cruces: se baja una provincia en Ajustes → País y se busca sin
   await expect(page.getByTestId('country-part-AR-C')).toHaveAttribute('data-state', 'missing');
   await expect(page.getByTestId('country-streets-toggle-AR')).toContainText('1/2');
   await page.getByTestId('country-extras-AR').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-country-streets.png` });
+  // «Bajar todo» (pedido del dueño, 2026-12-07): sin desplegar la lista, baja las que faltan (acá, la Ciudad) y el botón desaparece.
+  await context.route(`${SERVER}/api/data/streets-AR-C.json`, (route) =>
+    route.fulfill({
+      json: {
+        country: 'AR', region: 'AR-C', regionName: 'Ciudad Autónoma de Buenos Aires', generatedAt: '2026-12-06', osmDate: '2026-12-05', license: 'ODbL',
+        places: ['Palermo'], names: ['Santa Fe'], streets: [0, e5(-34.58), e5(-58.42), 0], crossings: [],
+      },
+    }),
+  );
+  await page.getByTestId('country-streets-toggle-AR').click();
+  await expect(page.getByTestId('country-part-AR-C')).toHaveCount(0);
+  await page.getByTestId('country-streets-all-AR').click();
+  await expect(page.getByTestId('country-streets-toggle-AR')).toContainText('2/2', { timeout: 15_000 });
+  await expect(page.getByTestId('country-extra-streets-AR')).toHaveAttribute('data-state', 'ready');
+  await expect(page.getByTestId('country-streets-all-AR')).toHaveCount(0);
 
   // Sin conexión, en el mapa: la calle con su localidad y el cruce (escrito al revés que en el archivo).
   await page.goto('/#/orientation/maps');

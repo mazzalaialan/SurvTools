@@ -56,6 +56,8 @@ interface StreetsState {
   busy: string | null;
   check: () => Promise<void>;
   download: (file: string) => Promise<void>;
+  /** Baja de a una las provincias que faltan o están viejas (botón «bajar todas», pedido del dueño del 2026-12-07). */
+  downloadAll: (files: string[]) => Promise<void>;
   remove: (file: string) => Promise<void>;
 }
 
@@ -95,6 +97,21 @@ export const useStreetStore = create<StreetsState>((set, get) => ({
       forgetStreetPack(file);
       await get().check();
     }
+  },
+  async downloadAll(files) {
+    for (const file of files) {
+      if (!isRegionFile(file)) continue;
+      set({ busy: file });
+      try {
+        await downloadServerFile(file);
+      } catch {
+        // Una provincia que falla no corta las demás: queda sin bajar y se puede reintentar.
+      } finally {
+        forgetStreetPack(file);
+      }
+    }
+    set({ busy: null });
+    await get().check();
   },
   async remove(file) {
     if (!isRegionFile(file)) return;

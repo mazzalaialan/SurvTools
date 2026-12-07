@@ -82,9 +82,8 @@ step PY.json /repo/tools/country-data/build.mjs PY
 # Datos de emergencia de Argentina (bomberos, seguridad, salud y Radio Nacional): la app trae una copia y usa esta si es más nueva.
 step emergency-AR.json /repo/tools/emergency-data/build.mjs
 
-# Senderos (OpenStreetMap, ODbL): los arma tools/osm-index/countries.sh desde el extracto de Sudamérica (server/src/maps/update-maps.sh).
-for cc in AR CL; do
-  f="trails-$cc.json"
+# Senderos y accidentes geográficos del buscador (cerros, pasos, glaciares, lagos; OpenStreetMap, ODbL): los arma tools/osm-index/countries.sh desde el extracto de Sudamérica (server/src/maps/update-maps.sh).
+for f in trails-AR.json trails-CL.json geo-AR.json geo-CL.json; do
   src="$REPO/deploy/osm/countries/$f"
   echo "-- $f"
   if [ ! -s "$src" ]; then echo "   sin recorte de OpenStreetMap: queda el anterior"; continue; fi

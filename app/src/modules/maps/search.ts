@@ -6,24 +6,27 @@ import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
 import { normPlace, type PlacesData } from '@/modules/emergency/places';
 import type { ServiceData } from '@/modules/emergency/services';
 import { loadTrails, type TrailProps } from './trails';
+import { loadGeoItems, type GeoItem } from './geoFeatures';
 
 /**
  * Buscador del mapa sin conexión (pendiente 20, etapa a): busca por nombre en lo que ya está guardado en el dispositivo, sin pedir nada a
  * la red. Localidades (Georef en Argentina, incluido en la app; GeoNames en el paquete de cada país), parques (APN, CONAF y equivalentes),
- * refugios de montaña (OSM, archivo `shelter-XX` de Buscar cercanos), senderos con nombre (OSM, pendiente 19), bomberos, policía y salud
+ * refugios de montaña (OSM, archivo `shelter-XX` de Buscar cercanos), senderos con nombre (OSM, pendiente 19), cerros, volcanes, pasos,
+ * glaciares y lagos (OSM, etapa b: geoFeatures.ts), bomberos, policía y salud
  * del paquete del país, y los waypoints y tracks propios. Un archivo que no está bajado no se baja acá: simplemente no aparece.
  *
  * El índice vive en memoria (unos 20.000 a 25.000 nombres con Argentina y Chile): se arma al abrir el buscador y se recorre entero en cada
  * búsqueda, que tarda pocos milisegundos.
  */
 
-export type SearchKind = 'waypoint' | 'track' | 'place' | 'street' | 'crossing' | 'park' | 'trail' | 'shelter' | 'fire' | 'police' | 'health';
+export type SearchKind =
+  | 'waypoint' | 'track' | 'place' | 'street' | 'crossing' | 'peak' | 'volcano' | 'pass' | 'lake' | 'glacier' | 'park' | 'trail' | 'shelter' | 'fire' | 'police' | 'health';
 
 /**
  * Orden de los grupos cuando empatan en calidad de coincidencia: lo propio primero, después lo que más se busca para ubicarse. Las calles y
  * los cruces (etapa a2) salen de las provincias bajadas aparte (streetSearch.ts).
  */
-export const SEARCH_KINDS: SearchKind[] = ['waypoint', 'track', 'place', 'street', 'crossing', 'park', 'trail', 'shelter', 'fire', 'police', 'health'];
+export const SEARCH_KINDS: SearchKind[] = ['waypoint', 'track', 'place', 'street', 'crossing', 'peak', 'volcano', 'pass', 'lake', 'glacier', 'park', 'trail', 'shelter', 'fire', 'police', 'health'];
 
 /** Caja [sur, oeste, norte, este] de lo que ocupa (senderos, tracks y parques), para encuadrarlo entero. */
 export type Box = [number, number, number, number];
@@ -40,6 +43,8 @@ export interface SearchItem {
   ref?: string;
   /** Largo de un sendero, en km. */
   km?: number;
+  /** Altura de un cerro, volcán o paso, en metros (OSM `ele`). */
+  ele?: number;
 }
 
 interface Indexed extends SearchItem {
@@ -58,6 +63,9 @@ export interface SearchResult extends SearchItem {
 const STOP = /^(de|del|la|las|los|el|y|e)$/;
 export const wordsOf = (norm: string) => norm.split(' ').filter((w) => w && !STOP.test(w));
 
+const GEO_KINDS = new Set<SearchKind>(['peak', 'volcano', 'pass', 'lake', 'glacier']);
+const GENERIC = /^(cerro|cerros|co|monte|nevado|pico|volcan|paso|portezuelo|abra|boquete|lago|laguna|lagunas|lagoa|embalse|represa|dique|glaciar|ventisquero|morro)$/;
+
 export interface SearchIndex {
   items: Indexed[];
 }
@@ -68,7 +76,11 @@ export function buildIndex(items: SearchItem[]): SearchIndex {
     if (!it.name?.trim() || !Number.isFinite(it.lat) || !Number.isFinite(it.lon)) continue;
     const norm = normPlace(it.name);
     if (!norm) continue;
-    out.push({ ...it, norm, words: wordsOf(norm) });
+    const words = wordsOf(norm);
+    // «aconcagua» es el nombre exacto de «Cerro Aconcagua» (y no el «Cerro Aconcagua Sur», más cerca): en los accidentes geográficos la
+    // palabra de la clase del principio no cuenta. Solo ahí: «Lago Puelo» también es una localidad.
+    if (GEO_KINDS.has(it.kind) && words.length > 1 && GENERIC.test(words[0]!)) words.shift();
+    out.push({ ...it, norm, words });
   }
   return { items: out };
 }
@@ -161,7 +173,7 @@ export function boxView(box: Box): { lat: number; lon: number; zoom: number } {
 }
 
 /** Zoom al ir a un punto según qué es: una localidad se ve entera, un refugio de cerca. */
-export const POINT_ZOOM: Record<SearchKind, number> = { place: 13, street: 16, crossing: 17, park: 10, shelter: 15, waypoint: 15, track: 13, trail: 13, fire: 16, police: 16, health: 16 };
+export const POINT_ZOOM: Record<SearchKind, number> = { place: 13, street: 16, crossing: 17, peak: 13, volcano: 12, pass: 13, lake: 12, glacier: 12, park: 10, shelter: 15, waypoint: 15, track: 13, trail: 13, fire: 16, police: 16, health: 16 };
 
 // ---- Fuentes guardadas en el dispositivo ----
 
@@ -213,6 +225,11 @@ export function fromTrails(fc: FeatureCollection<MultiLineString, TrailProps> | 
   return out;
 }
 
+/** Cerros, volcanes, pasos, glaciares y lagos (geoFeatures.ts): los lagos y glaciares traen su caja para encuadrarlos. */
+export function fromGeo(items: GeoItem[]): SearchItem[] {
+  return items.map(([name, kind, lat, lon, ele, box]) => ({ kind, name, lat, lon, ...(ele != null ? { ele } : {}), ...(box ? { box } : {}) }));
+}
+
 /** Archivos por país (Brasil: por sector elegido) con su prefijo: `CL.json`, `parks-CL.json`, `shelter-BR-sul.json`… */
 function countryFiles(prefix: string): { file: string; country: Country }[] {
   const sectors = useSettings.getState().settings.brSectors;
@@ -238,6 +255,7 @@ export function loadSearchItems(): Promise<SearchItem[]> {
       ...countryFiles('parks-').map(({ file }) => safe(storedJson<ParksData>(file).then(fromParks), [])),
       ...[{ file: 'shelter-AR.json' }, ...countryFiles('shelter-')].map(({ file }) => safe(storedJson<ServiceData>(file).then(fromShelters), [])),
       safe(loadTrails().then(fromTrails), []),
+      safe(loadGeoItems().then(fromGeo), []),
     ]);
     return parts.flat();
   })();

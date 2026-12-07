@@ -12,6 +12,7 @@ import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
 import { TRAIL_FILES } from '@/modules/maps/trails';
+import { GEO_FILES } from '@/modules/maps/geoFeatures';
 import { CRIME_FILES } from '@/modules/maps/crime';
 import { popularFile } from '@/modules/maps/popular';
 
@@ -46,6 +47,8 @@ export function countryFiles(country: Country): string[] {
   if (country === 'AR' || country === 'CL') files.push('parks-CL.json', 'repeaters-CL.json');
   // Senderos (OpenStreetMap, ODbL; ver modules/maps/trails.ts): por la cordillera, Argentina y Chile bajan los dos.
   if (country === 'AR' || country === 'CL') files.push(...TRAIL_FILES.filter((f) => fileBytes(f) > 0));
+  // Cerros, volcanes, pasos, glaciares y lagos del buscador del mapa (OSM; ver modules/maps/geoFeatures.ts): también los dos.
+  if (country === 'AR' || country === 'CL') files.push(...GEO_FILES.filter((f) => fileBytes(f) > 0));
   // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): hoy solo la Ciudad de Buenos Aires.
   if (country === 'AR') files.push(...CRIME_FILES.filter((f) => fileBytes(f) > 0));
   // Barrios populares del país (ver modules/maps/popular.ts): cada uno con su paquete.
