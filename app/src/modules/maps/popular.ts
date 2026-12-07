@@ -1,5 +1,5 @@
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
-import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
+import { hasDataFile, loadDataFile, peekDataFile } from '@/modules/emergency/dataFile';
 import { useSettings } from '@/core/settings/settings';
 
 /**
@@ -18,7 +18,16 @@ export const popularFile = (country: string) => `popular-${country}.json`;
 export const POPULAR_PACKS: { file: string; box: [number, number, number, number] }[] = [
   { file: popularFile('AR'), box: [-73.6, -55.2, -53.4, -21.7] },
   { file: popularFile('CL'), box: [-76, -56, -66.8, -17.4] },
-  { file: popularFile('UY'), box: [-58.6, -35.1, -53, -30] },
+  { file: popularFile('UY'), box: [-58.7, -35.2, -53, -30] },
+  { file: popularFile('PE'), box: [-81.5, -18.5, -68.6, 0.1] },
+  { file: popularFile('PY'), box: [-62.7, -27.7, -54.2, -19.2] },
+  { file: popularFile('BO'), box: [-69.7, -23, -57.4, -9.6] },
+  // Brasil, por sector (como el resto de sus datos; ver modules/emergency/sectors.ts).
+  { file: popularFile('BR-sul'), box: [-58, -33.8, -48, -22.4] },
+  { file: popularFile('BR-sudeste'), box: [-53.2, -25.4, -39, -14.2] },
+  { file: popularFile('BR-centro-oeste'), box: [-61.7, -24.1, -45.8, -7.3] },
+  { file: popularFile('BR-nordeste'), box: [-48.8, -18.4, -34.4, -1] },
+  { file: popularFile('BR-norte'), box: [-74, -13.7, -46, 5.3] },
 ];
 export const POPULAR_FILES = POPULAR_PACKS.map((p) => p.file);
 
@@ -55,18 +64,21 @@ export function popularFilesNear(lat: number, lon: number): string[] {
 }
 
 /**
- * Los paquetes guardados de cualquier país, el del país elegido y los del lugar que se está mirando (los que faltan se leen de la app y
- * quedan guardados). Sin conexión y sin bajar, ese país queda sin barrios.
+ * Los paquetes guardados de cualquier país, el del país elegido (se guarda: es de sus datos) y los del lugar que se está mirando: esos se
+ * leen de la app sin guardarlos, para no dejar un país a medio bajar (aviso del dueño, 2026-12-07). Sin conexión y sin bajar, ese país
+ * queda sin barrios.
  */
 export async function loadPopular(center?: { lat: number; lon: number }): Promise<PopularPack[]> {
-  const wanted = new Set([popularFile(useSettings.getState().settings.country), ...(center ? popularFilesNear(center.lat, center.lon) : [])]);
+  const mine = popularFile(useSettings.getState().settings.country);
+  const near = new Set(center ? popularFilesNear(center.lat, center.lon) : []);
   await Promise.all(
     POPULAR_FILES.map(async (f) => {
       if (loaded.has(f)) return;
-      if (!wanted.has(f) && !(await hasDataFile(f))) return;
+      const stored = await hasDataFile(f);
+      if (!stored && f !== mine && !near.has(f)) return;
       loaded.set(
         f,
-        loadDataFile<PopularPack>(f).catch(() => {
+        (stored || f === mine ? loadDataFile<PopularPack>(f) : peekDataFile<PopularPack>(f)).catch(() => {
           loaded.delete(f);
           return null;
         }),

@@ -980,4 +980,42 @@ test('mapas offline: barrios populares del país que se mira (Uruguay con el pa�
   await page.getByRole('button', { name: 'Barrios populares', exact: true }).click();
   await expect(page.getByTestId('popular-legend')).toContainText('MVOT', { timeout: 30_000 });
   await expect(page.getByTestId('offline-map')).toHaveAttribute('data-popular', /^\d{4,}$/);
+  // Mirarlo no lo guarda: Uruguay no queda bajado a medias (aviso del dueño, 2026-12-07).
+  const stored = await page.evaluate(async () => {
+    for (const name of await caches.keys()) for (const r of await (await caches.open(name)).keys()) if (r.url.includes('popular-UY')) return true;
+    return false;
+  });
+  expect(stored).toBe(false);
+});
+
+test('mapas offline: barrios populares del país que se mira (Chile con el país en Argentina)', async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // En Santiago (el país de la prueba es Argentina, pero el mapa mira Chile): se suma el paquete de Chile con su crédito.
+  await context.setGeolocation({ latitude: -33.48399, longitude: -70.79248 });
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  await page.getByRole('button', { name: 'Barrios populares', exact: true }).click();
+  await expect(page.getByTestId('popular-legend')).toContainText('MINVU', { timeout: 30_000 });
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-popular', /^\d{4,}$/);
+  // Tocar el campamento del centro (Pueblito La Farfana, Maipú) abre su ficha con el crédito del MINVU.
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(page.getByTestId('map-popular')).toContainText('Pueblito La Farfana', { timeout: 10_000 });
+  await expect(page.getByTestId('map-popular')).toContainText('MINVU');
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-popular', /^\d{4,}$/);
+  // Mirarlo no lo guarda: Chile no queda bajado a medias (aviso del dueño, 2026-12-07).
+  const stored = await page.evaluate(async () => {
+    for (const name of await caches.keys()) for (const r of await (await caches.open(name)).keys()) if (r.url.includes('popular-CL')) return true;
+    return false;
+  });
+  expect(stored).toBe(false);
 });

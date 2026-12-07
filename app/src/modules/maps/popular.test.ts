@@ -75,7 +75,28 @@ describe('qué paquete se lee según dónde se mira', () => {
   it('Santiago lee Chile (y Argentina por la cordillera); Montevideo, Uruguay; el Obelisco, Argentina y Uruguay', () => {
     expect(popularFilesNear(-33.45, -70.66)).toEqual(['popular-AR.json', 'popular-CL.json']);
     expect(popularFilesNear(-34.9, -56.16)).toContain('popular-UY.json');
-    expect(popularFilesNear(-34.6, -58.38)).toEqual(['popular-AR.json', 'popular-UY.json']);
-    expect(popularFilesNear(-12.05, -77.04)).toEqual([]);
+    expect(popularFilesNear(-34.6, -58.38)).toEqual(['popular-AR.json', 'popular-UY.json', 'popular-BR-sul.json']);
+    expect(popularFilesNear(-12.05, -77.04)).toEqual(['popular-PE.json']);
+    expect(popularFilesNear(-22.9, -43.2)).toEqual(['popular-BR-sudeste.json']);
+    expect(popularFilesNear(-25.3, -57.6)).toEqual(expect.arrayContaining(['popular-AR.json', 'popular-PY.json', 'popular-BR-sul.json']));
+  });
+});
+
+describe('Brasil, Perú, Paraguay y Bolivia', () => {
+  const load = (f: string) => JSON.parse(readFileSync(new URL(`../../../public/data/popular-${f}.json`, import.meta.url), 'utf8')) as PopularPack;
+  it('Brasil: favelas del IBGE repartidas por sector (Rocinha en el Sudeste)', () => {
+    const se = load('BR-sudeste');
+    expect(Object.keys(se.sources)).toEqual(['ibge']);
+    expect(se.features.length).toBeGreaterThan(5000);
+    expect(se.features.some((f) => /Rocinha/.test(f.properties.n ?? '') && /Rio de Janeiro/.test(f.properties.l ?? ''))).toBe(true);
+    for (const s of ['sul', 'centro-oeste', 'nordeste', 'norte']) expect(load(`BR-${s}`).features.length).toBeGreaterThan(100);
+  });
+  it('Perú, Paraguay y Bolivia: solo OSM, con su crédito', () => {
+    for (const cc of ['PE', 'PY', 'BO']) {
+      const p = load(cc);
+      expect(Object.keys(p.sources)).toEqual(['osm']);
+      expect(p.features.length).toBeGreaterThan(10);
+    }
+    expect(load('PE').features.some((f) => /^(Asentamiento Humano|Pueblo Joven)/.test(f.properties.n ?? ''))).toBe(true);
   });
 });

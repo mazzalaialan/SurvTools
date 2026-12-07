@@ -24,7 +24,8 @@ describe('sectores de Brasil', () => {
     expect(files).toContain('BR-sul.json');
     expect(files).toContain('parks-BR-sul.json');
     expect(files).toContain('fuel-BR-sul.json');
-    expect(files.filter((f) => /^[a-z]+-BR-sul\.json$/.test(f))).toHaveLength(11);
+    expect(files).toContain('popular-BR-sul.json');
+    expect(files.filter((f) => /^[a-z]+-BR-sul\.json$/.test(f))).toHaveLength(12);
   });
 
   it('sectorOfState y sectorAt ubican un estado y un punto', () => {

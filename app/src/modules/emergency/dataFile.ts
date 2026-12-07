@@ -38,6 +38,19 @@ async function fetchAppText(file: string): Promise<string | null> {
   return web !== null && /^[[{]/.test(web.trimStart().slice(0, 1)) ? web : null;
 }
 
+/**
+ * Un archivo de `data/` leído de la app SIN guardarlo (por ejemplo, los barrios populares de un país que se mira en el mapa pero no se
+ * bajó: si se guardara, la app creería que ese país está a medio bajar). null si no se pudo.
+ */
+export async function peekDataFile<T>(file: string): Promise<T | null> {
+  const text = await fetchAppText(file);
+  try {
+    return text === null ? null : (JSON.parse(text) as T);
+  } catch {
+    return null;
+  }
+}
+
 async function fetchAppJson(file: string): Promise<unknown | null> {
   const text = await fetchAppText(file);
   try {

@@ -19,6 +19,10 @@
  * con crédito) y OSM como arriba.
  * Uruguay: Registro Nacional de Asentamientos Irregulares 2024 (DINISU, MVOT; servicio público de sit.mvot.gub.uy, sin licencia
  * declarada: CC BY con crédito) y OSM como arriba.
+ * Brasil: Favelas e Comunidades Urbanas del Censo 2022 (IBGE, de libre uso citando la fuente), un paquete por sector (macrorregión) como
+ * los demás datos de Brasil: `popular-BR-<sector>.json`. Sin OSM (no hay extracto de Brasil en este equipo y el IBGE ya es completo).
+ * Perú, Paraguay y Bolivia: no hay contornos oficiales abiertos (ver el informe; quedan pedidos formales): solo OSM, con los nombres
+ * propios de cada país («Asentamiento Humano», «AA.HH.», «Pueblo Joven» en Perú; «Asentamiento» en Paraguay y Bolivia).
  *
  * Uso: node tools/crime-data/barrios-populares.mjs [AR] [CL] [UY]   (sin argumentos, los tres; necesita osmium y los extractos de
  *   Geofabrik de `PBF`, o POPULAR_PBF_<PAÍS>=ruta. Lo bajado queda en ~/vikarg-crime-work/popular)
@@ -30,6 +34,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readDbf, readPolygons } from '../lib/shp.mjs';
 
 const OUT = (cc) => fileURLToPath(new URL(`../../app/public/data/popular-${cc}.json`, import.meta.url));
 const WORK = join(homedir(), 'vikarg-crime-work', 'popular');
@@ -38,6 +43,9 @@ const PBF = {
   AR: join(homedir(), 'vikarg-trails-work', 'argentina-latest.osm.pbf'),
   CL: join(homedir(), 'vikarg-streets-work', 'dl', 'chile-latest.osm.pbf'),
   UY: join(homedir(), 'vikarg-crime-work', 'osm', 'uruguay-latest.osm.pbf'),
+  PE: join(homedir(), 'vikarg-crime-work', 'osm', 'peru-latest.osm.pbf'),
+  PY: join(homedir(), 'vikarg-crime-work', 'osm', 'paraguay-latest.osm.pbf'),
+  BO: join(homedir(), 'vikarg-crime-work', 'osm', 'bolivia-latest.osm.pbf'),
 };
 const pbfOf = (cc) => process.env[`POPULAR_PBF_${cc}`] ?? PBF[cc];
 
@@ -52,10 +60,21 @@ const MINVU_URL = 'https://geoide.minvu.cl/server/rest/services/Catastros/Catast
 const MINVU_PAGE = 'https://ide.minvu.cl/';
 const MVOT_URL = 'https://sit.mvot.gub.uy/arcgis/rest/services/05_MVOT/HABITAT_Y_VIVIENDA/MapServer/2';
 const MVOT_PAGE = 'https://geoportal.mvot.gub.uy/sitio/web/rnai/';
+const IBGE_URL = 'https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Favelas_e_comunidades_urbanas_Resultados_do_universo/arquivos_vetoriais/poligonos_FCUs_shp.zip';
+const IBGE_PAGE = 'https://www.ibge.gov.br/geociencias/organizacao-do-territorio/tipologias-do-territorio/42260-favelas-e-comunidades-urbanas.html';
+/** Sectores de Brasil (los mismos de app/src/modules/emergency/sectors.ts). */
+const BR_SECTORS = { sul: ['PR', 'SC', 'RS'], sudeste: ['SP', 'RJ', 'MG', 'ES'], 'centro-oeste': ['MT', 'MS', 'GO', 'DF'], nordeste: ['MA', 'PI', 'CE', 'RN', 'PB', 'PE', 'AL', 'SE', 'BA'], norte: ['AC', 'AM', 'AP', 'PA', 'RO', 'RR', 'TO'] };
+/** Nombres que marcan un asentamiento en OSM, por país (además de `residential=irregular_settlement`). */
+const SETTLEMENT_NAME = {
+  PE: /^(asentamiento hu?ma?no|asentamiento huamno|aa\.? ?hh\.?|a\.h\.|pueblo joven|p\.j\.)\s/i,
+  PY: /^asentamiento\b/i,
+  BO: /^asentamiento\b/i,
+};
 
 /** Tolerancia de simplificación (grados, ~8 m) y decimales que se guardan (~1 m). */
 const TOLERANCE = 0.00008;
 const DECIMALS = 5;
+const TOLERANCE_BR = 0.00015;
 
 /** Nombres que marcan un conjunto habitacional en OSM (en Chile también los «condominios sociales»). */
 const HOUSING_NAME = /\b(complejo|conjunto|n[uú]cleo) habitacional\b|\bmonoblocks?\b|\bfonavi\b|\bcondominio social\b/i;
@@ -102,7 +121,7 @@ async function arcgis(layerUrl, file) {
 }
 
 /** Douglas-Peucker sobre un anillo (lon/lat). */
-function simplifyRing(ring) {
+function simplifyRing(ring, tol = TOLERANCE) {
   if (ring.length <= 4) return ring;
   const keep = new Uint8Array(ring.length);
   keep[0] = keep[ring.length - 1] = 1;
@@ -113,17 +132,18 @@ function simplifyRing(ring) {
     const [x2, y2] = ring[b];
     const dx = x2 - x1;
     const dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1e-12;
+    const len = Math.hypot(dx, dy);
     let worst = -1;
     let dist = 0;
     for (let i = a + 1; i < b; i++) {
-      const d = Math.abs(dy * ring[i][0] - dx * ring[i][1] + x2 * y1 - y2 * x1) / len;
+      // Anillo cerrado: el primer tramo va de un punto a sí mismo; ahí la distancia es al punto (antes daba 0 y no se simplificaba nada).
+      const d = len < 1e-12 ? Math.hypot(ring[i][0] - x1, ring[i][1] - y1) : Math.abs(dy * ring[i][0] - dx * ring[i][1] + x2 * y1 - y2 * x1) / len;
       if (d > dist) {
         dist = d;
         worst = i;
       }
     }
-    if (worst > 0 && dist > TOLERANCE) {
+    if (worst > 0 && dist > tol) {
       keep[worst] = 1;
       stack.push([a, worst], [worst, b]);
     }
@@ -136,9 +156,9 @@ const f = 10 ** DECIMALS;
 const roundPt = ([x, y]) => [Math.round(x * f) / f, Math.round(y * f) / f];
 
 /** Polígono o multipolígono → lista de polígonos simplificados (solo el anillo exterior: los huecos no hacen falta para un contorno). */
-function polygons(geom) {
+function polygons(geom, tol = TOLERANCE) {
   const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
-  return polys.map((p) => [simplifyRing(p[0]).map(roundPt)]).filter((p) => p[0].length >= 4);
+  return polys.map((p) => [simplifyRing(p[0], tol).map(roundPt)]).filter((p) => p[0].length >= 4);
 }
 
 function centroid(polys) {
@@ -197,7 +217,7 @@ function osmFeatures(cc) {
     const inAmba = c0[1] > AMBA_BOX.s && c0[1] < AMBA_BOX.n && c0[0] > AMBA_BOX.w && c0[0] < AMBA_BOX.e;
     const known = cc === 'AR' && inAmba && names.some((n) => KNOWN.some((re) => re.test(n)));
     const housing = known || names.some((n) => HOUSING_NAME.test(n));
-    const settlement = p.residential === 'irregular_settlement';
+    const settlement = p.residential === 'irregular_settlement' || !!(p.name && SETTLEMENT_NAME[cc]?.test(p.name));
     if (!housing && !settlement) continue;
     out.push({ g, name: p.name ?? p.alt_name ?? p.loc_name ?? null, alt: p.alt_name ?? p.loc_name ?? null, c: housing ? 'conjunto' : p.name && /^villa\b/i.test(p.name) ? 'villa' : 'asentamiento', known });
   }
@@ -241,7 +261,45 @@ const OFFICIAL = {
       items: fc.features.map((ft) => ({ g: ft.geometry, props: { n: ft.properties.Nombre_AI ?? null, c: 'asentamiento', t: 'Asentamiento irregular', l: uniq(ft.properties.Nombre_loc, ft.properties.Nombre_dep), s: 'mvot' } })),
     };
   },
+  async BR() {
+    const dir = join(WORK, 'br');
+    const shp = join(dir, 'qg_2022_670_fcu_agreg.shp');
+    if (!existsSync(shp)) {
+      mkdirSync(dir, { recursive: true });
+      console.log(`Bajando ${IBGE_URL}…`);
+      const res = await fetch(IBGE_URL);
+      if (!res.ok) throw new Error(`IBGE respondió ${res.status}`);
+      writeFileSync(join(dir, 'fcu.zip'), Buffer.from(await res.arrayBuffer()));
+      execFileSync('unzip', ['-o', '-q', join(dir, 'fcu.zip'), '-d', dir]);
+    }
+    const rings = readPolygons(shp);
+    const rows = readDbf(shp.replace(/\.shp$/, '.dbf'));
+    return {
+      sources: { ibge: { name: 'Favelas e Comunidades Urbanas, Censo Demográfico 2022, IBGE', url: IBGE_PAGE, license: 'uso libre citando la fuente', date: '2022' } },
+      // SIRGAS 2000 ≈ WGS84 (diferencia de centímetros). Cada registro trae sus anillos: el primero exterior, como el resto de las fuentes.
+      items: rows.map((r, i) => ({ g: rings[i] ? { type: 'MultiPolygon', coordinates: outerRings(rings[i]).map((ring) => [ring]) } : null, uf: r.sigla_uf, props: { n: r.nm_fcu || null, c: 'asentamiento', t: 'Favela ou comunidade urbana', l: uniq(r.nm_mun, r.sigla_uf), s: 'ibge' } })),
+      noOsm: true,
+    };
+  },
+  PE: async () => ({ sources: {}, items: [] }),
+  PY: async () => ({ sources: {}, items: [] }),
+  BO: async () => ({ sources: {}, items: [] }),
 };
+
+/** Anillos exteriores de un shapefile (horario en el formato; los huecos van al revés y no hacen falta para un contorno). */
+function outerRings(rings) {
+  const area = (r) => r.reduce((a, [x1, y1], i) => (i ? a + (r[i - 1][0] * y1 - x1 * r[i - 1][1]) : a), 0) / 2;
+  const outer = rings.filter((r) => area(r) <= 0);
+  return outer.length ? outer : rings;
+}
+
+/** Arma y escribe un paquete con sus entidades. */
+function writePack(file, cc, sources, features) {
+  const pack = { country: cc, generatedAt: today(), sources, type: 'FeatureCollection', features };
+  const text = JSON.stringify(pack);
+  writeFileSync(file, text);
+  return Math.round(text.length / 1024);
+}
 
 async function build(cc) {
   const official = await OFFICIAL[cc]();
@@ -251,11 +309,28 @@ async function build(cc) {
     features.push({ type: 'Feature', properties: props, geometry: polys.length === 1 ? { type: 'Polygon', coordinates: polys[0] } : { type: 'MultiPolygon', coordinates: polys } });
   };
   const count = {};
+  if (official.noOsm) {
+    // Brasil: un paquete por sector, según el estado de cada favela.
+    const bySector = Object.fromEntries(Object.keys(BR_SECTORS).map((k) => [k, []]));
+    for (const it of official.items) {
+      // Brasil: 12.000 favelas; con ~15 m de tolerancia el Sudeste baja a la mitad y el contorno se sigue leyendo.
+      const polys = it.g ? polygons(it.g, TOLERANCE_BR) : [];
+      const sector = Object.entries(BR_SECTORS).find(([, ufs]) => ufs.includes(it.uf))?.[0];
+      if (!polys.length || !sector) continue;
+      bySector[sector].push({ type: 'Feature', properties: it.props, geometry: polys.length === 1 ? { type: 'Polygon', coordinates: polys[0] } : { type: 'MultiPolygon', coordinates: polys } });
+    }
+    for (const [sector, fs] of Object.entries(bySector)) {
+      const kb = writePack(OUT(`BR-${sector}`), 'BR', official.sources, fs);
+      console.log(`BR-${sector}: ${fs.length} favelas; ${kb} KB → ${OUT(`BR-${sector}`)}`);
+    }
+    return;
+  }
   for (const { g, props } of official.items) {
     if (!g) continue;
     add(polygons(g), props);
     count[props.s] = (count[props.s] ?? 0) + 1;
   }
+
   // OSM: lo que no esté ya (el centro cae dentro de un barrio cargado) ni en la caja que cubre lo oficial (la Ciudad de Buenos Aires).
   const rings = features.flatMap((ft) => (ft.geometry.type === 'Polygon' ? [ft.geometry.coordinates[0]] : ft.geometry.coordinates.map((p) => p[0])));
   const boxOf = (r) => {
@@ -284,12 +359,10 @@ async function build(cc) {
     count.osm++;
   }
 
-  const pack = { country: cc, generatedAt: today(), sources: { ...official.sources, osm: OSM_SOURCE(cc) }, type: 'FeatureCollection', features };
-  const text = JSON.stringify(pack);
-  writeFileSync(OUT(cc), text);
+  const kb = writePack(OUT(cc), cc, { ...official.sources, osm: OSM_SOURCE(cc) }, features);
   const byClass = {};
   for (const ft of features) byClass[ft.properties.c] = (byClass[ft.properties.c] ?? 0) + 1;
-  console.log(`${cc}: ${JSON.stringify(count)}; por clase ${JSON.stringify(byClass)}; ${Math.round(text.length / 1024)} KB → ${OUT(cc)}`);
+  console.log(`${cc}: ${JSON.stringify(count)}; por clase ${JSON.stringify(byClass)}; ${kb} KB → ${OUT(cc)}`);
   if (knownFound.length) console.log(`  Conjuntos grandes hallados en OSM: ${knownFound.join('; ')}`);
 }
 

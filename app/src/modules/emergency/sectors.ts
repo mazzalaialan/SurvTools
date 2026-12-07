@@ -18,7 +18,7 @@ export const BR_SECTOR_IDS: BrSector[] = BR_SECTORS.map((s) => s.id);
 
 /** Los archivos de `public/data/` de un sector. */
 export function sectorFiles(id: BrSector): string[] {
-  return [`BR-${id}.json`, ...SERVICE_CATEGORIES.map((c) => `${c}-BR-${id}.json`), `parks-BR-${id}.json`];
+  return [`BR-${id}.json`, ...SERVICE_CATEGORIES.map((c) => `${c}-BR-${id}.json`), `parks-BR-${id}.json`, `popular-BR-${id}.json`];
 }
 
 /** Sector al que pertenece un estado (`PR`, `BR-PR` o `BR-PR` de Natural Earth), o null. */

@@ -268,7 +268,10 @@ export function orphanSharedFiles(country: Country, downloaded: (c: Country) => 
   return countryFiles(country).filter((f) => f !== 'ecoregions.json' && !own.includes(f) && !users.some((c) => countryFiles(c).includes(f)));
 }
 
-/** Si un país está bajado en el dispositivo: alcanza con que esté alguno de sus archivos propios (los compartidos no cuentan). */
+/**
+ * Si un país está bajado en el dispositivo: alcanza con que esté alguno de sus archivos propios (los compartidos no cuentan). Los barrios
+ * populares tampoco: antes el mapa los guardaba al mirar otro país y la app lo daba por bajado a medias.
+ */
 export async function isCountryStored(country: Country): Promise<boolean> {
-  return (await Promise.all(deletableFiles(country).map((f) => hasDataFile(f)))).some(Boolean);
+  return (await Promise.all(deletableFiles(country).filter((f) => !f.startsWith('popular-')).map((f) => hasDataFile(f)))).some(Boolean);
 }
