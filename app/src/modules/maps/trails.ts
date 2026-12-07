@@ -1,5 +1,6 @@
 import type { FeatureCollection, MultiLineString } from 'geojson';
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
+import { PACK_AREAS } from './packAreas';
 
 /**
  * Senderos conocidos (pendiente 19): rutas de senderismo y senderos de montaña de OpenStreetMap por país, armados por
@@ -8,7 +9,7 @@ import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
  * marca «oficial» es solo que en OSM figura un organismo público como operador.
  */
 
-export const TRAIL_FILES = ['trails-AR.json', 'trails-CL.json'];
+export const TRAIL_FILES = PACK_AREAS.map((a) => `trails-${a}.json`);
 export const TRAILS_CREDIT = '© colaboradores de OpenStreetMap (ODbL)';
 
 /** official = operador público declarado en OSM; route = ruta señalizada (relación de senderismo); path = solo el camino. */
@@ -77,8 +78,8 @@ export function loadTrails(): Promise<FeatureCollection<MultiLineString, TrailPr
 }
 
 /** Baja los paquetes de senderos (para los datos del país: Argentina y Chile bajan los dos) y deja la capa lista para volver a leerlos. */
-export async function downloadTrails(): Promise<void> {
-  await Promise.all(TRAIL_FILES.map((f) => loadDataFile<TrailPack>(f)));
+export async function downloadTrails(files: string[]): Promise<void> {
+  await Promise.all(files.map((f) => loadDataFile<TrailPack>(f)));
   pending = null;
   // El mapa, si está abierto, los vuelve a leer (ver MapsPage).
   window.dispatchEvent(new Event(TRAILS_UPDATED));

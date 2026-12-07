@@ -11,8 +11,7 @@ import { FISH_CATALOG } from '@/modules/fishing/fishing';
 import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
-import { TRAIL_FILES } from '@/modules/maps/trails';
-import { GEO_FILES } from '@/modules/maps/geoFeatures';
+import { areasOf } from '@/modules/maps/packAreas';
 import { CRIME_FILES } from '@/modules/maps/crime';
 import { popularFile } from '@/modules/maps/popular';
 
@@ -20,6 +19,15 @@ import { popularFile } from '@/modules/maps/popular';
  * Qué se baja para usar un país sin conexión, cuánto falta y si conviene bajarlo solo o preguntar antes.
  * Los archivos son los mismos que baja `prefetchCountry` (country.ts).
  */
+
+/** Senderos y accidentes geográficos (OSM) de las zonas del país (maps/packAreas.ts) que tienen paquete. */
+export function areaPackFiles(country: Country): string[] {
+  const areas = areasOf(country, useSettings.getState().settings.brSectors);
+  return areas.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]).filter((f) => fileBytes(f) > 0);
+}
+
+/** Senderos y accidentes geográficos de un sector de Brasil (van y se borran con el sector). */
+export const sectorPackFiles = (id: BrSector): string[] => [`trails-BR-${id}.json`, `geo-BR-${id}.json`].filter((f) => fileBytes(f) > 0);
 
 /** Los archivos de `public/data/` que usa un país (los que se guardan en el dispositivo). */
 export function countryFiles(country: Country): string[] {
@@ -32,7 +40,7 @@ export function countryFiles(country: Country): string[] {
   // todo el país (Macrostrat 1:5.000.000, 0,9 MB) y va con el primer sector que se elija.
   if (country === 'BR') {
     const sectors = useSettings.getState().settings.brSectors;
-    return [...files, ...sectors.flatMap(sectorFiles), ...(sectors.length ? withGeology : [])];
+    return [...files, ...sectors.flatMap(sectorFiles), ...areaPackFiles(country), ...(sectors.length ? withGeology : [])];
   }
   if (country !== 'AR') files.push(`${country}.json`);
   files.push(...withGeology);
@@ -46,9 +54,8 @@ export function countryFiles(country: Country): string[] {
   // Parques y repetidoras oficiales de Chile también sirven con Argentina (por la cordillera).
   if (country === 'AR' || country === 'CL') files.push('parks-CL.json', 'repeaters-CL.json');
   // Senderos (OpenStreetMap, ODbL; ver modules/maps/trails.ts): por la cordillera, Argentina y Chile bajan los dos.
-  if (country === 'AR' || country === 'CL') files.push(...TRAIL_FILES.filter((f) => fileBytes(f) > 0));
-  // Cerros, volcanes, pasos, glaciares y lagos del buscador del mapa (OSM; ver modules/maps/geoFeatures.ts): también los dos.
-  if (country === 'AR' || country === 'CL') files.push(...GEO_FILES.filter((f) => fileBytes(f) > 0));
+  // y cerros, volcanes, pasos, glaciares y lagos del buscador del mapa (OSM; ver modules/maps/geoFeatures.ts), igual.
+  files.push(...areaPackFiles(country));
   // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): hoy solo la Ciudad de Buenos Aires.
   if (country === 'AR') files.push(...CRIME_FILES.filter((f) => fileBytes(f) > 0));
   // Barrios populares del país (ver modules/maps/popular.ts): cada uno con su paquete.

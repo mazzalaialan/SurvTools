@@ -52,7 +52,7 @@ Revisión por zona después del arreglo: ANPRALE (22 con nombre), Bariloche (83)
 
 ## Falta
 
-- Los demás países (Uruguay, Paraguay, Bolivia, Perú y Brasil): basta con sumarlos al `for` de `update-data.sh` y a `TRAIL_FILES`, midiendo el peso.
+- **Los demás países, hechos el 2026-12-07:** Uruguay, Paraguay, Bolivia, Perú y Brasil por sector, con el extracto de Sudamérica del 2026-11-03. Cantidades y pesos, y cómo sumar otro país, en `docs/investigaciones/buscador-geografia.md` (van juntos con los cerros y lagos del buscador). Perú es el grande (8,8 MB, 1,8 MB comprimido) por los caminos rurales andinos con `sac_scale`.
 - Verlo con datos reales en el celular (El Chaltén, Bariloche, ANPRALE).
 - El pedido formal a la APN por los tracks oficiales, si el dueño quiere.
 - En el tema rojo, operador público y ruta señalizada se ven del mismo color (los dos con trazo continuo).

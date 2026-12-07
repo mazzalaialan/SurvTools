@@ -49,6 +49,16 @@ describe('cerros, pasos, glaciares y lagos del buscador (paquetes reales de OSM)
     expect(searchIndex(index, 'glaciar perito moreno', bariloche)[0]?.kind).toBe('glacier');
   });
 
+  it('los demás países y los sectores de Brasil (Huascarán, Sajama, Pico da Bandeira)', () => {
+    const others = buildIndex(fromGeo(mergeGeoPacks(['PE', 'BO', 'UY', 'PY', 'BR-sudeste'].map(pack))));
+    const lima = { lat: -12.05, lon: -77.04 };
+    expect(searchIndex(others, 'huascaran norte', lima)[0]?.ele).toBe(6768);
+    expect(searchIndex(others, 'sajama', lima).some((r) => r.kind === 'volcano' && r.ele === 6542)).toBe(true);
+    expect(searchIndex(others, 'pico da bandeira', { lat: -20.3, lon: -40.3 })[0]?.ele).toBe(2897); // hay varios con ese nombre: el más cercano primero
+    // El Titicaca viene en Perú y en Bolivia: queda una vez.
+    expect(searchIndex(others, 'lago titicaca', lima).filter((r) => r.kind === 'lake' && r.name === 'Lago Titicaca')).toHaveLength(1);
+  });
+
   it('descarta lo que no es una clase conocida', () => {
     const bad = { ...ar, items: [['X', 'river', 0, 0]] } as unknown as GeoPack;
     expect(mergeGeoPacks([bad])).toEqual([]);

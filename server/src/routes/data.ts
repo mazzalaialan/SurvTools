@@ -39,12 +39,9 @@ export const DATA_FILES = new Set([
   'parks-PY.json',
   'parks-UY.json',
   ...SERVICE_CATEGORIES.flatMap((c) => SERVICE_COUNTRIES.map((cc) => `${c}-${cc}.json`)),
-  // Senderos de OpenStreetMap (los arma update-maps.sh; la app trae una copia y usa esta si es más nueva).
-  'trails-AR.json',
-  'trails-CL.json',
-  // Cerros, volcanes, pasos, glaciares y lagos de OpenStreetMap para el buscador del mapa (tools/osm-index/features.mjs).
-  'geo-AR.json',
-  'geo-CL.json',
+  // Senderos y cerros, volcanes, pasos, glaciares y lagos de OpenStreetMap (buscador del mapa), por país y por sector de Brasil: los arma
+  // update-maps.sh (countries.sh y brazil.sh); la app trae una copia y usa esta si es más nueva.
+  ...SERVICE_COUNTRIES.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]),
   ...Object.entries(STREET_REGIONS).flatMap(([cc, regions]) => [`streets-${cc}.json`, ...regions.map((r) => `streets-${cc}-${r}.json`)]),
 ]);
 

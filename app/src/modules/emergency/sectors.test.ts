@@ -55,9 +55,11 @@ describe('archivos de Brasil según los sectores elegidos', () => {
     expect(countryFiles('BR')).toEqual(['ecoregions.json']);
     pick(['sul']);
     // La geología de Brasil es una sola para todo el país y va con el primer sector.
-    expect(countryFiles('BR')).toEqual(['ecoregions.json', ...sectorFiles('sul'), 'geology-BR.json']);
+    // Los senderos y los cerros van por sector, como el resto.
+    expect(countryFiles('BR')).toEqual(['ecoregions.json', ...sectorFiles('sul'), 'trails-BR-sul.json', 'geo-BR-sul.json', 'geology-BR.json']);
     pick(['sul', 'norte']);
-    expect(countryFiles('BR')).toEqual(expect.arrayContaining(sectorFiles('norte')));
+    expect(countryFiles('BR')).toEqual(expect.arrayContaining([...sectorFiles('norte'), 'trails-BR-norte.json', 'geo-BR-norte.json']));
+    expect(countryFiles('BR')).not.toContain('trails-BR-sudeste.json');
   });
 
   it('al borrar un país no se borra lo que usa otro (ecorregiones; parques de Chile que usa Argentina)', () => {

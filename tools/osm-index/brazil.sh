@@ -69,6 +69,17 @@ if [ -n "$PBF" ]; then
   # Fecha del extracto (la de la réplica de Geofabrik, en la cabecera del .pbf). El contenedor de osmium no tiene `date`: se lee con fileinfo.
   osm fileinfo -g header.option.osmosis_replication_timestamp "/in/$N" > "$WORK/timestamp.txt"
   cp "$WORK/borders.pbf" "$OUT/borders-raw-$CODE.pbf"
+  # Senderos y accidentes geográficos (como countries.sh): una sola pasada por el extracto grande y después se separa en lo chico.
+  echo "$SECTOR: filtrando senderos, cerros, pasos, glaciares y lagos"
+  osm tags-filter "/in/$N" r/route=hiking,foot w/highway=path,footway,track,steps,bridleway nwr/natural=peak,volcano,saddle,glacier,water nwr/mountain_pass=yes -o tg.pbf --overwrite
+  osm tags-filter tg.pbf r/route=hiking,foot -o trails-rel.pbf --overwrite
+  osm tags-filter tg.pbf w/highway=path -o trails-path.pbf --overwrite
+  osm tags-filter tg.pbf w/highway=path,footway,track,steps,bridleway -o trails-walk.pbf --overwrite
+  osm tags-filter trails-walk.pbf w/sac_scale w/trail_visibility -o trails-mtn.pbf --overwrite
+  osm merge trails-rel.pbf trails-path.pbf trails-mtn.pbf -o trails.pbf --overwrite
+  osm tags-filter tg.pbf nwr/natural=peak,volcano,saddle,glacier,water nwr/mountain_pass=yes -o geo-all.pbf --overwrite
+  osm tags-filter geo-all.pbf nwr/name -o geo.pbf --overwrite
+  docker run --rm -v "$WORK:/w" alpine:3.20 sh -c 'rm -f /w/tg.pbf /w/trails-rel.pbf /w/trails-path.pbf /w/trails-walk.pbf /w/trails-mtn.pbf /w/geo-all.pbf'
 fi
 [ -f "$WORK/places.pbf" ] && [ -f "$WORK/ids.txt" ] || { echo "$SECTOR: no está preparado (falta el extracto)" >&2; exit 1; }
 ids=$(cat "$WORK/ids.txt")
@@ -93,6 +104,17 @@ cat > "$OUT/meta-$CODE.json" <<EOT
 {"country":"BR","sector":"$SECTOR","coverage":"$COV","states":[$STATES],"relations":"$(echo $ids)","source":"OpenStreetMap, extracto de Geofabrik ($SECTOR)","license":"ODbL","extractDate":"$(echo "$TS" | cut -c1-10)","extractTimestamp":"$TS"}
 EOT
 cp "$WORK/border.geojson" "$OUT/border-$CODE.geojson"
+# Senderos (trails.mjs) y cerros, pasos, glaciares y lagos (features.mjs) del sector, si se prepararon (extractos de antes del 2026-12-07 no).
+if [ -f "$WORK/trails.pbf" ] && [ -f "$WORK/geo.pbf" ]; then
+  echo "$SECTOR: senderos y accidentes geográficos"
+  osm extract -p border.geojson trails.pbf -o trails-sector.pbf --overwrite
+  osm add-locations-to-ways trails-sector.pbf -o trails-loc.pbf --overwrite
+  osm cat trails-loc.pbf -t way -t relation -f opl,locations_on_ways=true -o - | jsnode /t/trails.mjs "$CODE" "$(echo "$TS" | cut -c1-10)" > "$OUT/trails-$CODE.json.new"
+  mv "$OUT/trails-$CODE.json.new" "$OUT/trails-$CODE.json"
+  osm extract -p border.geojson -s smart geo.pbf -o geo-sector.pbf --overwrite
+  osm export geo-sector.pbf -f geojsonseq --add-unique-id=type_id -o - | jsnode /t/features.mjs "$CODE" "$(echo "$TS" | cut -c1-10)" > "$OUT/geo-$CODE.json.new"
+  mv "$OUT/geo-$CODE.json.new" "$OUT/geo-$CODE.json"
+fi
 # Se borran los intermedios (root de Docker: con un contenedor); quedan places-, meta-, border- y borders-raw- de cada sector.
-docker run --rm -v "$WORK:/w" alpine:3.20 sh -c 'rm -rf /w/places-sector.pbf /w/borders-all.pbf /w/border.geojson /w/places.pbf /w/states.* /w/borders.pbf'
+docker run --rm -v "$WORK:/w" alpine:3.20 sh -c 'rm -rf /w/places-sector.pbf /w/borders-all.pbf /w/border.geojson /w/places.pbf /w/states.* /w/borders.pbf /w/trails*.pbf /w/geo*.pbf'
 echo "listo: $(wc -l < "$OUT/places-$CODE.jsonl") lugares en $OUT/places-$CODE.jsonl"

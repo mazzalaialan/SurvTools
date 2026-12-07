@@ -64,7 +64,7 @@ const STOP = /^(de|del|la|las|los|el|y|e)$/;
 export const wordsOf = (norm: string) => norm.split(' ').filter((w) => w && !STOP.test(w));
 
 const GEO_KINDS = new Set<SearchKind>(['peak', 'volcano', 'pass', 'lake', 'glacier']);
-const GENERIC = /^(cerro|cerros|co|monte|nevado|pico|volcan|paso|portezuelo|abra|boquete|lago|laguna|lagunas|lagoa|embalse|represa|dique|glaciar|ventisquero|morro)$/;
+const GENERIC = /^(cerro|cerros|co|monte|nevado|pico|volcan|paso|portezuelo|abra|boquete|lago|laguna|lagunas|lagoa|acude|embalse|represa|dique|glaciar|ventisquero|morro)$/;
 
 export interface SearchIndex {
   items: Indexed[];

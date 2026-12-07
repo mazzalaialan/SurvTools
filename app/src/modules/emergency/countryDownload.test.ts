@@ -10,8 +10,10 @@ describe('descarga de los datos de un país', () => {
     expect(pe).toContain('parks-PE.json');
     expect(pe).toContain('fuel-PE.json');
     expect(pe).not.toContain('repeaters-CL.json');
-    // Sin contar la geología (y con los barrios populares) (el paquete de cada país se suma solo cuando existe su archivo).
-    expect(pe.filter((f) => !f.startsWith('geology-')).length).toBe(1 + SERVICE_CATEGORIES.length + 1 + 1 + 1);
+    // Sin contar la geología (y con los barrios populares, los senderos y los cerros) (el paquete de cada país se suma solo cuando existe su archivo).
+    expect(pe.filter((f) => !f.startsWith('geology-')).length).toBe(1 + SERVICE_CATEGORIES.length + 1 + 1 + 1 + 2);
+    expect(pe).toEqual(expect.arrayContaining(['trails-PE.json', 'geo-PE.json']));
+    expect(pe).not.toContain('trails-CL.json');
     expect(pe).toContain('popular-PE.json');
     expect(pe).toContain('ecoregions.json');
     // Argentina: sin paquete (viene con la app), pero con los servicios y, por la cordillera, los parques y repetidoras de Chile.

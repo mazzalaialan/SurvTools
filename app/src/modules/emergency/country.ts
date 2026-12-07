@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useSettings, type Country } from '@/core/settings/settings';
 import { loadEmergencyData, loadParksCL, loadParksFile, type EmergencyData } from './data';
 import { prefetchServices } from './services';
-import { countryFiles } from './countryDownload';
+import { areaPackFiles, countryFiles } from './countryDownload';
 import { loadOfficialTides } from '@/modules/navigation/officialTides';
 import { downloadVegetationCL, loadEcoregions } from '@/modules/ecoregions/ecoregions';
 import { downloadGeologyPack } from '@/modules/layers/geology';
@@ -130,8 +130,8 @@ export async function prefetchCountry(country: Country): Promise<void> {
     quiet(loadOfficialRepeaters(country)),
     // Áreas protegidas de Chile (CONAF): también con Argentina, por la cordillera.
     country === 'AR' || country === 'CL' ? quiet(loadParksCL()) : undefined,
-    // Senderos (OpenStreetMap): Argentina y Chile bajan los dos, por la cordillera (ver maps/trails.ts).
-    country === 'AR' || country === 'CL' ? quiet(downloadTrails()) : undefined,
+    // Senderos (OpenStreetMap) de las zonas del país: Argentina y Chile bajan los dos, por la cordillera (ver maps/packAreas.ts).
+    quiet(downloadTrails(areaPackFiles(country).filter((f) => f.startsWith('trails-')))),
     // Bolivia, Perú, Paraguay, Uruguay y Brasil: las suyas (SERNAP, SERNANP, CNUC, OpenStreetMap).
     country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY' || country === 'BR' ? quiet(loadParksFile(country)) : undefined,
   ]);

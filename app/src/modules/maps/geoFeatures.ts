@@ -1,4 +1,5 @@
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
+import { PACK_AREAS } from './packAreas';
 
 /**
  * Cerros, volcanes, pasos, glaciares y lagos con nombre (pendiente 20, etapa b), para el buscador del mapa sin conexión. Salen de
@@ -6,7 +7,7 @@ import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
  * Chile bajan los dos (como los senderos). Investigación y medidas: docs/investigaciones/buscador-geografia.md.
  */
 
-export const GEO_FILES = ['geo-AR.json', 'geo-CL.json'];
+export const GEO_FILES = PACK_AREAS.map((a) => `geo-${a}.json`);
 
 export type GeoKind = 'peak' | 'volcano' | 'pass' | 'glacier' | 'lake';
 

@@ -63,16 +63,37 @@ varios polígonos con el mismo nombre queda una vez (por nombre y clase en ~2 km
 - La palabra de la clase al principio («Cerro», «Volcán», «Lago», «Glaciar», «Paso»…) no cuenta al comparar: «aconcagua» es el nombre exacto
   del «Cerro Aconcagua» y va antes que el «Cerro Aconcagua Sur». Solo en estas clases: «Lago Puelo» también es una localidad.
 
-## Para los demás países (Uruguay, Paraguay, Bolivia, Perú y Brasil)
+## Los demás países (hecho el 2026-12-07, con los senderos del punto 19)
 
-Lo que hay que hacer, en orden, cuando se sumen (igual para los senderos, pendiente 19):
+Medido y armado con el extracto de Sudamérica de producción (Geofabrik del **2026-11-03**; la corrida mensual lo actualiza), recortado con
+la frontera de OSM de cada país y, en Brasil, con la de los estados de cada sector (igual que el resto de los datos de Brasil):
 
-1. **Medir** con el extracto de Sudamérica (`deploy/osm/`, o bajar `south-america-latest.osm.pbf` de Geofabrik): correr `countries.sh` con
-   los países; para Brasil, `tools/osm-index/brazil.sh` (por sector). Anotar acá cantidades y peso, y en `senderos.md` lo de los senderos.
-2. **Herramienta:** `countries.sh` ya recorre `AR CL UY BO PE PY`; los `geo-*` y `trails-*` salen para todos. Para Brasil, sumar el mismo
-   paso en `brazil.sh` con la frontera de cada sector (`border-BR-<sector>.geojson`) y archivos `geo-BR-<sector>.json`.
-3. **Servidor:** sumar los nombres a la lista de `server/src/routes/data.ts` y al bucle de `server/src/data/update-data.sh`; prueba en
-   `server/test/data.test.ts`.
-4. **App:** `GEO_FILES` / `TRAIL_FILES`, `countryFiles` (Brasil: `sectorFiles` en `modules/emergency/sectors.ts`) y `data-sizes.json`.
-   Bolivia y Perú comparten la cordillera con Chile: decidir si bajan también los vecinos (hoy solo AR↔CL).
-5. **Pruebas:** unitarias con una muestra real y la e2e del buscador.
+| Zona | Cerros | Volcanes | Pasos | Glaciares | Lagos | `geo` (gzip) | Senderos | km | `trails` (gzip) |
+|---|---|---|---|---|---|---|---|---|---|
+| Uruguay | 749 | 0 | 8 | 0 | 79 | 46 KB (14) | 434 | 308 | 112 KB (21) |
+| Paraguay | 245 | 0 | 0 | 0 | 152 | 26 KB (9) | 112 | 1.372 | 138 KB (28) |
+| Bolivia | 1.891 | 56 | 66 | 23 | 1.539 | 244 KB (79) | 1.490 | 3.372 | 1,0 MB (236) |
+| Perú | 2.075 | 36 | 145 | 44 | 3.041 | 387 KB (127) | 19.636 | 20.162 | 8,8 MB (1,8 MB) |
+| BR Sul | 1.301 | 0 | 1 | 0 | 991 | 158 KB (52) | 1.473 | 2.716 | 1,0 MB (234) |
+| BR Sudeste | 3.021 | 3 | 55 | 2 | 2.238 | 373 KB (121) | 3.810 | 6.694 | 2,7 MB (647) |
+| BR Centro-Oeste | 116 | 0 | 0 | 0 | 555 | 59 KB (20) | 551 | 5.102 | 723 KB (174) |
+| BR Nordeste | 1.944 | 1 | 2 | 2 | 4.686 | 526 KB (172) | 1.892 | 1.790 | 760 KB (168) |
+| BR Norte | 215 | 1 | 1 | 0 | 586 | 63 KB (23) | 748 | 392 | 206 KB (41) |
+
+- **Perú es el grande:** 17.355 de sus senderos son caminos rurales andinos sin nombre etiquetados `sac_scale=hiking` en OSM (13.672 km).
+  Se dejan todos (son huellas reales y sin conexión sirven ahí). Si pesa demasiado, la alternativa es dejar solo los que tienen nombre,
+  las rutas y los de SAC 2 o más (bajaría a ~1,5 MB); lo decide el dueño.
+- Pruebas a ojo: Huascarán Norte (6.768 m), Misti, Sajama (6.542 m), Illimani, Lago Titicaca (queda una vez aunque está en PE y BO), Pão de
+  Açúcar, Pico da Bandeira, Agulhas Negras, Laguna Merín.
+- Brasil va **por sector** (`trails-BR-<sector>.json`, `geo-BR-<sector>.json`): bajan y se borran con el sector (`sectorPackFiles`).
+
+## Cómo está armado para todos los países
+
+1. **Herramientas:** `countries.sh` hace senderos y `geo` de `AR CL UY BO PE PY`; `brazil.sh`, de cada sector (al preparar filtra senderos y
+   accidentes del extracto en una sola pasada; al armar recorta con el contorno de los estados).
+2. **Servidor:** `DATA_FILES` (`server/src/routes/data.ts`) sirve `trails-` y `geo-` de cada país y sector; `update-data.sh` los pasa de
+   `deploy/osm/countries/` a `data-packs`.
+3. **App:** `app/src/modules/maps/packAreas.ts` dice qué zonas baja cada país (AR y CL las dos; Brasil sus sectores; el resto la suya);
+   `countryFiles` las suma si hay archivo. Para sumar un país nuevo (Ecuador, Colombia…): su frontera en `countries.sh`, la zona en
+   `PACK_AREAS` y en `SERVICE_COUNTRIES` del servidor, y `npm run data-sizes`.
+4. **Pendiente posible:** que Bolivia y Perú bajen también los de Chile (y al revés) por la cordillera; hoy solo AR↔CL.

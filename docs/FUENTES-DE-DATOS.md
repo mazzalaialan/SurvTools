@@ -244,13 +244,13 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 
 ## Senderos: OpenStreetMap, en uso desde el 2026-12-06
 
-- **Fuente:** extracto de Geofabrik (el de Sudamérica en producción), filtrado con osmium: rutas `route=hiking`/`foot`, `highway=path` con nombre u operador y senderos con `sac_scale` o `trail_visibility`; recorte por la frontera de OSM de cada país (`tools/osm-index/countries.sh` y `trails.mjs`).
+- **Fuente:** extracto de Geofabrik (el de Sudamérica en producción), filtrado con osmium: rutas `route=hiking`/`foot`, `highway=path` con nombre u operador y senderos con `sac_scale` o `trail_visibility`; recorte por la frontera de OSM de cada país (`tools/osm-index/countries.sh` y `trails.mjs`; Brasil por sector con `brazil.sh`). Argentina y Chile desde el 2026-12-06; Uruguay, Paraguay, Bolivia, Perú y Brasil desde el 2026-12-07 (extracto del 2026-11-03).
 - **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en la leyenda, la ficha y Ajustes; los paquetes `trails-*.json` son una base derivada y se ofrecen bajo ODbL.
 - **No hay capa oficial descargable** (APN, IGN, CONAF): investigación en `docs/investigaciones/senderos.md`. «Operador público» es lo que dice OSM, no un dato oficial.
 
 ## Cerros, volcanes, pasos, glaciares y lagos del buscador: OpenStreetMap, desde el 2026-12-07
 
-- **Fuente:** el mismo extracto de Geofabrik que los senderos (Argentina y Chile del 2026-12-05 para la primera versión), con osmium: `natural=peak`, `volcano`, `saddle`, `glacier`, `natural=water` (lagos, embalses y lagunas) y `mountain_pass=yes`, solo con nombre y recortado por la frontera. Herramienta: `tools/osm-index/features.mjs` (la llama `countries.sh`). AR 9.682 y CL 7.006 lugares (205 y 144 KB comprimidos).
+- **Fuente:** el mismo extracto de Geofabrik que los senderos (Argentina y Chile del 2026-12-05 para la primera versión), con osmium: `natural=peak`, `volcano`, `saddle`, `glacier`, `natural=water` (lagos, embalses y lagunas) y `mountain_pass=yes`, solo con nombre y recortado por la frontera. Herramienta: `tools/osm-index/features.mjs` (la llama `countries.sh`). AR 9.682 y CL 7.006 lugares (205 y 144 KB comprimidos); desde el mismo día también Uruguay, Paraguay, Bolivia, Perú y los cinco sectores de Brasil (extracto de Sudamérica del 2026-11-03), con sus senderos.
 - **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en el pie del buscador; los paquetes `geo-*.json` se ofrecen bajo ODbL.
 - **Huecos y fuentes oficiales posibles** (IGN, Inventario Nacional de Glaciares, DGA, listas de pasos internacionales): `docs/investigaciones/buscador-geografia.md`.
 
