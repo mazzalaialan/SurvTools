@@ -2,7 +2,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 
 /**
  * Health Connect (android/…/HealthLinkPlugin.java, Android 14 o más nuevo): lo que un reloj dejó guardado, para sumarlo a una salida.
- * Con el Redmi Watch 5 Lite, Mi Fitness escribe el pulso (cada ~10 s) y la ruta del GPS del reloj solo de los entrenamientos iniciados
+ * Con el Redmi Watch 5 Lite, Mi Fitness escribe el pulso (uno por segundo) y la ruta del GPS del reloj solo de los entrenamientos iniciados
  * en el reloj, con horas de atraso: sirve después de la salida, no en vivo (para eso, la banda de pecho). Todo queda en el teléfono.
  * Solo en la APK de Android; en la web y en iPhone `available` es false.
  */

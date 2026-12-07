@@ -367,7 +367,7 @@ export interface Workout extends BaseEntity {
   name: string;
   /** Cuándo empezó (ISO). */
   startedAt: string;
-  /** De dónde salen los datos: GPS de la app, carga manual o un reloj (más adelante). */
+  /** De dónde salen los datos: GPS de la app, carga manual o un reloj (archivo FIT o Health Connect). */
   source: 'gps' | 'manual' | 'watch';
   /** El recorrido grabado (en Tracks), si hubo GPS. */
   trackId: Id | null;
@@ -392,9 +392,11 @@ export interface Workout extends BaseEntity {
   inclinePct: number | null;
   /** Elíptica y escalador. */
   intensity: 'light' | 'moderate' | 'vigorous' | null;
-  /** Frecuencia cardíaca (latidos por minuto): cuando se conecten relojes. */
+  /** Frecuencia cardíaca (latidos por minuto): de la banda de pecho o del reloj (Health Connect). */
   avgHr: number | null;
   maxHr: number | null;
+  /** Pulso traído del reloj ([s desde 1970, lpm, …], como `Track.heart`) cuando la actividad no tiene recorrido; si lo tiene, va en el recorrido. */
+  heart?: number[];
   notes: string;
   /** La salida a la que pertenece, si la hay. */
   outingId: Id | null;

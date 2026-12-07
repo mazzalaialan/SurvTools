@@ -5,6 +5,7 @@ import { Download, Map as MapIcon, Pencil, Trash2 } from 'lucide-react';
 import { deliverFile } from '@/ui/files';
 import { ElevationProfile } from '@/modules/tracks/ElevationProfile';
 import { HeartChart } from './heart/HeartViews';
+import { WatchImport } from './heart/WatchImport';
 import { useTracks } from '@/modules/tracks/store';
 import { stepSummary } from '@/modules/tracks/steps';
 import { isNativePlatform } from '@/core/platform';
@@ -56,7 +57,9 @@ function WorkoutDetail({ id }: { id: string }) {
   const gearOn = useSettings((s) => s.settings.trainingGear);
   const allGear = useTraining((s) => s.gear);
   const gearList = gearFor(w.kind, allGear.values());
-  const hasGps = w.source === 'gps' && !!track;
+  // Con recorrido propio: grabado con el GPS de la app o traído del reloj (archivo FIT o Health Connect).
+  const hasGps = (w.source === 'gps' || w.source === 'watch') && !!track;
+  const heart = track?.heart ?? w.heart;
   // Pasos del contador del teléfono (APK de Android): se guardan en el recorrido de la sesión.
   const steps = track ? stepSummary(track) : null;
 
@@ -102,6 +105,7 @@ function WorkoutDetail({ id }: { id: string }) {
       <p className="hint" style={{ margin: 0 }}>
         {f.kindName(w.kind)} · {f.dateTime(w.startedAt)}
         {w.source === 'manual' && ` · ${t('training.manualEntry')}`}
+        {w.source === 'watch' && ` · ${t('training.watchEntry')}`}
       </p>
 
       <section className="card stack" aria-label={t('training.data')}>
@@ -190,7 +194,7 @@ function WorkoutDetail({ id }: { id: string }) {
           )}
         </dl>
         {track && <ElevationProfile track={track} />}
-        {track?.heart && <HeartChart series={track.heart} />}
+        {heart && <HeartChart series={heart} />}
         {hasGps && (
           <div className="row-end wrap row-fill row-fill-first">
             <Link className="btn" to={`/orientation/maps?track=${w.trackId}`} data-testid="w-map">
@@ -205,6 +209,8 @@ function WorkoutDetail({ id }: { id: string }) {
           </div>
         )}
       </section>
+
+      <WatchImport workout={w} track={track} />
 
       {w.splitsS.length > 0 && (
         <section className="card stack" aria-labelledby="w-splits">

@@ -7,7 +7,7 @@
 - **Publicada la 0.153.0** (`0171431b`, release, APK y producción): alertas nuevas, etapas 3, 4 y 5.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
 - **Alertas nuevas, etapas 3, 4 y 5:** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos. 5: boletín de tsunami vigente del PTWC en el mapa con la capa de sismos (`GET /api/tsunami`).
-- **`docs/SERVIDOR.md` recuperado** (`3c2e4bf9` lo había recortado sin querer): contrastado con `server/` y con GloFAS y aire.
+- **Reloj, etapa 2:** «Traer del reloj» en el resumen de una sesión (pulso y ruta con altura del relieve), probado en el Motorola; sin publicar.
 - **Falta verlo en el celular:** 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
 - **Respaldo a Google Drive:** `server/src/backup/backup.sh` (cron diario a las 3, clave en `~/.config/vikarg-backup/restic-pass`); primera copia completa y restauración probada el 2026-12-07.
 - **País nuevo:** ahora suma senderos, `geo`, calles por región y pasos oficiales: lista en `docs/PAISES-E-IDIOMAS.md` §A.
@@ -30,7 +30,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 8. **Navegación en un celular real:** INA en Rosario o Corrientes, focos de calor, ríos de Uruguay, push de crecida, descarga incremental. Detalle: «Hay que probar en un celular real».
 9. **Datos:** umbrales de calor y frío de burro, mula, pato, ganso y pavo (y de calor de llama y alpaca); caza de Mendoza y Formosa; zonas de Tucumán sin coordenadas; fotos de los frutos comestibles. Detalle: «Lista de pendientes revisada con el dueño».
 10. **Ideas de Navegación:** pronóstico de altura del INA, caudales, marea del estuario con viento y estación más cercana en el waypoint. Detalle: «Avance de Navegación».
-11. **Reloj por Health Connect:** etapa 1 hecha (plugin `HealthLink`, probado en el Motorola el 2026-12-07). Sigue la 2: traer pulso y ruta del reloj a una salida. Detalle: «Reloj por Health Connect».
+11. **Reloj por Health Connect:** etapas 1 y 2 hechas (2026-12-07). Falta probarlo con una salida grabada con teléfono y reloj a la vez; opcional, etapa 3 (pasos y sueño). Detalle: «Reloj por Health Connect».
 12. **Radio AM/FM (0.142.0):** falta probar ▶ en la APK con la pantalla apagada y en Brasil, y «Abrir la radio» en un teléfono con app de radio. SDR: solo cuando el dueño lo traiga. Detalle: `docs/investigaciones/radio-fm.md`.
 13. **Celular a celular sin señal** (`docs/investigaciones/celular-a-celular.md`): la etapa 0 (Nearby, `a24ca794`) **espera un segundo teléfono del dueño** (él avisa). Detalle en el histórico.
 14. **Lo decide el dueño o un tercero:** correos de permiso sin enviar; copia comercial (`VITE_COMMERCIAL=1`) nunca probada; abogado; texto en español de las releases. Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
