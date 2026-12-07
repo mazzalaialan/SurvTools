@@ -89,6 +89,8 @@ describe('cerros, pasos, glaciares y lagos del buscador (paquetes reales de OSM)
     expect(searchIndex(idxBp, 'chuy', { lat: -33.5, lon: -53.5 })[0]?.name).toBe('Paso Chuí - Chuy');
     expect(searchIndex(idxBp, 'pacaraima', { lat: 2.82, lon: -60.67 })[0]?.name).toContain('Pacaraima');
     expect(both.filter((i) => i[0].includes('Iñapari'))).toHaveLength(1);
+    const py = JSON.parse(readFileSync(new URL('../../../public/data/passes-PY.json', import.meta.url), 'utf8')) as GeoPack;
+    expect(searchIndex(buildIndex(fromGeo(mergeGeoPacks([], [py]))), 'infante rivarola', { lat: -22.03, lon: -60.63 })[0]?.name).toBe('Paso Mayor Infante Rivarola - Cañada Oruro');
     for (const it of both) expect(it[2] > -56 && it[2] < 13 && it[3] > -82 && it[3] < -34).toBe(true);
   });
 });

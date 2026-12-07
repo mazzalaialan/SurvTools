@@ -22,7 +22,7 @@ export function areasOf(country: Country, brSectors: BrSector[] = []): string[] 
  * - `passes-AR.json`: los 155 de Argentina con sus cinco vecinos (Ministerio de Seguridad Nacional, CC BY 4.0; tools/emergency-data/passes-ar.mjs).
  * - `passes-CL.json`: los de Chile con Perú y Bolivia (Unidad de Pasos Fronterizos de Chile; tools/emergency-data/passes-cl.mjs).
  * - `passes-BR.json` y `passes-PE.json`: los de Brasil (Receita Federal) y Perú (Migraciones) con los demás vecinos
- *   (tools/emergency-data/passes-br-pe.mjs).
+ *   (tools/emergency-data/passes-br-pe.mjs), y `passes-PY.json`, el de Paraguay con Bolivia (Migraciones de Paraguay; la misma herramienta).
  * Cada archivo, con los países que lo bajan.
  */
 export const PASS_FILES: Record<string, Country[]> = {
@@ -30,4 +30,5 @@ export const PASS_FILES: Record<string, Country[]> = {
   'passes-CL.json': ['CL', 'PE', 'BO'],
   'passes-BR.json': ['BR', 'BO', 'PE', 'PY', 'UY'],
   'passes-PE.json': ['PE', 'BO', 'BR'],
+  'passes-PY.json': ['PY', 'BO'],
 };

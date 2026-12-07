@@ -46,7 +46,8 @@ o «Cerrado ahora» al lado del paso cuando hay conexión (`app/src/modules/maps
 
 Chile con Perú y Bolivia: `passes-CL.json` (5 complejos de la Unidad de Pasos Fronterizos con la ubicación de su aduana en OSM; ver
 FUENTES-DE-DATOS). Chile no publica el estado. Brasil (Receita Federal, 19) y Perú (Migraciones, 6) con los demás vecinos: `passes-BR.json` y `passes-PE.json`
-(ver FUENTES-DE-DATOS). Falta Bolivia con Paraguay (Infante Rivarola).
+(ver FUENTES-DE-DATOS). Paraguay con Bolivia: Mayor Infante Rivarola (Migraciones de Paraguay), `passes-PY.json`. Con eso están todas las fronteras
+entre los países de la app.
 
 ## Formato del paquete
 

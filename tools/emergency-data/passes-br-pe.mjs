@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 /**
  * Pasos internacionales de Brasil y de Perú que no están en los listados de Argentina (passes-ar.mjs) ni de Chile (passes-cl.mjs), para
- * el buscador del mapa sin conexión: app/public/data/passes-BR.json y passes-PE.json, en el formato de geo-<zona>.json.
+ * el buscador del mapa sin conexión: app/public/data/passes-BR.json, passes-PE.json y passes-PY.json, en el formato de geo-<zona>.json.
  *
  * - Brasil: «Pontos de Fronteira Alfandegados» de la Receita Federal (PDF en gov.br/receitafederal → Recintos Aduaneiros → Pontos de
  *   Fronteiras Alfandegados, consultado el 2026-12-07): los terrestres con Bolivia, Perú, Colombia, Venezuela, Guyana, Guayana Francesa,
  *   Paraguay y Uruguay (los de Argentina ya vienen en passes-AR.json). Tabatinga se suma aunque es fluvial: es el único con Colombia.
  * - Perú: «Oficinas de Control Migratorio en el Perú» (Superintendencia Nacional de Migraciones, mapa de MINCETUR actualizado a dic. 2024,
  *   gob.pe): los puestos terrestres con Bolivia y Ecuador (Chile ya viene en passes-CL.json y Brasil, en passes-BR.json).
- * - Ninguna de las dos fuentes declara licencia: se usan con el crédito (regla del proyecto). Ninguna trae coordenadas.
+ * - Paraguay con Bolivia: «Puestos de Control Migratorio» de la Dirección Nacional de Migraciones (migraciones.gov.py, consultado el
+ *   2026-12-07): el único terrestre es Mayor Infante Rivarola (frente a Cañada Oruro, Villa Montes), con la ubicación del mapa que
+ *   enlaza esa página (Google My Maps del organismo, exportado en KML). Va en passes-PY.json.
+ * - Ninguna de las tres fuentes declara licencia: se usan con el crédito (regla del proyecto). Ninguna trae coordenadas.
  * - Ubicación: el punto medio entre las dos ciudades gemelas (localidades de los paquetes de país: GeoNames, CC BY 4.0, y OpenStreetMap,
  *   ODbL), que cae sobre la frontera (se controló que cada par esté a menos de 10 km); donde OpenStreetMap tiene la aduana (`barrier=border_control`), la aduana. Es para encontrar el
  *   paso y llegar, no para medir.
@@ -110,4 +113,15 @@ await writeFile(
     ),
   ),
 );
-console.log(`passes-BR.json: ${BR.length} pasos; passes-PE.json: ${PE.length} pasos`);
+await writeFile(
+  out('passes-PY.json'),
+  JSON.stringify(
+    pack(
+      'PY',
+      'Dirección Nacional de Migraciones del Paraguay (Puestos de Control Migratorio), con crédito',
+      'https://migraciones.gov.py/puestos-de-control-migratorio/',
+      [['Paso Mayor Infante Rivarola - Cañada Oruro', -21.6718, -62.4616]],
+    ),
+  ),
+);
+console.log(`passes-BR.json: ${BR.length} pasos; passes-PE.json: ${PE.length} pasos; passes-PY.json: 1 paso`);
