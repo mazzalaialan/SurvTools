@@ -962,3 +962,22 @@ test('mapas offline: barrios populares (villas, asentamientos y conjuntos) con s
   await card.getByRole('button', { name: 'Cerrar' }).click();
   await expect(card).toHaveCount(0);
 });
+
+test('mapas offline: barrios populares del país que se mira (Uruguay con el país en Argentina)', async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // En Montevideo (el país de la prueba es Argentina, pero el mapa mira Uruguay): se suma el paquete de Uruguay con su crédito.
+  await context.setGeolocation({ latitude: -34.87, longitude: -56.2 });
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  await page.getByRole('button', { name: 'Barrios populares', exact: true }).click();
+  await expect(page.getByTestId('popular-legend')).toContainText('MVOT', { timeout: 30_000 });
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-popular', /^\d{4,}$/);
+});

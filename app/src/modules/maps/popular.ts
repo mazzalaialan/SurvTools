@@ -10,9 +10,17 @@ import { useSettings } from '@/core/settings/settings';
  * Un paquete por país, con los datos de ese país. Solo el lugar: no dice que sea peligroso (eso lo muestra la capa de delitos).
  */
 
-export const POPULAR_COUNTRIES = ['AR', 'CL', 'UY'] as const;
 export const popularFile = (country: string) => `popular-${country}.json`;
-export const POPULAR_FILES = POPULAR_COUNTRIES.map(popularFile);
+/**
+ * Paquete de cada país y la caja que cubren sus barrios [oeste, sur, este, norte] con un margen: el mapa lee el del lugar que se está
+ * mirando, aunque no sea el país elegido (una prueba comprueba que cada paquete real entre en su caja).
+ */
+export const POPULAR_PACKS: { file: string; box: [number, number, number, number] }[] = [
+  { file: popularFile('AR'), box: [-73.6, -55.2, -53.4, -21.7] },
+  { file: popularFile('CL'), box: [-76, -56, -66.8, -17.4] },
+  { file: popularFile('UY'), box: [-58.6, -35.1, -53, -30] },
+];
+export const POPULAR_FILES = POPULAR_PACKS.map((p) => p.file);
 
 export type PopularClass = 'villa' | 'asentamiento' | 'conjunto' | 'otro';
 /** renabap y caba (Argentina), minvu (Chile), mvot (Uruguay) y osm (los tres). */
@@ -37,22 +45,36 @@ export interface PopularPack extends FeatureCollection<Polygon | MultiPolygon, P
   sources: Record<string, { name: string; url: string; license: string; date: string }>;
 }
 
-let pending: Promise<PopularPack[]> | null = null;
+/** Paquetes ya leídos (o en camino), por archivo. */
+const loaded = new Map<string, Promise<PopularPack | null>>();
+
+/** ¿La caja de un paquete toca la zona que se mira (centro del mapa con ~2° de margen)? */
+export function popularFilesNear(lat: number, lon: number): string[] {
+  const m = 2;
+  return POPULAR_PACKS.filter(({ box: [w, s, e, n] }) => lon + m >= w && lon - m <= e && lat + m >= s && lat - m <= n).map((p) => p.file);
+}
 
 /**
- * Los paquetes guardados de cualquier país y el del país elegido (si no se bajó todavía, se lee de la app y queda guardado). Vacío si no
- * se pudo.
+ * Los paquetes guardados de cualquier país, el del país elegido y los del lugar que se está mirando (los que faltan se leen de la app y
+ * quedan guardados). Sin conexión y sin bajar, ese país queda sin barrios.
  */
-export function loadPopular(): Promise<PopularPack[]> {
-  const mine = popularFile(useSettings.getState().settings.country);
-  pending ??= Promise.all(
-    POPULAR_FILES.map(async (f) => (f === mine || (await hasDataFile(f)) ? loadDataFile<PopularPack>(f).catch(() => null) : null)),
-  ).then((packs) => {
-    const ok = packs.filter((p): p is PopularPack => !!p);
-    if (!ok.length) pending = null;
-    return ok;
-  });
-  return pending;
+export async function loadPopular(center?: { lat: number; lon: number }): Promise<PopularPack[]> {
+  const wanted = new Set([popularFile(useSettings.getState().settings.country), ...(center ? popularFilesNear(center.lat, center.lon) : [])]);
+  await Promise.all(
+    POPULAR_FILES.map(async (f) => {
+      if (loaded.has(f)) return;
+      if (!wanted.has(f) && !(await hasDataFile(f))) return;
+      loaded.set(
+        f,
+        loadDataFile<PopularPack>(f).catch(() => {
+          loaded.delete(f);
+          return null;
+        }),
+      );
+    }),
+  );
+  const packs = await Promise.all(loaded.values());
+  return packs.filter((p): p is PopularPack => !!p);
 }
 
 /** Todos los barrios juntos, para el mapa. */
@@ -75,5 +97,5 @@ export function popularCredits(packs: PopularPack[]): string {
 
 /** Para volver a leer después de bajar o borrar el paquete de un país. */
 export function resetPopular(): void {
-  pending = null;
+  loaded.clear();
 }

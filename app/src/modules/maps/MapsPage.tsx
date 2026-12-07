@@ -396,13 +396,21 @@ export function MapsPage() {
       setCrimeLoaded(true);
     });
   }, [layers.crime, crimeLoaded]);
+  const popularLat = Math.round(view.lat);
+  const popularLon = Math.round(view.lon);
   useEffect(() => {
-    if (!layers.popular || popularLoaded) return;
-    void loadPopular().then((packs) => {
-      setPopularPacks(packs);
+    if (!layers.popular) return;
+    // Se vuelve a mirar cuando el mapa pasa a otra zona (por grado): si es otro país, se lee su paquete.
+    let alive = true;
+    void loadPopular({ lat: popularLat, lon: popularLon }).then((packs) => {
+      if (!alive) return;
+      setPopularPacks((cur) => (cur.length === packs.length && cur.every((p, i) => p === packs[i]) ? cur : packs));
       setPopularLoaded(true);
     });
-  }, [layers.popular, popularLoaded]);
+    return () => {
+      alive = false;
+    };
+  }, [layers.popular, popularLoaded, popularLat, popularLon]);
   const popularGeo = useMemo(() => popularLayer(popularPacks), [popularPacks]);
   useEffect(() => {
     if (!layers.popular) setPickedPopular(null);

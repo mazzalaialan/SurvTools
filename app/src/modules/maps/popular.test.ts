@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { popularCredit, popularCredits, popularLayer, type PopularPack } from './popular';
+import { POPULAR_PACKS, popularCredit, popularCredits, popularFilesNear, popularLayer, type PopularPack } from './popular';
 
 const pack = JSON.parse(readFileSync(new URL('../../../public/data/popular-AR.json', import.meta.url), 'utf8')) as PopularPack;
 const named = (re: RegExp) => pack.features.filter((f) => re.test(f.properties.n ?? '') || re.test(f.properties.a ?? ''));
@@ -59,5 +59,23 @@ describe('barrios populares de Chile y Uruguay (un paquete por país)', () => {
     expect(credits).toContain('RENABAP');
     expect(credits).toContain('MVOT');
     expect(credits.match(/OpenStreetMap/g)).toHaveLength(1);
+  });
+});
+
+describe('qué paquete se lee según dónde se mira', () => {
+  it('cada paquete real entra en su caja', () => {
+    for (const { file, box: [w, s, e, n] } of POPULAR_PACKS) {
+      const p = JSON.parse(readFileSync(new URL(`../../../public/data/${file}`, import.meta.url), 'utf8')) as PopularPack;
+      for (const f of p.features) {
+        const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+        for (const poly of polys) for (const [x = NaN, y = NaN] of poly[0]!) expect(x >= w && x <= e && y >= s && y <= n, `${file} ${x},${y}`).toBe(true);
+      }
+    }
+  });
+  it('Santiago lee Chile (y Argentina por la cordillera); Montevideo, Uruguay; el Obelisco, Argentina y Uruguay', () => {
+    expect(popularFilesNear(-33.45, -70.66)).toEqual(['popular-AR.json', 'popular-CL.json']);
+    expect(popularFilesNear(-34.9, -56.16)).toContain('popular-UY.json');
+    expect(popularFilesNear(-34.6, -58.38)).toEqual(['popular-AR.json', 'popular-UY.json']);
+    expect(popularFilesNear(-12.05, -77.04)).toEqual([]);
   });
 });
