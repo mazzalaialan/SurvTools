@@ -8656,6 +8656,21 @@ li.small .muted {
   font-weight: 600;
 }
 
+/* Estado en vivo de un paso internacional (con conexión): texto con color, no solo color (se lee también en modo rojo). */
+.map-search-pass {
+  justify-self: start;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.map-search-pass.is-open {
+  color: var(--ok);
+}
+
+.map-search-pass.is-closed {
+  color: var(--danger);
+}
+
 .map-search-credit {
   margin: 6px 0 0;
   font-size: var(--fs-xs);

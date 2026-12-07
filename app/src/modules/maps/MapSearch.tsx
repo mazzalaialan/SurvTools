@@ -6,6 +6,7 @@ import { formatDistance } from '@/core/units/units';
 import { boxOf, buildIndex, groupResults, loadSearchItems, scoreIndex, type SearchItem, type SearchResult } from './search';
 import { searchStreets } from './streetSearch';
 import { loadStreetPack, storedStreetFiles, STREETS_UPDATED, type StreetPack } from './streets';
+import { loadPassStatus, type PassStatus } from './passStatus';
 
 interface Props {
   /** Desde dónde se ordena por distancia: el centro del mapa. */
@@ -33,6 +34,8 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
   const [gen, setGen] = useState(0);
   const loadedGen = useRef(-1);
   const liveGen = useRef(0);
+  // Estado en vivo de los pasos (abierto o cerrado), solo con conexión y servidor: se pide la primera vez que aparece un paso en los resultados.
+  const [passStatus, setPassStatus] = useState<{ stale: boolean; passes: Record<string, PassStatus> } | null>(null);
 
   useEffect(() => {
     const again = () => setGen((g) => g + 1);
@@ -90,6 +93,15 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
     [index, streets, q, center, and],
   );
   const typing = q.trim().length >= 2;
+  const hasPass = results.some((r) => r.kind === 'pass');
+  useEffect(() => {
+    if (!hasPass) return;
+    let live = true;
+    void loadPassStatus().then((d) => live && d && setPassStatus({ stale: !!d.stale, passes: d.passes }));
+    return () => {
+      live = false;
+    };
+  }, [hasPass]);
 
   return (
     <div className="map-search" data-testid={testId} onPointerDown={(e) => e.stopPropagation()}>
@@ -134,6 +146,16 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
                   >
                     <span className="map-search-kind">{t(`mapSearch.kind.${r.kind}`)}</span>
                     <span className="map-search-name">{r.name}</span>
+                    {r.kind === 'pass' && passStatus?.passes[r.name] && (
+                      <span
+                        className={`map-search-pass ${passStatus.passes[r.name]!.open ? 'is-open' : 'is-closed'}`}
+                        data-testid={`${testId}-pass-status`}
+                        title={[t('mapSearch.passSource'), passStatus.stale ? t('mapSearch.passStale') : '', passStatus.passes[r.name]!.hours ?? ''].filter(Boolean).join(' · ')}
+                      >
+                        {t(passStatus.passes[r.name]!.open ? 'mapSearch.passOpen' : 'mapSearch.passClosed')}
+                        {passStatus.stale ? ' ?' : ''}
+                      </span>
+                    )}
                     <span className="hint">
                       {[
                         r.detail,

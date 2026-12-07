@@ -1,5 +1,5 @@
 import { hasDataFile, loadDataFile } from '@/modules/emergency/dataFile';
-import { PACK_AREAS, PASSES_FILE } from './packAreas';
+import { PACK_AREAS, PASS_FILES } from './packAreas';
 
 /**
  * Cerros, volcanes, pasos, glaciares y lagos con nombre (pendiente 20, etapa b), para el buscador del mapa sin conexión. Salen de
@@ -56,6 +56,7 @@ export function mergeGeoPacks(packs: GeoPack[], extra: GeoPack[] = []): GeoItem[
 export async function loadGeoItems(): Promise<GeoItem[]> {
   const packs: GeoPack[] = [];
   for (const f of GEO_FILES) if (await hasDataFile(f).catch(() => false)) packs.push(await loadDataFile<GeoPack>(f));
-  const extra = (await hasDataFile(PASSES_FILE).catch(() => false)) ? [await loadDataFile<GeoPack>(PASSES_FILE)] : [];
+  const extra: GeoPack[] = [];
+  for (const f of Object.keys(PASS_FILES)) if (await hasDataFile(f).catch(() => false)) extra.push(await loadDataFile<GeoPack>(f));
   return mergeGeoPacks(packs, extra);
 }

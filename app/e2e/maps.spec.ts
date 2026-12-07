@@ -815,6 +815,10 @@ test('buscador del mapa sin conexión: localidades, senderos y waypoints de lo g
   await expect(items.first()).toContainText('6961 m');
   await input.fill('samore');
   await expect(page.locator('[data-testid="map-search-item"][data-kind="pass"]').first()).toContainText('Samoré');
+  // Sin conexión, el paso se encuentra igual pero sin estado; los oficiales (passes-AR.json) rellenan los que OSM no tiene.
+  await input.fill('cristo redentor');
+  await expect(page.locator('[data-testid="map-search-item"][data-kind="pass"]').first()).toContainText('Paso Cristo Redentor');
+  await expect(page.getByTestId('map-search-pass-status')).toHaveCount(0);
   await input.fill('lago nahuel huapi');
   const lake = page.locator('[data-testid="map-search-item"][data-kind="lake"]').first();
   await expect(lake).toContainText('Lago Nahuel Huapi');
@@ -825,6 +829,16 @@ test('buscador del mapa sin conexión: localidades, senderos y waypoints de lo g
   // Algo que no está: lo dice, sin ir a buscarlo a la red.
   await input.fill('zzqq lugar inexistente');
   await expect(page.getByTestId('map-search-none')).toBeVisible();
+
+  // Con conexión y servidor: el estado en vivo del paso (listado del Ministerio de Seguridad, por /api/passes/status).
+  await context.route(`${SERVER}/api/passes/status`, (route) =>
+    route.fulfill({ json: { fetchedAt: Date.now(), stale: false, passes: { 'Paso Jama': { open: true, hours: '09:00-19:15' }, 'Paso Agua Negra': { open: false } } } }),
+  );
+  await context.setOffline(false);
+  await input.fill('jama');
+  await expect(page.getByTestId('map-search-pass-status').first()).toHaveText('Abierto ahora', { timeout: 15_000 });
+  await input.fill('agua negra');
+  await expect(page.locator('[data-testid="map-search-item"][data-kind="pass"]').first().getByTestId('map-search-pass-status')).toHaveText('Cerrado ahora');
 });
 
 test('calles y cruces: se baja una provincia en Ajustes → País y se busca sin conexión', async ({ page, context }, testInfo) => {

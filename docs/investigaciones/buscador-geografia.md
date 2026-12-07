@@ -40,8 +40,12 @@ como nombre de la ruta: **Cristo Redentor / Los Libertadores** (sale «Pico del 
 cada mes en update-data.sh). Lo bajan Argentina y sus cinco vecinos. El nombre queda «Paso » + el oficial («Paso Jama»; «Sistema Cristo
 Redentor» → «Paso Cristo Redentor»). La ubicación es la del Ministerio (en general el complejo fronterizo o el puente): si OSM ya tiene un
 paso con el mismo nombre a menos de ~40 km (Cardenal Samoré, a 11 km), queda solo el de OSM (`mergeGeoPacks`). El listado también trae
-el estado (abierto o cerrado) y los horarios del día: no se guardan, porque cambian. Falta el resto de las fronteras que no tocan
-Argentina (Chile con Perú y Bolivia, Brasil con sus vecinos del norte): Chile publica `pasosfronterizos.gov.cl`, sin revisar todavía.
+el estado (abierto o cerrado) y los horarios del día: no se guardan, porque cambian. Desde el mismo día el
+servidor da ese estado en vivo (`GET /api/passes/status`, `server/src/routes/passes.ts`, 10 minutos) y el buscador muestra «Abierto ahora»
+o «Cerrado ahora» al lado del paso cuando hay conexión (`app/src/modules/maps/passStatus.ts`); sin conexión, el paso sale igual, sin estado.
+
+Chile con Perú y Bolivia: `passes-CL.json` (5 complejos de la Unidad de Pasos Fronterizos con la ubicación de su aduana en OSM; ver
+FUENTES-DE-DATOS). Chile no publica el estado. Faltan Perú con Bolivia (Desaguadero, Kasani) y Brasil con sus vecinos del norte.
 
 ## Formato del paquete
 

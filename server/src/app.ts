@@ -30,6 +30,7 @@ import { openAroundIndex, type AroundIndex } from './osm/around.ts';
 import { riversRoutes } from './routes/rivers.ts';
 import { tidesRoutes } from './routes/tides.ts';
 import { iocRoutes } from './routes/ioc.ts';
+import { passesRoutes } from './routes/passes.ts';
 import { firesRoutes } from './routes/fires.ts';
 import { rainMapRoutes } from './routes/rainMap.ts';
 import { ozoneRoutes } from './routes/ozone.ts';
@@ -96,6 +97,7 @@ export async function buildApp(
   addressRoutes(app);
   tidesRoutes(app);
   iocRoutes(app, config);
+  passesRoutes(app);
   firesRoutes(app);
   officialRoutes(app, official);
   app.addHook('onClose', () => maps.close());

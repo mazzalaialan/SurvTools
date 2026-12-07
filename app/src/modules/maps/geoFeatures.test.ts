@@ -75,5 +75,11 @@ describe('cerros, pasos, glaciares y lagos del buscador (paquetes reales de OSM)
     expect(searchIndex(idx, 'jama', { lat: -24.19, lon: -65.3 })[0]?.name).toBe('Paso Jama');
     // Cardenal Samoré está en OSM (el portezuelo) y en el listado (el complejo, a 11 km): queda uno.
     expect(all.filter((i) => i[0] === 'Paso Cardenal Antonio Samoré')).toHaveLength(1);
+    // Chile con Perú y Bolivia (Unidad de Pasos Fronterizos): Chacalluta por su complejo, Chungará con su altura.
+    const clPasses = JSON.parse(readFileSync(new URL('../../../public/data/passes-CL.json', import.meta.url), 'utf8')) as GeoPack;
+    const idxCl = buildIndex(fromGeo(mergeGeoPacks([], [clPasses])));
+    const arica = { lat: -18.48, lon: -70.31 };
+    expect(searchIndex(idxCl, 'chacalluta', arica)[0]?.name).toBe('Paso Concordia (Complejo Chacalluta)');
+    expect(searchIndex(idxCl, 'chungara', arica)[0]?.ele).toBe(4678);
   });
 });

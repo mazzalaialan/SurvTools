@@ -73,7 +73,7 @@ describe('archivos de Brasil según los sectores elegidos', () => {
 
   it('lo compartido entre Argentina y Chile se borra con uno solo si el otro no está bajado', () => {
     const shared = ['parks-CL.json', 'repeaters-CL.json', ...TRAIL_FILES.filter((f) => countryFiles('CL').includes(f))];
-    expect(orphanSharedFiles('CL', (c) => c === 'AR')).toEqual([]);
+    expect(orphanSharedFiles('CL', (c) => c === 'AR')).toEqual(['passes-CL.json']); // los pasos de Chile con Perú y Bolivia no los usa Argentina
     expect(orphanSharedFiles('CL', () => false)).toEqual(expect.arrayContaining(shared));
     expect(orphanSharedFiles('AR', (c) => c === 'PY')).toEqual(expect.arrayContaining(shared));
     for (const c of COUNTRIES) expect(orphanSharedFiles(c, () => false)).not.toContain('ecoregions.json');

@@ -11,7 +11,7 @@ import { FISH_CATALOG } from '@/modules/fishing/fishing';
 import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
-import { areasOf, PASSES_COUNTRIES, PASSES_FILE } from '@/modules/maps/packAreas';
+import { areasOf, PASS_FILES } from '@/modules/maps/packAreas';
 import { CRIME_FILES } from '@/modules/maps/crime';
 import { popularFile } from '@/modules/maps/popular';
 
@@ -24,7 +24,7 @@ import { popularFile } from '@/modules/maps/popular';
 export function areaPackFiles(country: Country): string[] {
   const areas = areasOf(country, useSettings.getState().settings.brSectors);
   // Brasil sin sectores elegidos no baja nada propio (tampoco los pasos).
-  const passes = PASSES_COUNTRIES.includes(country) && areas.length > 0 ? [PASSES_FILE] : [];
+  const passes = areas.length > 0 ? Object.keys(PASS_FILES).filter((f) => PASS_FILES[f]!.includes(country)) : [];
   return [...areas.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]), ...passes].filter((f) => fileBytes(f) > 0);
 }
 

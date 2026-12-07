@@ -18,8 +18,12 @@ export function areasOf(country: Country, brSectors: BrSector[] = []): string[] 
 }
 
 /**
- * Pasos internacionales oficiales de Argentina (Ministerio de Seguridad Nacional, CC BY 4.0; tools/emergency-data/passes-ar.mjs): rellenan
- * los que OpenStreetMap no marca como paso (Cristo Redentor, Jama, los puentes del Litoral). Un archivo para Argentina y sus cinco vecinos.
+ * Pasos internacionales oficiales que rellenan los que OpenStreetMap no marca como paso (Cristo Redentor, Jama, los puentes del Litoral):
+ * - `passes-AR.json`: los 155 de Argentina con sus cinco vecinos (Ministerio de Seguridad Nacional, CC BY 4.0; tools/emergency-data/passes-ar.mjs).
+ * - `passes-CL.json`: los de Chile con Perú y Bolivia (Unidad de Pasos Fronterizos de Chile; tools/emergency-data/passes-cl.mjs).
+ * Cada archivo, con los países que lo bajan.
  */
-export const PASSES_FILE = 'passes-AR.json';
-export const PASSES_COUNTRIES: Country[] = ['AR', 'CL', 'UY', 'PY', 'BO', 'BR'];
+export const PASS_FILES: Record<string, Country[]> = {
+  'passes-AR.json': ['AR', 'CL', 'UY', 'PY', 'BO', 'BR'],
+  'passes-CL.json': ['CL', 'PE', 'BO'],
+};
