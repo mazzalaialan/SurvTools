@@ -13,7 +13,7 @@ import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
 import { TRAIL_FILES } from '@/modules/maps/trails';
 import { CRIME_FILES } from '@/modules/maps/crime';
-import { POPULAR_FILES } from '@/modules/maps/popular';
+import { popularFile } from '@/modules/maps/popular';
 
 /**
  * Qué se baja para usar un país sin conexión, cuánto falta y si conviene bajarlo solo o preguntar antes.
@@ -48,8 +48,8 @@ export function countryFiles(country: Country): string[] {
   if (country === 'AR' || country === 'CL') files.push(...TRAIL_FILES.filter((f) => fileBytes(f) > 0));
   // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): hoy solo la Ciudad de Buenos Aires.
   if (country === 'AR') files.push(...CRIME_FILES.filter((f) => fileBytes(f) > 0));
-  // Barrios populares (RENABAP, BA Data y OSM; ver modules/maps/popular.ts).
-  if (country === 'AR') files.push(...POPULAR_FILES.filter((f) => fileBytes(f) > 0));
+  // Barrios populares del país (ver modules/maps/popular.ts): cada uno con su paquete.
+  if (fileBytes(popularFile(country)) > 0) files.push(popularFile(country));
   if (country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY') files.push(`parks-${country}.json`);
   return files;
 }

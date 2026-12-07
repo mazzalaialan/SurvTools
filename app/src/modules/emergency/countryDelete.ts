@@ -11,6 +11,7 @@ import { forgetLoadedPlants } from '@/modules/plants/plants';
 import { forgetLoadedFungi } from '@/modules/fungi/fungi';
 import { sectorFiles } from './sectors';
 import { resetTrails } from '@/modules/maps/trails';
+import { resetPopular } from '@/modules/maps/popular';
 import { forgetLoadedService, SERVICE_CATEGORIES } from './services';
 import { forgetLoadedDuty } from './pharmacyDuty';
 
@@ -55,6 +56,7 @@ export async function deleteCountryPack(country: Country): Promise<void> {
   forgetLoadedParks(country);
   if (files.includes('parks-CL.json')) forgetLoadedParks('CL');
   resetTrails();
+  resetPopular();
   for (const c of SERVICE_CATEGORIES) forgetLoadedService(`${c}-${country}.json`);
   forgetLoadedDuty(country);
 }

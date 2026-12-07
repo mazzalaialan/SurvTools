@@ -48,7 +48,7 @@ import { boxView, POINT_ZOOM, resetSearchItems, type SearchResult } from './sear
 import { TrailCard } from './TrailCard';
 import { crimeCellById, crimeLayer, loadCrime, type CrimeCellProps, type CrimePack } from './crime';
 import { CrimeCard, CrimeLegend } from './CrimeCard';
-import { loadPopular, popularLayer, type PopularPack, type PopularProps } from './popular';
+import { loadPopular, popularLayer, resetPopular, type PopularPack, type PopularProps } from './popular';
 import { PopularCard, PopularLegend } from './PopularCard';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
@@ -408,7 +408,7 @@ export function MapsPage() {
     if (!layers.popular) setPickedPopular(null);
   }, [layers.popular]);
   const popularCard = (testId: string) =>
-    pickedPopular && layers.popular && <PopularCard item={pickedPopular} pack={popularPacks[0]} onClose={() => setPickedPopular(null)} testId={testId} />;
+    pickedPopular && layers.popular && <PopularCard item={pickedPopular} packs={popularPacks} onClose={() => setPickedPopular(null)} testId={testId} />;
   const crimeKind = useSettings((s) => s.settings.mapCrimeKind);
   const crimeGeo = useMemo(() => crimeLayer(crimePacks, crimeKind), [crimePacks, crimeKind]);
   useEffect(() => {
@@ -421,6 +421,8 @@ export function MapsPage() {
   useEffect(() => {
     const again = () => {
       setTrailsLoaded(false);
+      resetPopular();
+      setPopularLoaded(false);
       resetSearchItems();
     };
     window.addEventListener(TRAILS_UPDATED, again);

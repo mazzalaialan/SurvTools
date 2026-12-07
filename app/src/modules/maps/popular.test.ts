@@ -1,22 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { popularCredit, popularLayer, type PopularPack } from './popular';
+import { popularCredit, popularCredits, popularLayer, type PopularPack } from './popular';
 
 const pack = JSON.parse(readFileSync(new URL('../../../public/data/popular-AR.json', import.meta.url), 'utf8')) as PopularPack;
 const named = (re: RegExp) => pack.features.filter((f) => re.test(f.properties.n ?? '') || re.test(f.properties.a ?? ''));
 
 describe('barrios populares (paquete real de tools/crime-data/barrios-populares.mjs)', () => {
   it('trae las tres fuentes con licencia y fecha, y solo nombre, clase, lugar y fuente de cada barrio', () => {
-    expect(pack.sources.renabap.license).toBe('CC BY');
-    expect(pack.sources.caba.license).toBe('CC BY 2.5 AR');
-    expect(pack.sources.osm.license).toBe('ODbL');
+    expect(pack.sources.renabap?.license).toBe('CC BY');
+    expect(pack.sources.caba?.license).toBe('CC BY 2.5 AR');
+    expect(pack.sources.osm?.license).toBe('ODbL');
     for (const f of pack.features) {
       for (const k of Object.keys(f.properties)) expect(['n', 'a', 'c', 't', 'l', 's']).toContain(k);
       expect(['villa', 'asentamiento', 'conjunto', 'otro']).toContain(f.properties.c);
     }
     expect(pack.features.length).toBeGreaterThan(6000);
     expect(popularLayer([pack])!.features).toHaveLength(pack.features.length);
-    expect(popularCredit(pack, 'osm')).toContain('OpenStreetMap');
+    expect(popularCredit([pack], 'osm')).toContain('OpenStreetMap');
   });
 
   it('las villas de la Ciudad salen de BA Data y no se repiten con el RENABAP', () => {
@@ -39,5 +39,25 @@ describe('barrios populares (paquete real de tools/crime-data/barrios-populares.
     // El «Ejército de los Andes» de San Juan es un barrio común: no entra.
     expect(named(/Ejército de los Andes/)).toHaveLength(1);
     expect(named(/^Paredón$/)[0]?.properties.l).toContain('Tres de Febrero');
+  });
+});
+
+describe('barrios populares de Chile y Uruguay (un paquete por país)', () => {
+  const load = (cc: string) => JSON.parse(readFileSync(new URL(`../../../public/data/popular-${cc}.json`, import.meta.url), 'utf8')) as PopularPack;
+  it('Chile: campamentos del MINVU y conjuntos de OSM, con su crédito', () => {
+    const cl = load('CL');
+    expect(cl.country).toBe('CL');
+    expect(Object.keys(cl.sources).sort()).toEqual(['minvu', 'osm']);
+    expect(cl.features.filter((f) => f.properties.s === 'minvu').length).toBeGreaterThan(1000);
+    expect(cl.features.every((f) => f.properties.s !== 'minvu' || f.properties.t === 'Campamento')).toBe(true);
+    expect(popularCredit([cl], 'minvu')).toContain('MINVU');
+  });
+  it('Uruguay: asentamientos del MVOT (Montevideo incluido) y la leyenda junta las fuentes de los países leídos', () => {
+    const uy = load('UY');
+    expect(uy.features.filter((f) => f.properties.s === 'mvot' && f.properties.l === 'Montevideo').length).toBeGreaterThan(100);
+    const credits = popularCredits([pack, uy]);
+    expect(credits).toContain('RENABAP');
+    expect(credits).toContain('MVOT');
+    expect(credits.match(/OpenStreetMap/g)).toHaveLength(1);
   });
 });

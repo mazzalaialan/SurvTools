@@ -3,7 +3,7 @@ import { House, X } from 'lucide-react';
 import { popularCredit, popularCredits, type PopularPack, type PopularProps } from './popular';
 
 /** Ficha de un barrio popular tocado en el mapa: nombre oficial, clase, dónde queda y de qué registro sale. */
-export function PopularCard({ item, pack, onClose, testId = 'map-popular' }: { item: PopularProps; pack: PopularPack | undefined; onClose: () => void; testId?: string }) {
+export function PopularCard({ item, packs, onClose, testId = 'map-popular' }: { item: PopularProps; packs: PopularPack[]; onClose: () => void; testId?: string }) {
   const { t } = useTranslation();
   const kind = item.t ?? t(`popular.class.${item.c}`);
   return (
@@ -19,7 +19,7 @@ export function PopularCard({ item, pack, onClose, testId = 'map-popular' }: { i
       </div>
       <p style={{ margin: 0 }}>{[kind, item.l].filter(Boolean).join(' · ')}</p>
       <p className="hint" style={{ margin: 0 }}>
-        {t(item.s === 'osm' ? 'popular.noteOsm' : 'popular.note')} {popularCredit(pack, item.s)}
+        {t(item.s === 'osm' ? 'popular.noteOsm' : 'popular.note')} {popularCredit(packs, item.s)}
       </p>
     </section>
   );
@@ -31,7 +31,7 @@ export function PopularLegend({ packs, loaded }: { packs: PopularPack[]; loaded:
   if (loaded && !packs.length) return <p className="hint" style={{ margin: 0 }} data-testid="popular-legend">{t('popular.none')}</p>;
   return (
     <p className="hint" style={{ margin: 0 }} data-testid="popular-legend">
-      {t('popular.legend')} {popularCredits(packs[0])}
+      {t('popular.legend')} {popularCredits(packs)}
     </p>
   );
 }

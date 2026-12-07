@@ -196,6 +196,8 @@ Pedido del dueño: ver las villas marcadas para no meterse. Propuesta: una capa 
 
 **Hecho el 2026-12-07 (decisión del dueño: todo el país, BA Data para la Ciudad y en OSM todos los conjuntos habitacionales):** capa «Barrios populares» (`popular.ts`, `PopularCard.tsx`; `tools/crime-data/barrios-populares.mjs`), 6.418 del RENABAP, 132 de BA Data y 72 de OSM (Fuerte Apache, Carlos Gardel, Don Orione, Las Catonas y otros por el nombre). Se suma a las demás capas (también a Delitos). **Límite:** los conjuntos habitacionales de OSM salen por el nombre; los que en OSM no tienen contorno o tienen un nombre común no aparecen (agregarlos a `KNOWN` a pedido).
 
+**Chile y Uruguay (2026-12-07, pedido del dueño: «lo mismo», cada uno en su paquete de país):** Chile con el Catastro Nacional de Campamentos 2026 del MINVU (capa pública de geoide.minvu.cl, 1.345 campamentos) y Uruguay con el Registro Nacional de Asentamientos Irregulares 2024 del MVOT (667, todo el país); ninguno declara licencia (se usan como CC BY con crédito). Más conjuntos habitacionales de OSM por el nombre (36 en Chile, 14 en Uruguay). `popular-CL.json` (1,1 MB) y `popular-UY.json` (438 KB) van con los datos de cada país. Falta, si el dueño quiere, una lista de conjuntos conocidos de Santiago y Montevideo como la del conurbano.
+
 ## Etapas propuestas
 
 Horas aproximadas por etapa (incluye herramienta de construcción en `tools/country-data`, paquete, capa de mapa, ficha, textos en es/en, créditos en `docs/FUENTES-DE-DATOS.md`, pruebas; la e2e queda para el final del lote).
