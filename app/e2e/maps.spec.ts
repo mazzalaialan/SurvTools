@@ -927,3 +927,38 @@ test('mapas offline: delitos por zona en CABA (hexágonos, dos grupos y ficha co
   await expect(layer).toHaveAttribute('aria-pressed', 'false');
   await expect(card).toHaveCount(0);
 });
+
+test('mapas offline: barrios populares (villas, asentamientos y conjuntos) con su ficha y la fuente', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // El GPS dentro del Barrio Padre Mugica (ex Villa 31): el mapa arranca centrado ahí. Paquete real de tools/crime-data/barrios-populares.mjs.
+  await context.setGeolocation({ latitude: -34.5795, longitude: -58.388 });
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  const layer = page.getByRole('button', { name: 'Barrios populares', exact: true });
+  await expect(layer).toHaveAttribute('aria-pressed', 'false');
+  await layer.click();
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-popular', /^\d{4,}$/, { timeout: 30_000 });
+  await expect(page.getByTestId('popular-legend')).toContainText('RENABAP');
+  // Se suma a los delitos (no es exclusiva): las dos prendidas a la vez.
+  await page.getByRole('button', { name: 'Delitos', exact: true }).click();
+  await expect(layer).toHaveAttribute('aria-pressed', 'true');
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  const card = page.getByTestId('map-popular');
+  await expect(card).toContainText('Barrio Padre Mugica', { timeout: 10_000 });
+  await expect(card).toContainText('Villa · Ciudad de Buenos Aires');
+  await expect(card).toContainText('no indica que sea peligroso');
+  await expect(card).toContainText('BA Data');
+  await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-popular.png` });
+  await card.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(card).toHaveCount(0);
+});

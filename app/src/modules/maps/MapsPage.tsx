@@ -48,14 +48,16 @@ import { boxView, POINT_ZOOM, resetSearchItems, type SearchResult } from './sear
 import { TrailCard } from './TrailCard';
 import { crimeCellById, crimeLayer, loadCrime, type CrimeCellProps, type CrimePack } from './crime';
 import { CrimeCard, CrimeLegend } from './CrimeCard';
+import { loadPopular, popularLayer, type PopularPack, type PopularProps } from './popular';
+import { PopularCard, PopularLegend } from './PopularCard';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
 const RADII = [2, 5, 10, 20, 50, 100, 200];
-const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'crime', 'trails', 'mine', 'tracks'];
+const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'crime', 'popular', 'trails', 'mine', 'tracks'];
 /** Capas del menú de pantalla completa que no se pisan con nada: conviven con cualquiera de las otras. */
-const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails'];
+const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails', 'popular'];
 const SLOPE_ZONES = ['low', 'caution', 'avalanche', 'steep', 'extreme'] as const;
 /** Vista que muestra un track entero (centro y zoom según lo que ocupa). */
 function trackView(tr: { segments: [number, number, number | null, number?][][] }): ViewState | null {
@@ -128,6 +130,10 @@ export function MapsPage() {
   const [crimePacks, setCrimePacks] = useState<CrimePack[]>([]);
   const [crimeLoaded, setCrimeLoaded] = useState(false);
   const [pickedCrime, setPickedCrime] = useState<CrimeCellProps | null>(null);
+  // Barrios populares (3,5 MB, vienen con los datos de Argentina): se leen al prender la capa.
+  const [popularPacks, setPopularPacks] = useState<PopularPack[]>([]);
+  const [popularLoaded, setPopularLoaded] = useState(false);
+  const [pickedPopular, setPickedPopular] = useState<PopularProps | null>(null);
   // Lo elegido en el buscador (pendiente 20): marca en el mapa hasta que se busca otra cosa o se cierra.
   const [found, setFound] = useState<{ lat: number; lon: number; name: string } | null>(null);
   const [trailBusy, setTrailBusy] = useState(false);
@@ -390,6 +396,19 @@ export function MapsPage() {
       setCrimeLoaded(true);
     });
   }, [layers.crime, crimeLoaded]);
+  useEffect(() => {
+    if (!layers.popular || popularLoaded) return;
+    void loadPopular().then((packs) => {
+      setPopularPacks(packs);
+      setPopularLoaded(true);
+    });
+  }, [layers.popular, popularLoaded]);
+  const popularGeo = useMemo(() => popularLayer(popularPacks), [popularPacks]);
+  useEffect(() => {
+    if (!layers.popular) setPickedPopular(null);
+  }, [layers.popular]);
+  const popularCard = (testId: string) =>
+    pickedPopular && layers.popular && <PopularCard item={pickedPopular} pack={popularPacks[0]} onClose={() => setPickedPopular(null)} testId={testId} />;
   const crimeKind = useSettings((s) => s.settings.mapCrimeKind);
   const crimeGeo = useMemo(() => crimeLayer(crimePacks, crimeKind), [crimePacks, crimeKind]);
   useEffect(() => {
@@ -673,6 +692,7 @@ export function MapsPage() {
                 <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} onFollow={() => void followTrail(pickedTrail)} busy={trailBusy} testId="fs-map-trail" />
               </div>
             )}
+            {pickedPopular && layers.popular && <div className="maps-area-overlay">{popularCard('fs-map-popular')}</div>}
             {crimeCell && layers.crime && <div className="maps-area-overlay">{crimeCard('fs-map-crime')}</div>}
             {((picked && (layers.ecoregions || layers.geology)) || (layers.slope && !slopeHidden)) && (
               <div className="maps-area-overlay" data-testid="fs-area-info">
@@ -706,7 +726,15 @@ export function MapsPage() {
           trails={layers.trails ? trails : null}
           onTrailPick={(p) => setPickedTrail(p as unknown as TrailProps)}
           crime={layers.crime ? crimeGeo : null}
-          onCrimePick={(p) => setPickedCrime(p as unknown as CrimeCellProps)}
+          onCrimePick={(p) => {
+            setPickedPopular(null);
+            setPickedCrime(p as unknown as CrimeCellProps);
+          }}
+          popular={layers.popular ? popularGeo : null}
+          onPopularPick={(p) => {
+            setPickedCrime(null);
+            setPickedPopular(p as unknown as PopularProps);
+          }}
           flyTo={flyTo}
           tilesVersion={tilesVersion}
           follow={follow && !!fix}
@@ -775,6 +803,7 @@ export function MapsPage() {
       {pickedTrail && <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} onFollow={() => void followTrail(pickedTrail)} busy={trailBusy} />}
 
       {crimeCard('map-crime')}
+      {popularCard('map-popular')}
 
       {selectedWp && (
         <section className="card row-between" data-testid="map-waypoint">
@@ -804,6 +833,7 @@ export function MapsPage() {
         {layers.geology && <GeologyLegend />}
         {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
         {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
+        {layers.popular && <PopularLegend packs={popularPacks} loaded={popularLoaded} />}
         {layers.trails && (
           <p className="hint" style={{ margin: 0 }} data-testid="trails-credit">
             {trailsLoaded && !trails ? t('trails.none') : t('trails.legend', { credit: TRAILS_CREDIT })}

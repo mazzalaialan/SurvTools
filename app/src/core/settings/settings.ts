@@ -257,6 +257,8 @@ export interface MapLayers {
   geology: boolean;
   /** Delitos registrados por zona (pendiente 18: hoy CABA en hexágonos de ~500 m, BA Data). Pinta el mapa: exclusiva con las otras áreas. */
   crime: boolean;
+  /** Barrios populares (villas, asentamientos y conjuntos habitacionales: RENABAP, BA Data y OSM). Solo el contorno: se suma a las demás. */
+  popular: boolean;
 }
 
 /** Capas del Mapa de Meteorología. Las que usan internet solo se descargan si están prendidas. */
@@ -374,7 +376,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fireHighOnly: false,
   bioLayers: { cyano: true, fecal: true, vector: true },
   mapSource: 'auto',
-  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true, crime: false },
+  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true, crime: false, popular: false },
   mapCrimeKind: 'violent',
   snowlineManual: null,
   snowlineFallback: 1500,

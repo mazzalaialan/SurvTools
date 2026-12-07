@@ -105,6 +105,10 @@ interface Props {
   crime?: FeatureCollection | null;
   /** Toque sobre un hexágono de delitos; si no hay ninguno, va a `onPick`. */
   onCrimePick?: (props: Record<string, unknown>) => void;
+  /** Barrios populares (capa opcional, ver popular.ts). */
+  popular?: FeatureCollection | null;
+  /** Toque dentro de un barrio popular; si no hay ninguno, sigue con los delitos y `onPick`. */
+  onPopularPick?: (props: Record<string, unknown>) => void;
 }
 
 export interface MapTrack {
@@ -251,9 +255,32 @@ function ensureCrimeLayers(map: MlMap, c: MapColors, p: Props) {
   map.addLayer({ id: 'crime-line', type: 'line', source: 'crime', minzoom: 10, paint: { 'line-color': c.warn, 'line-width': ['match', ['get', 'level'], 5, 1.6, 1], 'line-opacity': 0.9 } }, before);
 }
 
+/**
+ * Barrios populares: borde punteado y relleno muy suave en el color de información (no el de aviso: el lugar no es un peligro en sí),
+ * con el nombre de cerca. Va encima de los delitos para que se vea el contorno dentro de una zona pintada.
+ */
+export const POPULAR_LAYERS = ['popular-fill', 'popular-line', 'popular-names'];
+function ensurePopularLayers(map: MlMap, c: MapColors, p: Props) {
+  if (!p.layers.popular || !p.popular || map.getLayer('popular-fill')) return;
+  if (!map.getSource('popular')) map.addSource('popular', { type: 'geojson', data: p.popular, tolerance: 0.5 });
+  const before = map.getLayer('building') ? 'building' : undefined;
+  map.addLayer({ id: 'popular-fill', type: 'fill', source: 'popular', minzoom: 9, paint: { 'fill-color': c.info, 'fill-opacity': 0.22 } }, before);
+  map.addLayer({ id: 'popular-line', type: 'line', source: 'popular', minzoom: 9, paint: { 'line-color': c.info, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.6, 15, 2.8], 'line-dasharray': [2, 1] } }, before);
+  map.addLayer({
+    id: 'popular-names',
+    type: 'symbol',
+    source: 'popular',
+    minzoom: 13,
+    filter: ['has', 'n'],
+    layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Italic'], 'text-size': 11.5, 'text-max-width': 8 },
+    paint: { 'text-color': c.text, 'text-halo-color': c.surface, 'text-halo-width': 2 },
+  });
+}
+
 function ensureAreaLayers(map: MlMap, c: MapColors, p: Props) {
   ensureTrailLayers(map, c, p);
   ensureCrimeLayers(map, c, p);
+  ensurePopularLayers(map, c, p);
   const d = data(p);
   if (p.layers.ecoregions && !map.getLayer('ecoregion-fill')) {
     // Las capas de áreas no necesitan más detalle que ~1 km (zoom 10) ni teselas finas: menos trabajo para el proceso del mapa.
@@ -534,6 +561,10 @@ export function MapView(props: Props) {
         const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['trail-lines'] })[0];
         if (hit?.properties) return latest.current.onTrailPick(hit.properties);
       }
+      if (latest.current.onPopularPick && m.getLayer('popular-fill') && latest.current.layers.popular) {
+        const hit = m.queryRenderedFeatures(e.point, { layers: ['popular-fill'] })[0];
+        if (hit?.properties) return latest.current.onPopularPick(hit.properties);
+      }
       if (latest.current.onCrimePick && m.getLayer('crime-fill') && latest.current.layers.crime) {
         const hit = m.queryRenderedFeatures(e.point, { layers: ['crime-fill'] })[0];
         if (hit?.properties) return latest.current.onCrimePick(hit.properties);
@@ -578,6 +609,7 @@ export function MapView(props: Props) {
     ensureAreaLayers(m, themeColors(), props);
     for (const id of ['geology-fill', 'geology-line']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.geology ? 'visible' : 'none');
     for (const id of TRAIL_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.trails ? 'visible' : 'none');
+    for (const id of POPULAR_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.popular ? 'visible' : 'none');
     for (const id of CRIME_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.crime ? 'visible' : 'none');
     for (const id of ['ecoregion-fill', 'ecoregion-line', 'ecoregion-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.ecoregions ? 'visible' : 'none');
     for (const id of ['hillshade']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.hillshade ? 'visible' : 'none');
@@ -585,7 +617,7 @@ export function MapView(props: Props) {
     for (const id of ['contour-lines', 'contour-labels']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.contours ? 'visible' : 'none');
     for (const id of ['mine-routes', 'mine-waypoints', 'mine-waypoint-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showMine ? 'visible' : 'none');
     for (const id of ['track-lines', 'track-points', 'track-point-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showTracks ? 'visible' : 'none');
-  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.layers.crime, !!props.crime, props.showMine, props.showTracks]);
+  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.layers.crime, !!props.crime, props.layers.popular, !!props.popular, props.showMine, props.showTracks]);
 
   // Senderos: solo cuando cambia el paquete (se bajó o se borró un país).
   useEffect(() => {
@@ -602,6 +634,14 @@ export function MapView(props: Props) {
     (m.getSource('crime') as GeoJSONSource | undefined)?.setData(props.crime ?? EMPTY);
     container.current?.setAttribute('data-crime', String(props.crime?.features.length ?? 0));
   }, [props.crime]);
+
+  // Barrios populares: solo cuando se leyó el paquete.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styleReady.current) return;
+    (m.getSource('popular') as GeoJSONSource | undefined)?.setData(props.popular ?? EMPTY);
+    container.current?.setAttribute('data-popular', String(props.popular?.features.length ?? 0));
+  }, [props.popular]);
 
   // Nueva línea de nieve: se vuelven a pintar las teselas de pendiente.
   useEffect(() => {

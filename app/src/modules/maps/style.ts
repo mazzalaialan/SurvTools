@@ -69,6 +69,8 @@ export interface MapLayersOn {
   trails?: boolean;
   /** Delitos registrados por hexágono (ver crime.ts). */
   crime?: boolean;
+  /** Barrios populares (ver popular.ts). */
+  popular?: boolean;
 }
 
 /** Teselas de la capa de pendiente para una línea de nieve y un sotavento. */

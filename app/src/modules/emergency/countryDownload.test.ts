@@ -16,7 +16,7 @@ describe('descarga de los datos de un país', () => {
     // Argentina: sin paquete (viene con la app), pero con los servicios y, por la cordillera, los parques y repetidoras de Chile.
     const ar = countryFiles('AR');
     expect(ar).not.toContain('AR.json');
-    expect(ar).toEqual(expect.arrayContaining(['fuel-AR.json', 'parks-CL.json', 'repeaters-CL.json', 'crime-AR-CABA.json']));
+    expect(ar).toEqual(expect.arrayContaining(['fuel-AR.json', 'parks-CL.json', 'repeaters-CL.json', 'crime-AR-CABA.json', 'popular-AR.json']));
     expect(countryFiles('CL')).not.toContain('crime-AR-CABA.json');
     expect(countryFiles('UY')).toContain('parks-UY.json');
     expect(countryFiles('PY')).toEqual(expect.arrayContaining(['PY.json', 'parks-PY.json', 'fuel-PY.json']));
