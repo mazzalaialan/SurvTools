@@ -46,7 +46,7 @@ import { loadTrails, TRAILS_CREDIT, TRAILS_UPDATED, type TrailProps } from './tr
 import { MapSearch } from './MapSearch';
 import { boxView, POINT_ZOOM, resetSearchItems, type SearchResult } from './search';
 import { TrailCard } from './TrailCard';
-import { crimeLayer, loadCrime, type CrimeCellProps, type CrimePack } from './crime';
+import { crimeCellById, crimeLayer, loadCrime, type CrimeCellProps, type CrimePack } from './crime';
 import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
@@ -395,8 +395,9 @@ export function MapsPage() {
   useEffect(() => {
     if (!layers.crime) setPickedCrime(null);
   }, [layers.crime]);
+  const crimeCell = useMemo(() => (pickedCrime ? crimeCellById(crimePacks, crimeKind, pickedCrime.id) : null), [pickedCrime, crimePacks, crimeKind]);
   const crimeCard = (testId: string) =>
-    pickedCrime && layers.crime && <CrimeCard cell={pickedCrime} kind={crimeKind} pack={crimePacks.find((p) => p.region === pickedCrime.pack)} onClose={() => setPickedCrime(null)} testId={testId} />;
+    crimeCell && layers.crime && <CrimeCard cell={crimeCell} kind={crimeKind} pack={crimePacks.find((p) => p.region === crimeCell.pack)} onClose={() => setPickedCrime(null)} testId={testId} />;
   // Se bajaron con los datos del país mientras el mapa estaba abierto: se vuelven a leer.
   useEffect(() => {
     const again = () => {
@@ -672,7 +673,7 @@ export function MapsPage() {
                 <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} onFollow={() => void followTrail(pickedTrail)} busy={trailBusy} testId="fs-map-trail" />
               </div>
             )}
-            {pickedCrime && layers.crime && <div className="maps-area-overlay">{crimeCard('fs-map-crime')}</div>}
+            {crimeCell && layers.crime && <div className="maps-area-overlay">{crimeCard('fs-map-crime')}</div>}
             {((picked && (layers.ecoregions || layers.geology)) || (layers.slope && !slopeHidden)) && (
               <div className="maps-area-overlay" data-testid="fs-area-info">
                 {picked && (layers.ecoregions || layers.geology) && areaInfo('fs-')}

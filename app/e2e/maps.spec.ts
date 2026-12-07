@@ -903,7 +903,7 @@ test('mapas offline: delitos por zona en CABA (hexágonos, dos grupos y ficha co
   const layer = page.getByRole('button', { name: 'Delitos', exact: true });
   await expect(layer).toHaveAttribute('aria-pressed', 'false');
   await layer.click();
-  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-crime', /^[1-9]\d{2,}$/, { timeout: 15_000 });
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-crime', /^[1-9]\d+$/, { timeout: 15_000 });
   const legend = page.getByTestId('crime-legend');
   await expect(legend).toContainText('Homicidios, lesiones y robos con arma.');
   await expect(legend).toContainText('BA Data');

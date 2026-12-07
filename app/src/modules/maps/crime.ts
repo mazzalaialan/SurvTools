@@ -33,6 +33,8 @@ export interface CrimePack {
 
 /** Lo que lleva cada hexágono del mapa (y la ficha al tocarlo). */
 export interface CrimeCellProps {
+  /** «región:q,r»: la misma zona en los dos grupos (la ficha se rehace al cambiar de grupo). */
+  id: string;
   /** Hechos del grupo en los años del paquete; 0 = menos de `minCount`. */
   n: number;
   /** El otro grupo, para la ficha. */
@@ -45,8 +47,14 @@ export interface CrimeCellProps {
   pack: string;
 }
 
-/** Opacidad de cada escalón en el mapa y en la leyenda (un solo tono). */
-export const CRIME_OPACITY = [0.04, 0.1, 0.22, 0.36, 0.52, 0.68];
+/**
+ * Desde qué escalón se pinta (pedido del dueño, 2026-12-07): solo los lugares a evitar, 2 veces el promedio o más. El resto de la
+ * Ciudad queda sin pintar para que el mapa se lea y resalten los puntos calientes.
+ */
+export const CRIME_MIN_LEVEL = 4;
+
+/** Opacidad de cada escalón en el mapa y en la leyenda (un solo tono); los de abajo de `CRIME_MIN_LEVEL` no se dibujan. */
+export const CRIME_OPACITY = [0, 0, 0, 0, 0.38, 0.62];
 
 /** Cortes de `ratio` entre escalones (1 a 5). */
 export const CRIME_BREAKS = [0.5, 1, 2, 4];
@@ -111,7 +119,7 @@ export function crimeCells(pack: CrimePack, kind: CrimeKind): FeatureCollection<
     features.push({
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: [hexPolygon(pack.grid, q, r)] },
-      properties: { n, other, ratio, level: crimeLevel(n, ratio), barrio: pack.barrios[bi] ?? null, pack: pack.region },
+      properties: { id: `${pack.region}:${q},${r}`, n, other, ratio, level: crimeLevel(n, ratio), barrio: pack.barrios[bi] ?? null, pack: pack.region },
     });
   }
   return { type: 'FeatureCollection', features };
@@ -135,5 +143,11 @@ export function loadCrime(): Promise<CrimePack[]> {
 /** Une los hexágonos de todos los paquetes para un grupo. */
 export function crimeLayer(packs: CrimePack[], kind: CrimeKind): FeatureCollection<Polygon, CrimeCellProps> | null {
   if (!packs.length) return null;
-  return { type: 'FeatureCollection', features: packs.flatMap((p) => crimeCells(p, kind).features) };
+  return { type: 'FeatureCollection', features: packs.flatMap((p) => crimeCells(p, kind).features.filter((f) => f.properties.level >= CRIME_MIN_LEVEL)) };
+}
+
+/** La misma zona en otro grupo (para la ficha abierta cuando se cambia de grupo). */
+export function crimeCellById(packs: CrimePack[], kind: CrimeKind, id: string): CrimeCellProps | null {
+  const pack = packs.find((p) => id.startsWith(`${p.region}:`));
+  return pack ? (crimeCells(pack, kind).features.find((f) => f.properties.id === id)?.properties ?? null) : null;
 }

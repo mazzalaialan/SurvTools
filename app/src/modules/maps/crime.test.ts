@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { crimeCells, crimeLevel, hexAt, hexPolygon, type CrimePack } from './crime';
+import { CRIME_MIN_LEVEL, crimeCellById, crimeCells, crimeLayer, crimeLevel, hexAt, hexPolygon, type CrimePack } from './crime';
 
 const pack = JSON.parse(readFileSync(new URL('../../../public/data/crime-AR-CABA.json', import.meta.url), 'utf8')) as CrimePack;
 const toolPath = new URL('../../../../tools/crime-data/caba.mjs', import.meta.url).href;
@@ -64,5 +64,22 @@ describe('delitos por hexágono (CABA)', () => {
     // En Palermo Soho los robos en la calle son muchos, pero los violentos no tanto.
     const soho = cellAt(-34.588, -58.43, 'violent')!;
     expect(soho.level).toBeLessThan(cellAt(-34.588, -58.43, 'street')!.level);
+  });
+
+  it('el mapa pinta solo los puntos calientes (2 veces el promedio o más): unas pocas zonas, no toda la Ciudad', () => {
+    for (const kind of ['violent', 'street'] as const) {
+      const fc = crimeLayer([pack], kind)!;
+      expect(fc.features.every((f) => f.properties.level >= CRIME_MIN_LEVEL)).toBe(true);
+      expect(fc.features.length).toBeGreaterThan(30);
+      expect(fc.features.length).toBeLessThan(pack.cells.length / 5);
+    }
+  });
+
+  it('la misma zona en el otro grupo trae su propia cuenta', () => {
+    const v = cellAt(-34.6277, -58.381, 'violent')!;
+    const s = crimeCellById([pack], 'street', v.id)!;
+    expect(s.id).toBe(v.id);
+    expect(s.n).toBe(v.other);
+    expect(s.other).toBe(v.n);
   });
 });

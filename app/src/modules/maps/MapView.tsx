@@ -239,7 +239,7 @@ function ensureTrailLayers(map: MlMap, c: MapColors, p: Props) {
 
 /**
  * Delitos por hexágono: un solo tono (el de aviso, no rojo «peligro») más opaco cuanto más arriba del promedio de la Ciudad, debajo de
- * calles, edificios y nombres para que el mapa se siga leyendo. Los hexágonos con menos de 5 hechos casi no se ven.
+ * calles, edificios y nombres para que el mapa se siga leyendo. Solo llegan los puntos calientes (ver CRIME_MIN_LEVEL en crime.ts).
  */
 export const CRIME_LAYERS = ['crime-fill', 'crime-line'];
 function ensureCrimeLayers(map: MlMap, c: MapColors, p: Props) {
@@ -248,7 +248,7 @@ function ensureCrimeLayers(map: MlMap, c: MapColors, p: Props) {
   const before = map.getLayer('building') ? 'building' : undefined;
   const opacity = ['match', ['get', 'level'], ...CRIME_OPACITY.slice(0, -1).flatMap((o, i) => [i, o]), CRIME_OPACITY[CRIME_OPACITY.length - 1]] as unknown as ExpressionSpecification;
   map.addLayer({ id: 'crime-fill', type: 'fill', source: 'crime', minzoom: 9, paint: { 'fill-color': c.warn, 'fill-opacity': opacity } }, before);
-  map.addLayer({ id: 'crime-line', type: 'line', source: 'crime', minzoom: 11, paint: { 'line-color': c.warn, 'line-width': 0.6, 'line-opacity': 0.35 } }, before);
+  map.addLayer({ id: 'crime-line', type: 'line', source: 'crime', minzoom: 10, paint: { 'line-color': c.warn, 'line-width': ['match', ['get', 'level'], 5, 1.6, 1], 'line-opacity': 0.9 } }, before);
 }
 
 function ensureAreaLayers(map: MlMap, c: MapColors, p: Props) {

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ShieldAlert, X } from 'lucide-react';
-import { CRIME_OPACITY, type CrimeCellProps, type CrimeKind, type CrimePack } from './crime';
+import { CRIME_MIN_LEVEL, CRIME_OPACITY, type CrimeCellProps, type CrimeKind, type CrimePack } from './crime';
 
 function years(pack: CrimePack | undefined): string {
   return pack ? `${pack.years[0]}-${pack.years[pack.years.length - 1]}` : '';
@@ -60,7 +60,7 @@ export function CrimeLegend({ kind, onKind, packs, loaded }: { kind: CrimeKind; 
       </div>
       <p className="hint" style={{ margin: 0 }}>{t(`crime.kindHint.${kind}`)}</p>
       <ul className="incl-legend">
-        {[5, 4, 3, 2, 1, 0].map((level) => (
+        {[5, 4].filter((l) => l >= CRIME_MIN_LEVEL).map((level) => (
           <li key={level}>
             <span className="incl-swatch crime" style={{ opacity: Math.max(CRIME_OPACITY[level] ?? 0, 0.12) }} aria-hidden />
             {t(`crime.level.${level}`, { min: pack?.minCount ?? 5 })}
