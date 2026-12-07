@@ -92,7 +92,8 @@ test('crustáceos y moluscos: lista con el aviso de marea roja y ficha del mejil
   await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
   await page.goto('/#/fishing');
   await page.getByTestId('fish-pack-get').click();
-  await expect(page.getByTestId('fish-status')).toBeVisible();
+  // El paquete pesa ~5,5 MB: con la suite completa corriendo tarda más de los 5 s por defecto (falló así dos veces el 2026-12-07).
+  await expect(page.getByTestId('fish-status')).toBeVisible({ timeout: 30_000 });
   await page.goto('/#/fishing/shellfish');
   await expect(page.getByTestId('red-tide')).toContainText('Marea roja');
   await page.goto('/#/fishing/shellfish/mejillon');
