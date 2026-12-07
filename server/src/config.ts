@@ -60,6 +60,8 @@ export interface Config {
   radarBaseUrl: string;
   /** Avisos de peligros naturales (sismos de USGS y eventos de GDACS). */
   hazardsEnabled: boolean;
+  /** Copia paga, con publicidad o institucional (`COMMERCIAL=1`): se apagan las fuentes de uso no comercial (hoy, la crecida de GloFAS por Open-Meteo). */
+  commercial: boolean;
   /** Carpeta con vector.pmtiles y elevation.pmtiles (mapas offline); sin archivos, la app usa las fuentes públicas. */
   mapsDir: string | null;
   /** Base de calles y números de OpenStreetMap (tools/osm-index); sin ella, «Mi ubicación» usa los servicios públicos. */
@@ -139,6 +141,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     radarPauseMs: Math.max(0, Number(env.RADAR_PAUSE_MS ?? 300)),
     radarBaseUrl: env.RADAR_BASE_URL?.trim() || 'https://radares.hidricosargentina.gob.ar',
     hazardsEnabled: (env.HAZARDS_ENABLED ?? 'true') !== 'false',
+    commercial: env.COMMERCIAL === '1',
     osmIndexPath: env.OSM_INDEX === '' ? null : (env.OSM_INDEX ?? `${env.DATA_DIR ?? './data'}/osm/around.sqlite`),
     mapsDir: env.MAPS_DIR === '' ? null : (env.MAPS_DIR ?? `${env.DATA_DIR ?? './data'}/maps`),
     mapsMaxConcurrent: Number(env.MAPS_MAX_CONCURRENT ?? 48),

@@ -3,7 +3,7 @@
  * dato) y con licencia no comercial o con derechos reservados se usa mientras la app sea gratuita y sin publicidad. Para una copia paga,
  * con publicidad o institucional (por ejemplo la de una escuela) se compila con `VITE_COMMERCIAL=1` y se apagan esas fuentes.
  */
-export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams' | 'ptwc' | 'swpc';
+export type SourceId = 'shn' | 'sohma' | 'ina' | 'tides' | 'open-meteo' | 'armada-cl' | 'inumet' | 'senamhi-bo' | 'ioc' | 'caru' | 'dinagua' | 'dmh-py' | 'ana-br' | 'pba-ciano' | 'mvd-playas' | 'aic-ciano' | 'uy-ambiente-ciano' | 'ima-sc-balneabilidade' | 'iat-pr-balneabilidade' | 'mvd-bandera-sanitaria' | 'infodengue' | 'cams' | 'ptwc' | 'swpc' | 'glofas';
 export type LicenseKind = 'open' | 'undeclared' | 'reserved' | 'non-commercial';
 
 export interface NavSource {
@@ -226,6 +226,15 @@ export const NAV_SOURCES: NavSource[] = [
     licenseText: 'Producto del Gobierno de EE. UU. (dominio público); se cita la fuente. El aviso de la app es informativo, no oficial',
     url: 'https://www.swpc.noaa.gov/',
     cite: 'NOAA Space Weather Prediction Center (SWPC)',
+  },
+  {
+    id: 'glofas',
+    name: 'GloFAS (Copernicus EMS) por Open-Meteo Flood',
+    provides: 'Caudal pronosticado a 10 días (mediana del ensamble) del río más cercano a cada lugar con aviso, comparado por el servidor con la crecida de 5 y de 20 años calculada con la serie 2001-2025 del mismo modelo; avisa salvo donde hay una estación del INA o de la ANA con umbrales',
+    license: 'non-commercial',
+    licenseText: 'Datos CC BY 4.0 (Copernicus); la API gratuita de Open-Meteo es solo para uso no comercial: en una copia paga el servidor no la usa (COMMERCIAL=1)',
+    url: 'https://open-meteo.com/en/docs/flood-api',
+    cite: 'Open-Meteo.com; GloFAS, Copernicus Emergency Management Service (CEMS); umbrales: estimación propia',
   },
   {
     id: 'ioc',

@@ -82,6 +82,11 @@ const TEXT = {
     },
     spaceAdvice: 'Llevá mapa y brújula, marcá los puntos clave a mano y usá VHF o UHF para hablar cerca.',
     spaceSource: 'Escalas del Centro de Predicción del Clima Espacial (SWPC, NOAA). Aviso informativo, no oficial.',
+    floodTitle: { 1: (place: string, day: string) => `Crecida pronosticada cerca de ${place} desde el ${day.replace(',', '')}`, 2: (place: string, day: string) => `Crecida grande pronosticada cerca de ${place} desde el ${day.replace(',', '')}` },
+    floodBody: (peak: string, today: string | null, q: string, years: number, km: string, dir: string) =>
+      `El río a ${km} km al ${dir} llegaría a ${peak} m³/s${today ? ` (hoy ${today})` : ''}: más que una crecida de cada ${years} años (${q} m³/s).`,
+    floodAdvice: 'Alejá de la orilla y de los bajos lo que no quieras perder, revisá por dónde salir si el agua corta el camino y no acampes junto al río.',
+    floodSource: 'Pronóstico del modelo GloFAS (Copernicus) por Open-Meteo; el umbral es una estimación propia con la serie del modelo. No modela bien los ríos con represas ni los arroyos chicos. Aviso informativo, no oficial: seguí las indicaciones de Defensa Civil.',
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} en ${station}: ${level} m, ${status} · a ${km} km al ${dir} de ${place}`,
     riverStates: { attention: (m: string) => `sobre el nivel de atención (${m} m)`, alert: (m: string) => `sobre el nivel de alerta (${m} m)`, evac: (m: string) => `sobre el nivel de evacuación (${m} m)`, low: (m: string) => `en aguas bajas (bajo ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Pronóstico: ${river} en ${station} llegaría ${status} el ${when} · a ${km} km al ${dir} de ${place}`,
@@ -173,6 +178,11 @@ const TEXT = {
     },
     spaceAdvice: 'Carry a map and compass, note key points by hand and use VHF or UHF for short range.',
     spaceSource: 'Scales from the NOAA Space Weather Prediction Center (SWPC). Informative, not official.',
+    floodTitle: { 1: (place: string, day: string) => `Flood forecast near ${place} from ${day}`, 2: (place: string, day: string) => `Major flood forecast near ${place} from ${day}` },
+    floodBody: (peak: string, today: string | null, q: string, years: number, km: string, dir: string) =>
+      `The river ${km} km ${dir} would reach ${peak} m³/s${today ? ` (today ${today})` : ''}: more than a once-every-${years}-years flood (${q} m³/s).`,
+    floodAdvice: 'Move what you don’t want to lose away from the bank and low ground, check how to get out if water cuts the road, and don’t camp by the river.',
+    floodSource: 'Forecast from the GloFAS model (Copernicus) via Open-Meteo; the threshold is our own estimate from the model’s series. Dammed rivers and small streams are not modeled well. Informational, not official: follow civil defense instructions.',
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} at ${station}: ${level} m, ${status} · ${km} km ${dir} of ${place}`,
     riverStates: { attention: (m: string) => `above the attention level (${m} m)`, alert: (m: string) => `above the alert level (${m} m)`, evac: (m: string) => `above the evacuation level (${m} m)`, low: (m: string) => `at low water (below ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Forecast: ${river} at ${station} would reach ${status} on ${when} · ${km} km ${dir} of ${place}`,
@@ -264,6 +274,11 @@ const TEXT = {
     },
     spaceAdvice: 'Leve mapa e bússola, anote os pontos-chave à mão e use VHF ou UHF para falar perto.',
     spaceSource: 'Escalas do Centro de Previsão do Clima Espacial (SWPC, NOAA). Aviso informativo, não oficial.',
+    floodTitle: { 1: (place: string, day: string) => `Cheia prevista perto de ${place} a partir de ${day}`, 2: (place: string, day: string) => `Cheia grande prevista perto de ${place} a partir de ${day}` },
+    floodBody: (peak: string, today: string | null, q: string, years: number, km: string, dir: string) =>
+      `O rio a ${km} km ao ${dir} chegaria a ${peak} m³/s${today ? ` (hoje ${today})` : ''}: mais que uma cheia de cada ${years} anos (${q} m³/s).`,
+    floodAdvice: 'Afaste da margem e das partes baixas o que não quer perder, veja por onde sair se a água cortar o caminho e não acampe junto ao rio.',
+    floodSource: 'Previsão do modelo GloFAS (Copernicus) via Open-Meteo; o limite é uma estimativa própria com a série do modelo. Rios com barragens e córregos pequenos não são bem modelados. Aviso informativo, não oficial: siga as orientações da Defesa Civil.',
     river: (river: string, station: string, level: string, status: string, km: string, dir: string, place: string) => `${river} em ${station}: ${level} m, ${status} · a ${km} km ao ${dir} de ${place}`,
     riverStates: { attention: (m: string) => `acima do nível de atenção (${m} m)`, alert: (m: string) => `acima do nível de alerta (${m} m)`, evac: (m: string) => `acima do nível de evacuação (${m} m)`, low: (m: string) => `em águas baixas (abaixo de ${m} m)` },
     riverForecast: (river: string, station: string, status: string, when: string, km: string, dir: string, place: string) => `Previsão: ${river} em ${station} chegaria ${status} em ${when} · a ${km} km ao ${dir} de ${place}`,
@@ -548,6 +563,40 @@ export function spaceNotification(p: SpacePush, lang: Lang): { title: string; bo
   const day = p.date ? new Date(`${p.date}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
   const title = p.kind === 'Gwatch' ? tx.spaceTitle.Gwatch(level, day) : tx.spaceTitle[p.kind](level);
   return { title, body: [tx.spaceBody[p.kind === 'R' ? 'R' : 'G'], tx.spaceAdvice, tx.spaceSource].join('\n') };
+}
+
+/** Crecida pronosticada por GloFAS en el río más cercano a un lugar (ver server/src/flood/watch.ts). ⚠ Mismo tipo que `flood` en server/src/push.ts. */
+export interface FloodPush {
+  placeId: string;
+  label: string | null;
+  fixAt: string | null;
+  level: 1 | 2;
+  /** Primer día en que llega a ese nivel (AAAA-MM-DD). */
+  date: string;
+  peak: number;
+  today?: number;
+  q5: number;
+  q20: number;
+  distanceKm: number;
+  bearing: number;
+  stock?: string[];
+}
+
+export function floodNotification(f: FloodPush, lang: Lang, now = Date.now()): { title: string; body: string } {
+  const tx = TEXT[lang];
+  const dir = tx.dirs[Math.round((((f.bearing % 360) + 360) % 360) / 45) % 8]!;
+  const n = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
+  const km = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+  const day = new Date(`${f.date}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const title = tx.floodTitle[f.level](f.label ?? tx.officialHere, day);
+  const body = [
+    tx.floodBody(n.format(f.peak), f.today !== undefined ? n.format(f.today) : null, n.format(f.level === 2 ? f.q20 : f.q5), f.level === 2 ? 20 : 5, km.format(Math.max(0.1, f.distanceKm)), dir),
+    tx.floodAdvice,
+    f.stock?.length ? tx.hazardStock(f.stock.join(', ')) : null,
+    lastFixNote(f.fixAt, lang, now).trim() || null,
+    tx.floodSource,
+  ].filter(Boolean);
+  return { title, body: body.join('\n') };
 }
 
 /** Río que llegó a su nivel de alerta, de evacuación o de aguas bajas cerca de un lugar (ver server/src/rivers/watch.ts). ⚠ Mismo tipo que `river` en server/src/push.ts. */

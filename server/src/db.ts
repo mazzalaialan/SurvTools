@@ -169,6 +169,18 @@ const MIGRATIONS = [
      ith_notified_date TEXT,
      PRIMARY KEY (device_id, place_id)
    );`,
+  // Crecida pronosticada de GloFAS (flood/watch.ts): a qué celda del río corresponde cada lugar (redondeado a 0,01°) y sus umbrales
+  // de 2, 5 y 20 años. Sin celda (cell_lat NULL) = no hay río cerca. Se guarda porque la serie para los umbrales es cara de pedir.
+  `CREATE TABLE IF NOT EXISTS flood_points (
+     point_key TEXT PRIMARY KEY,
+     cell_lat REAL,
+     cell_lon REAL,
+     mean REAL,
+     q2 REAL,
+     q5 REAL,
+     q20 REAL,
+     checked_at INTEGER NOT NULL
+   );`,
 ];
 
 export type Db = DatabaseSync;

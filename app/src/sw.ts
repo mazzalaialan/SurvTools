@@ -19,7 +19,9 @@ import {
   volcanoNotification,
   tsunamiNotification,
   spaceNotification,
+  floodNotification,
   type SpacePush,
+  type FloodPush,
   type VolcanoPush,
   type TsunamiPush,
   type AlertSummary,
@@ -179,7 +181,7 @@ async function show(title: string, body: string, url = ALERTS_URL) {
 
 /** Push del servidor propio: el contenido llega cifrado de punta a punta. */
 self.addEventListener('push', (event) => {
-  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; tsunami?: TsunamiPush; space?: SpacePush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
+  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; tsunami?: TsunamiPush; space?: SpacePush; flood?: FloodPush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
   event.waitUntil(
     (async () => {
       const lang = await language();
@@ -265,6 +267,11 @@ self.addEventListener('push', (event) => {
         const { title, body } = spaceNotification(p, lang);
         // Uno por tipo: el de nivel más alto reemplaza al anterior.
         await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag: `space-${p.kind}`, renotify: true, data: { url: '#/weather' } } as NotificationOptions);
+      } else if (payload.type === 'flood' && payload.flood) {
+        const f = payload.flood;
+        const { title, body } = floodNotification(f, lang);
+        // Es un pronóstico a días: sin vibración larga; uno por lugar, el de nivel más alto reemplaza al anterior.
+        await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag: `flood-${f.placeId}`, renotify: true, data: { url: '#/weather/navigation' } } as NotificationOptions);
       } else if (payload.type === 'river' && payload.river) {
         const r = payload.river;
         const { title, body } = riverNotification(r, lang);

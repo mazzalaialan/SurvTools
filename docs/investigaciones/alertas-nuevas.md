@@ -22,6 +22,10 @@ Sismos chicos del IGP: **no** (no interesan). Erupciones y terremotos **ya se av
 
 **Etapa 2a hecha (2026-12-06): tormentas solares del SWPC, aviso push** (G3+ en curso o pronosticada, R3+ en curso; uno por dispositivo). **Etapa 2b hecha (2026-12-06):** tarjeta «Clima espacial» en Meteo y en Radio (Kp observado y máximo pronosticado, G, S y R con su efecto, probabilidades de mañana y consejo con G3 o R3 o más), pedida directo al SWPC (CORS abierto) y guardada para verla sin conexión. Sigue la etapa 3: humo (HMS).
 
+**Humo (HMS), revisado el 2026-12-07: no sirve.** Los polígonos del HMS cubren solo América del Norte (en agosto-octubre de 2026 el más al sur estaba en 10° N). Detalle en `docs/FUENTES-DE-DATOS.md`. Alternativa propuesta: avisar humo con el PM2.5 de CAMS (que incluye las emisiones de los incendios) en la etapa de calidad del aire; falta que el dueño decida.
+
+**Etapa 3 hecha (2026-12-07): crecida pronosticada (GloFAS por Open-Meteo Flood), aviso push** desde la crecida de 5 años, en los lugares sin estación oficial cerca. Detalle en `docs/FUENTES-DE-DATOS.md`. Sigue la calidad del aire.
+
 Las fuentes que ya teníamos no se repiten acá: alertas CAP del SMN, la DMC, INUMET e INMET, SENAMHI Bolivia, SIGMET, USGS, GDACS, volcanes, rayos, radar, focos de calor, ríos, mareas, oleaje, cianobacterias, bacterias fecales, dengue y marea roja de Chubut. El ozono y el UV están en `ozono.md`.
 
 Las licencias sin declarar se tratan como CC BY, con crédito, según la política de datos de `CLAUDE.md`.

@@ -18,7 +18,7 @@ export type GardenPush =
 
 /** Contenido de la notificación; la app la arma en el idioma del usuario (ver app/src/sw.ts). */
 export interface PushPayload {
-  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano' | 'tsunami' | 'space';
+  type: 'alerts' | 'rain' | 'lightning' | 'test' | 'update' | 'hazard' | 'garden' | 'official' | 'volcano' | 'river' | 'outing' | 'cyano' | 'tsunami' | 'space' | 'flood';
   alerts?: { itemName: string; kind: string; dueDate: string | null }[];
   /** Aviso de lluvia en un lugar; `label` null = "donde estoy", y `fixAt` es de cuándo es esa ubicación. */
   rain?: { placeId: string; label: string | null; state: 'raining' | 'soon'; inMinutes: number; mm: number; fixAt: string | null; observedMmH?: number; stronger?: boolean; startsAt?: number; update?: boolean; clear?: boolean };
@@ -138,6 +138,25 @@ export interface PushPayload {
    * curso, R = apagón de radio en curso, Gwatch = tormenta geomagnética pronosticada para `date` (AAAA-MM-DD, UTC). `level`: 3 a 5.
    */
   space?: { kind: 'G' | 'R' | 'Gwatch'; level: number; date?: string; url: string };
+  /**
+   * Crecida pronosticada por GloFAS en el río más cercano a un lugar (ver flood/watch.ts). `level`: 1 = la mediana del ensamble pasa
+   * la crecida de 5 años (`q5`), 2 = la de 20 años (`q20`); `date`, el primer día (AAAA-MM-DD); caudales en m³/s; `distanceKm` y
+   * `bearing`, del lugar al centro de la celda del río. Es un aviso anticipado, no urgente.
+   */
+  flood?: {
+    placeId: string;
+    label: string | null;
+    fixAt: string | null;
+    level: 1 | 2;
+    date: string;
+    peak: number;
+    today?: number;
+    q5: number;
+    q20: number;
+    distanceKm: number;
+    bearing: number;
+    stock?: string[];
+  };
   /** Huerta: helada (por lugar), riego (por lugar) o las tareas del día juntas (ver garden/watch.ts). */
   garden?: GardenPush;
   /** Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma (ver outings/watch.ts). */

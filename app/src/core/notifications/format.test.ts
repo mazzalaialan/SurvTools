@@ -250,3 +250,18 @@ describe('aviso de tormenta solar (SWPC)', () => {
     expect(spaceNotification({ kind: 'Gwatch', level: 4, date: '2026-12-07', url }, 'pt').body).toContain('não oficial');
   });
 });
+
+describe('aviso de crecida pronosticada (GloFAS)', () => {
+  const f = { placeId: 'a', label: 'Rosario', fixAt: null, level: 1 as const, date: '2026-12-09', peak: 45200, today: 29000, q5: 44100, q20: 55400, distanceKm: 8.3, bearing: 180 };
+  it('dice el río, el caudal, el umbral de 5 años y la fuente, en los tres idiomas', async () => {
+    const { floodNotification } = await import('./format');
+    const es = floodNotification(f, 'es');
+    expect(es.title).toBe('Crecida pronosticada cerca de Rosario desde el miércoles 9 de diciembre');
+    expect(es.body).toContain('El río a 8,3 km al sur llegaría a 45.200 m³/s (hoy 29.000): más que una crecida de cada 5 años (44.100 m³/s).');
+    expect(es.body).toContain('GloFAS');
+    expect(es.body).toContain('no oficial');
+    expect(floodNotification({ ...f, level: 2, label: null }, 'en').title).toBe('Major flood forecast near your location from Wednesday, December 9');
+    expect(floodNotification({ ...f, level: 2 }, 'en').body).toContain('once-every-20-years flood (55,400 m³/s)');
+    expect(floodNotification(f, 'pt').title).toContain('Cheia prevista perto de Rosario');
+  });
+});

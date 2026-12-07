@@ -4,10 +4,11 @@
 
 ## RELEVO (2026-12-07, 0.152.0)
 
-- **Publicada la 0.152.0** (`5568227e`): pasos oficiales de todas las fronteras en el buscador (`passes-AR/CL/BR/PE/PY.json`, `PASS_FILES` en `packAreas.ts`) y estado en vivo de los de Argentina (`GET /api/passes/status`, «Abierto/Cerrado ahora» con conexión). Pruebas: app 1481, servidor 400, e2e 218 (+3 saltadas); `maps.spec.ts:1037` (barrios populares de Chile) falló por carga al final de la suite y pasó sola. Release y APK subidas, APK instalada en el Motorola. Producción actualizada (sana, `/api/passes/status` responde).
-- **0.151.0** (`eacac7cd`): buscador con cerros, lagos y pasos; senderos y calles de todos los países.
+- **Alertas nuevas, etapa 3 (crecida, GloFAS por Open-Meteo Flood): hecha, sin publicar** (commit «Alertas nuevas, etapa 3»). Aviso push desde la crecida de 5 años en los lugares sin estación del INA o la ANA cerca; tabla nueva `flood_points` (migración 17, probada con una copia de producción); `COMMERCIAL=1` la apaga. **El humo del HMS no sirve** (solo cubre América del Norte): propuesta, avisar humo con el PM2.5 de CAMS en la etapa de calidad del aire; lo decide el dueño.
+- **⚠ `docs/SERVIDOR.md` perdió ~300 líneas en `3c2e4bf9`** (avisos, seguridad, mudanza, FCM, tsunami, SWPC, Open-Meteo propio…), al parecer sin querer: recuperarlas de `3c2e4bf9^` en una sesión aparte.
+- **Publicada la 0.152.0** (`5568227e`): pasos oficiales de todas las fronteras en el buscador y estado en vivo de los de Argentina (`GET /api/passes/status`). Release, APK (instalada) y producción actualizadas.
 - **Falta verlo en el celular:** 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
-- **Respaldo a Google Drive:** `server/src/backup/backup.sh` (`docs/SERVIDOR.md`); clave en `~/.config/vikarg-backup/restic-pass` (el dueño tiene copia). Las dos primeras corridas fallaron por el límite de Drive; con client_id propio y cron diario a las 3 (2026-12-07) primera copia completa (`8c6a74b3`, 2,85 GiB, sin las carpetas de trabajo, que entran desde la del cron) y restauración de la base probada (íntegra, `user_version` 16).
+- **Respaldo a Google Drive:** `server/src/backup/backup.sh` (cron diario a las 3, clave en `~/.config/vikarg-backup/restic-pass`); primera copia completa y restauración probada el 2026-12-07.
 - **País nuevo:** ahora suma senderos, `geo`, calles por región y pasos oficiales: lista en `docs/PAISES-E-IDIOMAS.md` §A.
 - **Pedidos en espera:** SOHMA (Uruguay, enviado el 2026-12-07), farmacias de CABA (plazo ~2026-12-29); sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`) y farmacias (`pedidos-farmacias.md`).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
@@ -34,7 +35,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 14. **Lo decide el dueño o un tercero:** correos de permiso sin enviar; copia comercial (`VITE_COMMERCIAL=1`) nunca probada; abogado; texto en español de las releases. Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
 15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`). Hecho: Brasil en `update-data.sh`, fuego por país, catálogo común de especies y Chile en Fauna, Pesca, Plantas y Hongos. **Falta:** lo anotado en el RELEVO.
 16. **Ozono y UV** (`docs/investigaciones/ozono.md`): publicado en la 0.148.0 (CAMS). Falta: verlo en el celular, confirmar la redacción del crédito de Copernicus y, opcional, el aviso push (etapa 5).
-17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0). Siguen humo, crecida y calidad del aire. Detalle en el histórico.
+17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0), etapa 3 (crecida) hecha sin publicar. Sigue la calidad del aire (con el humo por PM2.5, si el dueño acepta; el HMS no cubre Sudamérica) y, opcional, el boletín de tsunami en el mapa.
 18. **Zonas peligrosas** (`docs/investigaciones/zonas-peligrosas.md`): siguen la etapa 1 (Argentina por departamento, SNIC), 2 (Uruguay), 3 (Rio), 4 (Chile) y los pedidos formales. Detalle en el histórico.
 19. **Senderos y buscador (puntos 19 y 20):** publicados (0.151.0) y pasos oficiales de todas las fronteras publicados (0.152.0). Falta verlo en el celular; opcional, achicar los senderos de Perú (8,8 MB) y sumar los pasos fluviales de Paraguay con Brasil.
 20. *(unido al 19)*

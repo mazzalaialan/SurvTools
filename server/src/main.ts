@@ -34,11 +34,13 @@ import { fetchRiverLevels } from './rivers/ina.ts';
 import { readFileSync } from 'node:fs';
 import { fetchBrLevels, type BrCatalogStation, type BrLevels } from './rivers/br.ts';
 import { brRiverLevels, brRiverStations as toRiverStations } from './rivers/brWatch.ts';
-import { loadRiverCatalog, RIVER_EVERY_MS, runRiverForecastWatch, runRiverWatch, stationsToWatch, type RiverLevel, type RiverStation } from './rivers/watch.ts';
+import { loadRiverCatalog, RIVER_EVERY_MS, runRiverForecastWatch, runRiverWatch, stationsToWatch, watchedPlaces, type RiverLevel, type RiverStation } from './rivers/watch.ts';
 import { runVolcanoWatch, volcanoReadStamp, VOLCANO_EVERY_MS } from './volcanoes/watch.ts';
 import { PtwcTracker } from './tsunami/ptwc.ts';
 import { runTsunamiWatch } from './tsunami/watch.ts';
 import { fetchSpaceScales, runSpaceWeatherWatch } from './spaceweather/swpc.ts';
+import { fetchForecasts as fetchFloodForecasts } from './flood/glofas.ts';
+import { cellsFor, FLOOD_EVERY_MS, floodPlaces, pendingPoints, resolvePoints, runFloodWatch } from './flood/watch.ts';
 import { createMailNotifier, createSourceMonitor } from './monitor/sources.ts';
 import { refreshChubut } from './redtide/chubut.ts';
 import { pbaCyanoState, refreshPbaCyano } from './cyano/pba.ts';
@@ -382,6 +384,44 @@ async function brRiverTick() {
 }
 const brRiverTimer = setInterval(() => void brRiverTick(), RIVER_EVERY_MS);
 
+// Crecida pronosticada (GloFAS por Open-Meteo Flood, no comercial): cada 6 horas, en los lugares con aviso que no tienen una estación
+// oficial con umbrales cerca. Primero resuelve hasta dos lugares nuevos (celda del río y umbrales, que se guardan), después pronostica.
+let floodBusy = false;
+async function floodTick() {
+  if (!config.hazardsEnabled || config.commercial || !hasPlaces(db) || floodBusy) return;
+  floodBusy = true;
+  try {
+    const now = new Date();
+    if (config.appDir) {
+      try {
+        riverStations ??= loadRiverCatalog(`${config.appDir}/data/rivers-AR.json`);
+      } catch {
+        // Sin el catálogo del INA se miran todos los lugares.
+      }
+    }
+    const official = [...(riverStations ?? []), ...(brRiverStations ?? [])].filter((s) => s.alert !== null || s.evac !== null || s.attention != null);
+    const places = floodPlaces(watchedPlaces(db, now, config.rainHereMaxAgeMs), official);
+    if (!places.length) return;
+    try {
+      await resolvePoints(db, pendingPoints(db, places, now), fetch, now);
+      const cells = cellsFor(db, places);
+      if (!cells.length) return;
+      const forecasts = await fetchFloodForecasts(cells);
+      await monitor.ok('glofas', 'La crecida pronosticada de GloFAS (Open-Meteo Flood)');
+      const { sent, removed } = await runFloodWatch(db, push, places, forecasts, now);
+      if (sent || removed) app.log.info({ sent, removed }, 'avisos de crecida pronosticada enviados');
+    } catch (err) {
+      await monitor.fail('glofas', 'La crecida pronosticada de GloFAS (Open-Meteo Flood)', err);
+      app.log.warn({ err: String(err) }, 'no se pudo leer la crecida pronosticada de GloFAS');
+    }
+  } catch (err) {
+    app.log.error(err, 'fallaron los avisos de crecida pronosticada');
+  } finally {
+    floodBusy = false;
+  }
+}
+const floodTimer = setInterval(() => void floodTick(), FLOOD_EVERY_MS);
+
 // Alertas oficiales (SMN, DMC, INUMET, INMET): cada 10 minutos, para el mapa y para avisar. Se bajan solo los CAP nuevos.
 let officialBusy = false;
 let volcanoesAt = 0;
@@ -640,6 +680,7 @@ if (config.camsKey) {
 const gardenTimer = setInterval(() => void gardenTick(), 15 * 60_000);
 setTimeout(() => void hazardTick(), 30_000);
 setTimeout(() => void spaceTick(), 45_000);
+setTimeout(() => void floodTick(), 90_000);
 
 const timer = setInterval(() => void tick(), config.schedulerIntervalMs);
 const rainMapTimer = setInterval(() => void rainMapTick(), 2 * 60_000);
@@ -665,6 +706,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(lightningTimer);
     clearInterval(hazardTimer);
     clearInterval(spaceTimer);
+    clearInterval(floodTimer);
     clearInterval(riverTimer);
     clearInterval(brRiverTimer);
     clearInterval(officialTimer);
