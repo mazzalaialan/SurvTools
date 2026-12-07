@@ -3,6 +3,14 @@
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
 
+## Reloj por Health Connect (punto 11; etapa 1 hecha el 2026-12-07)
+
+**Qué escribe Mi Fitness** (Redmi Watch 5 Lite del dueño, revisado por adb el 2026-12-07): pulso **solo de los entrenamientos iniciados en el reloj** (fuera de eso no queda pulso en Health Connect), ejercicio con ruta del **GPS propio del reloj**, pasos en bloques de media hora (unas 2 h de atraso), sueño, distancia, calorías y saturación. Zepp Life y Google Fit no escriben nada. Caminata del 13/11/2026 leída con el plugin: 3.903 lecturas de pulso, **una por segundo** (hueco máximo 250 s), y 3.648 puntos de ruta, una por segundo, 5,81 km, **sin altura ni precisión** (habrá que sacar la altura del relieve). No sirve en vivo: para eso, la banda de pecho.
+
+**Etapa 1 (hecha):** `HealthLinkPlugin.java` con la API de Health Connect del sistema (Android 14 o más nuevo; Java, sin dependencias; en Android 13 o anterior `available: false`): `status`, `requestAccess` (entrenamientos, pulso y todas las rutas), `openSettings`, `readSessions`, `readHeartRate` (`[ms, lpm, …]`, como la banda) y `readRoute` (`[ms, lat, lon, alt, precisión]`; sin el permiso de todas las rutas muestra el cartel del sistema, que ofrece «Permitir esta ruta» o «Permitir todas las rutas»). Manifiesto: los tres permisos y el `activity-alias` de `VIEW_PERMISSION_USAGE` (sin él Android 14 no muestra el pedido). Lado web: `app/src/modules/training/heart/healthConnect.ts` con `matchSession` (el entrenamiento que cubre al menos la mitad de la salida) y su prueba. El cartel de permisos avisa que solo se leen los últimos 30 días antes de dar el permiso (para más, `READ_HEALTH_DATA_HISTORY`, no pedido). En el Motorola quedaron dados los tres permisos (todas las rutas, desde el cartel de la ruta). Error encontrado al probar: Capacitor da `Date.now()` como Long y `getDouble` devuelve null; se lee con `optDouble`.
+
+**Etapa 2 (sigue):** al cerrar una salida o desde su resumen, «Traer del reloj»: buscar con `matchSession` y sumar el pulso (si hubo banda, manda la banda) y, a elección, la ruta (reemplazar la del teléfono si falló, o cargar una salida no grabada), con la altura del relieve. Textos en es, en y pt; solo Android 14+. Etapa 3 opcional: pasos y sueño del día. Para Google Play hará falta el formulario de permisos de salud y una política de privacidad que los mencione.
+
 ## Sacado de PENDIENTES el 2026-12-07 (puntos 19 y 20)
 
 19. **Senderos sin conexión:** todos los países publicados (0.151.0). Falta verlo en el celular; opcional, achicar Perú (8,8 MB).

@@ -1,0 +1,294 @@
+package ar.vikarg.survtools;
+
+import android.annotation.SuppressLint;
+import android.content.Intent;
+import android.health.connect.HealthConnectException;
+import android.health.connect.HealthConnectManager;
+import android.health.connect.HealthPermissions;
+import android.health.connect.ReadRecordsRequestUsingFilters;
+import android.health.connect.ReadRecordsResponse;
+import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.ExerciseRoute;
+import android.health.connect.datatypes.ExerciseSessionRecord;
+import android.health.connect.datatypes.HeartRateRecord;
+import android.health.connect.datatypes.Record;
+import android.os.Build;
+import android.os.OutcomeReceiver;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+/**
+ * Health Connect (pedido del dueño, 2026-12-07): leer lo que un reloj dejó guardado, para pegarlo a una salida. Con el Redmi Watch 5 Lite,
+ * Mi Fitness escribe el pulso (cada ~10 s) y la ruta del GPS del reloj solo de los entrenamientos que se inician en el reloj; los pasos van
+ * en bloques de media hora y llegan con horas de atraso. No es en vivo: para eso está la banda de pecho (HeartLogPlugin).
+ *
+ * Usa la API de Health Connect del propio sistema (android.health.connect, Android 14 o más nuevo): se llama desde Java sin dependencias.
+ * En Android 13 o anterior Health Connect es una app aparte con otra biblioteca (Kotlin): por ahora no se usa ahí (`available: false`).
+ *
+ * Todo queda en el teléfono: no se manda nada al servidor. Solo lectura.
+ *
+ * La ruta de un entrenamiento que escribió otra app (Mi Fitness) no viene con la sesión: hace falta el permiso de «todas las rutas»
+ * (READ_EXERCISE_ROUTES, Health Connect más nuevo) o que la persona acepte esa ruta en un cartel del sistema (ACTION_REQUEST_EXERCISE_ROUTE).
+ * `readRoute` prueba lo primero y, si no alcanza, muestra el cartel.
+ */
+// Todo lo de Health Connect corre solo con Android 14 o más nuevo: manager() da null antes y cada método lo revisa primero.
+@SuppressLint("NewApi")
+@CapacitorPlugin(
+    name = "HealthLink",
+    permissions = {
+        @Permission(alias = "exercise", strings = { HealthPermissions.READ_EXERCISE }),
+        @Permission(alias = "heartRate", strings = { HealthPermissions.READ_HEART_RATE }),
+        @Permission(alias = "routes", strings = { HealthPermissions.READ_EXERCISE_ROUTES }),
+    }
+)
+public class HealthLinkPlugin extends Plugin {
+
+    private static final int PAGE = 1000;
+    private final Executor executor = Executors.newSingleThreadExecutor();
+
+    private static boolean supported() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
+    }
+
+    private HealthConnectManager manager() {
+        return supported() ? getContext().getSystemService(HealthConnectManager.class) : null;
+    }
+
+    private String state(String alias) {
+        return getPermissionState(alias).toString().toLowerCase();
+    }
+
+    private JSObject statusObject() {
+        JSObject ret = new JSObject();
+        boolean available = manager() != null;
+        ret.put("available", available);
+        if (available) {
+            JSObject p = new JSObject();
+            p.put("exercise", state("exercise"));
+            p.put("heartRate", state("heartRate"));
+            p.put("routes", state("routes"));
+            ret.put("permissions", p);
+        }
+        return ret;
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        call.resolve(statusObject());
+    }
+
+    /** Pide los permisos de lectura de entrenamientos, pulso y rutas (el de rutas puede no existir en Health Connect viejo: se ignora). */
+    @PluginMethod
+    public void requestAccess(PluginCall call) {
+        if (manager() == null) {
+            call.resolve(statusObject());
+            return;
+        }
+        requestPermissionForAliases(new String[] { "exercise", "heartRate", "routes" }, call, "accessDone");
+    }
+
+    @PermissionCallback
+    private void accessDone(PluginCall call) {
+        call.resolve(statusObject());
+    }
+
+    /** Abre los permisos de VikArg en Health Connect (para dar o sacar acceso después). */
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        if (manager() == null) {
+            call.reject("unavailable");
+            return;
+        }
+        Intent i = new Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS);
+        i.putExtra(Intent.EXTRA_PACKAGE_NAME, getContext().getPackageName());
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }
+
+    private Instant instant(PluginCall call, String key) {
+        // Un Date.now() llega como Long y getDouble() da null para eso: se lee el número sea cual sea su tipo.
+        double ms = call.getData().optDouble(key, Double.NaN);
+        return Double.isNaN(ms) ? null : Instant.ofEpochMilli((long) ms);
+    }
+
+    /** Lee todas las páginas de un tipo de dato en el rango; `done` recibe la lista o null si falló (y la llamada ya quedó rechazada). */
+    private <T extends Record> void readAll(PluginCall call, Class<T> type, Instant from, Instant to, Consumer<List<T>> done) {
+        HealthConnectManager hc = manager();
+        List<T> out = new ArrayList<>();
+        readPage(call, hc, type, from, to, -1, out, done);
+    }
+
+    private <T extends Record> void readPage(PluginCall call, HealthConnectManager hc, Class<T> type, Instant from, Instant to, long token, List<T> out, Consumer<List<T>> done) {
+        ReadRecordsRequestUsingFilters.Builder<T> b = new ReadRecordsRequestUsingFilters.Builder<>(type)
+            .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(to).build())
+            .setPageSize(PAGE);
+        if (token != -1) b.setPageToken(token);
+        else b.setAscending(true);
+        hc.readRecords(b.build(), executor, new OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>() {
+            @Override
+            public void onResult(ReadRecordsResponse<T> r) {
+                out.addAll(r.getRecords());
+                long next = r.getNextPageToken();
+                if (next != -1) readPage(call, hc, type, from, to, next, out, done);
+                else done.accept(out);
+            }
+
+            @Override
+            public void onError(HealthConnectException e) {
+                call.reject(e.getMessage() != null ? e.getMessage() : "health-connect", String.valueOf(e.getErrorCode()));
+            }
+        });
+    }
+
+    private boolean checkRange(PluginCall call, Instant from, Instant to) {
+        if (manager() == null) {
+            call.reject("unavailable");
+            return false;
+        }
+        if (from == null || to == null || !to.isAfter(from)) {
+            call.reject("bad-range");
+            return false;
+        }
+        return true;
+    }
+
+    /** Entrenamientos que se cruzan con [from, to] (ms): id, app de origen, tipo, título, inicio, fin y si tiene ruta. */
+    @PluginMethod
+    public void readSessions(PluginCall call) {
+        Instant from = instant(call, "from"), to = instant(call, "to");
+        if (!checkRange(call, from, to)) return;
+        if (getPermissionState("exercise") != PermissionState.GRANTED) {
+            call.reject("no-permission");
+            return;
+        }
+        readAll(call, ExerciseSessionRecord.class, from, to, (list) -> {
+            JSArray arr = new JSArray();
+            for (ExerciseSessionRecord s : list) {
+                JSObject o = new JSObject();
+                o.put("id", s.getMetadata().getId());
+                o.put("origin", s.getMetadata().getDataOrigin().getPackageName());
+                o.put("type", s.getExerciseType());
+                o.put("title", s.getTitle() != null ? s.getTitle().toString() : null);
+                o.put("start", s.getStartTime().toEpochMilli());
+                o.put("end", s.getEndTime().toEpochMilli());
+                o.put("hasRoute", s.hasRoute());
+                arr.put(o);
+            }
+            JSObject ret = new JSObject();
+            ret.put("sessions", arr);
+            call.resolve(ret);
+        });
+    }
+
+    /** Pulso entre from y to (ms), aplanado como `[ms, lpm, ms, lpm, …]` (el mismo formato que HeartLogPlugin), ordenado por hora. */
+    @PluginMethod
+    public void readHeartRate(PluginCall call) {
+        Instant from = instant(call, "from"), to = instant(call, "to");
+        if (!checkRange(call, from, to)) return;
+        if (getPermissionState("heartRate") != PermissionState.GRANTED) {
+            call.reject("no-permission");
+            return;
+        }
+        readAll(call, HeartRateRecord.class, from, to, (list) -> {
+            List<long[]> samples = new ArrayList<>();
+            for (HeartRateRecord r : list) {
+                for (HeartRateRecord.HeartRateSample s : r.getSamples()) {
+                    Instant t = s.getTime();
+                    if (t.isBefore(from) || t.isAfter(to)) continue;
+                    samples.add(new long[] { t.toEpochMilli(), s.getBeatsPerMinute() });
+                }
+            }
+            samples.sort((a, b) -> Long.compare(a[0], b[0]));
+            JSArray arr = new JSArray();
+            for (long[] s : samples) {
+                arr.put(s[0]);
+                arr.put(s[1]);
+            }
+            JSObject ret = new JSObject();
+            ret.put("samples", arr);
+            call.resolve(ret);
+        });
+    }
+
+    private static JSObject routeObject(ExerciseRoute route) {
+        JSArray pts = new JSArray();
+        for (ExerciseRoute.Location l : route.getRouteLocations()) {
+            JSArray p = new JSArray();
+            p.put(l.getTime().toEpochMilli());
+            p.put((Object) l.getLatitude()); // put(double) declara JSONException; put(Object) no
+            p.put((Object) l.getLongitude());
+            p.put(l.getAltitude() != null ? (Object) l.getAltitude().getInMeters() : JSObject.NULL);
+            p.put(l.getHorizontalAccuracy() != null ? (Object) l.getHorizontalAccuracy().getInMeters() : JSObject.NULL);
+            pts.put(p);
+        }
+        JSObject ret = new JSObject();
+        ret.put("points", pts);
+        return ret;
+    }
+
+    /**
+     * La ruta de un entrenamiento (`id` de readSessions, y `start`/`end` en ms para encontrarlo): puntos `[ms, lat, lon, altura|null,
+     * precisión|null]`. Si la sesión no trae la ruta (es de otra app y no está el permiso de todas las rutas), muestra el cartel del sistema
+     * para aceptar esa ruta. `points` vacío = la persona no la aceptó o el entrenamiento no tiene ruta.
+     */
+    @PluginMethod
+    public void readRoute(PluginCall call) {
+        String id = call.getString("id");
+        Instant from = instant(call, "start"), to = instant(call, "end");
+        if (id == null || id.isEmpty()) {
+            call.reject("bad-id");
+            return;
+        }
+        if (!checkRange(call, from, to)) return;
+        if (getPermissionState("exercise") != PermissionState.GRANTED) {
+            call.reject("no-permission");
+            return;
+        }
+        readAll(call, ExerciseSessionRecord.class, from, to, (list) -> {
+            ExerciseSessionRecord found = null;
+            for (ExerciseSessionRecord s : list) if (id.equals(s.getMetadata().getId())) found = s;
+            if (found == null) {
+                call.reject("not-found");
+                return;
+            }
+            if (found.getRoute() != null) {
+                call.resolve(routeObject(found.getRoute()));
+                return;
+            }
+            if (!found.hasRoute()) {
+                call.resolve(routeObject(new ExerciseRoute(new ArrayList<>())));
+                return;
+            }
+            Intent i = new Intent(HealthConnectManager.ACTION_REQUEST_EXERCISE_ROUTE);
+            i.putExtra(HealthConnectManager.EXTRA_SESSION_ID, id);
+            getActivity().runOnUiThread(() -> startActivityForResult(call, i, "routeDone"));
+        });
+    }
+
+    @ActivityCallback
+    private void routeDone(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent data = result.getData();
+        ExerciseRoute route = null;
+        if (data != null) route = data.getParcelableExtra(HealthConnectManager.EXTRA_EXERCISE_ROUTE, ExerciseRoute.class);
+        JSObject ret = routeObject(route != null ? route : new ExerciseRoute(new ArrayList<>()));
+        ret.put("declined", route == null);
+        call.resolve(ret);
+    }
+}

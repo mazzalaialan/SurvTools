@@ -78,6 +78,18 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+        <!-- Health Connect (HealthLinkPlugin): en Android 14 el sistema no muestra el pedido de permisos si la app no declara esta pantalla de
+             «por qué pedimos estos datos». Abre la app; la explicación está en la propia pantalla que pide el acceso. -->
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
         <!-- Prueba de celular a celular (etapa 0): mantiene Nearby y el GPS andando con la app cerrada o la pantalla apagada. -->
         <service
             android:name=".NearbyProbeService"
@@ -129,4 +141,10 @@
          empezar la primera grabación a pie, no al abrir la app. El sensor no es obligatorio para instalar. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
+    <!-- Health Connect (HealthLinkPlugin, Android 14 o más nuevo): leer los entrenamientos, el pulso y la ruta que dejó un reloj (Mi Fitness, por
+         ejemplo), para sumarlos a una salida. Solo lectura; se piden al usarlo, no al abrir la app. READ_EXERCISE_ROUTES (todas las rutas) no
+         existe en Health Connect viejo: sin él, cada ruta se acepta en un cartel del sistema. -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
 </manifest>

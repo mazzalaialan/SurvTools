@@ -30,7 +30,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 8. **Navegación en un celular real:** INA en Rosario o Corrientes, focos de calor, ríos de Uruguay, push de crecida, descarga incremental. Detalle: «Hay que probar en un celular real».
 9. **Datos:** umbrales de calor y frío de burro, mula, pato, ganso y pavo (y de calor de llama y alpaca); caza de Mendoza y Formosa; zonas de Tucumán sin coordenadas; fotos de los frutos comestibles. Detalle: «Lista de pendientes revisada con el dueño».
 10. **Ideas de Navegación:** pronóstico de altura del INA, caudales, marea del estuario con viento y estación más cercana en el waypoint. Detalle: «Avance de Navegación».
-11. **Reloj Redmi Watch 5 Lite por Health Connect.** Datos ya guardados, no en vivo. Detalle: «Idea (2026-12-02, consulta del dueño».
+11. **Reloj por Health Connect:** etapa 1 hecha (plugin `HealthLink`, probado en el Motorola el 2026-12-07). Sigue la 2: traer pulso y ruta del reloj a una salida. Detalle: «Reloj por Health Connect».
 12. **Radio AM/FM (0.142.0):** falta probar ▶ en la APK con la pantalla apagada y en Brasil, y «Abrir la radio» en un teléfono con app de radio. SDR: solo cuando el dueño lo traiga. Detalle: `docs/investigaciones/radio-fm.md`.
 13. **Celular a celular sin señal** (`docs/investigaciones/celular-a-celular.md`): la etapa 0 (Nearby, `a24ca794`) **espera un segundo teléfono del dueño** (él avisa). Detalle en el histórico.
 14. **Lo decide el dueño o un tercero:** correos de permiso sin enviar; copia comercial (`VITE_COMMERCIAL=1`) nunca probada; abogado; texto en español de las releases. Detalle: «Sin hacer / ideas abiertas», «Riesgos que decidir».
