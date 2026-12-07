@@ -2,6 +2,16 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## RELEVO de la 0.149.0 (reemplazado al publicar la 0.150.0)
+
+- **Publicada la 0.149.0** (`0ab8c6f4`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.149.0/VikArg-0.149.0.apk (local: `app/release/VikArg-0.149.0.apk`). Sin aviso. Entró: sismos por magnitud, ozono y UV en toda América del Sur con el gráfico del agujero visto desde el polo, buscador del mapa (a) y calles y cruces por provincia (a2).
+- **Falta (0.149.0):** mirar `/api/ozone` y la corrida mensual de `trails-AR/CL.json`; ver en el celular buscador, calles y ozono (detalle en el histórico).
+- **Farmacias de turno (22), sin publicar** (`docs/investigaciones/farmacias-de-turno.md`): sin conexión Rosario y Hurlingham; 24 h de OSM. CABA: falta la planilla de turnos; pedida el 2026-12-06 (Ley 27.275, plazo ~2026-12-29). Otros pedidos sin enviar (`pedidos-farmacias.md`).
+- **Zonas peligrosas (18), sin publicar:** capa «Delitos» (CABA en hexágonos, BA Data, solo zonas con 2× el promedio o más) y capa «Barrios populares» en rojo, un paquete por país: AR (RENABAP, BA Data, OSM), CL (MINVU), UY (MVOT), BR por sector (IBGE, favelas 2022) y PE/PY/BO (solo OSM, poco). Mirar otro país en el mapa lee su paquete sin guardarlo. Detalle en `docs/investigaciones/zonas-peligrosas.md`. **Falta:** verlo en el celular; la e2e completa antes de publicar.
+- **Oleaje en Brasil, sin publicar** (`ee883f75`): franja del Oiapoque al Chuí, 79 puntos en una consulta. Avisos de la Marinha (CHM): detrás de Cloudflare, sin feed; falta un pedido formal (`docs/investigaciones/avisos-marinos-brasil.md`). Mareas de Brasil: 19 puertos (TICON-4); islas oceánicas con estación dibujadas (OSM, `710d1e11`) y nombres de estaciones en es/en/pt (`7c29d7c1`). Uruguay: pedido al SOHMA enviado el 2026-12-07, esperar respuesta (`docs/investigaciones/pedido-sohma.md`).
+- **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/e2e-results/`.
+
 ## Granja: apicultura (pedido del dueño, 2026-12-07)
 
 - **Pedido:** sumar la apicultura a la sección Granja. Sin analizar: qué entra (colmenas como animales del rebaño, revisiones, cosecha de miel al inventario, enfermedades como varroa y loque, calendario por zona, floración) y con qué fuentes (INTA, SENASA, Ministerio de Agricultura; licencia según `CLAUDE.md`).

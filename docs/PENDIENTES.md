@@ -2,15 +2,14 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-07, 0.149.0)
+## RELEVO (2026-12-07, 0.150.0)
 
-- **Publicada la 0.149.0** (`0ab8c6f4`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.149.0/VikArg-0.149.0.apk (local: `app/release/VikArg-0.149.0.apk`). Sin aviso. Entró: sismos por magnitud, ozono y UV en toda América del Sur con el gráfico del agujero visto desde el polo, buscador del mapa (a) y calles y cruces por provincia (a2).
-- **Falta (0.149.0):** mirar `/api/ozone` y la corrida mensual de `trails-AR/CL.json`; ver en el celular buscador, calles y ozono (detalle en el histórico).
-- **Farmacias de turno (22), sin publicar** (`docs/investigaciones/farmacias-de-turno.md`): sin conexión Rosario y Hurlingham; 24 h de OSM. CABA: falta la planilla de turnos; pedida el 2026-12-06 (Ley 27.275, plazo ~2026-12-29). Otros pedidos sin enviar (`pedidos-farmacias.md`).
-- **Zonas peligrosas (18), sin publicar:** capa «Delitos» (CABA en hexágonos, BA Data, solo zonas con 2× el promedio o más) y capa «Barrios populares» en rojo, un paquete por país: AR (RENABAP, BA Data, OSM), CL (MINVU), UY (MVOT), BR por sector (IBGE, favelas 2022) y PE/PY/BO (solo OSM, poco). Mirar otro país en el mapa lee su paquete sin guardarlo. Detalle en `docs/investigaciones/zonas-peligrosas.md`. **Falta:** verlo en el celular; la e2e completa antes de publicar.
-- **Oleaje en Brasil, sin publicar** (`ee883f75`): franja del Oiapoque al Chuí, 79 puntos en una consulta. Avisos de la Marinha (CHM): detrás de Cloudflare, sin feed; falta un pedido formal (`docs/investigaciones/avisos-marinos-brasil.md`). Mareas de Brasil: 19 puertos (TICON-4); islas oceánicas con estación dibujadas (OSM, `710d1e11`) y nombres de estaciones en es/en/pt (`7c29d7c1`). Uruguay: pedido al SOHMA enviado el 2026-12-07, esperar respuesta (`docs/investigaciones/pedido-sohma.md`).
+- **Publicada la 0.150.0** (`cef1616d`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.150.0/VikArg-0.150.0.apk (instalada en el Motorola). Sin aviso. Pruebas: app 1469, servidor 397, e2e 216 (3 fallas por carga que pasaron solas). Producción sana (`cyano-pba` caída desde el 2026-12-05). Entró: zonas peligrosas (18), farmacias de turno (22), oleaje y mareas de Brasil (con islas y nombres por idioma).
+- **Falta verlo en el celular:** zonas peligrosas, farmacias, oleaje en Brasil; de la 0.149.0, buscador, calles y ozono. Mirar `/api/ozone` y la corrida mensual de `trails-*` y `geo-*`.
+- **Sin publicar, punto 20 (b)** (`9ac73a7c`): el buscador encuentra cerros, volcanes, pasos, glaciares y lagos de AR y CL (OSM, `geo-AR/CL.json`), y calles y cruces tienen el botón «todo». Falta la e2e completa. **Siguen los demás países** (puntos 19 y 20): pasos en `docs/investigaciones/buscador-geografia.md`.
+- **Pedidos en espera:** SOHMA (Uruguay, enviado el 2026-12-07), farmacias de CABA (plazo ~2026-12-29); sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`) y farmacias (`pedidos-farmacias.md`).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
-- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Sacar antes las capturas de `app/e2e-results/`.
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` de `app/` (no tiene que haber archivos sin seguimiento).
 
 ## Abiertos (lista numerada para elegir)
 
@@ -36,7 +35,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0). Siguen humo, crecida y calidad del aire. Detalle en el histórico.
 18. **Zonas peligrosas** (`docs/investigaciones/zonas-peligrosas.md`): siguen la etapa 1 (Argentina por departamento, SNIC), 2 (Uruguay), 3 (Rio), 4 (Chile) y los pedidos formales. Detalle en el histórico.
 19. **Senderos sin conexión** (`docs/investigaciones/senderos.md`): etapa 1 publicada (AR y CL). Faltan los demás países y verlo en el celular. Detalle en el histórico.
-20. **Buscador en el mapa sin conexión**: etapas (a) y (a2, calles y cruces de AR y CL por provincia) hechas. Sigue (b): cerros, lagos, glaciares y pasos. Detalle: «Buscador del mapa: medidas».
+20. **Buscador en el mapa sin conexión**: (a), (a2) y (b, cerros, pasos, glaciares y lagos de AR y CL) hechas. Siguen los demás países (`docs/investigaciones/buscador-geografia.md`).
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar). Iría en Radio. Detalle en el histórico.
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
