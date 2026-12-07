@@ -2,12 +2,12 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-07, 0.151.0 + lote sin publicar)
+## RELEVO (2026-12-07, 0.152.0)
 
-- **Publicada la 0.151.0** (`eacac7cd`), APK instalada en el Motorola. Pruebas: app 1479, servidor 397, e2e 219. Entró: cerros, lagos, glaciares y pasos en el buscador, senderos de todos los países, calles de UY, PY, BO, PE y BR por estado (copiadas a `deploy/data-packs`; el servidor las sirve) y botón «todo» con su peso.
-- **Sin publicar** (`d20cf251`, `13c5ba4f`, `8795a619`): pasos oficiales de todas las fronteras (`passes-AR/CL/BR/PE/PY.json`, `PASS_FILES` en `packAreas.ts`) y estado en vivo de los de Argentina (`GET /api/passes/status`, «Abierto/Cerrado ahora» con conexión). Pruebas: app 1481, servidor 400, e2e del buscador. **Falta la e2e completa y publicar la 0.152.0.**
-- **Falta verlo en el celular:** 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
-- **Respaldo a Google Drive:** `server/src/backup/backup.sh` (`docs/SERVIDOR.md`); clave en `~/.config/vikarg-backup/restic-pass` (el dueño tiene copia). Primera copia lanzada por el dueño el 2026-12-07 14:15. Falta: confirmar que terminó (`backup.log`), cron diario a las 3 (línea en SERVIDOR.md; lo agrega el dueño), probar restaurar y crear un client_id propio de Drive (el compartido de rclone se retira).
+- **Publicada la 0.152.0** (`5568227e`): pasos oficiales de todas las fronteras en el buscador (`passes-AR/CL/BR/PE/PY.json`, `PASS_FILES` en `packAreas.ts`) y estado en vivo de los de Argentina (`GET /api/passes/status`, «Abierto/Cerrado ahora» con conexión). Pruebas: app 1481, servidor 400, e2e 218 (+3 saltadas); `maps.spec.ts:1037` (barrios populares de Chile) falló por carga al final de la suite y pasó sola. Release y APK subidas, APK instalada en el Motorola. **Falta actualizar producción** (`~/vikarg`: `git pull --ff-only` y después `docker compose up -d --build` en `deploy/`): el clasificador de permisos se lo negó al publicador; hasta entonces `/api/passes/status` no existe en el servidor.
+- **0.151.0** (`eacac7cd`): cerros, lagos, glaciares y pasos en el buscador, senderos de todos los países, calles de UY, PY, BO, PE y BR por estado y botón «todo». El detalle pasa al histórico cuando haga falta espacio.
+- **Falta verlo en el celular:** 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
+- **Respaldo a Google Drive:** `server/src/backup/backup.sh` (`docs/SERVIDOR.md`); clave en `~/.config/vikarg-backup/restic-pass` (el dueño tiene copia). **Las dos corridas del 2026-12-07 fallaron** (`RATE_LIMIT_EXCEEDED` de Drive y después un 500: «unable to save snapshot»); quedaron 870 MB subidos sin ninguna copia restaurable. Primero: client_id propio de Drive (lo crea el dueño); después relanzar, cron diario a las 3 y probar restaurar.
 - **País nuevo:** ahora suma senderos, `geo`, calles por región y pasos oficiales: lista en `docs/PAISES-E-IDIOMAS.md` §A.
 - **Pedidos en espera:** SOHMA (Uruguay, enviado el 2026-12-07), farmacias de CABA (plazo ~2026-12-29); sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`) y farmacias (`pedidos-farmacias.md`).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
@@ -36,7 +36,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 16. **Ozono y UV** (`docs/investigaciones/ozono.md`): publicado en la 0.148.0 (CAMS). Falta: verlo en el celular, confirmar la redacción del crédito de Copernicus y, opcional, el aviso push (etapa 5).
 17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0). Siguen humo, crecida y calidad del aire. Detalle en el histórico.
 18. **Zonas peligrosas** (`docs/investigaciones/zonas-peligrosas.md`): siguen la etapa 1 (Argentina por departamento, SNIC), 2 (Uruguay), 3 (Rio), 4 (Chile) y los pedidos formales. Detalle en el histórico.
-19. **Senderos y buscador (puntos 19 y 20):** publicados (0.151.0) y pasos oficiales de todas las fronteras sin publicar (ver RELEVO). Falta verlo en el celular; opcional, achicar los senderos de Perú (8,8 MB) y sumar los pasos fluviales de Paraguay con Brasil.
+19. **Senderos y buscador (puntos 19 y 20):** publicados (0.151.0) y pasos oficiales de todas las fronteras publicados (0.152.0). Falta verlo en el celular; opcional, achicar los senderos de Perú (8,8 MB) y sumar los pasos fluviales de Paraguay con Brasil.
 20. *(unido al 19)*
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar). Iría en Radio. Detalle en el histórico.
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
