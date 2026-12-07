@@ -256,7 +256,7 @@ function ensureCrimeLayers(map: MlMap, c: MapColors, p: Props) {
 }
 
 /**
- * Barrios populares: borde punteado y relleno muy suave en el color de información (no el de aviso: el lugar no es un peligro en sí),
+ * Barrios populares: borde punteado y relleno en rojo (el color de peligro del tema; pedido del dueño, 2026-12-07),
  * con el nombre de cerca. Va encima de los delitos para que se vea el contorno dentro de una zona pintada.
  */
 export const POPULAR_LAYERS = ['popular-fill', 'popular-line', 'popular-names'];
@@ -264,8 +264,8 @@ function ensurePopularLayers(map: MlMap, c: MapColors, p: Props) {
   if (!p.layers.popular || !p.popular || map.getLayer('popular-fill')) return;
   if (!map.getSource('popular')) map.addSource('popular', { type: 'geojson', data: p.popular, tolerance: 0.5 });
   const before = map.getLayer('building') ? 'building' : undefined;
-  map.addLayer({ id: 'popular-fill', type: 'fill', source: 'popular', minzoom: 9, paint: { 'fill-color': c.info, 'fill-opacity': 0.22 } }, before);
-  map.addLayer({ id: 'popular-line', type: 'line', source: 'popular', minzoom: 9, paint: { 'line-color': c.info, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.6, 15, 2.8], 'line-dasharray': [2, 1] } }, before);
+  map.addLayer({ id: 'popular-fill', type: 'fill', source: 'popular', minzoom: 9, paint: { 'fill-color': c.danger, 'fill-opacity': 0.25 } }, before);
+  map.addLayer({ id: 'popular-line', type: 'line', source: 'popular', minzoom: 9, paint: { 'line-color': c.danger, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.6, 15, 2.8], 'line-dasharray': [2, 1] } }, before);
   map.addLayer({
     id: 'popular-names',
     type: 'symbol',
