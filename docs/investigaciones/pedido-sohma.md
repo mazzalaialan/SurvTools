@@ -1,6 +1,6 @@
 # Pedido al SOHMA (Uruguay): mareas
 
-Borrador del 2026-12-07, **sin enviar**. Destino: `sohma@armada.mil.uy` (página de contacto oficial, https://sohma.armada.mil.uy/index.php/contacto, consultada el 2026-12-07; teléfono +598 2309 3775). Se manda desde `contacto.vikarg@gmail.com`.
+Borrador del 2026-12-07, **enviado el 2026-12-07** por el dueño. Sin respuesta todavía. Destino: `sohma@armada.mil.uy` (página de contacto oficial, https://sohma.armada.mil.uy/index.php/contacto, consultada el 2026-12-07; teléfono +598 2309 3775). Se manda desde `contacto.vikarg@gmail.com`.
 
 Contexto: la app ya usa las Tablas de Marea 2026 del SOHMA (Montevideo, Colonia, Punta del Este, La Paloma), sacadas de sus PDF públicos, sin licencia declarada y con la cita (`tools/tide-data/official.mjs`, fuente `sohma`). Uruguay no tiene estaciones en TICON-4 ni mareógrafo en el IOC, así que sin el SOHMA no hay marea calculada para ningún año que no sea el de la tabla publicada.
 
