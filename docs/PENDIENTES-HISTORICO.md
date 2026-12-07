@@ -2,6 +2,13 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+
+## Sacado de PENDIENTES el 2026-12-07 (puntos 19 y 20)
+
+19. **Senderos sin conexión:** todos los países publicados (0.151.0). Falta verlo en el celular; opcional, achicar Perú (8,8 MB).
+20. **Buscador en el mapa sin conexión:** publicado (0.151.0). Sin publicar: pasos oficiales de todas las fronteras (Chile, Brasil, Perú y Paraguay con los demás) y estado en vivo de los de Argentina (`docs/investigaciones/buscador-geografia.md`).
+- Pasos oficiales sumados el 2026-12-07: Argentina (Ministerio de Seguridad, 155, con estado en vivo), Chile con Perú y Bolivia (Unidad de Pasos Fronterizos, 5), Brasil (Receita Federal, 19), Perú (Migraciones, 6) y Paraguay con Bolivia (Migraciones, Infante Rivarola). Detalle en `docs/investigaciones/buscador-geografia.md` y FUENTES-DE-DATOS.
+
 ## RELEVO de la 0.149.0 (reemplazado al publicar la 0.150.0)
 
 - **Publicada la 0.149.0** (`0ab8c6f4`), con APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.149.0/VikArg-0.149.0.apk (local: `app/release/VikArg-0.149.0.apk`). Sin aviso. Entró: sismos por magnitud, ozono y UV en toda América del Sur con el gráfico del agujero visto desde el polo, buscador del mapa (a) y calles y cruces por provincia (a2).

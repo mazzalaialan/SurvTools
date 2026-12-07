@@ -34,15 +34,20 @@ Hoy hay cinco países (AR, CL, UY, BO, PE) y el código los repite en estos siti
 | `tools/services-data/build.mjs` | `COUNTRIES` y `MIN_FUEL.XX` (mínimo de surtidores para dar el dato por bueno); genera `pharmacy/fuel/atm/vet/repair/tyres/shelter/water/aed/nautical-XX.json` desde OpenStreetMap (hoy vía Overpass; la idea pendiente es Geofabrik) |
 | `tools/emergency-data/parks-*.mjs` | parques: solo con fuente que permita redistribuir (**WDPA/Protected Planet no**: prohíbe redistribuir en mapas web y apps) |
 | `tools/tide-data`, `tools/river-data` | mareógrafos y estaciones de ríos del país, si existen |
+| `tools/osm-index/countries.sh` (y `brazil.sh` si va por sectores) | senderos (`trails-XX.json`, `trails.mjs`) y cerros, volcanes, pasos, glaciares y lagos del buscador (`geo-XX.json`, `features.mjs`), recortados por la frontera de OSM desde el extracto de Sudamérica. Sumar el país a la lista de la herramienta y a `PACK_AREAS` / `areasOf` (`app/src/modules/maps/packAreas.ts`). Medidas y pasos: `docs/investigaciones/buscador-geografia.md` y `senderos.md` |
+| `tools/osm-index/streets.sh` y `regions.mjs` | calles y cruces por provincia o región (`streets-XX.json` con la lista y `streets-XX-<ISO 3166-2>.json` cada una): las arma el servidor, **no vienen con la app**. Revisar los nombres de las regiones en `regions.mjs` (idioma oficial, sin «Departamento de»). Sumar el país a `STREET_COUNTRIES` (`app/src/modules/maps/streets.ts`) |
+| `tools/emergency-data/passes-*.mjs` | pasos internacionales oficiales que OSM no marca como paso (`passes-XX.json`, formato de `geo-XX.json`): buscar la lista del organismo de migraciones o aduana del país (con licencia y fecha), ubicar cada paso (aduana en OSM o punto medio entre las ciudades gemelas, controlando la distancia) y sumarlo a `PASS_FILES` (`packAreas.ts`) con los países que lo bajan. Si el organismo publica el estado en vivo (como Argentina), va por una ruta del servidor como `routes/passes.ts` |
 | `npm run data-sizes` | regenerar `data-sizes.json` e `index.json` (una prueba avisa si quedó viejo) |
 
 ### A3. Servidor
 - `server/src/routes/data.ts`: `SERVICE_COUNTRIES` y la lista de archivos que sirve (`XX.json`, `parks-XX.json`).
 - `server/src/data/update-data.sh`: un `step` por archivo y el `for cc in …` de los servicios.
+- `server/src/routes/data.ts`: `STREET_REGIONS` con los códigos ISO 3166-2 de sus regiones; los `trails-`/`geo-` salen de `SERVICE_COUNTRIES`. `update-data.sh` y `server/src/maps/update-maps.sh`: sumar el país a los `for` de senderos, `geo` y calles. Las calles se generan con el extracto (~3 h de procesador) y se copian a `deploy/data-packs` al publicar.
 - Ríos, alertas o lluvia propios del país: carpeta nueva en `server/src/` (ejemplo: `rivers/bo.ts` para el PDF de Bolivia) con su ruta, caché de «último bueno» y pruebas con la respuesta real guardada como fixture. **Migraciones:** solo al final de `db.ts`.
 
 ### A4. Pruebas y documentación
 - Pruebas que listan países: `country.test.ts`, `countryDetector.test.ts`, `countryDownload.test.ts`, `borders.test.ts`, `services.test.ts`, `parks.test.ts`, `garden.test.ts`, `tides.test.ts` y el e2e `country-detect.spec.ts` (agregar un caso con la zona horaria del país).
+- Paquetes reales en pruebas: `geoFeatures.test.ts` (un cerro, un lago y un paso del país), `packAreas.test.ts`, `server/test/data.test.ts` (los archivos que sirve).
 - `docs/FUENTES-DE-DATOS.md`: qué se probó, qué sirve y qué no, con fuente, licencia y fecha.
 - Catálogo de licencias (`legal`/pantalla de licencias): cada fuente nueva con su licencia; las «derechos reservados» o «no comercial» llevan el interruptor de la copia comercial.
 - `docs/PENDIENTES.md` y esta guía.
