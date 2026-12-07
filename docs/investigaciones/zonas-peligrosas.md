@@ -185,6 +185,15 @@ Se bajan por país a pedido (como los demás paquetes), no se incluyen en la ins
 - **Ajuste del dueño (2026-12-07):** no le interesa ver toda la Ciudad sino dónde no meterse: el mapa pinta **solo los hexágonos con 2 veces el promedio por km² o más** (unos 100 de 850 por grupo; `CRIME_MIN_LEVEL` en `crime.ts`) y el resto queda sin pintar.
 - **Provincia de Buenos Aires:** el SNIC llega solo hasta el partido (Tres de Febrero, Morón); no hay datos abiertos con coordenadas, así que Fuerte Apache (Ciudadela) o Carlos Gardel (El Palomar) no se verían. Haría falta un pedido por acceso a la información al Ministerio de Seguridad bonaerense (etapa 7).
 
+## Barrios populares (villas y asentamientos): fuentes, consultadas el 2026-12-07
+
+Pedido del dueño: ver las villas marcadas para no meterse. Propuesta: una capa aparte, con el **nombre y la clasificación oficiales**, sin rotularlas como «peligrosas» (lo que es peligroso lo dice la capa de delitos).
+
+- **RENABAP** (Registro Nacional de Barrios Populares, Secretaría de Integración Socio Urbana), `https://datos.gob.ar/dataset/habitat-registro-nacional-barrios-populares` (id `registro-nacional-de-barrios-populares`). **Licencia: Creative Commons Attribution.** GeoJSON de todo el país, corte 2023-12-05: `https://archivo.infraestructura.gob.ar/dataset/ssisu/20231205_info_publica.geojson` (9,4 MB, 6.467 polígonos; 2.065 en la provincia de Buenos Aires). Campos útiles: `nombre_barrio`, `clasificacion_barrio` (Villa / Asentamiento), `provincia`, `departamento`, `localidad`; trae además servicios (agua, cloacas, luz) y cantidad de familias, que **no** se usarían. Está la Padre Mugica (ex 31 y 31 bis), la 21-24, la Padre Ricciardelli (ex 1-11-14), la Rodrigo Bueno; en Tres de Febrero y Morón, 30 barrios (La Favela, Paredón, Matienzo, Maldonado, Ángela Dorrego…). **No están Fuerte Apache (Ciudadela) ni Carlos Gardel (El Palomar):** son conjuntos habitacionales, no barrios populares.
+- **BA Data «Barrios populares»** (Ministerio de Desarrollo Humano y Hábitat de la Ciudad), `https://data.buenosaires.gob.ar/dataset/barrios-populares`, **CC-BY-2.5-AR**, actualizado el 2026-12-02. GeoJSON de 132 polígonos (250 KB): villas, asentamientos, núcleos habitacionales transitorios, **conjuntos habitacionales** y barrios municipales. Más nuevo y más completo que el RENABAP para la Ciudad.
+- **Conjuntos habitacionales del conurbano** (Fuerte Apache, Carlos Gardel): no figuran en el RENABAP. Fuente posible: OpenStreetMap (ODbL), que ya usa la app; **sin verificar** que estén cargados con su contorno.
+- **Peso sin conexión:** CABA ~0,1 MB; el RENABAP de todo el país, simplificado y solo con nombre y clase, estimado en 1 a 2 MB (sin medir).
+
 ## Etapas propuestas
 
 Horas aproximadas por etapa (incluye herramienta de construcción en `tools/country-data`, paquete, capa de mapa, ficha, textos en es/en, créditos en `docs/FUENTES-DE-DATOS.md`, pruebas; la e2e queda para el final del lote).
