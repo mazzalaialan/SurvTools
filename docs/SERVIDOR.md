@@ -169,4 +169,10 @@ restic -o rclone.program=$HOME/.local/bin/rclone snapshots
 restic -o rclone.program=$HOME/.local/bin/rclone restore latest --target /tmp/restaurado
 ```
 
-El `client_id` compartido de rclone para Drive se retira durante 2026: si el respaldo empieza a fallar por autorización, crear uno propio (https://rclone.org/drive/#making-your-own-client-id) y volver a correr `rclone config reconnect gdrive:`.
+Corre todos los días a las 3 con cron (`flock` evita que arranque si el anterior sigue):
+
+```
+0 3 * * * flock -n $HOME/.config/vikarg-backup/.lock sh $HOME/vikarg/server/src/backup/backup.sh $HOME/vikarg-fishing-work $HOME/vikarg-library $HOME/EAAM
+```
+
+**client_id propio de Drive (desde el 2026-12-07):** con el compartido de rclone, Drive cortaba por límite de pedidos (`RATE_LIMIT_EXCEEDED`) y el respaldo no llegaba a guardar la copia. Se creó uno propio en Google Cloud (proyecto «vikarg-backup», Google Drive API habilitada, app **publicada en producción** para que el permiso no venza a los 7 días, cliente «App de escritorio») y se cargó con `rclone config update gdrive client_id … client_secret …` (pide autorizar en el navegador de esta máquina). Si vuelve a fallar por autorización: `rclone config reconnect gdrive:`.
