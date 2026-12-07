@@ -7,7 +7,7 @@
 - **Publicada la 0.153.0** (`0171431b`, release, APK y producción): alertas nuevas, etapas 3, 4 y 5.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
 - **Alertas nuevas, etapas 3, 4 y 5:** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos. 5: boletín de tsunami vigente del PTWC en el mapa con la capa de sismos (`GET /api/tsunami`).
-- **⚠ `docs/SERVIDOR.md` perdió ~300 líneas en `3c2e4bf9`** (avisos, seguridad, mudanza, FCM, tsunami, SWPC, Open-Meteo propio…), al parecer sin querer: recuperarlas de `3c2e4bf9^` en una sesión aparte.
+- **`docs/SERVIDOR.md` recuperado** (`3c2e4bf9` lo había recortado sin querer): contrastado con `server/` y con GloFAS y aire.
 - **Falta verlo en el celular:** 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
 - **Respaldo a Google Drive:** `server/src/backup/backup.sh` (cron diario a las 3, clave en `~/.config/vikarg-backup/restic-pass`); primera copia completa y restauración probada el 2026-12-07.
 - **País nuevo:** ahora suma senderos, `geo`, calles por región y pasos oficiales: lista en `docs/PAISES-E-IDIOMAS.md` §A.
