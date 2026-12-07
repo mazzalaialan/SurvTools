@@ -26,6 +26,8 @@ Sismos chicos del IGP: **no** (no interesan). Erupciones y terremotos **ya se av
 
 **Etapa 4 hecha (2026-12-07): calidad del aire y humo (PM2.5 de CAMS por Open-Meteo), aviso push** desde 55,5 µg/m³ de promedio en 24 h. El dueño aceptó avisar el humo con el PM2.5 (2026-12-07). Sigue, opcional, el boletín de tsunami en el mapa.
 
+**Etapa 5 hecha (2026-12-07): boletín de tsunami vigente del PTWC en el mapa**, con la capa de sismos (`GET /api/tsunami`; aviso arriba del mapa, epicentro y llegadas estimadas tocables, también sin conexión). Con esto terminan las etapas del plan.
+
 **Etapa 3 hecha (2026-12-07): crecida pronosticada (GloFAS por Open-Meteo Flood), aviso push** desde la crecida de 5 años, en los lugares sin estación oficial cerca. Detalle en `docs/FUENTES-DE-DATOS.md`. Sigue la calidad del aire.
 
 Las fuentes que ya teníamos no se repiten acá: alertas CAP del SMN, la DMC, INUMET e INMET, SENAMHI Bolivia, SIGMET, USGS, GDACS, volcanes, rayos, radar, focos de calor, ríos, mareas, oleaje, cianobacterias, bacterias fecales, dengue y marea roja de Chubut. El ozono y el UV están en `ozono.md`.

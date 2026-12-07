@@ -298,6 +298,7 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Formato real:** el CAP de cada mensaje no sirve (en el primer mensaje del sismo de Panamá del 2026-10-09 nombraba solo a Colombia; el texto, a nueve países), así que se lee el texto: sección «TSUNAMI THREAT FORECAST» (países por altura de ola), parámetros del sismo y la tabla de llegadas estimadas. Lo de menos de 0,3 m no es amenaza. Muestras en `server/test/fixtures/ptwc-*.sample.*` (los cuatro mensajes de Panamá y un feed con un aviso para Guam).
 - **Es un boletín para las autoridades nacionales:** el aviso de la app es informativo, no oficial. El SHOA y el SNAM (Chile) tienen captcha y el SHN no publica boletines.
 - **Costas:** Natural Earth 1:50 m (dominio público), por `tools/geo-data/tsunami-coasts.mjs`.
+- **En el mapa (desde el 2026-12-07):** el servidor guarda el último mensaje de cada evento (en `settings`, clave `tsunami:ptwc`; se lee aunque no haya lugares con aviso) y lo da en `GET /api/tsunami` mientras no sea el final y tenga menos de un día (`server/src/tsunami/routes.ts`). La app lo muestra con la capa de sismos: aviso arriba del mapa, el epicentro con ondas del color de la amenaza más alta y las llegadas estimadas de los países amenazados, tocables (`app/src/modules/weathermap/tsunami.ts`); queda guardado para verlo sin conexión mientras siga vigente.
 
 ## Focos de calor (NASA FIRMS)
 

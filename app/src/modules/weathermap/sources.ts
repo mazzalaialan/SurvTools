@@ -1,5 +1,6 @@
 import { strFromU8, strToU8 } from 'fflate';
 import type { OzoneCache } from './ozone';
+import type { TsunamiBulletin } from './tsunami';
 import { blobStore } from '@/core/db/repository';
 import type { Size, View } from './projection';
 import { viewBBox } from './projection';
@@ -554,6 +555,8 @@ export async function fetchZoneWeather(base: string, points: ZonePoint[]): Promi
 
 export interface MapCache {
   quakes?: { fetchedAt: string; items: Quake[] };
+  /** Boletines de tsunami del PTWC (servidor propio), para verlos sin conexión mientras sigan vigentes. */
+  tsunami?: { fetchedAt: string; items: TsunamiBulletin[] };
   official?: { fetchedAt: string; items: OfficialAlert[]; volcanoes?: VolcanoAlert[] };
   hazards?: { fetchedAt: string; items: Hazard[] };
   zones?: { fetchedAt: string; items: ZoneWeather[] };

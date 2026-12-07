@@ -2438,6 +2438,11 @@ a.module-card:active {
 .wmap-swatch-satRain { background: linear-gradient(90deg, #78c8ff, #288cf0, #1ebe50, #fadc28, #fa8c14, #e61e1e); }
 .wmap-swatch-radar { background: linear-gradient(90deg, #88ddee, #0099cc, #0077aa, #ffee00, #ff4400); }
 .wmap-swatch-quake { border-radius: 50%; background: linear-gradient(90deg, var(--scale-6), var(--scale-5), var(--scale-4), var(--scale-3)); }
+.wmap-swatch-tsunami { border-radius: 50%; background: transparent; border: 3px double var(--scale-5); }
+/* Boletín de tsunami vigente (PTWC): aviso arriba del mapa, del color de la amenaza más alta; se toca para ver la ficha. */
+.wmap-tsunami { display: block; width: 100%; text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--scale-4); border-radius: 8px; padding: 0.6rem 0.8rem; cursor: pointer; }
+.wmap-tsunami-2 { border-left-color: var(--scale-5); }
+.wmap-tsunami-3 { border-left-color: var(--scale-6); }
 .wmap-swatch-volcano { width: 0; height: 0; border-radius: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 11px solid var(--scale-5); background: none; }
 .wmap-swatch-fire { display: none; }
 .wmap-swatch-rings { border-radius: 50%; background: transparent; border: 2px solid var(--accent); }

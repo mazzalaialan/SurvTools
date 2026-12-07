@@ -542,9 +542,15 @@ export interface TsunamiPush {
 /** «EL SALVADOR» → «El Salvador» (los nombres del boletín vienen en mayúsculas y en inglés). */
 const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase());
 
+/** Nombre de un país o lugar del boletín del PTWC en el idioma de la app («PERU» → «Perú»); también lo usa el mapa. */
+export function tsunamiPlaceName(s: string, lang: string): string {
+  const tx = TEXT[(['es', 'en', 'pt'].includes(lang) ? lang : 'es') as Lang];
+  return tx.countries[s.trim()] ?? titleCase(s.trim());
+}
+
 export function tsunamiNotification(t: TsunamiPush, lang: Lang, now = Date.now()): { title: string; body: string } {
   const tx = TEXT[lang];
-  const name = (s: string) => tx.countries[s.trim()] ?? titleCase(s.trim());
+  const name = (s: string) => tsunamiPlaceName(s, lang);
   const place = t.label ?? tx.here;
   const where = name(t.location);
   if (t.ended) return { title: `${tx.tsunamiEnded} · ${place}`, body: tx.tsunamiEndedBody(where) };

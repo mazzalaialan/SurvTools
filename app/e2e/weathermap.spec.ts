@@ -9,6 +9,8 @@ test.beforeEach(async ({ context }) => {
   await context.route(/\/api\/om\//, (route) => route.fulfill({ status: 404, json: { error: 'sin copia propia' } }));
   // Alertas biológicas (prendidas por defecto): sin puntos, salvo en la prueba que las simula; así no se pide el servidor real.
   await context.route(/\/api\/cyano$/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { pba: null, montevideo: null } }));
+  // Tsunami (PTWC, servidor propio, con la capa de sismos): sin boletín, salvo en la prueba que lo simula.
+  await context.route(/\/api\/tsunami$/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { fetchedAt: new Date().toISOString(), bulletins: [] } }));
 });
 
 const PASSWORD = 'prueba-segura-123';
@@ -995,3 +997,43 @@ test('mapa de tiempo: capa de ozono y UV (CAMS, servidor propio) con el día, la
   await expect(page.getByTestId('ozone-hole-chart').locator('image')).toHaveAttribute('href', /^data:image\/png/);
   await context.setOffline(false);
 });
+
+test('mapa de tiempo: boletín de tsunami vigente del PTWC con la capa de sismos (aviso arriba, epicentro y llegada tocables), también sin conexión', async ({ page, context }, testInfo) => {
+  // El mensaje 2 real del sismo de Panamá del 2026-10-09 (Panamá de 1 a 3 m, Ecuador de 0,3 a 1 m), corrido a la hora de ahora.
+  const sample = JSON.parse(readFileSync(new URL('../src/modules/weathermap/fixtures/ptwc-panama-2026-10-09.sample.json', import.meta.url), 'utf8')) as { bulletins: { issuedAt: number; etas: { at: number; region: string }[] }[] };
+  const m2 = sample.bulletins[1]!;
+  const shift = Date.now() - 3_600_000 - m2.issuedAt;
+  const bulletin = { ...m2, issuedAt: m2.issuedAt + shift, etas: m2.etas.map((e) => ({ ...e, at: e.at + shift })) };
+  await mockSources(page);
+  await context.route(/\/api\/tsunami$/, (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { fetchedAt: new Date().toISOString(), bulletins: [bulletin] } }));
+  await setup(page);
+  await page.goto('/#/weather/map');
+  await expect(page.getByRole('button', { name: 'Sismos' })).toHaveAttribute('aria-pressed', 'true');
+  const banner = page.getByTestId('tsunami-banner');
+  await expect(banner).toContainText('Boletín de tsunami vigente del PTWC: Panamá, Ecuador.');
+  await expect(page.locator('.wmap-legend')).toContainText('Tsunami (PTWC)');
+  // Tocarlo abre la ficha y centra el mapa en el epicentro (fuera de la vista inicial, que mira a la Argentina).
+  await banner.click();
+  const card = page.getByTestId('map-feature');
+  await expect(card).toContainText('Boletín de tsunami del PTWC (n.º 2)');
+  await expect(card).toContainText('Sismo de magnitud 7,6 en Panamá');
+  await expect(card).toContainText('Panamá: olas de 1 a 3 m');
+  await expect(card).toContainText('Ecuador: olas de 0,3 a 1 m');
+  await expect(card).toContainText('Informativo, no oficial');
+  await expect(card.getByRole('link', { name: 'Más información' })).toHaveAttribute('href', /tsunami\.gov\/events\/PHEB\/2026\/10\/09\/26282000\/2\/WEPA40/);
+  const map = page.getByTestId('weather-map');
+  await map.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(700);
+  await testInfo.attach('tsunami', { body: await map.screenshot(), contentType: 'image/png' });
+  // Tocar el epicentro (el centro del mapa) también abre la ficha del boletín.
+  const box = (await map.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(card).toContainText('Boletín de tsunami del PTWC (n.º 2)');
+  // Sin conexión: el boletín guardado sigue en el mapa mientras esté vigente.
+  await context.setOffline(true);
+  await page.goto('/#/weather');
+  await page.goto('/#/weather/map');
+  await expect(page.getByTestId('tsunami-banner')).toContainText('Panamá, Ecuador');
+  await context.setOffline(false);
+});
+

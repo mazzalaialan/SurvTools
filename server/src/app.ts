@@ -1,4 +1,5 @@
 import { redTideRoutes } from './redtide/chubut.ts';
+import { tsunamiRoutes } from './tsunami/routes.ts';
 import { cyanoRoutes } from './cyano/pba.ts';
 import { fecalRoutes } from './fecal/routes.ts';
 import { vectorRoutes } from './vectors/routes.ts';
@@ -84,6 +85,7 @@ export async function buildApp(
   radarRoutes(app, radar.store, config.radarSinarame, { store: radar.store });
   mapRoutes(app, maps, config);
   redTideRoutes(app, db);
+  tsunamiRoutes(app, db);
   cyanoRoutes(app, db);
   fecalRoutes(app, db);
   vectorRoutes(app, db);

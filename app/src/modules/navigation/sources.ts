@@ -212,7 +212,7 @@ export const NAV_SOURCES: NavSource[] = [
   {
     id: 'ptwc',
     name: 'PTWC — Centro de Alerta de Tsunamis del Pacífico (NOAA/NWS)',
-    provides: 'Boletines de amenaza de tsunami para el Pacífico (países amenazados, altura de ola prevista y llegadas estimadas), leídos por el servidor cada 5 minutos para avisar a los lugares cerca de la costa de Chile, Perú, Ecuador y Colombia',
+    provides: 'Boletines de amenaza de tsunami para el Pacífico (países amenazados, altura de ola prevista y llegadas estimadas), leídos por el servidor cada 5 minutos para avisar a los lugares cerca de la costa de Chile, Perú, Ecuador y Colombia y para mostrar el boletín vigente en el mapa (con la capa de sismos)',
     license: 'open',
     licenseText: 'Producto del Gobierno de EE. UU. (dominio público); se cita la fuente. Son boletines para las autoridades nacionales: el aviso de la app es informativo, no oficial',
     url: 'https://www.tsunami.gov/',

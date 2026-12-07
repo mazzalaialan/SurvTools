@@ -13,6 +13,7 @@ import { clusterFires, fireCellDegrees, fireLevel, type FireCell, type FireInpe,
 import { waveSegments, type WaveSpot } from './waveGrid';
 import { fitBounds, homeBounds, pan, project, unproject, zoomAt, type Size, type View } from './projection';
 import { readyImage } from './images';
+import { etaLevel, threatenedEtas, tsunamiMaxLevel, type TsunamiBulletin, type TsunamiEta, type TsunamiLevel } from './tsunami';
 import { alertCovers, type Flash, type Hazard, type HazardLevel, type OfficialAlert, type OfficialSeverity, type VolcanoAlert, volcanoAlertAt, type Quake, type ZoneWeather } from './sources';
 
 /** Imagen georreferenciada (satélite, tesela de radar, focos de calor), en metros Mercator. */
@@ -48,6 +49,8 @@ export interface FireSpot {
 
 export type MapFeature =
   | { kind: 'quake'; item: Quake }
+  | { kind: 'tsunami'; item: TsunamiBulletin }
+  | { kind: 'tsunamiEta'; item: TsunamiEta; bulletin: TsunamiBulletin }
   | { kind: 'hazard'; item: Hazard }
   | { kind: 'official'; item: OfficialAlert }
   | { kind: 'volcano'; item: Volcano }
@@ -77,6 +80,8 @@ interface Props {
   zones: ZoneWeather[] | null;
   zoneValue: WeatherMapValue;
   quakes: Quake[] | null;
+  /** Boletines de tsunami vigentes del PTWC: el epicentro con ondas y las llegadas estimadas, del color de la amenaza. */
+  tsunami?: TsunamiBulletin[] | null;
   hazards: Hazard[] | null;
   /** Alertas oficiales vigentes (SMN, DMC, INUMET): zonas pintadas por severidad. */
   official: OfficialAlert[] | null;
@@ -488,6 +493,11 @@ function hitTest(x: number, y: number, size: Size, view: View, p: Props): MapFea
   };
   p.waypoints?.forEach((w) => consider(w.lon, w.lat, { kind: 'waypoint', item: w }));
   p.quakes?.forEach((q) => consider(q.lon, q.lat, { kind: 'quake', item: q }, quakeRadius(q.mag) / 2));
+  // Tsunami: el epicentro gana sobre el sismo de USGS del mismo lugar (la ficha del boletín dice más).
+  for (const b of p.tsunami ?? []) {
+    threatenedEtas(b).forEach((e) => consider(e.lon, e.lat, { kind: 'tsunamiEta', item: e, bulletin: b }, -2));
+    if (b.lat !== undefined && b.lon !== undefined) consider(b.lon, b.lat, { kind: 'tsunami', item: b }, 12);
+  }
   p.hazards?.forEach((h) => consider(h.lon, h.lat, { kind: 'hazard', item: h }, 4));
   p.volcanoes?.forEach((v) => consider(v.lon, v.lat, { kind: 'volcano', item: v }));
   p.riverPoints?.forEach((r) => consider(r.lon, r.lat, { kind: 'river', item: r }, -4));
@@ -745,7 +755,7 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
 
   // Lo seleccionado se marca primero, para que su etiqueta no quede tapada.
   const sel = p.selected;
-  if (sel && sel.kind !== 'official') {
+  if (sel && sel.kind !== 'official' && sel.item.lon !== undefined && sel.item.lat !== undefined) {
     const s = proj(sel.item.lon, sel.item.lat);
     ctx.strokeStyle = c.accent!;
     ctx.lineWidth = 2;
@@ -867,6 +877,46 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
     ctx.globalAlpha = 1;
     ctx.strokeStyle = c.bg!;
     ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Tsunami (PTWC): llegadas estimadas (rombos) y el epicentro con tres ondas, del color de la amenaza (amarillo de 0,3 a 1 m,
+  // naranja de 1 a 3 m, rojo más de 3 m). Encima de los sismos: es lo más urgente del mapa.
+  const TSUNAMI_COLOR = (l: TsunamiLevel) => c[`s${l + 3}`]!;
+  for (const b of p.tsunami ?? []) {
+    for (const e of threatenedEtas(b)) {
+      const s = proj(e.lon, e.lat);
+      ctx.fillStyle = TSUNAMI_COLOR(etaLevel(b, e) ?? 1);
+      ctx.strokeStyle = c.text!;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y - 5);
+      ctx.lineTo(s.x + 5, s.y);
+      ctx.lineTo(s.x, s.y + 5);
+      ctx.lineTo(s.x - 5, s.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    if (b.lat === undefined || b.lon === undefined) continue;
+    const s = proj(b.lon, b.lat);
+    const color = TSUNAMI_COLOR(tsunamiMaxLevel(b));
+    for (const [r, w] of [[22, 2], [15, 2.5], [8, 3]] as const) {
+      ctx.strokeStyle = c.bg!;
+      ctx.lineWidth = w + 2;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      ctx.stroke();
+    }
+    ctx.fillStyle = color;
+    ctx.strokeStyle = c.text!;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 4, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
   }
 

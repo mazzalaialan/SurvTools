@@ -1,0 +1,299 @@
+{
+ "fetchedAt": "2026-10-09T18:40:00.000Z",
+ "source": "NOAA/NWS Pacific Tsunami Warning Center (PTWC)",
+ "bulletins": [
+  {
+   "eventId": "26282000",
+   "number": 1,
+   "issuedAt": 1791568860000,
+   "final": false,
+   "magnitude": 8,
+   "lat": 7.5,
+   "lon": -80.8,
+   "location": "PANAMA",
+   "threats": [
+    {
+     "country": "PANAMA",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "COLOMBIA",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "COSTA RICA",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "ECUADOR",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "PERU",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "NICARAGUA",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "GUATEMALA",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "EL SALVADOR",
+     "level": 1,
+     "possible": true
+    },
+    {
+     "country": "MEXICO",
+     "level": 1,
+     "possible": true
+    }
+   ],
+   "etas": [
+    {
+     "place": "PUNTA MALA",
+     "region": "PANAMA",
+     "lat": 7.5,
+     "lon": -80,
+     "at": 1791570000000
+    },
+    {
+     "place": "PUERTO PINA",
+     "region": "PANAMA",
+     "lat": 7.4,
+     "lon": -78,
+     "at": 1791570660000
+    },
+    {
+     "place": "BAHIA SOLANO",
+     "region": "COLOMBIA",
+     "lat": 6.3,
+     "lon": -77.4,
+     "at": 1791570840000
+    },
+    {
+     "place": "PUNTA BURICA",
+     "region": "PANAMA",
+     "lat": 8,
+     "lon": -82.9,
+     "at": 1791571200000
+    },
+    {
+     "place": "CABO MATAPALO",
+     "region": "COSTA RICA",
+     "lat": 8.4,
+     "lon": -83.3,
+     "at": 1791571260000
+    },
+    {
+     "place": "TUMACO",
+     "region": "COLOMBIA",
+     "lat": 1.8,
+     "lon": -78.9,
+     "at": 1791572580000
+    },
+    {
+     "place": "ESMERELDAS",
+     "region": "ECUADOR",
+     "lat": 1.2,
+     "lon": -79.8,
+     "at": 1791572700000
+    },
+    {
+     "place": "PUERTO QUEPOS",
+     "region": "COSTA RICA",
+     "lat": 9.4,
+     "lon": -84.2,
+     "at": 1791573300000
+    },
+    {
+     "place": "BUENAVENTURA",
+     "region": "COLOMBIA",
+     "lat": 3.8,
+     "lon": -77.2,
+     "at": 1791573540000
+    },
+    {
+     "place": "ISLA DEL COCO",
+     "region": "COSTA RICA",
+     "lat": 5.5,
+     "lon": -87.1,
+     "at": 1791573600000
+    },
+    {
+     "place": "LA LIBERTAD",
+     "region": "ECUADOR",
+     "lat": -2.2,
+     "lon": -81.2,
+     "at": 1791574740000
+    },
+    {
+     "place": "CABO SAN ELENA",
+     "region": "COSTA RICA",
+     "lat": 10.9,
+     "lon": -86,
+     "at": 1791574800000
+    },
+    {
+     "place": "TALARA",
+     "region": "PERU",
+     "lat": -4.6,
+     "lon": -81.5,
+     "at": 1791576060000
+    },
+    {
+     "place": "SAN JUAN DL SUR",
+     "region": "NICARAGUA",
+     "lat": 11.2,
+     "lon": -85.9,
+     "at": 1791576360000
+    },
+    {
+     "place": "PUERTO SANDINO",
+     "region": "NICARAGUA",
+     "lat": 12.2,
+     "lon": -86.8,
+     "at": 1791577080000
+    },
+    {
+     "place": "CORINTO",
+     "region": "NICARAGUA",
+     "lat": 12.5,
+     "lon": -87.2,
+     "at": 1791577080000
+    },
+    {
+     "place": "MONTERRICO SANT",
+     "region": "GUATEMALA",
+     "lat": 13.9,
+     "lon": -90.5,
+     "at": 1791578160000
+    },
+    {
+     "place": "ACAJUTLA",
+     "region": "EL SALVADOR",
+     "lat": 13.6,
+     "lon": -89.8,
+     "at": 1791578220000
+    },
+    {
+     "place": "PUERTO DE SAN J",
+     "region": "GUATEMALA",
+     "lat": 13.9,
+     "lon": -90.8,
+     "at": 1791578460000
+    },
+    {
+     "place": "BALBOA HEIGHTS",
+     "region": "PANAMA",
+     "lat": 9,
+     "lon": -79.6,
+     "at": 1791578460000
+    },
+    {
+     "place": "BALTRA ISLAND",
+     "region": "ECUADOR",
+     "lat": -0.5,
+     "lon": -90.3,
+     "at": 1791578640000
+    },
+    {
+     "place": "TIQUISATE ESCUI",
+     "region": "GUATEMALA",
+     "lat": 14,
+     "lon": -91.5,
+     "at": 1791578880000
+    },
+    {
+     "place": "CHAMPERICO RETA",
+     "region": "GUATEMALA",
+     "lat": 14.3,
+     "lon": -91.9,
+     "at": 1791578940000
+    },
+    {
+     "place": "SIPACATE",
+     "region": "GUATEMALA",
+     "lat": 13.9,
+     "lon": -91.2,
+     "at": 1791579180000
+    },
+    {
+     "place": "PUERTO MADERO",
+     "region": "MEXICO",
+     "lat": 14.8,
+     "lon": -92.5,
+     "at": 1791579660000
+    }
+   ],
+   "url": "https://www.tsunami.gov/events/PHEB/2026/10/09/26282000/1/WEPA40/WEPA40.txt"
+  },
+  {
+   "eventId": "26282000",
+   "number": 2,
+   "issuedAt": 1791570660000,
+   "final": false,
+   "magnitude": 7.6,
+   "lat": 7.5,
+   "lon": -80.8,
+   "location": "PANAMA",
+   "threats": [
+    {
+     "country": "PANAMA",
+     "level": 2
+    },
+    {
+     "country": "ECUADOR",
+     "level": 1
+    }
+   ],
+   "etas": [
+    {
+     "place": "PUNTA MALA",
+     "region": "PANAMA",
+     "lat": 7.5,
+     "lon": -80,
+     "at": 1791570000000
+    },
+    {
+     "place": "PUERTO PINA",
+     "region": "PANAMA",
+     "lat": 7.4,
+     "lon": -78,
+     "at": 1791570660000
+    },
+    {
+     "place": "PUNTA BURICA",
+     "region": "PANAMA",
+     "lat": 8,
+     "lon": -82.9,
+     "at": 1791571200000
+    },
+    {
+     "place": "BALBOA HEIGHTS",
+     "region": "PANAMA",
+     "lat": 9,
+     "lon": -79.6,
+     "at": 1791578460000
+    },
+    {
+     "place": "BALTRA ISLAND",
+     "region": "ECUADOR",
+     "lat": -0.5,
+     "lon": -90.3,
+     "at": 1791578640000
+    }
+   ],
+   "url": "https://www.tsunami.gov/events/PHEB/2026/10/09/26282000/2/WEPA40/WEPA40.txt"
+  }
+ ]
+}

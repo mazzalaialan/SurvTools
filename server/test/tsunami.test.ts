@@ -5,6 +5,9 @@ import { openDb } from '../src/db.ts';
 import { urgencyOf, type PushPayload, type PushSender, type PushSubscriptionJson } from '../src/push.ts';
 import { bulletinUrl, parsePtwcAtom, parseWepa40, PTWC_ATOM, PtwcTracker, type TsunamiBulletin } from '../src/tsunami/ptwc.ts';
 import { coastKm, runTsunamiWatch, threatFor } from '../src/tsunami/watch.ts';
+import { saveTsunamiState } from '../src/tsunami/routes.ts';
+import { buildApp } from '../src/app.ts';
+import { loadConfig } from '../src/config.ts';
 
 // Respuestas reales del PTWC: el feed del 2026-11-30 (sismo de Chiapas, solo un aviso para Guam) y los cuatro mensajes
 // del Pacífico del sismo de Panamá del 2026-10-09 (con amenaza de tsunami), bajados de tsunami.gov.
@@ -160,5 +163,33 @@ describe('tsunami (PTWC)', () => {
     const push = new FakePush();
     await runTsunamiWatch(db, push, [msg(1)], now);
     assert.deepEqual(push.sent[0]!.tsunami!.stock, ['Depósito']);
+  });
+
+  it('GET /api/tsunami da el boletín vigente para el mapa, y nada cuando el PTWC lo da por terminado o tiene más de un día', async () => {
+    const db = openDb(':memory:');
+    const app = await buildApp(loadConfig({ DATA_DIR: ':memory:' }), db, new FakePush(), false);
+    try {
+      const get = async () => (await app.inject({ method: 'GET', url: '/api/tsunami' })).json() as { fetchedAt: string | null; bulletins: TsunamiBulletin[] };
+      assert.deepEqual((await get()).bulletins, []);
+      assert.equal((await get()).fetchedAt, null);
+      // Mensaje 2 del sismo de Panamá con fecha de ahora (si no, ya tendría más de un día).
+      const m2 = { ...msg(2), issuedAt: Date.now() - 3_600_000 };
+      saveTsunamiState(db, [m2]);
+      const live = await get();
+      assert.equal(live.bulletins.length, 1);
+      assert.deepEqual(live.bulletins[0]!.threats, [
+        { country: 'PANAMA', level: 2 },
+        { country: 'ECUADOR', level: 1 },
+      ]);
+      assert.ok(live.bulletins[0]!.etas.length > 0);
+      assert.ok(live.fetchedAt);
+      saveTsunamiState(db, [{ ...msg(4), issuedAt: Date.now() }]);
+      assert.equal(msg(4).final, true);
+      assert.deepEqual((await get()).bulletins, []);
+      saveTsunamiState(db, [msg(2)]);
+      assert.deepEqual((await get()).bulletins, []);
+    } finally {
+      await app.close();
+    }
   });
 });

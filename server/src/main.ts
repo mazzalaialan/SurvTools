@@ -38,6 +38,7 @@ import { loadRiverCatalog, RIVER_EVERY_MS, runRiverForecastWatch, runRiverWatch,
 import { runVolcanoWatch, volcanoReadStamp, VOLCANO_EVERY_MS } from './volcanoes/watch.ts';
 import { PtwcTracker } from './tsunami/ptwc.ts';
 import { runTsunamiWatch } from './tsunami/watch.ts';
+import { saveTsunamiState } from './tsunami/routes.ts';
 import { fetchSpaceScales, runSpaceWeatherWatch } from './spaceweather/swpc.ts';
 import { fetchForecasts as fetchFloodForecasts } from './flood/glofas.ts';
 import { AIR_EVERY_MS, airPoints, fetchAir, runAirWatch } from './airquality/watch.ts';
@@ -208,12 +209,35 @@ async function rainMapTick() {
   }
 }
 
-// Peligros naturales: sismos y tsunamis (PTWC) cada 5 minutos y GDACS cada 30 (cambia despacio), solo si hay lugares con aviso.
+// Peligros naturales cada 5 minutos: tsunamis del PTWC siempre (también van al mapa) y, solo si hay lugares con aviso, sismos y GDACS (este, cada 30: cambia despacio).
 let gdacsEvents: HazardEvent[] = [];
 let gdacsAt = 0;
 const ptwc = new PtwcTracker();
 async function hazardTick() {
-  if (!config.hazardsEnabled || !hasPlaces(db)) return;
+  if (!config.hazardsEnabled) return;
+  // Tsunami (PTWC): el feed y los mensajes nuevos del Pacífico de cada evento del último día. Se lee aunque no haya lugares
+  // con aviso, porque el boletín vigente también va al mapa (GET /api/tsunami); es un archivo chico cada 5 minutos.
+  try {
+    const bulletins = await ptwc.tick().then(
+      async (b) => {
+        await monitor.ok('ptwc', 'Los boletines de tsunami del PTWC (NOAA)');
+        saveTsunamiState(db, b);
+        return b;
+      },
+      async (err) => {
+        await monitor.fail('ptwc', 'Los boletines de tsunami del PTWC (NOAA)', err);
+        app.log.warn(err, 'no se pudieron leer los boletines de tsunami del PTWC');
+        return [];
+      },
+    );
+    if (hasPlaces(db)) {
+      const t = await runTsunamiWatch(db, push, bulletins, new Date(), config.rainHereMaxAgeMs);
+      if (t.sent || t.removed) app.log.info(t, 'avisos de tsunami enviados');
+    }
+  } catch (err) {
+    app.log.error(err, 'fallaron los avisos de tsunami');
+  }
+  if (!hasPlaces(db)) return;
   try {
     const quakes = await fetchQuakes().then(
       async (q) => {
@@ -238,20 +262,6 @@ async function hazardTick() {
     }
     const { sent, removed } = await runHazardWatch(db, push, [...quakes, ...gdacsEvents], new Date(), { ...HAZARD_DEFAULTS, hereMaxAgeMs: config.rainHereMaxAgeMs });
     if (sent || removed) app.log.info({ sent, removed }, 'avisos de peligros naturales enviados');
-    // Tsunami (PTWC): el feed y los mensajes nuevos del Pacífico de cada evento del último día.
-    const bulletins = await ptwc.tick().then(
-      async (b) => {
-        await monitor.ok('ptwc', 'Los boletines de tsunami del PTWC (NOAA)');
-        return b;
-      },
-      async (err) => {
-        await monitor.fail('ptwc', 'Los boletines de tsunami del PTWC (NOAA)', err);
-        app.log.warn(err, 'no se pudieron leer los boletines de tsunami del PTWC');
-        return [];
-      },
-    );
-    const t = await runTsunamiWatch(db, push, bulletins, new Date(), config.rainHereMaxAgeMs);
-    if (t.sent || t.removed) app.log.info(t, 'avisos de tsunami enviados');
   } catch (err) {
     app.log.error(err, 'fallaron los avisos de peligros naturales');
   }

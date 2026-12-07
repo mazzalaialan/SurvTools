@@ -25,6 +25,8 @@ import { boThreatLine } from '@/modules/navigation/bolivia';
 import { tideExtremes, tideLevelAt, tideName } from '@/modules/navigation/tides';
 import { LAYER_KEYS } from './layerKeys';
 import { OzonePanel } from './OzonePanel';
+import { etaLevel, fetchTsunami, liveTsunami, tsunamiMaxLevel, type TsunamiBulletin } from './tsunami';
+import { tsunamiPlaceName } from '@/core/notifications/format';
 import { currentDays, fetchOzoneMap, fetchOzonePoint, localDay, offlineMap, type OzoneCache } from './ozone';
 import { cyanoMapAlerts, cyanoPoints, useCyano } from '@/modules/navigation/cyano';
 import { fecalMapPoints, fecalPoints, useFecal } from '@/modules/navigation/fecal';
@@ -80,7 +82,7 @@ const LIGHTNING_MS = 20_000;
 /** La lluvia estimada sale cada 10 minutos. */
 const RAIN_MAP_MS = 5 * 60_000;
 const VALUES: WeatherMapValue[] = ['temp', 'rain', 'wind'];
-type SourceKey = 'satellite' | 'radar' | 'zoneWeather' | 'earthquakes' | 'hazards' | 'lightning' | 'satRain' | 'sinarame' | 'official' | 'ozone';
+type SourceKey = 'satellite' | 'radar' | 'zoneWeather' | 'earthquakes' | 'tsunami' | 'hazards' | 'lightning' | 'satRain' | 'sinarame' | 'official' | 'ozone';
 
 /** El pronóstico de ozono cambia dos veces por día: más seguido no vale la pena preguntar. */
 const OZONE_STALE_MS = 2 * 3_600_000;
@@ -139,6 +141,9 @@ export function WeatherMapPage() {
 
   const [quakes, setQuakes] = useState<{ fetchedAt: string; items: Quake[] } | null>(null);
   const [hazards, setHazards] = useState<{ fetchedAt: string; items: Hazard[] } | null>(null);
+  // Boletín de tsunami del PTWC: va con la capa de sismos y sale del servidor propio (sin servidor no hay).
+  const [tsunami, setTsunami] = useState<{ fetchedAt: string; items: TsunamiBulletin[] } | null>(null);
+  const showTsunami = layers.earthquakes && !!serverUrl;
   const [official, setOfficial] = useState<{ fetchedAt: string; items: OfficialAlert[]; volcanoes?: VolcanoAlert[] } | null>(null);
   const showOfficial = layers.official && !!serverUrl;
   const [zones, setZones] = useState<{ fetchedAt: string; items: ZoneWeather[] } | null>(null);
@@ -174,6 +179,7 @@ export function WeatherMapPage() {
     void loadWorldBorders().then(setWorld).catch(() => undefined);
     void readMapCache().then((cache) => {
       if (cache.quakes) setQuakes(cache.quakes);
+      if (cache.tsunami) setTsunami(cache.tsunami);
       if (cache.hazards) setHazards(cache.hazards);
       if (cache.official) setOfficial(cache.official);
       if (cache.zones) setZones(cache.zones);
@@ -227,6 +233,20 @@ export function WeatherMapPage() {
               await writeMapCache({ quakes: entry });
             },
             () => fail('earthquakes', true),
+          ),
+        );
+      }
+      // El boletín de tsunami cambia cada hora o menos mientras hay amenaza: se pide cada vez que se renueva el mapa.
+      if (showTsunami) {
+        jobs.push(
+          fetchTsunami(serverUrl).then(
+            async (items) => {
+              const entry = { fetchedAt: new Date().toISOString(), items };
+              setTsunami(entry);
+              fail('tsunami', false);
+              await writeMapCache({ tsunami: entry });
+            },
+            () => fail('tsunami', true),
           ),
         );
       }
@@ -306,7 +326,7 @@ export function WeatherMapPage() {
       setFrame(FRAME_COUNT - 1);
     },
     // Las marcas de tiempo se leen en el momento; no deben reiniciar la descarga.
-    [geo, layers, base, saver, showOfficial, serverUrl, official?.fetchedAt],
+    [geo, layers, base, saver, showOfficial, showTsunami, serverUrl, official?.fetchedAt],
   );
 
   // Al abrir, al prender una capa y cada 10 minutos.
@@ -604,6 +624,7 @@ export function WeatherMapPage() {
   }
 
   const activeAlerts = useMemo(() => liveAlerts(official?.items ?? [], now), [official, now]);
+  const activeTsunami = useMemo(() => (showTsunami ? liveTsunami(tsunami?.items, now) : []), [showTsunami, tsunami, now]);
   const waypoints = useMemo(
     () => (layers.waypoints ? [...waypointMap.values()].map((w) => ({ id: w.id, name: w.name, lon: w.lon, lat: w.lat })) : null),
     [layers.waypoints, waypointMap],
@@ -649,6 +670,17 @@ export function WeatherMapPage() {
         </p>
       )}
 
+      {activeTsunami.map((b) => (
+        <TsunamiBanner
+          key={b.eventId}
+          bulletin={b}
+          onShow={() => {
+            setSelected({ kind: 'tsunami', item: b });
+            if (size && b.lat !== undefined && b.lon !== undefined) setView(clampView(fitBounds({ west: b.lon - 12, east: b.lon + 12, south: b.lat - 9, north: b.lat + 9 }, size), size));
+          }}
+        />
+      ))}
+
       <FullscreenStage
         className="wmap"
         fullOnly={
@@ -684,6 +716,7 @@ export function WeatherMapPage() {
             zones={layers.regionWeather ? (zones?.items ?? null) : null}
             zoneValue={zoneValue}
             quakes={layers.earthquakes ? (quakes?.items ?? null) : null}
+            tsunami={activeTsunami.length ? activeTsunami : null}
             hazards={layers.hazards ? (hazards?.items ?? null) : null}
             official={showOfficial ? activeAlerts : null}
             volcanoes={layers.volcanoes ? geo.volcanoes : null}
@@ -830,7 +863,7 @@ export function WeatherMapPage() {
             ))}
           </div>
         )}
-        <Legend bioCount={bioPoints?.length ?? 0} fecalCount={fecalShown?.length ?? 0} vectorCount={vectorShown?.length ?? 0} layers={{ ...layers, lightning: showLightning, satRain: showSatRain, official: showOfficial }} zoneValue={zoneValue} windUnit={u.windUnit} firmsFires={layers.fires && !gibsFires} firesHidden={fires.data?.hidden ?? 0} satNoaa={satSource === 'noaa'} />
+        <Legend tsunamiCount={activeTsunami.length} bioCount={bioPoints?.length ?? 0} fecalCount={fecalShown?.length ?? 0} vectorCount={vectorShown?.length ?? 0} layers={{ ...layers, lightning: showLightning, satRain: showSatRain, official: showOfficial }} zoneValue={zoneValue} windUnit={u.windUnit} firmsFires={layers.fires && !gibsFires} firesHidden={fires.data?.hidden ?? 0} satNoaa={satSource === 'noaa'} />
         {showSinarame && sinarame?.attribution && (
           <p className="hint" style={{ margin: 0 }} data-testid="sinarame-attribution">
             {t('weatherMap.sinarameCredit', { source: sinarame.attribution })}
@@ -868,7 +901,7 @@ function MapTimes({ sat, satNoaa, stale, rain, radar, fires, fmt }: { sat: Date 
   );
 }
 
-function Legend({ layers, zoneValue, windUnit, firmsFires, firesHidden, satNoaa, bioCount = 0, fecalCount = 0, vectorCount = 0 }: { layers: WeatherMapLayers; zoneValue: WeatherMapValue; windUnit: string; firmsFires: boolean; firesHidden: number; satNoaa?: boolean; /** Puntos de cianobacterias dibujados: la leyenda sale solo si hay alguno. */ bioCount?: number; /** Lo mismo, de bacterias fecales en playas. */ fecalCount?: number; /** Lo mismo, de municipios con enfermedades por mosquitos. */ vectorCount?: number }) {
+function Legend({ layers, zoneValue, windUnit, firmsFires, firesHidden, satNoaa, tsunamiCount = 0, bioCount = 0, fecalCount = 0, vectorCount = 0 }: { layers: WeatherMapLayers; zoneValue: WeatherMapValue; windUnit: string; firmsFires: boolean; firesHidden: number; satNoaa?: boolean; /** Boletines de tsunami vigentes dibujados: la leyenda sale solo si hay alguno. */ tsunamiCount?: number; /** Puntos de cianobacterias dibujados: la leyenda sale solo si hay alguno. */ bioCount?: number; /** Lo mismo, de bacterias fecales en playas. */ fecalCount?: number; /** Lo mismo, de municipios con enfermedades por mosquitos. */ vectorCount?: number }) {
   const { t } = useTranslation();
   const items: [boolean, string, string][] = [
     [layers.rings, 'rings', t('weatherMap.legend.rings')],
@@ -879,6 +912,7 @@ function Legend({ layers, zoneValue, windUnit, firmsFires, firesHidden, satNoaa,
     [layers.radar, 'radar', t('weatherMap.legend.radar')],
     [layers.lightning, 'lightning', t('weatherMap.legend.lightning')],
     [layers.earthquakes, 'quake', t('weatherMap.legend.earthquakes')],
+    [tsunamiCount > 0, 'tsunami', t('weatherMap.legend.tsunami')],
     [layers.hazards, 'hazard', t('weatherMap.legend.hazards')],
     [layers.volcanoes, 'volcano', t('weatherMap.legend.volcanoes')],
     [layers.fires, 'fire', t(firmsFires ? 'weatherMap.legend.firesConfidence' : 'weatherMap.legend.fires') + (firmsFires && firesHidden > 0 ? ` ${t('weatherMap.legend.firesHidden', { count: firesHidden })}` : '')],
@@ -936,6 +970,37 @@ function FeatureCard({
       const hours = Math.round((now - q.time) / 3_600_000);
       lines = [q.place, `${when.format(new Date(q.time))} · ${t('weatherMap.hoursAgo', { count: hours })}`, t('weatherMap.depth', { km: Math.round(q.depthKm) })];
       link = q.url;
+      break;
+    }
+    case 'tsunami': {
+      const b = feature.item;
+      const lang = i18n.language;
+      title = t('weatherMap.tsunami.title', { n: b.number });
+      lines = [
+        b.magnitude !== undefined ? t('weatherMap.tsunami.quake', { mag: n1.format(b.magnitude), where: tsunamiPlaceName(b.location, lang) }) : tsunamiPlaceName(b.location, lang),
+        t('weatherMap.tsunami.issued', { when: when.format(new Date(b.issuedAt)), ago: t('weatherMap.hoursAgo', { count: Math.max(0, Math.round((now - b.issuedAt) / 3_600_000)) }) }),
+        ...[...b.threats]
+          .sort((a, c) => c.level - a.level)
+          .map((x) => t(x.possible ? 'weatherMap.tsunami.possible' : `weatherMap.tsunami.level${x.level}`, { country: tsunamiPlaceName(x.country, lang) })),
+        t(tsunamiMaxLevel(b) >= 2 || b.threats.some((x) => x.possible) ? 'weatherMap.tsunami.advice2' : 'weatherMap.tsunami.advice1'),
+        t('weatherMap.tsunami.informative'),
+      ];
+      link = b.url;
+      break;
+    }
+    case 'tsunamiEta': {
+      const e = feature.item;
+      const b = feature.bulletin;
+      const lang = i18n.language;
+      const level = etaLevel(b, e);
+      title = `${tsunamiPlaceName(e.place, lang)} · ${tsunamiPlaceName(e.region, lang)}`;
+      lines = [
+        t('weatherMap.tsunami.eta', { when: when.format(new Date(e.at)) }),
+        level ? t(`weatherMap.tsunami.level${level}`, { country: tsunamiPlaceName(e.region, lang) }) : '',
+        b.magnitude !== undefined ? t('weatherMap.tsunami.quake', { mag: n1.format(b.magnitude), where: tsunamiPlaceName(b.location, lang) }) : '',
+        t('weatherMap.tsunami.informative'),
+      ].filter(Boolean);
+      link = b.url;
       break;
     }
     case 'hazard': {
@@ -1212,5 +1277,19 @@ function AlertsHere({
         </ul>
       )}
     </section>
+  );
+}
+
+/** Aviso arriba del mapa cuando hay un boletín de tsunami vigente: el epicentro puede estar fuera de la vista. Tocarlo abre la ficha y centra el mapa. */
+function TsunamiBanner({ bulletin: b, onShow }: { bulletin: TsunamiBulletin; onShow: () => void }) {
+  const { t, i18n } = useTranslation();
+  const countries = [...b.threats]
+    .sort((a, c) => c.level - a.level)
+    .map((x) => tsunamiPlaceName(x.country, i18n.language))
+    .join(', ');
+  return (
+    <button type="button" className={`wmap-tsunami wmap-tsunami-${tsunamiMaxLevel(b)}`} onClick={onShow} data-testid="tsunami-banner">
+      <strong>{t('weatherMap.tsunami.banner', { countries })}</strong> {t('weatherMap.tsunami.bannerHint')}
+    </button>
   );
 }
