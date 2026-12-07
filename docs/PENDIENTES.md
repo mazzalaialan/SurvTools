@@ -35,7 +35,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`): etapas 1 y 2 publicadas (0.148.0). Siguen humo, crecida y calidad del aire. Detalle en el histórico.
 18. **Zonas peligrosas** (`docs/investigaciones/zonas-peligrosas.md`): siguen la etapa 1 (Argentina por departamento, SNIC), 2 (Uruguay), 3 (Rio), 4 (Chile) y los pedidos formales. Detalle en el histórico.
 19. **Senderos sin conexión:** todos los países publicados (0.151.0). Falta verlo en el celular; opcional, achicar Perú (8,8 MB).
-20. **Buscador en el mapa sin conexión:** publicado (0.151.0). Sin publicar: pasos de Chile con Perú y Bolivia y estado en vivo de los pasos de Argentina. Faltan Perú-Bolivia y Brasil con el norte (`docs/investigaciones/buscador-geografia.md`).
+20. **Buscador en el mapa sin conexión:** publicado (0.151.0). Sin publicar: pasos de Chile, Brasil y Perú con los demás vecinos y estado en vivo de los de Argentina. Falta Bolivia-Paraguay (`docs/investigaciones/buscador-geografia.md`).
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar). Iría en Radio. Detalle en el histórico.
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».

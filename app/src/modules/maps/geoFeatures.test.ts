@@ -81,5 +81,14 @@ describe('cerros, pasos, glaciares y lagos del buscador (paquetes reales de OSM)
     const arica = { lat: -18.48, lon: -70.31 };
     expect(searchIndex(idxCl, 'chacalluta', arica)[0]?.name).toBe('Paso Concordia (Complejo Chacalluta)');
     expect(searchIndex(idxCl, 'chungara', arica)[0]?.ele).toBe(4678);
+    // Brasil (Receita Federal) y Perú (Migraciones) con los demás vecinos: Desaguadero, el Chuí y Pacaraima; Iñapari una sola vez.
+    const extra = ['BR', 'PE'].map((c) => JSON.parse(readFileSync(new URL(`../../../public/data/passes-${c}.json`, import.meta.url), 'utf8')) as GeoPack);
+    const both = mergeGeoPacks([], [clPasses, ...extra]);
+    const idxBp = buildIndex(fromGeo(both));
+    expect(searchIndex(idxBp, 'desaguadero', { lat: -15.84, lon: -70.02 })[0]?.name).toBe('Paso Desaguadero (CEBAF)');
+    expect(searchIndex(idxBp, 'chuy', { lat: -33.5, lon: -53.5 })[0]?.name).toBe('Paso Chuí - Chuy');
+    expect(searchIndex(idxBp, 'pacaraima', { lat: 2.82, lon: -60.67 })[0]?.name).toContain('Pacaraima');
+    expect(both.filter((i) => i[0].includes('Iñapari'))).toHaveLength(1);
+    for (const it of both) expect(it[2] > -56 && it[2] < 13 && it[3] > -82 && it[3] < -34).toBe(true);
   });
 });
