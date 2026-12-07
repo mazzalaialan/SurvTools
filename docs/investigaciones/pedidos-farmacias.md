@@ -2,6 +2,9 @@
 
 Redactados el 2026-12-06 para la etapa 0 del pendiente 22 (`farmacias-de-turno.md` §5); los 5 y 6 (CABA), el mismo día, después. **Ninguno se envió.** Cada pedido sale desde `contacto.vikarg@gmail.com` (el único correo permitido), y quien dirige el proyecto aprueba cada envío. No se inventaron destinatarios: el canal exacto (formulario de contacto, correo institucional u OIRS) se verifica en el sitio de cada organismo antes de enviar. No se firma con el nombre de nadie.
 
+**Borradores en Gmail:** `tools/mail/drafts.mjs` los guarda en la carpeta Borradores de contacto.vikarg@gmail.com por IMAP, con la contraseña de aplicación del `.env` del servidor, sin enviarlos. Lo corre el dueño, porque la sesión de Claude no tiene permiso de usar la clave. Los de CABA (5 y 6) están listos en `pedidos-farmacias-caba.json`:
+`node tools/mail/drafts.mjs ~/vikarg/deploy/.env docs/investigaciones/pedidos-farmacias-caba.json`
+
 Reglas: nada que se pueda obtener esquivando una protección. Se piden permisos, acceso y confirmaciones.
 
 ## Texto común
