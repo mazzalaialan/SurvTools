@@ -89,6 +89,7 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 **Contexto:** en CABA los turnos los fija la Nación (Res. 1793/2014: 24 h cada 12 días, de 8 a 8, por zonas policiales) con la «Planilla de Turnos Obligatorios», que no está publicada. Los avisos del Boletín Oficial solo dan de baja domicilios (Disp. 758/2024 y 1088/2024). El Colegio la difunde (art. 13), así que puede tenerla. Ver `farmacias-de-turno.md`, «CABA».
 
 **Canal:** correo institucional de la página de inicio de https://www.cofybcf.org.ar/ (farmaceuticos@cofybcf.org.ar) o su WhatsApp (+54 9 11 4023-9685). Los dos son datos de la página de inicio y hay que verificarlos al enviar. Por WhatsApp, mandar la versión corta.
+**Enviado el 2026-12-06** por correo a farmaceuticos@cofybcf.org.ar, desde contacto.vikarg@gmail.com.
 **Asunto:** Planilla de turnos obligatorios de farmacias de CABA para una app gratuita sin conexión
 
 > Estimados/as del Colegio:
@@ -110,7 +111,7 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 ## 6. Ministerio de Salud de la Nación: acceso a la información pública (Ley 27.275)
 
 **Destinatario:** Dirección Nacional de Habilitación, Fiscalización y Sanidad de Fronteras (autoridad de aplicación de la Res. 1793/2014, art. 10).
-**Canal:** trámite «Solicitud de acceso a la información pública» en argentina.gob.ar (con Mi Argentina) o por mesa de entradas del Ministerio. El trámite pide los datos de quien solicita (nombre y documento, o la razón social si lo hace una organización): los completa quien dirige el proyecto al enviarlo, y no van en este repositorio. Plazo legal: 15 días hábiles, prorrogables por otros 15.
+**Canal (verificado el 2026-12-06 en https://www.argentina.gob.ar/salud/transparencia/acceso-informacion-publica):** correo al Responsable de Acceso a la Información Pública del Ministerio, accesoalainformacion@msal.gov.ar (tel. 011-4379-9000 int. 4194). Otras vías: el trámite «Acceso a la Información Pública» en Trámites a Distancia (TAD) o la mesa de entradas (Av. 9 de Julio 1925). Antes: trámite «Solicitud de acceso a la información pública» en argentina.gob.ar (con Mi Argentina) o por mesa de entradas del Ministerio. El trámite pide los datos de quien solicita (nombre y documento, o la razón social si lo hace una organización): los completa quien dirige el proyecto al enviarlo, y no van en este repositorio. Plazo legal: 15 días hábiles, prorrogables por otros 15.
 **Asunto:** Planilla de Turnos Obligatorios de farmacias de la Ciudad Autónoma de Buenos Aires
 
 > En el marco de la Ley 27.275 de Derecho de Acceso a la Información Pública, solicito a la Dirección Nacional de Habilitación, Fiscalización y Sanidad de Fronteras:
