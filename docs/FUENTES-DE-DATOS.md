@@ -508,3 +508,11 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
 - **Renovar:** cada año, cuando el Colegio publique el turnero nuevo, cambiar `pdf` y `year` en el generador, correrlo y después `npm run data-sizes` en `app/`. Georef puede tardar casi un minuto por consulta (2026-12-06: ~40 min para 489 direcciones).
 - **Farmacias 24 h de OpenStreetMap** (todos los países): `opening_hours=24/7` → `h24` en `pharmacy-XX.json` (tools/services-data) y en la consulta en vivo; la app lo muestra «según OpenStreetMap». En el índice del servidor, 306 de 25.487 farmacias (2026-12-06).
 - **Resto de los países y ciudades:** ver `docs/investigaciones/farmacias-de-turno.md` (Chile: MINSAL, CC BY, detrás de Cloudflare; Mendoza: el sitio de Salud bloquea con CloudFront).
+
+## Delitos por zona (CABA): BA Data, en uso desde el 2026-12-07
+
+- **Fuente:** dataset «Delitos» de BA Data (Ministerio de Justicia y Seguridad de la Ciudad, Dirección General de Estadística Criminal y Mapa del Delito), `https://data.buenosaires.gob.ar/dataset/delitos`, CSV por año (`delitos_AAAA.csv` en el CDN de la Ciudad). Se usan 2023, 2024 y 2025 (datos hasta el 2025-12-31), bajados el 2026-12-06.
+- **Licencia:** Creative Commons Atribución (`cc-by` en la ficha). Crédito visible en la leyenda de la capa, en la ficha de cada zona y en Ajustes → Datos y créditos.
+- **Qué se guarda:** `tools/crime-data/caba.mjs` cuenta los hechos en hexágonos de ~500 m (0,25 km²) y tres años, en dos grupos: violentos (homicidios dolosos, lesiones dolosas y robos con arma) y en la calle (robos sin arma y hurtos, sin los de autos). Afuera: siniestros viales, amenazas y robos y hurtos de autos sin arma. **No sale ninguna coordenada, fecha ni hora**; un grupo con menos de 5 hechos en un hexágono se guarda como «menos de 5». El color compara los hechos por km² con el promedio de la Ciudad (203,3 km²), no con la población.
+- **Renovar:** una vez por año, cuando BA Data publique el año nuevo: `node tools/crime-data/caba.mjs <año>` y después `npm run data-sizes` en `app/`.
+- **Siempre informativo:** son hechos registrados (denuncias y otros registros), no todos los delitos. Investigación y demás países: `docs/investigaciones/zonas-peligrosas.md`.

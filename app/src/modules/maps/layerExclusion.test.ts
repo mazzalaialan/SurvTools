@@ -12,6 +12,9 @@ describe('capas exclusivas del mapa', () => {
     expect([b.slope, b.ecoregions, b.geology]).toEqual([false, true, false]);
     const c = withLayer(b, 'geology', true);
     expect([c.slope, c.ecoregions, c.geology]).toEqual([false, false, true]);
+    const d = withLayer(c, 'crime', true);
+    expect([d.slope, d.ecoregions, d.geology, d.crime]).toEqual([false, false, false, true]);
+    expect(withLayer(d, 'trails', true).crime).toBe(true);
   });
   it('apagar no toca las demás y las otras capas son independientes', () => {
     const a = withLayer(withLayer(base, 'ecoregions', true), 'contours', false);

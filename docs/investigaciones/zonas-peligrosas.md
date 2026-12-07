@@ -177,6 +177,13 @@ Se bajan por país a pedido (como los demás paquetes), no se incluyen en la ins
   - Nada por debajo de barrio, sin puntos, sin mapas de calor sobre hechos individuales.
   - Siempre con un enlace «cómo leer este mapa».
 
+## Decisión del dueño (2026-12-06) y etapa 0 hecha (2026-12-07)
+
+- **Por barrio no sirve:** San Nicolás sale primero por residente (vive poca gente y pasa mucha) y las villas quedan mezcladas en su barrio (la 31 en Retiro, la 1-11-14 en Flores). El dueño pidió más detalle.
+- **Decisión:** donde la fuente trae coordenadas (hoy solo CABA), **hexágonos de ~500 m** (0,25 km²), tres años sumados, **dos capas**: violentos (homicidios, lesiones, robos con arma) y en la calle (robos sin arma y hurtos). Color por **hechos por km² comparados con el promedio de la Ciudad** (no por residente). Menos de 5 hechos: «menos de 5». Sin nombres de villas ni de lugares: la zona lleva el barrio oficial. Esto reemplaza el punto 4 de la agregación de CABA (no bajar de 1.000 m).
+- **Etapa 0 hecha:** `tools/crime-data/caba.mjs` → `app/public/data/crime-AR-CABA.json` (850 hexágonos, 16 KB, viene con los datos de Argentina); capa «Delitos» del mapa sin conexión (`app/src/modules/maps/crime.ts`, `CrimeCard.tsx`), exclusiva con pendiente, ecorregiones y geología. Con 2023-2025, en la de violentos quedan arriba Constitución, el Bajo Flores y la 21-24; en la de la calle, las estaciones y el microcentro.
+- **Provincia de Buenos Aires:** el SNIC llega solo hasta el partido (Tres de Febrero, Morón); no hay datos abiertos con coordenadas, así que Fuerte Apache (Ciudadela) o Carlos Gardel (El Palomar) no se verían. Haría falta un pedido por acceso a la información al Ministerio de Seguridad bonaerense (etapa 7).
+
 ## Etapas propuestas
 
 Horas aproximadas por etapa (incluye herramienta de construcción en `tools/country-data`, paquete, capa de mapa, ficha, textos en es/en, créditos en `docs/FUENTES-DE-DATOS.md`, pruebas; la e2e queda para el final del lote).

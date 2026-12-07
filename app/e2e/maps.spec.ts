@@ -883,3 +883,47 @@ test('calles y cruces: se baja una provincia en Ajustes → País y se busca sin
   await expect(page.getByTestId('offline-map')).toHaveAttribute('data-found', 'Belgrano y San Martín');
   await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 32°53′\d+(\.\d+)?″ S 68°50′\d+(\.\d+)?″ O · zoom 17$/, { timeout: 15_000 });
 });
+
+test('mapas offline: delitos por zona en CABA (hexágonos, dos grupos y ficha con el aviso)', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // Viene con los datos de Argentina (el país de la prueba); si todavía no se bajó, la capa lo lee de la app: el paquete real de
+  // tools/crime-data/caba.mjs.
+
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  // Apagada por defecto; al prenderla se pintan los hexágonos y aparece la leyenda con la fuente.
+  const layer = page.getByRole('button', { name: 'Delitos', exact: true });
+  await expect(layer).toHaveAttribute('aria-pressed', 'false');
+  await layer.click();
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-crime', /^[1-9]\d{2,}$/, { timeout: 15_000 });
+  const legend = page.getByTestId('crime-legend');
+  await expect(legend).toContainText('Homicidios, lesiones y robos con arma.');
+  await expect(legend).toContainText('BA Data');
+  await expect(page.getByTestId('crime-kind-violent')).toHaveAttribute('aria-pressed', 'true');
+  // Tocar el centro (el GPS de la prueba, en el Obelisco): la ficha con el barrio, la cuenta y el aviso de que es informativo.
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  const card = page.getByTestId('map-crime');
+  await expect(card).toContainText('Zona de unos 500 m en San Nicolás', { timeout: 10_000 });
+  await expect(card).toContainText('Delitos violentos en 2023-2025');
+  await expect(card).toContainText('Delitos en la calle:');
+  await expect(card).toContainText('no es un aviso oficial');
+  await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-crime.png` });
+  // El otro grupo: la ficha se rehace con la misma zona.
+  await page.getByTestId('crime-kind-street').click();
+  await expect(page.getByTestId('crime-kind-street')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card).toContainText('Delitos en la calle en 2023-2025');
+  // Exclusiva con las otras capas de áreas: prender la geología la apaga, y con ella la ficha.
+  await page.getByRole('button', { name: 'Geología', exact: true }).click();
+  await expect(layer).toHaveAttribute('aria-pressed', 'false');
+  await expect(card).toHaveCount(0);
+});

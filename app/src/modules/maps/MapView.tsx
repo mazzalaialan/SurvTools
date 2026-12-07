@@ -1,3 +1,4 @@
+import { CRIME_OPACITY } from './crime';
 import { circleBounds } from './tiles';
 import { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
@@ -100,6 +101,10 @@ interface Props {
   trails?: FeatureCollection | null;
   /** Toque sobre un sendero (el más cercano a 16 px del dedo); si no hay ninguno, va a `onPick`. */
   onTrailPick?: (props: Record<string, unknown>) => void;
+  /** Delitos por hexágono (capa opcional, ver crime.ts): ya armados para el grupo elegido. */
+  crime?: FeatureCollection | null;
+  /** Toque sobre un hexágono de delitos; si no hay ninguno, va a `onPick`. */
+  onCrimePick?: (props: Record<string, unknown>) => void;
 }
 
 export interface MapTrack {
@@ -232,8 +237,23 @@ function ensureTrailLayers(map: MlMap, c: MapColors, p: Props) {
   }, before);
 }
 
+/**
+ * Delitos por hexágono: un solo tono (el de aviso, no rojo «peligro») más opaco cuanto más arriba del promedio de la Ciudad, debajo de
+ * calles, edificios y nombres para que el mapa se siga leyendo. Los hexágonos con menos de 5 hechos casi no se ven.
+ */
+export const CRIME_LAYERS = ['crime-fill', 'crime-line'];
+function ensureCrimeLayers(map: MlMap, c: MapColors, p: Props) {
+  if (!p.layers.crime || !p.crime || map.getLayer('crime-fill')) return;
+  if (!map.getSource('crime')) map.addSource('crime', { type: 'geojson', data: p.crime });
+  const before = map.getLayer('building') ? 'building' : undefined;
+  const opacity = ['match', ['get', 'level'], ...CRIME_OPACITY.slice(0, -1).flatMap((o, i) => [i, o]), CRIME_OPACITY[CRIME_OPACITY.length - 1]] as unknown as ExpressionSpecification;
+  map.addLayer({ id: 'crime-fill', type: 'fill', source: 'crime', minzoom: 9, paint: { 'fill-color': c.warn, 'fill-opacity': opacity } }, before);
+  map.addLayer({ id: 'crime-line', type: 'line', source: 'crime', minzoom: 11, paint: { 'line-color': c.warn, 'line-width': 0.6, 'line-opacity': 0.35 } }, before);
+}
+
 function ensureAreaLayers(map: MlMap, c: MapColors, p: Props) {
   ensureTrailLayers(map, c, p);
+  ensureCrimeLayers(map, c, p);
   const d = data(p);
   if (p.layers.ecoregions && !map.getLayer('ecoregion-fill')) {
     // Las capas de áreas no necesitan más detalle que ~1 km (zoom 10) ni teselas finas: menos trabajo para el proceso del mapa.
@@ -514,6 +534,10 @@ export function MapView(props: Props) {
         const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['trail-lines'] })[0];
         if (hit?.properties) return latest.current.onTrailPick(hit.properties);
       }
+      if (latest.current.onCrimePick && m.getLayer('crime-fill') && latest.current.layers.crime) {
+        const hit = m.queryRenderedFeatures(e.point, { layers: ['crime-fill'] })[0];
+        if (hit?.properties) return latest.current.onCrimePick(hit.properties);
+      }
       latest.current.onPick?.({ lat: e.lngLat.lat, lon: e.lngLat.lng });
     });
     m.on('click', 'mine-waypoints', (e) => {
@@ -554,13 +578,14 @@ export function MapView(props: Props) {
     ensureAreaLayers(m, themeColors(), props);
     for (const id of ['geology-fill', 'geology-line']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.geology ? 'visible' : 'none');
     for (const id of TRAIL_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.trails ? 'visible' : 'none');
+    for (const id of CRIME_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.crime ? 'visible' : 'none');
     for (const id of ['ecoregion-fill', 'ecoregion-line', 'ecoregion-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.ecoregions ? 'visible' : 'none');
     for (const id of ['hillshade']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.hillshade ? 'visible' : 'none');
     if (m.getLayer('slope')) m.setLayoutProperty('slope', 'visibility', props.layers.slope ? 'visible' : 'none');
     for (const id of ['contour-lines', 'contour-labels']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.contours ? 'visible' : 'none');
     for (const id of ['mine-routes', 'mine-waypoints', 'mine-waypoint-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showMine ? 'visible' : 'none');
     for (const id of ['track-lines', 'track-points', 'track-point-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showTracks ? 'visible' : 'none');
-  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.showMine, props.showTracks]);
+  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.layers.crime, !!props.crime, props.showMine, props.showTracks]);
 
   // Senderos: solo cuando cambia el paquete (se bajó o se borró un país).
   useEffect(() => {
@@ -569,6 +594,14 @@ export function MapView(props: Props) {
     (m.getSource('trails') as GeoJSONSource | undefined)?.setData(props.trails ?? EMPTY);
     container.current?.setAttribute('data-trails', String(props.trails?.features.length ?? 0));
   }, [props.trails]);
+
+  // Delitos: cuando cambia el grupo (violentos o en la calle) o se leyó el paquete.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styleReady.current) return;
+    (m.getSource('crime') as GeoJSONSource | undefined)?.setData(props.crime ?? EMPTY);
+    container.current?.setAttribute('data-crime', String(props.crime?.features.length ?? 0));
+  }, [props.crime]);
 
   // Nueva línea de nieve: se vuelven a pintar las teselas de pendiente.
   useEffect(() => {

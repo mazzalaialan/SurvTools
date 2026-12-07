@@ -46,12 +46,14 @@ import { loadTrails, TRAILS_CREDIT, TRAILS_UPDATED, type TrailProps } from './tr
 import { MapSearch } from './MapSearch';
 import { boxView, POINT_ZOOM, resetSearchItems, type SearchResult } from './search';
 import { TrailCard } from './TrailCard';
+import { crimeLayer, loadCrime, type CrimeCellProps, type CrimePack } from './crime';
+import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
 const RADII = [2, 5, 10, 20, 50, 100, 200];
-const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'trails', 'mine', 'tracks'];
+const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'crime', 'trails', 'mine', 'tracks'];
 /** Capas del menú de pantalla completa que no se pisan con nada: conviven con cualquiera de las otras. */
 const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails'];
 const SLOPE_ZONES = ['low', 'caution', 'avalanche', 'steep', 'extreme'] as const;
@@ -122,6 +124,10 @@ export function MapsPage() {
   const [trails, setTrails] = useState<FeatureCollection | null>(null);
   const [trailsLoaded, setTrailsLoaded] = useState(false);
   const [pickedTrail, setPickedTrail] = useState<TrailProps | null>(null);
+  // Delitos por hexágono (pendiente 18): se leen al prender la capa (16 KB, vienen con los datos de Argentina).
+  const [crimePacks, setCrimePacks] = useState<CrimePack[]>([]);
+  const [crimeLoaded, setCrimeLoaded] = useState(false);
+  const [pickedCrime, setPickedCrime] = useState<CrimeCellProps | null>(null);
   // Lo elegido en el buscador (pendiente 20): marca en el mapa hasta que se busca otra cosa o se cierra.
   const [found, setFound] = useState<{ lat: number; lon: number; name: string } | null>(null);
   const [trailBusy, setTrailBusy] = useState(false);
@@ -377,6 +383,20 @@ export function MapsPage() {
       setTrailsLoaded(true);
     });
   }, [layers.trails, trailsLoaded]);
+  useEffect(() => {
+    if (!layers.crime || crimeLoaded) return;
+    void loadCrime().then((packs) => {
+      setCrimePacks(packs);
+      setCrimeLoaded(true);
+    });
+  }, [layers.crime, crimeLoaded]);
+  const crimeKind = useSettings((s) => s.settings.mapCrimeKind);
+  const crimeGeo = useMemo(() => crimeLayer(crimePacks, crimeKind), [crimePacks, crimeKind]);
+  useEffect(() => {
+    if (!layers.crime) setPickedCrime(null);
+  }, [layers.crime]);
+  const crimeCard = (testId: string) =>
+    pickedCrime && layers.crime && <CrimeCard cell={pickedCrime} kind={crimeKind} pack={crimePacks.find((p) => p.region === pickedCrime.pack)} onClose={() => setPickedCrime(null)} testId={testId} />;
   // Se bajaron con los datos del país mientras el mapa estaba abierto: se vuelven a leer.
   useEffect(() => {
     const again = () => {
@@ -652,6 +672,7 @@ export function MapsPage() {
                 <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} onFollow={() => void followTrail(pickedTrail)} busy={trailBusy} testId="fs-map-trail" />
               </div>
             )}
+            {pickedCrime && layers.crime && <div className="maps-area-overlay">{crimeCard('fs-map-crime')}</div>}
             {((picked && (layers.ecoregions || layers.geology)) || (layers.slope && !slopeHidden)) && (
               <div className="maps-area-overlay" data-testid="fs-area-info">
                 {picked && (layers.ecoregions || layers.geology) && areaInfo('fs-')}
@@ -683,6 +704,8 @@ export function MapsPage() {
           geology={geoGeo}
           trails={layers.trails ? trails : null}
           onTrailPick={(p) => setPickedTrail(p as unknown as TrailProps)}
+          crime={layers.crime ? crimeGeo : null}
+          onCrimePick={(p) => setPickedCrime(p as unknown as CrimeCellProps)}
           flyTo={flyTo}
           tilesVersion={tilesVersion}
           follow={follow && !!fix}
@@ -726,6 +749,7 @@ export function MapsPage() {
               {/* Con la geología prendida, su leyenda de colores también en pantalla completa (pedido del dueño, 2026-12-03). */}
               {layers.geology && <GeologyLegend />}
               {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
+              {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
             </div>
           )}
         </div>
@@ -748,6 +772,8 @@ export function MapsPage() {
       {areaInfo('')}
 
       {pickedTrail && <TrailCard trail={pickedTrail} onClose={() => setPickedTrail(null)} onFollow={() => void followTrail(pickedTrail)} busy={trailBusy} />}
+
+      {crimeCard('map-crime')}
 
       {selectedWp && (
         <section className="card row-between" data-testid="map-waypoint">
@@ -776,6 +802,7 @@ export function MapsPage() {
         {layers.geology && <p className="hint" style={{ margin: 0 }}>{t('geology.credit', { credit: geoIdx?.credits.join('; ') ?? '' })}</p>}
         {layers.geology && <GeologyLegend />}
         {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
+        {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
         {layers.trails && (
           <p className="hint" style={{ margin: 0 }} data-testid="trails-credit">
             {trailsLoaded && !trails ? t('trails.none') : t('trails.legend', { credit: TRAILS_CREDIT })}

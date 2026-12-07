@@ -12,6 +12,7 @@ import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
 import { TRAIL_FILES } from '@/modules/maps/trails';
+import { CRIME_FILES } from '@/modules/maps/crime';
 
 /**
  * Qué se baja para usar un país sin conexión, cuánto falta y si conviene bajarlo solo o preguntar antes.
@@ -44,6 +45,8 @@ export function countryFiles(country: Country): string[] {
   if (country === 'AR' || country === 'CL') files.push('parks-CL.json', 'repeaters-CL.json');
   // Senderos (OpenStreetMap, ODbL; ver modules/maps/trails.ts): por la cordillera, Argentina y Chile bajan los dos.
   if (country === 'AR' || country === 'CL') files.push(...TRAIL_FILES.filter((f) => fileBytes(f) > 0));
+  // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): hoy solo la Ciudad de Buenos Aires.
+  if (country === 'AR') files.push(...CRIME_FILES.filter((f) => fileBytes(f) > 0));
   if (country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY') files.push(`parks-${country}.json`);
   return files;
 }

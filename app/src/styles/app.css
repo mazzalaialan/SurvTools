@@ -1750,6 +1750,12 @@ a.module-card:active {
   background: repeating-linear-gradient(45deg, #2f7de1 0 2px, var(--danger) 2px 6px);
 }
 
+/* Delitos por zona: el mismo tono que en el mapa; la opacidad va en línea (CRIME_OPACITY en maps/crime.ts). */
+.incl-swatch.crime {
+  background: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
 /* Posibles cornisas: violeta (CORNICE en maps/slope.ts). */
 .incl-swatch.cornice {
   background: #a24bff;

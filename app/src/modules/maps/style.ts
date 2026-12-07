@@ -67,6 +67,8 @@ export interface MapLayersOn {
   geology?: boolean;
   /** Senderos conocidos (OpenStreetMap; ver trails.ts). */
   trails?: boolean;
+  /** Delitos registrados por hexágono (ver crime.ts). */
+  crime?: boolean;
 }
 
 /** Teselas de la capa de pendiente para una línea de nieve y un sotavento. */
