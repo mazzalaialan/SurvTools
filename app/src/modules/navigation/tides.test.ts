@@ -6,9 +6,9 @@ const data = JSON.parse(readFileSync(new URL('../../../public/data/tides.json', 
 const byName = (name: string) => data.stations.find((s) => s.name === name)!;
 
 describe('mareas sin conexión', () => {
-  it('el archivo trae estaciones de Argentina, Chile y Perú con sus constantes y la fuente', () => {
-    expect(data.stations.length).toBeGreaterThanOrEqual(20);
-    expect(new Set(data.stations.map((s) => s.country))).toEqual(new Set(['AR', 'CL', 'PE']));
+  it('el archivo trae estaciones de Argentina, Brasil, Chile y Perú con sus constantes y la fuente', () => {
+    expect(data.stations.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(data.stations.map((s) => s.country))).toEqual(new Set(['AR', 'BR', 'CL', 'PE']));
     expect(data.source).toContain('CC BY 4.0');
     for (const s of data.stations) {
       expect(s.constituents.length).toBeGreaterThanOrEqual(8);
@@ -23,6 +23,16 @@ describe('mareas sin conexión', () => {
     expect(nearestStations(data.stations, -33.0, -71.6)[0]!.station.name).toBe('Valparaiso');
     expect(nearestStations(data.stations, -12.06, -77.15)[0]!.station.name).toBe('Callao');
     expect(nearestStations(data.stations, -42.77, -65.04, 3)).toHaveLength(3);
+  });
+
+  it('Brasil: 19 puertos del Amapá a Rio Grande, con su nombre en portugués y sin series repetidas del mismo puerto', () => {
+    const br = data.stations.filter((s) => s.country === 'BR');
+    expect(br.length).toBeGreaterThanOrEqual(18);
+    for (const s of br) expect(s.name).not.toMatch(/USCGS|SSN| CG$|Fer-de|Peter and Paul/);
+    for (const a of br) for (const b of br) if (a !== b) expect(Math.hypot(a.lat - b.lat, a.lon - b.lon)).toBeGreaterThan(0.05);
+    expect(nearestStations(data.stations, -22.95, -43.2)[0]!.station.name).toBe('Rio de Janeiro (Ilha Fiscal)');
+    expect(nearestStations(data.stations, -2.53, -44.3)[0]!.station.name).toBe('São Luís (Porto da Madeira)');
+    expect(nearestStations(data.stations, -8.06, -34.87)[0]!.station.name).toBe('Recife');
   });
 
   it('Montevideo (Uruguay no tiene estación): la más cercana está más lejos que el límite de «cercana»', () => {
@@ -44,6 +54,11 @@ describe('mareas sin conexión', () => {
     // Golfo Nuevo (macromareal) contra el Callao (micromareal): la diferencia es enorme.
     expect(range('Puerto Madryn')).toBeGreaterThan(2.5);
     expect(range('Callao')).toBeLessThan(1.2);
+    // Brasil: São Luís, de las mareas más grandes del país (más de 4 m en sicigias), contra Rio Grande, casi sin marea.
+    expect(range('São Luís (Porto da Madeira)')).toBeGreaterThan(4);
+    expect(range('Rio de Janeiro (Ilha Fiscal)')).toBeLessThan(1.6);
+    // En Rio Grande y Rio el predictor daba dos bajamares o dos pleamares seguidas: queda la más marcada.
+    expect(range('Rio Grande')).toBeLessThan(0.8);
   });
 
   it('el gráfico trae un punto cada 20 minutos y la altura en un instante coincide con la curva', () => {

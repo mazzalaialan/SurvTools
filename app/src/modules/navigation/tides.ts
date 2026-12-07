@@ -67,11 +67,21 @@ export interface TideExtreme {
   high: boolean;
 }
 
-/** Pleamares y bajamares entre dos instantes. */
+/**
+ * Pleamares y bajamares entre dos instantes. Donde la marea es chica y deformada por el agua baja (Rio de Janeiro, Rio Grande), el
+ * predictor a veces da dos pleamares o dos bajamares seguidas (una ondulación); como en las tablas, de dos iguales seguidas queda la más
+ * marcada (la pleamar más alta, la bajamar más baja), así siempre se alternan.
+ */
 export function tideExtremes(s: TideStation, start: Date, end: Date): TideExtreme[] {
-  return predictor(s)
-    .getExtremesPrediction({ start, end })
-    .map((e) => ({ time: e.time, level: e.level, high: e.high }));
+  const out: TideExtreme[] = [];
+  for (const e of predictor(s).getExtremesPrediction({ start, end })) {
+    const x = { time: e.time, level: e.level, high: e.high };
+    const prev = out[out.length - 1];
+    if (prev && prev.high === x.high) {
+      if (x.high ? x.level > prev.level : x.level < prev.level) out[out.length - 1] = x;
+    } else out.push(x);
+  }
+  return out;
 }
 
 /** Altura cada `minutes` minutos entre dos instantes (para el gráfico). */
