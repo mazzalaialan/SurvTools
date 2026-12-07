@@ -4,8 +4,8 @@
 
 ## RELEVO (2026-12-07, 0.153.0)
 
-- **Publicada la 0.153.0** (`0171431b`, release, APK y producción): alertas nuevas, etapas 3, 4 y 5. Producción: `cyano-pba` caída desde el 2026-12-05 (no es de esta versión).
-- **`cyano-pba` caída en el origen** (revisado el 2026-12-07): el CSV y el visor del cianosemáforo dan 404 en el sitio del organismo, sin bloqueo ni cambio de formato; no hay dirección nueva. Nada que arreglar en el código: se sirve lo último (dato del 26/11) y vuelve solo. Anotado en `FUENTES-DE-DATOS.md`; si sigue en enero, preguntar al organismo.
+- **Publicada la 0.153.0** (`0171431b`, release, APK y producción): alertas nuevas, etapas 3, 4 y 5.
+- **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
 - **Alertas nuevas, etapas 3, 4 y 5:** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos. 5: boletín de tsunami vigente del PTWC en el mapa con la capa de sismos (`GET /api/tsunami`).
 - **⚠ `docs/SERVIDOR.md` perdió ~300 líneas en `3c2e4bf9`** (avisos, seguridad, mudanza, FCM, tsunami, SWPC, Open-Meteo propio…), al parecer sin querer: recuperarlas de `3c2e4bf9^` en una sesión aparte.
 - **Falta verlo en el celular:** 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
