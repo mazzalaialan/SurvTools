@@ -2,6 +2,10 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Granja: apicultura (pedido del dueño, 2026-12-07)
+
+- **Pedido:** sumar la apicultura a la sección Granja. Sin analizar: qué entra (colmenas como animales del rebaño, revisiones, cosecha de miel al inventario, enfermedades como varroa y loque, calendario por zona, floración) y con qué fuentes (INTA, SENASA, Ministerio de Agricultura; licencia según `CLAUDE.md`).
+
 ## Sacado de PENDIENTES el 2026-12-07 (texto completo)
 
 - 2. **Alertas biológicas** (cianobacterias, bacterias fecales y dengue, 0.141.0). Falta: el **18/12/2026**, FEPAM (RS) con un solo lector del PDF para E. coli y cianobacterias, y ver que se renueve la capa del IAT; un log de que InfoDengue usa Mosqlimate; subcapas en la pantalla completa; pedido al Ministerio de Salud; push en un teléfono. Detalle: histórico, «Puntos 2 y 2b».

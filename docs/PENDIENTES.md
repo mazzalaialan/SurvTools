@@ -39,6 +39,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 20. **Buscador en el mapa sin conexión**: etapas (a) y (a2, calles y cruces de AR y CL por provincia) hechas. Sigue (b): cerros, lagos, glaciares y pasos. Detalle: «Buscador del mapa: medidas».
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar). Iría en Radio. Detalle en el histórico.
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
+23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
 
 ## Cómo mantener este archivo
 
