@@ -22,7 +22,7 @@ import { compass8, seaState } from '@/modules/navigation/waves';
 import { RiverForecastLine } from './RiverForecastLine';
 import { TideGaugeLine } from './TideGaugeLine';
 import { boThreatLine } from '@/modules/navigation/bolivia';
-import { tideExtremes, tideLevelAt } from '@/modules/navigation/tides';
+import { tideExtremes, tideLevelAt, tideName } from '@/modules/navigation/tides';
 import { LAYER_KEYS } from './layerKeys';
 import { OzonePanel } from './OzonePanel';
 import { currentDays, fetchOzoneMap, fetchOzonePoint, localDay, offlineMap, type OzoneCache } from './ozone';
@@ -1033,7 +1033,7 @@ function FeatureCard({
       const lvl = tideLevelAt(st, at);
       const soon = tideLevelAt(st, new Date(now + 10 * 60_000));
       const sgn = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'always' });
-      title = t('weatherMap.tideNearTitle', { name: st.name });
+      title = t('weatherMap.tideNearTitle', { name: tideName(st, i18n.language) });
       const next = tideExtremes(st, at, new Date(now + 14 * 3_600_000))
         .filter((e) => e.time.getTime() >= now)
         .slice(0, 2)

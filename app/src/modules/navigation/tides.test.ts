@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { nearestStations, NEAR_KM, tideCurve, tideExtremes, tideLevelAt, type TidesData } from './tides';
+import { nearestStations, NEAR_KM, tideCurve, tideExtremes, tideLevelAt, tideName, type TidesData } from './tides';
 
 const data = JSON.parse(readFileSync(new URL('../../../public/data/tides.json', import.meta.url), 'utf8')) as TidesData;
 const byName = (name: string) => data.stations.find((s) => s.name === name)!;
@@ -20,7 +20,7 @@ describe('mareas sin conexión', () => {
   it('la estación más cercana de un punto', () => {
     // Puerto Madryn, Valparaíso y El Callao.
     expect(nearestStations(data.stations, -42.77, -65.04)[0]!.station.name).toBe('Puerto Madryn');
-    expect(nearestStations(data.stations, -33.0, -71.6)[0]!.station.name).toBe('Valparaiso');
+    expect(nearestStations(data.stations, -33.0, -71.6)[0]!.station.name).toBe('Valparaíso');
     expect(nearestStations(data.stations, -12.06, -77.15)[0]!.station.name).toBe('Callao');
     expect(nearestStations(data.stations, -42.77, -65.04, 3)).toHaveLength(3);
   });
@@ -33,6 +33,18 @@ describe('mareas sin conexión', () => {
     expect(nearestStations(data.stations, -22.95, -43.2)[0]!.station.name).toBe('Rio de Janeiro (Ilha Fiscal)');
     expect(nearestStations(data.stations, -2.53, -44.3)[0]!.station.name).toBe('São Luís (Porto da Madeira)');
     expect(nearestStations(data.stations, -8.06, -34.87)[0]!.station.name).toBe('Recife');
+  });
+
+  it('el nombre cambia según el idioma de la app, y si no hay uno propio queda el del lugar', () => {
+    const sp = byName('Arquipélago de São Pedro e São Paulo');
+    expect(tideName(sp, 'es')).toBe('Archipiélago de San Pedro y San Pablo');
+    expect(tideName(sp, 'en')).toBe('Saint Peter and Saint Paul Archipelago');
+    expect(tideName(sp, 'pt-BR')).toBe('Arquipélago de São Pedro e São Paulo');
+    const pascua = byName('Isla de Pascua');
+    expect([tideName(pascua, 'es'), tideName(pascua, 'en'), tideName(pascua, 'pt')]).toEqual(['Isla de Pascua', 'Easter Island', 'Ilha de Páscoa']);
+    expect(tideName(byName('Puerto Madryn'), 'en')).toBe('Puerto Madryn');
+    // Sin nombres en inglés ni sin tildes heredados de la base.
+    for (const s of data.stations) expect(s.name).not.toMatch(/^(Easter|Valparaiso|San Felix|Diego Ramirez|Juan Fernandez|Mar Del Plata|San Martin|Lobos-de-Afuera)$/);
   });
 
   it('Montevideo (Uruguay no tiene estación): la más cercana está más lejos que el límite de «cercana»', () => {
@@ -62,7 +74,7 @@ describe('mareas sin conexión', () => {
   });
 
   it('el gráfico trae un punto cada 20 minutos y la altura en un instante coincide con la curva', () => {
-    const s = byName('Valparaiso');
+    const s = byName('Valparaíso');
     const start = new Date('2026-11-14T00:00:00Z');
     const curve = tideCurve(s, start, new Date(start.getTime() + 24 * 3600_000), 20);
     expect(curve.length).toBeGreaterThanOrEqual(72);

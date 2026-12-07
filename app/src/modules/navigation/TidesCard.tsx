@@ -9,7 +9,7 @@ import { fetchForecasts, loadSavedForecasts, saveForecasts, summarize, type Stat
 import { loadRivers, type RiverStation } from './rivers';
 import { fetchSurge, loadSavedSurge, nearSurgePoints, saveSurge, surgeAt, surgeSummary, type SurgeForecast } from './surge';
 import { distanceMeters } from '@/core/geo/geo';
-import { isEstuary, loadTides, nearestStations, NEAR_KM, tideCurve, tideExtremes, tideLevelAt, type TideExtreme, type TidesData } from './tides';
+import { isEstuary, loadTides, nearestStations, NEAR_KM, tideCurve, tideExtremes, tideLevelAt, tideName, type TideExtreme, type TidesData } from './tides';
 import { asShnEvents, loadOfficialTides, nearestOfficial, officialBetween, type OfficialData } from './officialTides';
 import { compareWithCalculated, fetchShnForecast, loadSavedShn, nearestShn, saveShn, shnExpired, type ShnForecast } from './shnTides';
 
@@ -348,13 +348,13 @@ export function TidesCard({ place }: { place: PickedPlace | null }) {
             <div className="chips" role="group" aria-label={t('navigation.tides.stations')} data-testid="tide-stations">
               {near.map((n, i) => (
                 <button key={n.station.id} type="button" className="chip" aria-pressed={i === chosen} onClick={() => setChosen(i)}>
-                  {n.station.name} · {km.format(n.km)} km
+                  {tideName(n.station, i18n.language)} · {km.format(n.km)} km
                 </button>
               ))}
             </div>
           )}
           <p style={{ margin: 0 }} data-testid="tide-station">
-            <strong>{station.name}</strong> ({t(`country.${station.country}`)}) · {t('navigation.tides.distance', { km: km.format(pick.km) })}
+            <strong>{tideName(station, i18n.language)}</strong> ({t(`country.${station.country}`)}) · {t('navigation.tides.distance', { km: km.format(pick.km) })}
           </p>
           {pick.km > NEAR_KM && (
             <p className="error" role="alert" data-testid="tide-far">

@@ -9,12 +9,36 @@ import { stations } from '@neaps/tide-database';
 const COUNTRIES = new Set(['AR', 'BR', 'CL', 'UY', 'BO', 'PE']);
 const round = (n, d) => Number(n.toFixed(d));
 
-// Brasil: la base trae nombres en inglés, sin tildes o con el sufijo de la serie (USCGS, SSN, CG); se muestran como se los conoce.
+// Nombres: la base los trae en inglés, sin tildes o con el sufijo de la serie (USCGS, SSN, CG). `name` es el del idioma del lugar (el que
+// se muestra si falta el del idioma de la app); `es`, `en` y `pt`, solo donde cambian (van a `names` en el archivo).
 const NAMES = {
-  'Belem USCGS': 'Belém', Cananeia: 'Cananéia', 'Canavieiras USCGS': 'Canavieiras', 'Fer-de-Noronha': 'Fernando de Noronha',
-  'Ilha Fiscal RJ': 'Rio de Janeiro (Ilha Fiscal)', Imbituba: 'Imbituba', 'Luis Correia': 'Luís Correia', Macae: 'Macaé',
-  Madeira: 'São Luís (Porto da Madeira)', 'Peter and Paul Rocks': 'Arquipélago de São Pedro e São Paulo', 'Recife USCGS': 'Recife',
-  Termisa: 'Areia Branca (Termisa)',
+  // Argentina
+  Dallmann: { name: 'Base Carlini (Laboratorio Dallmann)', en: 'Carlini Base (Dallmann Laboratory)' },
+  Esperanza: { name: 'Base Esperanza', en: 'Esperanza Base' },
+  'Mar Del Plata': { name: 'Mar del Plata' },
+  'San Martin': { name: 'Base San Martín', en: 'San Martín Base' },
+  // Chile
+  'Base Prat': { name: 'Base Prat', en: 'Prat Base' },
+  'Diego Ramirez': { name: 'Islas Diego Ramírez', en: 'Diego Ramírez Islands', pt: 'Ilhas Diego Ramírez' },
+  Easter: { name: 'Isla de Pascua', en: 'Easter Island', pt: 'Ilha de Páscoa' },
+  'Juan Fernandez': { name: 'Juan Fernández' },
+  'San Felix': { name: 'Isla San Félix', en: 'San Félix Island', pt: 'Ilha San Félix' },
+  Valparaiso: { name: 'Valparaíso' },
+  // Perú
+  'Lobos-de-Afuera': { name: 'Islas Lobos de Afuera', en: 'Lobos de Afuera Islands', pt: 'Ilhas Lobos de Afuera' },
+  'San Juan': { name: 'San Juan de Marcona' },
+  // Brasil
+  'Belem USCGS': { name: 'Belém' },
+  Cananeia: { name: 'Cananéia' },
+  'Canavieiras USCGS': { name: 'Canavieiras' },
+  'Fer-de-Noronha': { name: 'Fernando de Noronha' },
+  'Ilha Fiscal RJ': { name: 'Rio de Janeiro (Ilha Fiscal)', es: 'Río de Janeiro (Isla Fiscal)' },
+  'Luis Correia': { name: 'Luís Correia' },
+  Macae: { name: 'Macaé' },
+  Madeira: { name: 'São Luís (Porto da Madeira)' },
+  'Peter and Paul Rocks': { name: 'Arquipélago de São Pedro e São Paulo', es: 'Archipiélago de San Pedro y San Pablo', en: 'Saint Peter and Saint Paul Archipelago' },
+  'Recife USCGS': { name: 'Recife' },
+  Termisa: { name: 'Areia Branca (Termisa)' },
 };
 // Series repetidas del mismo puerto (a menos de 6 km): queda la de nombre sin sufijo de serie (la vigente de la UHSLC).
 const SUFFIX = / (USCGS|SSN|CG)$/;
@@ -52,7 +76,13 @@ for (let i = out.length - 1; i >= 0; i--) {
   const twin = out.find((o, j) => j !== i && o.country === out[i].country && km(o, out[i]) < 6);
   if (twin && (SUFFIX.test(out[i].name) || (!SUFFIX.test(twin.name) && out.indexOf(twin) < i))) out.splice(i, 1);
 }
-for (const s of out) if (s.country === 'BR') s.name = NAMES[s.name] ?? s.name;
+for (const s of out) {
+  const n = NAMES[s.name];
+  if (!n) continue;
+  s.name = n.name;
+  const names = Object.fromEntries(['es', 'en', 'pt'].filter((l) => n[l]).map((l) => [l, n[l]]));
+  if (Object.keys(names).length) s.names = names;
+}
 out.sort((a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
 if (out.length < 15) throw new Error(`muy pocas estaciones (${out.length}): ¿cambió el formato de la base?`);
 
@@ -60,7 +90,8 @@ const file = fileURLToPath(new URL('../../app/public/data/tides.json', import.me
 writeFileSync(
   file,
   JSON.stringify({
-    generatedAt: new Date().toISOString().slice(0, 10),
+    // Fecha y hora: con solo el día, dos versiones del mismo día no se distinguen y la app no baja la segunda.
+    generatedAt: new Date().toISOString().slice(0, 19) + 'Z',
     source: 'Constantes armónicas TICON-4 (Hart-Davis, Dettmering y Seitz, 2025; SEANOE, doi 10.17882/109129; CC BY 4.0) a través de la base abierta Neaps (MIT). Se modificó el formato.',
     stations: out,
   }) + '\n',

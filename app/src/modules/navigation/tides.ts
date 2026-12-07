@@ -9,7 +9,10 @@ import { loadDataFile } from '@/modules/emergency/dataFile';
  */
 export interface TideStation {
   id: string;
+  /** Nombre en el idioma del lugar (el que se muestra si no hay uno para el idioma de la app). */
   name: string;
+  /** El nombre en otro idioma, solo donde cambia («Isla de Pascua» → «Easter Island»). */
+  names?: { es?: string; en?: string; pt?: string };
   country: string;
   lat: number;
   lon: number;
@@ -56,6 +59,12 @@ export function nearestStations(stations: TideStation[], lat: number, lon: numbe
     .map((station) => ({ station, km: distanceMeters({ lat, lon }, station) / 1000 }))
     .sort((a, b) => a.km - b.km)
     .slice(0, count);
+}
+
+/** El nombre de la estación en el idioma de la app («es», «en», «pt», o con región: «pt-BR»). */
+export function tideName(s: Pick<TideStation, 'name' | 'names'>, lang: string): string {
+  const l = lang.slice(0, 2) as 'es' | 'en' | 'pt';
+  return s.names?.[l] ?? s.name;
 }
 
 const predictor = (s: TideStation) => createTidePredictor(s.constituents.map(([name, amplitude, phase]) => ({ name, amplitude, phase })));
