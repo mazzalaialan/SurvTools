@@ -2,7 +2,16 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Sacado de PENDIENTES el 2026-12-07 (texto completo)
 
+- 2. **Alertas biológicas** (cianobacterias, bacterias fecales y dengue, 0.141.0). Falta: el **18/12/2026**, FEPAM (RS) con un solo lector del PDF para E. coli y cianobacterias, y ver que se renueve la capa del IAT; un log de que InfoDengue usa Mosqlimate; subcapas en la pantalla completa; pedido al Ministerio de Salud; push en un teléfono. Detalle: histórico, «Puntos 2 y 2b».
+- 13. **Celular a celular sin señal:** análisis hecho (`docs/investigaciones/celular-a-celular.md`). La **etapa 0** (prueba de campo de Nearby, `a24ca794`) **espera a que el dueño tenga un segundo teléfono** (él avisa). Está en Ajustes → 7 toques en la versión. Después vienen las etapas 1-4 (~80-110 h) y la decisión de licencia de LoRa.
+- 17. **Alertas nuevas por waypoint** (`docs/investigaciones/alertas-nuevas.md`, decisión del dueño del 2026-12-06): **etapas 1 (tsunami, PTWC) y 2 (tormentas solares, SWPC) publicadas en la 0.148.0** (falta mostrar el boletín de tsunami vigente en el mapa). Siguen humo (HMS), crecida (Open-Meteo Flood) y calidad del aire. Sismos y volcanes ya se avisan.
+- 18. **Zonas peligrosas** (`docs/investigaciones/zonas-peligrosas.md`): etapa 0 (CABA en hexágonos) hecha. Siguen la 1 (Argentina por departamento, SNIC), 2 (Uruguay), 3 (Rio de Janeiro), 4 (Chile, falta el CEAD) y los pedidos formales (PBA, SINESP, Perú, PY, BO). Solo datos agregados.
+- 19. **Senderos en el mapa sin conexión** (`docs/investigaciones/senderos.md`): **etapa 1 publicada en la 0.148.0** (Argentina y Chile desde OSM, capa y ficha). Falta: los demás países, verlo en el celular con datos reales y, si el dueño quiere, el pedido formal a la APN por sus tracks.
+- 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar): qué bandas abren y cuándo (MUF/foF2, absorción D-RAP, flujo solar F10.7, Kp). Fuentes a revisar: SWPC (ya usado en la tarjeta de clima espacial), ionosondas GIRO/KC2G y modelos tipo VOACAP, con licencia. Iría en Radio, junto a la tarjeta de clima espacial.
+- **Producción (0.149.0):** sana. Falta mirar `/api/ozone` (sin `polar` todavía) y que `trails-AR/CL.json` lleguen a `data-packs` con la primera corrida mensual.
+- **Falta verlo en el celular:** buscador del mapa, calles (Buenos Aires, 13 MB) y ozono. A mejorar en calles: a veces la localidad es un lugar menor (un condominio).
 
 ## Farmacias de turno (pedido del dueño, 2026-12-06)
 
