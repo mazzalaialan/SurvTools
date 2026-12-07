@@ -93,7 +93,7 @@ done
 
 # Calles y cruces por provincia (OpenStreetMap, ODbL; buscador del mapa): los arma tools/osm-index/streets.sh en update-maps.sh. Cada provincia
 # se acepta o no por separado; la lista del país (streets-<PAÍS>.json, con el peso de cada una) se copia al final, si pasó.
-for cc in AR CL; do
+for cc in AR CL UY PY BO PE BR; do
   dir="$REPO/deploy/osm/streets"
   [ -s "$dir/streets-$cc.json" ] || { echo "-- streets-$cc.json: sin recorte de OpenStreetMap, quedan los anteriores"; continue; }
   ok=0; bad=0

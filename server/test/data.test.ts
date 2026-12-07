@@ -35,6 +35,9 @@ describe('paquetes de datos regenerados (GET /api/data/:file)', () => {
     assert.ok(!DATA_FILES.has('streets-AR-I.json')); // no hay provincia I
     assert.equal([...DATA_FILES].filter((f) => /^streets-AR-/.test(f)).length, 24);
     assert.equal([...DATA_FILES].filter((f) => /^streets-CL-/.test(f)).length, 16);
+    // Los demás países (2026-12-07): Brasil por estado.
+    for (const f of ['streets-UY-MO.json', 'streets-PY-ASU.json', 'streets-BO-L.json', 'streets-PE-LIM.json', 'streets-BR.json', 'streets-BR-SP.json']) assert.ok(DATA_FILES.has(f), f);
+    assert.equal([...DATA_FILES].filter((f) => /^streets-BR-/.test(f)).length, 27);
   });
   it('404 si todavía no se generó o si no está en la lista (nada de rutas arbitrarias)', async () => {
     const a = await app();

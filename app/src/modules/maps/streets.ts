@@ -9,7 +9,8 @@ import { downloadServerFile, forgetDataFile, hasDataFile, hasServer, loadDataFil
  * mostrarla sin conexión; `streets-<ISO 3166-2>.json` es cada provincia. Formato en tools/osm-index/streets.mjs.
  */
 
-export const STREET_COUNTRIES: Country[] = ['AR', 'CL'];
+// Todos los países (Brasil por estado, no por sector: un sector entero es demasiado grande). Si el servidor no tiene la lista, no aparece.
+export const STREET_COUNTRIES: Country[] = ['AR', 'CL', 'UY', 'PY', 'BO', 'PE', 'BR'];
 export const STREETS_CREDIT = '© colaboradores de OpenStreetMap (ODbL)';
 
 export interface StreetRegionInfo {

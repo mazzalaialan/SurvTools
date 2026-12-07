@@ -24,7 +24,11 @@ for await (const raw of createInterface({ input: process.stdin, crlfDelay: Infin
   if (!iso?.startsWith(`${cc}-`) || p.admin_level !== '4' || p.boundary !== 'administrative' || !(id % 2)) continue;
   if (regions.some((r) => r.iso === iso)) continue;
   writeFileSync(`${dir}/region-${iso}.geojson`, JSON.stringify({ type: 'Feature', properties: {}, geometry: f.geometry }));
-  regions.push({ iso, name: p['name:es'] || p.name || iso, rel: (id - 1) / 2 });
+  // Brasil con su nombre oficial en portugués («São Paulo», no «San Pablo»); los demás, en castellano. Sin «Departamento de» ni «Estado de»
+  // (Paraguay y Paraná venían así) y Asunción con su nombre (en OSM es «Distrito Capital»).
+  const raw = (cc === 'BR' ? p['name:pt'] || p.name : p['name:es'] || p.name) || iso;
+  const name = iso === 'PY-ASU' ? 'Asunción' : raw.replace(/^(Departamento|Estado) d[eo] /, '');
+  regions.push({ iso, name, rel: (id - 1) / 2 });
 }
 regions.sort((a, b) => a.iso.localeCompare(b.iso));
 writeFileSync(`${dir}/regions.json`, JSON.stringify(regions));

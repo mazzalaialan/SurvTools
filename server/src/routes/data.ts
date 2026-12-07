@@ -21,6 +21,12 @@ const SERVICE_COUNTRIES = ['AR', 'CL', 'UY', 'BO', 'PE', 'PY', ...BR_SECTORS];
 export const STREET_REGIONS: Record<string, string[]> = {
   AR: 'A B C D E F G H J K L M N P Q R S T U V W X Y Z'.split(' '),
   CL: 'AI AN AP AR AT BI CO LI LL LR MA ML NB RM TA VS'.split(' '),
+  UY: 'AR CA CL CO DU FD FS LA MA MO PA RN RO RV SA SJ SO TA TT'.split(' '),
+  PY: '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 19 ASU'.split(' '),
+  BO: 'B C H L N O P S T'.split(' '),
+  PE: 'AMA ANC APU ARE AYA CAJ CAL CUS HUC HUV ICA JUN LAL LAM LIM LOR MDD MOQ PAS PIU PUN SAM TAC TUM UCA'.split(' '),
+  // Brasil por estado (no por sector: São Paulo solo pesa 45 MB).
+  BR: 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '),
 };
 export const DATA_FILES = new Set([
   // Datos de emergencia de Argentina (la app trae una copia y usa esta si es más nueva) y repetidoras de Chile (SUBTEL).

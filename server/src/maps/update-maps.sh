@@ -71,7 +71,7 @@ fi
 OSM_STREETS="$HERE/../../../tools/osm-index/streets.sh"
 if [ -f "$OSM_STREETS" ]; then
   echo "armando las calles y cruces por provincia"
-  sh "$OSM_STREETS" "$SRC/south_america.osm.pbf" "$MAPS/../osm" AR CL || echo "no se pudieron armar las calles y cruces (quedan los anteriores)"
+  sh "$OSM_STREETS" "$SRC/south_america.osm.pbf" "$MAPS/../osm" AR CL UY PY BO PE BR || echo "no se pudieron armar las calles y cruces (quedan los anteriores)"
 fi
 # Brasil va por sectores (macrorregiones del IBGE) y no se consulta a Overpass: se recorta del mismo extracto de Sudamérica, que trae las
 # fronteras completas de todos los estados (con los extractos de Geofabrik por región, los bordes entre regiones quedaban cortados).

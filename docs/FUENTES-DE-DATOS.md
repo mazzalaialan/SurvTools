@@ -248,6 +248,12 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en la leyenda, la ficha y Ajustes; los paquetes `trails-*.json` son una base derivada y se ofrecen bajo ODbL.
 - **No hay capa oficial descargable** (APN, IGN, CONAF): investigación en `docs/investigaciones/senderos.md`. «Operador público» es lo que dice OSM, no un dato oficial.
 
+## Calles y cruces del buscador: OpenStreetMap (descarga opcional por provincia)
+
+- **Fuente:** el extracto de Sudamérica, con `tools/osm-index/streets.sh` (calles con nombre y cruces, recortados por las relaciones `admin_level=4` con código ISO 3166-2). Argentina y Chile desde el 2026-12-06; Uruguay, Paraguay, Bolivia, Perú y Brasil (por estado) desde el 2026-12-07 (extracto del 2026-11-03). Los sirve solo el servidor (`/api/data`), no vienen con la app.
+- **Licencia:** ODbL, con el crédito en Ajustes → País → Opcionales y en el buscador.
+- **Medidas (2026-12-07):** UY 19 departamentos, 29.757 calles y 72.780 cruces (3,2 MB); PY 18 (1,6 MB); BO 9 (3,7 MB); PE 25 (10,3 MB, Lima 3 MB); BR 27 estados, 1,58 millones de calles y 3,3 millones de cruces (182 MB; São Paulo 45 MB, 15,6 MB comprimido; Minas Gerais 23 MB).
+
 ## Cerros, volcanes, pasos, glaciares y lagos del buscador: OpenStreetMap, desde el 2026-12-07
 
 - **Fuente:** el mismo extracto de Geofabrik que los senderos (Argentina y Chile del 2026-12-05 para la primera versión), con osmium: `natural=peak`, `volcano`, `saddle`, `glacier`, `natural=water` (lagos, embalses y lagunas) y `mountain_pass=yes`, solo con nombre y recortado por la frontera. Herramienta: `tools/osm-index/features.mjs` (la llama `countries.sh`). AR 9.682 y CL 7.006 lugares (205 y 144 KB comprimidos); desde el mismo día también Uruguay, Paraguay, Bolivia, Perú y los cinco sectores de Brasil (extracto de Sudamérica del 2026-11-03), con sus senderos.
