@@ -44,7 +44,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
 25. **Resumen del día con pasos:** etapas 1, 2 y 3 hechas (ver RELEVO). Falta la 4: mañana en el waypoint de casa. Detalle en el histórico, «Resumen del día».
-26. **Balanza Xiaomi Mi Body Composition Scale 2 por Bluetooth** (pedido del 2026-12-08): Zepp Life y Mi Fitness no escriben el peso en Health Connect (revisado en el Motorola), así que se lee directo el anuncio BLE. Etapa 1: prueba con Peso o la ficha médica abiertas. Detalle en el histórico, «Balanza Xiaomi».
+26. **Balanza Xiaomi por Bluetooth:** etapa 1 hecha (tarjeta «Balanza Bluetooth» en Peso, escucha el anuncio 0x181B); falta pesarse con la balanza real y comparar los bytes («Datos de la balanza») con el formato. Siguen la 2 (automático) y la 3 (composición). Detalle en el histórico, «Balanza Xiaomi».
 24. **Rutas por calles sin conexión (vehículo):** medido el 2026-11-15 (`tools/route-graph/`, factible por provincia). Actualización espaciada (cada 3-6 meses, por provincia con fecha). Detalle en el histórico, «Rutas por calles sin conexión».
 
 ## Cómo mantener este archivo

@@ -9,6 +9,7 @@ import { useTraining } from './store';
 import { useSettings } from '@/core/settings/settings';
 import { bmi, bmiCategory, localDay, parseKg, sortedWeights, summarize } from './weight';
 import { confirmAction } from '@/ui/confirm';
+import { ScaleCard } from './ScaleCard';
 
 /** Gráfico de línea del peso a lo largo del tiempo (SVG, sin librerías). */
 function WeightChart({ list }: { list: WeightEntry[] }) {
@@ -82,8 +83,12 @@ export function WeightPage() {
       return;
     }
     setError(false);
-    await saveWeight(newEntity<WeightEntry>({ day, kg }));
+    await saveKg(kg, day);
     setKgText('');
+  }
+
+  async function saveKg(kg: number, day: string) {
+    await saveWeight(newEntity<WeightEntry>({ day, kg }));
     // La ficha médica toma el peso más reciente (no el de un registro viejo cargado después).
     const newest = sortedWeights([...weights.values(), { day } as WeightEntry]).at(-1)!.day === day && (!latest || day >= latest.day);
     if (me && newest) await saveProfile({ ...me, weightKg: kg });
@@ -154,6 +159,8 @@ export function WeightPage() {
         )}
         {me && !me.weightKg && list.length === 0 && <p className="hint" style={{ margin: 0 }}>{t('weight.profileEmpty')}</p>}
       </section>
+      {/* Balanza Xiaomi por Bluetooth (etapa 1): la pesada estable se guarda como hoy. */}
+      <ScaleCard onSave={(kg) => saveKg(Math.round(kg * 10) / 10, localDay())} />
       <form className="card stack" onSubmit={(e) => void add(e)}>
         <h2 className="section-title" style={{ margin: 0 }}>{t('weight.add')}</h2>
         <div className="row wrap">
