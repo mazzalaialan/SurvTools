@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Mushroom } from '@/ui/icons/Mushroom';
 import {
   Activity,
+  CalendarCheck,
   PawPrint,
   Shell,
   Anchor,
@@ -87,10 +88,11 @@ export const MODULES: ModuleDef[] = [
   { id: 'waypoints', section: 'orientation', icon: MapPin, implemented: true, path: '/orientation/waypoints', degradesWithout: ['geolocation'] },
   { id: 'tracks', section: 'orientation', icon: Footprints, implemented: true, path: '/orientation/tracks' },
   { id: 'starmap', section: 'orientation', icon: Sparkles, implemented: true, path: '/orientation/starmap', degradesWithout: ['orientation'] },
+  { id: 'today', section: 'training', icon: CalendarCheck, implemented: true, path: '/training/today', requires: ['healthConnect'] },
   { id: 'workouts', section: 'training', icon: Activity, implemented: true, path: '/training/workouts', degradesWithout: ['geolocation'] },
   { id: 'outings', section: 'training', icon: Flag, implemented: true, path: '/training/outings' },
   { id: 'heart', section: 'training', icon: HeartPulse, implemented: true, path: '/training/heart' },
-  { id: 'sleep', section: 'training', icon: Moon, implemented: true, path: '/training/sleep' },
+  { id: 'sleep', section: 'training', icon: Moon, implemented: true, path: '/training/sleep', requires: ['healthConnect'] },
   { id: 'stopwatch', section: 'training', icon: Timer, implemented: true, path: '/training/stopwatch' },
   { id: 'metronome', section: 'training', icon: Metronome, implemented: true, path: '/training/metronome' },
   { id: 'tools', section: 'training', icon: Calculator, implemented: true, path: '/training/tools' },

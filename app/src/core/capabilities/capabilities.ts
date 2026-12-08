@@ -20,7 +20,8 @@ export type Capability =
   | 'webauthn'
   | 'opfs'
   | 'shareFiles'
-  | 'serviceWorker';
+  | 'serviceWorker'
+  | 'healthConnect';
 
 export const CAPABILITIES: Capability[] = [
   'geolocation',
@@ -37,6 +38,7 @@ export const CAPABILITIES: Capability[] = [
   'opfs',
   'shareFiles',
   'serviceWorker',
+  'healthConnect',
 ];
 
 export type CapabilityMap = Record<Capability, boolean>;
@@ -82,7 +84,7 @@ function canShareFiles(): boolean {
 
 export async function detectCapabilities(): Promise<CapabilityMap> {
   const native = isNativePlatform();
-  const [orientation, motion, camera, barometerOk, nativeBiometric, backgroundOk] = await Promise.all([
+  const [orientation, motion, camera, barometerOk, nativeBiometric, backgroundOk, healthOk] = await Promise.all([
     // Un celular quieto manda pocos eventos de orientación (Chrome solo avisa cuando cambian) y el primero puede tardar más que el plazo de la
     // prueba al arrancar: con la prueba, la brújula y el inclinómetro quedaban «no disponibles» toda la sesión aunque el sensor anduviera. En la
     // app nativa un teléfono siempre los tiene: alcanza con que el WebView los exponga y no se hace la prueba.
@@ -95,6 +97,8 @@ export async function detectCapabilities(): Promise<CapabilityMap> {
     native ? import('@/core/security/nativeBiometric').then((m) => m.nativeAvailable()) : Promise.resolve(false),
     // Permiso real de ubicación «todo el tiempo» (no solo que la app sea nativa): se lee sin pedirlo.
     native ? import('./nativeBackgroundLocationProbe').then((m) => m.backgroundLocationGranted()) : Promise.resolve(false),
+    // Health Connect (pasos, sueño y lo del reloj): solo la app de Android 14 o más nuevo; el navegador no tiene forma de leerlo.
+    native ? import('@/modules/training/heart/healthConnect').then((m) => m.healthConnect.status()).then((st) => st.available).catch(() => false) : Promise.resolve(false),
   ]);
   return {
     geolocation: 'geolocation' in navigator,
@@ -117,6 +121,7 @@ export async function detectCapabilities(): Promise<CapabilityMap> {
     shareFiles: native || canShareFiles(),
     // «Funcionamiento sin conexión»: en la app nativa los archivos de la app van dentro del paquete (no hace falta service worker).
     serviceWorker: native || 'serviceWorker' in navigator,
+    healthConnect: healthOk,
   };
 }
 

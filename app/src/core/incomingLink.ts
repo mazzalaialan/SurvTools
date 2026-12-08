@@ -8,8 +8,8 @@ import { parseTransferLink, PUBLIC_APP_URL } from '@/core/backup/transfer';
  */
 export const isAppLink = (url: string): boolean => url.startsWith(PUBLIC_APP_URL.replace(/\/$/, '')) && parseTransferLink(url) !== null;
 
-/** Rutas de la app que abre una notificación nativa (DailySummary.java manda a Entrenamiento y Salud). */
-const OPENABLE = ['#/training'];
+/** Rutas de la app que abre una notificación nativa (DailySummary.java manda a la ficha «Hoy»; antes, a Entrenamiento y Salud). */
+const OPENABLE = ['#/training', '#/training/today'];
 
 function go(url: string | undefined | null): boolean {
   if (!url) return false;

@@ -55,8 +55,8 @@ final class DailySummary {
     private static final int NOTIFICATION_ID = 2_140_000_000;
     private static final int REQUEST_DAILY = 7301, REQUEST_TEST = 7302, REQUEST_OPEN = 7303, REQUEST_MIDNIGHT = 7304;
     private static final long WINDOW_MS = 10 * 60 * 1000L;
-    /** Adónde lleva tocar la notificación: la sección Entrenamiento y Salud (incomingLink.ts la atiende). */
-    private static final String OPEN_URL = "https://mazzalaialan.github.io/SurvTools/#/training";
+    /** Adónde lleva tocar la notificación: la ficha «Hoy» de Entrenamiento y Salud (incomingLink.ts la atiende). */
+    private static final String OPEN_URL = "https://mazzalaialan.github.io/SurvTools/#/training/today";
 
     private DailySummary() {}
 
@@ -216,6 +216,46 @@ final class DailySummary {
         return template.replace("{steps}", nf.format(steps)).replace("{goal}", nf.format(goal)).replace("{pct}", nf.format(pct));
     }
 
+    /** Largo del paso estimado con la altura (41,5 % de la altura, la estimación habitual de los podómetros); el mismo que today.ts. */
+    static final double STRIDE_OF_HEIGHT = 0.415;
+
+    /** Kilómetros caminados estimados por los pasos y la altura (cm); -1 sin altura. */
+    static double distanceKm(long steps, int heightCm) {
+        if (heightCm < 50) return -1;
+        return steps * heightCm / 100.0 * STRIDE_OF_HEIGHT / 1000.0;
+    }
+
+    /**
+     * Lo que se suma al texto (etapa 3): la distancia estimada (con la altura cargada en la app) y la racha: «N días seguidos» si hoy ya
+     * cumplió la meta, o, si todavía no y venía de una racha, cuántos pasos le faltan para no cortarla.
+     */
+    private static String extras(SharedPreferences p, long steps) {
+        Locale loc = Locale.forLanguageTag(p.getString("lang", "es"));
+        StringBuilder out = new StringBuilder();
+        double km = distanceKm(steps, p.getInt("heightCm", 0));
+        String distance = p.getString("distance", "");
+        if (km >= 0 && !distance.isEmpty()) {
+            NumberFormat nf = NumberFormat.getNumberInstance(loc);
+            nf.setMaximumFractionDigits(1);
+            nf.setMinimumFractionDigits(1);
+            out.append(' ').append(distance.replace("{km}", nf.format(km)));
+        }
+        int goal = p.getInt("goal", 7500);
+        LocalDate today = LocalDate.now(ZoneId.systemDefault());
+        String days = p.getString("days", null);
+        NumberFormat nf = NumberFormat.getIntegerInstance(loc);
+        if (steps >= goal) {
+            int n = DayLog.streak(days, today, steps, goal);
+            String t = p.getString("streak", "");
+            if (n >= 2 && !t.isEmpty()) out.append(' ').append(t.replace("{n}", nf.format(n)));
+        } else {
+            int before = DayLog.streak(days, today, 0, goal);
+            String t = p.getString("streakAtRisk", "");
+            if (before >= 1 && !t.isEmpty()) out.append(' ').append(t.replace("{n}", nf.format(before)).replace("{left}", nf.format(goal - steps)));
+        }
+        return out.toString();
+    }
+
     private static void notify(Context c, SharedPreferences p, long steps, boolean fromPhone, boolean test) {
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         // Un día sin ningún paso registrado (reloj sin sincronizar, teléfono en un cajón) no se avisa: sería ruido. La prueba avisa siempre
@@ -226,6 +266,7 @@ final class DailySummary {
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, p.getString("channel", "Resumen del día"), NotificationManager.IMPORTANCE_DEFAULT));
         String body = steps < 0 ? p.getString("bodyFailed", "") : fill(p.getString("body", "{steps}"), p, steps);
         if (steps >= 0 && fromPhone) body += " " + p.getString("fromPhone", "");
+        if (steps > 0) body += extras(p, steps);
         Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(OPEN_URL)).setComponent(new ComponentName(c, MainActivity.class));
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(c, REQUEST_OPEN, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

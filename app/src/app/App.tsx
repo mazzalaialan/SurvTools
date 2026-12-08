@@ -98,6 +98,7 @@ const TrainingPage = page(() => import('@/modules/training/TrainingPage').then((
 const StopwatchPage = page(() => import('@/modules/training/StopwatchPage').then((m) => ({ default: m.StopwatchPage })));
 const MetronomePage = page(() => import('@/modules/training/MetronomePage').then((m) => ({ default: m.MetronomePage })));
 const HeartPage = page(() => import('@/modules/training/heart/HeartPage').then((m) => ({ default: m.HeartPage })));
+const TodayPage = page(() => import('@/modules/training/daily/TodayPage').then((m) => ({ default: m.TodayPage })));
 const SleepPage = page(() => import('@/modules/training/sleep/SleepPage').then((m) => ({ default: m.SleepPage })));
 const ToolsPage = page(() => import('@/modules/training/ToolsPage').then((m) => ({ default: m.ToolsPage })));
 const WeightPage = page(() => import('@/modules/training/WeightPage').then((m) => ({ default: m.WeightPage })));
@@ -258,6 +259,7 @@ const router = createHashRouter([
       { path: '/training/metronome', element: <MetronomePage /> },
       { path: '/training/heart', element: <HeartPage /> },
       { path: '/training/sleep', element: <SleepPage /> },
+      { path: '/training/today', element: <TodayPage /> },
       { path: '/training/gear', element: <GearPage /> },
       { path: '/training/workouts/new', element: <WorkoutEditPage /> },
       { path: '/training/workouts/:id', element: <WorkoutPage /> },

@@ -21,6 +21,11 @@ describe('enlaces de las notificaciones nativas', () => {
     window.location.hash = '';
     await startIncomingLinks();
     expect(window.location.hash).toBe('#/training');
+    // Desde la etapa 3 lleva a la ficha «Hoy».
+    vi.mocked(App.getLaunchUrl).mockResolvedValue({ url: 'https://mazzalaialan.github.io/SurvTools/#/training/today' });
+    window.location.hash = '';
+    await startIncomingLinks();
+    expect(window.location.hash).toBe('#/training/today');
     vi.mocked(App.getLaunchUrl).mockResolvedValue({ url: 'https://mazzalaialan.github.io/SurvTools/#/settings' });
     window.location.hash = '';
     await startIncomingLinks();

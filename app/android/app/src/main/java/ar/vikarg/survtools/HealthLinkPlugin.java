@@ -2,7 +2,11 @@ package ar.vikarg.survtools;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.health.connect.AggregateRecordsGroupedByDurationResponse;
+import android.health.connect.AggregateRecordsGroupedByPeriodResponse;
+import android.health.connect.AggregateRecordsRequest;
 import android.health.connect.HealthConnectException;
+import android.health.connect.LocalTimeRangeFilter;
 import android.health.connect.HealthConnectManager;
 import android.health.connect.HealthPermissions;
 import android.health.connect.ReadRecordsRequestUsingFilters;
@@ -13,6 +17,7 @@ import android.health.connect.datatypes.ExerciseSessionRecord;
 import android.health.connect.datatypes.HeartRateRecord;
 import android.health.connect.datatypes.Record;
 import android.health.connect.datatypes.SleepSessionRecord;
+import android.health.connect.datatypes.StepsRecord;
 import android.os.Build;
 import android.os.OutcomeReceiver;
 import androidx.activity.result.ActivityResult;
@@ -26,7 +31,11 @@ import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -277,6 +286,87 @@ public class HealthLinkPlugin extends Plugin {
             JSObject ret = new JSObject();
             ret.put("nights", arr);
             call.resolve(ret);
+        });
+    }
+
+    /**
+     * Pasos por hora entre from y to (ms), sumados por Health Connect (reloj y teléfono sin contar dos veces): `buckets` aplanado como
+     * `[inicio ms, pasos, …]`, solo las horas con datos. Para la ficha «Hoy» (pasos por hora desde la medianoche).
+     */
+    @PluginMethod
+    public void readStepsByHour(PluginCall call) {
+        Instant from = instant(call, "from"), to = instant(call, "to");
+        if (!checkRange(call, from, to)) return;
+        if (getPermissionState("steps") != PermissionState.GRANTED) {
+            call.reject("no-permission");
+            return;
+        }
+        AggregateRecordsRequest<Long> req = new AggregateRecordsRequest.Builder<Long>(
+            new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(to).build()
+        )
+            .addAggregationType(StepsRecord.STEPS_COUNT_TOTAL)
+            .build();
+        manager().aggregateGroupByDuration(req, Duration.ofHours(1), executor, new OutcomeReceiver<List<AggregateRecordsGroupedByDurationResponse<Long>>, HealthConnectException>() {
+            @Override
+            public void onResult(List<AggregateRecordsGroupedByDurationResponse<Long>> list) {
+                JSArray arr = new JSArray();
+                for (AggregateRecordsGroupedByDurationResponse<Long> r : list) {
+                    Long n = r.get(StepsRecord.STEPS_COUNT_TOTAL);
+                    if (n == null || n == 0) continue;
+                    arr.put(r.getStartTime().toEpochMilli());
+                    arr.put((long) n);
+                }
+                JSObject ret = new JSObject();
+                ret.put("buckets", arr);
+                call.resolve(ret);
+            }
+
+            @Override
+            public void onError(HealthConnectException e) {
+                call.reject(e.getMessage() != null ? e.getMessage() : "health-connect", String.valueOf(e.getErrorCode()));
+            }
+        });
+    }
+
+    /**
+     * Pasos de cada día (hora local del teléfono) de los últimos `days` días, hoy incluido hasta ahora: `days` como `{"AAAA-MM-DD": pasos}`,
+     * solo los días con datos. Para el promedio de 7 días y para completar la racha con los días de antes de prender el resumen.
+     */
+    @PluginMethod
+    public void readStepsByDay(PluginCall call) {
+        if (manager() == null) {
+            call.reject("unavailable");
+            return;
+        }
+        if (getPermissionState("steps") != PermissionState.GRANTED) {
+            call.reject("no-permission");
+            return;
+        }
+        Integer days = call.getInt("days", 30);
+        int n = days == null ? 30 : Math.max(1, Math.min(60, days));
+        LocalDate today = LocalDate.now(ZoneId.systemDefault());
+        AggregateRecordsRequest<Long> req = new AggregateRecordsRequest.Builder<Long>(
+            new LocalTimeRangeFilter.Builder().setStartTime(today.minusDays(n - 1).atStartOfDay()).setEndTime(today.plusDays(1).atStartOfDay()).build()
+        )
+            .addAggregationType(StepsRecord.STEPS_COUNT_TOTAL)
+            .build();
+        manager().aggregateGroupByPeriod(req, Period.ofDays(1), executor, new OutcomeReceiver<List<AggregateRecordsGroupedByPeriodResponse<Long>>, HealthConnectException>() {
+            @Override
+            public void onResult(List<AggregateRecordsGroupedByPeriodResponse<Long>> list) {
+                JSObject out = new JSObject();
+                for (AggregateRecordsGroupedByPeriodResponse<Long> r : list) {
+                    Long steps = r.get(StepsRecord.STEPS_COUNT_TOTAL);
+                    if (steps != null && steps > 0) out.put(r.getStartTime().toLocalDate().toString(), (long) steps);
+                }
+                JSObject ret = new JSObject();
+                ret.put("days", out);
+                call.resolve(ret);
+            }
+
+            @Override
+            public void onError(HealthConnectException e) {
+                call.reject(e.getMessage() != null ? e.getMessage() : "health-connect", String.valueOf(e.getErrorCode()));
+            }
         });
     }
 

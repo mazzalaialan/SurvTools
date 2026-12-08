@@ -46,6 +46,8 @@ interface HealthLinkPlugin {
   readHeartRate(o: { from: number; to: number }): Promise<{ samples: number[] }>;
   readRoute(o: { id: string; start: number; end: number }): Promise<{ points: HcRoutePoint[]; declined?: boolean }>;
   readSleep(o: { from: number; to: number }): Promise<{ nights: HcSleep[] }>;
+  readStepsByHour(o: { from: number; to: number }): Promise<{ buckets: number[] }>;
+  readStepsByDay(o: { days: number }): Promise<{ days: Record<string, number> }>;
 }
 
 const plugin = Capacitor.getPlatform() === 'android' ? registerPlugin<HealthLinkPlugin>('HealthLink') : null;
@@ -60,6 +62,10 @@ export const healthConnect = {
   /** Los pasos y leerlos con la app cerrada (resumen del día). */
   requestSteps: async (): Promise<HcStatus> => (plugin ? plugin.requestAccess({ only: 'steps' }) : { available: false }),
   sleep: async (from: number, to: number): Promise<HcSleep[]> => (plugin ? (await plugin.readSleep({ from, to })).nights : []),
+  /** Pasos por hora entre from y to, aplanados `[inicio ms, pasos, …]` (solo horas con datos). Pide el permiso de pasos. */
+  stepsByHour: async (from: number, to: number): Promise<number[]> => (plugin ? (await plugin.readStepsByHour({ from, to })).buckets : []),
+  /** Pasos de cada día de los últimos `days` (hoy incluido), `{"AAAA-MM-DD": pasos}`. Pide el permiso de pasos. */
+  stepsByDay: async (days: number): Promise<Record<string, number>> => (plugin ? (await plugin.readStepsByDay({ days })).days : {}),
   openSettings: async (): Promise<void> => plugin?.openSettings(),
   sessions: async (from: number, to: number): Promise<HcSession[]> => (plugin ? (await plugin.readSessions({ from, to })).sessions : []),
   /** Pulso aplanado `[ms, lpm, …]`, el mismo formato que la banda (nativeLog.ts). */

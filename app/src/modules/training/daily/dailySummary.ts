@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { i18n } from '@/core/i18n/i18n';
 import { useSettings } from '@/core/settings/settings';
+import { useMedical } from '@/modules/firstAid/medicalStore';
 
 /**
  * Resumen del día (pedido del dueño, 2026-12-08): a la hora elegida (21 por defecto, hora del teléfono) una notificación con los pasos del
@@ -25,7 +26,22 @@ export interface DailySummaryStatus {
 }
 
 interface DailySummaryPlugin {
-  configure(o: { enabled: boolean; hour: number; goal: number; lang: string; channel: string; title: string; body: string; bodyFailed: string; fromPhone: string }): Promise<DailySummaryStatus>;
+  configure(o: {
+    enabled: boolean;
+    hour: number;
+    goal: number;
+    heightCm: number;
+    lang: string;
+    channel: string;
+    title: string;
+    body: string;
+    bodyFailed: string;
+    fromPhone: string;
+    distance: string;
+    streak: string;
+    streakAtRisk: string;
+  }): Promise<DailySummaryStatus>;
+  seedDays(o: { days: Record<string, [number, number]> }): Promise<DailySummaryStatus>;
   test(o: { seconds: number }): Promise<void>;
   status(): Promise<DailySummaryStatus>;
 }
@@ -39,11 +55,13 @@ export async function syncDailySummary(): Promise<DailySummaryStatus | null> {
   if (!plugin) return null;
   const { dailySummary, dailySummaryHour, stepGoal } = useSettings.getState().settings;
   const t = i18n.t.bind(i18n);
+  const heightCm = myHeightCm() ?? 0;
   const language = i18n.language === 'pt' ? 'pt-BR' : i18n.language;
   return plugin.configure({
     enabled: dailySummary,
     hour: dailySummaryHour,
     goal: stepGoal,
+    heightCm,
     lang: language,
     channel: t('dailySummary.channel'),
     title: t('dailySummary.title'),
@@ -51,6 +69,10 @@ export async function syncDailySummary(): Promise<DailySummaryStatus | null> {
     body: t('dailySummary.body'),
     bodyFailed: t('dailySummary.bodyFailed'),
     fromPhone: t('dailySummary.fromPhone'),
+    // {km}, {n} y {left} también los completa el lado nativo (etapa 3: distancia por la altura y racha).
+    distance: t('dailySummary.distance'),
+    streak: t('dailySummary.streak'),
+    streakAtRisk: t('dailySummary.streakAtRisk'),
   });
 }
 
@@ -58,3 +80,13 @@ export const dailySummaryStatus = async (): Promise<DailySummaryStatus | null> =
 
 /** Un resumen de prueba dentro de un minuto, para cerrar la app y ver que llega. */
 export const testDailySummary = async (): Promise<void> => plugin?.test({ seconds: 60 });
+
+/** La altura de la persona (cm): la de su ficha médica propia o, sin ficha, la de Ajustes (la misma que usa Peso). */
+export function myHeightCm(): number | null {
+  const me = [...useMedical.getState().profiles.values()].find((p) => p.isMe);
+  return me?.heightCm ?? useSettings.getState().settings.heightCm ?? null;
+}
+
+/** Completa el historial nativo de la racha con los días de Health Connect que falten (no pisa los cerrados a la medianoche). */
+export const seedDailyDays = async (days: Record<string, [number, number]>): Promise<DailySummaryStatus | null> =>
+  plugin && Object.keys(days).length > 0 ? plugin.seedDays({ days }).catch(() => null) : null;

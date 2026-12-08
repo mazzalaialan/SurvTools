@@ -17,6 +17,7 @@ import { useSettings } from '@/core/settings/settings';
 import { useTracks } from '@/modules/tracks/store';
 import { useWaypoints } from '@/modules/waypoints/store';
 import { ModuleGrid } from '@/ui/ModuleGrid';
+import { StreakLine } from '@/modules/training/daily/StreakLine';
 
 const HOME_ALERT_LIMIT = 5;
 
@@ -39,11 +40,15 @@ function AlertSummary() {
 
   if (total === 0) {
     return (
-      <section className="card summary">
-        <CircleCheck size={24} style={{ color: 'var(--ok)' }} aria-hidden />
-        <div>
-          <h2>{t('home.alertsTitle')}</h2>
-          <p className="hint">{hasItems ? t('alerts.allGood') : t('home.alertsEmpty')}</p>
+      <section className="card stack">
+        {/* La racha de pasos va primero (pedido del dueño, 2026-12-08: para incentivar). */}
+        <StreakLine />
+        <div className="summary">
+          <CircleCheck size={24} style={{ color: 'var(--ok)' }} aria-hidden />
+          <div>
+            <h2>{t('home.alertsTitle')}</h2>
+            <p className="hint">{hasItems ? t('alerts.allGood') : t('home.alertsEmpty')}</p>
+          </div>
         </div>
       </section>
     );
@@ -51,6 +56,7 @@ function AlertSummary() {
 
   return (
     <section className="card stack">
+      <StreakLine />
       <div className="summary">
         <BellRing size={24} style={{ color: 'var(--warn)' }} aria-hidden />
         <h2 style={{ flex: 1 }}>{t('home.alertsCount', { count: total })}</h2>

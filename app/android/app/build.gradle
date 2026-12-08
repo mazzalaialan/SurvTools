@@ -66,6 +66,8 @@ dependencies {
     // de Google Play. Funciona sin internet; en teléfonos sin servicios de Google la prueba lo informa y no arranca.
     implementation 'com.google.android.gms:play-services-nearby:19.5.1'
     testImplementation "junit:junit:$junitVersion"
+    // org.json de verdad en las pruebas locales (el de Android es un stub que falla): DayLogTest.
+    testImplementation "org.json:json:20260814"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

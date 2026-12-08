@@ -22,7 +22,9 @@ public class DailySummaryPlugin extends Plugin {
         e.putInt("hour", hour == null ? 21 : Math.max(0, Math.min(23, hour)));
         Integer goal = call.getInt("goal", 7500);
         e.putInt("goal", goal == null ? 7500 : Math.max(0, goal));
-        for (String k : new String[] { "lang", "channel", "title", "body", "bodyFailed", "fromPhone" }) {
+        Integer height = call.getInt("heightCm", 0);
+        e.putInt("heightCm", height == null ? 0 : Math.max(0, Math.min(250, height)));
+        for (String k : new String[] { "lang", "channel", "title", "body", "bodyFailed", "fromPhone", "distance", "streak", "streakAtRisk" }) {
             String v = call.getString(k);
             if (v != null) e.putString(k, v);
         }
@@ -39,6 +41,17 @@ public class DailySummaryPlugin extends Plugin {
         Integer s = call.getInt("seconds", 60);
         DailySummary.scheduleTest(getContext(), s == null ? 60 : Math.max(5, s));
         call.resolve();
+    }
+
+    /** Completa el historial con los días de Health Connect que falten (ver DayLog.seed): `days` es `{"AAAA-MM-DD": [pasos, meta]}`. */
+    @PluginMethod
+    public void seedDays(PluginCall call) {
+        JSObject days = call.getObject("days");
+        if (days != null) {
+            SharedPreferences p = DailySummary.prefs(getContext());
+            p.edit().putString("days", DayLog.seed(p.getString("days", null), days)).commit();
+        }
+        call.resolve(statusObject());
     }
 
     @PluginMethod
