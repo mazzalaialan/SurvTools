@@ -33,14 +33,21 @@ function write(next: Orders): void {
   emit();
 }
 
-/** Ordena `items` según el orden guardado `saved` (ids); los que no están, al final y en su orden original. */
+/**
+ * Ordena `items` según el orden guardado `saved` (ids). Una tarjeta que no está en `saved` (un módulo nuevo,
+ * sumado después de que la persona reacomodó la grilla) va justo después de la que la precede en el orden de
+ * fábrica, y al principio si no la precede ninguna: así Sueño aparece al lado de Pulso en vivo y no al final.
+ */
 export function applyOrder<T extends { id: string }>(items: T[], saved: string[] | undefined): T[] {
   if (!saved?.length) return items;
-  const pos = new Map(saved.map((id, i) => [id, i]));
-  return items
-    .map((m, i) => ({ m, k: pos.get(m.id) ?? saved.length + i }))
-    .sort((a, b) => a.k - b.k)
-    .map((x) => x.m);
+  const byId = new Map(items.map((m) => [m.id, m]));
+  const out = saved.filter((id, i) => byId.has(id) && saved.indexOf(id) === i).map((id) => byId.get(id)!);
+  items.forEach((m, i) => {
+    if (out.includes(m)) return;
+    const prev = i > 0 ? out.indexOf(items[i - 1]!) : -1;
+    out.splice(prev + 1, 0, m);
+  });
+  return out;
 }
 
 /** Mueve `id` al lugar de `over` dentro de `ids` (devuelve una lista nueva; igual si alguno no está). */
