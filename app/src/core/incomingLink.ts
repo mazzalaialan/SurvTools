@@ -8,8 +8,17 @@ import { parseTransferLink, PUBLIC_APP_URL } from '@/core/backup/transfer';
  */
 export const isAppLink = (url: string): boolean => url.startsWith(PUBLIC_APP_URL.replace(/\/$/, '')) && parseTransferLink(url) !== null;
 
+/** Rutas de la app que abre una notificación nativa (DailySummary.java manda a Entrenamiento y Salud). */
+const OPENABLE = ['#/training'];
+
 function go(url: string | undefined | null): boolean {
-  if (!url || !isAppLink(url)) return false;
+  if (!url) return false;
+  const hash = url.startsWith(PUBLIC_APP_URL) ? url.slice(PUBLIC_APP_URL.length) : '';
+  if (OPENABLE.includes(hash)) {
+    window.location.hash = hash;
+    return true;
+  }
+  if (!isAppLink(url)) return false;
   window.location.hash = `#/transfer?${url.split('#/transfer?')[1]}`;
   return true;
 }

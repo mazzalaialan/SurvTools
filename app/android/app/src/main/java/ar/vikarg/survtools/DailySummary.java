@@ -1,0 +1,178 @@
+package ar.vikarg.survtools;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.health.connect.AggregateRecordsRequest;
+import android.health.connect.AggregateRecordsResponse;
+import android.health.connect.HealthConnectException;
+import android.health.connect.HealthConnectManager;
+import android.health.connect.TimeInstantRangeFilter;
+import android.health.connect.datatypes.StepsRecord;
+import android.net.Uri;
+import android.os.Build;
+import android.os.OutcomeReceiver;
+import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.Locale;
+import java.util.concurrent.Executors;
+
+/**
+ * Resumen del día (pedido del dueño, 2026-12-08), etapa 1: a la hora elegida (21 por defecto, hora del teléfono) lee de Health Connect los
+ * pasos del día y manda una notificación local. Corre del lado nativo porque a esa hora la app suele estar cerrada: una alarma del sistema
+ * despierta a DailySummaryReceiver, que lee, avisa y deja programada la del día siguiente. Sin red ni servidor.
+ *
+ * Los pasos salen de Health Connect sumados (aggregate de STEPS_COUNT_TOTAL): junta lo del reloj y lo del teléfono sin contar dos veces.
+ * Leer con la app cerrada pide el permiso de segundo plano (Android 15, o Health Connect actualizado en Android 14): sin él la lectura falla y
+ * la notificación lo dice. Los textos llegan ya traducidos desde la app (configure), con {steps}, {pct} y {goal} para completar acá.
+ *
+ * La alarma es inexacta (una ventana de 10 minutos): no hace falta el permiso de alarmas exactas y Android la junta con otras para gastar menos.
+ */
+final class DailySummary {
+
+    static final String BACKGROUND_PERMISSION = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND";
+    static final String ACTION_FIRE = "ar.vikarg.survtools.DAILY_SUMMARY";
+    private static final String PREFS = "daily_summary";
+    private static final String CHANNEL = "daily-summary";
+    /** Fuera de los números de los avisos locales de la app (idForTag llega a 2.000.000.000; los diarios, desde 2.100.000.000). */
+    private static final int NOTIFICATION_ID = 2_140_000_000;
+    private static final int REQUEST_DAILY = 7301, REQUEST_TEST = 7302, REQUEST_OPEN = 7303;
+    private static final long WINDOW_MS = 10 * 60 * 1000L;
+    /** Adónde lleva tocar la notificación: la sección Entrenamiento y Salud (incomingLink.ts la atiende). */
+    private static final String OPEN_URL = "https://mazzalaialan.github.io/SurvTools/#/training";
+
+    private DailySummary() {}
+
+    static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static PendingIntent alarmIntent(Context c, int request) {
+        Intent i = new Intent(c, DailySummaryReceiver.class).setAction(ACTION_FIRE);
+        // La de prueba no reprograma: si no, mover la del día siguiente dependería de cuándo se probó.
+        i.putExtra("test", request == REQUEST_TEST);
+        return PendingIntent.getBroadcast(c, request, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** La próxima vez que toca la hora `hour`:00 del teléfono (hoy si todavía no pasó, si no mañana). */
+    static long nextAt(int hour, ZonedDateTime now) {
+        ZonedDateTime t = now.toLocalDate().atTime(hour, 0).atZone(now.getZone());
+        if (!t.isAfter(now)) t = now.toLocalDate().plusDays(1).atTime(hour, 0).atZone(now.getZone());
+        return t.toInstant().toEpochMilli();
+    }
+
+    /** Programa (o saca, si está apagado) la alarma del próximo resumen. Se llama al configurar, al reiniciar el teléfono y al cambiar la hora. */
+    static void schedule(Context c) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am == null) return;
+        PendingIntent pi = alarmIntent(c, REQUEST_DAILY);
+        SharedPreferences p = prefs(c);
+        if (!p.getBoolean("enabled", false)) {
+            am.cancel(pi);
+            return;
+        }
+        long at = nextAt(p.getInt("hour", 21), ZonedDateTime.now(ZoneId.systemDefault()));
+        am.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, pi);
+        p.edit().putLong("nextAt", at).apply();
+    }
+
+    /** Para probar con la app cerrada: un resumen dentro de `seconds` segundos (sin tocar el de todos los días). */
+    static void scheduleTest(Context c, int seconds) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        if (am == null) return;
+        long at = System.currentTimeMillis() + seconds * 1000L;
+        am.setWindow(AlarmManager.RTC_WAKEUP, at, 60 * 1000L, alarmIntent(c, REQUEST_TEST));
+    }
+
+    interface Done {
+        void run();
+    }
+
+    /** Lee los pasos desde la medianoche del teléfono hasta ahora y manda la notificación; `done` se llama siempre al final. */
+    @SuppressLint("NewApi")
+    static void run(Context c, Done done) {
+        HealthConnectManager hc = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? c.getSystemService(HealthConnectManager.class) : null;
+        if (hc == null) {
+            finish(c, -1, "unavailable", done);
+            return;
+        }
+        ZoneId zone = ZoneId.systemDefault();
+        Instant from = LocalDate.now(zone).atStartOfDay(zone).toInstant();
+        Instant to = Instant.now();
+        AggregateRecordsRequest<Long> req = new AggregateRecordsRequest.Builder<Long>(
+            new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(to).build()
+        )
+            .addAggregationType(StepsRecord.STEPS_COUNT_TOTAL)
+            .build();
+        try {
+            hc.aggregate(req, Executors.newSingleThreadExecutor(), new OutcomeReceiver<AggregateRecordsResponse<Long>, HealthConnectException>() {
+                @Override
+                public void onResult(AggregateRecordsResponse<Long> r) {
+                    Long steps = r.get(StepsRecord.STEPS_COUNT_TOTAL);
+                    finish(c, steps != null ? steps : 0, null, done);
+                }
+
+                @Override
+                public void onError(HealthConnectException e) {
+                    finish(c, -1, "hc-" + e.getErrorCode(), done);
+                }
+            });
+        } catch (RuntimeException e) {
+            // Sin el permiso de pasos Health Connect tira SecurityException en vez de llamar a onError.
+            finish(c, -1, e.getClass().getSimpleName(), done);
+        }
+    }
+
+    private static void finish(Context c, long steps, String error, Done done) {
+        try {
+            SharedPreferences p = prefs(c);
+            p.edit().putLong("lastRun", System.currentTimeMillis()).putLong("lastSteps", steps).putString("lastError", error).apply();
+            notify(c, p, steps);
+        } finally {
+            done.run();
+        }
+    }
+
+    private static String fill(String template, SharedPreferences p, long steps) {
+        Locale loc = Locale.forLanguageTag(p.getString("lang", "es"));
+        NumberFormat nf = NumberFormat.getIntegerInstance(loc);
+        int goal = p.getInt("goal", 7500);
+        long pct = goal > 0 ? Math.round(steps * 100.0 / goal) : 0;
+        return template.replace("{steps}", nf.format(steps)).replace("{goal}", nf.format(goal)).replace("{pct}", nf.format(pct));
+    }
+
+    private static void notify(Context c, SharedPreferences p, long steps) {
+        if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        // Un día sin ningún paso registrado (reloj sin sincronizar, teléfono en un cajón) no se avisa: sería ruido.
+        if (steps == 0) return;
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, p.getString("channel", "Resumen del día"), NotificationManager.IMPORTANCE_DEFAULT));
+        String body = steps < 0 ? p.getString("bodyFailed", "") : fill(p.getString("body", "{steps}"), p, steps);
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(OPEN_URL)).setComponent(new ComponentName(c, MainActivity.class));
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent tap = PendingIntent.getActivity(c, REQUEST_OPEN, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(c, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_vikarg)
+            .setColor(c.getColor(R.color.notification_color))
+            .setContentTitle(p.getString("title", ""))
+            .setContentText(body)
+            .setStyle(new Notification.BigTextStyle().bigText(body))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build();
+        nm.notify(NOTIFICATION_ID, n);
+    }
+}

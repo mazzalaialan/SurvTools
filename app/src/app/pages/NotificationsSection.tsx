@@ -15,6 +15,7 @@ import { readNotificationState, type NotificationState } from '@/core/notificati
 import { useSettings } from '@/core/settings/settings';
 import { notificationBackend } from '@/core/notifications/backend';
 import { PressureAlertsControl } from '@/modules/weather/PressureAlerts';
+import { DailySummaryControl } from '@/modules/training/daily/DailySummaryControl';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
@@ -131,6 +132,8 @@ export function NotificationsSection({ showServer = false }: { showServer?: bool
       )}
       {/* Aviso local por la presión del barómetro (solo teléfonos que lo tienen): el mismo ajuste que en Clima. */}
       <PressureAlertsControl />
+      {/* Resumen del día con los pasos (solo APK con Health Connect): no depende del aviso del inventario. */}
+      <DailySummaryControl />
       {testSent && notificationsEnabled && (
         <p className="hint" role="status" data-testid="test-sent">
           {t(testSent === 'server' ? 'notifications.testSentServer' : 'notifications.testSentLocal')}

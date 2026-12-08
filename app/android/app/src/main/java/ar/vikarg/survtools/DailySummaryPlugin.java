@@ -1,0 +1,57 @@
+package ar.vikarg.survtools;
+
+import android.content.SharedPreferences;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/**
+ * Resumen del día (ver DailySummary): la app le pasa si está prendido, la hora, la meta de pasos y los textos ya traducidos; el resto lo
+ * hace el lado nativo con la app cerrada. `status` devuelve la última corrida (para ver en la app si anduvo y por qué no).
+ */
+@CapacitorPlugin(name = "DailySummary")
+public class DailySummaryPlugin extends Plugin {
+
+    @PluginMethod
+    public void configure(PluginCall call) {
+        SharedPreferences.Editor e = DailySummary.prefs(getContext()).edit();
+        e.putBoolean("enabled", Boolean.TRUE.equals(call.getBoolean("enabled", false)));
+        Integer hour = call.getInt("hour", 21);
+        e.putInt("hour", hour == null ? 21 : Math.max(0, Math.min(23, hour)));
+        Integer goal = call.getInt("goal", 7500);
+        e.putInt("goal", goal == null ? 7500 : Math.max(0, goal));
+        for (String k : new String[] { "lang", "channel", "title", "body", "bodyFailed" }) {
+            String v = call.getString(k);
+            if (v != null) e.putString(k, v);
+        }
+        e.commit();
+        DailySummary.schedule(getContext());
+        call.resolve(statusObject());
+    }
+
+    /** Un resumen de prueba dentro de `seconds` (60 por defecto): para cerrar la app y ver que llega. */
+    @PluginMethod
+    public void test(PluginCall call) {
+        Integer s = call.getInt("seconds", 60);
+        DailySummary.scheduleTest(getContext(), s == null ? 60 : Math.max(5, s));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        call.resolve(statusObject());
+    }
+
+    private JSObject statusObject() {
+        SharedPreferences p = DailySummary.prefs(getContext());
+        JSObject ret = new JSObject();
+        ret.put("enabled", p.getBoolean("enabled", false));
+        ret.put("nextAt", p.getLong("nextAt", 0));
+        ret.put("lastRun", p.getLong("lastRun", 0));
+        ret.put("lastSteps", p.getLong("lastSteps", -1));
+        ret.put("lastError", p.getString("lastError", null));
+        return ret;
+    }
+}

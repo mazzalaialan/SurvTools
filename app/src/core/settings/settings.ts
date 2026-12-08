@@ -56,6 +56,13 @@ export interface Settings {
   placeWaypointId: string | null;
   /** Avisar si va a llover donde estoy (GPS con la app abierta; última ubicación conocida en segundo plano). */
   rainAlertsHere: boolean;
+  /**
+   * Resumen del día (solo APK de Android con Health Connect): a la hora `dailySummaryHour` del teléfono, una notificación con los pasos del
+   * día contra la meta `stepGoal`. Lo hace el lado nativo con la app cerrada (modules/training/daily/dailySummary.ts).
+   */
+  dailySummary: boolean;
+  dailySummaryHour: number;
+  stepGoal: number;
   /** Avisar de posible mal tiempo o mejora por los cambios de presión del barómetro (solo teléfonos que lo tienen; ver `modules/weather/pressureTrend.ts`). */
   pressureAlerts: boolean;
   /**
@@ -358,6 +365,9 @@ export const DEFAULT_SETTINGS: Settings = {
   northReference: 'true',
   placeWaypointId: null,
   rainAlertsHere: false,
+  dailySummary: false,
+  dailySummaryHour: 21,
+  stepGoal: 7500,
   pressureAlerts: false,
   serverLocation: true,
   updateNotices: true,

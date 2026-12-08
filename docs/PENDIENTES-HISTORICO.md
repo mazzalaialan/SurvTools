@@ -3,6 +3,15 @@
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
 
+
+## Resumen del día (pedido del dueño, 2026-12-08)
+
+A la hora elegida (21 por defecto, hora del teléfono) una notificación con los pasos del día. El dueño eligió todos los agregados y la meta de 7.500.
+
+- **Etapa 1 (hecha, sin probar en el teléfono):** `DailySummary.java` (alarma inexacta con ventana de 10 min, sin permiso de alarmas exactas; aggregate de `StepsRecord.STEPS_COUNT_TOTAL` desde la medianoche, que junta reloj y teléfono sin duplicar; notificación propia, canal `daily-summary`, id 2.140.000.000; un día con 0 pasos no avisa), `DailySummaryReceiver` (alarma, arranque, actualización de la app, cambio de hora o zona) y `DailySummaryPlugin` (configure con los textos ya traducidos y `{steps}`, `{pct}`, `{goal}`; test en 60 s; status con la última corrida y su error). `HealthLinkPlugin` suma los permisos `steps` y `background` (`READ_HEALTH_DATA_IN_BACKGROUND`, Android 15 o Health Connect actualizado en 14). Tocar la notificación abre `#/training` (incomingLink.ts). Interruptor en Ajustes › Notificaciones (`DailySummaryControl`), ajustes `dailySummary`, `dailySummaryHour`, `stepGoal`.
+- **Riesgo a probar:** si Health Connect no deja leer en segundo plano en el Motorola, la notificación dice que no se pudo y la etapa 2 suma el respaldo del contador del teléfono (`TYPE_STEP_COUNTER` con base a medianoche).
+- **Etapa 2:** hora y meta elegibles, respaldo del contador del teléfono. **3:** promedio de 7 días, racha de días con meta, distancia por la altura, salidas del día, la noche anterior (Sueño) y ficha «Hoy» con pasos por hora (adonde lleva la notificación). **4:** mañana en el waypoint de casa (mínima, máxima, alerta vigente), con su propio interruptor.
+
 ## Reloj por Health Connect (punto 11; etapas 1, 2 y 3 hechas el 2026-12-07)
 
 **Qué escribe Mi Fitness** (Redmi Watch 5 Lite del dueño, revisado por adb el 2026-12-07): pulso **solo de los entrenamientos iniciados en el reloj** (fuera de eso no queda pulso en Health Connect), ejercicio con ruta del **GPS propio del reloj**, pasos en bloques de media hora (unas 2 h de atraso), sueño, distancia, calorías y saturación. Zepp Life y Google Fit no escriben nada. Caminata del 13/11/2026 leída con el plugin: 3.903 lecturas de pulso, **una por segundo** (hueco máximo 250 s), y 3.648 puntos de ruta, una por segundo, 5,81 km, **sin altura ni precisión** (habrá que sacar la altura del relieve). No sirve en vivo: para eso, la banda de pecho.

@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NearbyProbePlugin.class);
         registerPlugin(StepLogPlugin.class);
         registerPlugin(HealthLinkPlugin.class);
+        registerPlugin(DailySummaryPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

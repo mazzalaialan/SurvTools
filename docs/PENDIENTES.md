@@ -5,6 +5,7 @@
 ## RELEVO (2026-12-07, 0.154.0)
 
 - **Publicada la 0.154.0** (`743736a3`, release, APK y producción sana; sin aviso de actualización): «Traer del reloj», ficha Sueño y la sección «Entrenamiento y Salud». Antes, la 0.153.0 (`0171431b`): alertas nuevas, etapas 3, 4 y 5.
+- **Resumen del día** (pedido del 2026-12-08, punto 25), etapa 1 hecha, sin publicar: alarma nativa a las 21 que lee los pasos del día de Health Connect y notifica (`DailySummary*.java`, `modules/training/daily/`), interruptor en Ajustes › Notificaciones con «Probar en 1 minuto». **Falta probarla en el Motorola con la app cerrada** (permiso de segundo plano de Health Connect). Siguen etapas 2-4.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
 - **Alertas nuevas, etapas 3, 4 y 5:** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos. 5: boletín de tsunami vigente del PTWC en el mapa con la capa de sismos (`GET /api/tsunami`).
 - **Falta verlo en el celular:** 0.154.0 (Sueño y Traer del reloj, desde la APK publicada), 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
@@ -42,6 +43,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 21. **Propagación de HF por banda** (pedido del dueño, 2026-12-06; sin analizar). Iría en Radio. Detalle en el histórico.
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
+25. **Resumen del día con pasos:** etapa 1 hecha (ver RELEVO). 2: hora y meta en Ajustes, respaldo con el contador del teléfono, es/en/pt. 3: promedio de 7 días, racha, distancia, salidas del día, noche anterior y ficha «Hoy». 4: mañana en el waypoint de casa (con su interruptor). Meta 7.500. Detalle en el histórico, «Resumen del día».
 24. **Rutas por calles sin conexión (vehículo):** medido el 2026-11-15 (`tools/route-graph/`, factible por provincia). Actualización espaciada (cada 3-6 meses, por provincia con fecha). Detalle en el histórico, «Rutas por calles sin conexión».
 
 ## Cómo mantener este archivo

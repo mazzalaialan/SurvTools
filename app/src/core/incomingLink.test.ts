@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn(), getLaunchUrl: vi.fn() } }));
-const { isAppLink } = await import('./incomingLink');
+const { isAppLink, startIncomingLinks } = await import('./incomingLink');
+const { App } = await import('@capacitor/app');
 
 describe('isAppLink', () => {
   it('acepta el enlace de transferencia de la web pública', () => {
@@ -10,5 +11,20 @@ describe('isAppLink', () => {
   it('ignora otros enlaces', () => {
     expect(isAppLink('https://mazzalaialan.github.io/SurvTools/')).toBe(false);
     expect(isAppLink('https://otro.com/SurvTools/#/transfer?server=a&code=b')).toBe(false);
+  });
+});
+
+describe('enlaces de las notificaciones nativas', () => {
+  it('el resumen del día abre Entrenamiento y Salud; otra ruta, no', async () => {
+    vi.stubGlobal('window', { location: { hash: '' } });
+    vi.mocked(App.getLaunchUrl).mockResolvedValue({ url: 'https://mazzalaialan.github.io/SurvTools/#/training' });
+    window.location.hash = '';
+    await startIncomingLinks();
+    expect(window.location.hash).toBe('#/training');
+    vi.mocked(App.getLaunchUrl).mockResolvedValue({ url: 'https://mazzalaialan.github.io/SurvTools/#/settings' });
+    window.location.hash = '';
+    await startIncomingLinks();
+    expect(window.location.hash).toBe('');
+    vi.unstubAllGlobals();
   });
 });

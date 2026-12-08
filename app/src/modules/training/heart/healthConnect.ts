@@ -11,7 +11,7 @@ export type HcPermission = 'granted' | 'denied' | 'prompt' | 'prompt-with-ration
 
 export interface HcStatus {
   available: boolean;
-  permissions?: { exercise: HcPermission; heartRate: HcPermission; routes: HcPermission; sleep?: HcPermission };
+  permissions?: { exercise: HcPermission; heartRate: HcPermission; routes: HcPermission; sleep?: HcPermission; steps?: HcPermission; background?: HcPermission };
 }
 
 export interface HcSession {
@@ -40,7 +40,7 @@ export type HcRoutePoint = [number, number, number, number | null, number | null
 
 interface HealthLinkPlugin {
   status(): Promise<HcStatus>;
-  requestAccess(o?: { only?: 'sleep' }): Promise<HcStatus>;
+  requestAccess(o?: { only?: 'sleep' | 'steps' }): Promise<HcStatus>;
   openSettings(): Promise<void>;
   readSessions(o: { from: number; to: number }): Promise<{ sessions: HcSession[] }>;
   readHeartRate(o: { from: number; to: number }): Promise<{ samples: number[] }>;
@@ -57,6 +57,8 @@ export const healthConnect = {
   requestAccess: async (): Promise<HcStatus> => (plugin ? plugin.requestAccess() : { available: false }),
   /** Solo el permiso del sueño (ficha Sueño). */
   requestSleep: async (): Promise<HcStatus> => (plugin ? plugin.requestAccess({ only: 'sleep' }) : { available: false }),
+  /** Los pasos y leerlos con la app cerrada (resumen del día). */
+  requestSteps: async (): Promise<HcStatus> => (plugin ? plugin.requestAccess({ only: 'steps' }) : { available: false }),
   sleep: async (from: number, to: number): Promise<HcSleep[]> => (plugin ? (await plugin.readSleep({ from, to })).nights : []),
   openSettings: async (): Promise<void> => plugin?.openSettings(),
   sessions: async (from: number, to: number): Promise<HcSession[]> => (plugin ? (await plugin.readSessions({ from, to })).sessions : []),

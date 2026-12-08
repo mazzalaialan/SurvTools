@@ -95,6 +95,16 @@
             android:name=".NearbyProbeService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
+        <!-- Resumen del día (DailySummary): la alarma de la hora elegida, y volver a programarla al reiniciar el teléfono, al actualizar la app
+             o al cambiar la hora. Sin exportar: esos avisos los manda el sistema, que llega igual; otra app no puede dispararlo. -->
+        <receiver android:name=".DailySummaryReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- Ícono chico (silueta blanca) y color de los avisos de Firebase: sin esto Android muestra el ícono de la app como un cuadrado gris. -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_vikarg" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_color" />
@@ -149,4 +159,9 @@
     <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
     <!-- Sueño (ficha Sueño): las noches y sus etapas que dejó el reloj. Se pide al abrir la ficha. -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <!-- Resumen del día: los pasos del día, leídos a la hora elegida con la app cerrada (de ahí el permiso de segundo plano, Android 15 o
+         Health Connect actualizado). Y volver a programar la alarma después de reiniciar el teléfono. Se piden al prenderlo. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

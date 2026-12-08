@@ -41,6 +41,8 @@ async function bootstrap() {
     (await import('./core/incomingFile')).startIncomingFiles();
     // Enlaces de transferencia (https) que abren la app: se llevan a la ruta de transferencia antes de dibujar.
     await (await import('./core/incomingLink')).startIncomingLinks();
+    // Resumen del día: vuelve a pasarle al lado nativo el ajuste y los textos (por si cambió el idioma) y deja la alarma programada.
+    void import('./modules/training/daily/dailySummary').then((m) => m.syncDailySummary()).catch(() => undefined);
   }
   // Con servidor configurado, cada cambio de alertas se le envía (agrupado).
   onAlertIndexChange(scheduleAlertSync);

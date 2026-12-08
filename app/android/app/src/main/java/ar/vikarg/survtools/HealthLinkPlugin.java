@@ -58,6 +58,10 @@ import java.util.function.Consumer;
         @Permission(alias = "heartRate", strings = { HealthPermissions.READ_HEART_RATE }),
         @Permission(alias = "routes", strings = { HealthPermissions.READ_EXERCISE_ROUTES }),
         @Permission(alias = "sleep", strings = { HealthPermissions.READ_SLEEP }),
+        // Resumen del día (DailySummary): los pasos y leerlos con la app cerrada. El de segundo plano es de Android 15 (o de Health Connect
+        // actualizado en Android 14): va como texto porque la constante no existe en Android 14.
+        @Permission(alias = "steps", strings = { HealthPermissions.READ_STEPS }),
+        @Permission(alias = "background", strings = { DailySummary.BACKGROUND_PERMISSION }),
     }
 )
 public class HealthLinkPlugin extends Plugin {
@@ -87,6 +91,8 @@ public class HealthLinkPlugin extends Plugin {
             p.put("heartRate", state("heartRate"));
             p.put("routes", state("routes"));
             p.put("sleep", state("sleep"));
+            p.put("steps", state("steps"));
+            p.put("background", state("background"));
             ret.put("permissions", p);
         }
         return ret;
@@ -99,7 +105,7 @@ public class HealthLinkPlugin extends Plugin {
 
     /**
      * Pide permisos de lectura: por defecto entrenamientos, pulso y rutas (el de rutas puede no existir en Health Connect viejo: se ignora);
-     * con `only: "sleep"`, solo el del sueño (lo pide la ficha Sueño).
+     * con `only: "sleep"`, solo el del sueño (lo pide la ficha Sueño); con `only: "steps"`, los pasos y leer en segundo plano (resumen del día).
      */
     @PluginMethod
     public void requestAccess(PluginCall call) {
@@ -107,7 +113,10 @@ public class HealthLinkPlugin extends Plugin {
             call.resolve(statusObject());
             return;
         }
-        String[] aliases = "sleep".equals(call.getString("only")) ? new String[] { "sleep" } : new String[] { "exercise", "heartRate", "routes" };
+        String only = call.getString("only");
+        String[] aliases = "sleep".equals(only)
+            ? new String[] { "sleep" }
+            : "steps".equals(only) ? new String[] { "steps", "background" } : new String[] { "exercise", "heartRate", "routes" };
         requestPermissionForAliases(aliases, call, "accessDone");
     }
 
