@@ -100,12 +100,12 @@ final class DailySummary {
         void run();
     }
 
-    /** Lee los pasos desde la medianoche del teléfono hasta ahora y manda la notificación; `done` se llama siempre al final. */
+    /** Lee los pasos desde la medianoche del teléfono hasta ahora y manda la notificación (`test`: también con 0 pasos); `done` se llama siempre al final. */
     @SuppressLint("NewApi")
-    static void run(Context c, Done done) {
+    static void run(Context c, boolean test, Done done) {
         HealthConnectManager hc = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? c.getSystemService(HealthConnectManager.class) : null;
         if (hc == null) {
-            finish(c, -1, "unavailable", done);
+            finish(c, -1, "unavailable", test, done);
             return;
         }
         ZoneId zone = ZoneId.systemDefault();
@@ -121,25 +121,25 @@ final class DailySummary {
                 @Override
                 public void onResult(AggregateRecordsResponse<Long> r) {
                     Long steps = r.get(StepsRecord.STEPS_COUNT_TOTAL);
-                    finish(c, steps != null ? steps : 0, null, done);
+                    finish(c, steps != null ? steps : 0, null, test, done);
                 }
 
                 @Override
                 public void onError(HealthConnectException e) {
-                    finish(c, -1, "hc-" + e.getErrorCode(), done);
+                    finish(c, -1, "hc-" + e.getErrorCode(), test, done);
                 }
             });
         } catch (RuntimeException e) {
             // Sin el permiso de pasos Health Connect tira SecurityException en vez de llamar a onError.
-            finish(c, -1, e.getClass().getSimpleName(), done);
+            finish(c, -1, e.getClass().getSimpleName(), test, done);
         }
     }
 
-    private static void finish(Context c, long steps, String error, Done done) {
+    private static void finish(Context c, long steps, String error, boolean test, Done done) {
         try {
             SharedPreferences p = prefs(c);
             p.edit().putLong("lastRun", System.currentTimeMillis()).putLong("lastSteps", steps).putString("lastError", error).apply();
-            notify(c, p, steps);
+            notify(c, p, steps, test);
         } finally {
             done.run();
         }
@@ -153,10 +153,11 @@ final class DailySummary {
         return template.replace("{steps}", nf.format(steps)).replace("{goal}", nf.format(goal)).replace("{pct}", nf.format(pct));
     }
 
-    private static void notify(Context c, SharedPreferences p, long steps) {
+    private static void notify(Context c, SharedPreferences p, long steps, boolean test) {
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
-        // Un día sin ningún paso registrado (reloj sin sincronizar, teléfono en un cajón) no se avisa: sería ruido.
-        if (steps == 0) return;
+        // Un día sin ningún paso registrado (reloj sin sincronizar, teléfono en un cajón) no se avisa: sería ruido. La prueba avisa siempre
+        // (de madrugada el día recién empieza y daría 0: sin aviso parecería que no anduvo).
+        if (steps == 0 && !test) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, p.getString("channel", "Resumen del día"), NotificationManager.IMPORTANCE_DEFAULT));

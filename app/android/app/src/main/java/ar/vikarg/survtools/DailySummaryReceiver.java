@@ -21,6 +21,6 @@ public class DailySummaryReceiver extends BroadcastReceiver {
         if (!test) DailySummary.schedule(c);
         // La lectura de Health Connect es asincrónica: goAsync mantiene vivo el receptor hasta que termina (Android da unos 10 s).
         PendingResult pending = goAsync();
-        DailySummary.run(c, pending::finish);
+        DailySummary.run(c, test, pending::finish);
     }
 }
