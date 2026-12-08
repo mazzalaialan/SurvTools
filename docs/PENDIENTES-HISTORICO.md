@@ -5,6 +5,11 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 
 
+
+## Sacado del RELEVO el 2026-12-08
+
+- **Alertas nuevas, etapas 3, 4 y 5:** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos. 5: boletín de tsunami vigente del PTWC en el mapa con la capa de sismos (`GET /api/tsunami`).
+- **País nuevo:** ahora suma senderos, `geo`, calles por región y pasos oficiales: lista en `docs/PAISES-E-IDIOMAS.md` §A.
 ## Balanza Xiaomi (pedido del dueño, 2026-12-08)
 
 Mi Body Composition Scale 2 (XMTZC05HM), hoy con Zepp Life 6.17.0. En el Motorola, Zepp Life no declara ningún permiso de Health Connect y Mi Fitness no escribe el peso: el camino es leer el anuncio BLE (sin emparejar, solo escuchar; no debería molestar a Zepp Life).
