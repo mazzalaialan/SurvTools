@@ -6,6 +6,8 @@ import { useSettings } from '@/core/settings/settings';
  * Resumen del día (pedido del dueño, 2026-12-08): a la hora elegida (21 por defecto, hora del teléfono) una notificación con los pasos del
  * día que juntó Health Connect (reloj y teléfono) contra la meta (7.500 por defecto). Lo hace el lado nativo con la app cerrada
  * (android/…/DailySummary.java): acá solo se le pasan el ajuste y los textos ya traducidos. Solo en la APK de Android 14 o más nuevo.
+ * Etapa 2: hora y meta elegibles, y respaldo con el contador del teléfono si Health Connect falla o da 0 (PhoneSteps.java). La meta se
+ * cumple o no hasta las 00 (aunque el aviso sea antes): a la medianoche el teléfono cierra el día en el historial `days`, para la racha.
  */
 
 export interface DailySummaryStatus {
@@ -16,10 +18,14 @@ export interface DailySummaryStatus {
   lastRun: number;
   lastSteps: number;
   lastError: string | null;
+  /** El número salió del contador del teléfono (Health Connect falló o dio 0). */
+  lastPhone?: boolean;
+  /** Días cerrados a la medianoche, JSON `{"AAAA-MM-DD": [pasos, 1 si del teléfono, meta]}` (DayLog.java): base de la racha. */
+  days?: string;
 }
 
 interface DailySummaryPlugin {
-  configure(o: { enabled: boolean; hour: number; goal: number; lang: string; channel: string; title: string; body: string; bodyFailed: string }): Promise<DailySummaryStatus>;
+  configure(o: { enabled: boolean; hour: number; goal: number; lang: string; channel: string; title: string; body: string; bodyFailed: string; fromPhone: string }): Promise<DailySummaryStatus>;
   test(o: { seconds: number }): Promise<void>;
   status(): Promise<DailySummaryStatus>;
 }
@@ -44,6 +50,7 @@ export async function syncDailySummary(): Promise<DailySummaryStatus | null> {
     // {steps}, {pct} y {goal} los completa el lado nativo, con los números en el formato del idioma.
     body: t('dailySummary.body'),
     bodyFailed: t('dailySummary.bodyFailed'),
+    fromPhone: t('dailySummary.fromPhone'),
   });
 }
 

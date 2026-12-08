@@ -38,17 +38,22 @@ import java.util.concurrent.Executors;
  * Leer con la app cerrada pide el permiso de segundo plano (Android 15, o Health Connect actualizado en Android 14): sin él la lectura falla y
  * la notificación lo dice. Los textos llegan ya traducidos desde la app (configure), con {steps}, {pct} y {goal} para completar acá.
  *
+ * Respaldo (etapa 2): si Health Connect falla o da 0, el contador de pasos del teléfono (PhoneSteps), con su punto de partida anotado a
+ * la medianoche.
+ *
  * La alarma es inexacta (una ventana de 10 minutos): no hace falta el permiso de alarmas exactas y Android la junta con otras para gastar menos.
  */
 final class DailySummary {
 
     static final String BACKGROUND_PERMISSION = "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND";
     static final String ACTION_FIRE = "ar.vikarg.survtools.DAILY_SUMMARY";
+    /** Alarma de la medianoche: anota cuánto marca el contador de pasos del teléfono al empezar el día (respaldo, ver PhoneSteps). */
+    static final String ACTION_BASELINE = "ar.vikarg.survtools.DAILY_SUMMARY_BASELINE";
     private static final String PREFS = "daily_summary";
     private static final String CHANNEL = "daily-summary";
     /** Fuera de los números de los avisos locales de la app (idForTag llega a 2.000.000.000; los diarios, desde 2.100.000.000). */
     private static final int NOTIFICATION_ID = 2_140_000_000;
-    private static final int REQUEST_DAILY = 7301, REQUEST_TEST = 7302, REQUEST_OPEN = 7303;
+    private static final int REQUEST_DAILY = 7301, REQUEST_TEST = 7302, REQUEST_OPEN = 7303, REQUEST_MIDNIGHT = 7304;
     private static final long WINDOW_MS = 10 * 60 * 1000L;
     /** Adónde lleva tocar la notificación: la sección Entrenamiento y Salud (incomingLink.ts la atiende). */
     private static final String OPEN_URL = "https://mazzalaialan.github.io/SurvTools/#/training";
@@ -73,19 +78,58 @@ final class DailySummary {
         return t.toInstant().toEpochMilli();
     }
 
-    /** Programa (o saca, si está apagado) la alarma del próximo resumen. Se llama al configurar, al reiniciar el teléfono y al cambiar la hora. */
+    private static PendingIntent midnightIntent(Context c) {
+        Intent i = new Intent(c, DailySummaryReceiver.class).setAction(ACTION_BASELINE);
+        return PendingIntent.getBroadcast(c, REQUEST_MIDNIGHT, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /**
+     * Programa (o saca, si está apagado) la alarma del próximo resumen y la de la medianoche del respaldo. Se llama al configurar, al
+     * reiniciar el teléfono y al cambiar la hora.
+     */
     static void schedule(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         if (am == null) return;
         PendingIntent pi = alarmIntent(c, REQUEST_DAILY);
+        PendingIntent mid = midnightIntent(c);
         SharedPreferences p = prefs(c);
         if (!p.getBoolean("enabled", false)) {
             am.cancel(pi);
+            am.cancel(mid);
             return;
         }
-        long at = nextAt(p.getInt("hour", 21), ZonedDateTime.now(ZoneId.systemDefault()));
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.systemDefault());
+        long at = nextAt(p.getInt("hour", 21), now);
         am.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, pi);
+        // Despierta al teléfono: cierra el día que terminó (su total y la meta, para la racha) y arranca el contador del nuevo.
+        am.setWindow(AlarmManager.RTC_WAKEUP, nextAt(0, now), WINDOW_MS, mid);
         p.edit().putLong("nextAt", at).apply();
+    }
+
+    /**
+     * La alarma de la medianoche (pedido del dueño, 2026-12-08: la meta se cumple o no hasta las 00, aunque el aviso sea a las 21): cierra
+     * el día que terminó con su total (Health Connect o, de respaldo, el teléfono) y la meta de ese momento en el historial `days`, y anota
+     * el punto de partida del contador del teléfono para el día nuevo. El historial es la base de la racha (lo lee la app con `status`).
+     */
+    static void baseline(Context c, Done done) {
+        SharedPreferences p = prefs(c);
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate today = LocalDate.now(zone);
+        LocalDate yesterday = today.minusDays(1);
+        Instant from = yesterday.atStartOfDay(zone).toInstant(), to = today.atStartOfDay(zone).toInstant();
+        readHealth(c, from, to, (health, error) -> PhoneSteps.read(c, value -> {
+            try {
+                long phone = PhoneSteps.stepsToday(yesterday.toString(), p.getString("baseDay", null), p.getLong("baseValue", 0), value);
+                long[] pick = PhoneSteps.choose(health, phone);
+                if (pick[0] >= 0) {
+                    String days = DayLog.put(p.getString("days", null), yesterday.toString(), pick[0], pick[1] == 1, p.getInt("goal", 7500));
+                    p.edit().putString("days", days).apply();
+                }
+                PhoneSteps.saveBase(p, value);
+            } finally {
+                done.run();
+            }
+        }));
     }
 
     /** Para probar con la app cerrada: un resumen dentro de `seconds` segundos (sin tocar el de todos los días). */
@@ -100,17 +144,31 @@ final class DailySummary {
         void run();
     }
 
-    /** Lee los pasos desde la medianoche del teléfono hasta ahora y manda la notificación (`test`: también con 0 pasos); `done` se llama siempre al final. */
-    @SuppressLint("NewApi")
+    interface HealthResult {
+        void accept(long steps, String error);
+    }
+
+    /**
+     * Lee los pasos desde la medianoche del teléfono hasta ahora (Health Connect y, de respaldo, el contador del teléfono) y manda la
+     * notificación (`test`: también con 0 pasos); `done` se llama siempre al final.
+     */
     static void run(Context c, boolean test, Done done) {
+        ZoneId zone = ZoneId.systemDefault();
+        readHealth(c, LocalDate.now(zone).atStartOfDay(zone).toInstant(), Instant.now(), (health, error) -> PhoneSteps.read(c, value -> {
+            SharedPreferences p = prefs(c);
+            long phone = PhoneSteps.stepsToday(PhoneSteps.today(), p.getString("baseDay", null), p.getLong("baseValue", 0), value);
+            long[] pick = PhoneSteps.choose(health, phone);
+            finish(c, pick[0], pick[1] == 1, error, test, done);
+        }));
+    }
+
+    @SuppressLint("NewApi")
+    private static void readHealth(Context c, Instant from, Instant to, HealthResult done) {
         HealthConnectManager hc = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? c.getSystemService(HealthConnectManager.class) : null;
         if (hc == null) {
-            finish(c, -1, "unavailable", test, done);
+            done.accept(-1, "unavailable");
             return;
         }
-        ZoneId zone = ZoneId.systemDefault();
-        Instant from = LocalDate.now(zone).atStartOfDay(zone).toInstant();
-        Instant to = Instant.now();
         AggregateRecordsRequest<Long> req = new AggregateRecordsRequest.Builder<Long>(
             new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(to).build()
         )
@@ -121,25 +179,30 @@ final class DailySummary {
                 @Override
                 public void onResult(AggregateRecordsResponse<Long> r) {
                     Long steps = r.get(StepsRecord.STEPS_COUNT_TOTAL);
-                    finish(c, steps != null ? steps : 0, null, test, done);
+                    done.accept(steps != null ? steps : 0, null);
                 }
 
                 @Override
                 public void onError(HealthConnectException e) {
-                    finish(c, -1, "hc-" + e.getErrorCode(), test, done);
+                    done.accept(-1, "hc-" + e.getErrorCode());
                 }
             });
         } catch (RuntimeException e) {
             // Sin el permiso de pasos Health Connect tira SecurityException en vez de llamar a onError.
-            finish(c, -1, e.getClass().getSimpleName(), test, done);
+            done.accept(-1, e.getClass().getSimpleName());
         }
     }
 
-    private static void finish(Context c, long steps, String error, boolean test, Done done) {
+    private static void finish(Context c, long steps, boolean fromPhone, String error, boolean test, Done done) {
         try {
             SharedPreferences p = prefs(c);
-            p.edit().putLong("lastRun", System.currentTimeMillis()).putLong("lastSteps", steps).putString("lastError", error).apply();
-            notify(c, p, steps, test);
+            p.edit()
+                .putLong("lastRun", System.currentTimeMillis())
+                .putLong("lastSteps", steps)
+                .putBoolean("lastPhone", fromPhone)
+                .putString("lastError", error)
+                .apply();
+            notify(c, p, steps, fromPhone, test);
         } finally {
             done.run();
         }
@@ -153,7 +216,7 @@ final class DailySummary {
         return template.replace("{steps}", nf.format(steps)).replace("{goal}", nf.format(goal)).replace("{pct}", nf.format(pct));
     }
 
-    private static void notify(Context c, SharedPreferences p, long steps, boolean test) {
+    private static void notify(Context c, SharedPreferences p, long steps, boolean fromPhone, boolean test) {
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         // Un día sin ningún paso registrado (reloj sin sincronizar, teléfono en un cajón) no se avisa: sería ruido. La prueba avisa siempre
         // (de madrugada el día recién empieza y daría 0: sin aviso parecería que no anduvo).
@@ -162,6 +225,7 @@ final class DailySummary {
         if (nm == null) return;
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, p.getString("channel", "Resumen del día"), NotificationManager.IMPORTANCE_DEFAULT));
         String body = steps < 0 ? p.getString("bodyFailed", "") : fill(p.getString("body", "{steps}"), p, steps);
+        if (steps >= 0 && fromPhone) body += " " + p.getString("fromPhone", "");
         Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(OPEN_URL)).setComponent(new ComponentName(c, MainActivity.class));
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(c, REQUEST_OPEN, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

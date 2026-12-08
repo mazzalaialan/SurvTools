@@ -22,12 +22,14 @@ public class DailySummaryPlugin extends Plugin {
         e.putInt("hour", hour == null ? 21 : Math.max(0, Math.min(23, hour)));
         Integer goal = call.getInt("goal", 7500);
         e.putInt("goal", goal == null ? 7500 : Math.max(0, goal));
-        for (String k : new String[] { "lang", "channel", "title", "body", "bodyFailed" }) {
+        for (String k : new String[] { "lang", "channel", "title", "body", "bodyFailed", "fromPhone" }) {
             String v = call.getString(k);
             if (v != null) e.putString(k, v);
         }
         e.commit();
         DailySummary.schedule(getContext());
+        // El primer día el respaldo cuenta desde que se prende (no hubo medianoche todavía).
+        if (DailySummary.prefs(getContext()).getBoolean("enabled", false)) PhoneSteps.ensureBase(getContext(), DailySummary.prefs(getContext()));
         call.resolve(statusObject());
     }
 
@@ -52,6 +54,9 @@ public class DailySummaryPlugin extends Plugin {
         ret.put("lastRun", p.getLong("lastRun", 0));
         ret.put("lastSteps", p.getLong("lastSteps", -1));
         ret.put("lastError", p.getString("lastError", null));
+        ret.put("lastPhone", p.getBoolean("lastPhone", false));
+        // Historial de días cerrados a la medianoche (DayLog), como texto JSON: la app arma la racha con esto.
+        ret.put("days", p.getString("days", "{}"));
         return ret;
     }
 }

@@ -38,6 +38,19 @@ export const nativeSteps = {
       return false;
     }
   },
+  /** Pide el permiso de «Actividad física» si falta (resumen del día: respaldo con el contador del teléfono). Devuelve si quedó dado. */
+  async requestPermission(): Promise<boolean> {
+    if (!plugin) return false;
+    try {
+      const st = await plugin.status();
+      if (!st.available) return false;
+      if (st.permission === 'granted') return true;
+      if (st.permission === 'denied') return false;
+      return (await plugin.requestPermission()).granted;
+    } catch {
+      return false;
+    }
+  },
   stop: () => plugin?.stop().catch(() => undefined) ?? Promise.resolve(),
   /** Los pasos nuevos desde el último pedido. */
   drain: async (): Promise<number> => (plugin ? ((await plugin.drain().catch(() => null))?.steps ?? 0) : 0),

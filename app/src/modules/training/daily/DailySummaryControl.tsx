@@ -2,8 +2,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { useSettings } from '@/core/settings/settings';
+import { nativeSteps } from '@/modules/tracks/steps';
 import { healthConnect, type HcStatus } from '../heart/healthConnect';
 import { dailySummaryNative, dailySummaryStatus, syncDailySummary, testDailySummary, type DailySummaryStatus } from './dailySummary';
+
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+/** Metas para elegir (7.500 por defecto). */
+export const STEP_GOALS = [3000, 4000, 5000, 6000, 7000, 7500, 8000, 9000, 10000, 12000, 15000, 20000];
 
 const hhmm = (ms: number, lang: string) => new Date(ms).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
 
@@ -35,8 +40,15 @@ export function DailySummaryControl() {
       setHc(st);
       if (st.permissions?.steps !== 'granted') return setNoAccess(true);
       await LocalNotifications.requestPermissions().catch(() => undefined);
+      // Respaldo con el contador del teléfono: si no lo da, el resumen anda igual solo con Health Connect.
+      await nativeSteps.requestPermission();
     }
     await update({ dailySummary: on });
+    setStatus(await syncDailySummary());
+  }
+
+  async function change(changes: { dailySummaryHour?: number; stepGoal?: number }) {
+    await update(changes);
     setStatus(await syncDailySummary());
   }
 
@@ -49,13 +61,38 @@ export function DailySummaryControl() {
         {t('dailySummary.enable', { hour: `${String(dailySummaryHour).padStart(2, '0')}:00` })}
       </label>
       <p className="hint" style={{ margin: 0 }}>{t('dailySummary.how', { goal })}</p>
+      {dailySummary && (
+        <div className="row" style={{ gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+          <div className="field">
+            <label htmlFor="daily-hour">{t('dailySummary.hour')}</label>
+            <select id="daily-hour" className="select" value={dailySummaryHour} onChange={(e) => void change({ dailySummaryHour: Number(e.target.value) })}>
+              {HOURS.map((h) => (
+                <option key={h} value={h}>
+                  {String(h).padStart(2, '0')}:00
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="daily-goal">{t('dailySummary.goal')}</label>
+            <select id="daily-goal" className="select" value={stepGoal} onChange={(e) => void change({ stepGoal: Number(e.target.value) })}>
+              {(STEP_GOALS.includes(stepGoal) ? STEP_GOALS : [...STEP_GOALS, stepGoal].sort((a, b) => a - b)).map((g) => (
+                <option key={g} value={g}>
+                  {t('dailySummary.goalOption', { steps: g.toLocaleString(lang) })}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+      {dailySummary && <p className="hint" style={{ margin: 0 }}>{t('dailySummary.untilMidnight')}</p>}
       {noAccess && <p className="error" style={{ margin: 0 }}>{t('dailySummary.noAccess')}</p>}
       {dailySummary && hc.permissions?.background !== 'granted' && <p className="hint" style={{ margin: 0 }}>{t('dailySummary.noBackground')}</p>}
       {dailySummary && status && (
         <p className="hint" style={{ margin: 0 }} data-testid="daily-summary-status">
           {status.nextAt > 0 && t('dailySummary.next', { time: hhmm(status.nextAt, lang) })}
           {status.lastRun > 0 &&
-            ` · ${status.lastSteps >= 0 ? t('dailySummary.last', { time: hhmm(status.lastRun, lang), steps: status.lastSteps.toLocaleString(lang) }) : t('dailySummary.lastFailed', { time: hhmm(status.lastRun, lang), error: status.lastError ?? '?' })}`}
+            ` · ${status.lastSteps >= 0 ? t(status.lastPhone ? 'dailySummary.lastPhone' : 'dailySummary.last', { time: hhmm(status.lastRun, lang), steps: status.lastSteps.toLocaleString(lang) }) : t('dailySummary.lastFailed', { time: hhmm(status.lastRun, lang), error: status.lastError ?? '?' })}`}
         </p>
       )}
       {dailySummary && (

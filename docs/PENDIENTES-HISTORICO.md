@@ -4,13 +4,24 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 
 
+
+## Balanza Xiaomi (pedido del dueño, 2026-12-08)
+
+Mi Body Composition Scale 2 (XMTZC05HM), hoy con Zepp Life 6.17.0. En el Motorola, Zepp Life no declara ningún permiso de Health Connect y Mi Fitness no escribe el peso: el camino es leer el anuncio BLE (sin emparejar, solo escuchar; no debería molestar a Zepp Life).
+
+- **Formato** (de ESPHome `xiaomi_miscale` y bodymiscale; openScale es GPL v3: solo la especificación, sin copiar código): Service Data UUID 0x181B, 13 bytes. Byte 0 unidad (0x02 kg, 0x03 lb); byte 1 flags (bit1 con impedancia, bit5 estable, bit7 carga retirada); bytes 2-3 año LE, 4 mes, 5 día, 6 hora, 7 minuto, 8 segundo; 9-10 impedancia LE (0 o ≥3000 se descarta); 11-12 peso LE (×0,01; en kg, ÷2). **Verificar con los bytes reales** antes de confiar.
+- **Sin confirmar:** si guarda pesadas sin nadie escuchando; escucha con la app cerrada en Android 14.
+- **Composición corporal:** fórmulas publicadas (el dueño: si no tienen licencia, con crédito), marcadas como estimación; no las de Xiaomi por ingeniería inversa.
+- **Etapas:** 1, prueba con la ficha Peso de Entrenamiento o la ficha médica abiertas (peso estable y «Guardar»); 2, automático (recuerda la balanza y guarda sola; probar con la app cerrada); 3, composición corporal estimada.
+
 ## Resumen del día (pedido del dueño, 2026-12-08)
 
 A la hora elegida (21 por defecto, hora del teléfono) una notificación con los pasos del día. El dueño eligió todos los agregados y la meta de 7.500.
 
 - **Etapa 1 (hecha, sin probar en el teléfono):** `DailySummary.java` (alarma inexacta con ventana de 10 min, sin permiso de alarmas exactas; aggregate de `StepsRecord.STEPS_COUNT_TOTAL` desde la medianoche, que junta reloj y teléfono sin duplicar; notificación propia, canal `daily-summary`, id 2.140.000.000; un día con 0 pasos no avisa), `DailySummaryReceiver` (alarma, arranque, actualización de la app, cambio de hora o zona) y `DailySummaryPlugin` (configure con los textos ya traducidos y `{steps}`, `{pct}`, `{goal}`; test en 60 s; status con la última corrida y su error). `HealthLinkPlugin` suma los permisos `steps` y `background` (`READ_HEALTH_DATA_IN_BACKGROUND`, Android 15 o Health Connect actualizado en 14). Tocar la notificación abre `#/training` (incomingLink.ts). Interruptor en Ajustes › Notificaciones (`DailySummaryControl`), ajustes `dailySummary`, `dailySummaryHour`, `stepGoal`.
 - **Riesgo a probar:** si Health Connect no deja leer en segundo plano en el Motorola, la notificación dice que no se pudo y la etapa 2 suma el respaldo del contador del teléfono (`TYPE_STEP_COUNTER` con base a medianoche).
-- **Etapa 2:** hora y meta elegibles, respaldo del contador del teléfono. **3:** promedio de 7 días, racha de días con meta, distancia por la altura, salidas del día, la noche anterior (Sueño) y ficha «Hoy» con pasos por hora (adonde lleva la notificación). **4:** mañana en el waypoint de casa (mínima, máxima, alerta vigente), con su propio interruptor.
+- **Etapa 2 (hecha):** hora y meta elegibles en Ajustes › Notificaciones; respaldo con el contador del teléfono (`PhoneSteps.java`: punto de partida a la medianoche o al prenderlo; se usa si Health Connect falla o da 0; la notificación aclara «contados por el teléfono»; se pierde lo de antes de un reinicio). **La meta se cierra a las 00** (pedido del dueño): la alarma de la medianoche (RTC_WAKEUP) guarda el total del día que terminó y la meta de ese momento en `days` (`DayLog.java`, JSON `{día: [pasos, del teléfono, meta]}`, 400 días), que `status` devuelve para la racha. Pide «Actividad física» al prender.
+- **Etapa 3:** la racha va **primero en el inicio de Alertas** (pedido del dueño, para incentivar). **3:** promedio de 7 días, racha de días con meta, distancia por la altura, salidas del día, la noche anterior (Sueño) y ficha «Hoy» con pasos por hora (adonde lleva la notificación). **4:** mañana en el waypoint de casa (mínima, máxima, alerta vigente), con su propio interruptor.
 
 ## Reloj por Health Connect (punto 11; etapas 1, 2 y 3 hechas el 2026-12-07)
 
