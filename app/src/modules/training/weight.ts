@@ -1,4 +1,4 @@
-import type { WeightEntry } from '@/core/model/types';
+import type { MedicalProfile, WeightEntry } from '@/core/model/types';
 
 /** Historial de peso ordenado por día (el más viejo primero; a igual día, el último que se cargó). */
 export function sortedWeights(entries: Iterable<WeightEntry>): WeightEntry[] {
@@ -31,6 +31,17 @@ export function summarize(list: WeightEntry[], today = new Date()): WeightSummar
     min: Math.min(...kgs),
     max: Math.max(...kgs),
   };
+}
+
+/**
+ * Peso de la persona (kg) para las calorías: el de la ficha médica «Yo» y, si no hay ficha o no tiene peso, el último del historial de
+ * Entrenamiento › Peso (pedido del dueño, 2026-12-08: quien solo se pesa ahí no tiene por qué haber cargado una ficha). null si no hay ninguno.
+ */
+export function bodyWeightOf(profiles: Iterable<Pick<MedicalProfile, 'isMe' | 'weightKg'>>, weights: Iterable<WeightEntry>): number | null {
+  const me = [...profiles].find((p) => p.isMe);
+  if (me?.weightKg && me.weightKg > 0) return me.weightKg;
+  const last = sortedWeights(weights).at(-1);
+  return last && last.kg > 0 ? last.kg : null;
 }
 
 /** Un peso válido: de 20 a 400 kg (acepta coma decimal); null si no lo es. */

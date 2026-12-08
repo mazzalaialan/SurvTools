@@ -172,7 +172,7 @@ export function LivePage() {
       </div>
       {!weight && (
         <p className="hint" style={{ margin: 0 }}>
-          {t('training.noWeight')} <Link to="/first-aid/medical">{t('training.noWeightLink')}</Link>
+          {t('training.noWeight')} <Link to="/training/weight">{t('training.noWeightLink')}</Link>
         </p>
       )}
       <div className="live-actions">

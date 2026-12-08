@@ -4,6 +4,8 @@ import { formatAltitude, formatDistance } from '@/core/units/units';
 import { useMedical } from '@/modules/firstAid/medicalStore';
 import { ACTIVITIES, type ActivityKind } from './activities';
 import { formatClock, formatPace } from './stats';
+import { useTraining } from './store';
+import { bodyWeightOf } from './weight';
 
 const KM_PER_MILE = 1.609344;
 
@@ -28,9 +30,14 @@ export function useTrainingFormat() {
   };
 }
 
-/** Peso de la persona (kg): el de la ficha médica "Yo"; null si no lo cargó. */
+/** Lo mismo que `bodyWeightOf`, desde fuera de React (al terminar una grabación). */
+export function currentBodyWeight(): number | null {
+  return bodyWeightOf(useMedical.getState().profiles.values(), useTraining.getState().weights.values());
+}
+
+/** Peso de la persona (kg): ver `bodyWeightOf`. */
 export function useBodyWeight(): number | null {
   const profiles = useMedical((s) => s.profiles);
-  const me = [...profiles.values()].find((p) => p.isMe);
-  return me?.weightKg && me.weightKg > 0 ? me.weightKg : null;
+  const weights = useTraining((s) => s.weights);
+  return bodyWeightOf(profiles.values(), weights.values());
 }

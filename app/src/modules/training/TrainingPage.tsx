@@ -173,7 +173,7 @@ export function TrainingPage() {
         )}
         {!weight && (
           <p className="hint" style={{ margin: 0 }} data-testid="train-no-weight">
-            {t('training.noWeight')} <Link to="/first-aid/medical">{t('training.noWeightLink')}</Link>
+            {t('training.noWeight')} <Link to="/training/weight">{t('training.noWeightLink')}</Link>
           </p>
         )}
         <div className="row-end wrap row-fill row-fill-first">

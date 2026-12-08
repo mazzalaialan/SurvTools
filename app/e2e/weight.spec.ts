@@ -26,6 +26,13 @@ test('peso: historial, IMC y ficha médica (con y sin ficha propia)', async ({ p
   await expect(page.getByTestId('weight-list').getByRole('listitem')).toHaveCount(2);
   await expect(page.getByTestId('weight-chart')).toBeVisible();
 
+  // Las calorías toman el peso del historial aunque no haya ficha propia: ya no avisa «Sin tu peso…».
+  await page.goto('/#/training');
+  await page.getByRole('link', { name: /Sesiones/ }).click();
+  await expect(page.getByRole('heading', { name: 'Sesiones' })).toBeVisible();
+  await expect(page.getByTestId('train-no-weight')).toHaveCount(0);
+  await page.goto('/#/training/weight');
+
   // IMC: pide la altura; con 180 cm y 80 kg da 24,7 (peso normal).
   await expect(page.getByTestId('weight-bmi')).toContainText('IMC: —');
   await page.getByLabel(/Altura en cm/).fill('180');
