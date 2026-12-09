@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import type { TrackPoint } from '@/modules/tracks/gpx';
+import { cadenceBetween, detectVehicle, watchesVehicle } from './vehicle';
+
+const T0 = 1_765_000_000;
+/** Metros por grado de latitud (aprox.). */
+const M_PER_DEG = 111_195;
+
+interface Leg {
+  /** Duración (s). */
+  s: number;
+  /** Velocidad (km/h). */
+  kmh: number;
+  /** Pasos por minuto (0 en el vehículo o parado). */
+  spm: number;
+}
+
+/** Arma una grabación con un punto cada 5 s hacia el norte y las muestras de pasos como las guarda el grabador (solo cuando llegan pasos, cada 30 s). */
+function build(legs: Leg[]): { seg: TrackPoint[]; samples: number[]; times: number[] } {
+  const seg: TrackPoint[] = [[-34, -58, null, T0]];
+  const samples: number[] = [];
+  const times: number[] = [T0];
+  let lat = -34;
+  let t = T0;
+  let steps = 0;
+  let pending = 0;
+  let lastSample = -Infinity;
+  for (const leg of legs) {
+    for (let k = 0; k < leg.s; k += 5) {
+      t += 5;
+      lat += (leg.kmh / 3.6) * 5 / M_PER_DEG;
+      seg.push([lat, -58, null, t]);
+      times.push(t);
+      pending += (leg.spm / 60) * 5;
+      if (pending >= 1) {
+        steps += Math.floor(pending);
+        pending -= Math.floor(pending);
+        if (t - lastSample >= 30) {
+          samples.push(t, steps);
+          lastSample = t;
+        }
+      }
+    }
+  }
+  return { seg, samples, times };
+}
+
+describe('vehículo durante un entrenamiento a pie', () => {
+  it('solo vigila caminata, carrera y trekking', () => {
+    expect(watchesVehicle('walk')).toBe(true);
+    expect(watchesVehicle('trek')).toBe(true);
+    expect(watchesVehicle('run')).toBe(true);
+    expect(watchesVehicle('mtb')).toBe(false);
+    expect(watchesVehicle('kayak')).toBe(false);
+    expect(watchesVehicle('treadmill')).toBe(false);
+    expect(watchesVehicle(undefined)).toBe(false);
+  });
+
+  it('caminar, esperar en la parada y subir al colectivo: detecta y corta antes de la espera', () => {
+    const { seg, samples } = build([
+      { s: 600, kmh: 5, spm: 110 },
+      { s: 300, kmh: 0, spm: 0 },
+      { s: 600, kmh: 35, spm: 0 },
+    ]);
+    const hit = detectVehicle([seg], 'walk', samples)!;
+    expect(hit).not.toBeNull();
+    const walkEnd = T0 + 600;
+    const busFrom = T0 + 900;
+    // El tramo rápido arranca cuando el colectivo sale (la ventana de 30 s lo adelanta un poco).
+    expect(hit.fastFromS).toBeGreaterThanOrEqual(busFrom);
+    expect(hit.fastFromS).toBeLessThanOrEqual(busFrom + 30);
+    expect(hit.detectedS - hit.fastFromS).toBeGreaterThanOrEqual(90);
+    expect(hit.detectedS - busFrom).toBeLessThanOrEqual(150);
+    // El corte queda en el final de la caminata: la espera en la parada queda afuera.
+    expect(hit.cutS).toBeLessThanOrEqual(walkEnd);
+    expect(hit.cutS).toBeGreaterThan(walkEnd - 60);
+  });
+
+  it('un trote rápido en caminata no salta: los pasos siguen subiendo', () => {
+    const { seg, samples } = build([{ s: 600, kmh: 14, spm: 170 }]);
+    expect(detectVehicle([seg], 'walk', samples)).toBeNull();
+  });
+
+  it('una carrera a 20 km/h no salta; en auto, sí', () => {
+    const run = build([{ s: 600, kmh: 20, spm: 180 }]);
+    expect(detectVehicle([run.seg], 'run', run.samples)).toBeNull();
+    const car = build([{ s: 600, kmh: 10, spm: 170 }, { s: 300, kmh: 50, spm: 0 }]);
+    const hit = detectVehicle([car.seg], 'run', car.samples)!;
+    expect(hit.cutS).toBeLessThanOrEqual(T0 + 600);
+  });
+
+  it('menos de 90 s rápido no alcanza (un tirón del GPS o un tramo corto)', () => {
+    const { seg, samples } = build([{ s: 300, kmh: 5, spm: 110 }, { s: 60, kmh: 40, spm: 0 }, { s: 300, kmh: 5, spm: 110 }]);
+    expect(detectVehicle([seg], 'walk', samples)).toBeNull();
+  });
+
+  it('sin contador de pasos usa un umbral más alto', () => {
+    const slow = build([{ s: 300, kmh: 5, spm: 0 }, { s: 300, kmh: 16, spm: 0 }]);
+    expect(detectVehicle([slow.seg], 'walk')).toBeNull();
+    const bus = build([{ s: 300, kmh: 5, spm: 0 }, { s: 300, kmh: 40, spm: 0 }]);
+    const hit = detectVehicle([bus.seg], 'walk')!;
+    expect(hit).not.toBeNull();
+    expect(hit.cutS).toBeLessThanOrEqual(T0 + 300);
+  });
+
+  it('no vigila una salida en bici', () => {
+    const { seg, samples } = build([{ s: 600, kmh: 30, spm: 0 }]);
+    expect(detectVehicle([seg], 'mtb', samples)).toBeNull();
+  });
+
+  it('después de «Sigo a pie» no vuelve a avisar por el mismo tramo, sí por uno nuevo', () => {
+    const { seg, samples } = build([
+      { s: 300, kmh: 5, spm: 110 },
+      { s: 300, kmh: 30, spm: 0 },
+      { s: 300, kmh: 5, spm: 110 },
+      { s: 300, kmh: 30, spm: 0 },
+    ]);
+    const first = detectVehicle([seg], 'walk', samples)!;
+    expect(first.cutS).toBeLessThanOrEqual(T0 + 300);
+    // «Sigo a pie» en el primer aviso: se mira desde que volvió a caminar.
+    const second = detectVehicle([seg], 'walk', samples, T0 + 600)!;
+    expect(second.fastFromS).toBeGreaterThanOrEqual(T0 + 900);
+    expect(second.cutS).toBeGreaterThan(T0 + 600);
+    expect(second.cutS).toBeLessThanOrEqual(T0 + 900);
+  });
+
+  it('si se subió en otro tramo (después de una pausa), corta en el tramo anterior', () => {
+    const walk = build([{ s: 300, kmh: 5, spm: 110 }]);
+    const shift = 600;
+    const bus = build([{ s: 300, kmh: 35, spm: 0 }]);
+    const busSeg = bus.seg.map((p) => [p[0], p[1], p[2], p[3]! + 300 + shift] as TrackPoint);
+    const hit = detectVehicle([walk.seg, busSeg], 'walk', walk.samples)!;
+    expect(hit).not.toBeNull();
+    expect(hit.cutS).toBeLessThanOrEqual(T0 + 300);
+  });
+
+  it('cadencia entre dos horas con las muestras guardadas solo al llegar pasos', () => {
+    expect(cadenceBetween(undefined, 0, 60)).toBeNull();
+    // 100 pasos entre 0 y 60 s, y después nada (no hay muestras nuevas).
+    const samples = [0, 0, 30, 50, 60, 100];
+    expect(cadenceBetween(samples, 0, 60)).toBe(100);
+    expect(cadenceBetween(samples, 60, 180)).toBe(0);
+  });
+});
