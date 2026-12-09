@@ -255,6 +255,13 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Licencia:** ODbL, con el crédito en Ajustes → País → Opcionales y en el buscador.
 - **Medidas (2026-12-07):** UY 19 departamentos, 29.757 calles y 72.780 cruces (3,2 MB); PY 18 (1,6 MB); BO 9 (3,7 MB); PE 25 (10,3 MB, Lima 3 MB); BR 27 estados, 1,58 millones de calles y 3,3 millones de cruces (182 MB; São Paulo 45 MB, 15,6 MB comprimido; Minas Gerais 23 MB).
 
+## Composición corporal estimada: fórmula de Sun y otros (2003), en uso desde el 2026-12-09
+
+- **Qué:** masa libre de grasa a partir de la impedancia de la balanza Xiaomi, el peso, la altura, el sexo y la edad (Entrenamiento > Peso, `training/bodyComp.ts`). Hombres: MLG = −10,68 + 0,65·A²/R + 0,26·P + 0,02·R; mujeres: MLG = −9,53 + 0,69·A²/R + 0,17·P + 0,02·R (A en cm, R en Ω, P en kg).
+- **Fuente:** Sun SS, Chumlea WC, Heymsfield SB y otros, «Development of bioelectrical impedance analysis prediction equations for body composition with the use of a multicomponent model for use in epidemiologic surveys», *Am J Clin Nutr* 2003;77(2):331-340, doi:10.1093/ajcn/77.2.331 (NHANES III, 1829 personas de 12 a 94 años). El texto completo no está abierto: los coeficientes se verificaron el 2026-12-09 en dos trabajos que la citan (Peltz y otros 2010, «The role of fat mass index in determining obesity», y una validación en migrantes indios asiáticos en ResearchGate).
+- **Licencia:** una fórmula publicada es un dato, no un texto: se usa con el crédito (visible en la tarjeta). No es la fórmula de Xiaomi (no es pública ni se sacó por ingeniería inversa).
+- **Límite:** se hizo con equipos de mano a pie; la balanza mide de pie a pie. La app la presenta como estimación y tendencia, no como valor médico.
+
 ## Cerros, volcanes, pasos, glaciares y lagos del buscador: OpenStreetMap, desde el 2026-12-07
 
 - **Fuente:** el mismo extracto de Geofabrik que los senderos (Argentina y Chile del 2026-12-05 para la primera versión), con osmium: `natural=peak`, `volcano`, `saddle`, `glacier`, `natural=water` (lagos, embalses y lagunas) y `mountain_pass=yes`, solo con nombre y recortado por la frontera. Herramienta: `tools/osm-index/features.mjs` (la llama `countries.sh`). AR 9.682 y CL 7.006 lugares (205 y 144 KB comprimidos); desde el mismo día también Uruguay, Paraguay, Bolivia, Perú y los cinco sectores de Brasil (extracto de Sudamérica del 2026-11-03), con sus senderos.
