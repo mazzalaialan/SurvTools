@@ -36,6 +36,8 @@ export interface VehicleHit {
   detectedS: number;
   /** Hora del corte: se conserva hasta este punto inclusive. */
   cutS: number;
+  /** Si se bajó y siguió caminando: desde cuándo (lo de después queda como otra sesión). */
+  resumeS?: number;
 }
 
 const isFoot = (kind: WorkoutKind | undefined): kind is 'walk' | 'trek' | 'run' => kind === 'walk' || kind === 'trek' || kind === 'run';
@@ -141,32 +143,49 @@ function cutBefore(segments: TrackPoint[][], segIdx: number, sp: Sample[], fromI
   return sp[fromIdx]!.t;
 }
 
+/** Cuánto tiene que caminar seguido después del vehículo para que lo de después sea otra sesión (un colectivo lento en un embotellamiento no). */
+export const RESUME_S = 120;
+
 /**
- * Después de «Sigo a pie» (etapa 2): la primera hora, desde `afterS`, en que se movió a ritmo de pie (con pasos, si hay contador). Desde ahí se
- * vuelve a vigilar; null mientras siga rápido o parado (sigue en el mismo vehículo: no se insiste).
+ * La hora en que volvió a moverse a pie después de `afterS`: el comienzo de la primera racha a ritmo de pie (con pasos, si hay contador) de
+ * al menos `minS`. Parado un rato (un semáforo) no corta la racha; rápido, sí. Sirve para «Sigo a pie» (30 s: desde ahí se vuelve a vigilar)
+ * y para saber si se bajó del vehículo y siguió caminando (`RESUME_S`, decisión del dueño del 2026-12-09: lo de después es otra sesión).
+ * Null mientras siga en el vehículo.
  */
-export function resumedOnFootS(segments: TrackPoint[][], kind: WorkoutKind | undefined, stepSamples: number[] | undefined, afterS: number): number | null {
+export function resumedOnFootS(segments: TrackPoint[][], kind: WorkoutKind | undefined, stepSamples: number[] | undefined, afterS: number, minS = 30): number | null {
   if (!isFoot(kind)) return null;
   const low = LIMIT_KMH[kind] / 3.6;
   const steps = (stepSamples?.length ?? 0) >= 2 ? stepSamples : undefined;
   for (const seg of segments) {
+    let from: number | null = null;
     for (const x of speeds(seg)) {
-      if (x.t <= afterS) continue;
-      // Con 30 s seguidos a pie alcanza (un semáforo en rojo no cuenta: ahí no hay pasos).
-      if (x.v !== null && x.v > STOPPED_MS && x.v <= low && (!steps || (cadenceBetween(steps, x.t - 30, x.t) ?? 0) >= STILL_SPM)) return x.t;
+      if (x.t <= afterS || x.v === null) continue;
+      if (x.v > low) {
+        from = null;
+        continue;
+      }
+      if (x.v <= STOPPED_MS) continue;
+      // 60 s: las muestras de pasos van cada 30 s como mucho y, al arrancar después de un semáforo, la de 30 s todavía no llegó.
+      const walking = !steps || (cadenceBetween(steps, x.t - 60, x.t) ?? 0) >= STILL_SPM;
+      if (!walking) {
+        from = null;
+        continue;
+      }
+      from ??= x.t;
+      if (x.t - from >= minS) return from;
     }
   }
   return null;
 }
 
-/** Distancia (m) de lo que queda después del corte (lo que se borra). */
-export function distanceAfter(segments: TrackPoint[][], cutS: number): number {
+/** Distancia (m) entre el corte y `toS` (lo que se borra; sin `toS`, hasta el final). */
+export function distanceAfter(segments: TrackPoint[][], cutS: number, toS = Infinity): number {
   let d = 0;
   for (const seg of segments) {
     for (let k = 1; k < seg.length; k++) {
       const a = seg[k - 1]!;
       const b = seg[k]!;
-      if (b[3] === undefined || b[3] <= cutS) continue;
+      if (b[3] === undefined || b[3] <= cutS || b[3] > toS) continue;
       d += distanceMeters({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
     }
   }

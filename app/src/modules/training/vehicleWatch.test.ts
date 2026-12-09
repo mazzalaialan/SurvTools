@@ -24,23 +24,26 @@ const { useVehicleAlert, dismissVehicle, chooseVehicleCut, snoozeVehicle, vehicl
 
 const T0 = 1_765_000_000;
 /** Caminata de 10 min a 5 km/h y después colectivo a 35 km/h, un punto cada 5 s; pasos solo caminando (como los guarda el grabador). */
-function walkThenBus(busS: number, base: number): { segments: TrackPoint[][]; stepSamples: number[] } {
+function walkThenBus(busS: number, base: number, walkAfterS = 0): { segments: TrackPoint[][]; stepSamples: number[] } {
   const seg: TrackPoint[] = [];
   const samples: number[] = [];
   let lat = -34;
-  for (let t = 0; t <= 600 + busS; t += 5) {
+  let steps = 0;
+  const walking = (t: number) => t < 600 || t > 600 + busS;
+  for (let t = 0; t <= 600 + busS + walkAfterS; t += 5) {
     seg.push([lat, -58, null, base + t]);
-    lat += ((t < 600 ? 5 : 35) / 3.6) * 5 / 111_195;
-    if (t < 600 && t % 30 === 0) samples.push(base + t, Math.round((t / 60) * 110));
+    lat += ((walking(t) ? 5 : 35) / 3.6) * 5 / 111_195;
+    if (walking(t)) steps += (110 / 60) * 5;
+    if (walking(t) && t % 30 === 0) samples.push(base + t, Math.round(steps));
   }
   return { segments: [seg], stepSamples: samples };
 }
 
 /** Cada prueba, una hora más tarde (el vigía mira cada 15 s como mucho). */
 let base = T0;
-function record(id: string, busS: number, kind = 'walk') {
-  vi.setSystemTime((base + 600 + busS) * 1000);
-  useRecorder.setState({ status: 'recording', track: { id, activity: kind, ...walkThenBus(busS, base) } });
+function record(id: string, busS: number, kind = 'walk', walkAfterS = 0) {
+  vi.setSystemTime((base + 600 + busS + walkAfterS) * 1000);
+  useRecorder.setState({ status: 'recording', track: { id, activity: kind, ...walkThenBus(busS, base, walkAfterS) } });
 }
 
 describe('vigía del vehículo', () => {
@@ -97,5 +100,20 @@ describe('vigía del vehículo', () => {
     await Promise.resolve();
     expect(useVehicleAlert.getState().hit).toBeNull();
     expect(shown).toHaveLength(0);
+  });
+
+  it('si se baja y camina 2 minutos, el aviso sabe desde cuándo (lo de después va a ser otra sesión)', async () => {
+    record('e', 240);
+    await vi.waitFor(() => expect(useVehicleAlert.getState().hit).not.toBeNull());
+    expect(useVehicleAlert.getState().hit!.resumeS).toBeUndefined();
+    record('e', 240, 'walk', 60);
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(useVehicleAlert.getState().hit!.resumeS).toBeUndefined();
+    record('e', 240, 'walk', 200);
+    await vi.waitFor(() => expect(useVehicleAlert.getState().hit!.resumeS).toBeDefined());
+    const back = useVehicleAlert.getState().hit!.resumeS!;
+    expect(back).toBeGreaterThan(base + 840);
+    expect(back).toBeLessThanOrEqual(base + 880);
+    expect(vehicleCutNow()!.resumeS).toBe(back);
   });
 });

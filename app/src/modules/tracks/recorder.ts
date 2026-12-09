@@ -42,6 +42,11 @@ export interface FinishOptions {
   weightKg?: number | null;
   /** Descansos (o el final olvidado) que la persona eligió recortar al guardar (idle.ts). */
   trim?: IdleSpan[];
+  /**
+   * Se bajó de un vehículo y siguió caminando (pendiente 29, decisión del dueño del 2026-12-09): lo grabado desde esta hora (s) queda como
+   * otra sesión (recorrido y actividad nuevos, «nombre (2)»). El tramo en vehículo lo saca el final recortado de `trim`.
+   */
+  restFromS?: number;
 }
 
 interface RecorderState {
@@ -184,6 +189,77 @@ function stopWatch(): Promise<void> {
   return recordingLocation().stop();
 }
 
+/**
+ * Lo grabado desde `fromS` como un recorrido nuevo (la caminata después de bajarse de un vehículo, pendiente 29): sus puntos, pulso,
+ * pasos (descontando los de antes) y cortes de pantalla, con su propio comienzo. Con los descansos elegidos de esa parte ya recortados.
+ */
+function restOf(track: Track, fromS: number, trim: IdleSpan[]): Track {
+  let segments = track.segments.map((seg) => seg.filter((p) => p[3] !== undefined && p[3] >= fromS)).filter((seg) => seg.length > 0);
+  let heart = track.heart?.filter((_, i, a) => (i % 2 === 0 ? a[i]! >= fromS : a[i - 1]! >= fromS));
+  if (trim.length) {
+    segments = trimIdle(segments, trim);
+    if (heart) heart = trimHeart(heart, trim);
+  }
+  const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = track;
+  const fresh = newEntity<Track>({ ...rest, laps: [], gaps: track.gaps?.filter((g) => g.from / 1000 >= fromS), ...(heart ? { heart } : {}), ...stepsFrom(track, fromS), segments, recording: true, recKey: undefined });
+  return { ...fresh, createdAt: new Date(fromS * 1000).toISOString() };
+}
+
+/** Pasos desde `fromS`: los de después, sin los acumulados antes (ver steps.ts: cada muestra es [hora, acumulado]). */
+function stepsFrom(prev: { steps?: number; stepSamples?: number[] }, fromS: number): { steps?: number; stepSamples?: number[] } {
+  const samples = prev.stepSamples;
+  if (!samples?.length || prev.steps === undefined) return {};
+  let base = 0;
+  const out: number[] = [];
+  for (let i = 0; i < samples.length; i += 2) {
+    if (samples[i]! < fromS) base = samples[i + 1]!;
+    else out.push(samples[i]!, samples[i + 1]! - base);
+  }
+  return { steps: Math.max(0, prev.steps - base), stepSamples: out };
+}
+
+/**
+ * Guarda un recorrido terminado y, si tiene actividad, su sesión de Entrenamiento (con el pulso, las vueltas y el clima después). Null si no
+ * quedó nada que guardar.
+ */
+async function saveRecorded(track: Track, durationS: number, finalName: string, opts: FinishOptions | undefined): Promise<{ trackId: Id; workoutId: Id | null } | null> {
+  // Las estadísticas de la actividad, con todos los puntos y sus horas (antes de simplificar el recorrido).
+  const raw = track.segments.map((seg) => (seg.length > 1 ? seg : []));
+  const activity = opts?.kind ?? track.activity;
+  const stats = activity ? analyzeRecording(raw) : null;
+  const drive = track.vehicle ? driveSummary(raw, durationS) : undefined;
+  const finished = finishedTrack({ ...track, name: finalName, ...(activity ? { activity, activityPackKg: opts?.packKg ?? track.activityPackKg ?? null } : {}), ...(drive ? { drive } : {}) }, durationS);
+  // La clave de la grabación ya no hace falta.
+  const done = finished && { ...finished, recKey: undefined };
+  if (!done) return null;
+  const kind = activity;
+  const packKg = opts?.packKg ?? track.activityPackKg ?? null;
+  await useTracks.getState().saveTrack(done);
+  if (!kind || !stats) return { trackId: done.id, workoutId: null };
+  const hr = heartSummary(done.heart);
+  // El máximo medido sube el de las zonas si supera al que ya se vio (solo cuenta si no se cargó uno a mano: ver useHrZones).
+  const seen = sustainedMax(done.heart);
+  const prevSeen = useSettings.getState().settings.hrMaxSeen;
+  if (seen !== null && (prevSeen === null || seen > prevSeen)) void useSettings.getState().update({ hrMaxSeen: seen });
+  const workout = {
+    ...workoutFromRecording(kind, finalName, done, stats, Date.parse(track.createdAt), currentBodyWeight() ?? opts?.weightKg ?? null, packKg),
+    intervals: track.intervals ?? null,
+    laps: track.laps ?? [],
+    ...(hr ? { avgHr: hr.avg, maxHr: hr.max } : {}),
+  };
+  const saved = await useTraining.getState().saveWorkout(workout);
+  // El clima se agrega después, sin demorar: si hay internet, queda en la actividad.
+  const start = done.segments.flat()[0];
+  if (start) {
+    void import('@/modules/training/weather').then(async ({ weatherAt }) => {
+      const weather = await weatherAt(start[0], start[1]);
+      const current = useTraining.getState().workouts.get(saved.id);
+      if (weather && current) await useTraining.getState().saveWorkout({ ...current, weather });
+    });
+  }
+  return { trackId: done.id, workoutId: workout.id };
+}
+
 export const useRecorder = create<RecorderState>((set, get) => ({
   ...IDLE,
 
@@ -282,10 +358,16 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     await stopWatch();
     const s0 = get();
     if (!s0.track) return null;
+    const nowS = Date.now() / 1000;
+    const elapsed = elapsedS(s0);
+    // Vehículo en el medio (pendiente 29): lo de después de bajarse queda como otra sesión, armada antes de recortar.
+    const restFrom = opts?.restFromS ?? null;
+    const restTrim = restFrom === null ? [] : (opts?.trim ?? []).filter((sp) => sp.from >= restFrom);
+    const rest = restFrom === null ? null : restOf(s0.track, restFrom, restTrim);
     // Recortar los descansos elegidos: fuera los puntos de adentro y su tiempo de la duración.
-    const trim = opts?.trim ?? [];
+    const trim = (opts?.trim ?? []).filter((sp) => restFrom === null || sp.from < restFrom);
     const s = trim.length ? { ...s0, track: { ...s0.track, segments: trimIdle(s0.track.segments, trim), ...(s0.track.heart ? { heart: trimHeart(s0.track.heart, trim) } : {}) } } : s0;
-    const durationS = Math.max(0, elapsedS(s0) - idleSeconds(trim));
+    const durationS = Math.max(0, elapsed - idleSeconds(trim));
     // Un final recortado (vehículo o final olvidado): fuera también los pasos, las vueltas y los cortes de después.
     const tailFrom = trim.filter((sp) => sp.tail).reduce<number | null>((m, sp) => (m === null ? sp.from : Math.min(m, sp.from)), null);
     const track =
@@ -298,50 +380,17 @@ export const useRecorder = create<RecorderState>((set, get) => ({
             ...(s.track!.gaps ? { gaps: s.track!.gaps.filter((g) => g.from / 1000 <= tailFrom) } : {}),
           };
     const finalName = name?.trim() || track.name;
-    // Las estadísticas de la actividad, con todos los puntos y sus horas (antes de simplificar el recorrido).
-    const raw = track.segments.map((seg) => (seg.length > 1 ? seg : []));
-    const activity = opts?.kind ?? track.activity;
-    const stats = activity ? analyzeRecording(raw) : null;
-    const drive = track.vehicle ? driveSummary(raw, durationS) : undefined;
-    const finished = finishedTrack({ ...track, name: finalName, ...(activity ? { activity, activityPackKg: opts?.packKg ?? track.activityPackKg ?? null } : {}), ...(drive ? { drive } : {}) }, durationS);
-    // La clave de la grabación ya no hace falta.
-    const done = finished && { ...finished, recKey: undefined };
-    const kind = activity;
-    const packKg = opts?.packKg ?? track.activityPackKg ?? null;
     set({ ...IDLE });
     void clearLocked();
-    if (!done) {
-      await useTracks.getState().deleteTrack(track.id);
-      return null;
-    }
-    await useTracks.getState().saveTrack(done);
-    if (kind && stats) {
-      const hr = heartSummary(done.heart);
-      // El máximo medido sube el de las zonas si supera al que ya se vio (solo cuenta si no se cargó uno a mano: ver useHrZones).
-      const seen = sustainedMax(done.heart);
-      const prevSeen = useSettings.getState().settings.hrMaxSeen;
-      if (seen !== null && (prevSeen === null || seen > prevSeen)) void useSettings.getState().update({ hrMaxSeen: seen });
-      const workout = {
-        ...workoutFromRecording(kind, finalName, done, stats, Date.parse(track.createdAt), currentBodyWeight() ?? opts?.weightKg ?? null, packKg),
-        intervals: track.intervals ?? null,
-        laps: track.laps ?? [],
-        ...(hr ? { avgHr: hr.avg, maxHr: hr.max } : {}),
-      };
-      const saved = await useTraining.getState().saveWorkout(workout);
-      set({ lastWorkoutId: workout.id });
-      // El clima se agrega después, sin demorar: si hay internet, queda en la actividad.
-      const start = done.segments.flat()[0];
-      if (start) {
-        void import('@/modules/training/weather').then(async ({ weatherAt }) => {
-          const weather = await weatherAt(start[0], start[1]);
-          const current = useTraining.getState().workouts.get(saved.id);
-          if (weather && current) await useTraining.getState().saveWorkout({ ...current, weather });
-        });
-      }
-    }
+    const first = await saveRecorded(track, durationS, finalName, opts);
+    if (!first) await useTracks.getState().deleteTrack(track.id);
+    // La segunda sesión: el tiempo desde que se bajó (sin contar sus descansos recortados), nunca más que lo grabado.
+    const second = rest && restFrom !== null ? await saveRecorded(rest, Math.max(0, Math.min(elapsed, nowS - restFrom) - idleSeconds(restTrim)), `${finalName} (2)`, opts) : null;
+    const workoutId = first?.workoutId ?? second?.workoutId ?? null;
+    if (workoutId) set({ lastWorkoutId: workoutId });
     // El desnivel con la altura del suelo (si hay red y el servidor la tiene), del recorrido y de su actividad; sin esperar.
     void import('./elevationFix').then((m) => m.migrateElevation()).catch(() => undefined);
-    return done.id;
+    return first?.trackId ?? second?.trackId ?? null;
   },
 }));
 

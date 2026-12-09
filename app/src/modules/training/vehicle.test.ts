@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TrackPoint } from '@/modules/tracks/gpx';
-import { cadenceBetween, detectVehicle, distanceAfter, resumedOnFootS, watchesVehicle, withVehicleCut } from './vehicle';
+import { cadenceBetween, detectVehicle, distanceAfter, RESUME_S, resumedOnFootS, watchesVehicle, withVehicleCut } from './vehicle';
 
 const T0 = 1_765_000_000;
 /** Metros por grado de latitud (aprox.). */
@@ -171,5 +171,32 @@ describe('vehículo durante un entrenamiento a pie', () => {
     const after = { from: 500, to: 900, lat: 0, lon: 0, tail: true, head: false };
     const out = withVehicleCut([rest, crossing, after], 300, 1000, at);
     expect(out).toEqual([rest, { ...crossing, to: 300 }, { from: 300, to: 1000, lat: -34, lon: -58, tail: true, head: false }]);
+  });
+
+  it('se bajó y siguió caminando: la bajada pide 2 minutos a pie (un semáforo no la corta; un tramo lento del colectivo, sin pasos, no cuenta)', () => {
+    const { seg, samples } = build([
+      { s: 300, kmh: 5, spm: 110 },
+      { s: 300, kmh: 30, spm: 0 },
+      // El colectivo a paso de hombre en un embotellamiento: sin pasos.
+      { s: 120, kmh: 6, spm: 0 },
+      { s: 300, kmh: 30, spm: 0 },
+      { s: 60, kmh: 5, spm: 110 },
+      { s: 30, kmh: 0, spm: 0 },
+      { s: 240, kmh: 5, spm: 110 },
+    ]);
+    const hit = detectVehicle([seg], 'walk', samples)!;
+    const back = resumedOnFootS([seg], 'walk', samples, hit.detectedS, RESUME_S)!;
+    // Se bajó a los 1020 s: el semáforo de 30 s a los 1080 s no corta la racha.
+    expect(back).toBeGreaterThan(T0 + 1020);
+    expect(back).toBeLessThanOrEqual(T0 + 1050);
+    // Solo un minuto caminando: todavía no.
+    const short = build([{ s: 300, kmh: 5, spm: 110 }, { s: 300, kmh: 30, spm: 0 }, { s: 60, kmh: 5, spm: 110 }]);
+    const h2 = detectVehicle([short.seg], 'walk', short.samples)!;
+    expect(resumedOnFootS([short.seg], 'walk', short.samples, h2.detectedS, RESUME_S)).toBeNull();
+  });
+
+  it('la distancia en vehículo llega hasta la bajada', () => {
+    const { seg } = build([{ s: 300, kmh: 6, spm: 110 }, { s: 300, kmh: 36, spm: 0 }, { s: 300, kmh: 6, spm: 110 }]);
+    expect(distanceAfter([seg], T0 + 300, T0 + 600)).toBeCloseTo(3000, -1);
   });
 });

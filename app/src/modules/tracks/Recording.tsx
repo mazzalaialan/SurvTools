@@ -325,11 +325,12 @@ function VehicleAlert({ onFinish }: { onFinish: () => void }) {
   const { hit, snoozeUntil } = useVehicleAlert();
   const status = useRecorder((s) => s.status);
   if (!hit || status !== 'recording' || (snoozeUntil && Date.now() < snoozeUntil)) return null;
-  const from = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(new Date(hit.cutS * 1000));
+  const clock = (sec: number) => new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(new Date(sec * 1000));
+  const from = clock(hit.cutS);
   return (
     <div className="rec-warn rec-warn-wrap" role="alert" data-testid="rec-vehicle-alert">
       <Bus size={16} aria-hidden className="rec-warn-icon" />
-      <span>{t('tracks.rec.vehicle.alert', { from })}</span>
+      <span>{hit.resumeS === undefined ? t('tracks.rec.vehicle.alert', { from }) : t('tracks.rec.vehicle.alertBack', { from, to: clock(hit.resumeS) })}</span>
       <div className="rec-warn-actions">
         <button className="btn btn-primary rec-warn-ok" type="button" onClick={onFinish} data-testid="rec-vehicle-finish">
           {t('tracks.rec.vehicle.finish')}
@@ -373,7 +374,7 @@ export function FinishDialog({ initialName, points, onClose }: { initialName: st
   // Tramo en vehículo (pendiente 29): el del aviso o uno buscado al abrir. Viene marcado si se eligió «Terminar y recortar»; el tramo se borra.
   const units = useSettings((s) => s.settings.units);
   const vehicle = useMemo(() => (nothing || driving ? null : vehicleCutNow()), [nothing, driving]);
-  const vehicleM = useMemo(() => (vehicle && segments ? distanceAfter(segments, vehicle.cutS) : 0), [vehicle, segments]);
+  const vehicleM = useMemo(() => (vehicle && segments ? distanceAfter(segments, vehicle.cutS, vehicle.resumeS) : 0), [vehicle, segments]);
   const [cutVehicle, setCutVehicle] = useState(() => useVehicleAlert.getState().chosen);
   const offerVehicle = !!vehicle && watchesVehicle(kind);
   const packKg = Number(pack.replace(',', '.'));
@@ -381,12 +382,16 @@ export function FinishDialog({ initialName, points, onClose }: { initialName: st
   async function stop() {
     onClose();
     let trim = idle.filter((_, i) => trimmed.has(i));
+    let restFromS: number | undefined;
     if (offerVehicle && cutVehicle && vehicle) {
       const pts = segments?.flat() ?? [];
       const at = pts.find((p) => p[3] === vehicle.cutS) ?? pts.at(-1);
-      if (at) trim = withVehicleCut(trim, vehicle.cutS, Date.now() / 1000, { lat: at[0], lon: at[1] });
+      // Se bajó y siguió caminando: los descansos elegidos de la segunda parte van con ella (ver `restFromS` en recorder.ts).
+      const later = vehicle.resumeS === undefined ? [] : trim.filter((sp) => sp.from >= vehicle.resumeS!);
+      if (at) trim = [...withVehicleCut(trim, vehicle.cutS, Date.now() / 1000, { lat: at[0], lon: at[1] }), ...later];
+      restFromS = vehicle.resumeS;
     }
-    const id = await finish(name, nothing ? undefined : driving ? { trim } : { kind, packKg: kind === 'trek' && packKg > 0 ? packKg : null, weightKg: !bodyKg && weightKg >= 20 && weightKg <= 400 ? weightKg : null, trim });
+    const id = await finish(name, nothing ? undefined : driving ? { trim } : { kind, packKg: kind === 'trek' && packKg > 0 ? packKg : null, weightKg: !bodyKg && weightKg >= 20 && weightKg <= 400 ? weightKg : null, trim, restFromS });
     const workoutId = useRecorder.getState().lastWorkoutId;
     if (workoutId) navigate(`/training/workouts/${workoutId}`);
     else if (id) navigate(`/orientation/tracks/${id}`);
@@ -420,7 +425,9 @@ export function FinishDialog({ initialName, points, onClose }: { initialName: st
             <legend className="section-title">{t('tracks.rec.vehicle.title')}</legend>
             <label className="check">
               <input type="checkbox" checked={cutVehicle} onChange={() => setCutVehicle((v) => !v)} data-testid="rec-vehicle-cut" />{' '}
-              {t('tracks.rec.vehicle.trim', { from: hhmm(vehicle!.cutS * 1000), distance: formatDistance(vehicleM, units, i18n.language) })}
+              {vehicle!.resumeS === undefined
+                ? t('tracks.rec.vehicle.trim', { from: hhmm(vehicle!.cutS * 1000), distance: formatDistance(vehicleM, units, i18n.language) })
+                : t('tracks.rec.vehicle.trimMiddle', { from: hhmm(vehicle!.cutS * 1000), to: hhmm(vehicle!.resumeS * 1000), distance: formatDistance(vehicleM, units, i18n.language) })}
             </label>
           </fieldset>
         )}

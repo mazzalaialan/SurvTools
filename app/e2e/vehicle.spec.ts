@@ -1,12 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
 const PASSWORD = 'prueba-segura-123';
 /** Metros por grado de latitud (aprox.). */
 const M_PER_DEG = 111_195;
 
-// Pendiente 29: grabando una caminata, la persona se sube a un colectivo. En el navegador no hay contador de pasos, así que vale solo la
-// velocidad (más de 20 km/h durante 90 s). Se ofrece terminar y recortar: el tramo en colectivo se borra.
-test('caminata que sigue en colectivo: avisa, ofrece terminar y recortar, y borra el tramo en vehículo', async ({ page, context }, testInfo) => {
+/** Bóveda nueva, caminata empezada y el GPS del navegador con la hora del reloj falso. Devuelve cómo moverse (km/h durante tantos segundos). */
+async function startWalk(page: Page, context: BrowserContext) {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: -34.6, longitude: -58.4, accuracy: 5 });
   await page.clock.install();
@@ -40,6 +39,13 @@ test('caminata que sigue en colectivo: avisa, ofrece terminar y recortar, y borr
       await page.waitForTimeout(150);
     }
   };
+  return go;
+}
+
+// Pendiente 29: grabando una caminata, la persona se sube a un colectivo. En el navegador no hay contador de pasos, así que vale solo la
+// velocidad (más de 20 km/h durante 90 s). Se ofrece terminar y recortar: el tramo en colectivo se borra.
+test('caminata que sigue en colectivo: avisa, ofrece terminar y recortar, y borra el tramo en vehículo', async ({ page, context }, testInfo) => {
+  const go = await startWalk(page, context);
   // Dos minutos caminando (unos 170 m) y dos minutos y medio en colectivo (unos 1,7 km).
   await go(5, 120);
   await expect(page.getByTestId('rec-vehicle-alert')).toHaveCount(0);
@@ -55,4 +61,33 @@ test('caminata que sigue en colectivo: avisa, ofrece terminar y recortar, y borr
   await expect(page).toHaveURL(/#\/training\/workouts\//);
   // Queda solo la caminata: unos 170 m, no los casi 2 km del colectivo.
   await expect(page.getByTestId('w-distance')).toHaveText(/^1[4-9]\d m$/);
+});
+
+// Decisión del dueño (2026-12-09): si se bajó del vehículo y siguió caminando, se borra solo el tramo en vehículo y lo de después queda como
+// otra sesión.
+test('se baja del colectivo y sigue caminando: se borra solo el tramo en vehículo y la segunda caminata queda como otra sesión', async ({ page, context }) => {
+  const go = await startWalk(page, context);
+  await go(5, 120);
+  await go(40, 150);
+  const alert = page.getByTestId('rec-vehicle-alert');
+  await expect(alert).toContainText('Parece que vas en un vehículo desde las');
+  // Se baja y camina tres minutos (unos 250 m; la bajada se confirma con dos minutos a pie, que empiezan a contar cuando la ventana de
+  // 30 s de la velocidad ya no tiene colectivo).
+  await go(5, 180);
+  // Siete minutos sin tocar nada: la app se bloqueó (la grabación sigue). Se desbloquea.
+  const unlock = page.getByRole('button', { name: 'Desbloquear' });
+  if (await unlock.isVisible().catch(() => false)) {
+    await page.getByLabel('Contraseña').fill(PASSWORD);
+    await unlock.click();
+  }
+  await expect(alert).toContainText(/Fuiste en un vehículo de las \d\d:\d\d a las \d\d:\d\d/);
+  await alert.getByTestId('rec-vehicle-finish').click();
+  await expect(page.getByTestId('rec-vehicle')).toContainText('lo que caminaste después queda como otra sesión');
+  await page.getByTestId('rec-save-btn').click();
+  await expect(page).toHaveURL(/#\/training\/workouts\//);
+  await expect(page.getByTestId('w-distance')).toHaveText(/^1[4-9]\d m$/);
+  // La segunda caminata, aparte.
+  await page.goto('/#/training/workouts');
+  await page.getByTestId('train-row').filter({ hasText: '(2)' }).click();
+  await expect(page.getByTestId('w-distance')).toHaveText(/^(1[89]\d|2[0-5]\d) m$/);
 });

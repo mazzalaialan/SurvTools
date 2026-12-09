@@ -3,7 +3,7 @@ import { i18n } from '@/core/i18n/i18n';
 import { canShowLocal, notificationBackend } from '@/core/notifications/backend';
 import { useRecorder } from '@/modules/tracks/recorder';
 import { nativeSteps } from '@/modules/tracks/steps';
-import { detectVehicle, resumedOnFootS, watchesVehicle, type VehicleHit } from './vehicle';
+import { detectVehicle, RESUME_S, resumedOnFootS, watchesVehicle, type VehicleHit } from './vehicle';
 
 /**
  * Vigía del vehículo durante una grabación a pie (pendiente 29, etapa 2). Con cada punto nuevo (cada 15 s como mucho) mira si la persona
@@ -85,10 +85,20 @@ export function chooseVehicleCut() {
 export function vehicleCutNow(): VehicleHit | null {
   const a = useVehicleAlert.getState();
   const s = useRecorder.getState();
-  if (!s.track || !watchesVehicle(s.track.activity) || s.track.vehicle) return null;
-  if (a.hit && a.trackId === s.track.id) return a.hit;
-  const since = a.dismissedAtS === null ? 0 : resumedOnFootS(s.track.segments, s.track.activity, s.track.stepSamples, a.dismissedAtS);
-  return since === null ? null : detectVehicle(s.track.segments, s.track.activity, s.track.stepSamples, since);
+  const t = s.track;
+  if (!t || !watchesVehicle(t.activity) || t.vehicle) return null;
+  let hit = a.hit && a.trackId === t.id ? a.hit : null;
+  if (!hit) {
+    const since = a.dismissedAtS === null ? 0 : resumedOnFootS(t.segments, t.activity, t.stepSamples, a.dismissedAtS);
+    hit = since === null ? null : detectVehicle(t.segments, t.activity, t.stepSamples, since);
+  }
+  return hit && withResume(hit, t.segments, t.activity, t.stepSamples);
+}
+
+/** El aviso con la hora en que se bajó y siguió caminando, si ya pasó (lo de después va a ser otra sesión). */
+function withResume(hit: VehicleHit, segments: Parameters<typeof resumedOnFootS>[0], kind: Parameters<typeof resumedOnFootS>[1], samples: number[] | undefined): VehicleHit {
+  const resumeS = resumedOnFootS(segments, kind, samples, hit.detectedS, RESUME_S);
+  return resumeS === null ? hit : { ...hit, resumeS };
 }
 
 let lastCheck = 0;
@@ -100,10 +110,19 @@ async function check() {
   if (s.status !== 'recording' || !track || track.vehicle || !watchesVehicle(track.activity)) return;
   const a = useVehicleAlert.getState();
   if (a.hit) {
+    // ¿Se bajó y sigue caminando? Con la pantalla apagada los pasos no llegan solos: se piden para saberlo.
+    if (a.hit.resumeS === undefined) {
+      if (nativeSteps.available) await useRecorder.getState().pullSteps();
+      const fresh = useRecorder.getState().track;
+      if (fresh?.id === track.id && useVehicleAlert.getState().hit === a.hit) {
+        const next = withResume(a.hit, fresh.segments, fresh.activity, fresh.stepSamples);
+        if (next !== a.hit) useVehicleAlert.setState({ hit: next });
+      }
+    }
     // «Más tarde» cumplido: vuelve el cartel y la notificación.
     if (a.snoozeUntil && Date.now() >= a.snoozeUntil) {
       useVehicleAlert.setState({ snoozeUntil: 0 });
-      notify(a.hit);
+      notify(useVehicleAlert.getState().hit ?? a.hit);
     }
     return;
   }
