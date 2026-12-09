@@ -24,8 +24,13 @@ export const SUSTAIN_S = 90;
 const STILL_SPM = 30;
 /** Ventana para la velocidad de cada punto (como el ritmo en vivo). */
 const WINDOW_S = 30;
-/** Si no hay otro punto en la ventana, se usa el anterior si está a menos de esto. */
+/** Si no hay otro punto en la ventana, se usa el anterior si está a menos de esto (en la grabación, que tiene todos los puntos). */
 const MAX_GAP_S = 120;
+/**
+ * Lo mismo en una sesión ya guardada (etapa 3): al guardar, el recorrido se simplifica (Douglas-Peucker a 3 m) y en una avenida recta quedan
+ * puntos a varios minutos uno del otro. La velocidad entre dos puntos que quedaron sigue siendo el promedio real de ese tramo.
+ */
+export const SAVED_MAX_GAP_S = 600;
 /** Menos que esto (m/s) es estar parado: no cuenta como «moviéndose a pie» para el corte. */
 const STOPPED_MS = 0.5;
 
@@ -54,7 +59,7 @@ interface Sample {
 }
 
 /** Velocidad de cada punto con hora de un tramo, con la ventana de 30 s hacia atrás. */
-function speeds(seg: TrackPoint[]): Sample[] {
+function speeds(seg: TrackPoint[], maxGapS = MAX_GAP_S): Sample[] {
   const out: Sample[] = [];
   const pts = seg.filter((p) => p[3] !== undefined);
   // Distancia acumulada, para medir cualquier ventana con una resta.
@@ -65,13 +70,13 @@ function speeds(seg: TrackPoint[]): Sample[] {
     const t = pts[i]![3]!;
     while (t - pts[j]![3]! > WINDOW_S) j++;
     let from = j;
-    if (from === i && i > 0 && t - pts[i - 1]![3]! <= MAX_GAP_S) from = i - 1;
+    if (from === i && i > 0 && t - pts[i - 1]![3]! <= maxGapS) from = i - 1;
     const dt = t - pts[from]![3]!;
     const dPrev = i > 0 ? t - pts[i - 1]![3]! : 0;
     out.push({
       t,
       v: from < i && dt > 0 ? (cum[i]! - cum[from]!) / dt : null,
-      step: dPrev > 0 && dPrev <= MAX_GAP_S ? (cum[i]! - cum[i - 1]!) / dPrev : null,
+      step: dPrev > 0 && dPrev <= maxGapS ? (cum[i]! - cum[i - 1]!) / dPrev : null,
     });
   }
   return out;
@@ -98,15 +103,15 @@ export function cadenceBetween(samples: number[] | undefined, a: number, b: numb
 
 /**
  * Busca el primer tramo en vehículo de una grabación a pie. `sinceS`: no mirar antes de esta hora (después de «Sigo a pie»). Devuelve null si
- * la actividad no se vigila o no hay tramo.
+ * la actividad no se vigila o no hay tramo. `maxGapS`: `SAVED_MAX_GAP_S` en una sesión guardada (puntos simplificados).
  */
-export function detectVehicle(segments: TrackPoint[][], kind: WorkoutKind | undefined, stepSamples?: number[], sinceS = 0): VehicleHit | null {
+export function detectVehicle(segments: TrackPoint[][], kind: WorkoutKind | undefined, stepSamples?: number[], sinceS = 0, maxGapS = MAX_GAP_S): VehicleHit | null {
   if (!isFoot(kind)) return null;
   const hasSteps = (stepSamples?.length ?? 0) >= 2;
   const low = LIMIT_KMH[kind] / 3.6;
   const high = LIMIT_NO_STEPS_KMH[kind] / 3.6;
   for (let s = 0; s < segments.length; s++) {
-    const sp = speeds(segments[s]!);
+    const sp = speeds(segments[s]!, maxGapS);
     let lowFrom: number | null = null;
     let highFrom: number | null = null;
     for (let i = 0; i < sp.length; i++) {
@@ -121,7 +126,7 @@ export function detectVehicle(segments: TrackPoint[][], kind: WorkoutKind | unde
         if (c !== null && c < STILL_SPM) fromIdx = lowFrom;
       } else if (highFrom !== null && t - sp[highFrom]!.t >= SUSTAIN_S) fromIdx = highFrom;
       if (fromIdx === null) continue;
-      return { fastFromS: sp[fromIdx]!.t, detectedS: t, cutS: cutBefore(segments, s, sp, fromIdx, low, hasSteps ? stepSamples : undefined) };
+      return { fastFromS: sp[fromIdx]!.t, detectedS: t, cutS: cutBefore(segments, s, sp, fromIdx, low, hasSteps ? stepSamples : undefined, maxGapS) };
     }
   }
   return null;
@@ -132,12 +137,12 @@ export function detectVehicle(segments: TrackPoint[][], kind: WorkoutKind | unde
  * desde el punto anterior) y, con contador,
  * con pasos alrededor. Si no hay ninguno en ese tramo, mira los tramos anteriores (antes de una pausa); si tampoco, corta donde arrancó lo rápido.
  */
-function cutBefore(segments: TrackPoint[][], segIdx: number, sp: Sample[], fromIdx: number, low: number, stepSamples?: number[]): number {
+function cutBefore(segments: TrackPoint[][], segIdx: number, sp: Sample[], fromIdx: number, low: number, stepSamples: number[] | undefined, maxGapS: number): number {
   const onFoot = (x: Sample) =>
     x.v !== null && x.v > STOPPED_MS && x.v <= low && x.step !== null && x.step > STOPPED_MS && x.step <= low && (!stepSamples || (cadenceBetween(stepSamples, x.t - 45, x.t + 45) ?? 0) >= STILL_SPM);
   for (let i = fromIdx - 1; i >= 0; i--) if (onFoot(sp[i]!)) return sp[i]!.t;
   for (let s = segIdx - 1; s >= 0; s--) {
-    const prev = speeds(segments[s]!);
+    const prev = speeds(segments[s]!, maxGapS);
     for (let i = prev.length - 1; i >= 0; i--) if (onFoot(prev[i]!)) return prev[i]!.t;
   }
   return sp[fromIdx]!.t;
@@ -152,13 +157,13 @@ export const RESUME_S = 120;
  * y para saber si se bajó del vehículo y siguió caminando (`RESUME_S`, decisión del dueño del 2026-12-09: lo de después es otra sesión).
  * Null mientras siga en el vehículo.
  */
-export function resumedOnFootS(segments: TrackPoint[][], kind: WorkoutKind | undefined, stepSamples: number[] | undefined, afterS: number, minS = 30): number | null {
+export function resumedOnFootS(segments: TrackPoint[][], kind: WorkoutKind | undefined, stepSamples: number[] | undefined, afterS: number, minS = 30, maxGapS = MAX_GAP_S): number | null {
   if (!isFoot(kind)) return null;
   const low = LIMIT_KMH[kind] / 3.6;
   const steps = (stepSamples?.length ?? 0) >= 2 ? stepSamples : undefined;
   for (const seg of segments) {
     let from: number | null = null;
-    for (const x of speeds(seg)) {
+    for (const x of speeds(seg, maxGapS)) {
       if (x.t <= afterS || x.v === null) continue;
       if (x.v > low) {
         from = null;

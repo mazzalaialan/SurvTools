@@ -21,7 +21,7 @@ import { addLocked, clearLocked, newRecKey, prepareLocked, readLocked } from './
 import { addPoint, closeGap, dropOpenGap, finishedTrack, MAX_ACCURACY_M, openGap, SAVER_STEP_M, shouldAdd } from './record';
 import { useSettings } from '@/core/settings/settings';
 import { useTracks } from './store';
-import { addSteps, nativeSteps, trimStepsAfter } from './steps';
+import { addSteps, nativeSteps, stepsFrom, trimStepsAfter } from './steps';
 
 /**
  * Grabación del recorrido propio. Sigue andando al cambiar de pantalla (mapa,
@@ -203,19 +203,6 @@ function restOf(track: Track, fromS: number, trim: IdleSpan[]): Track {
   const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = track;
   const fresh = newEntity<Track>({ ...rest, laps: [], gaps: track.gaps?.filter((g) => g.from / 1000 >= fromS), ...(heart ? { heart } : {}), ...stepsFrom(track, fromS), segments, recording: true, recKey: undefined });
   return { ...fresh, createdAt: new Date(fromS * 1000).toISOString() };
-}
-
-/** Pasos desde `fromS`: los de después, sin los acumulados antes (ver steps.ts: cada muestra es [hora, acumulado]). */
-function stepsFrom(prev: { steps?: number; stepSamples?: number[] }, fromS: number): { steps?: number; stepSamples?: number[] } {
-  const samples = prev.stepSamples;
-  if (!samples?.length || prev.steps === undefined) return {};
-  let base = 0;
-  const out: number[] = [];
-  for (let i = 0; i < samples.length; i += 2) {
-    if (samples[i]! < fromS) base = samples[i + 1]!;
-    else out.push(samples[i]!, samples[i + 1]! - base);
-  }
-  return { steps: Math.max(0, prev.steps - base), stepSamples: out };
 }
 
 /**

@@ -109,3 +109,16 @@ export function trimStepsAfter(prev: { steps?: number; stepSamples?: number[] },
   if (i >= samples.length) return {};
   return { steps: samples[i + 1]!, stepSamples: samples.slice(0, i + 2) };
 }
+
+/** Pasos desde `fromS`: los de después, sin los acumulados antes (ver steps.ts: cada muestra es [hora, acumulado]). */
+export function stepsFrom(prev: { steps?: number; stepSamples?: number[] }, fromS: number): { steps?: number; stepSamples?: number[] } {
+  const samples = prev.stepSamples;
+  if (!samples?.length || prev.steps === undefined) return {};
+  let base = 0;
+  const out: number[] = [];
+  for (let i = 0; i < samples.length; i += 2) {
+    if (samples[i]! < fromS) base = samples[i + 1]!;
+    else out.push(samples[i]!, samples[i + 1]! - base);
+  }
+  return { steps: Math.max(0, prev.steps - base), stepSamples: out };
+}
