@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-09, 0.161.0)
 
-- **Publicada la 0.161.0** (`7bc426f1`, APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.161.0/VikArg-0.161.0.apk): «Mañana en casa» y «Borrar todos mis datos de este teléfono». Producción no se redesplegó: no hay cambios de `server/` ni `deploy/` desde `266ea064`, que ya corre (por eso no hacía falta).
+- **Publicada la 0.161.0** (`7bc426f1`, APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.161.0/VikArg-0.161.0.apk): «Mañana en casa» y «Borrar todos mis datos de este teléfono». Producción desplegada en la 0.161.0 (healthy, sin reinicios).
 
 - **Punto 27:** suelo en producción (v0.156.0/0.157.0; barranca ↑194 m, GPS 95). **C1 a C4 publicadas en la 0.158.0** (`d2365c59`, APK incluida): altura del suelo por punto guardada (`Track.ground`) para perfil, mín/máx, línea de tiempo y seguimiento; importados sin altura, rutas y senderos la toman solos («Recalcular con el suelo» en los que traen altura); el altímetro muestra y calibra con el suelo; el relieve del mapa en z12 sale del suelo. Falta verlo en el celular.
 - **Balanza (punto 26):** etapas 1, 2 (guarda sola, probada con la app cerrada) y 3 (composición estimada) publicadas en la 0.159.0 (APK incluida). Peso y altura de Entrenamiento van a la ficha «Yo» y la crean si falta (`9349d416`). Falta ver la composición en el celular con una pesada nueva.
