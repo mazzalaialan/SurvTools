@@ -10,6 +10,10 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 - **Alertas nuevas, etapas 3, 4 y 5:** 3: crecida (GloFAS por Open-Meteo Flood) desde la de 5 años, sin estación oficial cerca; tabla `flood_points` (migración 17, probada con copia de producción). 4: aire insalubre y humo (PM2.5 de CAMS por Open-Meteo) desde 55,5 µg/m³ en 24 h (el HMS no cubre Sudamérica). `COMMERCIAL=1` apaga las dos. 5: boletín de tsunami vigente del PTWC en el mapa con la capa de sismos (`GET /api/tsunami`).
 - **País nuevo:** ahora suma senderos, `geo`, calles por región y pasos oficiales: lista en `docs/PAISES-E-IDIOMAS.md` §A.
+## Vehículo durante un entrenamiento (pedido del dueño, 2026-12-09)
+
+Si durante un entrenamiento a pie o similar (caminata, carrera, trekking) la app detecta que la persona se subió a un vehículo (auto, colectivo, tren) y no terminó la grabación, debería **ofrecer terminar el entrenamiento y recortar el tramo en vehículo**. Sin analizar. A pensar: señal (velocidad sostenida por encima de lo posible a pie, y quizá la actividad del teléfono, «IN_VEHICLE», que ya se pide para los pasos; pasos que dejan de subir mientras avanza), aviso con la pantalla apagada (notificación de la grabación en primer plano), dónde cortar (último tramo a ritmo de pie antes de la subida), que no salte en una bajada en bici ni en un trote rápido, y qué pasa si no responde (seguir grabando, recortar al terminar).
+
 ## Balanza Xiaomi (pedido del dueño, 2026-12-08)
 
 Mi Body Composition Scale 2 (XMTZC05HM), hoy con Zepp Life 6.17.0. En el Motorola, Zepp Life no declara ningún permiso de Health Connect y Mi Fitness no escribe el peso: el camino es leer el anuncio BLE (sin emparejar, solo escuchar; no debería molestar a Zepp Life).

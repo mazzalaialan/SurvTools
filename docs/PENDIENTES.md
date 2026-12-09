@@ -44,6 +44,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 26. **Balanza Xiaomi por Bluetooth:** etapas 1 a 3 hechas (2026-12-09), sin publicar; la 3 (composición) falta verla en el celular. Detalle en el histórico, «Balanza Xiaomi».
 27. **Desnivel con el terreno:** A y B publicadas (v0.156.0/0.157.0). **Etapa C (orden aprobado C1 → C2 → C3):** C1 a C4 publicadas (0.158.0); falta verlas en el celular. Detalle en el histórico, «Etapa C1» a «Etapa C4 hecha».
 28. **Línea de tiempo en el mapa** (pedido del dueño, 2026-12-08): etapas T1 a T3 hechas (completo, desde atrás y panorámica 3D con vuelta lenta), sin publicar; la inclinación del mapa queda habilitada siempre. Falta probarlo en el Motorola. Detalle en el histórico, al final de «Desnivel con el terreno».
+29. **Detectar vehículo en un entrenamiento a pie** (pedido del dueño, 2026-12-09; sin analizar): si grabando a pie o similar se sube a un vehículo y no terminó, ofrecer terminar y recortar el tramo en vehículo. Detalle en el histórico, «Vehículo durante un entrenamiento».
 24. **Rutas por calles sin conexión (vehículo):** medido el 2026-11-15 (`tools/route-graph/`, factible por provincia). Actualización espaciada (cada 3-6 meses, por provincia con fecha). Detalle en el histórico, «Rutas por calles sin conexión».
 
 ## Cómo mantener este archivo
