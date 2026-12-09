@@ -29,7 +29,7 @@ export const LOCAL_TILE = 'https://vikarg.local/tiles/{z}/{x}/{y}.pbf';
 export const TERRAIN_TILE = 'https://vikarg.local/terrain/{z}/{x}/{y}.png';
 /** La altura del suelo viene en un solo zoom (~31 m por píxel a 35° S, el del modelo). */
 export const TERRAIN_ZOOM = 12;
-export const ATTRIBUTION = '© OpenFreeMap © OpenMapTiles © OpenStreetMap · Elevación: Terrain Tiles (AWS)';
+export const ATTRIBUTION = '© OpenFreeMap © OpenMapTiles © OpenStreetMap · Elevación: Terrain Tiles (AWS) y GEDTM30 (OpenGeoHub, CC BY 4.0)';
 
 /** OpenMapTiles llega hasta el zoom 14; más cerca, MapLibre amplía esas teselas. */
 export const VECTOR_MAX_ZOOM = 14;
@@ -260,10 +260,29 @@ export async function cachedOr(key: string, load: () => Promise<ArrayBuffer | nu
 export const networkTile = (kind: TileKind, z: number, x: number, y: number) => async () => (await fetchTile(kind, z, x, y)).data;
 
 /**
+ * La tesela del SUELO para el relieve del mapa (pendiente 27, etapa C4): la bajada con la zona o, con conexión, la del servidor propio (no tiene
+ * fuente pública). null si no está (fuera de su zona, sobre el mar, sin servidor o sin conexión).
+ */
+async function groundDem(x: number, y: number): Promise<ArrayBuffer | null> {
+  const data = await cachedOr(fill(TERRAIN_TILE, TERRAIN_ZOOM, x, y), async () => (await fetchTile('terrain', TERRAIN_ZOOM, x, y, { allowPublic: false })).data);
+  return data && data.byteLength > 0 ? data : null;
+}
+
+/**
  * Una tesela para el mapa, en orden: los mapas importados (.pmtiles), lo
  * descargado por zonas y, con conexión, el servidor propio o las públicas.
+ *
+ * La elevación en el zoom 12 (el más fino; más cerca se amplía) sale primero del SUELO (GEDTM30, sin árboles ni techos): así el relieve, el 3D,
+ * las curvas de nivel y las pendientes no inventan subidas en lo llano ni suben con la copa de los árboles. Medido contra Terrain Tiles de AWS
+ * (2026-12-09): en el llano AWS da 1 a 3 m de más y el doble de rugoso (de ahí la subida inventada); en la selva de Misiones, 10 m más alto
+ * (la copa); en la montaña, parecido. Los zooms más lejanos siguen con AWS: al pasar del 11 al 12 las curvas se corren unos metros (en la
+ * selva, ~10 m), menos que lo que ya cambian hoy entre esos zooms en la montaña.
  */
 export async function mapTile(kind: TileKind, z: number, x: number, y: number): Promise<ArrayBuffer | null> {
+  if (kind === 'dem' && z === TERRAIN_ZOOM) {
+    const ground = await groundDem(x, y).catch(() => null);
+    if (ground) return ground;
+  }
   const local = await importedTile(kind, z, x, y).catch(() => undefined);
   if (local !== undefined) return local;
   return cachedOr(fill(kind === 'vector' ? LOCAL_TILE : DEM_URL, z, x, y), networkTile(kind, z, x, y));

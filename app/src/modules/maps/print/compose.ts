@@ -488,7 +488,7 @@ function drawFooter(ctx: Ctx, r: Rect, plan: SheetPlan, input: TopoSheetInput, s
   run('MN', '#b3261e', true);
   run(` norte magnético: declinación ${dm(input.declinationDeg)} ${input.declinationDeg >= 0 ? 'E' : 'O'} en ${input.declinationYear}`, '#111');
   text(ctx, `Mapa de ruta de ${APP_NAME}: no es una carta oficial. Verificá con las cartas oficiales.`, left, r.y + mm(24.8), { size: 2.5, bold: true });
-  text(ctx, '© OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap · Elevación: Terrain Tiles (AWS)', left, r.y + mm(27.8), { size: 2.2, color: '#444' });
+  text(ctx, '© OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap · Elevación: Terrain Tiles (AWS) y GEDTM30 (OpenGeoHub, CC BY 4.0)', left, r.y + mm(27.8), { size: 2.2, color: '#444' });
 }
 
 /** Lado de un cuadro de la cuadrícula en el papel, por ejemplo «40 mm». */
