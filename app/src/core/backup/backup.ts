@@ -1,6 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync, Zip, ZipPassThrough } from 'fflate';
-import { normalizeRecoveryKey, unwrapDek, wrapDek, WrongSecretError, type Sealed, type WrappedKey } from '@/core/crypto/crypto';
-import { ENTITY_TABLES, db, type EncryptedRow } from '@/core/db/db';
+import { normalizeRecoveryKey, open as openSealed, seal, unwrapDek, wrapDek, WrongSecretError, type Sealed, type WrappedKey } from '@/core/crypto/crypto';
+import { ENTITY_TABLES, db, type BlobRow, type EncryptedRow } from '@/core/db/db';
 import type { EntityTable } from '@/core/model/types';
 import { getDek, setDek } from '@/core/security/session';
 import { VAULT_HEADER_KEY, isOpenHeader, kdfIterations, openHeaderFor, readStoredHeader } from '@/core/security/vault';
@@ -11,7 +11,7 @@ import { today } from '@/modules/inventory/domain/dates';
  * Backup `.vikarg` (ARQUITECTURA §8.1). Las filas viajan tal como están en la
  * base, ya cifradas con la DEK, junto con el encabezado que la envuelve: el
  * archivo se abre con la contraseña vigente al exportar o con la clave de
- * recuperación. Restaurar reemplaza todo.
+ * recuperación. Restaurar reemplaza todo, o suma a lo que hay (`mergeBackup`).
  *
  * Bóveda sin contraseña: el backup igual sale cifrado, con una contraseña que
  * se elige al hacerlo (no hay clave de recuperación). Al restaurarlo, el
@@ -309,4 +309,65 @@ export async function restoreBackup(backup: ParsedBackup, secret: string, kind: 
   });
 
   setDek(dek);
+}
+
+// ---------- sumar (restaurar sin reemplazar) ----------
+
+type RowStamp = Pick<RowJson, 'updatedAt' | 'deletedAt'>;
+
+/**
+ * Qué hacer con una fila del backup al sumarla a lo que hay (pedido del dueño, 2026-12-09): si no está, se agrega; si está, queda la
+ * versión más nueva (por `updatedAt`). Lo que el backup trae borrado no borra nada de acá: sumar nunca saca datos.
+ */
+export function mergeAction(local: RowStamp | undefined, incoming: RowStamp): 'add' | 'update' | 'skip' {
+  if (incoming.deletedAt) return 'skip';
+  if (!local) return 'add';
+  return incoming.updatedAt > local.updatedAt ? 'update' : 'skip';
+}
+
+export interface MergeResult {
+  added: number;
+  updated: number;
+  /** Fotos y otros archivos cifrados que no estaban. */
+  blobs: number;
+}
+
+/**
+ * Suma el backup a los datos de este dispositivo sin borrar nada (ver mergeAction). La bóveda tiene que estar desbloqueada: cada fila se
+ * descifra con la clave del backup y se vuelve a cifrar con la de acá (el backup puede venir de otra bóveda). Los ajustes, la contraseña y
+ * los archivos que ya están (fotos, mapas bajados, pronóstico guardado) quedan como están. Se valida el secreto antes de tocar nada.
+ */
+export async function mergeBackup(backup: ParsedBackup, secret: string, kind: SecretKind): Promise<MergeResult> {
+  const from = await unlockBackup(backup, secret, kind);
+  const to = getDek();
+  const reseal = async (s: Sealed): Promise<Sealed> => seal(to, await openSealed(from, s));
+  const result: MergeResult = { added: 0, updated: 0, blobs: 0 };
+  // Se arma todo antes de escribir: adentro de una transacción de IndexedDB no se puede esperar a WebCrypto.
+  const writes: { table: EntityTable; rows: EncryptedRow[] }[] = [];
+  for (const table of ENTITY_TABLES) {
+    const incoming = backup.data[table] ?? [];
+    if (!incoming.length) continue;
+    const local = new Map((await db.entityTable(table).bulkGet(incoming.map((r) => r.id))).filter((r) => r !== undefined).map((r) => [r.id, r]));
+    const rows: EncryptedRow[] = [];
+    for (const r of incoming) {
+      const action = mergeAction(local.get(r.id), r);
+      if (action === 'skip') continue;
+      rows.push({ id: r.id, updatedAt: r.updatedAt, deletedAt: null, ...(await reseal(sealedFromJson(r))) });
+      result[action === 'add' ? 'added' : 'updated']++;
+    }
+    if (rows.length) writes.push({ table, rows });
+  }
+  const have = new Set((await db.blobs.bulkGet([...backup.blobs.keys()])).filter((b) => b !== undefined).map((b) => b.id));
+  const blobs: BlobRow[] = [];
+  for (const [id, s] of backup.blobs) if (!have.has(id)) blobs.push({ id, ...(await reseal(s)) });
+  result.blobs = blobs.length;
+
+  await db.transaction('rw', [db.blobs, ...ENTITY_TABLES.map((t) => db.entityTable(t))], async () => {
+    for (const w of writes) await db.entityTable(w.table).bulkPut(w.rows);
+    await db.blobs.bulkPut(blobs);
+  });
+  // Las pantallas se cargan al desbloquear: se vuelven a cargar con lo sumado (y el inventario rehace sus avisos).
+  setDek(null);
+  setDek(to);
+  return result;
 }

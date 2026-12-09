@@ -125,3 +125,45 @@ test('exportar en un dispositivo y restaurar en otro, con todo lo cargado', asyn
   await expect(page2.getByText('DNI de Ana')).toBeVisible();
   await other.close();
 });
+
+test('sumar un backup a lo que hay: agrega lo que falta y no borra nada', async ({ page, browser }, testInfo) => {
+  await createVault(page);
+  await page.goto('/#/orientation/waypoints/new');
+  await page.getByLabel('Nombre').fill('Refugio del backup');
+  await page.getByLabel('Coordenadas').fill('-41.13, -71.31');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page).toHaveURL(/waypoints\/[0-9a-f-]{36}$/);
+  await page.goto('/#/settings/backup');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar backup' }).click();
+  const file = testInfo.outputPath('sumar.vikarg');
+  await (await downloadPromise).saveAs(file);
+
+  // Otro dispositivo, con otra contraseña y sus propios datos.
+  const other = await browser.newContext({ ...testInfo.project.use, baseURL: testInfo.project.use.baseURL });
+  const page2 = await other.newPage();
+  await page2.goto('/');
+  await page2.getByLabel('Contraseña', { exact: true }).fill('otra-contraseña-456');
+  await page2.getByLabel('Repetir contraseña').fill('otra-contraseña-456');
+  await page2.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page2.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page2.getByRole('button', { name: 'Continuar' }).click();
+  await page2.goto('/#/orientation/waypoints/new');
+  await page2.getByLabel('Nombre').fill('Casa propia');
+  await page2.getByLabel('Coordenadas').fill('-34.6, -58.4');
+  await page2.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page2).toHaveURL(/waypoints\/[0-9a-f-]{36}$/);
+
+  await page2.goto('/#/settings/backup');
+  await page2.getByLabel('Archivo de backup').setInputFiles(file);
+  // Por defecto suma: sin la casilla de «reemplazar todo».
+  await expect(page2.getByText('Entiendo, reemplazar todo')).toHaveCount(0);
+  await page2.getByLabel('Contraseña que tenías al exportarlo').fill(PASSWORD);
+  await page2.getByRole('button', { name: 'Sumar', exact: true }).click();
+  await expect(page2.getByTestId('backup-merged')).toContainText('se agregaron 1');
+
+  await page2.goto('/#/orientation/waypoints');
+  await expect(page2.getByText('Refugio del backup')).toBeVisible();
+  await expect(page2.getByText('Casa propia')).toBeVisible();
+  await other.close();
+});

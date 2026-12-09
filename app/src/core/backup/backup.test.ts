@@ -7,7 +7,7 @@ import { newEntity } from '@/core/model/entity';
 import type { Waypoint } from '@/core/model/types';
 import { isUnlocked } from '@/core/security/session';
 import { initializeOpenVault, initializeVault, isOpenVault, isVaultInitialized, lockVault, setTestIterations } from '@/core/security/vault';
-import { BackupError, exportBackup, exportBackupStream, readBackup, restoreBackup } from './backup';
+import { BackupError, exportBackup, exportBackupStream, mergeAction, mergeBackup, readBackup, restoreBackup } from './backup';
 
 setTestIterations(1_000);
 
@@ -169,5 +169,65 @@ describe('exportBackupStream (de a pedazos)', () => {
         throw new Error('disco lleno');
       }),
     ).rejects.toThrow('disco lleno');
+  });
+});
+
+describe('sumar un backup a lo que hay (sin reemplazar)', () => {
+  beforeEach(freshDb);
+  const at = (w: Waypoint, updatedAt: string): Waypoint => ({ ...w, updatedAt });
+
+  it('agrega lo que falta, queda la versión más nueva y no borra nada, aunque el backup sea de otra bóveda', async () => {
+    await initializeVault('contraseña-origen');
+    const nuevo = waypoint('Solo en el backup');
+    const comun = waypoint('Común');
+    const borrado = waypoint('Borrado en el backup');
+    await repos.waypoints.put(nuevo);
+    await repos.waypoints.put(at({ ...comun, name: 'Común, editado en el backup' }, '2026-12-05T00:00:00.000Z'));
+    await repos.waypoints.put(at({ ...borrado, deletedAt: '2026-12-05T00:00:00.000Z' }, '2026-12-05T00:00:00.000Z'));
+    await blobStore.put('foto-nueva', new Uint8Array([1, 2]));
+    await blobStore.put('foto-comun', new Uint8Array([3]));
+    await db.settings.put({ key: 'app', value: { language: 'en' } });
+    const file = await exportBackup('1.0.0');
+
+    await freshDb();
+    await initializeVault('otra-contraseña');
+    const propio = waypoint('Solo acá');
+    await repos.waypoints.put(propio);
+    await repos.waypoints.put(at(comun, '2026-12-01T00:00:00.000Z'));
+    await repos.waypoints.put(at(borrado, '2026-12-01T00:00:00.000Z'));
+    await blobStore.put('foto-comun', new Uint8Array([4]));
+    await db.settings.put({ key: 'app', value: { language: 'es' } });
+
+    const result = await mergeBackup(readBackup(file), 'contraseña-origen', 'password');
+    expect(result).toEqual({ added: 1, updated: 1, blobs: 1 });
+    expect(isUnlocked()).toBe(true);
+    const names = (await repos.waypoints.loadAll()).map((w) => w.name).sort();
+    expect(names).toEqual(['Borrado en el backup', 'Común, editado en el backup', 'Solo acá', 'Solo en el backup']);
+    expect(await blobStore.get('foto-nueva')).toEqual(new Uint8Array([1, 2]));
+    expect(await blobStore.get('foto-comun')).toEqual(new Uint8Array([4]));
+    expect((await db.settings.get('app'))?.value).toEqual({ language: 'es' });
+  });
+
+  it('con la contraseña equivocada no toca nada', async () => {
+    await initializeVault('contraseña-origen');
+    await repos.waypoints.put(waypoint('Del backup'));
+    const file = await exportBackup('1.0.0');
+    await freshDb();
+    await initializeVault('otra-contraseña');
+    await expect(mergeBackup(readBackup(file), 'mal', 'password')).rejects.toBeInstanceOf(WrongSecretError);
+    expect(await repos.waypoints.loadAll()).toEqual([]);
+  });
+
+  it('la regla, fila por fila', () => {
+    const viejo = { updatedAt: '2026-12-01', deletedAt: null };
+    const nuevo = { updatedAt: '2026-12-05', deletedAt: null };
+    expect(mergeAction(undefined, nuevo)).toBe('add');
+    expect(mergeAction(viejo, nuevo)).toBe('update');
+    expect(mergeAction(nuevo, viejo)).toBe('skip');
+    expect(mergeAction(nuevo, nuevo)).toBe('skip');
+    expect(mergeAction(viejo, { updatedAt: '2026-12-09', deletedAt: '2026-12-09' })).toBe('skip');
+    expect(mergeAction(undefined, { updatedAt: '2026-12-09', deletedAt: '2026-12-09' })).toBe('skip');
+    // Borrado acá y vivo (más nuevo) en el backup: vuelve.
+    expect(mergeAction({ updatedAt: '2026-12-01', deletedAt: '2026-12-01' }, nuevo)).toBe('update');
   });
 });

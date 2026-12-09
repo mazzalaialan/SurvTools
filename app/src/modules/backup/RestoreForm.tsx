@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, ScanLine } from 'lucide-react';
 import { useIncoming } from '@/core/incomingFile';
-import { BackupError, readBackup, restoreBackup, BACKUP_EXTENSION, type ParsedBackup, type SecretKind } from '@/core/backup/backup';
+import { BackupError, mergeBackup, readBackup, restoreBackup, type MergeResult, BACKUP_EXTENSION, type ParsedBackup, type SecretKind } from '@/core/backup/backup';
 import { TransferError, downloadTransfer, parseTransferLink } from '@/core/backup/transfer';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { WrongSecretError } from '@/core/crypto/crypto';
@@ -33,6 +33,9 @@ export function RestoreForm({ replacesData, initialTransfer, onDone }: Props) {
   const [backup, setBackup] = useState<ParsedBackup | null>(null);
   const [kind, setKind] = useState<SecretKind>('password');
   const [secret, setSecret] = useState('');
+  // Con datos en el dispositivo se puede sumar el backup en vez de reemplazar todo (pedido del dueño, 2026-12-09); sumar no borra nada.
+  const [mode, setMode] = useState<'merge' | 'replace'>(replacesData ? 'merge' : 'replace');
+  const [merged, setMerged] = useState<MergeResult | null>(null);
   const [confirmed, setConfirmed] = useState(!replacesData);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,6 +63,7 @@ export function RestoreForm({ replacesData, initialTransfer, onDone }: Props) {
   async function pickFile(file: File | undefined) {
     setError(null);
     setBackup(null);
+    setMerged(null);
     if (file) load(await readFileBytes(file));
   }
 
@@ -97,6 +101,12 @@ export function RestoreForm({ replacesData, initialTransfer, onDone }: Props) {
     setBusy(true);
     setError(null);
     try {
+      if (mode === 'merge') {
+        setMerged(await mergeBackup(backup, secret, kind));
+        setBackup(null);
+        setSecret('');
+        return;
+      }
       await restoreBackup(backup, secret, kind);
       await useSettings.getState().load();
       setLanguage(useSettings.getState().settings.language);
@@ -212,6 +222,18 @@ export function RestoreForm({ replacesData, initialTransfer, onDone }: Props) {
             </button>
           )}
           {replacesData && (
+            <Segmented
+              label={t('backup.mode')}
+              value={mode}
+              options={[
+                { value: 'merge', label: t('backup.modeMerge') },
+                { value: 'replace', label: t('backup.modeReplace') },
+              ]}
+              onChange={setMode}
+            />
+          )}
+          {mode === 'merge' && <p className="hint">{t('backup.mergeHint')}</p>}
+          {replacesData && mode === 'replace' && (
             <>
               <p className="warning-box">{t('backup.replaceWarning')}</p>
               <label className="check">
@@ -223,10 +245,15 @@ export function RestoreForm({ replacesData, initialTransfer, onDone }: Props) {
         </>
       )}
 
+      {merged && (
+        <p className="success" role="status" data-testid="backup-merged">
+          {merged.added + merged.updated + merged.blobs > 0 ? t('backup.merged', { ...merged }) : t('backup.mergedNothing')}
+        </p>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {backup && (
-        <button className="btn btn-primary btn-block" type="submit" disabled={busy || !secret || !confirmed}>
-          {busy ? t('backup.restoring') : t('backup.restore')}
+        <button className="btn btn-primary btn-block" type="submit" disabled={busy || !secret || (mode === 'replace' && !confirmed)}>
+          {mode === 'merge' ? (busy ? t('backup.merging') : t('backup.merge')) : busy ? t('backup.restoring') : t('backup.restore')}
         </button>
       )}
     </form>
