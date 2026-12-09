@@ -11,7 +11,7 @@ import { bearingAhead, buildTimeline, heartAt, playedLines, positionAt, speedAt 
 import { useTimelineCursor, type TimelineMode } from './timelineStore';
 
 /** Velocidades de reproducción: cuántos segundos del recorrido pasan por cada segundo. */
-const SPEEDS = [10, 30, 60] as const;
+const SPEEDS = [10, 30, 60, 100] as const;
 // Modos de la cámara: T1 el recorrido completo, T2 desde atrás y T3 la panorámica en 3D (pendiente 28).
 /** Sin hora en los puntos se reproduce como si se caminara a este paso (m/s), multiplicado por la velocidad elegida. */
 const WALK_MS = 1.4;

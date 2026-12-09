@@ -729,10 +729,12 @@ test('línea de tiempo: en el mapa, deslizar o reproducir mueve la marca sobre e
   await expect(readout).toContainText('/km');
   await expect(bar).not.toContainText('se recorre por distancia');
 
-  // Reproducir a ×60: avanza solo hasta el final y se detiene.
-  // La velocidad va cambiando al tocarla: ×30 → ×60.
+  // Reproducir a ×100: avanza solo hasta el final y se detiene.
+  // La velocidad va cambiando al tocarla: ×30 → ×60 → ×100.
   await page.getByTestId('timeline-speed').click();
   await expect(page.getByTestId('timeline-speed')).toHaveText('×60');
+  await page.getByTestId('timeline-speed').click();
+  await expect(page.getByTestId('timeline-speed')).toHaveText('×100');
   await page.getByTestId('timeline-play').click();
   await expect(readout).toContainText('10:00 desde el inicio', { timeout: 15_000 });
   await expect(page.getByTestId('timeline-play')).toHaveAttribute('aria-label', 'Reproducir');
