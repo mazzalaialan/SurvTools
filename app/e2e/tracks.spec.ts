@@ -696,6 +696,8 @@ ${Array.from({ length: 11 }, (_, i) => `    <trkpt lat="${(-34.5 + i * 0.001).to
 </gpx>`;
 
 test('línea de tiempo: en el mapa, deslizar o reproducir mueve la marca sobre el recorrido y se lee ese momento', async ({ page }) => {
+  // Larga: reproduce hasta el final y pasa por la panorámica, cuyo relieve en 3D sin GPU se dibuja por software (en la vista de Android, lento).
+  test.setTimeout(120_000);
   await page.goto('/');
   await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Repetir contraseña').fill(PASSWORD);
