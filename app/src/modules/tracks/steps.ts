@@ -95,3 +95,17 @@ export function stepSummary(t: { steps?: number; durationS?: number; distanceM: 
     strideM: t.steps >= 100 && t.distanceM > 0 ? Math.round((t.distanceM / t.steps) * 100) / 100 : null,
   };
 }
+
+/**
+ * Pasos de lo que queda al recortar el final desde `cutS` (vehículo o final olvidado). Las muestras se guardan al llegar pasos y cada una
+ * acumula lo de los últimos 30 s, así que se conserva hasta la primera muestra después del corte (lo caminado justo antes del corte llega en
+ * esa): se pierde a lo sumo algún paso de más. Sin muestras después del corte, no cambia nada.
+ */
+export function trimStepsAfter(prev: { steps?: number; stepSamples?: number[] }, cutS: number): { steps?: number; stepSamples?: number[] } {
+  const samples = prev.stepSamples;
+  if (!samples?.length) return {};
+  let i = 0;
+  while (i < samples.length && samples[i]! <= cutS) i += 2;
+  if (i >= samples.length) return {};
+  return { steps: samples[i + 1]!, stepSamples: samples.slice(0, i + 2) };
+}

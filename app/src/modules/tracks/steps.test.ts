@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSteps, cadenceNow, stepSummary } from './steps';
+import { addSteps, cadenceNow, stepSummary, trimStepsAfter } from './steps';
 
 describe('pasos del recorrido', () => {
   it('suma los pasos nuevos y guarda una muestra cada 30 s como mucho', () => {
@@ -27,5 +27,13 @@ describe('pasos del recorrido', () => {
     expect(stepSummary({ steps: 6000, durationS: 3600, distanceM: 4500 })).toEqual({ steps: 6000, cadence: 100, strideM: 0.75 });
     expect(stepSummary({ steps: 50, durationS: 30, distanceM: 40 })).toEqual({ steps: 50, cadence: null, strideM: null });
     expect(stepSummary({ distanceM: 100 })).toBeNull();
+  });
+
+  it('al recortar el final conserva los pasos hasta la primera muestra después del corte', () => {
+    const prev = { steps: 260, stepSamples: [100, 50, 130, 100, 160, 150, 400, 255] };
+    expect(trimStepsAfter(prev, 140)).toEqual({ steps: 150, stepSamples: [100, 50, 130, 100, 160, 150] });
+    // Sin muestras después del corte no cambia nada (no hubo pasos después).
+    expect(trimStepsAfter(prev, 500)).toEqual({});
+    expect(trimStepsAfter({}, 100)).toEqual({});
   });
 });

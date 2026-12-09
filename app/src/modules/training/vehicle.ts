@@ -140,3 +140,53 @@ function cutBefore(segments: TrackPoint[][], segIdx: number, sp: Sample[], fromI
   }
   return sp[fromIdx]!.t;
 }
+
+/**
+ * Después de «Sigo a pie» (etapa 2): la primera hora, desde `afterS`, en que se movió a ritmo de pie (con pasos, si hay contador). Desde ahí se
+ * vuelve a vigilar; null mientras siga rápido o parado (sigue en el mismo vehículo: no se insiste).
+ */
+export function resumedOnFootS(segments: TrackPoint[][], kind: WorkoutKind | undefined, stepSamples: number[] | undefined, afterS: number): number | null {
+  if (!isFoot(kind)) return null;
+  const low = LIMIT_KMH[kind] / 3.6;
+  const steps = (stepSamples?.length ?? 0) >= 2 ? stepSamples : undefined;
+  for (const seg of segments) {
+    for (const x of speeds(seg)) {
+      if (x.t <= afterS) continue;
+      // Con 30 s seguidos a pie alcanza (un semáforo en rojo no cuenta: ahí no hay pasos).
+      if (x.v !== null && x.v > STOPPED_MS && x.v <= low && (!steps || (cadenceBetween(steps, x.t - 30, x.t) ?? 0) >= STILL_SPM)) return x.t;
+    }
+  }
+  return null;
+}
+
+/** Distancia (m) de lo que queda después del corte (lo que se borra). */
+export function distanceAfter(segments: TrackPoint[][], cutS: number): number {
+  let d = 0;
+  for (const seg of segments) {
+    for (let k = 1; k < seg.length; k++) {
+      const a = seg[k - 1]!;
+      const b = seg[k]!;
+      if (b[3] === undefined || b[3] <= cutS) continue;
+      d += distanceMeters({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
+    }
+  }
+  return d;
+}
+
+interface Span {
+  from: number;
+  to: number;
+  lat: number;
+  lon: number;
+  tail: boolean;
+  head: boolean;
+}
+
+/**
+ * Los recortes al terminar (`FinishOptions.trim`, ver tracks/idle.ts) con el del vehículo: un final desde `cutS` hasta ahora. Los descansos
+ * elegidos que caen después del corte se sacan (ya se borran con él) y el que lo cruza termina en el corte, para no descontar dos veces.
+ */
+export function withVehicleCut<T extends Span>(spans: T[], cutS: number, nowS: number, at: { lat: number; lon: number }): Span[] {
+  const before: Span[] = spans.filter((s) => s.from < cutS).map((s) => (s.to > cutS || s.tail ? { ...s, to: Math.min(s.to, cutS), tail: false } : s));
+  return [...before, { from: cutS, to: Math.max(cutS, nowS), lat: at.lat, lon: at.lon, tail: true, head: false }];
+}

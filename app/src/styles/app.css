@@ -4960,6 +4960,11 @@ a.module-card:active {
   color: var(--warn);
 }
 
+/* Aviso de vehículo al grabar a pie: el texto arriba y los tres botones abajo, en el celular. */
+.rec-warn-wrap {
+  flex-wrap: wrap;
+}
+
 /* Aviso de corte al grabar: dos opciones. */
 .rec-warn-actions {
   display: flex;

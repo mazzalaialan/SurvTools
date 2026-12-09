@@ -6,7 +6,7 @@ import type { GeoError } from '@/core/geo/useGeolocation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Circle, ClipboardList, Gauge, Map as MapIcon, Moon, Pause, Play, Square, TriangleAlert, Undo2 } from 'lucide-react';
+import { Bus, Circle, ClipboardList, Gauge, Map as MapIcon, Moon, Pause, Play, Square, TriangleAlert, Undo2 } from 'lucide-react';
 import { usePocket } from '@/core/power/pocket';
 import { useWakeLock } from '@/core/power/useWakeLock';
 import { useSettings } from '@/core/settings/settings';
@@ -21,6 +21,8 @@ import { RecordingGeology } from '@/modules/layers/GeologyViews';
 import { MAX_ACCURACY_M } from './record';
 import { elapsedS, useRecorder } from './recorder';
 import { useStartDialog } from './StartRecording';
+import { distanceAfter, watchesVehicle, withVehicleCut } from '@/modules/training/vehicle';
+import { chooseVehicleCut, dismissVehicle, snoozeVehicle, useVehicleAlert, vehicleCutNow } from '@/modules/training/vehicleWatch';
 
 /** "0:42", "12:05" o "1:03:20". */
 export function formatDuration(totalS: number): string {
@@ -248,6 +250,12 @@ export function RecordingBar() {
         </button>
       </span>
       <RecWarning />
+      <VehicleAlert
+        onFinish={() => {
+          chooseVehicleCut();
+          setNaming(track.name);
+        }}
+      />
       {naming !== null && <FinishDialog initialName={naming} points={points} onClose={() => setNaming(null)} />}
     </section>
   );
@@ -309,6 +317,35 @@ export function RecWarning() {
 }
 
 /**
+ * Vehículo durante una grabación a pie (pendiente 29): «Parece que vas en un vehículo desde las HH:MM», con terminar y recortar, seguir a pie
+ * o avisar más tarde (ver training/vehicleWatch.ts).
+ */
+function VehicleAlert({ onFinish }: { onFinish: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { hit, snoozeUntil } = useVehicleAlert();
+  const status = useRecorder((s) => s.status);
+  if (!hit || status !== 'recording' || (snoozeUntil && Date.now() < snoozeUntil)) return null;
+  const from = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(new Date(hit.cutS * 1000));
+  return (
+    <div className="rec-warn rec-warn-wrap" role="alert" data-testid="rec-vehicle-alert">
+      <Bus size={16} aria-hidden className="rec-warn-icon" />
+      <span>{t('tracks.rec.vehicle.alert', { from })}</span>
+      <div className="rec-warn-actions">
+        <button className="btn btn-primary rec-warn-ok" type="button" onClick={onFinish} data-testid="rec-vehicle-finish">
+          {t('tracks.rec.vehicle.finish')}
+        </button>
+        <button className="btn rec-warn-ok" type="button" onClick={dismissVehicle} data-testid="rec-vehicle-onfoot">
+          {t('tracks.rec.vehicle.onFoot')}
+        </button>
+        <button className="btn rec-warn-ok" type="button" onClick={snoozeVehicle} data-testid="rec-vehicle-later">
+          {t('tracks.rec.vehicle.later')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Al terminar, lo grabado vale a la vez como recorrido (Tracks) y como sesión de
  * Entrenamiento: se pide lo que falte para las dos cosas (nombre, actividad, mochila
  * y, si no hay ficha médica con peso, el peso para las calorías). Sin nada grabado se descarta.
@@ -333,11 +370,22 @@ export function FinishDialog({ initialName, points, onClose }: { initialName: st
   const segments = useRecorder((s) => s.track?.segments);
   const idle = useMemo(() => (segments ? detectIdle(segments, Date.now() / 1000) : []), [segments]);
   const [trimmed, setTrimmed] = useState<Set<number>>(() => new Set());
+  // Tramo en vehículo (pendiente 29): el del aviso o uno buscado al abrir. Viene marcado si se eligió «Terminar y recortar»; el tramo se borra.
+  const units = useSettings((s) => s.settings.units);
+  const vehicle = useMemo(() => (nothing || driving ? null : vehicleCutNow()), [nothing, driving]);
+  const vehicleM = useMemo(() => (vehicle && segments ? distanceAfter(segments, vehicle.cutS) : 0), [vehicle, segments]);
+  const [cutVehicle, setCutVehicle] = useState(() => useVehicleAlert.getState().chosen);
+  const offerVehicle = !!vehicle && watchesVehicle(kind);
   const packKg = Number(pack.replace(',', '.'));
   const weightKg = Number(weight.replace(',', '.'));
   async function stop() {
     onClose();
-    const trim = idle.filter((_, i) => trimmed.has(i));
+    let trim = idle.filter((_, i) => trimmed.has(i));
+    if (offerVehicle && cutVehicle && vehicle) {
+      const pts = segments?.flat() ?? [];
+      const at = pts.find((p) => p[3] === vehicle.cutS) ?? pts.at(-1);
+      if (at) trim = withVehicleCut(trim, vehicle.cutS, Date.now() / 1000, { lat: at[0], lon: at[1] });
+    }
     const id = await finish(name, nothing ? undefined : driving ? { trim } : { kind, packKg: kind === 'trek' && packKg > 0 ? packKg : null, weightKg: !bodyKg && weightKg >= 20 && weightKg <= 400 ? weightKg : null, trim });
     const workoutId = useRecorder.getState().lastWorkoutId;
     if (workoutId) navigate(`/training/workouts/${workoutId}`);
@@ -367,6 +415,15 @@ export function FinishDialog({ initialName, points, onClose }: { initialName: st
           void stop();
         }}
       >
+        {!nothing && offerVehicle && (
+          <fieldset className="card stack rec-idle" data-testid="rec-vehicle">
+            <legend className="section-title">{t('tracks.rec.vehicle.title')}</legend>
+            <label className="check">
+              <input type="checkbox" checked={cutVehicle} onChange={() => setCutVehicle((v) => !v)} data-testid="rec-vehicle-cut" />{' '}
+              {t('tracks.rec.vehicle.trim', { from: hhmm(vehicle!.cutS * 1000), distance: formatDistance(vehicleM, units, i18n.language) })}
+            </label>
+          </fieldset>
+        )}
         {!nothing && idle.length > 0 && (
           <fieldset className="card stack rec-idle" data-testid="rec-idle">
             <legend className="section-title">{t('tracks.rec.idle.title')}</legend>

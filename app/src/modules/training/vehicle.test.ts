@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TrackPoint } from '@/modules/tracks/gpx';
-import { cadenceBetween, detectVehicle, watchesVehicle } from './vehicle';
+import { cadenceBetween, detectVehicle, distanceAfter, resumedOnFootS, watchesVehicle, withVehicleCut } from './vehicle';
 
 const T0 = 1_765_000_000;
 /** Metros por grado de latitud (aprox.). */
@@ -140,5 +140,36 @@ describe('vehículo durante un entrenamiento a pie', () => {
     const samples = [0, 0, 30, 50, 60, 100];
     expect(cadenceBetween(samples, 0, 60)).toBe(100);
     expect(cadenceBetween(samples, 60, 180)).toBe(0);
+  });
+
+  it('después de «Sigo a pie» espera a que vuelva a caminar', () => {
+    const { seg, samples } = build([
+      { s: 300, kmh: 5, spm: 110 },
+      { s: 600, kmh: 30, spm: 0 },
+      { s: 300, kmh: 5, spm: 110 },
+    ]);
+    // Dijo «Sigo a pie» en el colectivo: mientras sigue arriba, nada.
+    const back = resumedOnFootS([seg], 'walk', samples, T0 + 500)!;
+    expect(back).toBeGreaterThan(T0 + 900);
+    expect(back).toBeLessThanOrEqual(T0 + 960);
+    const onlyBus = build([{ s: 300, kmh: 5, spm: 110 }, { s: 600, kmh: 30, spm: 0 }]);
+    expect(resumedOnFootS([onlyBus.seg], 'walk', onlyBus.samples, T0 + 500)).toBeNull();
+    expect(resumedOnFootS([seg], 'mtb', samples, T0)).toBeNull();
+  });
+
+  it('la distancia que se borra es la de después del corte', () => {
+    const { seg } = build([{ s: 300, kmh: 6, spm: 110 }, { s: 300, kmh: 36, spm: 0 }]);
+    // 300 s a 36 km/h = 3 km.
+    expect(distanceAfter([seg], T0 + 300)).toBeCloseTo(3000, -1);
+    expect(distanceAfter([seg], T0 + 600)).toBe(0);
+  });
+
+  it('el corte del vehículo se suma a los descansos elegidos sin descontar dos veces', () => {
+    const at = { lat: -34, lon: -58 };
+    const rest = { from: 100, to: 200, lat: 0, lon: 0, tail: false, head: false };
+    const crossing = { from: 250, to: 400, lat: 0, lon: 0, tail: false, head: false };
+    const after = { from: 500, to: 900, lat: 0, lon: 0, tail: true, head: false };
+    const out = withVehicleCut([rest, crossing, after], 300, 1000, at);
+    expect(out).toEqual([rest, { ...crossing, to: 300 }, { from: 300, to: 1000, lat: -34, lon: -58, tail: true, head: false }]);
   });
 });

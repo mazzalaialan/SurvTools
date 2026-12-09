@@ -21,7 +21,7 @@ import { addLocked, clearLocked, newRecKey, prepareLocked, readLocked } from './
 import { addPoint, closeGap, dropOpenGap, finishedTrack, MAX_ACCURACY_M, openGap, SAVER_STEP_M, shouldAdd } from './record';
 import { useSettings } from '@/core/settings/settings';
 import { useTracks } from './store';
-import { addSteps, nativeSteps } from './steps';
+import { addSteps, nativeSteps, trimStepsAfter } from './steps';
 
 /**
  * Grabación del recorrido propio. Sigue andando al cambiar de pantalla (mapa,
@@ -285,8 +285,18 @@ export const useRecorder = create<RecorderState>((set, get) => ({
     // Recortar los descansos elegidos: fuera los puntos de adentro y su tiempo de la duración.
     const trim = opts?.trim ?? [];
     const s = trim.length ? { ...s0, track: { ...s0.track, segments: trimIdle(s0.track.segments, trim), ...(s0.track.heart ? { heart: trimHeart(s0.track.heart, trim) } : {}) } } : s0;
-    const track = s.track!;
     const durationS = Math.max(0, elapsedS(s0) - idleSeconds(trim));
+    // Un final recortado (vehículo o final olvidado): fuera también los pasos, las vueltas y los cortes de después.
+    const tailFrom = trim.filter((sp) => sp.tail).reduce<number | null>((m, sp) => (m === null ? sp.from : Math.min(m, sp.from)), null);
+    const track =
+      tailFrom === null
+        ? s.track!
+        : {
+            ...s.track!,
+            ...trimStepsAfter(s.track!, tailFrom),
+            ...(s.track!.laps ? { laps: s.track!.laps.filter((l) => l.elapsedS <= durationS) } : {}),
+            ...(s.track!.gaps ? { gaps: s.track!.gaps.filter((g) => g.from / 1000 <= tailFrom) } : {}),
+          };
     const finalName = name?.trim() || track.name;
     // Las estadísticas de la actividad, con todos los puntos y sus horas (antes de simplificar el recorrido).
     const raw = track.segments.map((seg) => (seg.length > 1 ? seg : []));
