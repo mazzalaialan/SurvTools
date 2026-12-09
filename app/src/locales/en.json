@@ -2915,7 +2915,7 @@
     "passwordAtExport": "Password you had when you exported it",
     "wrongPassword": "The password doesn't match this backup.",
     "replaceWarning": "All current data on this device will be deleted and replaced with the backup. Your password becomes the backup's password.",
-    "replaceConfirm": "I understand, replace everything", "mode": "How to restore", "modeMerge": "Add to what I have", "modeReplace": "Replace everything", "mergeHint": "Adds what you don't have and, if something is on both sides, keeps the newest version. Nothing of yours is deleted (what was deleted in the backup isn't deleted here) and your settings and password stay the same.", "merge": "Add", "merging": "Adding…", "merged": "Done: {{added}} added, {{updated}} updated and {{blobs}} photos or files brought in. Everything else stayed as it was.", "mergedNothing": "Nothing new: you already had everything in the backup.",
+    "replaceConfirm": "I understand, replace everything", "mode": "How to restore", "modeMerge": "Add to what I have", "modeReplace": "Replace everything", "mergeHint": "Adds what you don't have and, if something is on both sides, keeps the newest version. Nothing of yours is deleted (what was deleted in the backup isn't deleted here) and your settings and password stay the same. Medical records of the same person or pet become one, with what was filled in on each (different allergies and conditions are both kept).", "merge": "Add", "merging": "Adding…", "merged": "Done: {{added}} added, {{updated}} updated and {{blobs}} photos or files brought in. Everything else stayed as it was.", "mergedNothing": "Nothing new: you already had everything in the backup.",
     "restore": "Restore",
     "restoring": "Restoring…"
   },

@@ -1,0 +1,139 @@
+import type { Doctor, EmergencyContactRef, Id, Medication, MedicalProfile } from '@/core/model/types';
+
+/**
+ * Sumar un backup (mergeBackup), fichas médicas (pedido del dueño, 2026-12-09): si la misma persona o mascota tiene ficha en los dos lados,
+ * queda una sola con lo cargado en cada una, en vez de ganar entera la más nueva.
+ *
+ * - Misma ficha: el mismo id; si no, las dos son «Yo»; si no, el mismo tipo y el mismo nombre (sin tildes ni mayúsculas), salvo que las
+ *   dos tengan fecha de nacimiento y sean distintas, o sean mascotas de distinta especie.
+ * - Manda la más nueva (por `updatedAt`); lo que en ella está vacío se completa con la otra.
+ * - Alergias, enfermedades, notas y los textos de médico y contacto de respaldo no se pisan: si dicen cosas distintas, quedan las dos
+ *   (perder una alergia es peor que leerla dos veces).
+ * - Medicamentos, médicos y contactos de emergencia se suman sin repetir (por nombre, contacto o ficha).
+ * - Queda el id de la de acá (otras cosas la nombran); los contactos de emergencia que apuntaban a fichas del backup que se juntaron con
+ *   una de acá pasan a apuntar a esa.
+ */
+
+const norm = (s: string | undefined | null) =>
+  (s ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const empty = (v: unknown) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0);
+
+/** Textos médicos que se juntan en vez de elegir uno. */
+const JOINED: (keyof MedicalProfile)[] = ['allergies', 'conditions', 'notes', 'doctor', 'emergencyContact'];
+
+export function joinText(a: string, b: string): string {
+  const na = norm(a), nb = norm(b);
+  if (!nb || na.includes(nb)) return a;
+  if (!na || nb.includes(na)) return b;
+  return `${a.trim()}\n${b.trim()}`;
+}
+
+function uniqueBy<T>(list: T[], key: (x: T) => string): T[] {
+  const seen = new Set<string>();
+  return list.filter((x) => {
+    const k = key(x);
+    if (!k) return true;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** Objetos (obra social, mascota, embarazo): campo por campo, el de `base` si tiene algo. */
+function fillObject<T>(base: T, other: T): T {
+  if (empty(base)) return other;
+  if (empty(other) || typeof base !== 'object' || Array.isArray(base)) return base;
+  const out: Record<string, unknown> = { ...(other as Record<string, unknown>) };
+  for (const [k, v] of Object.entries(base as Record<string, unknown>)) out[k] = empty(v) ? out[k] : v;
+  return out as T;
+}
+
+export function sameProfile(a: MedicalProfile, b: MedicalProfile): boolean {
+  if (a.id === b.id) return true;
+  if (a.isMe && b.isMe) return true;
+  if (a.kind !== b.kind || !norm(a.name) || norm(a.name) !== norm(b.name)) return false;
+  if (a.birthDate && b.birthDate && a.birthDate !== b.birthDate) return false;
+  if (a.pet && b.pet && a.pet.species !== b.pet.species) return false;
+  return true;
+}
+
+/** Junta dos fichas de la misma persona (ver arriba). `keepId`: el id con que queda. */
+export function combineProfiles(a: MedicalProfile, b: MedicalProfile, keepId: Id, now: string, idMap: Map<Id, Id> = new Map()): MedicalProfile {
+  const [base, other] = a.updatedAt >= b.updatedAt ? [a, b] : [b, a];
+  const out: Record<string, unknown> = {};
+  for (const key of new Set([...Object.keys(other), ...Object.keys(base)]) as Set<keyof MedicalProfile>) {
+    const x = base[key], y = other[key];
+    if (JOINED.includes(key)) out[key] = joinText(String(x ?? ''), String(y ?? ''));
+    else if (key === 'medications') out[key] = uniqueBy([...((x as Medication[]) ?? []), ...((y as Medication[]) ?? [])], (m) => norm(m.name));
+    else if (key === 'doctors') out[key] = uniqueBy([...((x as Doctor[]) ?? []), ...((y as Doctor[]) ?? [])], (d) => d.contactId ?? norm(d.name));
+    else if (key === 'emergencyContacts') {
+      const refs = [...((x as EmergencyContactRef[]) ?? []), ...((y as EmergencyContactRef[]) ?? [])].map((r) => ({ ...r, profileId: r.profileId ? (idMap.get(r.profileId) ?? r.profileId) : null }));
+      out[key] = uniqueBy(refs, (r) => r.profileId ?? norm(r.text)).filter((r) => r.profileId !== keepId);
+    } else if (key === 'insurance' || key === 'pet' || key === 'pregnancy') out[key] = fillObject(x, y);
+    else out[key] = empty(x) ? y : x;
+  }
+  return {
+    ...(out as unknown as MedicalProfile),
+    id: keepId,
+    isMe: a.isMe || b.isMe || undefined,
+    createdAt: a.createdAt < b.createdAt ? a.createdAt : b.createdAt,
+    updatedAt: now,
+    deletedAt: null,
+  };
+}
+
+export interface ProfilesMerge {
+  /** Fichas para guardar (juntadas o nuevas), ya con el id con que quedan. */
+  writes: MedicalProfile[];
+  /** Ficha del backup → ficha de acá con la que se juntó (para fotos y contactos de emergencia). */
+  idMap: Map<Id, Id>;
+  added: number;
+  updated: number;
+}
+
+/** Las fichas del backup contra las de acá (las borradas no cuentan en ningún lado). */
+export function mergeProfiles(local: MedicalProfile[], incoming: MedicalProfile[], now: string): ProfilesMerge {
+  const live = local.filter((p) => !p.deletedAt);
+  const idMap = new Map<Id, Id>();
+  const pairs: [MedicalProfile, MedicalProfile][] = [];
+  const fresh: MedicalProfile[] = [];
+  const used = new Set<Id>();
+  for (const p of incoming.filter((p) => !p.deletedAt)) {
+    const match = live.find((l) => l.id === p.id && !used.has(l.id)) ?? live.find((l) => !used.has(l.id) && sameProfile(l, p));
+    if (match) {
+      used.add(match.id);
+      idMap.set(p.id, match.id);
+      pairs.push([match, p]);
+    } else fresh.push(p);
+  }
+  const writes: MedicalProfile[] = [];
+  let updated = 0;
+  for (const [l, p] of pairs) {
+    const c = combineProfiles(l, p, l.id, now, idMap);
+    const { updatedAt: _a, createdAt: _b, ...was } = l;
+    const { updatedAt: _c, createdAt: _d, ...is } = c;
+    if (JSON.stringify(sorted(was)) === JSON.stringify(sorted(is))) continue;
+    writes.push(c);
+    updated++;
+  }
+  // Las que no estaban, con sus contactos apuntando a las fichas de acá cuando corresponde.
+  for (const p of fresh) {
+    const mine = p.isMe && live.some((l) => l.isMe);
+    writes.push({
+      ...p,
+      ...(mine && { isMe: undefined }),
+      ...(p.emergencyContacts && { emergencyContacts: p.emergencyContacts.map((r) => ({ ...r, profileId: r.profileId ? (idMap.get(r.profileId) ?? r.profileId) : null })) }),
+    });
+  }
+  return { writes, idMap, added: fresh.length, updated };
+}
+
+function sorted(o: object): unknown {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined).sort(([a], [b]) => a.localeCompare(b)));
+}

@@ -4,7 +4,8 @@ import { WrongSecretError } from '@/core/crypto/crypto';
 import { db, setTestDb } from '@/core/db/db';
 import { blobStore, repos } from '@/core/db/repository';
 import { newEntity } from '@/core/model/entity';
-import type { Waypoint } from '@/core/model/types';
+import type { Attachment, MedicalProfile, Waypoint } from '@/core/model/types';
+import { emptyProfile } from '@/modules/firstAid/medicalStore';
 import { isUnlocked } from '@/core/security/session';
 import { initializeOpenVault, initializeVault, isOpenVault, isVaultInitialized, lockVault, setTestIterations } from '@/core/security/vault';
 import { BackupError, exportBackup, exportBackupStream, mergeAction, mergeBackup, readBackup, restoreBackup } from './backup';
@@ -229,5 +230,34 @@ describe('sumar un backup a lo que hay (sin reemplazar)', () => {
     expect(mergeAction(undefined, { updatedAt: '2026-12-09', deletedAt: '2026-12-09' })).toBe('skip');
     // Borrado acá y vivo (más nuevo) en el backup: vuelve.
     expect(mergeAction({ updatedAt: '2026-12-01', deletedAt: '2026-12-01' }, nuevo)).toBe('update');
+  });
+});
+
+describe('sumar un backup: fichas médicas', () => {
+  beforeEach(freshDb);
+
+  it('«Yo» en los dos lados queda una sola, con lo de cada una y la foto del backup', async () => {
+    await initializeVault('contraseña-origen');
+    const suya: MedicalProfile = { ...emptyProfile(), name: 'Alan', isMe: true, allergies: 'Abejas', updatedAt: '2026-12-01T00:00:00.000Z' };
+    await repos.medicalProfiles.put(suya);
+    const foto = newEntity<Attachment>({ ownerType: 'medicalProfile', ownerId: suya.id, mime: 'image/jpeg', width: 1, height: 1, order: 0, sizeBytes: 2 });
+    await repos.attachments.put(foto);
+    await blobStore.put(foto.id, new Uint8Array([5, 6]));
+    const file = await exportBackup('1.0.0');
+
+    await freshDb();
+    await initializeVault('otra-contraseña');
+    const mia: MedicalProfile = { ...emptyProfile(), name: 'Alan', isMe: true, bloodType: 'A+', allergies: 'Penicilina', updatedAt: '2026-12-05T00:00:00.000Z' };
+    await repos.medicalProfiles.put(mia);
+
+    const result = await mergeBackup(readBackup(file), 'contraseña-origen', 'password');
+    const fichas = await repos.medicalProfiles.loadAll();
+    expect(fichas).toHaveLength(1);
+    expect(fichas[0]).toMatchObject({ id: mia.id, bloodType: 'A+', allergies: 'Penicilina\nAbejas', isMe: true });
+    const fotos = await repos.attachments.loadAll();
+    expect(fotos).toHaveLength(1);
+    expect(fotos[0]!.ownerId).toBe(mia.id);
+    expect(await blobStore.get(foto.id)).toEqual(new Uint8Array([5, 6]));
+    expect(result).toMatchObject({ added: 1, updated: 1, blobs: 1 });
   });
 });

@@ -4307,7 +4307,7 @@
   "passwordAtExport": "Senha que você tinha ao exportá-lo",
   "wrongPassword": "A senha não corresponde a este backup.",
   "replaceWarning": "Todos os dados atuais deste dispositivo serão apagados e substituídos pelos do backup. Sua senha passa a ser a do backup.",
-  "replaceConfirm": "Entendi, substituir tudo", "mode": "Como restaurar", "modeMerge": "Somar ao que tenho", "modeReplace": "Substituir tudo", "mergeHint": "Adiciona o que você não tem e, se algo está nos dois lados, fica a versão mais nova. Não apaga nada seu (o que estava apagado no backup não é apagado aqui) e não muda seus ajustes nem sua senha.", "merge": "Somar", "merging": "Somando…", "merged": "Pronto: {{added}} adicionados, {{updated}} atualizados e {{blobs}} fotos ou arquivos trazidos. O resto ficou como estava.", "mergedNothing": "Não havia nada novo: você já tinha tudo o que está no backup.",
+  "replaceConfirm": "Entendi, substituir tudo", "mode": "Como restaurar", "modeMerge": "Somar ao que tenho", "modeReplace": "Substituir tudo", "mergeHint": "Adiciona o que você não tem e, se algo está nos dois lados, fica a versão mais nova. Não apaga nada seu (o que estava apagado no backup não é apagado aqui) e não muda seus ajustes nem sua senha. As fichas médicas da mesma pessoa ou animal ficam em uma só, com o que estava preenchido em cada uma (alergias e doenças diferentes ficam as duas).", "merge": "Somar", "merging": "Somando…", "merged": "Pronto: {{added}} adicionados, {{updated}} atualizados e {{blobs}} fotos ou arquivos trazidos. O resto ficou como estava.", "mergedNothing": "Não havia nada novo: você já tinha tudo o que está no backup.",
   "restore": "Restaurar",
   "restoring": "Restaurando…"
  },

@@ -1,11 +1,12 @@
 import { strFromU8, strToU8, unzipSync, zipSync, Zip, ZipPassThrough } from 'fflate';
-import { normalizeRecoveryKey, open as openSealed, seal, unwrapDek, wrapDek, WrongSecretError, type Sealed, type WrappedKey } from '@/core/crypto/crypto';
+import { normalizeRecoveryKey, open as openSealed, openJson, seal, sealJson, unwrapDek, wrapDek, WrongSecretError, type Sealed, type WrappedKey } from '@/core/crypto/crypto';
 import { ENTITY_TABLES, db, type BlobRow, type EncryptedRow } from '@/core/db/db';
-import type { EntityTable } from '@/core/model/types';
+import type { Attachment, EntityTable, MedicalProfile } from '@/core/model/types';
 import { getDek, setDek } from '@/core/security/session';
 import { VAULT_HEADER_KEY, isOpenHeader, kdfIterations, openHeaderFor, readStoredHeader } from '@/core/security/vault';
 import type { Settings } from '@/core/settings/settings';
 import { today } from '@/modules/inventory/domain/dates';
+import { mergeProfiles } from './mergeProfiles';
 
 /**
  * Backup `.vikarg` (ARQUITECTURA §8.1). Las filas viajan tal como están en la
@@ -344,22 +345,56 @@ export async function mergeBackup(backup: ParsedBackup, secret: string, kind: Se
   const result: MergeResult = { added: 0, updated: 0, blobs: 0 };
   // Se arma todo antes de escribir: adentro de una transacción de IndexedDB no se puede esperar a WebCrypto.
   const writes: { table: EntityTable; rows: EncryptedRow[] }[] = [];
+  const sealRow = async (e: { id: string; updatedAt: string }): Promise<EncryptedRow> => ({ id: e.id, updatedAt: e.updatedAt, deletedAt: null, ...(await sealJson(to, e)) });
+
+  // Fichas médicas: la misma persona en los dos lados queda en una sola, con lo cargado en cada una (mergeProfiles).
+  const localProfiles = await Promise.all((await db.medicalProfiles.toArray()).map((r) => openJson<MedicalProfile>(to, r)));
+  const incomingProfiles = await Promise.all((backup.data.medicalProfiles ?? []).map((r) => openJson<MedicalProfile>(from, sealedFromJson(r))));
+  const profiles = mergeProfiles(localProfiles, incomingProfiles, new Date().toISOString());
+  if (profiles.writes.length) writes.push({ table: 'medicalProfiles', rows: await Promise.all(profiles.writes.map(sealRow)) });
+  result.added += profiles.added;
+  result.updated += profiles.updated;
+
+  // Fotos de las fichas juntadas: pasan a la de acá, salvo que ya tenga foto (entonces no se traen, ni sus bytes).
+  const skipped = new Set<string>();
+  const remapped = new Map<string, Attachment>();
+  if (profiles.idMap.size) {
+    const withPhoto = new Set(
+      (await Promise.all((await db.attachments.toArray()).filter((r) => !r.deletedAt).map((r) => openJson<Attachment>(to, r))))
+        .filter((a) => a.ownerType === 'medicalProfile')
+        .map((a) => a.ownerId),
+    );
+    for (const r of backup.data.attachments ?? []) {
+      if (r.deletedAt) continue;
+      const a = await openJson<Attachment>(from, sealedFromJson(r));
+      const target = a.ownerType === 'medicalProfile' ? profiles.idMap.get(a.ownerId) : undefined;
+      if (target === undefined || target === a.ownerId) continue;
+      if (withPhoto.has(target)) skipped.add(a.id);
+      else {
+        remapped.set(a.id, { ...a, ownerId: target });
+        withPhoto.add(target);
+      }
+    }
+  }
+
   for (const table of ENTITY_TABLES) {
-    const incoming = backup.data[table] ?? [];
+    if (table === 'medicalProfiles') continue;
+    const incoming = (backup.data[table] ?? []).filter((r) => !skipped.has(r.id));
     if (!incoming.length) continue;
     const local = new Map((await db.entityTable(table).bulkGet(incoming.map((r) => r.id))).filter((r) => r !== undefined).map((r) => [r.id, r]));
     const rows: EncryptedRow[] = [];
     for (const r of incoming) {
       const action = mergeAction(local.get(r.id), r);
       if (action === 'skip') continue;
-      rows.push({ id: r.id, updatedAt: r.updatedAt, deletedAt: null, ...(await reseal(sealedFromJson(r))) });
+      const moved = remapped.get(r.id);
+      rows.push(moved ? await sealRow(moved) : { id: r.id, updatedAt: r.updatedAt, deletedAt: null, ...(await reseal(sealedFromJson(r))) });
       result[action === 'add' ? 'added' : 'updated']++;
     }
     if (rows.length) writes.push({ table, rows });
   }
   const have = new Set((await db.blobs.bulkGet([...backup.blobs.keys()])).filter((b) => b !== undefined).map((b) => b.id));
   const blobs: BlobRow[] = [];
-  for (const [id, s] of backup.blobs) if (!have.has(id)) blobs.push({ id, ...(await reseal(s)) });
+  for (const [id, s] of backup.blobs) if (!have.has(id) && !skipped.has(id)) blobs.push({ id, ...(await reseal(s)) });
   result.blobs = blobs.length;
 
   await db.transaction('rw', [db.blobs, ...ENTITY_TABLES.map((t) => db.entityTable(t))], async () => {
