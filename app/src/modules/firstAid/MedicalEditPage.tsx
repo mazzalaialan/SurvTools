@@ -284,6 +284,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
       bloodType: isPet ? '' : draft.bloodType,
       weightKg: isPet ? null : (draft.weightKg ?? null),
       heightCm: isPet ? null : (draft.heightCm ?? null),
+      sex: isPet ? null : (draft.sex ?? null),
       relationship: isPet ? '' : (draft.relationship ?? '').trim(),
       phone: isPet ? '' : (draft.phone ?? '').trim(),
       isMe: isMe,
@@ -479,6 +480,17 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                 value={draft.heightCm ?? ''}
                 onChange={(e) => set({ heightCm: e.target.value === '' ? null : Number(e.target.value) })}
               />
+            </div>
+          )}
+          {!isPet && (
+            <div className="field">
+              <label htmlFor="sex">{t('medical.sex')}</label>
+              <select id="sex" className="input" value={draft.sex ?? ''} onChange={(e) => set({ sex: e.target.value === 'm' || e.target.value === 'f' ? e.target.value : null })} data-testid="medical-sex">
+                <option value="">{t('medical.sexUnset')}</option>
+                <option value="m">{t('bodyComp.male')}</option>
+                <option value="f">{t('bodyComp.female')}</option>
+              </select>
+              <p className="hint" style={{ margin: 0 }}>{t('medical.sexHint')}</p>
             </div>
           )}
           {text('allergies')}

@@ -316,7 +316,7 @@
     "unitPlaceholder": "Ej.: unidades",
     "minHint": "Para que avise lo que falta, poné el stock mínimo de cada artículo en este botiquín desde la ficha del artículo."
   },
-  "medical": {
+  "medical": {"sex": "Sexo", "sexUnset": "Sin indicar", "sexHint": "Opcional: lo usa la composición corporal estimada de Entrenamiento > Peso.", 
     "kind": "Ficha de",
     "kinds": { "person": "Persona", "pet": "Mascota" },
     "pet": {

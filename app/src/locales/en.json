@@ -316,7 +316,7 @@
     "unitPlaceholder": "E.g.: units",
     "minHint": "To get warned about missing supplies, set each item's minimum stock for this kit from the item page."
   },
-  "medical": {
+  "medical": {"sex": "Sex", "sexUnset": "Not specified", "sexHint": "Optional: used by the estimated body composition in Training > Weight.", 
     "kind": "Record for",
     "kinds": { "person": "Person", "pet": "Pet" },
     "pet": {
