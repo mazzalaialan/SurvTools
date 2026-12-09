@@ -85,8 +85,8 @@ test('entrenamiento: sesión bajo techo, grabar con GPS y armar una salida', asy
   await expect(page).toHaveURL(/#\/training\/workouts\/[0-9a-f-]{36}$/);
   await expect(page.getByTestId('w-distance')).toHaveText(/^33\d m$/);
   await expect(page.getByTestId('w-map')).toHaveAttribute('href', /\/orientation\/maps\?track=/);
-  // Sin el peso cargado, las calorías no se inventan; con el peso a mano se calculan.
-  await expect(page.getByTestId('w-kcal')).toHaveText('—');
+  // El peso de la sesión cargada a mano (70 kg) pasó a la ficha «Yo» (creada genérica, no había): la grabación ya calcula las calorías.
+  await expect(page.getByTestId('w-kcal')).toHaveText(/ kcal$/);
   await page.getByLabel('Peso (kg)').fill('75');
   await page.getByRole('button', { name: 'Recalcular las calorías' }).click();
   await expect(page.getByTestId('w-kcal')).toHaveText(/ kcal$/);
