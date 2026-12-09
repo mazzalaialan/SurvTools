@@ -43,6 +43,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
 25. **Resumen del día con pasos:** etapas 1, 2 y 3 hechas (ver RELEVO). Falta la 4: mañana en el waypoint de casa. Detalle en el histórico, «Resumen del día».
 26. **Balanza Xiaomi por Bluetooth:** etapa 1 hecha (tarjeta «Balanza Bluetooth» en Peso, escucha el anuncio 0x181B); falta pesarse con la balanza real y comparar los bytes («Datos de la balanza») con el formato. Siguen la 2 (automático) y la 3 (composición). Detalle en el histórico, «Balanza Xiaomi».
+27. **Desnivel con el terreno** (decisión del dueño, 2026-12-08: se puede usar el mapa para las alturas): el GPS del teléfono (sin barómetro) se queda corto en calles con pendiente (hoy 95 m contra ~200). Falta elegir un modelo de **suelo** (no árboles ni techos: Copernicus no sirve) y mezclar: el cálculo actual en lo llano, el del terreno en las subidas. Detalle en el histórico, «Desnivel con el terreno».
 24. **Rutas por calles sin conexión (vehículo):** medido el 2026-11-15 (`tools/route-graph/`, factible por provincia). Actualización espaciada (cada 3-6 meses, por provincia con fecha). Detalle en el histórico, «Rutas por calles sin conexión».
 
 ## Cómo mantener este archivo

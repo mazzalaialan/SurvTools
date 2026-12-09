@@ -1164,3 +1164,13 @@ Una sección para saber **si se puede hacer fuego** donde estoy o en un waypoint
 ## Relevo 0.145.0 (movido el 2026-12-05)
 
 - En la publicación de la 0.145.0 se copiaron a producción los 20 archivos `{places,meta,border,borders-raw}-BR-*` (sin `parks-BR`).
+
+## Desnivel con el terreno (2026-12-08)
+
+- **Pedido:** el dueño hizo idas y vueltas por la barranca (12,6 km) y la app dio 95/98 m. Se comparó con Copernicus GLO-30 (recuadro S35 W059, solo para medir, no se cargó en la app).
+- **Medición (7 recorridos grabados del Motorola):** terreno contra la app. Caminatas llanas: 20/11 (3,4 km) 0 contra 21 m; 21/11 40 contra 15; 24/11 15 contra 14; 26/11 26 contra 15. La de hoy: ~206 (Copernicus, con árboles y techos) contra 95.
+- **Por qué se queda corto:** el alisado de ±100 m aplana las idas y vueltas cortas, y `balancedClimb` cuenta de a escalones de 5 m, así que pierde la punta de cada subida y de cada bajada.
+- **Contar de valle a pico (probado y descartado):** la de hoy sube a 130 m, pero las llanas suben 15 a 25 m (cuenta la deriva lenta del GPS). Se probaron 24 combinaciones de alisado y umbral: ninguna separa los dos casos. La causa es la fuente: el Motorola no tiene barómetro y el reloj no deja altura en Health Connect.
+- **Decisión del dueño:** usar el mapa si ajusta mejor, pero tiene que ser un modelo del **suelo** (no árboles ni techos). Mezclar: en lo llano el cálculo de ahora; en las subidas, el del terreno.
+- **Modelos para investigar** (licencia, tamaño y si es suelo): MDE-Ar del IGN (Argentina), GEDTM30 (OpenGeoHub, mundial, suelo), FABDEM (Copernicus sin árboles ni edificios, CC BY-NC-SA) y FathomDEM.
+- **Para el diseño:** baja por recuadro de la zona (sin red, cacheado) y, sin modelo, el cálculo de ahora. Barómetro, si el teléfono lo tiene. Recalcular con `ELEVATION_V`. Un conjunto de prueba: los 7 recorridos del Motorola contra el terreno.
