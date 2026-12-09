@@ -28,6 +28,9 @@ describe('balanza Xiaomi por Bluetooth', () => {
     const conImp = parseScale(real('02 26 b2 07 01 0f 03 0f 2a bb 01 72 47'))!;
     expect(conImp.kg).toBe(91.45);
     expect(conImp.impedance).toBe(443);
+    const bajado = parseScale(real('02 04 b2 07 01 0f 03 10 0f 00 00 1e 00'))!; // ya se bajó: esta balanza no prende el bit 7
+    expect(bajado.kg).toBe(0.15);
+    expect(bajado.removed).toBe(false);
   });
 
   it('libras pasadas a kg; impedancia sin medir', () => {
