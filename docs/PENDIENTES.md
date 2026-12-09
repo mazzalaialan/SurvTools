@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-08, 0.155.0)
 
-- **Punto 27, etapa A (servidor, sin publicar):** suelo GEDTM30 en `terrain.pmtiles` (`npm run maps:terrain`); barranca 191 m (GPS 95), llanas 7-12 m. Falta decidir armar toda la zona y la mezcla (histórico).
+- **Punto 27, etapa A (servidor, sin publicar):** suelo GEDTM30 en `terrain.pmtiles` (`npm run maps:terrain`); barranca 191 m (GPS 95), llanas 7-12 m. Decidido: suelo en todo el recorrido; armando toda la zona en `~/vikarg-fishing-work/dtm/` (histórico).
 - **Publicada la 0.155.0** (`475a04f5`, release, APK y producción sana; sin aviso): resumen del día, etapas 1 a 3 (notificación de pasos, racha, distancia, ficha «Hoy», racha primero en la tarjeta de Alertas del inicio; «Hoy» y «Sueño» deshabilitadas en la web) y balanza Xiaomi, etapa 1. APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.155.0/VikArg-0.155.0.apk
 - **Falta probar:** la balanza con una pesada real (comparar «Datos de la balanza» con el formato); a las 00, que se cierre el día (historial `days`). `gdacs` dio un timeout al reiniciar producción (1 falla): mirar que vuelva.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.

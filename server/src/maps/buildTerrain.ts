@@ -62,13 +62,33 @@ export async function renderTile(reader: Pick<GedtmReader, 'prefetch' | 'heightG
   return any ? encodePng(SIZE, SIZE, rgba, { paeth: true, level: 6 }) : null;
 }
 
+/** Teselas del modelo guardadas descomprimidas (16 MB cada una): alcanza para dos filas de una franja y lo que se baja por adelantado. */
+const KEEP = 40;
+/** Cuántas teselas de las que siguen se piden por adelantado (unas 3 o 4 teselas del modelo). */
+const LOOKAHEAD = 160;
+/** Ancho de cada franja, en teselas del modelo (~4,5°). */
+const STRIP = 8;
+
+/**
+ * Orden para armar: por franjas de `STRIP` teselas del modelo de ancho, de norte a sur dentro de cada franja, por filas del modelo, y en cada fila
+ * de oeste a este. Así cada tesela del modelo se baja una sola vez (salvo en el borde de las franjas: ~1/8 de más), con pocas en memoria.
+ */
+export function terrainOrder<T extends { z: number; x: number; y: number }>(tiles: T[], layout: Pick<GedtmReader['layout'], 'originLon' | 'originLat' | 'res' | 'tileW' | 'tileH'>): T[] {
+  const key = (t: T) => {
+    const [w, , , n] = tileBounds(t.z, t.x, t.y);
+    const col = Math.floor((w - layout.originLon) / layout.res / layout.tileW);
+    const row = Math.floor((layout.originLat - n) / layout.res / layout.tileH);
+    return [Math.floor(col / STRIP), row, t.x, t.y];
+  };
+  const keyed = tiles.map((t) => ({ t, k: key(t) }));
+  keyed.sort((a, b) => a.k[0]! - b.k[0]! || a.k[1]! - b.k[1]! || a.k[2]! - b.k[2]! || a.k[3]! - b.k[3]!);
+  return keyed.map((e) => e.t);
+}
+
 export async function buildTerrain(opts: { out: string; bounds: typeof TERRAIN_BOUNDS; zoom: number; ifdCache?: string; log?: (s: string) => void }) {
   const log = opts.log ?? ((s: string) => console.log(s));
-  const reader = await GedtmReader.open({ ifdCache: opts.ifdCache });
-  // Se recorre de a bloques de 8 × 8 teselas: cada tesela del modelo (0,57°) cubre unas 6 × 6 del zoom 12, así se baja cada una una sola vez.
-  const tiles = tilesIn(opts.bounds, opts.zoom)
-    .filter((t) => t.z === opts.zoom)
-    .sort((a, b) => Math.floor(a.y / 8) - Math.floor(b.y / 8) || Math.floor(a.x / 8) - Math.floor(b.x / 8) || a.y - b.y || a.x - b.x);
+  const reader = await GedtmReader.open({ ifdCache: opts.ifdCache, keep: KEEP });
+  const tiles = terrainOrder(tilesIn(opts.bounds, opts.zoom).filter((t) => t.z === opts.zoom), reader.layout);
   const partsPath = `${opts.out}.parts.sqlite`;
   const parts = new DatabaseSync(partsPath);
   // data NULL: tesela revisada y sin datos (mar), para no volver a mirarla al retomar.
@@ -79,9 +99,19 @@ export async function buildTerrain(opts: { out: string; bounds: typeof TERRAIN_B
   log(`${tiles.length} teselas en la zona, faltan ${missing.length}.`);
   const started = Date.now();
   let done = 0;
-  for (const t of missing) {
+  // Mientras se arma una tesela, se van bajando las partes del modelo de las que siguen (si no, la descarga va de a una y tarda ~15 h).
+  const ahead = (i: number) => {
+    const t = missing[i];
+    if (!t) return;
+    const [w, s, e, n] = tileBounds(t.z, t.x, t.y);
+    reader.prefetch(w, s, e, n).catch(() => undefined);
+  };
+  for (let i = 0; i < LOOKAHEAD; i += 8) ahead(i);
+  for (let i = 0; i < missing.length; i++) {
+    const t = missing[i]!;
+    if (i % 8 === 0) ahead(i + LOOKAHEAD);
     put.run(t.id, await renderTile(reader, t.z, t.x, t.y));
-    if (++done % 500 === 0 || done === missing.length) {
+    if (++done % 2000 === 0 || done === missing.length) {
       const perSec = done / ((Date.now() - started) / 1000);
       log(`  ${done}/${missing.length} (${perSec.toFixed(1)}/s, ${Math.round(reader.downloadedBytes / 1024 / 1024)} MB bajados, faltan ~${Math.round((missing.length - done) / perSec / 60)} min)`);
     }
