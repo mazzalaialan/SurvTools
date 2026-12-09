@@ -746,6 +746,16 @@ test('línea de tiempo: en el mapa, deslizar o reproducir mueve la marca sobre e
   await expect(map).toHaveAttribute('data-timeline', '-58.50000,-34.49600');
   await page.getByTestId('timeline-mode-full').click();
   await expect(map).toHaveAttribute('data-pitch', '0');
+  // Panorámica: el recorrido entero, inclinado y con el relieve aunque el mapa estuviera plano; al salir, el relieve vuelve a como estaba.
+  // (Corto: sin GPU, el relieve en 3D se dibuja por software y traba la página.)
+  await page.getByTestId('timeline-mode-pano').click();
+  await expect(map).toHaveAttribute('data-terrain', 'on');
+  await expect(map).toHaveAttribute('data-pitch', '55');
+  await expect(page.getByTestId('timeline-orbit')).toBeVisible();
+  await page.getByTestId('timeline-mode-full').click();
+  await expect(map).toHaveAttribute('data-terrain', 'off');
+  await expect(map).toHaveAttribute('data-pitch', '0');
+  await expect(page.getByTestId('timeline-orbit')).toBeHidden();
   // Se puede dejar desde atrás y cerrar: el mapa también vuelve a plano.
   await page.getByTestId('timeline-mode-chase').click();
   await expect(map).toHaveAttribute('data-pitch', '60');

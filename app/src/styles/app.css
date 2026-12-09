@@ -8878,3 +8878,14 @@ li.small .muted {
   justify-content: space-between;
   flex-wrap: wrap;
 }
+
+.track-timeline .chip {
+  white-space: nowrap;
+}
+
+/* En el celular, el nombre solo en la vista elegida (las otras, con su ícono): así los modos y la velocidad entran en una fila. */
+@media (max-width: 520px) {
+  .track-timeline-mode:not([aria-pressed='true']) .track-timeline-label {
+    display: none;
+  }
+}

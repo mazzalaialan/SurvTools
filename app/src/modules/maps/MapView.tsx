@@ -5,7 +5,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { TRACK_PALETTE } from './trackSelect';
-import { useTimelineCursor, type TimelineCursor } from '@/modules/tracks/timelineStore';
+import { useTimelineCursor, type TimelineCursor, type TimelineMode } from '@/modules/tracks/timelineStore';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { angleDiff } from '@/core/sensors/heading';
 import { useEffectiveTheme } from '@/core/settings/theme';
@@ -128,6 +128,9 @@ const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const CHASE_PITCH = 60;
 const CHASE_ZOOM = 16.5;
 const CHASE_LOW = 0.35;
+/** Panorámica: inclinación y cuántos grados por segundo gira la cámara en la vuelta lenta (una vuelta en 2 minutos). */
+const PANO_PITCH = 55;
+const ORBIT_DEG_S = 3;
 
 /** La marca de la línea de tiempo y lo recorrido hasta ahí (ver tracks/timeline.ts). */
 function timelineData(c: TimelineCursor | null): Record<'timeline-played' | 'timeline-cursor', FeatureCollection> {
@@ -736,35 +739,73 @@ export function MapView(props: Props) {
   // Línea de tiempo: la marca se mueve sin volver a dibujar la pantalla. En el modo completo, si sale de la vista el mapa la sigue; desde atrás,
   // la cámara va detrás de la marca (inclinada, girada hacia donde se iba y con la marca abajo, para ver lo que viene). Al salir, vuelve al norte
   // y a la inclinación de siempre (la del 3D o plano).
-  const timelineMode = useRef<'full' | 'chase' | null>(null);
-  useEffect(
-    () =>
-      useTimelineCursor.subscribe(({ cursor }) => {
-        const m = map.current;
-        if (!m || !styleReady.current) return;
-        for (const [id, fc] of Object.entries(timelineData(cursor))) (m.getSource(id) as GeoJSONSource | undefined)?.setData(fc);
-        container.current?.setAttribute('data-timeline', cursor ? cursor.at.map((v) => v.toFixed(5)).join(',') : '');
-        container.current?.setAttribute('data-timeline-mode', cursor?.mode ?? '');
-        const was = timelineMode.current;
-        const mode = cursor?.mode ?? null;
-        timelineMode.current = mode;
-        if (cursor && mode === 'chase') {
-          const bearing = cursor.bearing ?? m.getBearing();
-          // Lo que tapa la barra no cuenta; de lo que queda, la marca va abajo (con `CHASE_LOW` del alto libre arriba de más).
-          const free = Math.max(80, m.getContainer().clientHeight - cursor.inset);
-          const padding = { top: free * CHASE_LOW, bottom: cursor.inset, left: 0, right: 0 };
-          if (was !== 'chase') m.easeTo({ center: cursor.at, bearing, pitch: Math.max(m.getPitch(), CHASE_PITCH), zoom: Math.max(m.getZoom(), CHASE_ZOOM), padding, duration: 700, essential: true });
-          else if (!m.isMoving()) m.jumpTo({ center: cursor.at, bearing, padding });
-          return;
+  const timelineMode = useRef<TimelineMode | null>(null);
+  const orbitFrame = useRef(0);
+  /** Hasta cuándo dura el encuadre de la panorámica (la vuelta lenta espera a que termine). */
+  const panoUntil = useRef(0);
+  useEffect(() => {
+    const stopOrbit = () => {
+      cancelAnimationFrame(orbitFrame.current);
+      orbitFrame.current = 0;
+    };
+    const unsubscribe = useTimelineCursor.subscribe(({ cursor }) => {
+      const m = map.current;
+      if (!m || !styleReady.current) return;
+      for (const [id, fc] of Object.entries(timelineData(cursor))) (m.getSource(id) as GeoJSONSource | undefined)?.setData(fc);
+      container.current?.setAttribute('data-timeline', cursor ? cursor.at.map((v) => v.toFixed(5)).join(',') : '');
+      container.current?.setAttribute('data-timeline-mode', cursor?.mode ?? '');
+      const was = timelineMode.current;
+      const mode = cursor?.mode ?? null;
+      timelineMode.current = mode;
+      // Al dejar la panorámica, el relieve vuelve a como lo tenía la persona (3D o plano).
+      if (was === 'pano' && mode !== 'pano') {
+        m.setTerrain(latest.current.layers.terrain3d ? TERRAIN : null);
+        container.current?.setAttribute('data-terrain', latest.current.layers.terrain3d ? 'on' : 'off');
+      }
+      if (!cursor?.orbit || mode !== 'pano') stopOrbit();
+      if (cursor && mode === 'chase') {
+        const bearing = cursor.bearing ?? m.getBearing();
+        // Lo que tapa la barra no cuenta; de lo que queda, la marca va abajo (con `CHASE_LOW` del alto libre arriba de más).
+        const free = Math.max(80, m.getContainer().clientHeight - cursor.inset);
+        const padding = { top: free * CHASE_LOW, bottom: cursor.inset, left: 0, right: 0 };
+        if (was !== 'chase') m.easeTo({ center: cursor.at, bearing, pitch: Math.max(m.getPitch(), CHASE_PITCH), zoom: Math.max(m.getZoom(), CHASE_ZOOM), padding, duration: 700, essential: true });
+        else if (!m.isMoving()) m.jumpTo({ center: cursor.at, bearing, padding });
+        return;
+      }
+      if (cursor && mode === 'pano') {
+        if (was !== 'pano') {
+          m.setTerrain(TERRAIN);
+          container.current?.setAttribute('data-terrain', 'on');
+          const [w, s, e, n] = cursor.bounds;
+          const padding = { top: 40, bottom: cursor.inset + 20, left: 30, right: 30 };
+          const cam = m.cameraForBounds([w, s, e, n], { pitch: PANO_PITCH, bearing: m.getBearing(), padding, absolutePadding: true, maxZoom: 16 });
+          m.easeTo({ ...(cam ?? { center: cursor.at }), pitch: PANO_PITCH, padding, duration: 900, essential: true });
+          panoUntil.current = performance.now() + 950;
         }
-        if (was === 'chase') {
-          m.easeTo({ bearing: 0, pitch: latest.current.layers.terrain3d ? PITCH_3D : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, ...(cursor ? { center: cursor.at } : {}), duration: 700, essential: true });
-          return;
+        if (cursor.orbit && !orbitFrame.current) {
+          let last: number | null = null;
+          const spin = (now: number) => {
+            const mm = map.current;
+            if (!mm) return;
+            if (last !== null && now > panoUntil.current) mm.setBearing(mm.getBearing() + ((now - last) / 1000) * ORBIT_DEG_S);
+            last = now;
+            orbitFrame.current = requestAnimationFrame(spin);
+          };
+          orbitFrame.current = requestAnimationFrame(spin);
         }
-        if (cursor && !m.isMoving() && !m.getBounds().contains(cursor.at)) m.easeTo({ center: cursor.at, duration: 400, essential: true });
-      }),
-    [],
-  );
+        return;
+      }
+      if (was === 'chase' || was === 'pano') {
+        m.easeTo({ bearing: 0, pitch: latest.current.layers.terrain3d ? PITCH_3D : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, ...(cursor ? { center: cursor.at } : {}), duration: 700, essential: true });
+        return;
+      }
+      if (cursor && !m.isMoving() && !m.getBounds().contains(cursor.at)) m.easeTo({ center: cursor.at, duration: 400, essential: true });
+    });
+    return () => {
+      unsubscribe();
+      stopOrbit();
+    };
+  }, []);
 
   return <div ref={container} className="maps-canvas" data-testid="offline-map" />;
 }

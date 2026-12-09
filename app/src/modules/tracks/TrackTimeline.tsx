@@ -1,4 +1,4 @@
-import { Clock, Navigation, Pause, Play, Route, X } from 'lucide-react';
+import { Clock, Mountain, Navigation, Pause, Play, RotateCw, Route, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Track } from '@/core/model/types';
@@ -8,11 +8,11 @@ import { formatAltitude, formatDistance } from '@/core/units/units';
 import { ACTIVITIES } from '@/modules/training/activities';
 import { formatClock, formatPace } from '@/modules/training/stats';
 import { bearingAhead, buildTimeline, heartAt, playedLines, positionAt, speedAt } from './timeline';
-import { useTimelineCursor } from './timelineStore';
+import { useTimelineCursor, type TimelineMode } from './timelineStore';
 
 /** Velocidades de reproducción: cuántos segundos del recorrido pasan por cada segundo. */
 const SPEEDS = [10, 30, 60] as const;
-// Modos de la cámara: T1 el recorrido completo, T2 desde atrás (pendiente 28).
+// Modos de la cámara: T1 el recorrido completo, T2 desde atrás y T3 la panorámica en 3D (pendiente 28).
 /** Sin hora en los puntos se reproduce como si se caminara a este paso (m/s), multiplicado por la velocidad elegida. */
 const WALK_MS = 1.4;
 /** Al reproducir en la vista desde atrás, qué parte del giro que falta hace la cámara en cada cuadro. */
@@ -27,11 +27,16 @@ export function TrackTimeline({ tracks }: { tracks: Track[] }) {
   const { t, i18n } = useTranslation();
   const units = useSettings((s) => s.settings.units);
   const tl = useMemo(() => buildTimeline(tracks.map((tr) => ({ segments: tr.segments, heart: tr.heart }))), [tracks]);
+  const bounds = useMemo((): [number, number, number, number] => {
+    const pts = tl?.points ?? [];
+    return [Math.min(...pts.map((p) => p.lon)), Math.min(...pts.map((p) => p.lat)), Math.max(...pts.map((p) => p.lon)), Math.max(...pts.map((p) => p.lat))];
+  }, [tl]);
   const [open, setOpen] = useState(true);
   const [value, setValue] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(30);
-  const [mode, setMode] = useState<'full' | 'chase'>('full');
+  const [mode, setMode] = useState<TimelineMode>('full');
+  const [orbit, setOrbit] = useState(false);
   /** Rumbo de la cámara ya suavizado: al reproducir gira de a poco (una esquina no la hace saltar); al deslizar a mano va directo. */
   const bearing = useRef<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -50,8 +55,8 @@ export function TrackTimeline({ tracks }: { tracks: Track[] }) {
     if (target !== null) bearing.current = bearing.current === null || !playing ? target : bearing.current + angleDiff(bearing.current, target) * TURN;
     const card = box.current;
     const inset = card ? card.offsetHeight + (card.offsetParent ? card.offsetParent.clientHeight - card.offsetTop - card.offsetHeight : 0) : 0;
-    useTimelineCursor.setState({ cursor: { at: [pos.lon, pos.lat], played: playedLines(tl, pos), mode, bearing: bearing.current, inset } });
-  }, [tl, v, open, mode]);
+    useTimelineCursor.setState({ cursor: { at: [pos.lon, pos.lat], played: playedLines(tl, pos), mode, bearing: bearing.current, inset, bounds, orbit } });
+  }, [tl, v, open, mode, orbit]);
   useEffect(() => () => useTimelineCursor.setState({ cursor: null }), []);
 
   // Reproducción: avanza con cada cuadro según el tiempo real que pasó.
@@ -94,7 +99,8 @@ export function TrackTimeline({ tracks }: { tracks: Track[] }) {
   const bpm = heartAt(tl.heart, pos.t);
   if (bpm !== null) parts.push(t('tracks.timeline.bpm', { n: bpm }));
   if (pos.inGap) parts.push(t('tracks.timeline.gap'));
-  const readout = parts.join(' · ');
+  // Cada dato entero en una línea (que «14:59 /km» no quede partido).
+  const readout = parts.map((x) => x.replace(/ /g, '\u00a0')).join(' · ');
 
   return (
     <div ref={box} className="card track-timeline" role="group" aria-label={t('tracks.timeline.label')} data-testid="track-timeline" onPointerDown={(e) => e.stopPropagation()}>
@@ -138,12 +144,20 @@ export function TrackTimeline({ tracks }: { tracks: Track[] }) {
       </div>
       <div className="track-timeline-row track-timeline-controls">
         <div className="track-timeline-speeds" role="group" aria-label={t('tracks.timeline.modeLabel')}>
-          <button type="button" className="chip" aria-pressed={mode === 'full'} onClick={() => setMode('full')} data-testid="timeline-mode-full">
-            <Route size={14} /> {t('tracks.timeline.modeFull')}
+          <button type="button" className="chip track-timeline-mode" aria-pressed={mode === 'full'} onClick={() => setMode('full')} aria-label={t('tracks.timeline.modeFull')} title={t('tracks.timeline.modeFull')} data-testid="timeline-mode-full">
+            <Route size={14} /> <span className="track-timeline-label">{t('tracks.timeline.modeFull')}</span>
           </button>
-          <button type="button" className="chip" aria-pressed={mode === 'chase'} onClick={() => setMode('chase')} data-testid="timeline-mode-chase">
-            <Navigation size={14} /> {t('tracks.timeline.modeChase')}
+          <button type="button" className="chip track-timeline-mode" aria-pressed={mode === 'chase'} onClick={() => setMode('chase')} aria-label={t('tracks.timeline.modeChase')} title={t('tracks.timeline.modeChase')} data-testid="timeline-mode-chase">
+            <Navigation size={14} /> <span className="track-timeline-label">{t('tracks.timeline.modeChase')}</span>
           </button>
+          <button type="button" className="chip track-timeline-mode" aria-pressed={mode === 'pano'} onClick={() => setMode('pano')} aria-label={t('tracks.timeline.modePano')} title={t('tracks.timeline.modePano')} data-testid="timeline-mode-pano">
+            <Mountain size={14} /> <span className="track-timeline-label">{t('tracks.timeline.modePano')}</span>
+          </button>
+          {mode === 'pano' && (
+            <button type="button" className="chip" aria-pressed={orbit} onClick={() => setOrbit((o) => !o)} aria-label={t('tracks.timeline.orbit')} title={t('tracks.timeline.orbit')} data-testid="timeline-orbit">
+              <RotateCw size={14} />
+            </button>
+          )}
         </div>
         <button
           type="button"
