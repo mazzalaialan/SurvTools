@@ -1,12 +1,13 @@
 import { newEntity } from '@/core/model/entity';
 import type { Track, Workout, WorkoutKind } from '@/core/model/types';
-import { withFixedElevation } from '@/modules/tracks/elevationFix';
+import { migrateElevation, withFixedElevation } from '@/modules/tracks/elevationFix';
 import { trackStats, type TrackPoint } from '@/modules/tracks/gpx';
 import { stepsFrom, trimStepsAfter } from '@/modules/tracks/steps';
+import { useTracks } from '@/modules/tracks/store';
 import { heartSummary } from './heart/hr';
 import { recalculated } from './history';
 import { analyzeRecording } from './stats';
-import { workoutFromRecording } from './store';
+import { useTraining, workoutFromRecording } from './store';
 import { detectVehicle, RESUME_S, resumedOnFootS, SAVED_MAX_GAP_S, type VehicleHit } from './vehicle';
 
 /**
@@ -156,4 +157,23 @@ export function workoutAfterCut(w: Workout, track: Track): Workout {
 export function restWorkout(w: Workout, rest: Track): Workout {
   const base = workoutFromRecording(w.kind, rest.name, rest, analyzeRecording(rest.segments), Date.parse(rest.createdAt), w.weightKg, w.packKg);
   return workoutAfterCut({ ...base, outingId: w.outingId, terrain: w.terrain ?? null, gearId: w.gearId ?? null, laps: [] }, rest);
+}
+
+/**
+ * Aplica el recorte a una sesión guardada y a su recorrido: guarda la primera parte en los mismos (mismo id) y, si siguió a pie, la segunda como
+ * recorrido y sesión nuevos. Después, el arreglo del desnivel con el suelo para lo que no tenía la altura guardada. Devuelve la sesión nueva, si
+ * la hay; null si no quedó nada antes del corte (no se toca nada).
+ */
+export async function applySavedCut(w: Workout, track: Track, cutS: number, resumeS?: number | null): Promise<{ rest: Workout | null } | null> {
+  const { first, rest } = cutSavedTrack(track, cutS, resumeS);
+  if (!first) return null;
+  await useTracks.getState().saveTrack(first);
+  await useTraining.getState().saveWorkout(workoutAfterCut(w, first));
+  let second: Workout | null = null;
+  if (rest) {
+    await useTracks.getState().saveTrack(rest);
+    second = await useTraining.getState().saveWorkout(restWorkout(w, rest));
+  }
+  void migrateElevation().catch(() => undefined);
+  return { rest: second };
 }

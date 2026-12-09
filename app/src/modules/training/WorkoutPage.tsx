@@ -13,6 +13,7 @@ import { useSettings } from '@/core/settings/settings';
 import { skyOf } from '@/modules/weather/forecast';
 import { ACTIVITIES, TERRAINS } from './activities';
 import { LapTable } from './LapTable';
+import { VehicleCutSection } from './VehicleCutSection';
 import { gearFor } from './gear';
 import { describePlan } from './intervals';
 import { formatClock } from './stats';
@@ -210,6 +211,8 @@ function WorkoutDetail({ id }: { id: string }) {
           </div>
         )}
       </section>
+
+      {hasGps && track && <VehicleCutSection workout={w} track={track} />}
 
       <WatchImport workout={w} track={track} />
 
