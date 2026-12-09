@@ -232,6 +232,41 @@ export function terrainClimb(segments: TrackPoint[][], heights: (number | null)[
   return { ascentM: Math.round(ascent), descentM: Math.round(descent) };
 }
 
+/** ¿La altura del suelo guardada (`Track.ground`) corresponde punto por punto a estos tramos? Si se editó el recorrido, deja de corresponder. */
+export function groundFits(segments: readonly unknown[][], ground: readonly unknown[][] | undefined): ground is number[][] {
+  return !!ground && ground.length === segments.length && ground.every((g, k) => g.length === segments[k]!.length);
+}
+
+/**
+ * La altura de cada punto para mostrar (perfil, altura mínima y máxima, línea de tiempo): la del suelo guardada si corresponde al recorrido, alisada
+ * como para el desnivel (`terrainClimb`); si no, la del GPS alisada (`smoothElevations`). La del GPS de un teléfono es sobre el elipsoide: en Buenos
+ * Aires da unos 17 m de más (medido con 6 recorridos del Motorola, 2026-12-09); la del suelo es sobre el nivel del mar.
+ */
+export function displayHeights(segments: TrackPoint[][], ground?: number[][]): { source: 'terrain' | 'gps'; heights: (number | null)[][] } {
+  if (!groundFits(segments, ground)) return { source: 'gps', heights: segments.map(smoothElevations) };
+  return {
+    source: 'terrain',
+    heights: segments.map((seg, k) => {
+      const along: number[] = [0];
+      for (let i = 1; i < seg.length; i++) along.push(along[i - 1]! + distanceMeters({ lat: seg[i - 1]![0], lon: seg[i - 1]![1] }, { lat: seg[i]![0], lon: seg[i]![1] }));
+      return smoothAlong(along, ground[k]!, TERRAIN_SMOOTH_HALF_M);
+    }),
+  };
+}
+
+/** Altura mínima y máxima de una serie de alturas por tramo (null si no hay ninguna). */
+export function heightRange(heights: (number | null)[][]): { minEle: number | null; maxEle: number | null } {
+  let minEle: number | null = null;
+  let maxEle: number | null = null;
+  for (const seg of heights)
+    for (const e of seg) {
+      if (e === null) continue;
+      minEle = minEle === null ? e : Math.min(minEle, e);
+      maxEle = maxEle === null ? e : Math.max(maxEle, e);
+    }
+  return { minEle, maxEle };
+}
+
 /**
  * Cuánto se aparta p del segmento a–b (en grados escalados): de costado o en
  * altura, lo que sea mayor. Así una subida en línea recta conserva su perfil.

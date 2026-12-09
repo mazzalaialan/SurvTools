@@ -1,5 +1,5 @@
 import { bearingDeg, distanceMeters } from '@/core/geo/geo';
-import { smoothElevations, type TrackPoint } from './gpx';
+import { displayHeights, type TrackPoint } from './gpx';
 
 /**
  * Línea de tiempo de un recorrido en el mapa (pendiente 28, pedido del dueño del 2026-12-08): dónde estabas en cada momento.
@@ -12,7 +12,7 @@ import { smoothElevations, type TrackPoint } from './gpx';
 export interface TimelinePoint {
   lat: number;
   lon: number;
-  /** Altura del GPS alisada (la misma del perfil), o null. */
+  /** Altura alisada, la misma del perfil (la del suelo si el recorrido la tiene guardada; si no, la del GPS), o null. */
   ele: number | null;
   /** Distancia desde el inicio (m). */
   d: number;
@@ -35,18 +35,27 @@ export interface Timeline {
 export interface TimelineInput {
   segments: TrackPoint[][];
   heart?: number[];
+  /** Altura del suelo de cada punto (`Track.ground`). */
+  ground?: number[][];
 }
 
 export function buildTimeline(tracks: TimelineInput[]): Timeline | null {
-  const withPts = tracks.map((t) => ({ ...t, segments: t.segments.filter((s) => s.length > 0) })).filter((t) => t.segments.length > 0);
+  // La altura de cada punto se calcula antes de sacar los tramos vacíos, para que la del suelo siga correspondiendo punto por punto.
+  const withPts = tracks
+    .map((t) => {
+      const { heights } = displayHeights(t.segments, t.ground);
+      const keep = t.segments.map((s) => s.length > 0);
+      return { ...t, segments: t.segments.filter((_, k) => keep[k]), heights: heights.filter((_, k) => keep[k]) };
+    })
+    .filter((t) => t.segments.length > 0);
   if (withPts.length === 0) return null;
   const timed = withPts.every((t) => t.segments.every((s) => s.every((p) => p[3] !== undefined)));
   if (timed) withPts.sort((a, b) => a.segments[0]![0]![3]! - b.segments[0]![0]![3]!);
   const points: TimelinePoint[] = [];
   let seg = 0;
   for (const t of withPts)
-    for (const s of t.segments) {
-      const smooth = smoothElevations(s);
+    for (const [k, s] of t.segments.entries()) {
+      const smooth = t.heights[k]!;
       s.forEach((p, i) => {
         const prev = points.at(-1);
         const d = prev ? prev.d + distanceMeters(prev, { lat: p[0], lon: p[1] }) : 0;

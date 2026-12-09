@@ -3,35 +3,39 @@ import { touch } from '@/core/model/entity';
 import type { Track } from '@/core/model/types';
 import { recalculated } from '@/modules/training/history';
 import { useTraining } from '@/modules/training/store';
-import { terrainClimb, trackStats } from './gpx';
+import { displayHeights, heightRange, terrainClimb, trackStats } from './gpx';
 import { useTracks } from './store';
 import { trackTerrain, type TerrainDeps, type TerrainResult } from './terrain';
 
 /**
- * Versión actual del cálculo del desnivel: 6 = con la altura del suelo (GEDTM30) donde el servidor la tiene, y si no, con la del GPS alisada
- * (ver `trackStats` y `terrainClimb`). La 5 era todo con el GPS.
+ * Versión actual del cálculo del desnivel: 7 = como la 6 y además guarda la altura del suelo de cada punto (`Track.ground`) para el perfil, la altura
+ * mínima y máxima y la línea de tiempo (pendiente 27, etapa C1). 6 = desnivel con la altura del suelo (GEDTM30) donde el servidor la tiene, y si no,
+ * con la del GPS alisada (ver `trackStats` y `terrainClimb`). La 5 era todo con el GPS.
  */
-export const ELEVATION_V = 6;
+export const ELEVATION_V = 7;
 
 /** ¿Hay que recalcular el desnivel de este recorrido? Solo los grabados con la app (con el GPS del celular, que es el ruidoso) y todavía con el cálculo viejo. */
 export const needsElevationFix = (t: Track): boolean => t.recorded === true && !t.recording && t.elevationV !== ELEVATION_V;
 
 /**
- * El recorrido con el desnivel recalculado a partir de sus puntos guardados. Con la altura del suelo (`ok`), el desnivel sale de ahí; si no, del GPS.
- * Con `retry` (ahora no se pudo bajar el suelo) queda con el GPS y en la versión 5, para volver a probar. La altura mínima y máxima siguen siendo
- * las del GPS (las que midió el teléfono).
+ * El recorrido con el desnivel recalculado a partir de sus puntos guardados. Con la altura del suelo (`ok`), el desnivel, la altura mínima y la máxima
+ * salen de ahí, y la altura de cada punto queda guardada (`ground`, para mostrarla sin red); si no, todo del GPS. Con `retry` (ahora no se pudo bajar
+ * el suelo) queda con el GPS y en la versión 5, para volver a probar.
  */
 export function withFixedElevation(t: Track, terrain: TerrainResult = { status: 'none' }): Track {
   const stats = trackStats(t.segments);
   const climb = terrain.status === 'ok' ? terrainClimb(t.segments, terrain.heights) : null;
-  // `terrain` quedó de una prueba vieja que guardaba la altura del mapa en el recorrido: se descarta.
-  const { terrain: _unused, ...rest } = t as Track & { terrain?: unknown };
+  const ground = climb && terrain.status === 'ok' ? terrain.heights.map((seg) => seg.map((h) => Math.round(h * 10) / 10)) : undefined;
+  const range = ground ? heightRange(displayHeights(t.segments, ground).heights) : stats;
+  // `terrain` quedó de una prueba vieja que guardaba la altura del mapa en el recorrido: se descarta. `ground` se rehace siempre.
+  const { terrain: _unused, ground: _old, ...rest } = t as Track & { terrain?: unknown };
   return {
     ...rest,
+    ...(ground ? { ground } : {}),
     ascentM: climb?.ascentM ?? stats.ascentM,
     descentM: climb?.descentM ?? stats.descentM,
-    minEle: stats.minEle,
-    maxEle: stats.maxEle,
+    minEle: range.minEle,
+    maxEle: range.maxEle,
     ascentSource: climb ? 'terrain' : 'gps',
     elevationV: terrain.status === 'retry' ? 5 : ELEVATION_V,
   };
@@ -111,9 +115,12 @@ async function run(deps?: TerrainDeps): Promise<void> {
   const { tracks, saveTrack } = useTracks.getState();
   const fixed = new Map<string, Track>();
   for (const t of [...tracks.values()].filter(needsElevationFix)) {
-    const next = withFixedElevation(t, await trackTerrain(t.segments, deps));
+    const terrain = await trackTerrain(t.segments, deps);
+    // Uno que ya tenía el desnivel con el suelo (versión 6) no vuelve al GPS porque ahora no haya red: queda como estaba y se reintenta.
+    if (terrain.status === 'retry' && t.ascentSource === 'terrain') continue;
+    const next = withFixedElevation(t, terrain);
     // Un `retry` que no cambia nada no se vuelve a guardar en cada arranque.
-    if (next.elevationV === t.elevationV && next.ascentM === t.ascentM && next.descentM === t.descentM && next.ascentSource === t.ascentSource) continue;
+    if (next.elevationV === t.elevationV && next.ascentM === t.ascentM && next.descentM === t.descentM && next.ascentSource === t.ascentSource && next.minEle === t.minEle && next.maxEle === t.maxEle) continue;
     fixed.set(t.id, next);
   }
   if (fixed.size === 0) return;

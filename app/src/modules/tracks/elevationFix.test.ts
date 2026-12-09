@@ -46,6 +46,21 @@ describe('desnivel de los recorridos ya grabados', () => {
     expect(fixed.elevationV).toBe(ELEVATION_V);
     expect(needsElevationFix(fixed)).toBe(false);
   });
+
+  it('con el suelo guarda la altura de cada punto y la mínima y la máxima salen de ahí (no del GPS, que da ~17 m de más)', () => {
+    const seg: TrackPoint[] = Array.from({ length: 20 }, (_, i) => [-34.58 - i * 0.0003, -58.63, 30 + i, 1_000_000 + i * 20] as TrackPoint);
+    const heights = [seg.map((_, i) => 10 + i * 0.5 + 0.04)];
+    const fixed = withFixedElevation(track({ segments: [seg], ground: [[1]] }), { status: 'ok', heights });
+    expect(fixed.ascentSource).toBe('terrain');
+    expect(fixed.ground![0]![0]).toBe(10); // redondeada a 0,1 m
+    expect(fixed.ground![0]!).toHaveLength(seg.length);
+    expect(fixed.minEle!).toBeGreaterThan(9.9);
+    expect(fixed.maxEle!).toBeLessThan(19.6);
+    // Sin el suelo (fuera de la zona) no queda una altura del suelo vieja que ya no corresponde.
+    const gps = withFixedElevation(fixed, { status: 'none' });
+    expect(gps.ground).toBeUndefined();
+    expect(gps.minEle!).toBeGreaterThan(29);
+  });
 });
 
 describe('reintentos del suelo', () => {
@@ -87,6 +102,21 @@ describe('reintentos del suelo', () => {
     retryElevation(); // lo que hace al volver la conexión o a la app
     await vi.advanceTimersByTimeAsync(1000);
     expect(deps.archive).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+  });
+
+  it('uno que ya tenía el desnivel con el suelo no vuelve al GPS si ahora no hay red', async () => {
+    vi.useFakeTimers();
+    const { useTracks } = await import('./store');
+    const { migrateElevation } = await import('./elevationFix');
+    const saved: Track[] = [];
+    useTracks.setState({
+      loaded: true,
+      tracks: new Map([['t', track({ segments: [seg], elevationV: 6, ascentSource: 'terrain', ascentM: 194 })]]),
+      saveTrack: async (t: Track) => void saved.push(t),
+    } as never);
+    await migrateElevation({ archive: async () => null, load: async () => null });
+    expect(saved).toHaveLength(0);
     vi.useRealTimers();
   });
 });

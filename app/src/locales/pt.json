@@ -3786,6 +3786,7 @@
   "maxEle": "Altura máxima",
   "profile": "Perfil de altura",
   "profileRange": "Altura entre {{min}} e {{max}}",
+  "profileRangeGround": "Altura do solo entre {{min}} e {{max}}",
   "ascentTerrain": "Desnível calculado com a altura do solo (modelo GEDTM30, sem árvores nem telhados), não com a do GPS.",
   "timeline": {"label": "Linha do tempo da trilha", "open": "Linha do tempo", "close": "Fechar a linha do tempo", "play": "Reproduzir", "pause": "Pausar", "byTime": "Momento da trilha", "byDistance": "Ponto da trilha (por distância)", "elapsed": "{{time}} desde o início", "pace": "{{pace}} /km", "speed": "{{speed}} km/h", "bpm": "♥ {{n}}", "gap": "tela apagada (em linha reta)", "noTime": "Esta trilha não traz a hora de cada ponto: percorre-se pela distância.", "modeLabel": "Vista", "modeFull": "Completa", "modeChase": "Por trás", "speedNow": "Velocidade de reprodução: ×{{n}} (toque para mudar)", "modePano": "Panorâmica", "orbit": "Girar ao redor da trilha"},
   "profileAt": "{{alt}} a {{dist}} do início", "steps": "Passos", "cadence": "Cadência média", "cadenceValue": "{{n}} passos/min", "stride": "Comprimento médio do passo",

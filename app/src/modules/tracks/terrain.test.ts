@@ -54,7 +54,9 @@ describe('desnivel con la altura del suelo', () => {
     const offline = withFixedElevation(t, { status: 'retry' });
     expect(offline.ascentSource).toBe('gps');
     expect(needsElevationFix(offline)).toBe(true);
-    // La altura mínima y máxima son las del GPS.
-    expect(withTerrain.minEle).toBe(offline.minEle);
+    // Con el suelo, la altura mínima y máxima salen del suelo guardado (etapa C1); sin él, del GPS.
+    expect(withTerrain.ground![0]).toHaveLength(seg.length);
+    expect(withTerrain.maxEle! - withTerrain.minEle!).toBeGreaterThan(30);
+    expect(offline.ground).toBeUndefined();
   });
 });

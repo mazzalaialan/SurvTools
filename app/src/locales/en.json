@@ -2469,6 +2469,7 @@
     "maxEle": "Highest point",
     "profile": "Elevation profile",
     "profileRange": "Elevation between {{min}} and {{max}}",
+    "profileRangeGround": "Ground elevation between {{min}} and {{max}}",
     "ascentTerrain": "Elevation gain worked out from the ground height (GEDTM30 model, without trees or roofs), not from the GPS.",
     "timeline": {"label": "Track timeline", "open": "Timeline", "close": "Close the timeline", "play": "Play", "pause": "Pause", "byTime": "Moment of the track", "byDistance": "Point of the track (by distance)", "elapsed": "{{time}} from the start", "pace": "{{pace}} /km", "speed": "{{speed}} km/h", "bpm": "♥ {{n}}", "gap": "screen off (straight line)", "noTime": "This track has no time for each point: it plays by distance.", "modeLabel": "View", "modeFull": "Whole track", "modeChase": "From behind", "speedNow": "Playback speed: ×{{n}} (tap to change it)", "modePano": "Panorama", "orbit": "Turn around the track"},
     "profileAt": "{{alt}} at {{dist}} from the start", "steps": "Steps", "cadence": "Average cadence", "cadenceValue": "{{n}} steps/min", "stride": "Average stride length",

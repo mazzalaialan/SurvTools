@@ -653,6 +653,12 @@ export interface Track extends BaseEntity {
   elevationV?: number;
   /** De dónde sale el desnivel de un recorrido grabado: el modelo del suelo (GEDTM30) o, si no lo hay para ese lugar, la altura del GPS. */
   ascentSource?: 'terrain' | 'gps';
+  /**
+   * Altura del SUELO (GEDTM30, m sobre el nivel del mar, redondeada a 0,1) de cada punto, en paralelo a `segments`: se guarda al recalcular el desnivel
+   * (pendiente 27, etapa C1) y la usan el perfil, la altura mínima y máxima y la línea de tiempo, también sin red. Si no coincide punto por punto con
+   * `segments` (se editó el recorrido), se ignora y vuelve la del GPS.
+   */
+  ground?: number[][];
   /** Tiempo grabando, sin contar las pausas. */
   durationS?: number;
   /** Mientras se graba: clave privada para leer los puntos grabados con la app bloqueada (ver tracks/lockedBuffer). */

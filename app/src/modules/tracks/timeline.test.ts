@@ -23,6 +23,12 @@ describe('línea de tiempo del recorrido', () => {
     expect(speedAt(tl, 1_000_050)!).toBeCloseTo(1.11, 1);
   });
 
+  it('la altura es la del suelo guardada si corresponde al recorrido; si no, la del GPS', () => {
+    const seg = north(5);
+    expect(buildTimeline([{ segments: [[], seg], ground: [[], [5, 5, 5, 5, 5]] }])!.points[2]!.ele).toBe(5);
+    expect(buildTimeline([{ segments: [seg], ground: [[5, 5]] }])!.points[2]!.ele).toBe(20);
+  });
+
   it('sin hora (un GPX bajado) recorre la distancia', () => {
     const seg = north(5).map(([la, lo, e]) => [la, lo, e] as TrackPoint);
     const tl = buildTimeline([{ segments: [seg] }])!;

@@ -26,7 +26,7 @@ const TURN = 0.12;
 export function TrackTimeline({ tracks }: { tracks: Track[] }) {
   const { t, i18n } = useTranslation();
   const units = useSettings((s) => s.settings.units);
-  const tl = useMemo(() => buildTimeline(tracks.map((tr) => ({ segments: tr.segments, heart: tr.heart }))), [tracks]);
+  const tl = useMemo(() => buildTimeline(tracks.map((tr) => ({ segments: tr.segments, heart: tr.heart, ground: tr.ground }))), [tracks]);
   const bounds = useMemo((): [number, number, number, number] => {
     const pts = tl?.points ?? [];
     return [Math.min(...pts.map((p) => p.lon)), Math.min(...pts.map((p) => p.lat)), Math.max(...pts.map((p) => p.lon)), Math.max(...pts.map((p) => p.lat))];
