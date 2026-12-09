@@ -3010,7 +3010,7 @@
    "places": "Os lugares dos avisos, arredondados para 1 km: sua última localização conhecida, os waypoints com avisos, a horta e os depósitos.",
    "notices": "Quais avisos já foram enviados a você, para não repeti-los."
   },
-  "notStored": "O resto dos seus dados (inventário completo, documentos, fichas médicas, tracks) nunca sai do dispositivo e não é apagado com isto. O que você enviar para passar a outro dispositivo é apagado sozinho após 24 horas.",
+  "notStored": "O resto dos seus dados (inventário completo, documentos, fichas médicas, tracks) nunca sai do dispositivo e não é apagado com isto (para isso existe «Apagar todos os meus dados deste celular», mais abaixo). O que você enviar para passar a outro dispositivo é apagado sozinho após 24 horas.",
   "device": "Este dispositivo tem conta em {{server}} (código {{id}}).",
   "none": "Este dispositivo não tem conta no servidor: não há nada para apagar.",
   "delete": "Excluir minha conta e meus dados do servidor",
@@ -3024,6 +3024,7 @@
   "done": "Pronto: o servidor apagou sua conta e todos os seus dados. As notificações ficaram desligadas.",
   "byMail": "Se você já não tem o app, pode pedir a exclusão escrevendo para {{email}} com o código do dispositivo (ou a data aproximada em que ativou as notificações)."
  },
+ "wipe": {"title": "Apagar todos os meus dados deste celular", "intro": "Para que não fique nada seu neste dispositivo: deixa o app como recém-instalado. São apagados inventário, documentos, fichas médicas, contatos, waypoints, trilhas, treinos, fotos, ajustes, mapas baixados e o que o celular guarda para os avisos (passos, casa, balança). Se você tem conta no servidor, ela também é apagada.", "button": "Apagar todos os meus dados deste celular", "confirmText": "Tudo o que o app tem neste dispositivo é apagado. Não dá para desfazer: se quiser guardar algo, faça antes uma cópia de segurança e guarde-a fora do celular.", "keepDownloads": "Manter o que foi baixado e não é seu: pacotes por país, livros, fotos de espécies e vozes (pesam muito e podem ser baixados de novo com conexão).", "documents": "Apagar também a pasta Documentos/VikArg (as cópias de segurança automáticas e os arquivos que você exportou).", "confirm": "Apagar tudo", "busy": "Apagando…", "serverFailed": "Não foi possível apagar sua conta do servidor (sem conexão ou o servidor não responde). Nada foi apagado.", "anyway": "Apagar mesmo assim no celular (a conta do servidor fica: peça a exclusão por e-mail com o código {{id}})", "closing": "Pronto. O app fecha: ao abri-lo de novo, começa do zero."},
  "mapPick": {
   "title": "Escolher no mapa",
   "open": "Escolher no mapa",

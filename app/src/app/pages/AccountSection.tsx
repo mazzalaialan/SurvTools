@@ -9,6 +9,7 @@ import { useVault } from '@/core/security/useVault';
 import { verifyPassword } from '@/core/security/vault';
 import { Dialog } from '@/ui/Dialog';
 import { Collapsible } from '@/ui/Collapsible';
+import { WipeDevice } from './WipeDevice';
 
 /**
  * Eliminar mi cuenta: VikArg no tiene usuario y contraseña en el servidor; la
@@ -126,6 +127,7 @@ export function AccountSection() {
         )
       )}
       <p className="hint" style={{ margin: 0 }}>{t('account.byMail', { email: CONTACT_EMAIL })}</p>
+      <WipeDevice />
 
       {open && (
         <Dialog title={t('account.confirmTitle')} onClose={close}>

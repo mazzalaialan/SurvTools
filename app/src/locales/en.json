@@ -2039,7 +2039,7 @@
       "places": "The alert locations, rounded to 1 km: your last known location, waypoints with alerts, the garden and storage places.",
       "notices": "Which alerts it already sent you, so they aren't repeated."
     },
-    "notStored": "The rest of your data (full inventory, documents, medical records, tracks) never leaves the device and isn't deleted by this. Anything you send to move to another device is deleted on its own after 24 hours.",
+    "notStored": "The rest of your data (full inventory, documents, medical records, tracks) never leaves the device and isn't deleted by this (for that, use “Delete all my data from this phone” below). Anything you send to move to another device is deleted on its own after 24 hours.",
     "device": "This device has an account on {{server}} (code {{id}}).",
     "none": "This device has no account on the server: there is nothing to delete.",
     "delete": "Delete my account and my server data",
@@ -2053,6 +2053,7 @@
     "done": "Done: the server deleted your account and all its data. Notifications are now off.",
     "byMail": "If you no longer have the app, you can request deletion by writing to {{email}} with the device code (or the approximate date you turned on notifications)."
   },
+  "wipe": {"title": "Delete all my data from this phone", "intro": "So that nothing of yours stays on this device: leaves the app as freshly installed. Inventory, documents, medical records, contacts, waypoints, tracks, workouts, photos, settings, downloaded maps and what the phone keeps for notifications (steps, home, scale) are deleted. If you have an account on the server, it is deleted too.", "button": "Delete all my data from this phone", "confirmText": "Everything the app has on this device is deleted. It can't be undone: if you want to keep something, make a backup first and store it off the phone.", "keepDownloads": "Keep downloads that aren't yours: country packs, books, species photos and voices (they are large and can be downloaded again online).", "documents": "Also delete the Documents/VikArg folder (automatic backups and files you exported).", "confirm": "Delete everything", "busy": "Deleting…", "serverFailed": "Your server account couldn't be deleted (offline or the server doesn't respond). Nothing was deleted.", "anyway": "Delete from the phone anyway (the server account stays: request its deletion by email with code {{id}})", "closing": "Done. The app closes: when you open it again it starts from scratch."},
   "mapPick": {
     "title": "Pick on the map",
     "open": "Pick on the map",

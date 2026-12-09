@@ -158,3 +158,54 @@ test('Ajustes: «Conexiones» no se muestra; se abre con 7 toques en la versión
   await openSection(page, 'account');
   await expect(page.getByRole('heading', { name: 'Conexiones' })).toBeVisible();
 });
+
+test('borrar todos mis datos de este teléfono: borra la cuenta del servidor y deja la app como recién instalada', async ({ page, request }) => {
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+
+  const res = await request.post(`${SERVER}/api/devices`, {
+    data: { subscription: { endpoint: 'https://push.example.com/e2e-wipe', keys: { p256dh: 'p', auth: 'a' } }, timezone: 'America/Argentina/Buenos_Aires', notifyHour: 9, language: 'es' },
+  });
+  expect(res.status()).toBe(201);
+  const { deviceId, token } = (await res.json()) as { deviceId: string; token: string };
+  const auth = { authorization: `Bearer ${token}` };
+  await page.evaluate(
+    ({ server, deviceId, token }) =>
+      new Promise<void>((resolve, reject) => {
+        localStorage.setItem('vikarg.recLocked', 'algo');
+        const open = indexedDB.open('vikarg-user');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({ key: 'notifications', value: { lastLocalNotifiedDay: null, push: { serverUrl: server, deviceId, token } } });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+        open.onerror = () => reject(open.error);
+      }),
+    { server: SERVER, deviceId, token },
+  );
+  await page.reload();
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await page.goto('/#/settings?conexiones=1');
+  await openSection(page, 'account');
+
+  await page.getByTestId('wipe-device').getByRole('button', { name: 'Borrar todos mis datos de este teléfono' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Borrar todos mis datos de este teléfono' });
+  // Con una contraseña equivocada no se borra nada.
+  await dialog.getByLabel('Contraseña de la app').fill('otra-contraseña');
+  await dialog.getByRole('button', { name: 'Borrar todo' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('La contraseña no es correcta. No se borró nada.');
+
+  await dialog.getByLabel('Contraseña de la app').fill(PASSWORD);
+  await dialog.getByRole('button', { name: 'Borrar todo' }).click();
+  // Vuelve a empezar: pide crear la bóveda, sin nada guardado.
+  await expect(page.getByRole('button', { name: 'Crear bóveda' })).toBeVisible(SLOW);
+  expect(await page.evaluate(() => localStorage.getItem('vikarg.recLocked'))).toBeNull();
+  expect((await request.put(`${SERVER}/api/devices/${deviceId}/stock`, { headers: auth, data: { places: [] } })).status()).toBe(401);
+});

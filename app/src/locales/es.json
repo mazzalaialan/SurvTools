@@ -2039,7 +2039,7 @@
       "places": "Los lugares de los avisos, redondeados a 1 km: tu última ubicación conocida, los waypoints con avisos, la huerta y los depósitos.",
       "notices": "Qué avisos ya te mandó, para no repetirlos."
     },
-    "notStored": "El resto de tus datos (inventario completo, documentos, fichas médicas, tracks) nunca sale del dispositivo y no se borra con esto. Lo que mandes para pasar a otro dispositivo se borra solo a las 24 horas.",
+    "notStored": "El resto de tus datos (inventario completo, documentos, fichas médicas, tracks) nunca sale del dispositivo y no se borra con esto (para eso está «Borrar todos mis datos de este teléfono», más abajo). Lo que mandes para pasar a otro dispositivo se borra solo a las 24 horas.",
     "device": "Este dispositivo tiene cuenta en {{server}} (código {{id}}).",
     "none": "Este dispositivo no tiene cuenta en el servidor: no hay nada para borrar.",
     "delete": "Eliminar mi cuenta y mis datos del servidor",
@@ -2053,6 +2053,7 @@
     "done": "Listo: el servidor borró tu cuenta y todos sus datos. Las notificaciones quedaron apagadas.",
     "byMail": "Si ya no tenés la app, podés pedir el borrado escribiendo a {{email}} con el código de dispositivo (o la fecha aproximada en que activaste las notificaciones)."
   },
+  "wipe": {"title": "Borrar todos mis datos de este teléfono", "intro": "Para que no quede nada tuyo en este dispositivo: deja la app como recién instalada. Se borran inventario, documentos, fichas médicas, contactos, waypoints, tracks, entrenamientos, fotos, ajustes, mapas bajados y lo que guarda el teléfono para los avisos (pasos, casa, balanza). Si tenés cuenta en el servidor, también se borra.", "button": "Borrar todos mis datos de este teléfono", "confirmText": "Se borra todo lo de la app en este dispositivo. No se puede deshacer: si querés conservar algo, hacé antes una copia de seguridad y guardala fuera del teléfono.", "keepDownloads": "Conservar lo descargado que no es tuyo: paquetes por país, libros, fotos de especies y voces (pesan mucho y se vuelven a bajar con conexión).", "documents": "Borrar también la carpeta Documentos/VikArg (las copias de seguridad automáticas y los archivos que exportaste).", "confirm": "Borrar todo", "busy": "Borrando…", "serverFailed": "No se pudo borrar tu cuenta del servidor (sin conexión o el servidor no responde). No se borró nada.", "anyway": "Borrar igual en el teléfono (la cuenta del servidor queda: pedí su borrado por mail con el código {{id}})", "closing": "Listo. La app se cierra: al abrirla de nuevo empieza de cero."},
   "mapPick": {
     "title": "Elegir en el mapa",
     "open": "Elegir en el mapa",
