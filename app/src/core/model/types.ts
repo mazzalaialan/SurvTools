@@ -283,6 +283,8 @@ export interface MedicalProfile extends BaseEntity {
   weightKg?: number | null;
   /** Altura en cm, solo personas: para el IMC en Entrenamiento > Peso. */
   heightCm?: number | null;
+  /** Sexo biológico, solo personas y solo si la persona lo carga: lo pide la fórmula de la composición corporal (Entrenamiento > Peso). */
+  sex?: 'm' | 'f' | null;
   /** "A+", "0-", etc.; vacío si no se sabe. */
   bloodType: string;
   allergies: string;
@@ -451,6 +453,8 @@ export interface WeightEntry extends BaseEntity {
   day: string;
   kg: number;
   note?: string;
+  /** Impedancia (Ω) que midió la balanza Bluetooth en esa pesada, si la midió: para la composición corporal estimada (desde 0.159). */
+  impedance?: number;
 }
 
 /** Una salida: varias actividades juntas (por ejemplo "Salida al Platita"), con sus totales, mapa y desnivel. */

@@ -17,7 +17,7 @@ const SAME_MS = 10 * 60_000;
  * escucha también con la app cerrada; al abrir esta ficha se guardan las pesadas cerca del último peso y se preguntan las demás (la
  * balanza la puede usar otra persona de la casa). Solo en la APK.
  */
-export function ScaleCard({ onSave, lastKg }: { onSave: (kg: number, day: string) => Promise<void>; lastKg: number | null }) {
+export function ScaleCard({ onSave, lastKg }: { onSave: (kg: number, day: string, impedance: number | null) => Promise<void>; lastKg: number | null }) {
   const { t, i18n } = useTranslation();
   const [listening, setListening] = useState(false);
   const [live, setLive] = useState<ScaleReading | null>(null);
@@ -58,7 +58,7 @@ export function ScaleCard({ onSave, lastKg }: { onSave: (kg: number, day: string
       const list = await drainWeighings();
       if (!list.length) return setAsk([]);
       const { auto, ask: rest } = sortWeighings(list, lastRef.current);
-      for (const w of auto) await saveRef.current(w.kg, localDay(new Date(w.at)));
+      for (const w of auto) await saveRef.current(w.kg, localDay(new Date(w.at)), w.impedance);
       if (auto.length) await drainWeighings(auto.map((w) => w.key));
       setAutoSaved((prev) => [...prev, ...auto]);
       setAsk(rest);
@@ -92,7 +92,8 @@ export function ScaleCard({ onSave, lastKg }: { onSave: (kg: number, day: string
         setLive(r);
         setRaw(hex(bytes));
         if (r.stable) {
-          setResult(r);
+          // Un anuncio estable sin impedancia después de uno con impedancia (misma pesada) no la borra.
+          setResult((prev) => (r.impedance === null && prev?.impedance != null && prev.kg === r.kg ? { ...r, impedance: prev.impedance } : r));
           setDevice(id);
         }
       });
@@ -106,7 +107,7 @@ export function ScaleCard({ onSave, lastKg }: { onSave: (kg: number, day: string
 
   async function save() {
     if (!result) return;
-    await onSave(result.kg, localDay());
+    await onSave(result.kg, localDay(), result.impedance);
     setSaved(result.kg);
     await end();
     // Con «guardar sola» prendido el lado nativo también la escuchó: se descarta esa copia para no guardarla dos veces.
@@ -132,7 +133,7 @@ export function ScaleCard({ onSave, lastKg }: { onSave: (kg: number, day: string
   }
 
   async function decide(w: ScaleWeighing, keep: boolean) {
-    if (keep) await onSave(w.kg, localDay(new Date(w.at)));
+    if (keep) await onSave(w.kg, localDay(new Date(w.at)), w.impedance);
     await drainWeighings([w.key]).catch(() => undefined);
     setAsk((list) => list.filter((x) => x.key !== w.key));
     if (keep) setAutoSaved((prev) => [...prev, w]);
