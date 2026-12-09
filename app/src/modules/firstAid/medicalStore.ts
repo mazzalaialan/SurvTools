@@ -194,3 +194,26 @@ export function ageOn(birthDate: string, today: string): number {
   const [ty, tm, td] = today.split('-').map(Number);
   return ty! - by! - (tm! < bm! || (tm === bm && td! < bd!) ? 1 : 0);
 }
+
+/** Ficha de persona vacía (la usa el formulario y, con «Yo», el Entrenamiento cuando no hay ficha propia). */
+export function emptyProfile(): MedicalProfile {
+  return newEntity<MedicalProfile>({
+    kind: 'person',
+    pet: null,
+    name: '',
+    relationship: '',
+    phone: '',
+    inContacts: true,
+    birthDate: null,
+    bloodType: '',
+    allergies: '',
+    conditions: '',
+    medications: [],
+    emergencyContact: '',
+    emergencyContacts: [],
+    doctors: [],
+    insurance: emptyInsurance(),
+    doctor: '',
+    notes: '',
+  });
+}

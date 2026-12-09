@@ -6,40 +6,17 @@ import { useDocuments } from '@/modules/documents/store';
 import { emptyContact } from '@/modules/emergency/ContactEditPage';
 import { PhoneActions } from '@/modules/emergency/parts';
 import { useContacts } from '@/modules/emergency/store';
-import { newEntity } from '@/core/model/entity';
 import type { Doctor, EmergencyContact, EmergencyContactRef, HealthInsurance, Medication, MedicalProfile, PetHealth, PetSpecies, ProfileKind } from '@/core/model/types';
 import { today } from '@/modules/inventory/domain/dates';
 import { Segmented } from '@/ui/Segmented';
 import { SinglePhoto } from '@/ui/SinglePhoto';
-import { emptyInsurance, emptyPetHealth, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
+import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
 import { COMMON_INSURERS } from './insurers';
 import { doctorLabel, medLine, phoneIn } from './medText';
 import { confirmAction } from '@/ui/confirm';
 
 const BLOOD_TYPES = ['0+', '0-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
-
-function emptyProfile(): MedicalProfile {
-  return newEntity<MedicalProfile>({
-    kind: 'person',
-    pet: null,
-    name: '',
-    relationship: '',
-    phone: '',
-    inContacts: true,
-    birthDate: null,
-    bloodType: '',
-    allergies: '',
-    conditions: '',
-    medications: [],
-    emergencyContact: '',
-    emergencyContacts: [],
-    doctors: [],
-    insurance: emptyInsurance(),
-    doctor: '',
-    notes: '',
-  });
-}
 
 export function MedicalEditPage() {
   const { id } = useParams();

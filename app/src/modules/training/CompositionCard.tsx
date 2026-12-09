@@ -24,9 +24,7 @@ export function CompositionCard({ list, me, heightCm, onSex }: { list: WeightEnt
   return (
     <section className="card stack" data-testid="composition-card">
       <h2 className="section-title" style={{ margin: 0 }}>{t('bodyComp.title')}</h2>
-      {!me ? (
-        <p className="hint" style={{ margin: 0 }}>{t('bodyComp.needProfile')}</p>
-      ) : !sex ? (
+      {!sex ? (
         <div className="stack">
           <p className="hint" style={{ margin: 0 }}>{t('bodyComp.needSex')}</p>
           <div className="row wrap">

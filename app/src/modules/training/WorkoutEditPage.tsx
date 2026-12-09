@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { noteWorkoutWeight } from './myProfile';
+import { localDay } from './weight';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import type { WorkoutKind } from '@/core/model/types';
@@ -76,6 +78,8 @@ export function WorkoutEditPage() {
       intensity: kind === 'elliptical' || kind === 'stairClimber' ? intensity : null,
       notes,
     });
+    // El peso con el que se registró va a la ficha propia (la crea si no hay), como pidió el dueño.
+    await noteWorkoutWeight(kg, localDay(new Date(when))).catch(() => undefined);
     navigate(`/training/workouts/${saved.id}`, { replace: true });
   }
 

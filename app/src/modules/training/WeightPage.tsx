@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
-import { newEntity } from '@/core/model/entity';
 import type { WeightEntry } from '@/core/model/types';
 import { useMedical } from '@/modules/firstAid/medicalStore';
 import { useTraining } from './store';
@@ -11,6 +10,7 @@ import { bmi, bmiCategory, localDay, parseKg, sortedWeights, summarize } from '.
 import { confirmAction } from '@/ui/confirm';
 import { ScaleCard } from './ScaleCard';
 import { CompositionCard } from './CompositionCard';
+import { ensureMe, saveMyHeight, saveMyWeight } from './myProfile';
 
 /** Gráfico de línea del peso a lo largo del tiempo (SVG, sin librerías). */
 function WeightChart({ list }: { list: WeightEntry[] }) {
@@ -46,7 +46,6 @@ function WeightChart({ list }: { list: WeightEntry[] }) {
 export function WeightPage() {
   const { t, i18n } = useTranslation();
   const weights = useTraining((s) => s.weights);
-  const saveWeight = useTraining((s) => s.saveWeight);
   const deleteWeight = useTraining((s) => s.deleteWeight);
   const profiles = useMedical((s) => s.profiles);
   const saveProfile = useMedical((s) => s.saveProfile);
@@ -62,7 +61,6 @@ export function WeightPage() {
   const sum = summarize(list);
   const nf = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const signed = (n: number | null) => (n === null ? '—' : `${n > 0 ? '+' : ''}${nf.format(n)} kg`);
-  const latest = list.at(-1);
   const kgNow = sum.current ?? me?.weightKg ?? null;
   const imc = bmi(kgNow, heightCm);
   // La categoría de la OMS es para adultos: con menos de 18 años solo se muestra el número.
@@ -71,8 +69,9 @@ export function WeightPage() {
   async function saveHeight() {
     const cm = Number(heightText.replace(',', '.'));
     if (!Number.isFinite(cm) || cm < 50 || cm > 250) return;
-    if (me) await saveProfile({ ...me, heightCm: Math.round(cm) });
-    else await updateSettings({ heightCm: Math.round(cm) });
+    // A la ficha propia (si no hay, se crea una genérica «Yo»), y también a los ajustes, que usan el resumen del día sin ficha.
+    await saveMyHeight(Math.round(cm));
+    await updateSettings({ heightCm: Math.round(cm) });
     setHeightText('');
   }
 
@@ -89,10 +88,7 @@ export function WeightPage() {
   }
 
   async function saveKg(kg: number, day: string, impedance: number | null = null) {
-    await saveWeight(newEntity<WeightEntry>(impedance === null ? { day, kg } : { day, kg, impedance }));
-    // La ficha médica toma el peso más reciente (no el de un registro viejo cargado después).
-    const newest = sortedWeights([...weights.values(), { day } as WeightEntry]).at(-1)!.day === day && (!latest || day >= latest.day);
-    if (me && newest) await saveProfile({ ...me, weightKg: kg });
+    await saveMyWeight(kg, day, impedance);
   }
 
   return (
@@ -162,7 +158,7 @@ export function WeightPage() {
       </section>
       {/* Balanza Xiaomi por Bluetooth: la pesada estable se guarda con un decimal, como la carga a mano (etapa 2: también las que se escucharon con la app cerrada, con su día). */}
       <ScaleCard onSave={(kg, d, imp) => saveKg(Math.round(kg * 10) / 10, d, imp)} lastKg={kgNow} />
-      <CompositionCard list={list} me={me} heightCm={heightCm ?? null} onSex={(sex) => (me ? saveProfile({ ...me, sex }) : Promise.resolve())} />
+      <CompositionCard list={list} me={me} heightCm={heightCm ?? null} onSex={async (sex) => { const m = await ensureMe(); await saveProfile({ ...m, sex }); }} />
       <form className="card stack" onSubmit={(e) => void add(e)}>
         <h2 className="section-title" style={{ margin: 0 }}>{t('weight.add')}</h2>
         <div className="row wrap">
