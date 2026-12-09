@@ -1,4 +1,4 @@
-import { distanceMeters } from '@/core/geo/geo';
+import { bearingDeg, distanceMeters } from '@/core/geo/geo';
 import { smoothElevations, type TrackPoint } from './gpx';
 
 /**
@@ -151,4 +151,29 @@ export function playedLines(tl: Timeline, pos: TimelinePosition): [number, numbe
   if (!pos.inGap) cur.push([pos.lon, pos.lat]);
   if (cur.length > 1) lines.push(cur);
   return lines;
+}
+
+/**
+ * Rumbo hacia donde se iba en ese momento: de la marca al punto del recorrido unos `aheadM` metros más adelante (no al punto siguiente, que con
+ * el ruido del GPS haría temblar la cámara de la vista desde atrás). Cerca del final, el de los últimos metros. null si no se movió.
+ */
+export function bearingAhead(tl: Timeline, pos: TimelinePosition, aheadM = 40): number | null {
+  const at = (d: number) => {
+    let lo = 0;
+    let hi = tl.points.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (tl.points[mid]!.d <= d) lo = mid;
+      else hi = mid;
+    }
+    const a = tl.points[lo]!;
+    const b = tl.points[hi]!;
+    const f = b.d > a.d ? Math.max(0, Math.min(1, (d - a.d) / (b.d - a.d))) : 0;
+    return { lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f };
+  };
+  const total = tl.points.at(-1)!.d;
+  const from = pos.d + aheadM <= total ? { lat: pos.lat, lon: pos.lon } : at(Math.max(0, total - aheadM));
+  const to = pos.d + aheadM <= total ? at(pos.d + aheadM) : at(total);
+  if (distanceMeters(from, to) < 3) return null;
+  return bearingDeg(from, to);
 }

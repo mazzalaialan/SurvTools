@@ -730,14 +730,30 @@ test('línea de tiempo: en el mapa, deslizar o reproducir mueve la marca sobre e
   await expect(bar).not.toContainText('se recorre por distancia');
 
   // Reproducir a ×60: avanza solo hasta el final y se detiene.
-  await page.getByTestId('timeline-speed-60').click();
+  // La velocidad va cambiando al tocarla: ×30 → ×60.
+  await page.getByTestId('timeline-speed').click();
+  await expect(page.getByTestId('timeline-speed')).toHaveText('×60');
   await page.getByTestId('timeline-play').click();
   await expect(readout).toContainText('10:00 desde el inicio', { timeout: 15_000 });
   await expect(page.getByTestId('timeline-play')).toHaveAttribute('aria-label', 'Reproducir');
 
-  // Se cierra (la marca se va) y se vuelve a abrir.
+  // Desde atrás: la cámara se inclina detrás de la marca y mira hacia donde se iba (al norte); al volver al completo, plano y al norte.
+  await slide(Date.parse('2026-12-08T10:03:00Z') / 1000);
+  await page.getByTestId('timeline-mode-chase').click();
+  await expect(map).toHaveAttribute('data-timeline-mode', 'chase');
+  await expect(map).toHaveAttribute('data-pitch', '60');
+  await slide(Date.parse('2026-12-08T10:04:00Z') / 1000);
+  await expect(map).toHaveAttribute('data-timeline', '-58.50000,-34.49600');
+  await page.getByTestId('timeline-mode-full').click();
+  await expect(map).toHaveAttribute('data-pitch', '0');
+  // Se puede dejar desde atrás y cerrar: el mapa también vuelve a plano.
+  await page.getByTestId('timeline-mode-chase').click();
+  await expect(map).toHaveAttribute('data-pitch', '60');
+
+  // Se cierra (la marca se va y el mapa queda plano) y se vuelve a abrir.
   await page.getByTestId('timeline-close').click();
   await expect(map).toHaveAttribute('data-timeline', '');
+  await expect(map).toHaveAttribute('data-pitch', '0');
   await page.getByTestId('timeline-open').click();
   await expect(bar).toBeVisible();
 });

@@ -9,6 +9,12 @@ export interface TimelineCursor {
   at: [number, number];
   /** Lo ya recorrido hasta ahí, por tramo, en [lon, lat]. */
   played: [number, number][][];
+  /** `full`: el recorrido entero y el mapa quieto; `chase`: la cámara va detrás de la marca, inclinada, como el GPS del auto. */
+  mode: 'full' | 'chase';
+  /** Hacia dónde se iba (grados, ya suavizado), para girar la cámara en `chase`. */
+  bearing: number | null;
+  /** Alto (px) de la barra de la línea de tiempo sobre el mapa: la cámara desde atrás deja la marca en lo que queda libre. */
+  inset: number;
 }
 
 export const useTimelineCursor = create<{ cursor: TimelineCursor | null }>(() => ({ cursor: null }));

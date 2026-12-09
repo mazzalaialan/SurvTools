@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TrackPoint } from './gpx';
-import { buildTimeline, heartAt, playedLines, positionAt, speedAt } from './timeline';
+import { bearingAhead, buildTimeline, heartAt, playedLines, positionAt, speedAt } from './timeline';
 
 /** Un punto cada 10 s y ~11 m hacia el norte. */
 const north = (n: number, t0 = 1_000_000, lat0 = -34.5): TrackPoint[] => Array.from({ length: n }, (_, i) => [lat0 + i * 0.0001, -58.5, 20, t0 + i * 10] as TrackPoint);
@@ -51,6 +51,20 @@ describe('línea de tiempo del recorrido', () => {
     expect(heartAt(heart, 160)).toBeNull();
     expect(heartAt(heart, null)).toBeNull();
     expect(heartAt([], 100)).toBeNull();
+  });
+
+  it('el rumbo de la vista desde atrás mira unos metros adelante: hacia el norte, y al final el de los últimos metros', () => {
+    const tl = buildTimeline([{ segments: [north(11)] }])!;
+    expect(bearingAhead(tl, positionAt(tl, 1_000_020))!).toBeCloseTo(0, 0);
+    expect(bearingAhead(tl, positionAt(tl, 1_000_100))!).toBeCloseTo(0, 0);
+    // Vuelta en U: a la ida mira al norte, a la vuelta al sur.
+    const back = north(6).map(([la, lo, e, t]) => [la, lo, e, t] as TrackPoint);
+    const uturn = [...back, ...back.slice(0, 5).reverse().map(([la, lo, e], i) => [la, lo, e, 1_000_060 + i * 10] as TrackPoint)];
+    const tu = buildTimeline([{ segments: [uturn] }])!;
+    expect(Math.abs(bearingAhead(tu, positionAt(tu, 1_000_090))! - 180)).toBeLessThan(1);
+    // Quieto: sin rumbo.
+    const still = buildTimeline([{ segments: [[[-34.5, -58.5, 1, 1], [-34.5, -58.5, 1, 100]]] }])!;
+    expect(bearingAhead(still, positionAt(still, 50))).toBeNull();
   });
 
   it('sin puntos suficientes no hay línea de tiempo', () => {

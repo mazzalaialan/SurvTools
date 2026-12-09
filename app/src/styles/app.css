@@ -8873,3 +8873,8 @@ li.small .muted {
   bottom: 30px;
   z-index: 3;
 }
+
+.track-timeline-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}

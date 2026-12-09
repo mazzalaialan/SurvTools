@@ -124,6 +124,11 @@ export interface MapTrack {
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
+/** Vista desde atrás de la línea de tiempo: inclinación, zoom mínimo y qué parte del alto queda arriba de la marca (para ver lo que viene). */
+const CHASE_PITCH = 60;
+const CHASE_ZOOM = 16.5;
+const CHASE_LOW = 0.35;
+
 /** La marca de la línea de tiempo y lo recorrido hasta ahí (ver tracks/timeline.ts). */
 function timelineData(c: TimelineCursor | null): Record<'timeline-played' | 'timeline-cursor', FeatureCollection> {
   return {
@@ -504,24 +509,22 @@ export function MapView(props: Props) {
   /** Inclinación a la que se está yendo al pasar a 3D o a plano (el seguimiento la respeta). */
   const pendingPitch = useRef<number | null>(null);
 
-  /** Relieve, inclinación permitida y la inclinación actual según 3D o plano. */
+  /**
+   * Relieve e inclinación según 3D o plano. La inclinación con dos dedos queda habilitada siempre (decisión del dueño del 2026-12-08, para la vista
+   * desde atrás de la línea de tiempo): «3D» prende el relieve y se inclina; «plano» lo saca y endereza el mapa.
+   */
   function syncTerrain(m: MlMap) {
     const on = latest.current.layers.terrain3d;
     m.setTerrain(on ? TERRAIN : null);
     // El relieve ya está puesto (o sacado): no depende de que termine la animación de inclinación,
     // que el seguimiento de posición puede cortar.
     container.current?.setAttribute('data-terrain', on ? 'on' : 'off');
-    if (on) m.setMaxPitch(MAX_PITCH_3D);
     const target = on ? (m.getPitch() > 0 ? m.getPitch() : PITCH_3D) : 0;
-    if (m.getPitch() === target) {
-      if (!on) m.setMaxPitch(0);
-      return;
-    }
+    if (m.getPitch() === target) return;
     pendingPitch.current = target;
     m.easeTo({ pitch: target, duration: 500 });
     m.once('moveend', () => {
       pendingPitch.current = null;
-      if (!latest.current.layers.terrain3d) m.setMaxPitch(0);
     });
   }
 
@@ -536,7 +539,7 @@ export function MapView(props: Props) {
       attributionControl: { compact: true },
       maxZoom: 17,
       pitch: props.layers.terrain3d ? PITCH_3D : 0,
-      maxPitch: props.layers.terrain3d ? MAX_PITCH_3D : 0,
+      maxPitch: MAX_PITCH_3D,
     });
     map.current = m;
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -730,7 +733,10 @@ export function MapView(props: Props) {
     });
   }, [props.follow, props.here, props.heading]);
 
-  // Línea de tiempo: la marca se mueve sin volver a dibujar la pantalla; si sale de la vista, el mapa la sigue.
+  // Línea de tiempo: la marca se mueve sin volver a dibujar la pantalla. En el modo completo, si sale de la vista el mapa la sigue; desde atrás,
+  // la cámara va detrás de la marca (inclinada, girada hacia donde se iba y con la marca abajo, para ver lo que viene). Al salir, vuelve al norte
+  // y a la inclinación de siempre (la del 3D o plano).
+  const timelineMode = useRef<'full' | 'chase' | null>(null);
   useEffect(
     () =>
       useTimelineCursor.subscribe(({ cursor }) => {
@@ -738,6 +744,23 @@ export function MapView(props: Props) {
         if (!m || !styleReady.current) return;
         for (const [id, fc] of Object.entries(timelineData(cursor))) (m.getSource(id) as GeoJSONSource | undefined)?.setData(fc);
         container.current?.setAttribute('data-timeline', cursor ? cursor.at.map((v) => v.toFixed(5)).join(',') : '');
+        container.current?.setAttribute('data-timeline-mode', cursor?.mode ?? '');
+        const was = timelineMode.current;
+        const mode = cursor?.mode ?? null;
+        timelineMode.current = mode;
+        if (cursor && mode === 'chase') {
+          const bearing = cursor.bearing ?? m.getBearing();
+          // Lo que tapa la barra no cuenta; de lo que queda, la marca va abajo (con `CHASE_LOW` del alto libre arriba de más).
+          const free = Math.max(80, m.getContainer().clientHeight - cursor.inset);
+          const padding = { top: free * CHASE_LOW, bottom: cursor.inset, left: 0, right: 0 };
+          if (was !== 'chase') m.easeTo({ center: cursor.at, bearing, pitch: Math.max(m.getPitch(), CHASE_PITCH), zoom: Math.max(m.getZoom(), CHASE_ZOOM), padding, duration: 700, essential: true });
+          else if (!m.isMoving()) m.jumpTo({ center: cursor.at, bearing, padding });
+          return;
+        }
+        if (was === 'chase') {
+          m.easeTo({ bearing: 0, pitch: latest.current.layers.terrain3d ? PITCH_3D : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, ...(cursor ? { center: cursor.at } : {}), duration: 700, essential: true });
+          return;
+        }
         if (cursor && !m.isMoving() && !m.getBounds().contains(cursor.at)) m.easeTo({ center: cursor.at, duration: 400, essential: true });
       }),
     [],
