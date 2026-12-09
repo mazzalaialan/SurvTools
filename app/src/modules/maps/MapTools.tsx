@@ -195,7 +195,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
                 </p>
                 <Profile profile={summary.profile} />
                 <p className="hint" style={{ margin: 0 }}>
-                  {t('mapTools.demNote')}
+                  {t(summary.ground ? 'mapTools.groundNote' : 'mapTools.demNote')}
                 </p>
               </>
             ) : (

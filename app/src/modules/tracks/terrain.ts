@@ -1,7 +1,5 @@
-import { elevationAt, type HeightLoader } from '@/modules/maps/measure';
-import { decodeTerrarium } from '@/modules/maps/slope';
-import { fetchTile, serverTerrain, type ServerArchive } from '@/modules/maps/sources';
-import { fill, MAP_CACHE, TERRAIN_TILE, TERRAIN_ZOOM } from '@/modules/maps/tiles';
+import { elevationAt, groundTile, type HeightLoader } from '@/modules/maps/measure';
+import { serverTerrain, type ServerArchive } from '@/modules/maps/sources';
 import type { TrackPoint } from './gpx';
 
 /**
@@ -19,20 +17,13 @@ export interface TerrainDeps {
   load: HeightLoader;
 }
 
-/** Tesela del suelo: la de las zonas descargadas o la del servidor. null si ahí no hay datos; tira un error si no se pudo bajar. */
-async function terrainTile(x: number, y: number): Promise<Float32Array | null> {
-  const hit = typeof caches === 'undefined' ? undefined : await (await caches.open(MAP_CACHE)).match(fill(TERRAIN_TILE, TERRAIN_ZOOM, x, y));
-  const png = hit ? await hit.arrayBuffer() : (await fetchTile('terrain', TERRAIN_ZOOM, x, y, { allowPublic: false })).data;
-  return png && png.byteLength > 0 ? decodeTerrarium(png) : null;
-}
-
 const defaultDeps = (): TerrainDeps => {
   const memo = new Map<string, Promise<Float32Array | null>>();
   return {
     archive: serverTerrain,
     load: (x, y) => {
       const key = `${x}/${y}`;
-      if (!memo.has(key)) memo.set(key, terrainTile(x, y));
+      if (!memo.has(key)) memo.set(key, groundTile(x, y));
       return memo.get(key)!;
     },
   };

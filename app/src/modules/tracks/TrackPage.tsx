@@ -23,6 +23,7 @@ import { formatDuration } from './Recording';
 import { useTraining } from '@/modules/training/store';
 import { DriveStats } from './DriveStats';
 import { stepSummary } from './steps';
+import { recalcWithGround, takesGround, withFileElevation } from './elevationFix';
 import { useTracks } from './store';
 import { confirmAction } from '@/ui/confirm';
 
@@ -215,6 +216,7 @@ function TrackDetail({ track }: { track: Track }) {
           )}
         </dl>
         {track.ascentSource === 'terrain' && <p className="hint" data-testid="track-ascent-terrain">{t('tracks.ascentTerrain')}</p>}
+        <GroundChoice track={track} />
         {track.drive && <DriveStats track={track} />}
         <ElevationProfile track={track} />
         <HeightWarning track={track} />
@@ -341,6 +343,48 @@ function TrackDetail({ track }: { track: Track }) {
         </div>
       )}
       {printing && <PrintTopoDialog input={trackSheetInput(track)} onClose={() => setPrinting(false)} />}
+    </div>
+  );
+}
+
+/**
+ * Un recorrido importado que trae altura (barómetro, Wikiloc) la respeta; acá se puede pasar a la altura del suelo (pendiente 27, etapa C2) y volver.
+ * Los grabados y los que no traen altura ya la toman solos (ver `takesGround`).
+ */
+function GroundChoice({ track }: { track: Track }) {
+  const { t } = useTranslation();
+  const saveTrack = useTracks((s) => s.saveTrack);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<'retry' | 'none' | null>(null);
+  if (track.recorded || track.recording || takesGround(track)) return null;
+  const onGround = track.ascentSource === 'terrain' && !!track.fileElevation;
+  async function toGround() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await recalcWithGround(track);
+      if ('error' in r) setError(r.error);
+      else await saveTrack(r.track);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="stack" style={{ gap: 4 }}>
+      {onGround ? (
+        <button type="button" className="btn" data-testid="track-file-elevation" onClick={() => void saveTrack(withFileElevation(track))}>
+          {t('tracks.fileElevation')}
+        </button>
+      ) : (
+        <button type="button" className="btn" data-testid="track-recalc-ground" disabled={busy} onClick={() => void toGround()}>
+          {t(busy ? 'tracks.recalcGroundBusy' : 'tracks.recalcGround')}
+        </button>
+      )}
+      {error && (
+        <p className="hint" role="status" style={{ margin: 0 }}>
+          {t(error === 'none' ? 'tracks.recalcGroundNone' : 'tracks.recalcGroundRetry')}
+        </p>
+      )}
     </div>
   );
 }

@@ -659,6 +659,8 @@ export interface Track extends BaseEntity {
    * `segments` (se editó el recorrido), se ignora y vuelve la del GPS.
    */
   ground?: number[][];
+  /** Desnivel y alturas que traía el archivo, guardados al pasarlo a la altura del suelo con «Recalcular con el suelo» (para poder volver). */
+  fileElevation?: { ascentM: number; descentM: number; minEle: number | null; maxEle: number | null };
   /** Tiempo grabando, sin contar las pausas. */
   durationS?: number;
   /** Mientras se graba: clave privada para leer los puntos grabados con la app bloqueada (ver tracks/lockedBuffer). */

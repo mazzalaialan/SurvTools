@@ -41,7 +41,10 @@ export function trackFromRoute(route: Route, existing?: Track): Track {
   const line = route.line ?? [];
   const segments: Track['segments'] = [line.map((p) => [p.lat, p.lon, null])];
   const base = existing ?? newEntity<Track>({ name: route.name, desc: '', source: 'Ruta', link: null, segments, waypoints: [], distanceM: 0, ascentM: 0, descentM: 0, minEle: null, maxEle: null, notes: '', routeId: route.id });
-  return { ...base, name: route.name, segments, distanceM: Math.round(lineLength(line)), routeId: route.id };
+  // Si la ruta cambió, la altura del suelo ya no corresponde: se saca y se vuelve a calcular (ver tracks/elevationFix, `takesGround`).
+  const same = JSON.stringify(base.segments) === JSON.stringify(segments);
+  const { ground: _g, elevationV: _v, ascentSource: _s, ...rest } = base;
+  return { ...(same ? base : { ...rest, ascentM: 0, descentM: 0, minEle: null, maxEle: null }), name: route.name, segments, distanceM: Math.round(lineLength(line)), routeId: route.id };
 }
 
 export const routeTrackId = (route: Route, tracks: Iterable<Track>): Id | undefined => [...tracks].find((t) => t.routeId === route.id)?.id;

@@ -1,4 +1,5 @@
 import type { Track } from '@/core/model/types';
+import { displayHeights, ELEVATION_THRESHOLD_M, groundFits } from './gpx';
 
 /**
  * Seguir un track en vivo: dónde estoy respecto del recorrido (encima o
@@ -43,21 +44,42 @@ export const ARRIVAL_M = 30;
 
 const M_PER_DEG = 111_320;
 
-export function prepareFollow(track: Pick<Track, 'segments' | 'waypoints'>, reversed = false): FollowLine {
-  const pts = track.segments.flat();
+/** Con la altura del suelo, un cambio cuenta recién al pasar este escalón (el mismo de `terrainClimb`: el modelo tiene ondas chicas que no se suben). */
+const GROUND_STEP_M = 2;
+
+/**
+ * El recorrido listo para seguir. La altura es la del suelo guardada en el recorrido si la tiene (`Track.ground`, alisada como en el perfil;
+ * pendiente 27, etapa C2: así un GPX o una ruta sin altura también tienen el desnivel que falta y el tiempo estimado con la subida); si no,
+ * la del archivo tal cual (barómetro, Wikiloc), salvo en uno grabado con la app, que va alisada.
+ */
+export function prepareFollow(track: Pick<Track, 'segments' | 'waypoints' | 'ground'> & { recorded?: boolean }, reversed = false): FollowLine {
+  const ground = groundFits(track.segments, track.ground);
+  // Uno grabado sin el suelo (fuera de su zona): la del GPS del teléfono, alisada y con el escalón del desnivel. Cruda, en la barranca de los
+  // recorridos del Motorola sumaba 823 m de subida (el suelo da 194) y el tiempo estimado se duplicaba.
+  const smoothed = ground || track.recorded ? displayHeights(track.segments, track.ground).heights.flat() : null;
+  const pts = track.segments.flat().map(([lat, lon, ele], i): [number, number, number | null] => [lat, lon, smoothed ? smoothed[i]! : ele]);
   if (reversed) pts.reverse();
+  const step = ground ? GROUND_STEP_M : track.recorded ? ELEVATION_THRESHOLD_M : 0;
   const line: FollowLine = { lat: [], lon: [], ele: [], along: [], up: [], down: [], totalM: 0, waypoints: [] };
   let along = 0;
   let up = 0;
   let down = 0;
+  /** Altura desde la que se cuenta el próximo cambio (con el escalón; sin escalón es la del punto anterior). */
+  let ref: number | null = null;
   pts.forEach(([lat, lon, ele], i) => {
     if (i > 0) {
-      const [plat, plon, pele] = pts[i - 1]!;
+      const [plat, plon] = pts[i - 1]!;
       const k = Math.cos((lat * Math.PI) / 180);
       along += Math.hypot((lat - plat) * M_PER_DEG, (lon - plon) * M_PER_DEG * k);
-      if (ele !== null && pele !== null) {
-        if (ele > pele) up += ele - pele;
-        else down += pele - ele;
+    }
+    if (ele !== null) {
+      if (ref === null || pts[i - 1]?.[2] === null) ref = ele;
+      else if (ele - ref > step || (step === 0 && ele > ref)) {
+        up += ele - ref;
+        ref = ele;
+      } else if (ref - ele > step || (step === 0 && ele < ref)) {
+        down += ref - ele;
+        ref = ele;
       }
     }
     line.lat.push(lat);

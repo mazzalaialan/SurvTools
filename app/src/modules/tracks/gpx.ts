@@ -104,7 +104,7 @@ export function parseGpx(text: string, fileName = ''): ParsedTrack {
 }
 
 /** Cambio mínimo de altura (m) que cuenta como subida o bajada, ya con la altura alisada. */
-const ELEVATION_THRESHOLD_M = 5;
+export const ELEVATION_THRESHOLD_M = 5;
 /** La altura de cada punto se alisa con la media recortada de los puntos a esta distancia (m) hacia cada lado a lo largo del recorrido (calibrado con una caminata real: ver `smoothElevations`). */
 const ELEVATION_SMOOTH_HALF_M = 100;
 

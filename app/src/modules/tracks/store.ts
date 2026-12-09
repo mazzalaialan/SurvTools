@@ -34,6 +34,8 @@ export const useTracks = create<TracksState>((set, get) => ({
     const saved = touch(t);
     await repos.tracks.put(saved);
     set({ tracks: new Map(get().tracks).set(saved.id, saved) });
+    // Un recorrido nuevo o cambiado que necesita la altura del suelo (un GPX sin altura, una ruta, un sendero) la busca enseguida.
+    void import('./elevationFix').then((m) => (m.needsElevationFix(saved) ? m.migrateElevation() : undefined)).catch(() => undefined);
   },
 
   async deleteTrack(id) {

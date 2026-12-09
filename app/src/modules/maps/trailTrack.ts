@@ -28,5 +28,7 @@ export async function trackFromTrail(f: Feature<MultiLineString, TrailProps>, un
   const base =
     existing ??
     newEntity<Track>({ name: '', desc: '', source: 'OpenStreetMap', link: null, segments, waypoints: [], distanceM: 0, ascentM: 0, descentM: 0, minEle: null, maxEle: null, notes: '' });
-  return { track: { ...base, name: f.properties.n ?? unnamed, source: 'OpenStreetMap', link: osmLink(f.properties.id), segments, ...trackStats(segments) }, leftOutKm: Math.round((totalM - routeM) / 100) / 10 };
+  // Las alturas se rehicieron con el relieve del mapa: la del suelo se vuelve a calcular sola (ver tracks/elevationFix, `takesGround`).
+  const { ground: _g, elevationV: _v, ascentSource: _s, ...rest } = base;
+  return { track: { ...rest, name: f.properties.n ?? unnamed, source: 'OpenStreetMap', link: osmLink(f.properties.id), segments, ...trackStats(segments) }, leftOutKm: Math.round((totalM - routeM) / 100) / 10 };
 }

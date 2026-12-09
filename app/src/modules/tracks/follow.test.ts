@@ -33,6 +33,21 @@ describe('seguir un track', () => {
     expect(line.waypoints.map((w) => w.name)).toEqual(['Esquina', 'Arroyo']);
   });
 
+  it('con la altura del suelo guardada, el desnivel sale de ahí (un GPX sin altura también tiene subida y tiempo estimado)', () => {
+    const noEle = track.segments.map((s) => s.map(([la, lo]) => [la, lo, null] as [number, number, number | null]));
+    expect(prepareFollow({ ...track, segments: noEle }).up.at(-1)).toBe(0);
+    const ground = [[500, 600], [600, 580]];
+    const g = prepareFollow({ ...track, segments: noEle, ground });
+    expect(g.up.at(-1)).toBe(100);
+    expect(g.down.at(-1)).toBe(20);
+    expect(prepareFollow({ ...track, segments: noEle, ground }, true).up.at(-1)).toBe(20); // al revés
+    expect(prepareFollow({ ...track, ground: [[1, 2]] }).up.at(-1)).toBe(200); // no corresponde: la del archivo
+    // Grabado con la app y sin suelo: la altura del GPS alisada, con el escalón de 5 m (el ruido de ±3 m casi no suma).
+    const noisy = [Array.from({ length: 40 }, (_, i) => [lat0 + (i * dLat) / 40, lon0, 20 + (i % 2 ? 3 : -3)] as [number, number, number | null])];
+    expect(prepareFollow({ segments: noisy, waypoints: [] }).up.at(-1)).toBeGreaterThan(100);
+    expect(prepareFollow({ segments: noisy, waypoints: [], recorded: true }).up.at(-1)!).toBeLessThan(10);
+  });
+
   it('encima del track: cuánto recorrí, cuánto falta y el próximo punto', () => {
     const s = followState(line, lat0 + dLat / 2, lon0);
     expect(s.offTrackM).toBeLessThan(1);

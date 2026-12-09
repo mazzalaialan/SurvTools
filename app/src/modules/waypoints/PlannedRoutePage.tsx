@@ -80,7 +80,7 @@ export function PlannedRoutePage({ route }: { route: Route }) {
           <>
             <p style={{ margin: 0 }} data-testid="planned-climb">{t('mapTools.climb', { up: alt(summary.ascent), down: alt(summary.descent!) })}</p>
             <Profile profile={summary.profile} />
-            <p className="hint" style={{ margin: 0 }}>{t('mapTools.demNote')}</p>
+            <p className="hint" style={{ margin: 0 }}>{t(summary.ground ? 'mapTools.groundNote' : 'mapTools.demNote')}</p>
           </>
         ) : (
           summary && <p className="hint" style={{ margin: 0 }}>{t('mapTools.noDem')}</p>

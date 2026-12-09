@@ -37,5 +37,12 @@ describe('rutas planificadas', () => {
     expect(second.id).toBe(first.id);
     expect(second.name).toBe('Platita 2');
     expect(second.segments[0]).toHaveLength(2);
+    // Con la altura del suelo ya calculada: si la ruta no cambió se conserva; si cambió, se saca para volver a calcularla.
+    const withGround = { ...second, ground: [[10, 20]], elevationV: 7, ascentSource: 'terrain' as const, ascentM: 10 };
+    expect(trackFromRoute({ ...route, name: 'Platita 2', line: line.slice(0, 2) }, withGround)).toMatchObject({ ground: [[10, 20]], ascentM: 10 });
+    const moved = trackFromRoute(route, withGround);
+    expect(moved.ground).toBeUndefined();
+    expect(moved.elevationV).toBeUndefined();
+    expect(moved.ascentM).toBe(0);
   });
 });

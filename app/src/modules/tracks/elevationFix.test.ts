@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Track } from '@/core/model/types';
-import { ELEVATION_V, needsElevationFix, withFixedElevation } from './elevationFix';
+import { ELEVATION_V, needsElevationFix, recalcWithGround, withFileElevation, withFixedElevation } from './elevationFix';
 import type { TrackPoint } from './gpx';
 
 // Las actividades de Entrenamiento están en la bóveda (cifrada): para los reintentos alcanza con que no haya ninguna.
@@ -28,7 +28,29 @@ describe('desnivel de los recorridos ya grabados', () => {
     expect(needsElevationFix(track({}))).toBe(true);
     expect(needsElevationFix(track({ elevationV: ELEVATION_V }))).toBe(false);
     expect(needsElevationFix(track({ recording: true }))).toBe(false);
-    expect(needsElevationFix(track({ recorded: false }))).toBe(false); // un GPX importado
+    const withHeights: TrackPoint[][] = [[[-34.6, -58.4, 1500], [-34.61, -58.4, 1600]]];
+    const noHeights: TrackPoint[][] = [[[-34.6, -58.4, null], [-34.61, -58.4, null]]];
+    expect(needsElevationFix(track({ recorded: false, segments: withHeights }))).toBe(false); // un GPX con altura: se respeta
+    expect(needsElevationFix(track({ recorded: false, segments: noHeights }))).toBe(true); // sin altura: toma el suelo
+    expect(needsElevationFix(track({ recorded: false, segments: noHeights, elevationV: ELEVATION_V }))).toBe(false);
+    expect(needsElevationFix(track({ recorded: false, segments: withHeights, source: 'OpenStreetMap' }))).toBe(true); // sendero: altura del relieve del mapa
+  });
+
+  it('«Recalcular con el suelo» guarda el desnivel del archivo y se puede volver a él', async () => {
+    const seg: TrackPoint[] = Array.from({ length: 20 }, (_, i) => [-34.6 - i * 0.0005, -58.4, 100 + i * 3] as TrackPoint);
+    const t = track({ recorded: false, segments: [seg], ascentM: 57, descentM: 0, minEle: 100, maxEle: 157 });
+    const archive = { minZoom: 12, maxZoom: 12, bounds: [-81.5, -56, -40, 0] as [number, number, number, number], updatedAt: '' };
+    const flat = { archive: async () => archive, load: async () => new Float32Array(256 * 256).fill(20) };
+    const r = await recalcWithGround(t, flat);
+    if (!('track' in r)) throw new Error('sin suelo');
+    expect(r.track).toMatchObject({ ascentSource: 'terrain', ascentM: 0, fileElevation: { ascentM: 57, maxEle: 157 } });
+    expect(r.track.maxEle).toBeCloseTo(20, 5);
+    const back = withFileElevation(r.track);
+    expect(back).toMatchObject({ ascentM: 57, minEle: 100, maxEle: 157 });
+    expect(back.ground).toBeUndefined();
+    expect(back.ascentSource).toBeUndefined();
+    expect(await recalcWithGround(t, { ...flat, archive: async () => null })).toEqual({ error: 'retry' });
+    expect(await recalcWithGround(t, { ...flat, load: async () => null })).toEqual({ error: 'none' });
   });
 
   it('un recorrido llano con la altura ruidosa pasa de cientos de metros a casi nada, con altura mínima y máxima alisadas, y queda marcado', () => {

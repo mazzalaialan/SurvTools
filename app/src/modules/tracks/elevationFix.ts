@@ -14,8 +14,35 @@ import { trackTerrain, type TerrainDeps, type TerrainResult } from './terrain';
  */
 export const ELEVATION_V = 7;
 
-/** ¿Hay que recalcular el desnivel de este recorrido? Solo los grabados con la app (con el GPS del celular, que es el ruidoso) y todavía con el cálculo viejo. */
-export const needsElevationFix = (t: Track): boolean => t.recorded === true && !t.recording && t.elevationV !== ELEVATION_V;
+/**
+ * ¿Este recorrido no grabado toma la altura del suelo solo (pendiente 27, etapa C2)? Los que no traen ninguna altura (muchos GPX, KML y las rutas
+ * planificadas) y los senderos de OpenStreetMap (su altura sale del relieve del mapa, que es la superficie con árboles y techos). Los que traen
+ * altura del archivo (barómetro, Wikiloc) se respetan: la ficha ofrece «Recalcular con el suelo».
+ */
+export const takesGround = (t: Track): boolean => t.recorded !== true && (t.source === 'OpenStreetMap' || t.segments.every((s) => s.every((p) => p[2] === null)));
+
+/**
+ * ¿Hay que recalcular el desnivel de este recorrido? Los grabados con la app (con el GPS del celular, que es el ruidoso) y los que toman el suelo
+ * solos (`takesGround`), todavía con el cálculo viejo.
+ */
+export const needsElevationFix = (t: Track): boolean => !t.recording && t.elevationV !== ELEVATION_V && (t.recorded === true || takesGround(t));
+
+/**
+ * «Recalcular con el suelo» en un recorrido importado con altura: con el suelo, guarda el desnivel del archivo para poder volver (`withFileElevation`).
+ * Devuelve null si no se pudo (`retry`: sin red o sin servidor) o si no hay suelo para ese lugar (`none`).
+ */
+export async function recalcWithGround(t: Track, deps?: TerrainDeps): Promise<{ track: Track } | { error: 'retry' | 'none' }> {
+  const terrain = await trackTerrain(t.segments, deps);
+  if (terrain.status !== 'ok') return { error: terrain.status };
+  const fileElevation = t.fileElevation ?? { ascentM: t.ascentM, descentM: t.descentM, minEle: t.minEle, maxEle: t.maxEle };
+  return { track: { ...withFixedElevation(t, terrain), fileElevation } };
+}
+
+/** Vuelve a la altura que traía el archivo (deshace `recalcWithGround`). */
+export function withFileElevation(t: Track): Track {
+  const { ground: _g, fileElevation, ascentSource: _s, elevationV: _v, ...rest } = t;
+  return fileElevation ? { ...rest, ...fileElevation } : t;
+}
 
 /**
  * El recorrido con el desnivel recalculado a partir de sus puntos guardados. Con la altura del suelo (`ok`), el desnivel, la altura mínima y la máxima

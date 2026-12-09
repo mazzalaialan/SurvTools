@@ -1,6 +1,7 @@
 import { bearingDeg, distanceMeters, type LatLon } from '@/core/geo/geo';
 import { decodeTerrarium, SLOPE_TILE } from './slope';
-import { DEM_MAX_ZOOM, mapTile } from './tiles';
+import { fetchTile } from './sources';
+import { DEM_MAX_ZOOM, fill, MAP_CACHE, mapTile, TERRAIN_TILE, TERRAIN_ZOOM } from './tiles';
 
 /**
  * Herramientas del mapa: medir una distancia o un recorrido (con desnivel, de
@@ -22,6 +23,30 @@ const defaultLoader: HeightLoader = (x, y) => {
     hit.then((h) => h ?? cache.delete(key));
     cache.set(key, hit);
     while (cache.size > 32) cache.delete(cache.keys().next().value!);
+  }
+  return hit;
+};
+
+/**
+ * Tesela del SUELO (GEDTM30, sin árboles ni techos; pendiente 27): la de las zonas descargadas o la del servidor propio (no hay fuente pública).
+ * null si ahí no hay datos; tira un error si no se pudo bajar (sin red, sin servidor o fuera de su zona).
+ */
+export async function groundTile(x: number, y: number): Promise<Float32Array | null> {
+  const hit = typeof caches === 'undefined' ? undefined : await (await caches.open(MAP_CACHE)).match(fill(TERRAIN_TILE, TERRAIN_ZOOM, x, y));
+  const png = hit ? await hit.arrayBuffer() : (await fetchTile('terrain', TERRAIN_ZOOM, x, y, { allowPublic: false })).data;
+  return png && png.byteLength > 0 ? decodeTerrarium(png) : null;
+}
+
+const groundCache = new Map<string, Promise<Float32Array | null>>();
+/** Cargador del suelo con memoria (como el del relieve): lo que falló no se recuerda, para volver a probar. */
+const groundLoader: HeightLoader = (x, y) => {
+  const key = `${x}/${y}`;
+  let hit = groundCache.get(key);
+  if (!hit) {
+    hit = groundTile(x, y).catch(() => null);
+    hit.then((h) => h ?? groundCache.delete(key));
+    groundCache.set(key, hit);
+    while (groundCache.size > 32) groundCache.delete(groundCache.keys().next().value!);
   }
   return hit;
 };
@@ -71,6 +96,8 @@ export interface PathSummary {
   end: number | null;
   /** Perfil: [distancia acumulada, altura]. */
   profile: [number, number][];
+  /** Las alturas son las del suelo (GEDTM30) y no las del relieve del mapa. */
+  ground?: boolean;
 }
 
 export const pathDistance = (pts: LatLon[]) => pts.slice(1).reduce((s, p, i) => s + distanceMeters(pts[i]!, p), 0);
@@ -115,13 +142,21 @@ export function climb(heights: number[], threshold = 5): { ascent: number; desce
   return { ascent, descent };
 }
 
-export async function summarizePath(pts: LatLon[], load: HeightLoader = defaultLoader): Promise<PathSummary> {
+/**
+ * Distancia y desnivel de un recorrido dibujado (medir en el mapa, ruta planificada, hoja impresa). Sin `load`, primero con la altura del suelo
+ * (pendiente 27, etapa C2: el relieve del mapa es la superficie con árboles y techos, y en lo llano suma decenas de metros que no existen) y, si
+ * no está para todo el recorrido, con el relieve del mapa. Nunca mezcla las dos.
+ */
+export async function summarizePath(pts: LatLon[], load?: HeightLoader): Promise<PathSummary> {
   const legs = pts.slice(1).map((p, i) => distanceMeters(pts[i]!, p));
   const distance = legs.reduce((a, b) => a + b, 0);
   const base = { distance, legs, ascent: null, descent: null, min: null, max: null, start: null, end: null, profile: [] };
   if (pts.length < 2) return base;
   const s = samples(pts);
-  const hs = await Promise.all(s.map((x) => elevationAt(x.p, load)));
+  const along = (l: HeightLoader) => Promise.all(s.map((x) => elevationAt(x.p, l).catch(() => null)));
+  let hs = await along(load ?? groundLoader);
+  const ground = !load && hs.every((h) => h !== null);
+  if (!load && !ground) hs = await along(defaultLoader);
   if (hs.some((h) => h === null)) return base;
   const heights = hs as number[];
   const { ascent, descent } = climb(heights);
@@ -135,6 +170,7 @@ export async function summarizePath(pts: LatLon[], load: HeightLoader = defaultL
     start: heights[0]!,
     end: heights.at(-1)!,
     profile: s.map((x, i) => [x.d, heights[i]!]),
+    ground,
   };
 }
 
