@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(StepLogPlugin.class);
         registerPlugin(HealthLinkPlugin.class);
         registerPlugin(DailySummaryPlugin.class);
+        registerPlugin(ScaleWatchPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

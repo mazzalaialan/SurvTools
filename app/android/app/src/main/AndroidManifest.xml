@@ -105,6 +105,14 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- Balanza (etapa 2): recibe los anuncios del escaneo en segundo plano (PendingIntent, explícito) y lo vuelve a pedir al reiniciar
+             el teléfono o actualizar la app. Sin exportar, como el del resumen del día. -->
+        <receiver android:name=".ScaleReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Ícono chico (silueta blanca) y color de los avisos de Firebase: sin esto Android muestra el ícono de la app como un cuadrado gris. -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_vikarg" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_color" />

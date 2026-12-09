@@ -159,8 +159,8 @@ export function WeightPage() {
         )}
         {me && !me.weightKg && list.length === 0 && <p className="hint" style={{ margin: 0 }}>{t('weight.profileEmpty')}</p>}
       </section>
-      {/* Balanza Xiaomi por Bluetooth (etapa 1): la pesada estable se guarda como hoy. */}
-      <ScaleCard onSave={(kg) => saveKg(Math.round(kg * 10) / 10, localDay())} />
+      {/* Balanza Xiaomi por Bluetooth: la pesada estable se guarda con un decimal, como la carga a mano (etapa 2: también las que se escucharon con la app cerrada, con su día). */}
+      <ScaleCard onSave={(kg, d) => saveKg(Math.round(kg * 10) / 10, d)} lastKg={kgNow} />
       <form className="card stack" onSubmit={(e) => void add(e)}>
         <h2 className="section-title" style={{ margin: 0 }}>{t('weight.add')}</h2>
         <div className="row wrap">

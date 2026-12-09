@@ -43,6 +43,8 @@ async function bootstrap() {
     await (await import('./core/incomingLink')).startIncomingLinks();
     // Resumen del día: vuelve a pasarle al lado nativo el ajuste y los textos (por si cambió el idioma) y deja la alarma programada.
     void import('./modules/training/daily/dailySummary').then((m) => m.syncDailySummary()).catch(() => undefined);
+    // Balanza con «guardar sola»: vuelve a pedir el escaneo en segundo plano (se corta al apagar el Bluetooth).
+    void import('./modules/training/scaleWatch').then((m) => m.resumeWatch()).catch(() => undefined);
   }
   // Con servidor configurado, cada cambio de alertas se le envía (agrupado).
   onAlertIndexChange(scheduleAlertSync);
