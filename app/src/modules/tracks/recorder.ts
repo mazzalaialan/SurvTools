@@ -329,6 +329,8 @@ export const useRecorder = create<RecorderState>((set, get) => ({
         });
       }
     }
+    // El desnivel con la altura del suelo (si hay red y el servidor la tiene), del recorrido y de su actividad; sin esperar.
+    void import('./elevationFix').then((m) => m.migrateElevation()).catch(() => undefined);
     return done.id;
   },
 }));

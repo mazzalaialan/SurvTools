@@ -25,6 +25,10 @@ export const DEM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/
 export const GLYPHS_URL = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 /** Clave local de cada tesela vectorial, independiente de la versión del mapa. */
 export const LOCAL_TILE = 'https://vikarg.local/tiles/{z}/{x}/{y}.pbf';
+/** Clave local de cada tesela de la altura del suelo (del servidor propio, que puede cambiar de dirección). */
+export const TERRAIN_TILE = 'https://vikarg.local/terrain/{z}/{x}/{y}.png';
+/** La altura del suelo viene en un solo zoom (~31 m por píxel a 35° S, el del modelo). */
+export const TERRAIN_ZOOM = 12;
 export const ATTRIBUTION = '© OpenFreeMap © OpenMapTiles © OpenStreetMap · Elevación: Terrain Tiles (AWS)';
 
 /** OpenMapTiles llega hasta el zoom 14; más cerca, MapLibre amplía esas teselas. */
@@ -178,14 +182,18 @@ export async function downloadZone(
   opts: { vectorPublic: boolean } = { vectorPublic: true },
 ): Promise<{ keys: string[]; bytes: number; failed: number }> {
   const cache = await caches.open(MAP_CACHE);
-  type Job = { key: string; load: () => Promise<{ data: ArrayBuffer | null; type: string }> };
+  // `optional`: la altura del suelo. Si el servidor no la tiene, no cuenta como falla ni se guarda vacía (se vuelve a pedir en la próxima descarga).
+  type Job = { key: string; load: () => Promise<{ data: ArrayBuffer | null; type: string }>; optional?: boolean };
   const jobs: Job[] = [];
   const tile = (kind: TileKind, z: number, x: number, y: number, allowPublic: boolean) => async () => {
     const r = await fetchTile(kind, z, x, y, { allowPublic, signal });
     return { data: r.data, type: kind === 'vector' ? 'application/x-protobuf' : 'image/png' };
   };
   for (const t of eachTile(plan.vector)) jobs.push({ key: fill(LOCAL_TILE, t.z, t.x, t.y), load: tile('vector', t.z, t.x, t.y, opts.vectorPublic) });
-  for (const t of eachTile(plan.dem)) jobs.push({ key: fill(DEM_URL, t.z, t.x, t.y), load: tile('dem', t.z, t.x, t.y, true) });
+  for (const t of eachTile(plan.dem)) {
+    jobs.push({ key: fill(DEM_URL, t.z, t.x, t.y), load: tile('dem', t.z, t.x, t.y, true) });
+    if (t.z === TERRAIN_ZOOM) jobs.push({ key: fill(TERRAIN_TILE, t.z, t.x, t.y), load: tile('terrain', t.z, t.x, t.y, false), optional: true });
+  }
   for (const font of FONTS) {
     for (const range of GLYPH_RANGES) {
       const url = GLYPHS_URL.replace('{fontstack}', encodeURIComponent(font)).replace('{range}', range);
@@ -219,7 +227,7 @@ export async function downloadZone(
         }
       } catch {
         if (signal.aborted) return;
-        progress.failed++;
+        if (!job.optional) progress.failed++;
       }
       progress.done++;
       onProgress({ ...progress });

@@ -646,8 +646,13 @@ export interface Track extends BaseEntity {
   recording?: boolean;
   /** Grabación en curso que la persona pausó a propósito: al reabrir la app sigue en pausa (si no, en la app nativa se reanuda sola). */
   recPaused?: boolean;
-  /** Versión del cálculo del desnivel (`ascentM` y `descentM`): 5 = con la altura del GPS alisada (ver `tracks/gpx.ts`). Sin este campo, es el cálculo viejo, que sumaba el ruido del GPS. */
+  /**
+   * Versión del cálculo del desnivel (`ascentM` y `descentM`): 6 = con la altura del suelo si se pudo (ver `ascentSource` y `tracks/terrain.ts`); 5 = con
+   * la altura del GPS alisada (ver `tracks/gpx.ts`). Sin este campo, es el cálculo viejo, que sumaba el ruido del GPS.
+   */
   elevationV?: number;
+  /** De dónde sale el desnivel de un recorrido grabado: el modelo del suelo (GEDTM30) o, si no lo hay para ese lugar, la altura del GPS. */
+  ascentSource?: 'terrain' | 'gps';
   /** Tiempo grabando, sin contar las pausas. */
   durationS?: number;
   /** Mientras se graba: clave privada para leer los puntos grabados con la app bloqueada (ver tracks/lockedBuffer). */

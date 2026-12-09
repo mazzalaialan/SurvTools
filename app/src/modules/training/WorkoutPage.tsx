@@ -193,6 +193,7 @@ function WorkoutDetail({ id }: { id: string }) {
             </div>
           )}
         </dl>
+        {track?.ascentSource === 'terrain' && <p className="hint">{t('tracks.ascentTerrain')}</p>}
         {track && <ElevationProfile track={track} />}
         {heart && <HeartChart series={heart} />}
         {hasGps && (

@@ -17,7 +17,8 @@ import { DEM_URL, fill, vectorTemplate } from './tiles';
  */
 
 export type MapSourceMode = 'auto' | 'server' | 'public';
-export type TileKind = 'vector' | 'dem';
+/** `terrain`: la altura del suelo (sin árboles ni techos) para el desnivel de los recorridos; solo la tiene el servidor propio. */
+export type TileKind = 'vector' | 'dem' | 'terrain';
 
 export interface ServerArchive {
   minZoom: number;
@@ -30,6 +31,8 @@ export interface ServerArchive {
 export interface ServerMaps {
   vector: ServerArchive | null;
   elevation: ServerArchive | null;
+  /** La altura del suelo (GEDTM30, solo zoom 12); falta en servidores viejos. */
+  terrain?: ServerArchive | null;
   maxZoneTiles: number;
   maxZoneMb: number;
 }
@@ -71,6 +74,13 @@ export function serverMaps(serverUrl: string, now = Date.now()): Promise<ServerM
   return entry.value;
 }
 
+/** El archivo de la altura del suelo del servidor configurado; null si no hay servidor, no responde o no lo tiene (todavía). */
+export async function serverTerrain(): Promise<ServerArchive | null> {
+  const { serverUrl, mode } = await getConfig();
+  if (mode === 'public' || !base(serverUrl)) return null;
+  return (await serverMaps(serverUrl))?.terrain ?? null;
+}
+
 export function serverIsDown(now = Date.now()) {
   return now < downUntil;
 }
@@ -103,7 +113,8 @@ export function archiveContains(a: ServerArchive | null | undefined, b: { west: 
   return b.west >= w && b.east <= e && b.south >= s && b.north <= n;
 }
 
-const archiveOf = (maps: ServerMaps | null, kind: TileKind) => (kind === 'vector' ? maps?.vector : maps?.elevation);
+const archiveOf = (maps: ServerMaps | null, kind: TileKind) => (kind === 'vector' ? maps?.vector : kind === 'terrain' ? maps?.terrain : maps?.elevation);
+const PATH: Record<TileKind, string> = { vector: 'vector', dem: 'elevation', terrain: 'terrain' };
 
 /** Resultado: los datos (null = no hay nada en ese lugar, p. ej. mar) y de dónde salieron. */
 export interface TileResult {
@@ -123,7 +134,7 @@ export async function fetchTile(kind: TileKind, z: number, x: number, y: number,
     const maps = await serverMaps(serverUrl);
     if (archiveCovers(archiveOf(maps, kind), z, x, y)) {
       try {
-        const res = await fetch(`${base(serverUrl)}/api/maps/${kind === 'vector' ? 'vector' : 'elevation'}/${z}/${x}/${y}`, {
+        const res = await fetch(`${base(serverUrl)}/api/maps/${PATH[kind]}/${z}/${x}/${y}`, {
           signal: opts.signal ? AbortSignal.any([opts.signal, AbortSignal.timeout(SERVER_TIMEOUT_MS)]) : AbortSignal.timeout(SERVER_TIMEOUT_MS),
         });
         if (res.status === 204) return { data: null, from: 'server' };
@@ -137,7 +148,8 @@ export async function fetchTile(kind: TileKind, z: number, x: number, y: number,
       }
     }
   }
-  if (!allowPublic) throw new Error('servidor de mapas no disponible');
+  // El suelo no tiene fuente pública (el modelo original pesa 432 GB): sin el servidor, el desnivel sigue con el GPS.
+  if (!allowPublic || kind === 'terrain') throw new Error('servidor de mapas no disponible');
   const url = kind === 'vector' ? fill(await vectorTemplate(), z, x, y) : fill(DEM_URL, z, x, y);
   const res = await fetch(url, opts.signal ? { signal: opts.signal } : {});
   // Fuera de la zona con datos, OpenFreeMap responde 204 (sin contenido).

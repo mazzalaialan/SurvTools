@@ -214,6 +214,7 @@ function TrackDetail({ track }: { track: Track }) {
             </div>
           )}
         </dl>
+        {track.ascentSource === 'terrain' && <p className="hint" data-testid="track-ascent-terrain">{t('tracks.ascentTerrain')}</p>}
         {track.drive && <DriveStats track={track} />}
         <ElevationProfile track={track} />
         <HeightWarning track={track} />

@@ -124,7 +124,7 @@ export function smoothElevations(seg: TrackPoint[]): (number | null)[] {
 }
 
 /** La misma altura alisada para cualquier serie de alturas con su distancia recorrida (la del terreno también trae ruido de punto a punto). */
-export function smoothAlong(along: number[], values: (number | null)[]): (number | null)[] {
+export function smoothAlong(along: number[], values: (number | null)[], half = ELEVATION_SMOOTH_HALF_M): (number | null)[] {
   const out: (number | null)[] = [];
   let lo = 0;
   let hi = 0;
@@ -133,9 +133,9 @@ export function smoothAlong(along: number[], values: (number | null)[]): (number
       out.push(null);
       continue;
     }
-    while (along[i]! - along[lo]! > ELEVATION_SMOOTH_HALF_M) lo++;
+    while (along[i]! - along[lo]! > half) lo++;
     if (hi < i) hi = i;
-    while (hi + 1 < values.length && along[hi + 1]! - along[i]! <= ELEVATION_SMOOTH_HALF_M) hi++;
+    while (hi + 1 < values.length && along[hi + 1]! - along[i]! <= half) hi++;
     const window: number[] = [];
     for (let k = lo; k <= hi; k++) {
       const e = values[k];
@@ -204,6 +204,32 @@ export function trackStats(segments: TrackPoint[][]): TrackStats {
     descentM += c.descent;
   }
   return { distanceM, ascentM: Math.round(ascentM), descentM: Math.round(descentM), minEle, maxEle };
+}
+
+/** Con la altura del suelo, el alisado es corto (el modelo ya es suave; solo se saca el salto de cuando el GPS cae del otro lado de un borde). */
+const TERRAIN_SMOOTH_HALF_M = 30;
+/** Y el escalón, chico: el modelo no tiene el ruido del GPS (con 5 m se perdía un cuarto de la subida de la barranca; con 1 m sumaba ondas del modelo). */
+const TERRAIN_THRESHOLD_M = 2;
+
+/**
+ * Subida y bajada con la altura del SUELO en cada punto (`heights[segmento][punto]`, del modelo GEDTM30: ver tracks/terrain.ts) en vez de la del GPS
+ * (pendiente 27, decisión del dueño del 2026-12-08: el suelo en todo el recorrido). Medido con 7 caminatas de un teléfono sin barómetro: en la
+ * barranca, 191 m contra 95 del GPS; en lo llano, 7 a 12 m contra 15 a 40. null si a algún punto le falta la altura (entonces queda la del GPS).
+ */
+export function terrainClimb(segments: TrackPoint[][], heights: (number | null)[][]): { ascentM: number; descentM: number } | null {
+  let ascent = 0;
+  let descent = 0;
+  for (let k = 0; k < segments.length; k++) {
+    const seg = segments[k]!;
+    const h = heights[k];
+    if (!h || h.length !== seg.length || h.some((v) => v === null)) return null;
+    const along: number[] = [0];
+    for (let i = 1; i < seg.length; i++) along.push(along[i - 1]! + distanceMeters({ lat: seg[i - 1]![0], lon: seg[i - 1]![1] }, { lat: seg[i]![0], lon: seg[i]![1] }));
+    const c = balancedClimb(smoothAlong(along, h, TERRAIN_SMOOTH_HALF_M) as number[], TERRAIN_THRESHOLD_M);
+    ascent += c.ascent;
+    descent += c.descent;
+  }
+  return { ascentM: Math.round(ascent), descentM: Math.round(descent) };
 }
 
 /**

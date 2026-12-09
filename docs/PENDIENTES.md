@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-08, 0.155.0)
 
-- **Punto 27, etapa A (servidor, sin publicar):** suelo GEDTM30 en `terrain.pmtiles` (`npm run maps:terrain`); barranca 191 m (GPS 95), llanas 7-12 m. Decidido: suelo en todo el recorrido; armando toda la zona en `~/vikarg-fishing-work/dtm/` (histórico).
+- **Punto 27, etapas A y B (sin publicar):** suelo GEDTM30 en `terrain.pmtiles` y desnivel de los recorridos con el suelo (barranca 191 m, GPS 95; llanas 7-12 m). Armando toda la zona en `~/vikarg-fishing-work/dtm/`; al publicar, copiarlo a `deploy/maps/` (histórico).
 - **Publicada la 0.155.0** (`475a04f5`, release, APK y producción sana; sin aviso): resumen del día, etapas 1 a 3 (notificación de pasos, racha, distancia, ficha «Hoy», racha primero en la tarjeta de Alertas del inicio; «Hoy» y «Sueño» deshabilitadas en la web) y balanza Xiaomi, etapa 1. APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.155.0/VikArg-0.155.0.apk
 - **Falta probar:** la balanza con una pesada real (comparar «Datos de la balanza» con el formato); a las 00, que se cierre el día (historial `days`). `gdacs` dio un timeout al reiniciar producción (1 falla): mirar que vuelva.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
@@ -44,7 +44,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
 25. **Resumen del día con pasos:** etapas 1, 2 y 3 hechas (ver RELEVO). Falta la 4: mañana en el waypoint de casa. Detalle en el histórico, «Resumen del día».
 26. **Balanza Xiaomi por Bluetooth:** etapa 1 hecha (tarjeta «Balanza Bluetooth» en Peso, escucha el anuncio 0x181B); falta pesarse con la balanza real y comparar los bytes («Datos de la balanza») con el formato. Siguen la 2 (automático) y la 3 (composición). Detalle en el histórico, «Balanza Xiaomi».
-27. **Desnivel con el terreno:** modelo elegido (GEDTM30) y etapa A hecha (servidor, ver RELEVO). Siguen: armar toda la zona, la etapa B (la app) y, opcional, la C. Detalle en el histórico, «Desnivel con el terreno».
+27. **Desnivel con el terreno:** etapas A (servidor) y B (app) hechas, sin publicar (ver RELEVO). Siguen: terminar de armar la zona, publicar, probarlo en el Motorola y, opcional, la C (perfil y relieve con el suelo). Detalle en el histórico, «Desnivel con el terreno».
 28. **Línea de tiempo en el mapa** (pedido del dueño, 2026-12-08): barra para deslizar sobre un recorrido o una actividad, con tres modos (completo, desde atrás, panorámica 3D). Diseño aprobado, sin empezar. Detalle en el histórico, al final de «Desnivel con el terreno».
 24. **Rutas por calles sin conexión (vehículo):** medido el 2026-11-15 (`tools/route-graph/`, factible por provincia). Actualización espaciada (cada 3-6 meses, por provincia con fecha). Detalle en el histórico, «Rutas por calles sin conexión».
 

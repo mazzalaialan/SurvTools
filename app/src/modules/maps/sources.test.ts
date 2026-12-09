@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { archiveContains, archiveCovers, fetchTile, resetMapSources, serverIsDown, setMapSourceConfig, type MapSourceMode, type ServerMaps } from './sources';
+import { archiveContains, archiveCovers, fetchTile, resetMapSources, serverIsDown, serverTerrain, setMapSourceConfig, type MapSourceMode, type ServerMaps } from './sources';
 import { planZone, zoneSource } from './tiles';
 
 const SERVER = 'https://mi.servidor';
@@ -37,6 +37,27 @@ const text = (b: ArrayBuffer | null) => (b ? new TextDecoder().decode(b) : null)
 const { z, x, y } = BARILOCHE;
 
 describe('fuente de las teselas', () => {
+  it('la altura del suelo sale solo del servidor propio, y si no la tiene no se pide a ninguna pública', async () => {
+    use('auto');
+    replies = () => ({ status: 200, body: 'x' });
+    expect(await serverTerrain()).toBeNull();
+    await expect(fetchTile('terrain', 12, 1380, 2468)).rejects.toThrow();
+    expect(calls.filter((c) => !c.endsWith('/api/maps'))).toEqual([]);
+    resetMapSources();
+    maps.terrain = { minZoom: 12, maxZoom: 12, bounds: AR_CL_UY, updatedAt: '2026-12-09T00:00:00Z' };
+    try {
+      expect((await serverTerrain())?.maxZoom).toBe(12);
+      replies = (url) => (url.startsWith(SERVER) ? { status: 503 } : { status: 200, body: 'pública' });
+      await expect(fetchTile('terrain', 12, 1236, 2468)).rejects.toThrow();
+      expect(calls).toContain(`${SERVER}/api/maps/terrain/12/1236/2468`);
+      expect(calls.some((c) => !c.startsWith(SERVER))).toBe(false);
+      use('public');
+      expect(await serverTerrain()).toBeNull();
+    } finally {
+      delete maps.terrain;
+    }
+  });
+
   it('automático: primero el servidor propio', async () => {
     use('auto');
     replies = (url) => (url.startsWith(SERVER) ? { status: 200, body: 'propia' } : { status: 200, body: 'pública' });
