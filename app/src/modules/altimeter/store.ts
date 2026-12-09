@@ -4,7 +4,8 @@ import { addClimb, EMPTY_CLIMB, pushSample, type Alarm, type AltSample, type Cli
 /** Corrección que se suma a la altura del GPS. */
 export interface Calibration {
   offset: number;
-  kind: 'map' | 'manual' | 'baro';
+  /** `ground`: con la altura del suelo (GEDTM30); `map`: con la del relieve del mapa (donde no hay suelo). */
+  kind: 'ground' | 'map' | 'manual' | 'baro';
   at: number;
 }
 

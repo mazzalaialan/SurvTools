@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { climb, elevationAt, pathDistance, summarizePath, targetInfo, type HeightLoader } from './measure';
+import { climb, elevationAt, heightAt, pathDistance, summarizePath, targetInfo, type HeightLoader } from './measure';
 
 const SIZE = 256;
 /** Terreno de prueba: sube 1 m por cada píxel hacia el este (coordenada global x a zoom 12). */
@@ -18,6 +18,14 @@ describe('herramientas del mapa', () => {
     expect(b! - a!).toBeGreaterThan(0);
     expect(await elevationAt({ lat: -41.15, lon: -71.88 }, flat(3478))).toBeCloseTo(3478, 3);
     expect(await elevationAt({ lat: -41.15, lon: -71.88 }, missing)).toBeNull();
+  });
+
+  it('altura del lugar: la del suelo si la hay; si no, la del relieve del mapa; si no, ninguna', async () => {
+    const p = { lat: -34.58, lon: -58.63 };
+    expect(await heightAt(p, flat(9), flat(30))).toEqual({ alt: expect.closeTo(9, 5), ground: true });
+    expect(await heightAt(p, missing, flat(30))).toEqual({ alt: expect.closeTo(30, 5), ground: false });
+    expect(await heightAt(p, async () => Promise.reject(new Error('sin red')), flat(30))).toMatchObject({ ground: false });
+    expect(await heightAt(p, missing, missing)).toBeNull();
   });
 
   it('desnivel con umbral: el ruido no suma', () => {

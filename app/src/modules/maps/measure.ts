@@ -81,6 +81,18 @@ export async function elevationAt(p: LatLon, load: HeightLoader = defaultLoader)
   return a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
 }
 
+/**
+ * Altura de un punto con la mejor fuente que haya: la del SUELO (GEDTM30, sobre el nivel del mar, sin árboles ni techos; zona descargada o
+ * servidor) y, si no está, la del relieve del mapa. `ground` dice cuál fue. null si no hay ninguna (sin zona bajada y sin conexión).
+ * Pendiente 27, etapa C3 (altímetro).
+ */
+export async function heightAt(p: LatLon, ground: HeightLoader = groundLoader, map: HeightLoader = defaultLoader): Promise<{ alt: number; ground: boolean } | null> {
+  const g = await elevationAt(p, ground).catch(() => null);
+  if (g !== null) return { alt: g, ground: true };
+  const m = await elevationAt(p, map).catch(() => null);
+  return m === null ? null : { alt: m, ground: false };
+}
+
 export interface PathSummary {
   /** Metros, sobre el terreno plano (como en el mapa). */
   distance: number;

@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-09, 0.157.0)
 
-- **Punto 27:** suelo en producción (v0.156.0/0.157.0; barranca ↑194 m, GPS 95). **C1 y C2 hechas** (sin publicar): altura del suelo por punto guardada (`Track.ground`) para perfil, mín/máx, línea de tiempo y seguimiento; importados sin altura, rutas y senderos la toman solos; «Recalcular con el suelo» en los que traen altura. Sigue C3; e2e al final del lote.
+- **Punto 27:** suelo en producción (v0.156.0/0.157.0; barranca ↑194 m, GPS 95). **C1, C2 y C3 hechas** (sin publicar): altura del suelo por punto guardada (`Track.ground`) para perfil, mín/máx, línea de tiempo y seguimiento; importados sin altura, rutas y senderos la toman solos («Recalcular con el suelo» en los que traen altura); el altímetro muestra y calibra con el suelo. Falta verlas en el celular; C4 después.
 - **Falta probar:** la balanza con una pesada real (comparar «Datos de la balanza» con el formato); a las 00, que se cierre el día (historial `days`). `gdacs` dio un timeout al reiniciar producción (1 falla): mirar que vuelva.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
 - **Pedidos en espera:** SOHMA (Uruguay, enviado el 2026-12-07), farmacias de CABA (plazo ~2026-12-29); sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`) y farmacias (`pedidos-farmacias.md`).
@@ -41,7 +41,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
 25. **Resumen del día con pasos:** etapas 1, 2 y 3 hechas (ver RELEVO). Falta la 4: mañana en el waypoint de casa. Detalle en el histórico, «Resumen del día».
 26. **Balanza Xiaomi por Bluetooth:** etapa 1 hecha (tarjeta «Balanza Bluetooth» en Peso, escucha el anuncio 0x181B); falta pesarse con la balanza real y comparar los bytes («Datos de la balanza») con el formato. Siguen la 2 (automático) y la 3 (composición). Detalle en el histórico, «Balanza Xiaomi».
-27. **Desnivel con el terreno:** A y B publicadas (v0.156.0/0.157.0). **Etapa C (orden aprobado C1 → C2 → C3):** C1 y C2 hechas; siguen C3 altímetro con el suelo y C4 (opcional, después del celular) relieve del mapa en z12. Detalle en el histórico, «Etapa C1 hecha», «Etapa C2 hecha» y «Etapa C, propuesta».
+27. **Desnivel con el terreno:** A y B publicadas (v0.156.0/0.157.0). **Etapa C (orden aprobado C1 → C2 → C3):** C1, C2 y C3 hechas (falta verlas en el celular); queda C4 (opcional, después del celular) relieve del mapa en z12. Detalle en el histórico, «Etapa C1/C2/C3 hecha» y «Etapa C, propuesta».
 28. **Línea de tiempo en el mapa** (pedido del dueño, 2026-12-08): etapas T1 a T3 hechas (completo, desde atrás y panorámica 3D con vuelta lenta), sin publicar; la inclinación del mapa queda habilitada siempre. Falta probarlo en el Motorola. Detalle en el histórico, al final de «Desnivel con el terreno».
 24. **Rutas por calles sin conexión (vehículo):** medido el 2026-11-15 (`tools/route-graph/`, factible por provincia). Actualización espaciada (cada 3-6 meses, por provincia con fecha). Detalle en el histórico, «Rutas por calles sin conexión».
 

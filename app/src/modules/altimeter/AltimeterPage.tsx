@@ -7,7 +7,7 @@ import { useBarometer } from '@/core/sensors/useBarometer';
 import { useWakeLock } from '@/core/power/useWakeLock';
 import { useSettings } from '@/core/settings/settings';
 import { altitudeToMeters, altitudeUnit, formatAltitude } from '@/core/units/units';
-import { elevationAt } from '@/modules/maps/measure';
+import { heightAt } from '@/modules/maps/measure';
 import { GpsStatus } from '@/modules/waypoints/components';
 import { Segmented } from '@/ui/Segmented';
 import { alarmReached, MAX_VERTICAL_ACCURACY, mapOffset, reachAlarm, smoothAltitude, type AltitudeSource, type AltSample } from './altimeter';
@@ -87,9 +87,10 @@ export function AltimeterPage() {
 
   // Lecturas crudas del GPS (para suavizar) y pares GPS/mapa (para calibrar).
   const raw = useRef<number[]>([]);
-  const pairs = useRef<{ gps: number; map: number; accuracy: number }[]>([]);
+  const pairs = useRef<{ gps: number; map: number; accuracy: number; ground: boolean }[]>([]);
   const demAt = useRef<LatLon | null>(null);
-  const [dem, setDem] = useState<number | null | undefined>(undefined);
+  /** Altura del lugar: la del suelo si la hay (zona bajada o servidor) y si no la del relieve del mapa (`ground` dice cuál). */
+  const [dem, setDem] = useState<{ alt: number; ground: boolean } | null | undefined>(undefined);
   const [smoothed, setSmoothed] = useState<number | null>(null);
   // La altura sin calibrar de la fuente en uso (la del GPS suavizada o la del barómetro): con ella se calibra contra el mapa.
   const rawNow = useRef<number | null>(null);
@@ -122,17 +123,20 @@ export function AltimeterPage() {
       setSmoothed(s);
       add({ t: fix.timestamp, alt: s + (calibration?.offset ?? 0), source: 'gps' });
     }
-    // Altura del mapa: se vuelve a buscar al moverse más de 15 m (las teselas quedan en caché).
+    // Altura del suelo (o del mapa): se vuelve a buscar al moverse más de 15 m (las teselas quedan en caché).
     const moved = !demAt.current || distanceMeters(demAt.current, fix) > 15;
     const map = moved
-      ? elevationAt(fix).then((h) => {
+      ? heightAt(fix).then((h) => {
           demAt.current = { lat: fix.lat, lon: fix.lon };
           setDem(h);
           return h;
         })
       : Promise.resolve(dem ?? null);
     void map.then((h) => {
-      if (h != null && gps !== null) pairs.current = [...pairs.current, { gps, map: h, accuracy: fix.accuracy }].slice(-10);
+      if (h == null || gps === null) return;
+      // Para calibrar no se mezclan el suelo y el relieve del mapa (difieren en lo que tiene árboles o techos): al cambiar de fuente, se empieza de nuevo.
+      const same = pairs.current.filter((x) => x.ground === h.ground);
+      pairs.current = [...same, { gps, map: h.alt, accuracy: fix.accuracy, ground: h.ground }].slice(-10);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fix?.timestamp]);
@@ -187,7 +191,7 @@ export function AltimeterPage() {
   }
   const calibrationLabel = !calibration
     ? t('altimeter.uncalibrated')
-    : t(calibration.kind === 'map' ? 'altimeter.calibratedMap' : calibration.kind === 'baro' ? 'altimeter.calibratedBaro' : 'altimeter.calibratedManual', {
+    : t(calibration.kind === 'ground' ? 'altimeter.calibratedGround' : calibration.kind === 'map' ? 'altimeter.calibratedMap' : calibration.kind === 'baro' ? 'altimeter.calibratedBaro' : 'altimeter.calibratedManual', {
         offset: `${calibration.offset >= 0 ? '+' : '−'}${fmt(Math.abs(calibration.offset))}`,
       });
 
@@ -229,7 +233,7 @@ export function AltimeterPage() {
           </p>
         )}
         <p className="hint" style={{ margin: 0 }} data-testid="alt-map">
-          {dem === undefined ? t('altimeter.mapWaiting') : dem === null ? t('altimeter.mapNone') : t('altimeter.mapHere', { alt: fmt(dem) })}
+          {dem === undefined ? t('altimeter.mapWaiting') : dem === null ? t('altimeter.mapNone') : t(dem.ground ? 'altimeter.groundHere' : 'altimeter.mapHere', { alt: fmt(dem.alt) })}
         </p>
       </section>
 
@@ -260,9 +264,10 @@ export function AltimeterPage() {
           className="btn"
           type="button"
           disabled={offsetFromMap === null || smoothed === null}
-          onClick={() => offsetFromMap !== null && calibrate({ offset: offsetFromMap, kind: 'map', at: Date.now() })}
+          onClick={() => offsetFromMap !== null && calibrate({ offset: offsetFromMap, kind: pairs.current.at(-1)?.ground ? 'ground' : 'map', at: Date.now() })}
+          data-testid="alt-cal-map"
         >
-          {t('altimeter.calMap')}
+          {t(dem?.ground ? 'altimeter.calGround' : 'altimeter.calMap')}
         </button>
         {baroAvailable && (
           <>
