@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { useSettings } from '@/core/settings/settings';
 import { nativeSteps } from '@/modules/tracks/steps';
+import { homeWaypoint } from '@/modules/waypoints/roles';
+import { useWaypoints } from '@/modules/waypoints/store';
 import { healthConnect, type HcStatus } from '../heart/healthConnect';
 import { dailySummaryNative, dailySummaryStatus, syncDailySummary, testDailySummary, type DailySummaryStatus } from './dailySummary';
 
@@ -18,7 +20,8 @@ const hhmm = (ms: number, lang: string) => new Date(ms).toLocaleTimeString(lang,
  */
 export function DailySummaryControl() {
   const { t, i18n } = useTranslation();
-  const { dailySummary, dailySummaryHour, stepGoal } = useSettings((s) => s.settings);
+  const { dailySummary, dailySummaryHour, stepGoal, dailyForecast } = useSettings((s) => s.settings);
+  const home = useWaypoints((s) => homeWaypoint(s.waypoints.values()));
   const update = useSettings((s) => s.update);
   const [hc, setHc] = useState<HcStatus | null>(null);
   const [status, setStatus] = useState<DailySummaryStatus | null>(null);
@@ -47,7 +50,7 @@ export function DailySummaryControl() {
     setStatus(await syncDailySummary());
   }
 
-  async function change(changes: { dailySummaryHour?: number; stepGoal?: number }) {
+  async function change(changes: { dailySummaryHour?: number; stepGoal?: number; dailyForecast?: boolean }) {
     await update(changes);
     setStatus(await syncDailySummary());
   }
@@ -86,6 +89,17 @@ export function DailySummaryControl() {
         </div>
       )}
       {dailySummary && <p className="hint" style={{ margin: 0 }}>{t('dailySummary.untilMidnight')}</p>}
+      {dailySummary && (
+        <div className="stack" style={{ gap: 4 }} data-testid="daily-forecast">
+          <label className="check">
+            <input type="checkbox" checked={dailyForecast} onChange={(e) => void change({ dailyForecast: e.target.checked })} />
+            {t('dailySummary.forecastEnable')}
+          </label>
+          <p className="hint" style={{ margin: 0 }}>
+            {t('dailySummary.forecastHow')} {home ? t('dailySummary.forecastHome', { name: home.name }) : t('dailySummary.forecastNoHome')}
+          </p>
+        </div>
+      )}
       {noAccess && <p className="error" style={{ margin: 0 }}>{t('dailySummary.noAccess')}</p>}
       {dailySummary && hc.permissions?.background !== 'granted' && <p className="hint" style={{ margin: 0 }}>{t('dailySummary.noBackground')}</p>}
       {dailySummary && status && (

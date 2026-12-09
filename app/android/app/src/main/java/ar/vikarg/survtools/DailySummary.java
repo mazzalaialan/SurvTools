@@ -28,6 +28,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Locale;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * Resumen del día (pedido del dueño, 2026-12-08), etapa 1: a la hora elegida (21 por defecto, hora del teléfono) lee de Health Connect los
@@ -40,6 +41,9 @@ import java.util.concurrent.Executors;
  *
  * Respaldo (etapa 2): si Health Connect falla o da 0, el contador de pasos del teléfono (PhoneSteps), con su punto de partida anotado a
  * la medianoche.
+ *
+ * Etapa 4: «Mañana en casa» (HomeForecast), la mínima, la máxima y la alerta vigente en el waypoint «Casa», bajadas en paralelo con la
+ * lectura de los pasos.
  *
  * La alarma es inexacta (una ventana de 10 minutos): no hace falta el permiso de alarmas exactas y Android la junta con otras para gastar menos.
  */
@@ -154,11 +158,19 @@ final class DailySummary {
      */
     static void run(Context c, boolean test, Done done) {
         ZoneId zone = ZoneId.systemDefault();
+        long started = System.currentTimeMillis();
+        Future<HomeForecast.Fetched> forecast = HomeForecast.start(prefs(c));
         readHealth(c, LocalDate.now(zone).atStartOfDay(zone).toInstant(), Instant.now(), (health, error) -> PhoneSteps.read(c, value -> {
             SharedPreferences p = prefs(c);
             long phone = PhoneSteps.stepsToday(PhoneSteps.today(), p.getString("baseDay", null), p.getLong("baseValue", 0), value);
             long[] pick = PhoneSteps.choose(health, phone);
-            finish(c, pick[0], pick[1] == 1, error, test, done);
+            String weather = "";
+            try {
+                weather = HomeForecast.text(p, forecast, HomeForecast.WAIT_MS - (System.currentTimeMillis() - started));
+            } catch (RuntimeException ignored) {
+                // El clima es un agregado: si falla, el resumen de pasos sale igual.
+            }
+            finish(c, pick[0], pick[1] == 1, error, weather, test, done);
         }));
     }
 
@@ -193,7 +205,7 @@ final class DailySummary {
         }
     }
 
-    private static void finish(Context c, long steps, boolean fromPhone, String error, boolean test, Done done) {
+    private static void finish(Context c, long steps, boolean fromPhone, String error, String weather, boolean test, Done done) {
         try {
             SharedPreferences p = prefs(c);
             p.edit()
@@ -201,8 +213,9 @@ final class DailySummary {
                 .putLong("lastSteps", steps)
                 .putBoolean("lastPhone", fromPhone)
                 .putString("lastError", error)
+                .putString("lastWeather", weather)
                 .apply();
-            notify(c, p, steps, fromPhone, test);
+            notify(c, p, steps, fromPhone, weather, test);
         } finally {
             done.run();
         }
@@ -256,17 +269,19 @@ final class DailySummary {
         return out.toString();
     }
 
-    private static void notify(Context c, SharedPreferences p, long steps, boolean fromPhone, boolean test) {
+    private static void notify(Context c, SharedPreferences p, long steps, boolean fromPhone, String weather, boolean test) {
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         // Un día sin ningún paso registrado (reloj sin sincronizar, teléfono en un cajón) no se avisa: sería ruido. La prueba avisa siempre
-        // (de madrugada el día recién empieza y daría 0: sin aviso parecería que no anduvo).
-        if (steps == 0 && !test) return;
+        // (de madrugada el día recién empieza y daría 0: sin aviso parecería que no anduvo). Con el clima de mañana avisa igual.
+        if (steps == 0 && !test && weather.isEmpty()) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, p.getString("channel", "Resumen del día"), NotificationManager.IMPORTANCE_DEFAULT));
         String body = steps < 0 ? p.getString("bodyFailed", "") : fill(p.getString("body", "{steps}"), p, steps);
         if (steps >= 0 && fromPhone) body += " " + p.getString("fromPhone", "");
         if (steps > 0) body += extras(p, steps);
+        // Mañana en casa (etapa 4): en un renglón aparte. Sin pasos, solo el clima.
+        if (!weather.isEmpty()) body = steps == 0 && !test ? weather : body + "\n" + weather;
         Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(OPEN_URL)).setComponent(new ComponentName(c, MainActivity.class));
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(c, REQUEST_OPEN, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

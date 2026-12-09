@@ -124,7 +124,8 @@ export interface Attachment extends BaseEntity {
 }
 
 /** Para qué sirve un lugar en una emergencia: salida, refugio, agua o algo a evitar. */
-export type WaypointRole = 'escape' | 'shelter' | 'water' | 'danger';
+/** `home`: la casa (una sola), el lugar del pronóstico de mañana en el resumen del día. */
+export type WaypointRole = 'escape' | 'shelter' | 'water' | 'danger' | 'home';
 
 export interface Waypoint extends BaseEntity {
   name: string;

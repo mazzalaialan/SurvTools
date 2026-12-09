@@ -193,7 +193,7 @@ function WaypointForm({ stored }: { stored: Waypoint | undefined }) {
               </option>
             ))}
           </select>
-          <p className="hint">{t('waypoints.role.hint')}</p>
+          <p className="hint">{t(role === 'home' ? 'waypoints.role.homeHint' : 'waypoints.role.hint')}</p>
         </div>
         {/* Lo que casi nadie toca va plegado; se abre solo si este lugar ya tiene algo cargado ahí. */}
         <details className="more-options" open={alt.trim() !== '' || rainAlerts || privateOn} data-testid="wp-more">

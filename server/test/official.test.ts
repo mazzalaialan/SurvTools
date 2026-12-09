@@ -5,7 +5,7 @@ import { openDb } from '../src/db.ts';
 import type { PushPayload, PushSender, PushSubscriptionJson } from '../src/push.ts';
 import { covers, parseCap, type OfficialAlert } from '../src/official/cap.ts';
 import { capLinks, createOfficialCache, fetchOfficial } from '../src/official/sources.ts';
-import { simplifyRing } from '../src/official/store.ts';
+import { alertsAt, simplifyRing } from '../src/official/store.ts';
 import { runOfficialWatch } from '../src/official/watch.ts';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/official/${name}`, import.meta.url), 'utf8');
@@ -205,5 +205,19 @@ describe('volcanes (OAVV) y ceniza (SIGMET)', () => {
     // Lejos (Buenos Aires), nada aunque esté en rojo.
     db.prepare(`UPDATE rain_places SET lat = -34.6, lon = -58.4`).run();
     assert.equal((await runVolcanoWatch(db, push, [{ ...v, name: 'otro', level: 'red' }])).sent, 0);
+  });
+});
+
+describe('alertas de un punto (resumen del día)', () => {
+  it('solo las que cubren el punto y siguen vigentes, las más graves primero y sin zonas', () => {
+    const [smn] = parseCap(fixture('smn-cap.xml'), 'SMN');
+    const before = Date.parse(smn!.expires) - 3600_000;
+    const grave = { ...smn!, key: 'b', severity: 'Severe' as const };
+    const out = alertsAt([smn!, grave], -43.5, -66, before);
+    assert.deepEqual(out.map((a) => a.severity), ['Severe', 'Moderate']);
+    assert.equal(out[0]!.event, 'Tormentas');
+    assert.equal('areas' in out[0]!, false);
+    assert.deepEqual(alertsAt([smn!], -34.6, -58.4, before), []);
+    assert.deepEqual(alertsAt([smn!], -43.5, -66, Date.parse(smn!.expires) + 1), []);
   });
 });

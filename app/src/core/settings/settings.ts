@@ -63,6 +63,8 @@ export interface Settings {
   dailySummary: boolean;
   dailySummaryHour: number;
   stepGoal: number;
+  /** Resumen del día, etapa 4: sumarle «Mañana en casa» (mínima, máxima y alerta vigente en el waypoint con el rol «Casa»). */
+  dailyForecast: boolean;
   /** Avisar de posible mal tiempo o mejora por los cambios de presión del barómetro (solo teléfonos que lo tienen; ver `modules/weather/pressureTrend.ts`). */
   pressureAlerts: boolean;
   /**
@@ -368,6 +370,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailySummary: false,
   dailySummaryHour: 21,
   stepGoal: 7500,
+  dailyForecast: true,
   pressureAlerts: false,
   serverLocation: true,
   updateNotices: true,

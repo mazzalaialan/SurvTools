@@ -39,8 +39,18 @@ export const useWaypoints = create<WaypointsState>((set, get) => ({
 
   async saveWaypoint(w) {
     const saved = touch(w);
+    const next = new Map(get().waypoints);
+    // Casa hay una sola (es el lugar del pronóstico del resumen del día): la anterior pasa a ser un lugar común.
+    if (saved.role === 'home') {
+      for (const other of get().waypoints.values()) {
+        if (other.id === saved.id || other.role !== 'home') continue;
+        const plain = touch({ ...other, role: null });
+        await repos.waypoints.put(plain);
+        next.set(plain.id, plain);
+      }
+    }
     await repos.waypoints.put(saved);
-    set({ waypoints: new Map(get().waypoints).set(saved.id, saved) });
+    set({ waypoints: next.set(saved.id, saved) });
   },
 
   async deleteWaypoint(id) {

@@ -24,7 +24,14 @@ public class DailySummaryPlugin extends Plugin {
         e.putInt("goal", goal == null ? 7500 : Math.max(0, goal));
         Integer height = call.getInt("heightCm", 0);
         e.putInt("heightCm", height == null ? 0 : Math.max(0, Math.min(250, height)));
-        for (String k : new String[] { "lang", "channel", "title", "body", "bodyFailed", "fromPhone", "distance", "streak", "streakAtRisk" }) {
+        // Mañana en casa (etapa 4, ver HomeForecast): prendido, °F, y las direcciones, el respaldo y los textos ("" los borra).
+        // Sin estos datos (la app arrancó bloqueada y todavía no leyó los waypoints) queda lo anterior.
+        if (call.hasOption("fcOn")) e.putBoolean("fcOn", Boolean.TRUE.equals(call.getBoolean("fcOn", false)));
+        if (call.hasOption("fcFahrenheit")) e.putBoolean("fcFahrenheit", Boolean.TRUE.equals(call.getBoolean("fcFahrenheit", false)));
+        for (String k : new String[] {
+            "lang", "channel", "title", "body", "bodyFailed", "fromPhone", "distance", "streak", "streakAtRisk",
+            "fcPlace", "fcUrls", "fcAlertsUrl", "fcCache", "fcLine", "fcOld", "fcAlert", "fcAlertMore", "fcNoAlert",
+        }) {
             String v = call.getString(k);
             if (v != null) e.putString(k, v);
         }
@@ -68,6 +75,7 @@ public class DailySummaryPlugin extends Plugin {
         ret.put("lastSteps", p.getLong("lastSteps", -1));
         ret.put("lastError", p.getString("lastError", null));
         ret.put("lastPhone", p.getBoolean("lastPhone", false));
+        ret.put("lastWeather", p.getString("lastWeather", ""));
         // Historial de días cerrados a la medianoche (DayLog), como texto JSON: la app arma la racha con esto.
         ret.put("days", p.getString("days", "{}"));
         return ret;
