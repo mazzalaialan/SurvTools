@@ -220,7 +220,7 @@
    "title": "Kits de primeiros socorros",
    "desc": "Trauma, sangramento, anafilaxia: conteúdo e validades"
   },
-  "medical": {"sex": "Sexo", "sexUnset": "Não informado", "sexHint": "Opcional: usado pela composição corporal estimada em Treino > Peso.", 
+  "medical": {
    "title": "Ficha médica",
    "desc": "Tipo sanguíneo, alergias e medicação de cada pessoa"
   },
@@ -635,6 +635,9 @@
   "minHint": "Para o app avisar o que falta, defina o estoque mínimo de cada item neste kit na ficha do item."
  },
  "medical": {
+  "sex": "Sexo",
+  "sexUnset": "Não informado",
+  "sexHint": "Opcional: usado pela composição corporal estimada em Treino > Peso.",
   "kind": "Ficha de",
   "kinds": {
    "person": "Pessoa",
