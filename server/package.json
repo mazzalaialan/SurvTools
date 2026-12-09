@@ -14,6 +14,7 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "maps:elevation": "node src/maps/buildElevation.ts",
+    "maps:terrain": "node src/maps/buildTerrain.ts",
     "maps:vector": "sh src/maps/build-vector.sh",
     "maps:update": "sh src/maps/update-maps.sh"
   },

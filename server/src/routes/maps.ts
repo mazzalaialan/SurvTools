@@ -7,7 +7,7 @@ import type { MapKind, MapsService } from '../maps/service.ts';
  *
  * - `GET /api/maps`: qué tiene el servidor (zooms y zona de cada archivo) y
  *   el tamaño máximo de zona que deja bajar de una vez.
- * - `GET /api/maps/{vector|elevation}/z/x/y`: una tesela. 204 si no hay
+ * - `GET /api/maps/{vector|elevation|terrain}/z/x/y`: una tesela. 204 si no hay
  *   datos ahí (mar, fuera de la zona del archivo).
  *
  * Si hay demasiados pedidos a la vez responde 503 con Retry-After: la app
@@ -18,13 +18,13 @@ export function mapRoutes(app: FastifyInstance, maps: MapsService, config: Confi
   let inFlight = 0;
 
   app.get('/api/maps', async () => {
-    const [vector, elevation] = await Promise.all([maps.summary('vector'), maps.summary('elevation')]);
-    return { vector, elevation, maxZoneTiles: config.mapsMaxZoneTiles, maxZoneMb: config.mapsMaxZoneMb };
+    const [vector, elevation, terrain] = await Promise.all([maps.summary('vector'), maps.summary('elevation'), maps.summary('terrain')]);
+    return { vector, elevation, terrain, maxZoneTiles: config.mapsMaxZoneTiles, maxZoneMb: config.mapsMaxZoneMb };
   });
 
   app.get<{ Params: { kind: string; z: string; x: string; y: string } }>('/api/maps/:kind/:z/:x/:y', async (req, reply) => {
     const { kind } = req.params;
-    if (kind !== 'vector' && kind !== 'elevation') return reply.code(404).send({ error: 'not_found' });
+    if (kind !== 'vector' && kind !== 'elevation' && kind !== 'terrain') return reply.code(404).send({ error: 'not_found' });
     const [z, x, y] = [req.params.z, req.params.x, req.params.y.replace(/\.\w+$/, '')].map(Number);
     if (![z, x, y].every((n) => Number.isInteger(n) && n! >= 0) || z! > 22) return reply.code(400).send({ error: 'bad_tile' });
     if (inFlight >= config.mapsMaxConcurrent) {

@@ -124,6 +124,7 @@ describe('Rutas de mapas', () => {
     assert.equal(info.vector.maxZoom, 1);
     assert.deepEqual(info.vector.bounds, [-76, -56, -53, -17]);
     assert.equal(info.elevation, null);
+    assert.equal(info.terrain, null, 'sin la altura del suelo');
     assert.equal(info.maxZoneTiles, 60_000);
 
     const res = await a.inject({ url: '/api/maps/vector/1/0/1' });
@@ -132,6 +133,7 @@ describe('Rutas de mapas', () => {
     assert.equal(gunzipSync(res.rawPayload).toString(), 'sur');
     assert.equal((await a.inject({ url: '/api/maps/vector/1/1/1' })).statusCode, 204, 'sin datos ahí');
     assert.equal((await a.inject({ url: '/api/maps/elevation/0/0/0' })).statusCode, 404, 'sin archivo de elevación');
+    assert.equal((await a.inject({ url: '/api/maps/terrain/12/0/0.png' })).statusCode, 404, 'sin archivo del suelo');
     assert.equal((await a.inject({ url: '/api/maps/otra/0/0/0' })).statusCode, 404);
     assert.equal((await a.inject({ url: '/api/maps/vector/1/x/0' })).statusCode, 400);
     await a.close();

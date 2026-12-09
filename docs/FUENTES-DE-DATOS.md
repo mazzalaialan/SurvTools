@@ -398,6 +398,14 @@ Las lee el servidor propio (`server/src/layers/geology-detail.ts`) en las mismas
 - **Chile: no se hizo.** SERNAGEOMIN publica 1:100.000 y 1:250.000 por hojas sueltas en su catálogo de descargas (200 publicaciones, 135 a 1:100.000; lista en `~/vikarg-fishing-work/geologia/muestras/`), sin servicio para pedir por rectángulo y sin cobertura nacional: haría falta bajar y convertir hoja por hoja. Bolivia y Paraguay: nada fino.
 
 
+## Altura del suelo para el desnivel: GEDTM30 (desde el 2026-12-08, etapa A en el servidor)
+
+- **Qué es:** GEDTM30 v1.2, modelo digital del **terreno** (suelo desnudo: sin árboles ni techos), mundial, 1" (~30 m), alturas sobre el geoide EGM2008. OpenGeoHub / OpenLandMap; Ho et al. (2025), PeerJ, doi 10.7717/peerj.19673; datos en Zenodo, doi 10.5281/zenodo.14900181 (el registro sube una versión de 240 m; la de 30 m es el COG de `https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif`, 432 GB, `Last-Modified` 2026-09-23). Consultado el 2026-12-08.
+- **Licencia:** CC BY 4.0 (README en codeberg.org/openlandmap/GEDTM30 y Zenodo 18887460). Crédito: «GEDTM30 v1.2 (OpenGeoHub / OpenLandMap, Ho et al. 2025, CC BY 4.0)». Se cambia el formato (teselas Terrarium redondeadas a 0,25 m); los valores no se alteran.
+- **Cómo se usa:** `server/src/maps/gedtm.ts` lee el COG por pedidos de rango (sin GDAL, sin cuenta, sin bloqueos) y `buildTerrain.ts` arma `terrain.pmtiles` (ver `SERVIDOR.md`). La app todavía no lo usa (etapa B del pendiente 27).
+- **Medición con los 7 recorridos del Motorola** (`~/vikarg-fishing-work/dtm/`, privado): por las teselas, la caminata de la barranca (12,6 km) da 191 m de subida contra 95 m del GPS (Copernicus, con árboles, daba ~206); las cuatro llanas, 7 a 12 m contra 15 a 40 m del GPS. Corriendo la posición 15 m, la barranca da 193 a 208 m (lectura directa). El error absoluto declarado (~10 m contra GNSS, sin confirmar: el artículo dio 403) no afecta mucho al desnivel, que depende de la forma.
+- **Descartados:** MDE-Ar del IGN de 30 m (es de superficie: SRTM + ALOS; solo Argentina y descarga a mano; el MDT de 5 m se pide por mail a Asesoría Técnica), FABDEM (licencia contradictoria: CC BY en Zenodo, no comercial en Bristol; el sitio de Bristol no respondió) y FathomDEM (CC BY-NC-SA, con cuenta académica).
+
 ## Altura de calle en Argentina (Georef), para «Mi ubicación»
 
 - **Qué es:** la API Georef del Estado argentino (`https://apis.datos.gob.ar/georef/api`, datos abiertos; documentación en https://datosgobar.github.io/georef-ar-api/) trae las calles de todo el país con su rango de alturas por cuadra y ubica «calle + altura» en el mapa. **Solo geocodifica hacia adelante.**

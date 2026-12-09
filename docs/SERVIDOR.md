@@ -109,6 +109,7 @@ Con los mapas en el servidor, la app baja de acá las zonas offline en vez de Op
 **Archivos.** En la carpeta `deploy/maps/` (o la que diga `MAPS_PATH`):
 - `vector.pmtiles`: el mapa, con el esquema OpenMapTiles, el mismo de OpenFreeMap.
 - `elevation.pmtiles`: la elevación en formato Terrarium, la misma de Terrain Tiles (AWS). Sirve para el relieve, las curvas de nivel y la capa de avalanchas.
+- `terrain.pmtiles`: la altura del **suelo** (sin árboles ni techos), del GEDTM30, también en Terrarium y solo en el zoom 12 (`/api/maps/terrain/12/x/y`). Es para el desnivel de los recorridos grabados (pendiente 27). Se arma con `npm run maps:terrain -- --out ../deploy/maps/terrain.pmtiles` (opcional: `--bounds=oeste,sur,este,norte`, con `=` porque empieza con un signo menos). Lee el modelo original por partes, sin cuenta; para toda la zona se estima ~28 GB bajados una sola vez, ~3 h de procesador y ~10 GB de archivo. Se puede cortar y volver a correr.
 
 Puede haber uno solo. Para lo que falte, la app usa las fuentes públicas. Para actualizar el mapa, se reemplaza el archivo: el servidor lo vuelve a abrir solo, sin reiniciar.
 

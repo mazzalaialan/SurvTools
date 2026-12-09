@@ -5,15 +5,17 @@ import { PmtilesReader } from './pmtiles.ts';
 /**
  * Mapas del servidor propio (ARQUITECTURA §12.2): un PMTiles con el mapa
  * vectorial (esquema OpenMapTiles, el mismo de OpenFreeMap) y otro con la
- * elevación (Terrarium, el mismo de Terrain Tiles de AWS), en MAPS_DIR.
- * Cualquiera de los dos puede faltar: la app usa las fuentes públicas para
+ * elevación (Terrarium, el mismo de Terrain Tiles de AWS), en MAPS_DIR, y
+ * un tercero con la altura del suelo (`terrain`, también Terrarium).
+ * Cualquiera puede faltar: la app usa las fuentes públicas para
  * lo que el servidor no tenga.
  *
  * Si se reemplaza un archivo (versión nueva del mapa), se abre de nuevo solo.
  */
 
-export type MapKind = 'vector' | 'elevation';
-export const MAP_FILES: Record<MapKind, string> = { vector: 'vector.pmtiles', elevation: 'elevation.pmtiles' };
+/** `terrain`: la altura del suelo (sin árboles ni techos, GEDTM30) para el desnivel de los recorridos; ver buildTerrain.ts. */
+export type MapKind = 'vector' | 'elevation' | 'terrain';
+export const MAP_FILES: Record<MapKind, string> = { vector: 'vector.pmtiles', elevation: 'elevation.pmtiles', terrain: 'terrain.pmtiles' };
 
 export interface ArchiveSummary {
   minZoom: number;

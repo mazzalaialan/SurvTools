@@ -88,8 +88,11 @@ export function mapLut(): Lut {
   return lut;
 }
 
-/** PNG RGBA mínimo (sin dependencias): firma, IHDR, IDAT comprimido con zlib e IEND. */
-export function encodePng(width: number, height: number, rgba: Uint8Array): Buffer {
+/**
+ * PNG RGBA mínimo (sin dependencias): firma, IHDR, IDAT comprimido con zlib e IEND. `paeth`: filtra cada fila con el predictor Paeth (más lento,
+ * pero achica mucho una imagen de valores suaves como la del terreno; las imágenes de pocos colores comprimen bien sin filtro).
+ */
+export function encodePng(width: number, height: number, rgba: Uint8Array, opts: { paeth?: boolean; level?: number } = {}): Buffer {
   const chunk = (type: string, data: Buffer) => {
     const len = Buffer.alloc(4);
     len.writeUInt32BE(data.length);
@@ -103,15 +106,32 @@ export function encodePng(width: number, height: number, rgba: Uint8Array): Buff
   ihdr.writeUInt32BE(height, 4);
   ihdr[8] = 8; // bits por canal
   ihdr[9] = 6; // RGBA
-  const raw = Buffer.alloc((width * 4 + 1) * height);
+  const row = width * 4;
+  const raw = Buffer.alloc((row + 1) * height);
   for (let y = 0; y < height; y++) {
-    raw[y * (width * 4 + 1)] = 0; // sin filtro
-    Buffer.from(rgba.buffer, rgba.byteOffset + y * width * 4, width * 4).copy(raw, y * (width * 4 + 1) + 1);
+    const at = y * (row + 1);
+    const src = y * row;
+    if (!opts.paeth) {
+      raw[at] = 0; // sin filtro
+      Buffer.from(rgba.buffer, rgba.byteOffset + src, row).copy(raw, at + 1);
+      continue;
+    }
+    raw[at] = 4;
+    for (let i = 0; i < row; i++) {
+      const a = i >= 4 ? rgba[src + i - 4]! : 0;
+      const b = y > 0 ? rgba[src - row + i]! : 0;
+      const c = i >= 4 && y > 0 ? rgba[src - row + i - 4]! : 0;
+      const p = a + b - c;
+      const pa = Math.abs(p - a);
+      const pb = Math.abs(p - b);
+      const pc = Math.abs(p - c);
+      raw[at + 1 + i] = (rgba[src + i]! - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+    }
   }
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
+    chunk('IDAT', deflateSync(raw, { level: opts.level ?? 9 })),
     chunk('IEND', Buffer.alloc(0)),
   ]);
 }
