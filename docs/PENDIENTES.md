@@ -45,7 +45,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 25. **Resumen del día con pasos:** etapas 1, 2 y 3 hechas (ver RELEVO). Falta la 4: mañana en el waypoint de casa. Detalle en el histórico, «Resumen del día».
 26. **Balanza Xiaomi por Bluetooth:** etapa 1 hecha (tarjeta «Balanza Bluetooth» en Peso, escucha el anuncio 0x181B); falta pesarse con la balanza real y comparar los bytes («Datos de la balanza») con el formato. Siguen la 2 (automático) y la 3 (composición). Detalle en el histórico, «Balanza Xiaomi».
 27. **Desnivel con el terreno:** etapas A (servidor) y B (app) hechas, sin publicar (ver RELEVO). Siguen: terminar de armar la zona, publicar, probarlo en el Motorola y, opcional, la C (perfil y relieve con el suelo). Detalle en el histórico, «Desnivel con el terreno».
-28. **Línea de tiempo en el mapa** (pedido del dueño, 2026-12-08): barra para deslizar sobre un recorrido o una actividad, con tres modos (completo, desde atrás, panorámica 3D). Diseño aprobado, sin empezar. Detalle en el histórico, al final de «Desnivel con el terreno».
+28. **Línea de tiempo en el mapa** (pedido del dueño, 2026-12-08): etapa T1 hecha (barra, ▶/⏸, ×10/×30/×60, modo recorrido completo), sin publicar. Siguen T2 (desde atrás, como el GPS del auto) y T3 (panorámica 3D). Detalle en el histórico, al final de «Desnivel con el terreno».
 24. **Rutas por calles sin conexión (vehículo):** medido el 2026-11-15 (`tools/route-graph/`, factible por provincia). Actualización espaciada (cada 3-6 meses, por provincia con fecha). Detalle en el histórico, «Rutas por calles sin conexión».
 
 ## Cómo mantener este archivo

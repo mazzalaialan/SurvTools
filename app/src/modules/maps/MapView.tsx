@@ -5,6 +5,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { TRACK_PALETTE } from './trackSelect';
+import { useTimelineCursor, type TimelineCursor } from '@/modules/tracks/timelineStore';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { angleDiff } from '@/core/sensors/heading';
 import { useEffectiveTheme } from '@/core/settings/theme';
@@ -123,6 +124,14 @@ export interface MapTrack {
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
+/** La marca de la línea de tiempo y lo recorrido hasta ahí (ver tracks/timeline.ts). */
+function timelineData(c: TimelineCursor | null): Record<'timeline-played' | 'timeline-cursor', FeatureCollection> {
+  return {
+    'timeline-played': c?.played.length ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: c.played } }] } : EMPTY,
+    'timeline-cursor': c ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c.at } }] } : EMPTY,
+  };
+}
+
 /** Círculo geodésico aproximado (64 lados) para dibujar una zona. */
 export function circlePolygon(lat: number, lon: number, radiusKm: number): [number, number][] {
   const out: [number, number][] = [];
@@ -168,6 +177,7 @@ function data(p: Props) {
     'track-rec': (p.recorded?.some((s) => s.length > 1)
       ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: p.recorded.filter((s) => s.length > 1) } }] }
       : EMPTY) as FeatureCollection,
+    ...timelineData(useTimelineCursor.getState().cursor),
     'track-gaps': (p.gapLines?.length
       ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: p.gapLines } }] }
       : EMPTY) as FeatureCollection,
@@ -473,6 +483,15 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     source: 'here',
     paint: { 'circle-radius': 7, 'circle-color': c.info, 'circle-stroke-color': c.text, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' },
   });
+  // Línea de tiempo: lo recorrido hasta la marca, más fuerte que el resto del recorrido, y la marca con un aro, encima de todo.
+  map.addLayer({ id: 'timeline-played', type: 'line', source: 'timeline-played', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.accent, 'line-width': 5.5, 'line-opacity': 0.95 } });
+  map.addLayer({ id: 'timeline-halo', type: 'circle', source: 'timeline-cursor', paint: { 'circle-radius': 15, 'circle-color': c.accent, 'circle-opacity': 0.25, 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({
+    id: 'timeline-cursor',
+    type: 'circle',
+    source: 'timeline-cursor',
+    paint: { 'circle-radius': 7, 'circle-color': c.accent, 'circle-stroke-color': c.bg, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' },
+  });
 }
 
 export function MapView(props: Props) {
@@ -710,6 +729,19 @@ export function MapView(props: Props) {
       essential: true,
     });
   }, [props.follow, props.here, props.heading]);
+
+  // Línea de tiempo: la marca se mueve sin volver a dibujar la pantalla; si sale de la vista, el mapa la sigue.
+  useEffect(
+    () =>
+      useTimelineCursor.subscribe(({ cursor }) => {
+        const m = map.current;
+        if (!m || !styleReady.current) return;
+        for (const [id, fc] of Object.entries(timelineData(cursor))) (m.getSource(id) as GeoJSONSource | undefined)?.setData(fc);
+        container.current?.setAttribute('data-timeline', cursor ? cursor.at.map((v) => v.toFixed(5)).join(',') : '');
+        if (cursor && !m.isMoving() && !m.getBounds().contains(cursor.at)) m.easeTo({ center: cursor.at, duration: 400, essential: true });
+      }),
+    [],
+  );
 
   return <div ref={container} className="maps-canvas" data-testid="offline-map" />;
 }

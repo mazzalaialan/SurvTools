@@ -52,6 +52,7 @@ import { loadPopular, popularLayer, resetPopular, type PopularPack, type Popular
 import { PopularCard, PopularLegend } from './PopularCard';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
+import { TrackTimeline } from '@/modules/tracks/TrackTimeline';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
 const RADII = [2, 5, 10, 20, 50, 100, 200];
@@ -338,6 +339,8 @@ export function MapsPage() {
   const recStatus = useRecorder((s) => s.status);
   const recGaps = useRecorder((s) => s.track?.gaps);
   const focusIds = useMemo(() => (params.get('track') ? [params.get('track')!] : params.get('tracks') ? params.get('tracks')!.split(',') : []), [params]);
+  // Línea de tiempo (pendiente 28): solo con el recorrido o la salida que se abrió desde su ficha.
+  const timelineTracks = useMemo(() => focusIds.map((id) => trackMap.get(id)).filter((tr): tr is NonNullable<typeof tr> => !!tr && tr.segments.some((sg) => sg.length > 1)), [focusIds, trackMap]);
   const shownTracks = useMemo(() => tracksToShow(trackMap.values(), trackMode, trackChosen, recStatus !== 'idle', focusIds, showImported), [trackMap, trackMode, trackChosen, recStatus, focusIds, showImported]);
   const tracks = useMemo<MapTrack[]>(
     () =>
@@ -766,6 +769,7 @@ export function MapsPage() {
           onMoveStart={tools.closeMenu}
         />
         {tools.floating}
+        {timelineTracks.length > 0 && <TrackTimeline key={focusIds.join(',')} tracks={timelineTracks} />}
         <div className="maps-layers-fs">
           <button className="icon-btn" type="button" onClick={() => setLayersOpen((o) => !o)} aria-expanded={layersOpen} aria-label={t('maps.fsLayers')} title={t('maps.fsLayers')} data-testid="fs-layers-btn">
             <Layers size={22} />

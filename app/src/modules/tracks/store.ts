@@ -66,8 +66,9 @@ export function trackFromGpx(text: string, fileName: string): Track {
     desc: parsed.desc,
     source: wikiloc ? 'Wikiloc' : fileName,
     link: parsed.link,
-    // Un track importado a Tracks no necesita la hora de cada punto (ocuparía de más): se guarda sin ella.
-    segments: parsed.segments.map((s) => simplify(s.map((p): TrackPoint => [p[0], p[1], p[2]]))),
+    // Con la hora de cada punto, si el archivo la trae: la usa la línea de tiempo del mapa (pendiente 28; antes se descartaba para ocupar menos,
+    // pero después de simplificar quedan pocos puntos y la hora suma poco).
+    segments: parsed.segments.map((s) => simplify(s.map((p): TrackPoint => (p[3] === undefined ? [p[0], p[1], p[2]] : [p[0], p[1], p[2], p[3]])))),
     waypoints: parsed.waypoints,
     ...stats,
     notes: '',

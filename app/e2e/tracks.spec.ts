@@ -686,3 +686,58 @@ test('al guardar, ofrece recortar el final si seguiste grabando sin moverte (no 
   await expect(page).toHaveURL(/#\/(training\/workouts|orientation\/tracks)\/[^/]+$/);
 });
 
+
+/** Una caminata con la hora de cada punto (cada 60 s, ~110 m). */
+const TIMED = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="prueba" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
+  <trk><name>Vuelta a la barranca</name><trkseg>
+${Array.from({ length: 11 }, (_, i) => `    <trkpt lat="${(-34.5 + i * 0.001).toFixed(4)}" lon="-58.5"><ele>${10 + i}</ele><time>2026-12-08T10:${String(i).padStart(2, '0')}:00Z</time></trkpt>`).join('\n')}
+  </trkseg></trk>
+</gpx>`;
+
+test('línea de tiempo: en el mapa, deslizar o reproducir mueve la marca sobre el recorrido y se lee ese momento', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  await page.goto('/#/orientation');
+  await page.getByRole('link', { name: /^Tracks/ }).click();
+  await page.getByTestId('tracks-file').setInputFiles({ name: 'barranca.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(TIMED) });
+  await expect(page.getByRole('heading', { name: 'Vuelta a la barranca' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ver en el mapa' }).click();
+
+  const bar = page.getByTestId('track-timeline');
+  await expect(bar).toBeVisible();
+  const map = page.getByTestId('offline-map');
+  const range = page.getByTestId('timeline-range');
+  // Una barra deslizable no se «llena»: se pone el valor como lo hace el dedo (con el evento que escucha React).
+  const slide = (v: number) =>
+    range.evaluate((el, value) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, String(value));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, v);
+  // Al inicio: la marca en el primer punto; a la mitad (5 minutos), en el del medio.
+  await slide(Date.parse('2026-12-08T10:00:00Z') / 1000 + 1);
+  await expect(map).toHaveAttribute('data-timeline', /^-58\.50000,-34\.4999/);
+  await slide(Date.parse('2026-12-08T10:05:00Z') / 1000);
+  await expect(map).toHaveAttribute('data-timeline', '-58.50000,-34.49500');
+  const readout = page.getByTestId('timeline-readout');
+  await expect(readout).toContainText('5:00 desde el inicio');
+  await expect(readout).toContainText('/km');
+  await expect(bar).not.toContainText('se recorre por distancia');
+
+  // Reproducir a ×60: avanza solo hasta el final y se detiene.
+  await page.getByTestId('timeline-speed-60').click();
+  await page.getByTestId('timeline-play').click();
+  await expect(readout).toContainText('10:00 desde el inicio', { timeout: 15_000 });
+  await expect(page.getByTestId('timeline-play')).toHaveAttribute('aria-label', 'Reproducir');
+
+  // Se cierra (la marca se va) y se vuelve a abrir.
+  await page.getByTestId('timeline-close').click();
+  await expect(map).toHaveAttribute('data-timeline', '');
+  await page.getByTestId('timeline-open').click();
+  await expect(bar).toBeVisible();
+});

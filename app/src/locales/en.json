@@ -2470,6 +2470,7 @@
     "profile": "Elevation profile",
     "profileRange": "Elevation between {{min}} and {{max}}",
     "ascentTerrain": "Elevation gain worked out from the ground height (GEDTM30 model, without trees or roofs), not from the GPS.",
+    "timeline": {"label": "Track timeline", "open": "Timeline", "close": "Close the timeline", "play": "Play", "pause": "Pause", "speedLabel": "Playback speed", "byTime": "Moment of the track", "byDistance": "Point of the track (by distance)", "elapsed": "{{time}} from the start", "pace": "{{pace}} /km", "speed": "{{speed}} km/h", "bpm": "♥ {{n}}", "gap": "screen off (straight line)", "noTime": "This track has no time for each point: it plays by distance."},
     "profileAt": "{{alt}} at {{dist}} from the start", "steps": "Steps", "cadence": "Average cadence", "cadenceValue": "{{n}} steps/min", "stride": "Average stride length",
     "heightWarnTitle": "GPS elevation is off",
     "heightWarnAbove": "The elevation the GPS measured is about {{diff}} HIGHER than the map’s. This is a common fixed error in phones (some report height above the ellipsoid, not above sea level). Ascent, descent and the profile do not change, but the minimum and maximum may be shifted. To fix it for future tracks, calibrate the Altimeter: open it outdoors with a good signal and tap “Use the map altitude” (the map has about 10 m of error too) or, if your phone has a barometer, “Use the barometer and the forecast”.",
