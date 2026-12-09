@@ -2,11 +2,11 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-09, 0.158.0)
+## RELEVO (2026-12-09, 0.159.0)
 
 - **Punto 27:** suelo en producción (v0.156.0/0.157.0; barranca ↑194 m, GPS 95). **C1 a C4 publicadas en la 0.158.0** (`d2365c59`, APK incluida): altura del suelo por punto guardada (`Track.ground`) para perfil, mín/máx, línea de tiempo y seguimiento; importados sin altura, rutas y senderos la toman solos («Recalcular con el suelo» en los que traen altura); el altímetro muestra y calibra con el suelo; el relieve del mapa en z12 sale del suelo. Falta verlo en el celular.
-- **Balanza (punto 26):** etapas 1, 2 (guarda sola, probada con la app cerrada) y 3 (composición estimada, `3cec88e3`) hechas, sin publicar. Peso y altura de Entrenamiento van a la ficha «Yo» y la crean si falta (`9349d416`). Falta ver la composición en el celular con una pesada nueva.
-- **Falta probar:** a las 00, que se cierre el día (historial `days`). `gdacs` volvió a dar timeout al reiniciar producción con la 0.158.0 (igual que con la 0.157.0; desde el host gdacs.org tarda ~5 s): mirar si el plazo del servidor es corto.
+- **Balanza (punto 26):** etapas 1, 2 (guarda sola, probada con la app cerrada) y 3 (composición estimada) publicadas en la 0.159.0 (APK incluida). Peso y altura de Entrenamiento van a la ficha «Yo» y la crean si falta (`9349d416`). Falta ver la composición en el celular con una pesada nueva.
+- **Falta probar:** a las 00, que se cierre el día (historial `days`). `gdacs` da timeout en cada reinicio de producción (0.157.0, 0.158.0 y 0.159.0; desde el host gdacs.org tarda ~5 s): mirar si el plazo del servidor es corto.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
 - **Pedidos en espera:** SOHMA (Uruguay, enviado el 2026-12-07), farmacias de CABA (plazo ~2026-12-29); sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`) y farmacias (`pedidos-farmacias.md`).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
@@ -41,7 +41,7 @@ Verificados contra el código el 2026-12-02. El detalle de cada uno está en `do
 22. **Farmacias de turno**: etapas 0-2 hechas (ver RELEVO). Siguen la 3 (Mendoza, Santa Fe, Salta, Tucumán), la 4 (listas «solo hoy») y la 5 (capa del mapa), según elija el dueño.
 23. **Granja: sumar apicultura** (pedido del dueño, 2026-12-07; sin analizar). Detalle en el histórico, «Granja: apicultura».
 25. **Resumen del día con pasos:** etapas 1, 2 y 3 hechas (ver RELEVO). Falta la 4: mañana en el waypoint de casa. Detalle en el histórico, «Resumen del día».
-26. **Balanza Xiaomi por Bluetooth:** etapas 1 a 3 hechas (2026-12-09), sin publicar; la 3 (composición) falta verla en el celular. Detalle en el histórico, «Balanza Xiaomi».
+26. **Balanza Xiaomi por Bluetooth:** etapas 1 a 3 publicadas (0.159.0); la 3 (composición) falta verla en el celular. Detalle en el histórico, «Balanza Xiaomi».
 27. **Desnivel con el terreno:** A y B publicadas (v0.156.0/0.157.0). **Etapa C (orden aprobado C1 → C2 → C3):** C1 a C4 publicadas (0.158.0); falta verlas en el celular. Detalle en el histórico, «Etapa C1» a «Etapa C4 hecha».
 28. **Línea de tiempo en el mapa** (pedido del dueño, 2026-12-08): etapas T1 a T3 hechas (completo, desde atrás y panorámica 3D con vuelta lenta), sin publicar; la inclinación del mapa queda habilitada siempre. Falta probarlo en el Motorola. Detalle en el histórico, al final de «Desnivel con el terreno».
 29. **Detectar vehículo en un entrenamiento a pie** (pedido del dueño, 2026-12-09; sin analizar): si grabando a pie o similar se sube a un vehículo y no terminó, ofrecer terminar y recortar el tramo en vehículo. Detalle en el histórico, «Vehículo durante un entrenamiento».
