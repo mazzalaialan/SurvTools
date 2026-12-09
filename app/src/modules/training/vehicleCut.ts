@@ -91,41 +91,47 @@ function part(base: Track, picked: { segments: TrackPoint[][]; ground?: number[]
   return withFixedElevation(t, picked.ground ? { status: 'ok', heights: picked.ground } : { status: 'retry' });
 }
 
-/**
- * Recorta una sesión guardada: se queda con lo grabado hasta `cutS` (inclusive) y, si se da `resumeS`, arma otra sesión con lo de desde ahí
- * (inclusive). Lo del medio se borra: puntos, pulso, pasos, vueltas y cortes de pantalla. `first` o `rest` son null si no quedó nada.
- */
-export function cutSavedTrack(track: Track, cutS: number, resumeS?: number | null): { first: Track | null; rest: Track | null } {
-  const a = pick(track, (t) => t <= cutS);
-  const firstS = Math.min(track.durationS ?? Infinity, activeS(a.segments));
-  const first = a.segments.length
-    ? part(track, a, {
-        durationS: firstS,
-        heart: track.heart?.filter((_, i, h) => (i % 2 === 0 ? h[i]! <= cutS : h[i - 1]! <= cutS)),
-        steps: track.steps,
-        stepSamples: track.stepSamples,
-        ...trimStepsAfter(track, cutS),
-        laps: track.laps?.filter((l) => l.elapsedS <= firstS),
-        // Un corte de pantalla que cruza el recorte se va: su recta llega a un punto borrado.
-        gaps: track.gaps?.filter((g) => g.to / 1000 <= cutS),
-      })
-    : null;
-  if (resumeS === null || resumeS === undefined) return { first, rest: null };
-  const b = pick(track, (t) => t >= resumeS);
-  if (!b.segments.length) return { first, rest: null };
-  const { id: _id, createdAt: _c, updatedAt: _u, ...fields } = track;
-  const fresh = newEntity<Track>({
-    ...fields,
-    name: `${track.name} (2)`,
+/** Lo de desde `resumeS` (inclusive): pulso, pasos (sin los de antes) y cortes de pantalla; las vueltas se van (contaban desde el principio). */
+function fromOn(track: Track, resumeS: number): Partial<Track> {
+  return {
     heart: track.heart?.filter((_, i, h) => (i % 2 === 0 ? h[i]! >= resumeS : h[i - 1]! >= resumeS)),
     steps: undefined,
     stepSamples: undefined,
     ...stepsFrom(track, resumeS),
     laps: [],
     gaps: track.gaps?.filter((g) => g.from / 1000 >= resumeS),
+  };
+}
+
+/**
+ * Recorta una sesión guardada: se queda con lo grabado hasta `cutS` (inclusive) y, si se da `resumeS`, arma otra sesión con lo de desde ahí
+ * (inclusive). Lo del medio se borra: puntos, pulso, pasos, vueltas y cortes de pantalla. Si antes del corte no hay nada (recorte a mano del
+ * principio), la misma sesión pasa a empezar en `resumeS` (`head`). `first` o `rest` son null si no quedó nada.
+ */
+export function cutSavedTrack(track: Track, cutS: number, resumeS?: number | null): { first: Track | null; rest: Track | null; head: boolean } {
+  const a = pick(track, (t) => t <= cutS);
+  const b = resumeS === null || resumeS === undefined ? null : pick(track, (t) => t >= resumeS);
+  if (!a.segments.length) {
+    if (!b?.segments.length) return { first: null, rest: null, head: false };
+    const moved = { ...track, createdAt: new Date(resumeS! * 1000).toISOString() };
+    return { first: part(moved, b, { ...fromOn(track, resumeS!), durationS: activeS(b.segments) }), rest: null, head: true };
+  }
+  const firstS = Math.min(track.durationS ?? Infinity, activeS(a.segments));
+  const first = part(track, a, {
+    durationS: firstS,
+    heart: track.heart?.filter((_, i, h) => (i % 2 === 0 ? h[i]! <= cutS : h[i - 1]! <= cutS)),
+    steps: track.steps,
+    stepSamples: track.stepSamples,
+    ...trimStepsAfter(track, cutS),
+    laps: track.laps?.filter((l) => l.elapsedS <= firstS),
+    // Un corte de pantalla que cruza el recorte se va: su recta llega a un punto borrado.
+    gaps: track.gaps?.filter((g) => g.to / 1000 <= cutS),
   });
-  const rest = part({ ...fresh, createdAt: new Date(resumeS * 1000).toISOString() }, b, { durationS: activeS(b.segments) });
-  return { first, rest };
+  if (!b?.segments.length) return { first, rest: null, head: false };
+  const { id: _id, createdAt: _c, updatedAt: _u, ...fields } = track;
+  const fresh = newEntity<Track>({ ...fields, ...fromOn(track, resumeS!), name: `${track.name} (2)` });
+  const rest = part({ ...fresh, createdAt: new Date(resumeS! * 1000).toISOString() }, b, { durationS: activeS(b.segments) });
+  return { first, rest, head: false };
 }
 
 /** La actividad con los números del recorrido recortado (las calorías, con el mismo peso y la misma mochila). */
@@ -162,13 +168,14 @@ export function restWorkout(w: Workout, rest: Track): Workout {
 /**
  * Aplica el recorte a una sesión guardada y a su recorrido: guarda la primera parte en los mismos (mismo id) y, si siguió a pie, la segunda como
  * recorrido y sesión nuevos. Después, el arreglo del desnivel con el suelo para lo que no tenía la altura guardada. Devuelve la sesión nueva, si
- * la hay; null si no quedó nada antes del corte (no se toca nada).
+ * la hay; null si no quedó nada (no se toca nada).
  */
 export async function applySavedCut(w: Workout, track: Track, cutS: number, resumeS?: number | null): Promise<{ rest: Workout | null } | null> {
-  const { first, rest } = cutSavedTrack(track, cutS, resumeS);
+  const { first, rest, head } = cutSavedTrack(track, cutS, resumeS);
   if (!first) return null;
   await useTracks.getState().saveTrack(first);
-  await useTraining.getState().saveWorkout(workoutAfterCut(w, first));
+  // Sin el principio, la sesión empieza donde quedó su primer punto; sus vueltas contaban desde el principio y se van.
+  await useTraining.getState().saveWorkout(workoutAfterCut(head ? { ...w, startedAt: first.createdAt, laps: [] } : w, first));
   let second: Workout | null = null;
   if (rest) {
     await useTracks.getState().saveTrack(rest);

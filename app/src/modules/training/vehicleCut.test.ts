@@ -190,3 +190,25 @@ describe('recortar el vehículo de una sesión guardada', () => {
     expect(timeRange([[[-34, -58, null]]])).toBeNull();
   });
 });
+
+describe('recorte a mano', () => {
+  it('el principio: la misma sesión empieza después, sin vueltas', () => {
+    const { seg, samples, steps } = saved([walk(600), bus(300), walk(600)]);
+    const tr = track(seg, samples, steps, { laps: [{ elapsedS: 300, distanceM: 400 }], heart: [T0 + 100, 120, T0 + 1200, 130] });
+    const { first, rest, head } = cutSavedTrack(tr, T0 - 1, T0 + 900);
+    expect(head).toBe(true);
+    expect(rest).toBeNull();
+    expect(first!.id).toBe(tr.id);
+    expect(first!.name).toBe('Caminata');
+    expect(first!.createdAt).toBe(new Date((T0 + 900) * 1000).toISOString());
+    expect(first!.segments.flat().every((p) => p[3]! >= T0 + 900)).toBe(true);
+    expect(first!.laps).toEqual([]);
+    expect(first!.heart).toEqual([T0 + 1200, 130]);
+    expect(first!.steps!).toBeLessThan(steps);
+  });
+
+  it('todo: no queda nada', () => {
+    const { seg, samples, steps } = saved([walk(300)]);
+    expect(cutSavedTrack(track(seg, samples, steps), T0 - 1, T0 + 301)).toEqual({ first: null, rest: null, head: false });
+  });
+});

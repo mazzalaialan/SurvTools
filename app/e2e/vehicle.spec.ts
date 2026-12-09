@@ -133,3 +133,28 @@ test('sesión guardada con un colectivo en el medio: la ficha ofrece recortarlo 
   await section.getByRole('link', { name: /Abrir/ }).click();
   await expect(page.getByTestId('w-distance')).toHaveText(/^(1[89]\d|2[0-5]\d) m$/);
 });
+
+// Etapa 3, recorte a mano (cualquier actividad con GPS): en la ficha se elige desde dónde borrar con el deslizador; pegado al final, la sesión
+// termina antes.
+test('recorte a mano: se borra el final elegido con el deslizador', async ({ page, context }, testInfo) => {
+  const go = await startWalk(page, context);
+  await go(5, 240, 20);
+  await page.getByTestId('rec-bar').locator('.rec-finish').click();
+  await page.getByTestId('rec-save-btn').click();
+  await expect(page).toHaveURL(/#\/training\/workouts\//);
+  await expect(page.getByTestId('w-distance')).toHaveText(/^(3[3-9]\d|4[0-2]\d) m$/);
+
+  const section = page.getByTestId('w-vehicle');
+  await expect(section.getByTestId('w-vehicle-hit')).toHaveCount(0);
+  await section.getByTestId('w-cut-manual').click();
+  const from = section.getByTestId('w-cut-from');
+  const min = Number(await from.getAttribute('min'));
+  await from.fill(String(min + 120));
+  await expect(section.getByTestId('w-cut-what')).toContainText('hasta el final');
+  await section.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-vehicle-manual.png` });
+  await section.getByTestId('w-cut-manual-ok').click();
+  await expect(page.getByTestId('confirm-message')).toContainText('No se puede deshacer');
+  await page.getByTestId('confirm-ok').click();
+  await expect(page.getByTestId('w-vehicle-done')).toBeVisible();
+  await expect(page.getByTestId('w-distance')).toHaveText(/^(1[4-9]\d|2[0-2]\d) m$/);
+});
