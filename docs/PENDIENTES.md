@@ -2,14 +2,11 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-08, 0.155.0)
+## RELEVO (2026-12-09, 0.157.0)
 
 - **Punto 27 publicado (v0.156.0) y suelo en producción (2026-12-09):** `terrain.pmtiles` de toda la zona (184.219 teselas z12, 9,6 GB) en `deploy/maps/`; `/api/maps` lo anuncia. Con las teselas de producción, la barranca da ↑194 m (GPS 95) y las llanas 1-19 m. En el Motorola el primer intento falló (el recálculo solo corría al desbloquear) y lo corrí a mano (↑194 m); arreglado en main, sin publicar: reintenta a 1, 5 y 15 min y al volver la red o la app, solo mientras quede algo pendiente.
-- **Publicada la 0.155.0** (`475a04f5`, release, APK y producción sana; sin aviso): resumen del día, etapas 1 a 3 (notificación de pasos, racha, distancia, ficha «Hoy», racha primero en la tarjeta de Alertas del inicio; «Hoy» y «Sueño» deshabilitadas en la web) y balanza Xiaomi, etapa 1. APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.155.0/VikArg-0.155.0.apk
 - **Falta probar:** la balanza con una pesada real (comparar «Datos de la balanza» con el formato); a las 00, que se cierre el día (historial `days`). `gdacs` dio un timeout al reiniciar producción (1 falla): mirar que vuelva.
 - **`cyano-pba` caída en el origen** (revisado el 2026-12-07): desde el 2026-12-05 el CSV y el visor dan 404 en el sitio del organismo (sin bloqueo ni cambio de formato, sin dirección nueva). El código no cambia: se sirve lo último (26/11) y vuelve solo. Detalle en `FUENTES-DE-DATOS.md`.
-- **Falta verlo en el celular:** 0.154.0 (Traer del reloj), 0.152.0 (pasos y su estado en vivo), 0.151.0 y 0.150.0 (zonas peligrosas, farmacias, oleaje de Brasil); mirar la corrida mensual de `trails-*`, `geo-*`, `streets-*` y `passes-AR.json`.
-- **Respaldo a Google Drive:** `server/src/backup/backup.sh` (cron diario a las 3, clave en `~/.config/vikarg-backup/restic-pass`); primera copia completa y restauración probada el 2026-12-07.
 - **Pedidos en espera:** SOHMA (Uruguay, enviado el 2026-12-07), farmacias de CABA (plazo ~2026-12-29); sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`) y farmacias (`pedidos-farmacias.md`).
 - **Guardia pausada** (pedido del dueño): `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` de `app/` (no tiene que haber archivos sin seguimiento).
