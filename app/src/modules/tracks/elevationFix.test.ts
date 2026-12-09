@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Track } from '@/core/model/types';
 import { ELEVATION_V, needsElevationFix, withFixedElevation } from './elevationFix';
 import type { TrackPoint } from './gpx';
+
+// Las actividades de Entrenamiento están en la bóveda (cifrada): para los reintentos alcanza con que no haya ninguna.
+vi.mock('@/core/db/repository', () => ({ repos: { workouts: { loadAll: async () => [], put: async () => undefined } } }));
 
 /** Desnivel con el cálculo viejo (altura cruda, umbral de 5 m), para comprobar que el problema existía con estos puntos. */
 function trackStatsRaw(seg: TrackPoint[]): number {
@@ -42,5 +45,48 @@ describe('desnivel de los recorridos ya grabados', () => {
     expect(fixed.descentM).toBeLessThan(40);
     expect(fixed.elevationV).toBe(ELEVATION_V);
     expect(needsElevationFix(fixed)).toBe(false);
+  });
+});
+
+describe('reintentos del suelo', () => {
+  const seg: TrackPoint[] = [
+    [-34.6, -58.4, 10, 0],
+    [-34.601, -58.4, 12, 60],
+  ];
+  const archive = { minZoom: 12, maxZoom: 12, bounds: [-81.5, -56, -40, 0] as [number, number, number, number], updatedAt: '' };
+
+  it('reintenta solo mientras falte y deja de intentar cuando lo corrigió', async () => {
+    vi.useFakeTimers();
+    const { useTracks } = await import('./store');
+    const { migrateElevation, retryElevation, RETRY_DELAYS_MS } = await import('./elevationFix');
+    const saved: Track[] = [];
+    useTracks.setState({
+      loaded: true,
+      tracks: new Map([['t', track({ segments: [seg], elevationV: 5 })]]),
+      saveTrack: async (t: Track) => {
+        saved.push(t);
+        useTracks.setState({ tracks: new Map([[t.id, t]]) });
+      },
+    } as never);
+    let online = false;
+    const deps = { archive: vi.fn(async () => (online ? archive : null)), load: vi.fn(async () => new Float32Array(256 * 256).fill(20)) };
+
+    await migrateElevation(deps); // sin red: queda pendiente
+    expect(deps.archive).toHaveBeenCalledTimes(1);
+    expect(saved.every((t) => t.elevationV === 5 && t.ascentSource === 'gps')).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(RETRY_DELAYS_MS[0]!); // primer reintento, todavía sin red
+    expect(deps.archive).toHaveBeenCalledTimes(2);
+
+    online = true;
+    await vi.advanceTimersByTimeAsync(RETRY_DELAYS_MS[1]!); // segundo reintento: ya hay suelo, se corrige
+    expect(deps.archive).toHaveBeenCalledTimes(3);
+    expect(saved.at(-1)).toMatchObject({ elevationV: ELEVATION_V, ascentSource: 'terrain' });
+
+    await vi.advanceTimersByTimeAsync(60 * 60_000); // corregido: no se intenta más
+    retryElevation(); // lo que hace al volver la conexión o a la app
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(deps.archive).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
   });
 });

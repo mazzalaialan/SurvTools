@@ -40,11 +40,70 @@ export function withFixedElevation(t: Track, terrain: TerrainResult = { status: 
 let running: Promise<void> | null = null;
 
 /**
+ * Reintentos cuando el suelo no se pudo bajar (sin red o el servidor no respondió a tiempo): a los 1, 5 y 15 minutos de cada intento fallido,
+ * y además al volver la conexión o al volver a la app. Solo mientras quede algún recorrido pendiente: cuando todos quedaron corregidos (o
+ * fuera de la zona del suelo, que también cierra el caso), no se intenta más.
+ */
+export const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000];
+/** Entre dos intentos disparados por la conexión o por volver a la app, al menos esto. */
+const RETRY_MIN_GAP_MS = 60_000;
+
+export const hasPendingElevation = (tracks: Iterable<Track>): boolean => [...tracks].some(needsElevationFix);
+
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let failures = 0;
+let lastTry = 0;
+let listening = false;
+/** Las dependencias del último intento (en la app, las de siempre; en las pruebas, las de mentira). */
+let lastDeps: TerrainDeps | undefined;
+
+function pending(): boolean {
+  const { loaded, tracks } = useTracks.getState();
+  return loaded && hasPendingElevation(tracks.values());
+}
+
+/** Vuelve a probar si quedó algo pendiente (y no se probó hace menos de un minuto). Lo llaman la conexión y la vuelta a la app. */
+export function retryElevation() {
+  if (!pending() || Date.now() - lastTry < RETRY_MIN_GAP_MS) return;
+  void migrateElevation(lastDeps).catch(() => undefined);
+}
+
+function listen() {
+  if (listening || typeof window === 'undefined') return;
+  listening = true;
+  window.addEventListener('online', retryElevation);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') retryElevation();
+  });
+}
+
+/** Después de cada intento: si quedó algo pendiente, se agenda el próximo; si no, se cancela todo lo agendado. */
+function afterRun() {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  if (!pending()) {
+    failures = 0;
+    return;
+  }
+  listen();
+  const delay = RETRY_DELAYS_MS[failures++];
+  if (delay !== undefined) retryTimer = setTimeout(retryElevation, delay);
+}
+
+/**
  * Recalcula el desnivel de los recorridos grabados que lo necesiten (al abrir la app y al terminar una grabación) y corrige también la actividad de
- * Entrenamiento que lo usa (con sus calorías). Los que no pudieron bajar el suelo (sin red) quedan con el GPS y se vuelven a probar la próxima vez.
+ * Entrenamiento que lo usa (con sus calorías). Los que no pudieron bajar el suelo (sin red) quedan con el GPS y se vuelven a probar solos
+ * (`afterRun`).
  */
 export function migrateElevation(deps?: TerrainDeps): Promise<void> {
-  running ??= run(deps).finally(() => (running = null));
+  if (!running) {
+    lastTry = Date.now();
+    lastDeps = deps;
+    running = run(deps).finally(() => {
+      running = null;
+      afterRun();
+    });
+  }
   return running;
 }
 
