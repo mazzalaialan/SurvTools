@@ -55,6 +55,10 @@ Informe del agente investigador, sin modificar nada.
   - Almirante Brown, Esteban Echeverría, Ezeiza, San Martín, José C. Paz, San Isidro, San Fernando y Tres de Febrero: sin calendario publicado.
   - Para estos queda el pedido al Colegio provincial (`pedidos-farmacias.md` §8).
 
+### Histórico de las listas «solo hoy» (2026-12-10, sin publicar)
+
+El servidor (`server/src/pharmacy/history.ts`) guarda una vez por día, después del cambio de turno, la página de cada fuente que solo publica «de turno hoy»: La Plata, Mar del Plata, Berazategui, la filial Morón (para seguir contrastando los ciclos de la zona oeste), Merlo y Moreno (hoy da HTTP 500 y se reintenta cada 3 horas). La guarda entera y comprimida, en `<DATA_DIR>/pharmacy-history/<fuente>/<AAAA-MM-DD>.html.gz` (en producción, el volumen `vikarg-data`), unos 50 KB por día en total. Se guarda la página y no lo que se lee de ella, para que sirva aunque el sitio cambie de formato. Con 4 a 8 semanas seguidas se analiza si los grupos se repiten (La Plata: ¿ciclo de 16 días?), y si es así la ciudad se suma sin conexión.
+
 ### Zona oeste del GBA: Hurlingham, Morón e Ituzaingó (consulta 2026-12-06)
 
 - **Quién:** la filial «Morón, Hurlingham e Ituzaingó» del Colegio de Farmacéuticos de la Provincia de Buenos Aires (sede en Morón; https://colfarma.org.ar/contacto-filiales/). El Colegio provincial no publica turnos.

@@ -11,6 +11,7 @@ import { hasPlaces, LIGHTNING_DEFAULTS, runLightningWatch } from './lightning/wa
 import { checkObservedRain, createObservedRainStatus } from './rain/noaaWatch.ts';
 import { runRainWatch } from './rain/watch.ts';
 import { RADAR_LAG_MS, createRadarStore, radarTick } from './radar/sinarame.ts';
+import { collectDutyHistory, type HistoryAttempts } from './pharmacy/history.ts';
 import { createRainMapStore, RAIN_MAP_ACTIVE_MS, updateRainMap } from './rain/map.ts';
 import { irObserver, withObservedRain } from './rain/observer.ts';
 import { withRadarCheck } from './rain/radarCheck.ts';
@@ -717,6 +718,19 @@ if (config.camsKey) {
 
 // Cada 15 minutos: la helada se avisa a partir de las 17 y el riego y las tareas a la hora de aviso de cada uno.
 const gardenTimer = setInterval(() => void gardenTick(), 15 * 60_000);
+// Farmacias de turno «solo hoy»: guarda la página del día de cada fuente, para analizar después si los grupos se repiten (pharmacy/history.ts).
+const dutyAttempts: HistoryAttempts = new Map();
+async function dutyHistoryTick() {
+  try {
+    const { saved, failed } = await collectDutyHistory(config.dataDir, new Date(), dutyAttempts);
+    if (saved.length) app.log.info({ guardadas: saved }, 'histórico de farmacias de turno');
+    if (failed.length) app.log.warn({ fallidas: failed }, 'histórico de farmacias de turno: fuentes que fallaron');
+  } catch (err) {
+    app.log.error(err, 'falló el histórico de farmacias de turno');
+  }
+}
+const dutyHistoryTimer = setInterval(() => void dutyHistoryTick(), 30 * 60_000);
+setTimeout(() => void dutyHistoryTick(), 120_000);
 setTimeout(() => void hazardTick(), 30_000);
 setTimeout(() => void spaceTick(), 45_000);
 setTimeout(() => void floodTick(), 90_000);
@@ -752,6 +766,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(brRiverTimer);
     clearInterval(officialTimer);
     clearInterval(gardenTimer);
+    clearInterval(dutyHistoryTimer);
     clearInterval(outingTimer);
     await app.close();
     db.close();
