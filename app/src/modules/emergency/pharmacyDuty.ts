@@ -126,13 +126,21 @@ export function dutyNow(scheme: DutyScheme, now: Date): DutyNow | null {
   return { scheme, turn, date, until, expired: date < scheme.validFrom || date > scheme.validTo, pharmacies };
 }
 
-/** El calendario que cubre ese lugar (el más cercano, si hubiera dos). */
-export function schemeAt(data: DutyData | null, lat: number, lon: number): DutyScheme | null {
-  if (!data) return null;
+/**
+ * Los calendarios que cubren ese lugar, del más cercano al más lejano. En el oeste del conurbano cada localidad tiene el suyo (Castelar,
+ * Morón, Haedo, Ituzaingó…) y la farmacia de turno más cercana puede ser la de la localidad vecina: se muestran todos juntos.
+ */
+export function schemesAt(data: DutyData | null, lat: number, lon: number): DutyScheme[] {
+  if (!data) return [];
   const here = { lat, lon };
   const near = data.schemes.map((s) => ({ s, d: distanceMeters(here, s.center) })).filter((x) => x.d <= x.s.radiusKm * 1000);
   near.sort((a, b) => a.d - b.d);
-  return near[0]?.s ?? null;
+  return near.map((x) => x.s);
+}
+
+/** El calendario que cubre ese lugar (el más cercano, si hubiera dos). */
+export function schemeAt(data: DutyData | null, lat: number, lon: number): DutyScheme | null {
+  return schemesAt(data, lat, lon)[0] ?? null;
 }
 
 export interface DutyItem extends DutyPharmacy {
@@ -140,22 +148,26 @@ export interface DutyItem extends DutyPharmacy {
   distance: number | null;
   /** Abierta las 24 horas (de la lista fija), no por el turno. */
   allDay: boolean;
+  /** La localidad del calendario (para la dirección y, si hay varios, para distinguirlas). */
+  city: string;
 }
 
-/** Las de turno y las de 24 horas, de la más cercana a la más lejana (las que no se ubicaron, al final). Sin repetir. */
-export function dutyItems(duty: DutyNow, lat: number, lon: number): DutyItem[] {
+/** Las de turno y las de 24 horas de uno o varios calendarios, de la más cercana a la más lejana (las que no se ubicaron, al final). Sin repetir. */
+export function dutyItems(duty: DutyNow | DutyNow[], lat: number, lon: number): DutyItem[] {
   const here = { lat, lon };
   const seen = new Set<string>();
   const items: DutyItem[] = [];
-  for (const [list, allDay] of [
-    [duty.pharmacies, false],
-    [duty.scheme.allDay, true],
-  ] as const) {
-    for (const p of list) {
-      const key = `${p.name}|${p.address}`.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      items.push({ ...p, allDay, distance: p.lat != null && p.lon != null ? distanceMeters(here, { lat: p.lat, lon: p.lon }) : null });
+  for (const d of Array.isArray(duty) ? duty : [duty]) {
+    for (const [list, allDay] of [
+      [d.pharmacies, false],
+      [d.scheme.allDay, true],
+    ] as const) {
+      for (const p of list) {
+        const key = `${p.name}|${p.address}`.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push({ ...p, allDay, city: d.scheme.city, distance: p.lat != null && p.lon != null ? distanceMeters(here, { lat: p.lat, lon: p.lon }) : null });
+      }
     }
   }
   return items.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));

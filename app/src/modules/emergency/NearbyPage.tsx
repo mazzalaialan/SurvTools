@@ -15,7 +15,7 @@ import { fetchOsmNearby } from './osm';
 import { NAUTICAL_IDS, nauticalIdOf, type NauticalId } from './nautical';
 import { formatDistance, KindIcon, MapLink, OsmReportLink, ParkRadioList, PhoneActions } from './parts';
 import { useContacts } from './store';
-import { dutyItems, dutyNow, loadDuty, schemeAt, type DutyData } from './pharmacyDuty';
+import { dutyItems, dutyNow, loadDuty, schemesAt, type DutyData } from './pharmacyDuty';
 import { PharmacyDuty } from './PharmacyDuty';
 
 /** El mapa va aparte: MapLibre se carga recién al tocar "Ver en el mapa". */
@@ -137,9 +137,9 @@ export function NearbyPage() {
     };
   }, [selection, country]);
   const duty = useMemo(() => {
-    const scheme = place ? schemeAt(dutyData, place.lat, place.lon) : null;
-    const d = scheme ? dutyNow(scheme, now) : null;
-    return d && place ? { now: d, items: dutyItems(d, place.lat, place.lon) } : null;
+    if (!place) return null;
+    const nows = schemesAt(dutyData, place.lat, place.lon).flatMap((s) => dutyNow(s, now) ?? []);
+    return nows.length ? { now: nows, items: dutyItems(nows, place.lat, place.lon) } : null;
   }, [dutyData, place?.lat, place?.lon, now]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Las de turno en el mapa, con su color (las que se pudieron ubicar). */
   const dutyOnMap = useMemo<NearbyPlace[]>(
@@ -322,7 +322,7 @@ export function NearbyPage() {
         </button>
       )}
 
-      {duty && !onMap && <PharmacyDuty duty={duty.now} items={duty.items} />}
+      {duty && !onMap && <PharmacyDuty duties={duty.now} items={duty.items} />}
 
       {!place ? (
         <p className="empty">{t('emergency.needPlace')}</p>

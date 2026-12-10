@@ -18,9 +18,10 @@
  * Licencia: el Colegio no declara ninguna; por la política del proyecto (CLAUDE.md) se usa como CC BY, con crédito visible al Colegio,
  * el enlace al turnero y el año del calendario. Siempre se muestra como informativo («llamá antes de ir»).
  *
- * Hurlingham sale de otra forma: la página del municipio con el calendario del mes (ver `HURLINGHAM` y `buildMonthScheme`).
+ * Hurlingham sale de otra forma: la página del municipio con el calendario del mes (ver `HURLINGHAM` y `buildMonthScheme`). Castelar, Haedo,
+ * Morón, Ituzaingó y Villa Tesei, del calendario de la filial que publica Ituzaingó Digital (ver `OESTE` y `buildOeste`).
  *
- * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]]   (con conexión; sin archivo baja la fuente; sin
+ * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]] [castelar|haedo|moron|ituzaingo|villa-tesei[=html]]   (con conexión; sin archivo baja la fuente; sin
  * argumentos rehace todos; los que no se nombran quedan como estaban)
  * Cada año, cuando el Colegio publica el turnero nuevo, se cambia `pdf` y `year` y se vuelve a correr (después, `npm run data-sizes`
  * en app/).
@@ -76,8 +77,9 @@ const HURLINGHAM = {
   sourceUrl: 'https://www.hurlingham.gob.ar/farmacias-de-turno/',
   // De 8:30 a 8:30.
   changeHour: 8.5,
-  // El calendario publicado es de un solo mes y el ciclo se sigue calculando: hasta fin de año, con el aviso de confirmarlo.
-  validTo: '2026-12-31',
+  // El calendario publicado es de un solo mes y el ciclo se sigue calculando, con el aviso de confirmarlo. Contrastado otra vez el
+  // 2026-12-10 con la lista del día del Colegio y con el calendario de Ituzaingó Digital (diciembre y enero siguen el mismo ciclo).
+  validTo: '2027-06-30',
 };
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -458,7 +460,232 @@ async function buildMonthScheme(s, htmlPath) {
   };
 }
 
-const BUILDERS = { rosario: (file) => buildScheme(ROSARIO, file), hurlingham: (file) => buildMonthScheme(HURLINGHAM, file) };
+/**
+ * El resto de la filial Morón, Hurlingham e Ituzaingó del Colegio de Farmacéuticos (investigación del 2026-12-10): cada localidad rota
+ * grupos fijos, uno por día, de 8:30 a 8:30 (Castelar 18, Haedo-El Palomar 9, Ituzaingó 15, Morón 10, Villa Tesei 11). El Colegio solo
+ * publica la lista del día; el calendario con las farmacias de cada grupo (nombre, dirección y teléfono) y dos meses día por día lo
+ * publica Ituzaingó Digital (medio local, sin licencia declarada: se usa con crédito). El ciclo se comprueba contra todos los días de los
+ * dos meses, y el 2026-12-10 los grupos coincidieron farmacia por farmacia con la lista del Colegio en todas las localidades.
+ * Una farmacia que está en todos los grupos (NIJUL en Castelar) es de 24 horas: va a `allDay`.
+ */
+const OESTE_PAGE = 'https://www.ituzaingo-digital.com.ar/farmacias/';
+const OESTE = {
+  source: 'Filial Morón, Hurlingham e Ituzaingó del Colegio de Farmacéuticos de la Provincia de Buenos Aires (calendario publicado por Ituzaingó Digital)',
+  sourceUrl: 'https://www.colfarmamoron.org.ar/',
+  province: 'Buenos Aires',
+  changeHour: 8.5,
+  validTo: '2027-06-30',
+  zones: [
+    { id: 'castelar', city: 'Castelar', section: 'Castelar', department: 'Morón', center: { lat: -34.6517, lon: -58.6447 }, radiusKm: 4 },
+    { id: 'haedo', city: 'Haedo y El Palomar', section: 'Haedo', department: 'Morón', center: { lat: -34.6355, lon: -58.5925 }, radiusKm: 4 },
+    { id: 'moron', city: 'Morón', section: 'Morón', department: 'Morón', center: { lat: -34.6534, lon: -58.6198 }, radiusKm: 4 },
+    { id: 'ituzaingo', city: 'Ituzaingó', section: 'Ituzaingó', department: 'Ituzaingó', center: { lat: -34.6584, lon: -58.6800 }, radiusKm: 5 },
+    { id: 'villa-tesei', city: 'Villa Tesei', section: 'Villa Tesei', department: 'Hurlingham', center: { lat: -34.6180, lon: -58.6390 }, radiusKm: 3 },
+  ],
+};
+
+const strip = (h) =>
+  h
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Una sección de la página («Castelar: Farmacias de turno»): los grupos (sin el bloque «de turno hoy», que repite uno) y los dos meses
+ * del calendario. El título del segundo mes viene mal («Enero 2026» después de «Diciembre 2026»): se toma el mes siguiente al primero,
+ * y se comprueba que el día 1 de cada mes caiga en el día de la semana que corresponde.
+ */
+export function parseOesteSection(html, name) {
+  const start = html.indexOf(`>${name}: Farmacias de turno<`);
+  if (start < 0) throw new Error(`no está la sección ${name}`);
+  const next = html.indexOf('class="title-seccion"', start + 20);
+  const sec = html.slice(start, next < 0 ? undefined : next);
+  const groups = new Map();
+  for (const m of sec.matchAll(/<div class="G([A-Z]) farmacia-grupo[^"]*">([\s\S]*?)<\/div>/g)) {
+    const list = [];
+    for (const f of m[2].matchAll(/<strong>([\s\S]*?)<\/strong>([\s\S]*?)(?:<\/?br|<\/p>)/g)) {
+      const fname = strip(f[1]).replace(/:$/, '').replace(/^Fcia\.?\s*/i, '');
+      const [address = '', phone = ''] = strip(f[2]).split('|').map((x) => x.trim());
+      list.push({ name: `Farmacia ${fname}`, address, phone });
+    }
+    groups.set(m[1], list);
+  }
+  const months = [];
+  for (const t of sec.matchAll(/<table class="farmacia-table"[\s\S]*?<\/table>/g)) {
+    const cap = strip(t[0].match(/<caption>([\s\S]*?)<\/caption>/)?.[1] ?? '').split(' ');
+    const rows = [...t[0].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].slice(1);
+    const days = [];
+    for (const r of rows) {
+      [...r[1].matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g)].forEach((c, col) => {
+        const letter = c[2].match(/<p>\s*([A-Z])\s*<\/p>/)?.[1];
+        const day = Number(c[2].match(/<sup>\s*(\d+)\s*<\/sup>/)?.[1]);
+        if (letter && day) days.push({ day, col, letter });
+      });
+    }
+    months.push({ caption: cap, days });
+  }
+  if (months.length < 1) throw new Error(`${name}: sin calendario`);
+  const m0 = MONTHS.indexOf(norm(months[0].caption[0]));
+  const y0 = Number(months[0].caption[1]);
+  if (m0 < 0 || !y0) throw new Error(`${name}: mes ilegible «${months[0].caption.join(' ')}»`);
+  const seq = [];
+  months.forEach((m, i) => {
+    const y = y0 + Math.floor((m0 + i) / 12);
+    const mo = (m0 + i) % 12;
+    for (const d of m.days) {
+      // Columna 0 = lunes.
+      const wd = (new Date(Date.UTC(y, mo, d.day)).getUTCDay() + 6) % 7;
+      if (wd !== d.col) throw new Error(`${name}: el ${d.day} de ${MONTHS[mo]} de ${y} no cae en la columna ${d.col}`);
+      seq.push({ date: iso(y, mo, d.day), letter: d.letter });
+    }
+  });
+  return { groups, seq };
+}
+
+/** El ciclo (grupo A = turno 1) comprobado contra todos los días; las farmacias de todos los grupos pasan a `allDay`. */
+export function oesteCycle({ groups, seq }, name) {
+  const letters = [...groups.keys()].sort();
+  const n = letters.length;
+  if (n < 2 || letters.some((l, i) => l.charCodeAt(0) !== 65 + i)) throw new Error(`${name}: grupos ${letters.join('')}`);
+  const turnOf = (l) => l.charCodeAt(0) - 64;
+  const ref = seq[0];
+  const day = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+  for (const x of seq) {
+    const expected = ((((day(x.date) - day(ref.date) + turnOf(ref.letter) - 1) % n) + n) % n) + 1;
+    if (turnOf(x.letter) !== expected) throw new Error(`${name}: el ${x.date} es ${x.letter} y el ciclo de ${n} da ${String.fromCharCode(64 + expected)}`);
+  }
+  if (seq.length < 2 * n) throw new Error(`${name}: ${seq.length} días no alcanzan para comprobar un ciclo de ${n}`);
+  const key = (p) => norm(p.name);
+  const lists = letters.map((l) => groups.get(l));
+  const everywhere = new Set(lists[0].map(key).filter((k) => lists.every((g) => g.some((p) => key(p) === k))));
+  return {
+    turns: lists.map((g) => g.filter((p) => !everywhere.has(key(p)))),
+    allDay: lists[0].filter((p) => everywhere.has(key(p))),
+    cycle: { length: n, refDate: ref.date, refTurn: turnOf(ref.letter) },
+    from: ref.date,
+    days: seq.length,
+  };
+}
+
+/**
+ * Nominatim (el buscador de direcciones de OpenStreetMap, ODbL) cuando Georef no ubica o no responde: búsqueda estructurada por calle y
+ * altura dentro del partido; solo vale si da la casa (`place/house`) o un edificio, no la calle entera. Su política pide como mucho una
+ * consulta por segundo y un User-Agent propio: van de a una, con caché en `~/.cache/vikarg-nominatim.json`.
+ */
+const NOMINATIM_CACHE = join(homedir(), '.cache', 'vikarg-nominatim.json');
+async function nominatim(address, department) {
+  let cache = {};
+  try {
+    cache = JSON.parse(readFileSync(NOMINATIM_CACHE, 'utf8'));
+  } catch {
+    // Primera vez.
+  }
+  const key = `${department}|${address}`;
+  if (key in cache) return cache[key];
+  const m = address.match(/^(.*?)\s+(\d+)/);
+  let out = null;
+  if (m) {
+    const q = new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'ar', state: 'Buenos Aires', county: `Partido de ${department}`, street: `${m[2]} ${m[1]}` });
+    await new Promise((r) => setTimeout(r, 1100));
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, { headers: { 'user-agent': 'VikArg-data-builder/1.0 (contacto.vikarg@gmail.com)' } });
+    if (!res.ok) throw new Error(`Nominatim: HTTP ${res.status}`);
+    const hit = (await res.json())[0];
+    if (hit && (hit.type === 'house' || hit.category === 'building')) out = { lat: Number(hit.lat), lon: Number(hit.lon) };
+  }
+  cache[key] = out;
+  mkdirSync(join(homedir(), '.cache'), { recursive: true });
+  writeFileSync(NOMINATIM_CACHE, JSON.stringify(cache));
+  return out;
+}
+
+let oesteHtml = null;
+async function oesteHtmlOf(file) {
+  if (file) return readFileSync(file, 'utf8');
+  if (!oesteHtml) {
+    const res = await fetch(OESTE_PAGE, { headers: { 'user-agent': 'VikArg/1.0 (+https://github.com/mazzalaialan/SurvTools)' } });
+    if (!res.ok) throw new Error(`${OESTE_PAGE}: HTTP ${res.status}`);
+    oesteHtml = await res.text();
+  }
+  return oesteHtml;
+}
+
+async function buildOeste(z, file) {
+  const html = await oesteHtmlOf(file);
+  const c = oesteCycle(parseOesteSection(html, z.section), z.city);
+  const s = { ...z, province: OESTE.province, locality: `dep:${z.department}`, georef: { departamento: z.department } };
+  const all = [...c.turns.flat(), ...c.allDay];
+  // Georef a veces no responde (HTTP 522 el 2026-12-10): entonces se ubican solo por OpenStreetMap.
+  let geo = new Map();
+  try {
+    // NO_GEOREF=1 lo saltea (cuando está caído, cada intento tarda un minuto y medio).
+    if (!process.env.NO_GEOREF) geo = await geocode(all.map((r) => cleanAddress(r.address)), s);
+  } catch (e) {
+    console.warn(`${z.city}: ${e.message}; se ubican por OpenStreetMap`);
+  }
+  // Un poco más que el radio: la farmacia de un borde puede quedar del otro lado del centro.
+  const reach = (s.radiusKm + 2) * 1000;
+  const osm = JSON.parse(readFileSync(OSM, 'utf8')).places.filter((o) => o.name && meters(o, s.center) <= reach);
+  for (const r of all) {
+    const g = geo.get(cleanAddress(r.address));
+    if (g && meters(g, s.center) <= reach) continue;
+    const n = await nominatim(cleanAddress(r.address), z.department);
+    if (n && meters(n, s.center) <= reach) geo.set(cleanAddress(r.address), n);
+    else geo.delete(cleanAddress(r.address));
+  }
+  let located = 0;
+  let byOsm = 0;
+  const place = (r) => {
+    const p = { name: r.name, address: r.address };
+    if (r.phone) p.phone = r.phone;
+    let g = geo.get(cleanAddress(r.address));
+    if (!g) {
+      // La farmacia de OpenStreetMap con el mismo nombre (todas sus palabras distintivas), si hay una sola en la zona.
+      const words = norm(r.name)
+        .split(' ')
+        .filter((w) => w.length > 2 && !['farmacia', 'fcia', 'scs', 'sca', 'srl', 'del', 'las', 'los'].includes(w));
+      const hits = words.length ? osm.filter((o) => words.every((w) => norm(o.name).split(' ').includes(w))) : [];
+      if (hits.length === 1) {
+        g = hits[0];
+        byOsm++;
+      }
+    }
+    if (g) {
+      p.lat = Number(g.lat.toFixed(5));
+      p.lon = Number(g.lon.toFixed(5));
+      located++;
+    }
+    return p;
+  };
+  const turns = c.turns.map((g) => g.map(place));
+  const allDay = c.allDay.map(place);
+  const [y, m] = c.from.split('-').map(Number);
+  console.log(`${z.city}: ${c.days} días, ${turns.length} grupos; ${all.length} farmacias, ${located} ubicadas (${byOsm} por OSM), ${allDay.length} de 24 h`);
+  return {
+    id: z.id,
+    city: z.city,
+    center: z.center,
+    radiusKm: z.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y}`,
+    validFrom: c.from,
+    validTo: OESTE.validTo,
+    changeHour: OESTE.changeHour,
+    source: OESTE.source,
+    sourceUrl: OESTE.sourceUrl,
+    document: OESTE_PAGE,
+    inferred: true,
+    cycle: c.cycle,
+    turns,
+    allDay,
+  };
+}
+
+const BUILDERS = {
+  rosario: (file) => buildScheme(ROSARIO, file),
+  hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
+  ...Object.fromEntries(OESTE.zones.map((z) => [z.id, (file) => buildOeste(z, file)])),
+};
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Argumentos: `id` o `id=archivo` (el PDF o la página ya bajados). Sin argumentos, todos. Los que no se nombran quedan como estaban.

@@ -126,3 +126,22 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 > Solicito recibir la información en formato digital abierto (planilla de cálculo o CSV), en los términos del art. 5 de la Ley 27.275, a contacto.vikarg@gmail.com.
 >
 > Uso previsto: mostrar las farmacias de turno en una aplicación gratuita, sin publicidad y de código abierto que funciona sin conexión («Herramientas de Supervivencia por VikArg»), con crédito visible al Ministerio y la aclaración de que la información es informativa. Este uso se informa como contexto, ya que la ley no exige justificar el pedido.
+
+## 7. Filial Morón, Hurlingham e Ituzaingó del Colegio de Farmacéuticos de la Provincia de Buenos Aires
+
+**Contexto (2026-12-10):** la app ya muestra sin conexión los turnos de Hurlingham, Castelar, Haedo-El Palomar, Morón, Ituzaingó y Villa Tesei. Los grupos salen del calendario que publica Ituzaingó Digital (medio local) y del municipio de Hurlingham, contrastados con la lista del día del Colegio. Se pide el calendario oficial y la conformidad, para no depender de un tercero. Ver `farmacias-de-turno.md`, «Zona oeste del GBA».
+**Canal:** mesadeentrada@colfamor.com.ar (página de contacto de https://www.colfarmamoron.org.ar/ContactoF.aspx; tel. 7092-2340/41/42/43; sede: Norberto García Silva 1447, Morón). Verificarlo al enviar.
+**Sin enviar.**
+**Asunto:** Calendario de turnos de farmacias de Morón, Hurlingham e Ituzaingó para una app gratuita sin conexión
+
+> Estimados/as de la Filial:
+>
+> [texto común]
+>
+> En la sección de servicios cercanos mostramos las farmacias de turno sin conexión, calculadas en el teléfono a partir del calendario de grupos de cada localidad (como hacemos con el turnero del Colegio de Rosario). Para Castelar, Haedo-El Palomar, Hurlingham, Ituzaingó, Morón y Villa Tesei tomamos los grupos de calendarios publicados por terceros y los contrastamos con la lista diaria de su sitio, con crédito a la Filial y el aviso de llamar antes de ir. Preferimos usar la fuente oficial, por eso les pedimos:
+>
+> 1. El calendario vigente de cada localidad (grupos con nombre y dirección de cada farmacia, y qué grupo rige en una fecha de referencia), en el formato que tengan, y el de 2027 cuando esté.
+> 2. Cómo enterarnos de los cambios (altas, bajas o reordenamiento de grupos).
+> 3. Su conformidad para mostrarlo en la app con crédito visible a la Filial, o las condiciones que prefieran.
+>
+> [cierre]

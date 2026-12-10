@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { dutyDate, dutyItems, dutyNow, schemeAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
+import { dutyDate, dutyItems, dutyNow, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
 
@@ -103,5 +103,40 @@ describe('farmacias de turno', () => {
     expect(d.pharmacies.map((p) => p.name).sort()).toEqual(['Farmacia Behigo', 'Farmacia Campagnolo', 'Farmacia Moreno']);
     expect(schemeAt(data, -34.58818, -58.62626)?.id).toBe('hurlingham');
     expect(schemeAt(data, -32.95, -60.66)?.id).toBe('rosario');
+  });
+
+  it('el oeste del conurbano: el 10/12/2026 cada localidad da las mismas que la lista del día del Colegio de Morón', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const names = (id: string) => {
+      const d = dutyNow(data.schemes.find((s) => s.id === id)!, at(2026, 12, 10))!;
+      return [...d.pharmacies, ...d.scheme.allDay].map((p) => p.name.toLowerCase());
+    };
+    const has = (id: string, want: string[]) => want.forEach((w) => expect(names(id).some((n) => n.includes(w))).toBe(true));
+    has('castelar', ['romero', 'nijul']);
+    has('haedo', ['haedo', 'minella']);
+    has('moron', ['cores', 'toscano', 'cravenna']);
+    has('ituzaingo', ['gabilondo', 'gonzalez', 'sampedro', '24 hs', 'nuevo puente']);
+    has('villa-tesei', ['principal tesei', 'dia y noche']);
+    expect(names('hurlingham').sort()).toEqual(['farmacia amoroso', 'farmacia battaglia', 'farmacia brussolo']);
+    // Castelar: 18 grupos de una farmacia y NIJUL (en todos los grupos) como de 24 horas.
+    const c = data.schemes.find((s) => s.id === 'castelar')!;
+    expect(c.turns).toHaveLength(18);
+    expect(c.allDay.map((p) => p.name)).toEqual(['Farmacia NIJUL 24HS S.C.S.']);
+    // El ciclo sigue después de fin de año sin aviso de vencido.
+    expect(dutyNow(c, at(2027, 1, 15))!.expired).toBe(false);
+  });
+
+  it('en el límite de dos localidades junta las de turno de las dos, con su localidad', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    // Entre Castelar y Morón.
+    const here = { lat: -34.652, lon: -58.632 };
+    const ids = schemesAt(data, here.lat, here.lon).map((s) => s.id);
+    expect(ids).toContain('castelar');
+    expect(ids).toContain('moron');
+    const nows = schemesAt(data, here.lat, here.lon).map((s) => dutyNow(s, at(2026, 12, 10))!);
+    const items = dutyItems(nows, here.lat, here.lon);
+    expect(new Set(items.map((i) => i.city))).toEqual(new Set(nows.map((n) => n.scheme.city)));
+    const located = items.filter((i) => i.distance != null).map((i) => i.distance!);
+    expect(located).toEqual([...located].sort((a, b) => a - b));
   });
 });
