@@ -869,6 +869,11 @@ export function WeatherMapPage() {
             {t('weatherMap.sinarameCredit', { source: sinarame.attribution })}
           </p>
         )}
+        {showSatRain && rainMap?.radar && (
+          <p className="hint" style={{ margin: 0 }} data-testid="sat-rain-radar-credit">
+            {t('weatherMap.satRainRadarCredit', { source: rainMap.radar.attribution })}
+          </p>
+        )}
         {showLightning && (
           <p className="hint" style={{ margin: 0 }} data-testid="lightning-status">
             {lightning?.updatedAt

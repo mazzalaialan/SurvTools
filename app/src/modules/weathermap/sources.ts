@@ -299,7 +299,7 @@ export async function fetchLightning(serverUrl: string): Promise<LightningBatch>
   return { updatedAt: data.updatedAt ?? null, flashes };
 }
 
-// ---------- Lluvia estimada (infrarrojo GOES-19, desde el servidor propio) ----------
+// ---------- Lluvia estimada (radar donde hay cobertura, infrarrojo GOES-19 en el resto; desde el servidor propio) ----------
 
 export interface RainMap {
   /** Hora del barrido del satélite. */
@@ -307,13 +307,16 @@ export interface RainMap {
   bounds: { west: number; east: number; south: number; north: number };
   /** Dirección completa de la imagen (o `null` si todavía no hay). */
   image: string | null;
+  /** Si la imagen usa el radar donde hay cobertura (servidor desde la 0.164.0): hora del cuadro más nuevo y crédito. */
+  radar: { at: string; attribution: string } | null;
 }
 
 export async function fetchRainMap(serverUrl: string): Promise<RainMap> {
   const base = serverUrl.replace(/\/+$/, '');
-  const data = await getJson<{ at?: string | null; bounds?: RainMap['bounds']; image?: string | null }>(`${base}/api/rain/map`, 'satRain');
+  const data = await getJson<{ at?: string | null; bounds?: RainMap['bounds']; image?: string | null; radar?: RainMap['radar'] }>(`${base}/api/rain/map`, 'satRain');
   if (!data.bounds) throw new MapSourceError('satRain');
-  return { at: data.at ?? null, bounds: data.bounds, image: data.image ? `${base}${data.image}` : null };
+  const radar = data.radar && typeof data.radar.attribution === 'string' && typeof data.radar.at === 'string' ? data.radar : null;
+  return { at: data.at ?? null, bounds: data.bounds, image: data.image ? `${base}${data.image}` : null, radar };
 }
 
 // ---------- Radares argentinos (SINARAME y SMN, desde el servidor propio) ----------

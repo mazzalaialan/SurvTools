@@ -131,7 +131,7 @@ describe('lluvia estimada con el infrarrojo del GOES-19', () => {
       async () => ({ key: 'k1', size: 10, at: Date.parse('2026-11-04T03:30:00Z') }),
       async () => ({ value: { windows: [raw], scale, offset, fill: null }, bytes: 123, requests: 1 }),
     );
-    assert.deepEqual(done, { bytes: 123 });
+    assert.deepEqual(done, { bytes: 123, radarPixels: 0 });
     assert.deepEqual([...store.png!.subarray(1, 4)].map((c) => String.fromCharCode(c)).join(''), 'PNG');
     const { rainyPixels } = renderRainMap({ windows: [raw], scale, offset, fill: null });
     assert.ok(rainyPixels > 10 && rainyPixels < 400, `${rainyPixels}`);

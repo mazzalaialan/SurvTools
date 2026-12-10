@@ -78,7 +78,7 @@ async function mockSources(page: Page) {
     .toBuffer();
   const rainAt = new Date(Math.floor(Date.now() / 600_000) * 600_000).toISOString();
   await ctx.route('**/api/rain/map', (route) =>
-    route.fulfill({ json: { at: rainAt, bounds: { west: -76, east: -52, south: -58, north: -21 }, image: '/api/rain/map.png?t=1' }, headers: { 'Access-Control-Allow-Origin': '*' } }),
+    route.fulfill({ json: { at: rainAt, bounds: { west: -76, east: -52, south: -58, north: -21 }, image: '/api/rain/map.png?t=1', radar: { at: rainAt, attribution: 'SINARAME y SMN (CC BY 4.0)' } }, headers: { 'Access-Control-Allow-Origin': '*' } }),
   );
   // Radares argentinos (servidor propio): por defecto sin radares, para no tocar lo que miden las demás pruebas.
   await ctx.route('**/api/radar**', (route) =>
@@ -147,8 +147,10 @@ test('mapa de tiempo: capas, animación, tocar un sismo o una alerta, y sin cone
 
   // Satélite y lluvia estimada prendidos por defecto: 2 horas de imágenes para animar.
   await expect(page.getByTestId('map-times').first()).toHaveText(/^Satélite \d\d:\d\d · Lluvia estimada \d\d:\d\d$/);
-  await expect(page.getByRole('button', { name: 'Lluvia estimada (satélite)' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText(/Lluvia estimada con el infrarrojo del GOES-19/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lluvia estimada', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/Donde llega un radar argentino, sale del radar/)).toBeVisible();
+  // El servidor dice que usó el radar donde hay cobertura: va su crédito.
+  await expect(page.getByTestId('sat-rain-radar-credit')).toContainText('Lluvia estimada: radar donde hay cobertura (SINARAME');
   await expect(page.getByRole('button', { name: 'Reproducir las últimas 2 horas' })).toBeVisible();
   await expect(page.getByRole('slider', { name: 'Momento' })).toHaveValue('12');
   await page.getByRole('button', { name: 'Reproducir las últimas 2 horas' }).click();
@@ -392,7 +394,7 @@ test('mapa de tiempo: capas de Navegación (ríos con sus niveles, y mareas) con
   await expect(card).toContainText('Pronóstico del SENAMHI: amenaza naranja · ascensos · faltan 6,54 m para el desborde');
   await expect(card).toContainText('14 al 16, 17 al 19 noviembre');
   await page.getByRole('button', { name: 'Satélite (nubes)' }).click();
-  await page.getByRole('button', { name: 'Lluvia estimada (satélite)' }).click();
+  await page.getByRole('button', { name: 'Lluvia estimada', exact: true }).click();
   await page.waitForTimeout(700);
   await page.getByTestId('weather-map').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-17c-navigation-layers.png` });
 
@@ -456,7 +458,7 @@ test('mapa de tiempo: capa de oleaje (franja pegada a la costa, ficha con el per
   await expect(card).toContainText('Oleaje de fondo: 1,4 m, período 12 s');
   await expect(card).toContainText('pronóstico y no medición');
   await page.getByRole('button', { name: 'Satélite (nubes)' }).click();
-  await page.getByRole('button', { name: 'Lluvia estimada (satélite)' }).click();
+  await page.getByRole('button', { name: 'Lluvia estimada', exact: true }).click();
   await page.waitForTimeout(700);
   await page.getByTestId('weather-map').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-17d-waves-layer.png` });
 
@@ -529,7 +531,7 @@ test('mapa de tiempo: focos de calor de FIRMS, llama solo para alta confianza, n
   await page.getByRole('button', { name: 'Clima por zona' }).click();
   await page.getByRole('button', { name: 'Alertas oficiales' }).click();
   await page.getByRole('button', { name: 'Satélite (nubes)' }).click();
-  await page.getByRole('button', { name: 'Lluvia estimada (satélite)' }).click();
+  await page.getByRole('button', { name: 'Lluvia estimada', exact: true }).click();
   await page.getByRole('button', { name: 'Focos de calor' }).click();
   await expect(page.getByText(/Anomalías térmicas de las últimas 24 h \(NASA FIRMS.*la llama roja marca las de alta confianza/)).toBeVisible();
   await page.waitForTimeout(1500);

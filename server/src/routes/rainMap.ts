@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { MAP_BOUNDS, type RainMapStore } from '../rain/map.ts';
+import { RADAR_ATTRIBUTION } from '../radar/sinarame.ts';
 
 /**
  * Lluvia estimada para el mapa de la app: `/api/rain/map` dice de cuándo es y
@@ -16,8 +17,10 @@ export function rainMapRoutes(app: FastifyInstance, store: RainMapStore, onWake:
     return {
       at: store.at ? new Date(store.at).toISOString() : null,
       bounds: MAP_BOUNDS,
-      // La hora en la dirección: cada imagen nueva tiene otra y no se confunde con la guardada.
-      image: store.at ? `/api/rain/map.png?t=${store.at}` : null,
+      // Hora y número de armado en la dirección: cada imagen nueva tiene otra y no se confunde con la guardada (también cuando solo cambió el radar).
+      image: store.at ? `/api/rain/map.png?t=${store.at}.${store.rev}` : null,
+      // Donde hay radar, la imagen sale del radar: su hora y su crédito (CC BY 4.0).
+      radar: store.radarAt ? { at: new Date(store.radarAt).toISOString(), attribution: RADAR_ATTRIBUTION } : null,
     };
   });
   app.get('/api/rain/map.png', async (_req, reply) => {

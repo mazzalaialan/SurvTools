@@ -2,6 +2,8 @@ import { crc32, deflateSync } from 'node:zlib';
 import { readIrPartial } from '../satellite/partial.ts';
 import { GRID, irIndex, rainRate, RAIN_MM_H, type IrRead, type IrWindow } from './goesIr.ts';
 import { latestIrFile, type IrFile } from './observer.ts';
+import type { RadarStore } from '../radar/sinarame.ts';
+import { radarKey, radarLayer, type MapGrid } from './radarBlend.ts';
 
 /**
  * Mapa de lluvia estimada (infrarrojo del GOES-19) para la app: una imagen PNG
@@ -136,7 +138,64 @@ export function encodePng(width: number, height: number, rgba: Uint8Array, opts:
   ]);
 }
 
-/** Arma la imagen a partir de la ventana de la región ya leída. Devuelve también cuántos píxeles tienen lluvia. */
+let grid: MapGrid | null = null;
+/** La grilla de la imagen (para ubicar el radar): latitud de cada fila. */
+export function mapGrid(): MapGrid {
+  if (grid) return grid;
+  const { width, height } = mapLut();
+  const y0 = mercY(MAP_BOUNDS.south);
+  const y1 = mercY(MAP_BOUNDS.north);
+  const latOfRow = new Float64Array(height);
+  for (let py = 0; py < height; py++) latOfRow[py] = latOf(y1 - ((py + 0.5) / height) * (y1 - y0));
+  grid = { width, height, bounds: MAP_BOUNDS, latOfRow };
+  return grid;
+}
+
+/** La lluvia del satélite (RGBA) a partir de la ventana de la región ya leída. */
+export function irRgba(read: IrRead): Uint8Array {
+  const { width, height, index } = mapLut();
+  const raw = read.windows[0]!;
+  const rgba = new Uint8Array(width * height * 4);
+  for (let p = 0; p < width * height; p++) {
+    const i = index[p]!;
+    if (i < 0) continue;
+    const v = raw[i]!;
+    if (read.fill !== null && v === read.fill) continue;
+    const color = colorFor(rainRate(v * read.scale + read.offset));
+    if (color) rgba.set(color, p * 4);
+  }
+  return rgba;
+}
+
+/**
+ * La imagen final: donde hay radar con cuadro reciente manda el radar (radarBlend.ts: sin el azul ni el celeste); en el resto, el satélite.
+ * Devuelve también cuántos píxeles tienen lluvia y cuántos salieron del radar.
+ */
+export function composeRainMap(ir: Uint8Array, radar: RadarStore | null, now: number): { png: Buffer; rainyPixels: number; radarPixels: number; radarAt: number | null; radarKey: string } {
+  const { width, height } = mapLut();
+  const rgba = new Uint8Array(ir);
+  let radarPixels = 0;
+  let radarAt: number | null = null;
+  let key = '';
+  if (radar) {
+    const layer = radarLayer(radar, mapGrid(), now);
+    radarAt = layer.at;
+    key = layer.key;
+    for (let p = 0; p < width * height; p++) {
+      if (!layer.covered[p]) continue;
+      const color = colorFor(layer.rate[p]!);
+      if (color) {
+        rgba.set(color, p * 4);
+        radarPixels++;
+      } else rgba.fill(0, p * 4, p * 4 + 4);
+    }
+  }
+  let rainy = 0;
+  for (let p = 0; p < width * height; p++) if (rgba[p * 4 + 3]) rainy++;
+  return { png: encodePng(width, height, rgba), rainyPixels: rainy, radarPixels, radarAt, radarKey: key };
+}
+
+/** Arma la imagen solo con el satélite a partir de la ventana de la región ya leída. Devuelve también cuántos píxeles tienen lluvia. */
 export function renderRainMap(read: IrRead): { png: Buffer; rainyPixels: number } {
   const { width, height, index } = mapLut();
   const raw = read.windows[0]!;
@@ -161,21 +220,46 @@ export interface RainMapStore {
   key: string | null;
   png: Buffer | null;
   requestedAt: number;
+  /** La lluvia del satélite ya calculada, para rearmar la imagen cuando llega un cuadro de radar nuevo sin volver a bajar el archivo. */
+  ir: Uint8Array | null;
+  /** Cuadros de radar con que se armó (radarBlend.ts) y la hora del más nuevo. */
+  radarKey: string;
+  radarAt: number | null;
+  /** Cuántas veces se armó: va en la dirección de la imagen, que se guarda una hora en el celular. */
+  rev: number;
 }
 
-export const createRainMapStore = (): RainMapStore => ({ at: null, key: null, png: null, requestedAt: 0 });
+export const createRainMapStore = (): RainMapStore => ({ at: null, key: null, png: null, requestedAt: 0, ir: null, radarKey: '', radarAt: null, rev: 0 });
 
 /** Mientras alguien mire el mapa con la capa prendida (lo pide cada 5 minutos), se sigue armando. */
 export const RAIN_MAP_ACTIVE_MS = 15 * 60_000;
 
-/** Si hay un archivo nuevo, baja la región y arma la imagen. */
-export async function updateRainMap(store: RainMapStore, now = new Date(), latest: (now: Date) => Promise<IrFile | null> = latestIrFile, read = readIrPartial): Promise<{ bytes: number } | null> {
+/**
+ * Si hay un archivo nuevo del satélite, baja la región; si eso o los cuadros del radar cambiaron, rearma la imagen. `radar` es el almacén de
+ * cuadros del SINARAME (null: solo satélite).
+ */
+export async function updateRainMap(
+  store: RainMapStore,
+  now = new Date(),
+  latest: (now: Date) => Promise<IrFile | null> = latestIrFile,
+  read = readIrPartial,
+  radar: RadarStore | null = null,
+): Promise<{ bytes: number; radarPixels: number } | null> {
   const file = await latest(now);
-  if (!file || file.key === store.key) return null;
-  const { window } = mapLut();
-  const result = await read(`https://noaa-goes19.s3.amazonaws.com/${file.key}`, file.size, [window]);
-  store.png = renderRainMap(result.value).png;
-  store.key = file.key;
-  store.at = file.at;
-  return { bytes: result.bytes };
+  let bytes = 0;
+  if (file && file.key !== store.key) {
+    const { window } = mapLut();
+    const result = await read(`https://noaa-goes19.s3.amazonaws.com/${file.key}`, file.size, [window]);
+    store.ir = irRgba(result.value);
+    store.key = file.key;
+    store.at = file.at;
+    bytes = result.bytes;
+  } else if (!store.ir || (radar ? radarKey(radar, now.getTime()) : '') === store.radarKey) return null;
+  if (!store.ir) return null;
+  const out = composeRainMap(store.ir, radar, now.getTime());
+  store.png = out.png;
+  store.radarKey = out.radarKey;
+  store.radarAt = out.radarAt;
+  store.rev++;
+  return { bytes, radarPixels: out.radarPixels };
 }

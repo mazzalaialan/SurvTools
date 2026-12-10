@@ -199,10 +199,10 @@ async function rainMapTick() {
   if (!config.rainObserved || rainMapBusy || Date.now() - rainMapStore.requestedAt > RAIN_MAP_ACTIVE_MS) return;
   rainMapBusy = true;
   try {
-    const done = await updateRainMap(rainMapStore);
+    const done = await updateRainMap(rainMapStore, new Date(), undefined, undefined, config.radarSinarame ? radarStore : null);
     if (done) {
       rainMapBytes += done.bytes;
-      app.log.info({ bytes: done.bytes, total: rainMapBytes }, 'mapa de lluvia estimada actualizado');
+      app.log.info({ bytes: done.bytes, total: rainMapBytes, pixelesRadar: done.radarPixels }, 'mapa de lluvia estimada actualizado');
     }
   } catch (err) {
     app.log.error(err, 'falló el mapa de lluvia estimada');
