@@ -92,3 +92,12 @@ test('removeStaticFromFrames: compara con ±30 y ±60 min, marca las revisadas y
   // el último solo tiene referencias hacia atrás (-30 y -60)
   assert.equal(frames[6]!.staticChecked, true);
 });
+
+test('una lluvia extensa no se toma por eco fijo aunque cubra casi lo mismo una hora después (tormenta del AMBA, 2026-12-10)', () => {
+  const ahora = vacia();
+  mancha(ahora, 256, 256, 120, 100); // ~31.000 píxeles fuertes
+  const antes = vacia();
+  mancha(antes, 262, 256, 120, 100); // avanzó 6 px (~6 km): casi todo el núcleo se superpone
+  const { removed } = removeStaticEchoes(ahora, [packStrong(antes), packStrong(antes)]);
+  assert.equal(removed, 0);
+});

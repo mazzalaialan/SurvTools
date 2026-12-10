@@ -10,6 +10,12 @@ import type { Rgba } from './pixels.ts';
 export const STATIC_MIN_OVERLAP = 0.8; // fracción de píxeles fuertes que tiene que repetirse en cada imagen de referencia
 export const STATIC_MIN_OVERLAP_ONE = 0.85; // si solo hay una referencia se pide más
 export const STATIC_MIN_STRONG_PX = 30; // una mancha con menos píxeles fuertes no se juzga
+/**
+ * Una mancha con más píxeles fuertes que esto (~13.000 km²) tampoco se juzga: es lluvia extensa. Aunque avance, a los 30 y 60 minutos sigue
+ * cubriendo casi lo mismo y parecía fija (2026-12-10: la tormenta sobre el AMBA, 80.675 píxeles fuertes en Ezeiza con 85 % de repetición, se
+ * borraba entera). Medido esa noche en los 19 radares: el ruido fijo llega a ~7.200 píxeles fuertes y la lluvia real arranca en ~38.000.
+ */
+export const STATIC_MAX_STRONG_PX = 15_000;
 
 /** Un píxel es «fuerte» si no es del azul/turquesa de la lluvia flojísima. */
 function esFuerte(r: number, g: number, b: number): boolean {
@@ -79,7 +85,7 @@ export function removeStaticEchoes(img: Rgba, refs: Uint8Array[]): { img: Rgba; 
         }
       }
     }
-    if (fuertes < STATIC_MIN_STRONG_PX) continue;
+    if (fuertes < STATIC_MIN_STRONG_PX || fuertes > STATIC_MAX_STRONG_PX) continue;
     if (repite.every((r) => r / fuertes >= minOverlap)) {
       for (const i of pixeles) {
         d[i * 4 + 3] = 0;

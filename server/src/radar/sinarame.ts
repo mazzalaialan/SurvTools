@@ -22,7 +22,7 @@ export const RADAR_FRAMES = 12;
  * guardan un día en el celular y el navegador (`immutable`), pero un cuadro se puede limpiar DESPUÉS de haberse servido (los ecos fijos se detectan
  * con las imágenes de ±30 y ±60 min) y cada mejora del filtro cambia el resultado: sin esto se seguía viendo la copia vieja, sucia. Subila al cambiar el filtro.
  */
-export const RADAR_IMAGE_VERSION = 2;
+export const RADAR_IMAGE_VERSION = 3;
 export const RADAR_STEP_MS = 10 * 60_000;
 /** Cuántos pasos de 10 minutos hacia atrás se prueban al buscar imágenes (2 horas y media). */
 export const RADAR_LOOKBACK_STEPS = 15;
