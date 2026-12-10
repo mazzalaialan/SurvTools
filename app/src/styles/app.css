@@ -2954,13 +2954,15 @@ a.module-card:active {
 
 .ec-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
 }
 
 .ec-row .select {
   grid-column: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .ec-row .icon-btn {
@@ -2972,6 +2974,39 @@ a.module-card:active {
 .ec-row .ec-phone {
   grid-column: 1;
   margin: 0;
+}
+
+/* El teléfono del contacto va debajo del nombre, alineado a la izquierda con él (no suelto al medio). */
+.ec-row .ec-phone,
+.ec-row .ec-phone .phone-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* Médico ya cargado: el nombre ocupa su renglón con editar y quitar a la derecha; el teléfono va
+   abajo, a lo ancho. En una sola fila el botón de llamar aplastaba el nombre y se le encimaba. */
+.doctor-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 4px;
+  row-gap: 6px;
+}
+
+.doctor-line .med-line-text {
+  grid-column: 1;
+  grid-row: 1;
+  overflow-wrap: anywhere;
+}
+
+.doctor-line .icon-btn {
+  grid-row: 1;
+}
+
+.doctor-line .phone-actions {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-content: flex-start;
 }
 
 
@@ -2993,7 +3028,7 @@ a.module-card:active {
 
 .doctor-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
 
@@ -3008,7 +3043,7 @@ a.module-card:active {
 
 @media (min-width: 640px) {
   .doctor-row {
-    grid-template-columns: 1fr 1fr 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
   }
 
   .doctor-row .input {

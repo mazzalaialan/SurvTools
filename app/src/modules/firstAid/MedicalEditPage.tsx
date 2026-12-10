@@ -673,7 +673,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
             if (!openDoctors.has(i) && (d.name.trim() || d.phone.trim())) {
               const live = liveDoctor(d);
               return (
-                <div key={i} className="med-line" data-testid="doctor-line">
+                <div key={i} className="med-line doctor-line" data-testid="doctor-line">
                   <span className="med-line-text">{doctorLabel(live)}</span>
                   {live.phone && <PhoneActions phone={live.phone} />}
                   <button className="icon-btn" type="button" onClick={() => openDoctor(i)} aria-label={t('medical.doctors.edit', { name: live.name })}>
