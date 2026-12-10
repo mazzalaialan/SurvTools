@@ -139,4 +139,16 @@ describe('farmacias de turno', () => {
     const located = items.filter((i) => i.distance != null).map((i) => i.distance!);
     expect(located).toEqual([...located].sort((a, b) => a - b));
   });
+
+  it('Bahía Blanca: 12 grupos con coordenadas; el 10/12/2026 da el grupo del calendario del Colegio', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const b = data.schemes.find((s) => s.id === 'bahia-blanca')!;
+    expect(b.turns).toHaveLength(12);
+    expect(b.turns.flat().every((p) => p.lat != null && p.lon != null)).toBe(true);
+    const d = dutyNow(b, at(2026, 12, 10))!;
+    expect(d.pharmacies.map((p) => p.name).sort()).toEqual(
+      ['Farmacia ARP', 'Farmacia Cvitanovich', 'Farmacia Del Ángel SCS', 'Farmacia Etchehun', 'Farmacia Grünmann', 'Farmacia del Canal Naposta'].sort(),
+    );
+    expect(schemeAt(data, -38.7183, -62.2663)?.id).toBe('bahia-blanca');
+  });
 });

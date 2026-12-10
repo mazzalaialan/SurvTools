@@ -19,9 +19,10 @@
  * el enlace al turnero y el año del calendario. Siempre se muestra como informativo («llamá antes de ir»).
  *
  * Hurlingham sale de otra forma: la página del municipio con el calendario del mes (ver `HURLINGHAM` y `buildMonthScheme`). Castelar, Haedo,
- * Morón, Ituzaingó y Villa Tesei, del calendario de la filial que publica Ituzaingó Digital (ver `OESTE` y `buildOeste`).
+ * Morón, Ituzaingó y Villa Tesei, del calendario de la filial que publica Ituzaingó Digital (ver `OESTE` y `buildOeste`). Bahía Blanca, del
+ * calendario en JSON de su filial (ver `BAHIA`).
  *
- * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]] [castelar|haedo|moron|ituzaingo|villa-tesei[=html]]   (con conexión; sin archivo baja la fuente; sin
+ * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]] [castelar|haedo|moron|ituzaingo|villa-tesei[=html]] [bahia-blanca[=turnos.json,farmacias.html]]   (con conexión; sin archivo baja la fuente; sin
  * argumentos rehace todos; los que no se nombran quedan como estaban)
  * Cada año, cuando el Colegio publica el turnero nuevo, se cambia `pdf` y `year` y se vuelve a correr (después, `npm run data-sizes`
  * en app/).
@@ -681,10 +682,129 @@ async function buildOeste(z, file) {
   };
 }
 
+/**
+ * Bahía Blanca: el Colegio (filial Bahía Blanca) publica el calendario día por día en JSON, sin clave (lo usa el widget de su sitio), y
+ * la lista de farmacias con dirección, teléfono y coordenadas en la página «farmacias» (datos de Astro embebidos en el HTML); se cruzan
+ * por id, sin geocodificar. Son 12 grupos de 5 o 6 farmacias que rotan de a uno por día, de 8:30 a 8:30.
+ * Hay días especiales con más farmacias (3 al 5 de diciembre de 2026): si están en el pasado se ignoran; uno futuro corta el armado,
+ * porque el ciclo no lo representa. El `robots.txt` del sitio solo cierra /admin/ y /matriculados/; las otras rutas de la API piden clave
+ * y no se usan.
+ */
+const BAHIA = {
+  id: 'bahia-blanca',
+  city: 'Bahía Blanca',
+  center: { lat: -38.7183, lon: -62.2663 },
+  radiusKm: 10,
+  turnos: 'https://api.colfarmabb.org.ar/api.php?endpoint=public_turnos',
+  farmacias: 'https://colfarmabb.org.ar/farmacias',
+  source: 'Colegio de Farmacéuticos de la Provincia de Buenos Aires, filial Bahía Blanca',
+  sourceUrl: 'https://colfarmabb.org.ar/',
+  changeHour: 8.5,
+};
+
+const decodeHtml = (h) => h.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+
+/** Las farmacias de la página (id → nombre, dirección, teléfono y coordenadas). */
+export function parseBahiaPharmacies(html) {
+  const out = new Map();
+  const re = /"id":\[0,"([^"]+)"\],"nombre":\[0,"([^"]*)"\],"direccion":\[0,"([^"]*)"\][^{}]*?"telefono":\[0,"([^"]*)"\][\s\S]*?"coordenadas":\[0,\{"lat":\[0,(-?[\d.]+)\],"lng":\[0,(-?[\d.]+)\]/g;
+  for (const m of decodeHtml(html).matchAll(re)) {
+    if (out.has(m[1])) continue;
+    const p = { name: m[2], address: m[3], lat: Number(Number(m[5]).toFixed(5)), lon: Number(Number(m[6]).toFixed(5)) };
+    if (m[4]) p.phone = m[4];
+    out.set(m[1], p);
+  }
+  return out;
+}
+
+/** El ciclo del calendario día por día: la farmacia de todos los días pasa a 24 h; los grupos, en el orden en que aparecen. */
+export function bahiaCycle(turnos, today) {
+  // El JSON trae restos de prueba (2023-10-01 con ids 1 y 2): se queda el tramo más largo de días seguidos con ids de texto.
+  const sorted = turnos.filter((t) => t.farmaciasIds.every((id) => typeof id === 'string')).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const dayN = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+  let best = [];
+  let run = [];
+  for (const t of sorted) {
+    run = run.length && dayN(t.fecha) - dayN(run.at(-1).fecha) === 1 ? [...run, t] : [t];
+    if (run.length > best.length) best = run;
+  }
+  const days = best;
+  const count = new Map();
+  for (const d of days) for (const id of new Set(d.farmaciasIds)) count.set(id, (count.get(id) ?? 0) + 1);
+  // Una farmacia que está todos los días es de 24 h. Del Ángel SCS está en 9 de los 12 grupos (2026-12-10): no lo es y queda en sus grupos.
+  const always = [...count].filter(([, n]) => n === days.length).map(([id]) => id);
+  const keyOf = (d) => d.farmaciasIds.filter((id) => !always.includes(id)).sort().join('|');
+  // El largo del ciclo: el período más corto con el que coincide la mayoría de los días.
+  let length = 0;
+  for (let n = 2; n <= 40 && !length; n++) {
+    const ok = days.filter((d, i) => i + n >= days.length || keyOf(d) === keyOf(days[i + n])).length;
+    if (ok / days.length >= 0.9) length = n;
+  }
+  if (!length) throw new Error('Bahía Blanca: el calendario no forma un ciclo');
+  // Cada grupo es el que más se repite en su posición del ciclo; los días que no coinciden son especiales.
+  const groups = Array.from({ length }, (_, k) => {
+    const tally = new Map();
+    days.filter((_, i) => i % length === k).forEach((d) => tally.set(keyOf(d), (tally.get(keyOf(d)) ?? 0) + 1));
+    return [...tally].sort((a, b) => b[1] - a[1])[0][0].split('|');
+  });
+  const special = days.filter((d, i) => keyOf(d) !== groups[i % length].join('|')).map((d) => d.fecha);
+  const future = special.filter((d) => d >= today);
+  if (future.length) throw new Error(`Bahía Blanca: días especiales por venir (${future.join(', ')}): el ciclo no los representa`);
+  return { length, groups, always, refDate: days[0].fecha, to: days.at(-1).fecha, special, days: days.length };
+}
+
+async function buildBahia(file) {
+  // Con archivo: «turnos.json,farmacias.html» ya bajados.
+  const [tf, ff] = file ? file.split(',') : [];
+  const get = async (url) => {
+    const res = await fetch(url, { headers: { 'user-agent': 'VikArg/1.0 (+https://github.com/mazzalaialan/SurvTools)' } });
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    return res.text();
+  };
+  const turnos = JSON.parse(tf ? readFileSync(tf, 'utf8') : await get(BAHIA.turnos)).turnos;
+  const pharmacies = parseBahiaPharmacies(ff ? readFileSync(ff, 'utf8') : await get(BAHIA.farmacias));
+  // El calendario a veces trae el nombre en lugar del id («Farmacia Cushie»): se pasa a id como lo arma el sitio.
+  const slug = (x) => norm(x).replace(/ /g, '-');
+  for (const t of turnos) t.farmaciasIds = t.farmaciasIds.map((id) => (typeof id !== 'string' || pharmacies.has(id) ? id : slug(id)));
+  const c = bahiaCycle(turnos, new Date().toISOString().slice(0, 10));
+  // La que falta en la lista del Colegio se busca en OpenStreetMap por nombre (2026-12-10: «farmacia-12-de-octubre»).
+  const osm = JSON.parse(readFileSync(OSM, 'utf8')).places.filter((o) => o.name && meters(o, BAHIA.center) < BAHIA.radiusKm * 1000);
+  for (const id of new Set([...c.groups.flat(), ...c.always])) {
+    if (pharmacies.has(id)) continue;
+    const name = id.replace(/^farmacia-/, '').replace(/-/g, ' ');
+    const hit = osm.filter((o) => norm(o.name).replace(/^farmacia /, '') === name);
+    if (hit.length !== 1 || !hit[0].address) throw new Error(`Bahía Blanca: «${id}» no está en la lista del Colegio ni en OSM`);
+    const o = hit[0];
+    pharmacies.set(id, { name: `Farmacia ${o.name.replace(/^farmacia /i, '')}`, address: o.address, lat: o.lat, lon: o.lon, ...(o.phone ? { phone: o.phone } : {}) });
+    console.warn(`Bahía Blanca: «${id}» sale de OpenStreetMap (${o.address})`);
+  }
+  console.log(`Bahía Blanca: ${c.days} días (${c.refDate} a ${c.to}), ciclo de ${c.length}; días especiales ignorados: ${c.special.join(', ') || 'ninguno'}`);
+  const [y, m] = c.refDate.split('-').map(Number);
+  return {
+    id: BAHIA.id,
+    city: BAHIA.city,
+    center: BAHIA.center,
+    radiusKm: BAHIA.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y} en adelante`,
+    validFrom: c.refDate,
+    // El calendario publicado llega hasta `to`; el ciclo se sigue calculando unos meses, con el aviso de confirmarlo.
+    validTo: '2027-06-30',
+    changeHour: BAHIA.changeHour,
+    source: BAHIA.source,
+    sourceUrl: BAHIA.sourceUrl,
+    document: BAHIA.farmacias,
+    inferred: true,
+    cycle: { length: c.length, refDate: c.refDate, refTurn: 1 },
+    turns: c.groups.map((g) => g.map((id) => pharmacies.get(id))),
+    allDay: c.always.map((id) => pharmacies.get(id)),
+  };
+}
+
 const BUILDERS = {
   rosario: (file) => buildScheme(ROSARIO, file),
   hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
   ...Object.fromEntries(OESTE.zones.map((z) => [z.id, (file) => buildOeste(z, file)])),
+  'bahia-blanca': (file) => buildBahia(file),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
