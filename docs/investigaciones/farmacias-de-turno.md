@@ -29,6 +29,32 @@ Consulta: 2026-12-06 (agente `vikarg-investigador`, dos corridas: Argentina y el
 
 Según el agregador Busco Farmacia, solo hay «calendario público» en La Plata, Mar del Plata, La Pampa, Oberá, Bariloche, Viedma, Santa Fe y Tucumán. Es una sola fuente, pero coincide con lo encontrado.
 
+### Relevamiento del conurbano, La Plata, Mar del Plata y Bahía Blanca (2026-12-10)
+
+Informe del agente investigador, sin modificar nada.
+
+- **Bahía Blanca, ciclo sin conexión:** el Colegio publica el calendario en JSON sin clave (https://api.colfarmabb.org.ar/api.php?endpoint=public_turnos, del 2026-09-29 al 2027-01-05).
+  - Son 12 grupos de 4 a 6 farmacias, más Del Ángel SCS, que es de 24 h. El turno va de 8:30 a 8:30.
+  - El grupo 0 rige el 2026-09-29. El ciclo coincide en 96 de 99 días; los otros 3 son el 3, 4 y 5 de diciembre, días especiales con 9 a 11 farmacias.
+  - La lista de farmacias (https://colfarmabb.org.ar/farmacias) trae dirección, teléfono y coordenadas de las 134 y se cruza con el calendario por id.
+  - El `robots.txt` solo cierra `/admin/` y `/matriculados/`. Las demás rutas de la API piden clave (401) y no se tocan.
+- **Merlo, ciclo parcial:** el municipio publica (https://www.merlo.gob.ar/project/farmaciasdeturno/) solo del 1 al 15 de diciembre, en 8 zonas y sin teléfono.
+  - Seis zonas repiten cada 9 a 12 días; Merlo Norte y Pontevedra no repiten en esos 15 días.
+  - Falta pedirle el calendario a la filial.
+- **La Plata:** hoy solo con el servidor (lista del día).
+  - En capturas de Wayback, el 24/8 y el 27/10 comparten 16 de 21 farmacias: podría haber un ciclo de unos 16 días, pero es una hipótesis débil.
+  - Para confirmarlo hay que juntar 16 a 32 días seguidos de la lista o pedirle el calendario al Colegio.
+- **Mar del Plata y Berazategui:** hoy solo con el servidor. Mar del Plata tiene el selector de fecha desactivado.
+- **Moreno:** el municipio tiene un servicio por fecha (POST a http://moreno.gob.ar/services/farmacias-turno/get-farmacias-turno.php), que dio HTTP 500. Hay que reintentarlo.
+- **Malvinas Argentinas:** imagen mensual por localidad, no es un ciclo fijo.
+- **Sin calendario publicado o que no se pudo leer:**
+  - Quilmes (municipio desactualizado desde 2018).
+  - Tigre y Avellaneda: certificado inválido. San Miguel: el dominio no resuelve. Florencio Varela: no responde.
+  - Lanús, Lomas de Zamora y Vicente López: los dominios de sus filiales no resuelven.
+  - La Matanza: la filial solo tiene Facebook.
+  - Almirante Brown, Esteban Echeverría, Ezeiza, San Martín, José C. Paz, San Isidro, San Fernando y Tres de Febrero: sin calendario publicado.
+  - Para estos queda el pedido al Colegio provincial (`pedidos-farmacias.md` §8).
+
 ### Zona oeste del GBA: Hurlingham, Morón e Ituzaingó (consulta 2026-12-06)
 
 - **Quién:** la filial «Morón, Hurlingham e Ituzaingó» del Colegio de Farmacéuticos de la Provincia de Buenos Aires (sede en Morón; https://colfarma.org.ar/contacto-filiales/). El Colegio provincial no publica turnos.
