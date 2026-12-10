@@ -783,6 +783,7 @@
   "emergencyContactNoPhone": "sem telefone na ficha",
   "addEmergencyContact": "Adicionar contato",
   "removeEmergencyContact": "Remover contato",
+  "removedItem": "Você removeu «{{name}}» da ficha",
   "relationshipMe": "Eu",
   "relationshipOthers": "Outros",
   "doctors": {
@@ -1724,7 +1725,9 @@
   "zoneUpdated": "«{{name}}» atualizada: {{mb}} MB.",
   "noChanges": "Sem alterações.",
   "zoneSummary": "{{km}} km de raio · {{mb}} MB · {{date}}",
-  "notOnDevice": "Não está neste dispositivo (veio de um backup): baixe-a de novo.",
+  "notOnDevice": "Não está neste dispositivo (veio de um backup, que não guarda os mapas): toque em «Baixar de novo».",
+  "redownload": "Baixar de novo",
+  "redownloadZone": "Baixar de novo a zona {{name}}",
   "confirmDelete": "Apagar a zona \"{{name}}\"? O espaço do que não for usado por outras zonas é liberado.",
   "delete": "Apagar {{name}}",
   "usage": "Espaço usado pelo app neste dispositivo: {{mb}} MB.",

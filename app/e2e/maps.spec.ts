@@ -106,6 +106,19 @@ test('mapas offline: descargar una zona, verla sin conexión y borrarla', async 
   await expect(page.getByTestId('zone-list')).toContainText('Casa');
   await expect(page.getByTestId('zone-list')).toContainText('2 km de radio');
 
+  // Zona que vino de un backup (el backup no guarda los mapas): sin teselas, se ofrece volver a bajarla con el mismo nombre.
+  await page.evaluate(() => caches.delete('vikarg-maps'));
+  await page.reload();
+  await page.getByLabel('Contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('zone-list')).toContainText('No está en este dispositivo');
+  await expect(page.getByRole('button', { name: 'Editar Casa' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Volver a bajar la zona Casa' }).click();
+  await expect(page.getByTestId('zone-message')).toHaveText(/^Listo: "Casa" quedó disponible sin conexión/, { timeout: 30_000 });
+  await expect(page.getByTestId('zone-list')).toContainText('2 km de radio');
+  await expect(page.getByRole('button', { name: 'Editar Casa' })).toBeVisible();
+
   // Armar otra zona encima de la ya bajada: avisa que eso ya lo tiene.
   await page.getByRole('button', { name: 'Descargar una zona' }).click();
   await page.getByLabel('Radio alrededor del centro del mapa').selectOption({ label: '2 km' });

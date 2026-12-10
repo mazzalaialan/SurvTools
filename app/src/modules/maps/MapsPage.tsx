@@ -641,6 +641,35 @@ export function MapsPage() {
     }
   }
 
+  /**
+   * Zona que vino de un backup: el backup guarda el nombre y el área, no los mosaicos (pesan demasiado). Se baja de nuevo con
+   * el mismo centro, radio y detalle, y queda la misma zona (mismo id y nombre).
+   */
+  async function redownload(zone: MapZone) {
+    const zPlan = planZone(zone.lat, zone.lon, zone.radiusKm, zone.maxZoom);
+    const zSource = serverInfo !== undefined ? zoneSource(zPlan, serverInfo, sourceMode) : null;
+    if (!zSource?.ok) {
+      setMessage(t('maps.failed'));
+      return;
+    }
+    const controller = new AbortController();
+    setAbort(controller);
+    setProgress({ done: 0, total: 1, bytes: 0, failed: 0 });
+    setMessage(null);
+    void requestPersistence();
+    try {
+      const result = await downloadZone(zPlan, setProgress, controller.signal, { vectorPublic: zSource.vectorPublic });
+      const lay = zone.layers ? await fetchLayers(zone.lat, zone.lon, zone.radiusKm, controller.signal) : null;
+      await add({ ...zone, bytes: result.bytes, failed: result.failed, createdAt: new Date().toISOString(), ...(lay && !lay.layers ? { layers: undefined } : {}) });
+      setMessage(result.failed ? t('maps.doneWithErrors', { name: zone.name, count: result.failed }) : t('maps.done', { name: zone.name, mb: mb(result.bytes) }));
+    } catch {
+      setMessage(controller.signal.aborted ? t('maps.cancelled') : t('maps.failed'));
+    } finally {
+      setProgress(null);
+      setAbort(null);
+    }
+  }
+
   async function handleRemove(zone: MapZone) {
     if (!(await confirmAction(t('maps.confirmDelete', { name: zone.name })))) return;
     await remove(zone.id);
@@ -1064,9 +1093,15 @@ export function MapsPage() {
                     <Layers size={18} />
                   </button>
                 )}
-                <button className="icon-btn" type="button" data-testid={`zone-edit-${z.id}`} onClick={() => openEdit(z)} disabled={!!progress || missing.has(z.id)} aria-label={t('maps.editZone', { name: z.name })}>
-                  <Pencil size={18} />
-                </button>
+                {missing.has(z.id) ? (
+                  <button className="btn" type="button" data-testid={`zone-redownload-${z.id}`} onClick={() => void redownload(z)} disabled={!!progress || !online} aria-label={t('maps.redownloadZone', { name: z.name })}>
+                    <Download size={18} /> {t('maps.redownload')}
+                  </button>
+                ) : (
+                  <button className="icon-btn" type="button" data-testid={`zone-edit-${z.id}`} onClick={() => openEdit(z)} disabled={!!progress} aria-label={t('maps.editZone', { name: z.name })}>
+                    <Pencil size={18} />
+                  </button>
+                )}
                 <button className="icon-btn" type="button" onClick={() => void handleRemove(z)} aria-label={t('maps.delete', { name: z.name })}>
                   <Trash2 size={18} />
                 </button>

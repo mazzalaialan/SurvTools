@@ -75,3 +75,14 @@ describe('fichas médicas al sumar un backup', () => {
     expect(r.writes.find((w) => w.name === 'Lucía')).toBeDefined();
   });
 });
+
+describe('médicos y contactos en texto (fichas viejas)', () => {
+  it('si un lado los tiene solo en texto, pasan a la lista sin perderse, un renglón por médico o contacto', () => {
+    const aca = p({ name: 'Alan', isMe: true, doctors: [{ contactId: 'c1', role: 'Clínico', name: 'Dra. Paz', phone: '11 4444-5555' }], updatedAt: '2026-12-08T00:00:00.000Z' });
+    const viejo = { ...p({ name: 'Alan', isMe: true, updatedAt: '2026-12-01T00:00:00.000Z' }), doctors: undefined, emergencyContacts: undefined, doctor: 'Dr. Gómez 11 5555-1234\nDra. Ruiz', emergencyContact: 'Karen (pareja) 11 6675-6524' };
+    const out = combineProfiles(aca, viejo, aca.id, NOW);
+    expect(out.doctors!.map((d) => d.name)).toEqual(['Dra. Paz', 'Dr. Gómez', 'Dra. Ruiz']);
+    expect(out.doctors![1]!.phone).toBe('11 5555-1234');
+    expect(out.emergencyContacts).toEqual([{ profileId: null, text: 'Karen (pareja) 11 6675-6524' }]);
+  });
+});

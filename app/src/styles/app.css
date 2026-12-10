@@ -5545,6 +5545,19 @@ a.module-card:active {
   margin: 0;
   padding-left: 1.1rem;
 }
+/* Teléfonos de la tarjeta de bloqueo: sin viñeta, nombre y debajo el botón de llamar de 52 px. */
+.lock-card-fields ul.lock-calls {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.lock-call {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
 
 /* Selector de recorridos del mapa: el cuadradito es del color con el que se dibuja el recorrido. */
 .track-swatch {

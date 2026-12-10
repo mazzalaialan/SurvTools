@@ -427,6 +427,7 @@
     "emergencyContactNoPhone": "no phone in their record",
     "addEmergencyContact": "Add contact",
     "removeEmergencyContact": "Remove contact",
+    "removedItem": "Removed «{{name}}» from the profile",
     "relationshipMe": "Me",
     "relationshipOthers": "Others",
     "doctors": {
@@ -1072,7 +1073,9 @@
     "zoneUpdated": "\"{{name}}\" updated: {{mb}} MB.",
     "noChanges": "No changes.",
     "zoneSummary": "{{km}} km radius · {{mb}} MB · {{date}}",
-    "notOnDevice": "Not on this device (it came from a backup): download it again.",
+    "notOnDevice": "Not on this device (it came from a backup, which does not keep the maps): tap «Download again».",
+    "redownload": "Download again",
+    "redownloadZone": "Download the zone {{name}} again",
     "confirmDelete": "Delete the area \"{{name}}\"? Space not used by other areas is freed.",
     "delete": "Delete {{name}}",
     "usage": "Space used by the app on this device: {{mb}} MB.",

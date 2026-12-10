@@ -15,6 +15,7 @@ import { InsurancePhonesEditor } from './InsurancePhonesEditor';
 import { COMMON_INSURERS } from './insurers';
 import { doctorLabel, medLine, phoneIn } from './medText';
 import { confirmAction } from '@/ui/confirm';
+import { UndoToastHost, useUndoToast } from '@/ui/UndoToast';
 
 const BLOOD_TYPES = ['0+', '0-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
 
@@ -162,10 +163,34 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
     setAddedDoctors((s) => new Set(s).add(doctors.length));
     set({ doctors: [...doctors, { contactId: null, role: doctors.length === 0 && !isPet ? t('medical.doctors.primary') : '', name: '', phone: '' }] });
   };
+  const shiftIn = (s: Set<number>, index: number) => new Set([...s].map((i) => (i >= index ? i + 1 : i)));
+  const showUndo = useUndoToast((s) => s.show);
+  /** Vuelve a poner en su lugar algo quitado de una lista de la ficha (con «Deshacer»). */
+  const restoreAt = <T,>(key: 'doctors' | 'emergencyContacts', item: T, index: number) => {
+    setDraft((d) => {
+      const list = [...((d[key] as T[] | undefined) ?? [])];
+      list.splice(Math.min(index, list.length), 0, item);
+      return { ...d, [key]: list };
+    });
+    setSaved(false);
+  };
+  // Quitar un médico o un contacto es un toque: con guantes o apurado es fácil errarlo, así que se puede deshacer.
   const removeDoctor = (index: number) => {
+    const removed = doctors[index]!;
     setOpenDoctors((s) => shiftOut(s, index));
     setAddedDoctors((s) => shiftOut(s, index));
     set({ doctors: doctors.filter((_, j) => j !== index) });
+    showUndo(t('medical.removedItem', { name: doctorLabel(liveDoctor(removed)) || removed.phone || label('doctors.title') }), () => {
+      setOpenDoctors((s) => shiftIn(s, index));
+      setAddedDoctors((s) => shiftIn(s, index));
+      restoreAt('doctors', removed, index);
+    });
+  };
+  const removeContact = (index: number) => {
+    const removed = contacts[index]!;
+    set({ emergencyContacts: contacts.filter((_, j) => j !== index) });
+    const name = removed.profileId ? allProfiles.get(removed.profileId)?.name : removed.text.trim();
+    showUndo(t('medical.removedItem', { name: name || t('medical.emergencyContacts') }), () => restoreAt('emergencyContacts', removed, index));
   };
   /** Abrir para editar con los datos actuales (pudieron cambiar desde otra ficha). */
   const openDoctor = (index: number) => {
@@ -355,6 +380,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
 
   return (
     <div className="stack">
+      <UndoToastHost />
       <div className="page-head">
         <h1 className="page-title" style={{ flex: 1 }}>{stored ? stored.name : t('medical.new')}</h1>
       </div>
@@ -648,7 +674,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                   <PhoneActions phone={phoneIn(c.text)!} />
                 </span>
               )}
-              <button className="icon-btn" type="button" onClick={() => set({ emergencyContacts: contacts.filter((_, j) => j !== i) })} aria-label={t('medical.removeEmergencyContact')}>
+              <button className="icon-btn" type="button" onClick={() => removeContact(i)} aria-label={t('medical.removeEmergencyContact')}>
                 <X size={16} />
               </button>
             </div>

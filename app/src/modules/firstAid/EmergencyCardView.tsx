@@ -4,18 +4,21 @@ import type { EmergencyCard, EmergencyCardPhone } from '@/core/security/emergenc
 import { dialable, NATIONAL_NUMBERS } from '@/modules/emergency/national';
 import { useCountry } from '@/modules/emergency/currentCountry';
 
-/** Un teléfono que se toca para llamar. */
+/**
+ * Un teléfono que se toca para llamar: el nombre arriba y abajo el botón grande de llamar (el mismo de Contactos), que se
+ * acierta con guantes, de noche o con la mano temblando. Lo usa quien encuentra el celular, que no conoce la app.
+ */
 function Call({ item }: { item: EmergencyCardPhone }) {
   // Un contacto escrito a mano ya trae el teléfono en el texto ("Juan (hermano) 11 5555-1234"): no se repite.
   const label = item.phone ? item.label.replace(item.phone, '').trim() : item.label;
+  const number = item.phone ? dialable(item.phone) : '';
   return (
-    <li>
-      {label}
-      {item.phone && (
-        <>
-          {label ? ' ' : ''}
-          <a href={`tel:${dialable(item.phone)}`}>{item.phone}</a>
-        </>
+    <li className="lock-call">
+      {label && <span>{label}</span>}
+      {number && (
+        <a className="btn btn-call" href={`tel:${number}`}>
+          <Phone size={18} aria-hidden /> {item.phone}
+        </a>
       )}
     </li>
   );
@@ -100,7 +103,7 @@ export function EmergencyCardView({ card }: { card: EmergencyCard | null }) {
                 <>
                   <dt>{t('medical.emergencyContacts')}</dt>
                   <dd>
-                    <ul>{p.contacts.map((c, j) => <Call key={j} item={c} />)}</ul>
+                    <ul className="lock-calls">{p.contacts.map((c, j) => <Call key={j} item={c} />)}</ul>
                   </dd>
                 </>
               )}
@@ -108,7 +111,7 @@ export function EmergencyCardView({ card }: { card: EmergencyCard | null }) {
                 <>
                   <dt>{t('medical.doctors.title')}</dt>
                   <dd>
-                    <ul>{p.doctors.map((c, j) => <Call key={j} item={c} />)}</ul>
+                    <ul className="lock-calls">{p.doctors.map((c, j) => <Call key={j} item={c} />)}</ul>
                   </dd>
                 </>
               )}
@@ -117,7 +120,7 @@ export function EmergencyCardView({ card }: { card: EmergencyCard | null }) {
                   <dt>{t('medical.insurance.title')}</dt>
                   <dd>
                     {p.insurance}
-                    {p.insurancePhones.length > 0 && <ul>{p.insurancePhones.map((c, j) => <Call key={j} item={c} />)}</ul>}
+                    {p.insurancePhones.length > 0 && <ul className="lock-calls">{p.insurancePhones.map((c, j) => <Call key={j} item={c} />)}</ul>}
                   </dd>
                 </>
               )}

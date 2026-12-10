@@ -1,4 +1,5 @@
 import type { Doctor, EmergencyContactRef, Id, Medication, MedicalProfile } from '@/core/model/types';
+import { withLegacyLists } from '@/modules/firstAid/legacyText';
 
 /**
  * Sumar un backup (mergeBackup), fichas médicas (pedido del dueño, 2026-12-09): si la misma persona o mascota tiene ficha en los dos lados,
@@ -65,6 +66,9 @@ export function sameProfile(a: MedicalProfile, b: MedicalProfile): boolean {
 
 /** Junta dos fichas de la misma persona (ver arriba). `keepId`: el id con que queda. */
 export function combineProfiles(a: MedicalProfile, b: MedicalProfile, keepId: Id, now: string, idMap: Map<Id, Id> = new Map()): MedicalProfile {
+  // Una ficha vieja trae el médico y el contacto solo en texto: se pasan a listas antes de juntar, porque si la otra ya
+  // tiene listas, la pantalla lee solo las listas y lo del texto se perdería de vista.
+  [a, b] = [withLegacyLists(a), withLegacyLists(b)];
   const [base, other] = a.updatedAt >= b.updatedAt ? [a, b] : [b, a];
   const out: Record<string, unknown> = {};
   for (const key of new Set([...Object.keys(other), ...Object.keys(base)]) as Set<keyof MedicalProfile>) {

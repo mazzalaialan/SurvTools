@@ -1,9 +1,10 @@
 import { create } from 'zustand';
+import { legacyContacts, legacyDoctors, phoneIn } from './legacyText';
 import { blobStore, repos } from '@/core/db/repository';
 import type { CompressedImage } from '@/core/images/compress';
 import { newEntity, touch } from '@/core/model/entity';
 import i18n from 'i18next';
-import type { Attachment, Doctor, HealthInsurance, Id, MedicalProfile, PetHealth } from '@/core/model/types';
+import type { Attachment, HealthInsurance, Id, MedicalProfile, PetHealth } from '@/core/model/types';
 import { isUnlocked, onSessionChange } from '@/core/security/session';
 
 interface MedicalState {
@@ -118,10 +119,10 @@ export function normalizeProfile(p: MedicalProfile): MedicalProfile {
     phone: p.phone ?? '',
     inContacts: p.inContacts ?? true,
     isMe: p.isMe ?? false,
-    // Antes de 0.11.1 había un solo contacto, en texto.
-    emergencyContacts: p.emergencyContacts ?? (p.emergencyContact?.trim() ? [{ profileId: null, text: p.emergencyContact.trim() }] : []),
-    // Antes de 0.11.1 médico y obra social (o el veterinario) iban en un texto: pasa como un médico, para revisarlo.
-    doctors: p.doctors ?? (p.doctor?.trim() ? [legacyDoctor(p.doctor)] : []),
+    // Antes de 0.11.1 el contacto y el médico (con la obra social, o el veterinario) iban en texto: cada renglón pasa como
+    // uno aparte, para revisarlo (un «Sumar» de backup junta dos textos con un salto de línea).
+    emergencyContacts: p.emergencyContacts ?? legacyContacts(p.emergencyContact),
+    doctors: p.doctors ?? legacyDoctors(p.doctor),
     insurance: normalizeInsurance(p.insurance),
     medications: (p.medications ?? []).map((m) => ({ ...m, everyHours: m.everyHours ?? null, firstTime: m.firstTime ?? null })),
   };
@@ -136,16 +137,6 @@ function normalizeInsurance(ins: HealthInsurance | undefined): HealthInsurance {
   if (!ins) return emptyInsurance();
   const phones = ins.phones ?? (ins.emergencyPhone.trim() ? [{ label: '', number: ins.emergencyPhone.trim() }] : []);
   return { ...ins, phones };
-}
-
-function legacyDoctor(text: string): Doctor {
-  const phone = phoneIn(text) ?? '';
-  return { role: '', name: (phone ? text.replace(phone, '') : text).replace(/[\s,;-]+$/, '').trim(), phone };
-}
-
-/** Teléfono dentro de un texto libre ("María (hermana) 11 5555-1234"). */
-export function phoneIn(text: string): string | null {
-  return text.match(/\+?\d[\d\s().-]{5,}\d/)?.[0] ?? null;
 }
 
 /** Nombre de obra social para comparar: "OSDE" = "Osde" = "O.S.D.E."; "Swiss Medical" = "SwissMedical". */
@@ -217,3 +208,5 @@ export function emptyProfile(): MedicalProfile {
     notes: '',
   });
 }
+
+export { phoneIn };
