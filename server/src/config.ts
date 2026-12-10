@@ -52,6 +52,8 @@ export interface Config {
   rainObserved: boolean;
   /** Imágenes de los radares argentinos (SINARAME), solo mientras alguien las mira. */
   radarSinarame: boolean;
+  /** Histórico diario de las farmacias de turno «solo hoy» (pharmacy/history.ts). Apagado sin carpeta de datos (`:memory:`, la e2e). */
+  pharmacyHistory: boolean;
   /** Cada cuántos minutos se busca una imagen nueva de un radar que alguien mira (sale una cada 10). */
   radarRefreshMin: number;
   /** Pausa entre pedidos al servicio de radares, en milisegundos. */
@@ -137,6 +139,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     lightningApproachKm: Number(env.LIGHTNING_APPROACH_KM ?? 10),
     rainObserved: (env.RAIN_OBSERVED ?? 'true') !== 'false',
     radarSinarame: (env.RADAR_SINARAME ?? 'true') !== 'false',
+    pharmacyHistory: (env.PHARMACY_HISTORY ?? 'true') !== 'false' && (env.DATA_DIR ?? './data') !== ':memory:',
     radarRefreshMin: Math.max(5, Number(env.RADAR_REFRESH_MIN ?? 10)),
     radarPauseMs: Math.max(0, Number(env.RADAR_PAUSE_MS ?? 300)),
     radarBaseUrl: env.RADAR_BASE_URL?.trim() || 'https://radares.hidricosargentina.gob.ar',

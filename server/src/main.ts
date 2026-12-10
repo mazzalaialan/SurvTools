@@ -729,8 +729,8 @@ async function dutyHistoryTick() {
     app.log.error(err, 'falló el histórico de farmacias de turno');
   }
 }
-const dutyHistoryTimer = setInterval(() => void dutyHistoryTick(), 30 * 60_000);
-setTimeout(() => void dutyHistoryTick(), 120_000);
+const dutyHistoryTimer = config.pharmacyHistory ? setInterval(() => void dutyHistoryTick(), 30 * 60_000) : undefined;
+if (config.pharmacyHistory) setTimeout(() => void dutyHistoryTick(), 120_000);
 setTimeout(() => void hazardTick(), 30_000);
 setTimeout(() => void spaceTick(), 45_000);
 setTimeout(() => void floodTick(), 90_000);
