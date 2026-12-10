@@ -6,6 +6,7 @@ import { blobStore, repos } from '@/core/db/repository';
 import { newEntity } from '@/core/model/entity';
 import type { Attachment, MedicalProfile, Waypoint } from '@/core/model/types';
 import { emptyProfile } from '@/modules/firstAid/medicalStore';
+import { readNotificationState, updateNotificationState } from '@/core/notifications/state';
 import { isUnlocked } from '@/core/security/session';
 import { initializeOpenVault, initializeVault, isOpenVault, isVaultInitialized, lockVault, setTestIterations } from '@/core/security/vault';
 import { BackupError, exportBackup, exportBackupStream, mergeAction, mergeBackup, readBackup, restoreBackup } from './backup';
@@ -42,7 +43,7 @@ describe('backup', () => {
     expect(await repos.waypoints.loadAll()).toEqual([wp]);
     expect((await repos.waypoints.loadAll({ includeDeleted: true })).length).toBe(2);
     expect(await blobStore.get('foto')).toEqual(new Uint8Array([9, 8, 7]));
-    expect((await db.settings.get('app'))?.value).toEqual({ language: 'en', theme: 'red' });
+    expect((await db.settings.get('app'))?.value).toEqual({ language: 'en', theme: 'red', notificationsEnabled: false });
   });
 
   it('el archivo no contiene datos en claro', async () => {
@@ -63,6 +64,24 @@ describe('backup', () => {
     await repos.waypoints.put(waypoint('Se pierde'));
     await restoreBackup(readBackup(file), 'contraseña-origen', 'password');
     expect((await repos.waypoints.loadAll()).map((w) => w.name)).toEqual(['Del backup']);
+  });
+
+  it('reemplazar conserva la cuenta de avisos de este dispositivo, para mandarle al servidor los waypoints del backup', async () => {
+    await initializeVault('contraseña-origen');
+    await repos.waypoints.put({ ...waypoint('Cabaña'), rainAlerts: true });
+    await db.settings.put({ key: 'app', value: { language: 'es', notificationsEnabled: false } });
+    const file = await exportBackup('1.0.0');
+
+    await freshDb();
+    await initializeVault('otra-contraseña');
+    const push = { serverUrl: 'https://servidor.test', deviceId: 'd1', token: 't1' };
+    await updateNotificationState({ push });
+    await db.settings.put({ key: 'app', value: { language: 'es', notificationsEnabled: true } });
+    await restoreBackup(readBackup(file), 'contraseña-origen', 'password');
+
+    expect((await readNotificationState()).push).toEqual(push);
+    expect(((await db.settings.get('app'))?.value as { notificationsEnabled: boolean }).notificationsEnabled).toBe(true);
+    expect((await repos.waypoints.loadAll()).map((w) => w.rainAlerts)).toEqual([true]);
   });
 
   it('rechaza una contraseña incorrecta sin tocar los datos', async () => {

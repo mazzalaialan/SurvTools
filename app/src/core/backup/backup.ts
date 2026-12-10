@@ -2,6 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync, Zip, ZipPassThrough } from 'ffl
 import { normalizeRecoveryKey, open as openSealed, openJson, seal, sealJson, unwrapDek, wrapDek, WrongSecretError, type Sealed, type WrappedKey } from '@/core/crypto/crypto';
 import { ENTITY_TABLES, db, type BlobRow, type EncryptedRow } from '@/core/db/db';
 import type { Attachment, EntityTable, MedicalProfile } from '@/core/model/types';
+import { NOTIFICATIONS_KEY } from '@/core/notifications/state';
 import { getDek, setDek } from '@/core/security/session';
 import { VAULT_HEADER_KEY, isOpenHeader, kdfIterations, openHeaderFor, readStoredHeader } from '@/core/security/vault';
 import type { Settings } from '@/core/settings/settings';
@@ -292,10 +293,16 @@ export async function restoreBackup(backup: ParsedBackup, secret: string, kind: 
   const { open, recovery, ...rest } = backup.header;
   const header = open || !recovery ? await openHeaderFor(dek, rest.createdAt) : { ...rest, recovery };
 
+  // La cuenta de avisos en el servidor es de este dispositivo, no de los datos: se conserva. Si se borrara, el servidor seguiría
+  // avisando por los lugares viejos y la app ya no podría mandarle los waypoints del backup (ni borrar esa cuenta).
+  const notifications = await db.meta.get(NOTIFICATIONS_KEY);
+  const localSettings = (await db.settings.get('app'))?.value as Partial<Settings> | undefined;
+
   const tables = [db.meta, db.blobs, db.alertIndex, ...ENTITY_TABLES.map((t) => db.entityTable(t))];
   await db.transaction('rw', [...tables, db.settings], async () => {
     for (const table of tables) await table.clear();
     await db.meta.put({ key: VAULT_HEADER_KEY, value: header });
+    if (notifications) await db.meta.put(notifications);
     for (const table of ENTITY_TABLES) {
       const rows: EncryptedRow[] = (backup.data[table] ?? []).map((r) => ({
         id: r.id,
@@ -306,7 +313,11 @@ export async function restoreBackup(backup: ParsedBackup, secret: string, kind: 
       await db.entityTable(table).bulkPut(rows);
     }
     await db.blobs.bulkPut([...backup.blobs].map(([id, s]) => ({ id, ...s })));
-    if (backup.manifest.settings) await db.settings.put({ key: 'app', value: backup.manifest.settings });
+    if (backup.manifest.settings) {
+      // Si las notificaciones están prendidas acá, siguen prendidas (van con la cuenta de arriba), diga lo que diga el backup.
+      const notificationsEnabled = notifications ? (localSettings?.notificationsEnabled ?? false) : false;
+      await db.settings.put({ key: 'app', value: { ...backup.manifest.settings, notificationsEnabled } });
+    }
   });
 
   setDek(dek);

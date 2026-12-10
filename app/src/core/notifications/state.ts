@@ -25,7 +25,8 @@ export interface NotificationState {
   pendingDeletes: PushRegistration[];
 }
 
-const KEY = 'notifications';
+export const NOTIFICATIONS_KEY = 'notifications';
+const KEY = NOTIFICATIONS_KEY;
 const EMPTY: NotificationState = { lastLocalNotifiedDay: null, push: null, localPlan: [], pendingDeletes: [] };
 
 export async function readNotificationState(): Promise<NotificationState> {
