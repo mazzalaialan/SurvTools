@@ -1727,6 +1727,8 @@
   "zoneSummary": "{{km}} km de raio · {{mb}} MB · {{date}}",
   "notOnDevice": "Não está neste dispositivo (veio de um backup, que não guarda os mapas): toque em «Baixar de novo».",
   "redownload": "Baixar de novo",
+  "downloading": "Baixando…",
+  "downloadingZone": "Baixando «{{name}}»…",
   "redownloadZone": "Baixar de novo a zona {{name}}",
   "confirmDelete": "Apagar a zona \"{{name}}\"? O espaço do que não for usado por outras zonas é liberado.",
   "delete": "Apagar {{name}}",

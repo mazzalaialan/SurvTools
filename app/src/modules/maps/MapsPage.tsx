@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CloudDownload, Download, Layers, Locate, MapPin, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowLeft, CloudDownload, Download, Layers, Loader2, Locate, MapPin, Pencil, Trash2, X } from 'lucide-react';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { formatDms } from '@/core/geo/geo';
 import { useGeolocation } from '@/core/geo/useGeolocation';
@@ -188,6 +188,8 @@ export function MapsPage() {
   const mapSearch = (testId: string) => <MapSearch center={searchCenter} waypoints={searchWaypoints} tracks={searchTracks} onPick={pickSearch} testId={testId} />;
   const [panel, setPanel] = useState<{ name: string; radiusKm: number; detail: DetailId; editId?: string } | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
+  // Zona que se está bajando desde la lista (detalle o «Volver a bajar»): ahí no está el panel con su barra.
+  const [busyZone, setBusyZone] = useState<MapZone | null>(null);
   const [abort, setAbort] = useState<AbortController | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [usage, setUsage] = useState<number | null>(null);
@@ -540,6 +542,7 @@ export function MapsPage() {
   async function addDetail(zone: MapZone) {
     const controller = new AbortController();
     setAbort(controller);
+    setBusyZone(zone);
     setMessage(null);
     setProgress({ done: 0, total: 1, bytes: 0, failed: 0 });
     try {
@@ -552,6 +555,7 @@ export function MapsPage() {
     } finally {
       setProgress(null);
       setAbort(null);
+      setBusyZone(null);
     }
   }
 
@@ -654,6 +658,7 @@ export function MapsPage() {
     }
     const controller = new AbortController();
     setAbort(controller);
+    setBusyZone(zone);
     setProgress({ done: 0, total: 1, bytes: 0, failed: 0 });
     setMessage(null);
     void requestPersistence();
@@ -667,6 +672,7 @@ export function MapsPage() {
     } finally {
       setProgress(null);
       setAbort(null);
+      setBusyZone(null);
     }
   }
 
@@ -1090,12 +1096,12 @@ export function MapsPage() {
                 </button>
                 {!z.layers && !missing.has(z.id) && online && !!serverUrl.trim() && zoneLayerTiles(circleBounds(z.lat, z.lon, z.radiusKm)).length > 0 && (
                   <button className="icon-btn" type="button" data-testid={`zone-detail-${z.id}`} onClick={() => void addDetail(z)} disabled={!!progress} aria-label={t('maps.addDetail', { name: z.name })} title={t('maps.addDetail', { name: z.name })}>
-                    <CloudDownload size={18} />
+                    {busyZone?.id === z.id ? <Loader2 size={18} className="spin" /> : <CloudDownload size={18} />}
                   </button>
                 )}
                 {missing.has(z.id) ? (
                   <button className="btn" type="button" data-testid={`zone-redownload-${z.id}`} onClick={() => void redownload(z)} disabled={!!progress || !online} aria-label={t('maps.redownloadZone', { name: z.name })}>
-                    <Download size={18} /> {t('maps.redownload')}
+                    {busyZone?.id === z.id ? <Loader2 size={18} className="spin" /> : <Download size={18} />} {t(busyZone?.id === z.id ? 'maps.downloading' : 'maps.redownload')}
                   </button>
                 ) : (
                   <button className="icon-btn" type="button" data-testid={`zone-edit-${z.id}`} onClick={() => openEdit(z)} disabled={!!progress} aria-label={t('maps.editZone', { name: z.name })}>
@@ -1108,6 +1114,22 @@ export function MapsPage() {
               </li>
             ))}
           </ul>
+        )}
+        {busyZone && progress && (
+          <div className="zone-busy" role="status" aria-live="polite" data-testid="zone-busy">
+            <span className="zone-busy-title">
+              <Loader2 size={16} className="spin" aria-hidden /> {t('maps.downloadingZone', { name: busyZone.name })}
+            </span>
+            <span className={progress.done === 0 ? 'progress progress-waiting' : 'progress'}>
+              <span className="progress-bar" style={{ width: `${(100 * progress.done) / Math.max(1, progress.total)}%` }} />
+            </span>
+            <div className="row-end" style={{ alignItems: 'center' }}>
+              <span className="hint" style={{ flex: 1 }}>{progress.done > 0 && t('maps.progress', { done: progress.done, total: progress.total, mb: mb(progress.bytes) })}</span>
+              <button className="btn" type="button" onClick={() => abort?.abort()}>
+                {t('common.cancel')}
+              </button>
+            </div>
+          </div>
         )}
         {usage !== null && <p className="hint" style={{ margin: 0 }}>{t('maps.usage', { mb: mb(usage) })}</p>}
         <p className="hint" style={{ margin: 0 }} data-testid="map-source-hint">

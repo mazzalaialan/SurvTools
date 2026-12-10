@@ -5796,6 +5796,36 @@ button.country-pack-del {
   animation: spin 1s linear infinite;
 }
 
+/* Zona de mapa que se baja desde la lista: tarjeta con la barra, para que se note que está trabajando. */
+.zone-busy {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-ctl);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.zone-busy-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+/* Antes de la primera tesela no hay porcentaje: una franja que va y viene dice que arrancó. */
+.progress-waiting .progress-bar {
+  width: 30% !important;
+  animation: progress-waiting 1.2s ease-in-out infinite alternate;
+}
+@keyframes progress-waiting {
+  from { margin-left: 0; }
+  to { margin-left: 70%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-waiting .progress-bar {
+    animation: none;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

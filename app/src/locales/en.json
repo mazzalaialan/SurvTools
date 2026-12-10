@@ -1075,6 +1075,8 @@
     "zoneSummary": "{{km}} km radius · {{mb}} MB · {{date}}",
     "notOnDevice": "Not on this device (it came from a backup, which does not keep the maps): tap «Download again».",
     "redownload": "Download again",
+    "downloading": "Downloading…",
+    "downloadingZone": "Downloading «{{name}}»…",
     "redownloadZone": "Download the zone {{name}} again",
     "confirmDelete": "Delete the area \"{{name}}\"? Space not used by other areas is freed.",
     "delete": "Delete {{name}}",
