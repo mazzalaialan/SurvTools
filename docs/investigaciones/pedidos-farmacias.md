@@ -131,7 +131,7 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 
 **Contexto (2026-12-10):** la app ya muestra sin conexión los turnos de Hurlingham, Castelar, Haedo-El Palomar, Morón, Ituzaingó y Villa Tesei. Los grupos salen del calendario que publica Ituzaingó Digital (medio local) y del municipio de Hurlingham, contrastados con la lista del día del Colegio. Se pide el calendario oficial y la conformidad, para no depender de un tercero. Ver `farmacias-de-turno.md`, «Zona oeste del GBA».
 **Canal:** mesadeentrada@colfamor.com.ar (página de contacto de https://www.colfarmamoron.org.ar/ContactoF.aspx; tel. 7092-2340/41/42/43; sede: Norberto García Silva 1447, Morón). Verificarlo al enviar.
-**Sin enviar.** Borrador guardado en Gmail el 2026-12-10 (`pedidos-farmacias-pba.json`).
+**Enviado el 2026-12-10** por correo desde contacto.vikarg@gmail.com (texto en `pedidos-farmacias-pba.json`).
 **Asunto:** Calendario de turnos de farmacias de Morón, Hurlingham e Ituzaingó para una app gratuita sin conexión
 
 > Estimados/as de la Filial:
@@ -150,7 +150,7 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 
 **Contexto (2026-12-10):** el Colegio provincial no publica turnos; cada una de sus 96 filiales (https://colfarma.org.ar/contacto-filiales/) los arma y difunde a su manera, y la mayoría no los publica en internet. Un pedido al Colegio provincial podría cubrir toda la provincia de una vez. Relevamiento por partido: `farmacias-de-turno.md`.
 **Canal:** farmaceuticos@colfarma.org.ar (mesa de entradas, página de contacto de https://colfarma.org.ar/contacto/; sede: calle 5 N.º 966, La Plata; tel. 0221-4290900). Verificarlo al enviar.
-**Sin enviar.** Borrador guardado en Gmail el 2026-12-10 (`pedidos-farmacias-pba.json`).
+**Enviado el 2026-12-10** por correo desde contacto.vikarg@gmail.com (texto en `pedidos-farmacias-pba.json`).
 **Asunto:** Calendarios de turnos de farmacias de la Provincia para una app gratuita sin conexión
 
 > Estimados/as del Colegio:
