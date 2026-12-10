@@ -114,6 +114,28 @@ describe('avisos de rayos', () => {
     assert.equal(push.sent.length, 4);
   });
 
+  it('volver a mandar los lugares no adelanta el próximo aviso de rayos', async () => {
+    const reg = await deviceWith([casa]);
+    await runLightningWatch(db, push, [flashNorth(20)], at(0));
+    await app.inject({ method: 'PUT', url: `/api/devices/${reg.deviceId}/rain`, headers: { authorization: `Bearer ${reg.token}` }, payload: { places: [casa] } });
+    await runLightningWatch(db, push, [flashNorth(20)], at(15));
+    assert.equal(push.sent.length, 1);
+  });
+
+  it('un error al mandarle a un dispositivo no frena a los demás', async () => {
+    await deviceWith([casa]);
+    await deviceWith([casa]);
+    let calls = 0;
+    const send = push.send.bind(push);
+    push.send = async (s, payload) => {
+      if (calls++ === 0) throw new Error('fcm-not-configured');
+      return send(s, payload);
+    };
+    const r = await runLightningWatch(db, push, [flashNorth(20)], at(0));
+    assert.deepEqual({ sent: r.sent, failed: r.failed }, { sent: 1, failed: 1 });
+    assert.equal((await runLightningWatch(db, push, [flashNorth(20)], at(5))).sent, 1, 'el que falló se reintenta');
+  });
+
   it('los topes salen de la configuración', () => {
     const c = loadConfig({ LIGHTNING_NOTIFY_EVERY_MIN: '45', LIGHTNING_APPROACH_KM: '5' });
     assert.equal(c.lightningNotifyEveryMin, 45);

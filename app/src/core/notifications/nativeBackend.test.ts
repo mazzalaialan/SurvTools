@@ -86,6 +86,7 @@ describe('notificaciones en la app nativa', () => {
 
   it('al tocar un aviso de FCM se abre la pantalla según el tipo; lo desconocido va a la lista de avisos', () => {
     expect(routeForPush({ type: 'rain' })).toBe('#/weather/forecast');
+    expect(routeForPush({ type: 'lightning' })).toBe('#/weather/forecast');
     expect(routeForPush({ type: 'alerts' })).toBe('#/inventory/alerts');
     expect(routeForPush({ type: 'algo-nuevo' })).toBe('#/inventory/alerts');
     expect(routeForPush(undefined)).toBe('#/inventory/alerts');

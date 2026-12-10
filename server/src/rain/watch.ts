@@ -1,6 +1,6 @@
 import type { Db } from '../db.ts';
 import { withoutDuplicateHere } from '../places.ts';
-import type { PushSender, PushSubscriptionJson } from '../push.ts';
+import { isFcmTarget, type PushSender, type PushTarget } from '../push.ts';
 import type { RainSource } from './source.ts';
 import { nextEpisode } from './episode.ts';
 
@@ -30,6 +30,10 @@ export interface RainWatchResult {
   checked: number;
   sent: number;
   removed: number;
+  /** Envíos que fallaron por otra cosa que un token vencido (se reintentan en la pasada siguiente). */
+  failed: number;
+  /** El primer error de la pasada, para el registro. */
+  error?: unknown;
 }
 
 /**
@@ -42,7 +46,7 @@ export interface RainWatchResult {
  * si está cerca de un waypoint con aviso, avisa solo el waypoint.
  */
 export async function runRainWatch(db: Db, push: PushSender, source: RainSource, now = new Date(), hereMaxAgeMs = 24 * 3_600_000): Promise<RainWatchResult> {
-  const result: RainWatchResult = { checked: 0, sent: 0, removed: 0 };
+  const result: RainWatchResult = { checked: 0, sent: 0, removed: 0, failed: 0 };
   const rows = withoutDuplicateHere(
     db
       .prepare(
@@ -102,7 +106,22 @@ export async function runRainWatch(db: Db, push: PushSender, source: RainSource,
             // El cambio a «está lloviendo» reemplaza al aviso anterior sin volver a sonar.
             ...(kind === 'raining' ? { update: true } : {}),
           };
-    const delivered = await push.send(JSON.parse(row.subscription) as PushSubscriptionJson, { type: 'rain', rain });
+    const target = JSON.parse(row.subscription) as PushTarget;
+    // En la APK (FCM) el aviso no lleva contenido, solo «Tenés avisos nuevos», y no se puede sacar ni cambiar desde acá: «dejó de llover» y
+    // «ya llueve» serían otro aviso genérico que suena sin decir nada. No se mandan; el estado se guarda igual que si se hubieran mandado.
+    if (kind !== 'new' && isFcmTarget(target)) {
+      store(kind === 'clear' ? NOTIFIED.cleared : NOTIFIED.raining);
+      continue;
+    }
+    let delivered: boolean;
+    try {
+      delivered = await push.send(target, { type: 'rain', rain });
+    } catch (err) {
+      // Un error con un dispositivo (FCM caído o sin configurar, la red) no frena los avisos de los demás. No se guarda nada: se reintenta.
+      result.failed++;
+      result.error ??= err;
+      continue;
+    }
     if (!delivered) {
       removeDevice.run(row.device_id);
       gone.add(row.device_id);

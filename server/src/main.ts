@@ -124,8 +124,9 @@ let radarVetoedLogged = 0;
 
 async function rainTick() {
   try {
-    const { sent, removed } = await runRainWatch(db, push, rainSource, new Date(), config.rainHereMaxAgeMs);
+    const { sent, removed, failed, error } = await runRainWatch(db, push, rainSource, new Date(), config.rainHereMaxAgeMs);
     if (sent || removed) app.log.info({ sent, removed }, 'avisos de lluvia enviados');
+    if (failed) app.log.warn({ fallidos: failed, err: error }, 'avisos de lluvia que no se pudieron mandar (se reintentan)');
     const vetoed = radarChecked?.vetoed() ?? 0;
     if (vetoed > radarVetoedLogged) app.log.info({ descartados: vetoed - radarVetoedLogged }, 'avisos de lluvia descartados por el radar (sin eco cerca)');
     radarVetoedLogged = vetoed;
@@ -159,7 +160,7 @@ async function lightningTick() {
       lightningStore.flashes = flashes;
       lightningStore.updatedAt = Date.now();
     }
-    const { sent, removed } = await runLightningWatch(db, push, flashes, new Date(), {
+    const { sent, removed, failed, error } = await runLightningWatch(db, push, flashes, new Date(), {
       ...LIGHTNING_DEFAULTS,
       radiusKm: config.lightningRadiusKm,
       everyMs: config.lightningNotifyEveryMin * 60_000,
@@ -167,6 +168,7 @@ async function lightningTick() {
       hereMaxAgeMs: config.rainHereMaxAgeMs,
     });
     if (sent || removed) app.log.info({ sent, removed }, 'avisos de rayos enviados');
+    if (failed) app.log.warn({ fallidos: failed, err: error }, 'avisos de rayos que no se pudieron mandar (se reintentan)');
     // Una vez por hora, cuánto se bajó del satélite.
     if (Date.now() - lightningLoggedAt > 3_600_000) {
       lightningLoggedAt = Date.now();

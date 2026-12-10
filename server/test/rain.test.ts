@@ -154,6 +154,67 @@ describe('avisos de lluvia', () => {
     assert.equal(result.sent, 2);
   });
 
+  it('volver a mandar los lugares (la app lo hace cada 15 minutos) no repite el aviso ni le impide terminar', async () => {
+    const { deviceId, token } = await register();
+    await putPlaces(deviceId, token, [refugio]);
+    const at = (min: number) => new Date(NOW.getTime() + min * 60_000);
+    source.outlook = { state: 'raining', mm: 6, peakMmH: 4 }; // moderada
+    await runRainWatch(db, push, source, at(0));
+    assert.equal(push.sent.length, 1);
+    await putPlaces(deviceId, token, [refugio]);
+    await runRainWatch(db, push, source, at(15));
+    assert.equal(push.sent.length, 1, 'no vuelve a avisar «se intensifica» con la misma lluvia');
+
+    source.outlook = { state: 'dry' };
+    await runRainWatch(db, push, source, at(30));
+    await putPlaces(deviceId, token, [refugio]);
+    await runRainWatch(db, push, source, at(45));
+    await putPlaces(deviceId, token, [refugio]);
+    await runRainWatch(db, push, source, at(50));
+    assert.equal((push.sent.at(-1) as { rain: { clear?: boolean } }).rain.clear, true, 'a los 20 minutos secos saca el aviso');
+    source.outlook = { state: 'raining', mm: 1, peakMmH: 1 };
+    await runRainWatch(db, push, source, at(65));
+    assert.equal(push.sent.length, 3, 'una lluvia nueva avisa');
+  });
+
+  it('en la APK (FCM) no se mandan «ya llueve» ni «dejó de llover»: serían otro «Tenés avisos nuevos» que suena', async () => {
+    const { deviceId, token } = await register();
+    db.prepare('UPDATE devices SET subscription = ?').run(JSON.stringify({ fcm: 'token-fcm', platform: 'android' }));
+    await putPlaces(deviceId, token, [refugio]);
+    const at = (min: number) => new Date(NOW.getTime() + min * 60_000);
+    source.outlook = { state: 'soon', inMinutes: 30, startsAt: '2026-11-03T15:30:00Z', mm: 2, peakMmH: 2 };
+    await runRainWatch(db, push, source, at(0));
+    assert.equal(push.sent.length, 1);
+    source.outlook = { state: 'raining', mm: 2, peakMmH: 2 };
+    await runRainWatch(db, push, source, at(30));
+    source.outlook = { state: 'dry' };
+    await runRainWatch(db, push, source, at(45));
+    await runRainWatch(db, push, source, at(70));
+    assert.equal(push.sent.length, 1);
+    assert.equal((db.prepare('SELECT notified FROM rain_places').get() as { notified: number }).notified, 3, 'el estado avanza igual');
+    source.outlook = { state: 'raining', mm: 2, peakMmH: 2 };
+    await runRainWatch(db, push, source, at(90));
+    assert.equal(push.sent.length, 2, 'una lluvia nueva sí avisa');
+  });
+
+  it('un error al mandarle a un dispositivo no frena a los demás, y se reintenta', async () => {
+    const a = await register();
+    const b = await register();
+    await putPlaces(a.deviceId, a.token, [refugio]);
+    await putPlaces(b.deviceId, b.token, [refugio]);
+    let calls = 0;
+    const send = push.send.bind(push);
+    push.send = async (s, payload) => {
+      if (calls++ === 0) throw new Error('FCM 500');
+      return send(s, payload);
+    };
+    source.outlook = { state: 'raining', mm: 1, peakMmH: 2 };
+    const first = await runRainWatch(db, push, source, NOW);
+    assert.deepEqual({ sent: first.sent, failed: first.failed }, { sent: 1, failed: 1 });
+    const second = await runRainWatch(db, push, source, new Date(NOW.getTime() + 15 * 60_000));
+    assert.equal(second.sent, 1, 'el que falló recibe el aviso en la pasada siguiente');
+  });
+
   it('"donde estoy" no usa una ubicación demasiado vieja', async () => {
     const { deviceId, token } = await register();
     const here = { id: 'here', label: null, lat: -34.6, lon: -58.38 };

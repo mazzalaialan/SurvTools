@@ -4,6 +4,8 @@
 
 ## RELEVO (2026-12-09, 0.161.0)
 
+- **Avisos de lluvia y rayos revisados** (2026-12-10, sin publicar; **servidor sin desplegar**): al volver a mandar los lugares (la app lo hace cada 15 min) el servidor perdía nivel, seco y último rayo: repetía «se intensifica», no sacaba el aviso ni avisaba la lluvia siguiente y adelantaba el de rayos. Ahora se conservan; un error de envío con un dispositivo ya no frena a los demás (se reintenta); a la APK (FCM) no se le mandan «ya llueve» ni «dejó de llover»; tocar un aviso de rayos en la APK abre Clima. Quedan sin hacer: «donde estoy» vencido (>24 h) retoma el episodio viejo al volver al mismo lugar; con la app abierta, al reabrirla durante una lluvia vuelve a sonar (episodio solo en memoria).
+
 - **Publicada la 0.162.0** (`dbbd6e12`, APK: https://github.com/mazzalaialan/SurvTools/releases/download/v0.162.0/VikArg-0.162.0.apk): restaurar sumando (fichas médicas juntas), ficha médica en el celular (Deshacer, llamar grande en bloqueo, textos viejos en filas), zonas de backup con «Volver a bajar» y aviso de descarga, «Reemplazar todo» conserva la cuenta de avisos. Servidor sin cambios: producción sigue en la imagen de la 0.161.0 (no hacía falta desplegar).
 
 - **Punto 27:** suelo en producción (v0.156.0/0.157.0; barranca ↑194 m, GPS 95). **C1 a C4 publicadas en la 0.158.0** (`d2365c59`, APK incluida): altura del suelo por punto guardada (`Track.ground`) para perfil, mín/máx, línea de tiempo y seguimiento; importados sin altura, rutas y senderos la toman solos («Recalcular con el suelo» en los que traen altura); el altímetro muestra y calibra con el suelo; el relieve del mapa en z12 sale del suelo. Falta verlo en el celular.

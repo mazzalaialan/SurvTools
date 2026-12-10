@@ -340,25 +340,42 @@ export function deviceRoutes(app: FastifyInstance, db: Db, push: PushSender, lim
       const places = [...new Map(req.body.places.map((p) => [p.id, p])).values()];
       db.exec('BEGIN');
       try {
-        const previous = db.prepare('SELECT place_id, lat, lon, notified FROM rain_places WHERE device_id = ?').all(id) as unknown as {
+        const previous = db
+          .prepare('SELECT place_id, lat, lon, notified, rain_level, dry_since, lightning_notified_at FROM rain_places WHERE device_id = ?')
+          .all(id) as unknown as {
           place_id: string;
           lat: number;
           lon: number;
           notified: number;
+          rain_level: number;
+          dry_since: number | null;
+          lightning_notified_at: number | null;
         }[];
         const old = new Map(previous.map((r) => [r.place_id, r]));
         db.prepare(`DELETE FROM rain_places WHERE device_id = ?${req.body.keepHere ? ` AND place_id <> '${HERE_ID}'` : ''}`).run(id);
         const insert = db.prepare(
-          'INSERT INTO rain_places (device_id, place_id, label, lat, lon, fix_at, notified) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO rain_places (device_id, place_id, label, lat, lon, fix_at, notified, rain_level, dry_since, lightning_notified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         );
         for (const p of req.body.keepHere ? places.filter((p) => p.id !== HERE_ID) : places) {
           const lat = coarse(p.lat);
           const lon = coarse(p.lon);
           const before = old.get(p.id);
-          // Si se movió menos de ~10 km sigue el mismo episodio de lluvia; si no, se vuelve a avisar.
+          // Si se movió menos de ~10 km sigue el mismo episodio de lluvia y la misma tormenta; si no, se vuelve a avisar. Se conserva todo
+          // lo del episodio (nivel avisado, desde cuándo está seco, último aviso de rayos): la app manda la lista cada 15 minutos con la
+          // app abierta y, si se perdía, repetía «se intensifica», no sacaba nunca el aviso de lluvia y avisaba rayos antes de tiempo.
           const near = before && Math.abs(before.lat - lat) < 0.1 && Math.abs(before.lon - lon) < 0.1;
-          const notified = near ? before.notified : 0;
-          insert.run(id, p.id, p.label ?? null, lat, lon, p.fixAt ?? null, notified);
+          insert.run(
+            id,
+            p.id,
+            p.label ?? null,
+            lat,
+            lon,
+            p.fixAt ?? null,
+            near ? before.notified : 0,
+            near ? before.rain_level : 0,
+            near ? before.dry_since : null,
+            near ? before.lightning_notified_at : null,
+          );
         }
         db.exec('COMMIT');
       } catch (err) {

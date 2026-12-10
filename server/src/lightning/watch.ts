@@ -1,6 +1,6 @@
 import type { Db } from '../db.ts';
 import { bearingDeg, distanceKm, withoutDuplicateHere } from '../places.ts';
-import type { PushSender, PushSubscriptionJson } from '../push.ts';
+import type { PushSender, PushTarget } from '../push.ts';
 import type { Flash } from './glm.ts';
 
 interface PlaceRow {
@@ -43,6 +43,10 @@ const lastKm = new WeakMap<Db, Map<string, number>>();
 export interface LightningResult {
   sent: number;
   removed: number;
+  /** Envíos que fallaron por otra cosa que un token vencido (se reintentan en la pasada siguiente). */
+  failed: number;
+  /** El primer error de la pasada, para el registro. */
+  error?: unknown;
 }
 
 /** ¿Hay algún lugar con aviso? Si no, no hace falta bajar los archivos del satélite. */
@@ -58,7 +62,7 @@ export function hasPlaces(db: Db): boolean {
  * `approachKm` o más desde el último aviso.
  */
 export async function runLightningWatch(db: Db, push: PushSender, flashes: Flash[], now = new Date(), options: LightningOptions = LIGHTNING_DEFAULTS): Promise<LightningResult> {
-  const result: LightningResult = { sent: 0, removed: 0 };
+  const result: LightningResult = { sent: 0, removed: 0, failed: 0 };
   const rows = withoutDuplicateHere(
     db
       .prepare(
@@ -92,16 +96,24 @@ export async function runLightningWatch(db: Db, push: PushSender, flashes: Flash
       const approaching = before !== undefined && nearest.km <= before - options.approachKm && elapsed >= options.approachAfterMs;
       if (elapsed < options.everyMs && !approaching) continue;
     }
-    const delivered = await push.send(JSON.parse(row.subscription) as PushSubscriptionJson, {
-      type: 'lightning',
-      lightning: {
-        placeId: row.place_id,
-        label: row.label,
-        distanceKm: Math.round(nearest.km),
-        bearing: Math.round(bearingDeg(row, nearest.flash)) % 360,
-        fixAt: row.fix_at,
-      },
-    });
+    let delivered: boolean;
+    try {
+      delivered = await push.send(JSON.parse(row.subscription) as PushTarget, {
+        type: 'lightning',
+        lightning: {
+          placeId: row.place_id,
+          label: row.label,
+          distanceKm: Math.round(nearest.km),
+          bearing: Math.round(bearingDeg(row, nearest.flash)) % 360,
+          fixAt: row.fix_at,
+        },
+      });
+    } catch (err) {
+      // Un error con un dispositivo (FCM caído o sin configurar, la red) no frena los avisos de los demás. No se marca: se reintenta.
+      result.failed++;
+      result.error ??= err;
+      continue;
+    }
     if (!delivered) {
       removeDevice.run(row.device_id);
       gone.add(row.device_id);
