@@ -47,14 +47,18 @@ export interface RainWatchResult {
  */
 export async function runRainWatch(db: Db, push: PushSender, source: RainSource, now = new Date(), hereMaxAgeMs = 24 * 3_600_000): Promise<RainWatchResult> {
   const result: RainWatchResult = { checked: 0, sent: 0, removed: 0, failed: 0 };
-  const rows = withoutDuplicateHere(
-    db
-      .prepare(
-        `SELECT p.device_id, p.place_id, p.label, p.lat, p.lon, p.fix_at, p.notified, p.rain_level, p.dry_since, d.subscription
-         FROM rain_places p JOIN devices d ON d.id = p.device_id`,
-      )
-      .all() as unknown as PlaceRow[],
-  ).filter((r) => r.fix_at === null || now.getTime() - Date.parse(r.fix_at) <= hereMaxAgeMs);
+  const all = db
+    .prepare(
+      `SELECT p.device_id, p.place_id, p.label, p.lat, p.lon, p.fix_at, p.notified, p.rain_level, p.dry_since, d.subscription
+       FROM rain_places p JOIN devices d ON d.id = p.device_id`,
+    )
+    .all() as unknown as PlaceRow[];
+  const rows = withoutDuplicateHere(all).filter((r) => r.fix_at === null || now.getTime() - Date.parse(r.fix_at) <= hereMaxAgeMs);
+  // "Donde estoy" que esta pasada no revisa (ubicación vencida o pegada a un waypoint con aviso): su episodio se da por terminado. Si quedaba
+  // congelado («está lloviendo», sin hora de seco) y la persona volvía al mismo lugar días después, la lluvia nueva no se avisaba.
+  const reset = db.prepare('UPDATE rain_places SET notified = 0, rain_level = 0, dry_since = NULL WHERE device_id = ? AND place_id = ?');
+  const kept = new Set(rows);
+  for (const r of all) if (!kept.has(r) && r.notified !== 0) reset.run(r.device_id, r.place_id);
   if (rows.length === 0) return result;
 
   const keyOf = (r: PlaceRow) => `${r.lat.toFixed(2)},${r.lon.toFixed(2)}`;

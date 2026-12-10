@@ -215,6 +215,20 @@ describe('avisos de lluvia', () => {
     assert.equal(second.sent, 1, 'el que falló recibe el aviso en la pasada siguiente');
   });
 
+  it('"donde estoy" vencido no queda trabado: al volver al mismo lugar días después, una lluvia nueva avisa', async () => {
+    const { deviceId, token } = await register();
+    const here = { id: 'here', label: null, lat: -34.6, lon: -58.38 };
+    const later = (h: number) => new Date(NOW.getTime() + h * 3_600_000);
+    await putPlaces(deviceId, token, [{ ...here, fixAt: NOW.toISOString() }]);
+    source.outlook = { state: 'raining', mm: 2, peakMmH: 2 };
+    await runRainWatch(db, push, source, NOW);
+    assert.equal(push.sent.length, 1);
+    await runRainWatch(db, push, source, later(30)); // la ubicación venció: no se revisa y el episodio se termina
+    await putPlaces(deviceId, token, [{ ...here, fixAt: later(72).toISOString() }]); // vuelve a abrir la app en el mismo lugar
+    await runRainWatch(db, push, source, later(72));
+    assert.equal(push.sent.length, 2);
+  });
+
   it('"donde estoy" no usa una ubicación demasiado vieja', async () => {
     const { deviceId, token } = await register();
     const here = { id: 'here', label: null, lat: -34.6, lon: -58.38 };

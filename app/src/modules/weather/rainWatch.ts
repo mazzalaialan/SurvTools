@@ -6,6 +6,7 @@ import { RAIN_CHECK_MS, useBatterySaver } from '@/core/power/saver';
 import { useSettings } from '@/core/settings/settings';
 import { useWaypoints } from '@/modules/waypoints/store';
 import { CLEAR_AFTER_MS, nextEpisode, type RainEpisode } from './rainEpisode';
+import { loadEpisodes, saveEpisode } from './rainEpisodeStore';
 import { fetchNowcast, rainOutlook, type RainOutlook } from './nowcast';
 import { hereIsDuplicate } from './samePlace';
 import { radarSaysDry } from './radarCheck';
@@ -45,8 +46,11 @@ export const useRainWatch = create<RainWatchState>((set, get) => ({
   },
 }));
 
-/** Episodio de lluvia de cada lugar: no se repite el aviso hasta 3 horas sin lluvia, salvo que se intensifique (rainEpisode.ts). */
-const episodes = new Map<string, RainEpisode>();
+/**
+ * Episodio de lluvia de cada lugar: no se repite el aviso hasta 3 horas sin lluvia, salvo que se intensifique (rainEpisode.ts). Se guarda en
+ * este dispositivo para que reabrir la app durante la misma lluvia no vuelva a sonar (rainEpisodeStore.ts); se lee al montar el vigilante.
+ */
+let episodes = new Map<string, RainEpisode>();
 
 const canNotify = canShowLocal;
 
@@ -96,6 +100,7 @@ export function useRainWatcher() {
 
     async function check() {
       if (!navigator.onLine) return;
+      episodes = loadEpisodes(Date.now());
       const places: { id: string; label: string; lat: number; lon: number }[] = watched.map((w) => ({ id: w.id, label: w.name, lat: w.lat, lon: w.lon }));
       if (here) {
         try {
@@ -127,6 +132,7 @@ export function useRainWatcher() {
         const { episode, notify } = nextEpisode(episodes.get(place.id) ?? null, outlook, Date.now());
         if (episode) episodes.set(place.id, episode);
         else episodes.delete(place.id);
+        saveEpisode(place.id, episode, Date.now());
         // Lo que ya está en la barra de notificaciones se pone al día (ya llueve, cuánto falta, o dejó de llover).
         if (!notify || outlook.state === 'dry') {
           await refreshShown(`rain-${place.id}`, place.label, outlook, episode?.drySince ?? null, t, i18n.language, outlook.state === 'dry' ? '' : mm.format(outlook.mm)).catch(() => undefined);
