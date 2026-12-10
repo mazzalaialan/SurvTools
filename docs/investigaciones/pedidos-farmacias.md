@@ -169,7 +169,7 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 
 **Contexto (2026-12-10):** el municipio publica los turnos que informa el Colegio de Merlo (https://www.merlo.gob.ar/project/farmaciasdeturno/), pero solo del 1 al 15 del mes, por zona (8 zonas) y sin teléfono. En 6 zonas se ve un ciclo de 9 a 12 días; en Merlo Norte y Pontevedra no alcanza. Con el calendario completo se puede mostrar sin conexión. Ver `farmacias-de-turno.md`, relevamiento del 2026-12-10.
 **Canal:** colfarmerlo@gmail.com (listado de filiales de https://colfarma.org.ar/contacto-filiales/; sede: San Martín 441, San Antonio de Padua; tel. 11 3035-9769). Verificarlo al enviar.
-**Sin enviar.** Borrador guardado en Gmail el 2026-12-10 (`pedidos-farmacias-merlo.json`).
+**Enviado el 2026-12-10** por el dueño desde contacto.vikarg@gmail.com. Esperando respuesta.
 **Asunto:** Calendario de turnos de farmacias de Merlo para una app gratuita sin conexión
 
 > Estimados/as de la Filial:
