@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Download, Layers, Locate, MapPin, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowLeft, CloudDownload, Download, Layers, Locate, MapPin, Pencil, Trash2, X } from 'lucide-react';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { formatDms } from '@/core/geo/geo';
 import { useGeolocation } from '@/core/geo/useGeolocation';
@@ -1090,7 +1090,7 @@ export function MapsPage() {
                 </button>
                 {!z.layers && !missing.has(z.id) && online && !!serverUrl.trim() && zoneLayerTiles(circleBounds(z.lat, z.lon, z.radiusKm)).length > 0 && (
                   <button className="icon-btn" type="button" data-testid={`zone-detail-${z.id}`} onClick={() => void addDetail(z)} disabled={!!progress} aria-label={t('maps.addDetail', { name: z.name })} title={t('maps.addDetail', { name: z.name })}>
-                    <Layers size={18} />
+                    <CloudDownload size={18} />
                   </button>
                 )}
                 {missing.has(z.id) ? (
