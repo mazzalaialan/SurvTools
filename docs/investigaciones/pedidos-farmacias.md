@@ -164,3 +164,22 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 > 3. Su conformidad para mostrarlos en la app con crédito visible al Colegio y a cada filial, o las condiciones que prefieran, y cómo enterarnos de los cambios.
 >
 > [cierre]
+
+## 9. Filial Merlo del Colegio de Farmacéuticos de la Provincia de Buenos Aires
+
+**Contexto (2026-12-10):** el municipio publica los turnos que informa el Colegio de Merlo (https://www.merlo.gob.ar/project/farmaciasdeturno/), pero solo del 1 al 15 del mes, por zona (8 zonas) y sin teléfono. En 6 zonas se ve un ciclo de 9 a 12 días; en Merlo Norte y Pontevedra no alcanza. Con el calendario completo se puede mostrar sin conexión. Ver `farmacias-de-turno.md`, relevamiento del 2026-12-10.
+**Canal:** colfarmerlo@gmail.com (listado de filiales de https://colfarma.org.ar/contacto-filiales/; sede: San Martín 441, San Antonio de Padua; tel. 11 3035-9769). Verificarlo al enviar.
+**Sin enviar.** Borrador guardado en Gmail el 2026-12-10 (`pedidos-farmacias-merlo.json`).
+**Asunto:** Calendario de turnos de farmacias de Merlo para una app gratuita sin conexión
+
+> Estimados/as de la Filial:
+>
+> [texto común]
+>
+> En la sección de servicios cercanos mostramos las farmacias de turno sin conexión: el teléfono calcula el turno del día con el calendario de grupos de cada localidad, como ya hacemos en Rosario, Bahía Blanca y Morón, Hurlingham e Ituzaingó, siempre con crédito al Colegio y el aviso de llamar antes de ir. Para Merlo encontramos en la página del municipio los turnos de la primera quincena de cada mes, por zona, pero no alcanza para calcular los días siguientes. Les pedimos:
+>
+> 1. El calendario completo de cada zona (Merlo Norte, Merlo Sur, Ferrari-Pompeya, Libertad, Mariano Acosta, Parque San Martín, Pontevedra y San Antonio de Padua): qué farmacias forman cada grupo, con dirección y teléfono, en qué orden rotan, qué grupo rige en una fecha de referencia y el horario del turno.
+> 2. Cómo enterarnos de los cambios (altas, bajas o reordenamiento de grupos).
+> 3. Su conformidad para mostrarlo en la app con crédito visible a la Filial, o las condiciones que prefieran.
+>
+> [cierre]
