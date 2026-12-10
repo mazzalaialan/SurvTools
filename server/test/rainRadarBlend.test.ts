@@ -62,7 +62,7 @@ describe('lluvia estimada con el radar donde hay cobertura', () => {
     assert.equal(radarRate(224, 7, 40), 40); // rojo
   });
 
-  it('dentro del alcance manda el radar (verde y amarillo se pintan, celeste no); afuera queda el satélite', () => {
+  it('el radar y el satélite se superponen: donde el radar marca lluvia manda el radar; donde no, queda el satélite', () => {
     const png = radarPng([
       { ...hurlingham, rgb: [73, 214, 48] },
       { ...laPlata, rgb: [41, 172, 215] },
@@ -71,8 +71,8 @@ describe('lluvia estimada con el radar donde hay cobertura', () => {
     const out = composeRainMap(irEverywhere(), storeWith(png), NOW);
     assert.deepEqual(pixelAt(out.png, hurlingham.lat, hurlingham.lon), [...colorFor(5)!]);
     assert.deepEqual(pixelAt(out.png, -35.3, -58.9), [...colorFor(10)!]);
-    assert.equal(pixelAt(out.png, laPlata.lat, laPlata.lon)[3], 0, 'celeste del radar: sin lluvia, aunque el satélite la marque');
-    assert.equal(pixelAt(out.png, -35.5, -58.0)[3], 0, 'el radar no ve nada: sin lluvia');
+    assert.deepEqual(pixelAt(out.png, laPlata.lat, laPlata.lon), [...colorFor(1)!], 'celeste del radar: no cuenta, queda el satélite');
+    assert.deepEqual(pixelAt(out.png, -35.5, -58.0), [...colorFor(1)!], 'el radar no ve nada: queda el satélite');
     assert.deepEqual(pixelAt(out.png, cordoba.lat, cordoba.lon), [...colorFor(1)!], 'fuera del alcance: satélite');
     assert.equal(out.radarAt, NOW - 10 * 60_000);
     assert.ok(out.radarPixels > 0);

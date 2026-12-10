@@ -5,7 +5,8 @@ import { RADAR_RANGE_KM, RADARS, radarBounds, type RadarStore } from '../radar/s
 /**
  * Lluvia estimada con el radar donde hay cobertura (pedido del dueño, 2026-12-10). El infrarrojo del satélite estima la lluvia por lo fría
  * que está la nube por arriba: no ve la lluvia de nubes bajas (la estratiforme del borde de una tormenta). El radar ve las gotas: dentro
- * del alcance de un radar argentino con un cuadro reciente, manda el radar y el satélite no se usa (si el radar no ve nada, no llueve).
+ * del alcance de un radar argentino con un cuadro reciente, donde el radar marca lluvia manda el radar; donde no ve nada, queda lo que
+ * marque el satélite (las dos capas se superponen para que no queden huecos entre ellas; pedido del dueño, 2026-12-10).
  *
  * Del radar no se toma el azul ni el celeste (eco débil): ahí cae casi todo el ruido (rayas del sol, clutter, insectos). Verde, amarillo,
  * naranja y rojo sí. Los cuadros son los que ya limpió el servidor (rayas, centro, satélite, ecos fijos).

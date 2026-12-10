@@ -168,7 +168,7 @@ export function irRgba(read: IrRead): Uint8Array {
 }
 
 /**
- * La imagen final: donde hay radar con cuadro reciente manda el radar (radarBlend.ts: sin el azul ni el celeste); en el resto, el satélite.
+ * La imagen final: donde el radar (con cuadro reciente) marca lluvia manda el radar (radarBlend.ts: sin el azul ni el celeste); en el resto, el satélite.
  * Devuelve también cuántos píxeles tienen lluvia y cuántos salieron del radar.
  */
 export function composeRainMap(ir: Uint8Array, radar: RadarStore | null, now: number): { png: Buffer; rainyPixels: number; radarPixels: number; radarAt: number | null; radarKey: string } {
@@ -182,12 +182,13 @@ export function composeRainMap(ir: Uint8Array, radar: RadarStore | null, now: nu
     radarAt = layer.at;
     key = layer.key;
     for (let p = 0; p < width * height; p++) {
+      // Las dos fuentes se superponen (pedido del dueño): donde el radar marca lluvia manda el radar; donde no ve nada,
+      // queda lo que marque el satélite, para que no haya huecos entre las dos (por ejemplo en el borde del alcance).
       if (!layer.covered[p]) continue;
       const color = colorFor(layer.rate[p]!);
-      if (color) {
-        rgba.set(color, p * 4);
-        radarPixels++;
-      } else rgba.fill(0, p * 4, p * 4 + 4);
+      if (!color) continue;
+      rgba.set(color, p * 4);
+      radarPixels++;
     }
   }
   let rainy = 0;
