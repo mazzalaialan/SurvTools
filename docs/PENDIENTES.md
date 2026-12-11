@@ -51,6 +51,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 22. **Farmacias de turno:** lo relevado está hecho (ver RELEVO); falta verlo en el Motorola. Los meses con OCR los arma solo el servidor (`pharmacy/laPlata.ts`, `zarate.ts`, `santaFe.ts`, `ushuaiaOcr.ts`); a mano solo San Luis (DOCX en enero). Si llega el correo de la vigilancia, revisar esa fuente. **Sin hacer:** Mendoza y Salta esperan un pedido; Escobar afuera (robots.txt).
 23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
 24. **Rutas para auto sin internet:** se puede hacer por provincia (`tools/route-graph/`). «Rutas por calles sin conexión».
+30. **Avisos de la APK con el texto real, cifrados:** que FCM lleve el aviso cifrado con una clave por teléfono y la APK lo descifre y muestre (decisión del dueño, 2026-12-11; opción 2). «Avisos de la APK cifrados».
 
 ## Cómo mantener este archivo
 

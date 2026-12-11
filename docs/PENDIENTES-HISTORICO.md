@@ -2,6 +2,18 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Avisos de la APK cifrados (decisión del dueño, 2026-12-11)
+
+Hoy por FCM viaja solo el tipo de aviso y el teléfono muestra «Tenés avisos nuevos» (decisión provisional del 2026-11-18, `server/src/fcm.ts`): Google ve todo lo que pasa por FCM, que no tiene el cifrado de punta a punta del Web Push. Desde el 2026-12-11 (`8d2fc971`) el texto se puede leer en «Avisos recibidos», pero el aviso de la barra no dice nada. Se descartaron mandar el texto en claro por Google (opción 1) y la mezcla de texto sin lugar para lo público (opción 3).
+
+**Qué hacer (opción 2):**
+- **Clave por teléfono:** al registrar el dispositivo (`POST /api/devices`), el servidor genera una clave AES-256 y la devuelve con el token, una sola vez. La app se la pasa a la parte nativa (SharedPreferences, como los otros plugins de `app/android/.../survtools/`). Al renovar el token de FCM la clave sigue; al «Eliminar mi cuenta» se borra.
+- **Texto en el servidor:** el servidor arma título y texto en el idioma del dispositivo (columna `language`) con `app/src/core/notifications/format.ts`, que no tiene importaciones: compartirlo con el servidor (ojo con lo que copia la imagen Docker) en vez de duplicarlo. También la pantalla que abre (la misma tabla que `describePush` en `received.ts`) y la etiqueta, para reemplazar avisos.
+- **Mensaje:** FCM de solo datos y prioridad alta, con `{ v, iv, ct }` (AES-GCM). Sin bloque `notification`: si no, Android lo muestra solo y la app no lo procesa con la app cerrada.
+- **Nativo:** un `FirebaseMessagingService` propio (o uno que extienda el de `@capacitor/push-notifications` sin romperlo) descifra y muestra la notificación con el texto, la etiqueta y el sonido o vibración de cada tipo (como `sw.ts`). Si no puede descifrar (clave perdida, versión vieja de la app), muestra el genérico de hoy.
+- **Compatibilidad:** las APK viejas sin clave siguen recibiendo el formato de hoy (el servidor decide por dispositivo si tiene clave).
+- **Probar en el Motorola:** con la app cerrada, en segundo plano y abierta; con ahorro de batería; y que tocar el aviso abra su pantalla.
+
 ## Sacado de PENDIENTES el 2026-12-11 (2)
 
 22. **Farmacias de turno:** hechas y sin publicar: la capa del mapa, Tandil, San Luis, San Fernando, Rawson/Playa Unión y Rada Tilly (falta verlas en el Motorola). Jujuy «solo hoy» (16 localidades, en el servidor: hay que desplegarlo) y La Plata sin conexión (ciclo de 16, rehacer cada mes con el PDF y el histórico del servidor para sumar nombres). Lo que sigue, en orden (`investigaciones/farmacias-relevamiento-provincias-2026-12-11.md`):  (d) hecho: por mes en el servidor (`pharmacy/month.ts`: Río Negro, Chubut, Ushuaia si el PDF trae texto, Balcarce, Trenque Lauquen, Florencio Varela, Tres Arroyos); (e) hecho: Zárate (ciclo de 13) y Lima (ciclo de 4), transcriptos a mano del cartel de diciembre (renovar con el de cada mes); Santa Rosa sigue sin fuente oficial (la lista de cada grupo solo está en diarios privados: decide el dueño); (f) hecho: Neuquén y Gualeguaychú «solo hoy». (g) hecho: **Santa Fe** (12 turnos) y **Santo Tomé** (9), transcriptos a mano del afiche de diciembre (no hay OCR instalado; la transcripción de cada mes queda en `tools/pharmacy-duty/transcripciones/` como histórico). Mendoza y Salta esperan un pedido. Escobar afuera (robots.txt).
