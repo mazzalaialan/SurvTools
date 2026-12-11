@@ -1,0 +1,88 @@
+{
+  "_fuente": "Colegio de Farmacéuticos de la Provincia de Santa Fe, 1.ª Circunscripción: «Turnos de farmacia. Diciembre 2026», https://colfarsfe.org.ar/wp-content/uploads/2026/12/Afiche-de-Turnos-Diciembre-2026.pdf (bajado el 2026-12-11). Es una imagen: transcripción a mano, turno por turno (fechas, nombre, dirección y primer teléfono, sin la característica 0342). «only»: farmacias que el afiche pone en el turno solo esos días. Sin licencia declarada: se usa con crédito.",
+  "santa-fe": {
+    "turns": [
+      { "dates": ["2026-12-01", "2026-12-13", "2026-12-25"], "only": { "Azanza": ["2026-12-01"] }, "pharmacies": [
+        ["Banchio", "Irigoyen Freyre 2200", "452 2268"], ["Belgrano", "Rivadavia 3237", "456 1118"], ["Bonazzola", "Av. Freyre 2298", "452 7939"],
+        ["Bruno", "Av. Gral. Paz 5550", "460 2204"], ["Camilatto", "Estanislao Zeballos 2702", "460 3413"], ["Camusso", "4 de Enero 1594", "459 4678"],
+        ["Costa", "Av. Blas Parera 5671", "489 5215"], ["Gheco", "Av. Blas Parera 7621", "155 927199"], ["Morales", "Av. A. del Valle 5855", "469 6396"],
+        ["Morello", "Av. F. Zuviría 4201", "453 1215"], ["Nebiolo", "Av. A. del Valle 7781", "460 9883"], ["Ortiz de Zárate", "Av. J.J. Paso 3299", "459 9865"],
+        ["Azanza", "San Martín 3001", "481 1118"] ] },
+      { "dates": ["2026-12-02", "2026-12-14", "2026-12-26"], "only": { "Bordignon": ["2026-12-02"] }, "pharmacies": [
+        ["Amherdt", "Saavedra 2498", "452 4846"], ["Bourdin", "Alberdi 3500", "452 8066"], ["Escudero", "Av. Galicia 1881", "460 7386"],
+        ["Ghersi", "Pte. Roca 2993", "580 8542"], ["Jullier", "Av. Freyre 3313", "455 2838"], ["Lauxmann", "Bv. Zavalla 1417", "459 9610"],
+        ["Theiller", "Av. Gral. Paz 5773", "460 4334"], ["Trucco", "Las Heras 4501", "452 8523"], ["Timofiejuk", "Rivadavia 2443", "155 922104"],
+        ["Wuilloud", "San Jerónimo 1801", "459 7895"], ["Zapata Morán", "Av. Peñaloza 5978", "482 2235"],
+        ["Bordignon", "Suipacha 2310", "452 7618"] ] },
+      { "dates": ["2026-12-03", "2026-12-15", "2026-12-27"], "only": { "Asinari": ["2026-12-03"] }, "pharmacies": [
+        ["Armando", "25 de Mayo 3441", "452 0603"], ["Arrimada", "Alvear 3618", "581 6232"], ["Daniel Lagger", "Av. Fdo. Zuviría 6536", "489 5994"],
+        ["El Inca", "San Martín 2255", "452 1747"], ["Burgués Romano", "Av. Blas Parera 7001", "489 1807"], ["Lucía Banchio", "Av. Gral. Paz 7165", "460 3500"],
+        ["Mazzali", "Juan de Garay 2915", "458 1286"], ["Pellegrini", "Bv. Pellegrini 3465", "452 1233"], ["Plank", "Av. Gral. Paz 4880", "412 1360"],
+        ["Sobrero", "Saavedra 2296/2298", "154 056175"], ["Strada", "Bv. Zavalla 1067", "459 9798"],
+        ["Asinari", "Crespo 2808", "453 0042"] ] },
+      { "dates": ["2026-12-04", "2026-12-16", "2026-12-28"], "pharmacies": [
+        ["Abregú", "Av. Freyre 3029", "453 1300"], ["Ignacio Azanza", "Av. L. y Planes 3901", "452 6526"], ["Gottero", "San Martín 2699", "453 0644"],
+        ["Liliana Martínez", "Belgrano 6254", "460 6780"], ["Luero", "9 de Julio 1898", "459 4785"], ["Marcelo Galizzi", "Av. Blas Parera 8953", "484 0578"],
+        ["Mario Martínez", "Av. A. del Valle 4499", "453 1597"], ["Pardo", "9 de Julio 3443", "456 6267"], ["Sabio", "Angel Cassanello 898", "460 8172"],
+        ["San Lorenzo", "Av. Freyre 1598", "459 3487"], ["Santiváñez", "Estanislao Zeballos 4453", "489 2739"], ["Tonini", "Avellaneda 3498", "453 8391"],
+        ["Zimmerman", "Padre Genesio 2971", "469 1616"] ] },
+      { "dates": ["2026-12-05", "2026-12-17", "2026-12-29"], "pharmacies": [
+        ["Acosta", "Suipacha 2506", "455 6677"], ["Alejandro Senn", "4 de Enero 2599", "452 9302"], ["Bonazzola Denise", "Gral. López 2740", "156 139373"],
+        ["Chelini", "Av. Facundo Zuviría 4679", "453 0348"], ["Giulioni", "Gorostiaga 3038", "488 9970"], ["López", "Av. López y Planes 4267", "453 4829"],
+        ["Mai", "Av. A. del Valle 7431", "460 2224"], ["Martínez Juan José", "Urquiza 1859", "459 9949"], ["Méndez", "Güemes 4356", "453 1945"],
+        ["Naito", "Mendoza 4098", "456 3842"], ["Pasteur", "Marcial Candioti 3499", "452 0608"], ["Rojas", "Blas Parera 7202", "489 2747"],
+        ["Valetti", "Av. Gral. Paz 6440", "469 1813"] ] },
+      { "dates": ["2026-12-06", "2026-12-18", "2026-12-30"], "pharmacies": [
+        ["Capra", "Entre Ríos 3115", "459 7877"], ["Costa Samita", "Av. A. del Valle 6378", "460 2586"], ["Caporizzo", "Av. A. del Valle 9284", "412 2564"],
+        ["Donadío", "Javier de la Rosa 322", "460 6020"], ["Junges", "Güemes 3701", "456 1203"], ["León", "Av. Peñaloza 7308", "155 849314"],
+        ["Long", "Av. A. del Valle 4026", "455 2457"], ["Ortega", "Blas Parera 8448", "484 2593"], ["Pedro A. Kornijuk", "Av. F. Zuviría 5323", "488 2156"],
+        ["Sartor", "Rivadavia 3300", "455 5412"], ["Valverde", "1º de Mayo 2215", "453 5891"], ["Vignolo", "Av. Gral. Paz 4698", "453 8276"] ] },
+      { "dates": ["2026-12-07", "2026-12-19", "2026-12-31"], "pharmacies": [
+        ["Bolognesi", "Av. Fdo. Zuviría 5079", "488 7805"], ["Cardoso", "Av. Freyre 2638", "453 7137"], ["Esterkin", "San Jerónimo 1995", "459 7766"],
+        ["Figueroa Sobrero", "Av. Gral. Paz 7471", "460 1179"], ["Gómez", "Av. Vera Peñaloza 6839", "484 3684"], ["Imhof", "Marcial Candioti 2796", "456 6137"],
+        ["Lagger Zurbriggen", "Las Heras 5401", "460 3331"], ["Lencinas", "Balcarce 2384", "481 1613"], ["María Selva", "Av. A. del Valle 6600", "484 7455"],
+        ["Santiago", "Necochea 4162", "580 5630"], ["Seib", "Urquiza 2899", "154 781886"], ["Vinderola", "Bv. Pellegrini 3060", "453 1674"] ] },
+      { "dates": ["2026-12-08", "2026-12-20"], "pharmacies": [
+        ["Barrientos", "9 de Julio 2198", "459 9601"], ["Caraballo", "Diagonal Goyena 3460", "155 555286"], ["Clavé", "Av. G. Paz 4548", "154 622615"],
+        ["Fanessi", "1° de Mayo 2899", "453 9000"], ["Ferro", "Francia 2998", "581 7632"], ["Judith Acevedo", "Castelli 3642", "155 329661"],
+        ["Montes", "Av. Gral. Paz 6765", "460 5026"], ["Santa Fe", "Saavedra 1822", "459 2301"], ["Sen - Coltrinari", "Salv. del Carril 1672", "460 5463"],
+        ["Suppo", "Av. A. del Valle 6897", "460 4141"], ["Ugolini", "Av. Gorriti 4512", "480 2555"] ] },
+      { "dates": ["2026-12-09", "2026-12-21"], "only": { "García": ["2026-12-09"] }, "pharmacies": [
+        ["Bertolin", "Urquiza 1067", "412 1091"], ["Chemes", "Av. Urquiza 2179", "459 7575"], ["Coll", "Av. A. del Valle 6029", "581 8682"],
+        ["Damiani", "Urquiza 3180", "456 5287"], ["Domet Hurani", "Av. Gorriti 3751, local 2", "155 139889"], ["Gabriel Jauregui", "Echagüe 7254", "460 4556"],
+        ["Pirola", "Av. López y Planes 4499", "456 3029"], ["Nicolau Manzur", "1° de Mayo 2699", "452 3002"], ["Pacce", "Av. A. del Valle 4900", "455 8517"],
+        ["Peiro", "Av. Fdo. Zuviría 6253", "154 725272"], ["Stricker", "Chacabuco 2116", "453 9095"],
+        ["García", "Rivadavia 3193", "455 0724"] ] },
+      { "dates": ["2026-12-10", "2026-12-22"], "only": { "Bosch": ["2026-12-10"] }, "pharmacies": [
+        ["Coniglio", "Av. Facundo Zuviría 5912", "489 3327"], ["Dentesani", "Ituzaingó 1357 P.B.", "154 492052"], ["Finelli", "Las Heras 7304", "460 0104"],
+        ["Fucksmann", "Saavedra 3081/85", "452 3165"], ["Leiva", "La Rioja 2511", "453 7968"], ["Mercado Central", "San Gerónimo 2179", "459 7200"],
+        ["Morante", "Barrio El Pozo M.8 Vda.43", "451 1485"], ["Queglas", "12 de Infantería 4400, Las Flores II - M 8 - Dto. 379 - P. Baja", "489 7439"],
+        ["Salvatierra", "Av. Gral. López 3272", "459 8352"], ["Sileoni", "Angel Casanello 519", "460 4940"],
+        ["Bosch", "Stgo. del Estero 2764", "456 9919"] ] },
+      { "dates": ["2026-12-11", "2026-12-23"], "pharmacies": [
+        ["Argenti", "San Jerónimo 1746", "459 2943"], ["Berron", "Diagonal Goyena 3221", "489 4530"], ["Castro Karina", "Dra. Grierson 8231", "155 691900"],
+        ["Facino", "Diagonal España 3176", "580 5041"], ["Labath", "Stgo. del Estero 3142, local 5", "455 5146"], ["Martínez", "Av. Galicia 1519", "460 6375"],
+        ["Mónica Wagner", "Marcial Candioti 3899", "452 2242"], ["Rita Martínez", "Av. A. del Valle 10479", "469 4874"], ["Rojas Sotelo", "Alvear 6303", "460 7603"],
+        ["Pescetti Maximiliano", "Mendoza 2676", "452 2928"], ["Scalzo", "Gobernador Vera 3206", "455 3083"], ["Vilarrubi", "Av. Peñaloza 7512", "488 3608"] ] },
+      { "dates": ["2026-11-30", "2026-12-12", "2026-12-24"], "only": { "Wagner Burgués": ["2026-12-12"], "Zentner": ["2026-12-12"] }, "pharmacies": [
+        ["Bonazzola Estefanía", "A. del Valle 5118", "452 6519"], ["Brambilla", "E. Zeballos 3731", "489 4243"], ["Burgi", "Bv. Pellegrini 3187", "581 5787"],
+        ["Colucci", "Av. Freyre 1908", "459 9418"], ["Germán López", "Av. Gral Paz 5210", "452 8048"], ["Giménez", "Urquiza 2332", "452 6256"],
+        ["Imvinkelried", "Lavalle 4201", "456 6576"], ["Mansilla", "9 de Julio 1181", "459 8798"], ["Menapace", "Blas Parera 7831", "489 0660"],
+        ["Pescetti", "P. Genesio 1901", "460 4447"], ["Ranzuglia", "Fray C. Rodríguez 3889", "488 4801"],
+        ["Wagner Burgués", "Rivadavia 3098", "456 1500"], ["Zentner", "San Gerónimo 3101", "453 2805"] ] }
+    ]
+  },
+  "santo-tome": {
+    "turns": [
+      { "dates": ["2026-11-30", "2026-12-09", "2026-12-18", "2026-12-27"], "pharmacies": [["Erica Tepp", "Av. Richeri 3296", "474 1041"], ["Stessens", "Av. 7 de Marzo 1882", "474 3669"], ["Villata", "Av. Luján 2979", "474 3371"]] },
+      { "dates": ["2026-12-01", "2026-12-10", "2026-12-19", "2026-12-28"], "pharmacies": [["Sauco", "Alberdi 2154", "474 6180"], ["Olivero", "Hernandarias 1793", "475 1075"], ["Escobar", "Av. 7 de Marzo 1527", "474 0133"]] },
+      { "dates": ["2026-12-02", "2026-12-11", "2026-12-20", "2026-12-29"], "pharmacies": [["Cirelli", "25 de Mayo 1654", "474 0427"], ["Gómez", "La Rioja 2295", "475 3219"], ["Zimmermann", "Mariano Candioti 3226", "474 7279"]] },
+      { "dates": ["2026-12-03", "2026-12-12", "2026-12-21", "2026-12-30"], "pharmacies": [["Marta Tepp", "Av. Luján 3636", "474 4804"], ["Bonino", "Obispo Gelabert 2198", "474 4484"], ["Martínez", "Hipólito Yrigoyen 2235", "474 3995"]] },
+      { "dates": ["2026-12-04", "2026-12-13", "2026-12-22", "2026-12-31"], "pharmacies": [["Pescetti Julieta", "Av. 7 de Marzo 1760", "474 0375"], ["Berta", "Ejército Argentino 2695", "474 9893"], ["Cruz", "M. Candioti 2493", "474 3501"], ["Curado", "Paseo Las Acacias, AP01 km 151, locales U31 y U37", "155 317070"]] },
+      { "dates": ["2026-12-05", "2026-12-14", "2026-12-23"], "pharmacies": [["Mayoráz", "25 de Mayo 2017", "474 7057"], ["Macagno", "Av. 7 de Marzo 2601", "474 2196"], ["Tosello", "López y Planes 2865", "154 470671"]] },
+      { "dates": ["2026-12-06", "2026-12-15", "2026-12-24"], "pharmacies": [["Contini", "Sarmiento 1776", "474 0422"], ["Marcolini", "Av. Luján 2659", "474 1354"], ["San Roque", "Av. 7 de Marzo 2118", "474 0466"]] },
+      { "dates": ["2026-12-07", "2026-12-16", "2026-12-25"], "pharmacies": [["Mariana Gómez", "Avenida Luján 2468", "474 2737"], ["Quassolo", "Sarmiento 2343", "474 7428"], ["Rivero", "Mariano Candioti 2801", "154 623606"]] },
+      { "dates": ["2026-12-08", "2026-12-17", "2026-12-26"], "pharmacies": [["Firmani", "25 de Mayo 1878", "474 4847"], ["Palacin", "Mariano Candioti 3677", "474 1674"], ["Terenzi", "Belgrano 3018", "474 4371"]] }
+    ]
+  }
+}

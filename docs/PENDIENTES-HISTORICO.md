@@ -2,10 +2,9 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Sacado de PENDIENTES el 2026-12-11 (2)
 
-
-
-
+22. **Farmacias de turno:** hechas y sin publicar: la capa del mapa, Tandil, San Luis, San Fernando, Rawson/Playa Unión y Rada Tilly (falta verlas en el Motorola). Jujuy «solo hoy» (16 localidades, en el servidor: hay que desplegarlo) y La Plata sin conexión (ciclo de 16, rehacer cada mes con el PDF y el histórico del servidor para sumar nombres). Lo que sigue, en orden (`investigaciones/farmacias-relevamiento-provincias-2026-12-11.md`):  (d) hecho: por mes en el servidor (`pharmacy/month.ts`: Río Negro, Chubut, Ushuaia si el PDF trae texto, Balcarce, Trenque Lauquen, Florencio Varela, Tres Arroyos); (e) hecho: Zárate (ciclo de 13) y Lima (ciclo de 4), transcriptos a mano del cartel de diciembre (renovar con el de cada mes); Santa Rosa sigue sin fuente oficial (la lista de cada grupo solo está en diarios privados: decide el dueño); (f) hecho: Neuquén y Gualeguaychú «solo hoy». (g) hecho: **Santa Fe** (12 turnos) y **Santo Tomé** (9), transcriptos a mano del afiche de diciembre (no hay OCR instalado; la transcripción de cada mes queda en `tools/pharmacy-duty/transcripciones/` como histórico). Mendoza y Salta esperan un pedido. Escobar afuera (robots.txt).
 
 ## Sacado de PENDIENTES el 2026-12-11 (Rawson y Rada Tilly; recorte a < 8 KB)
 

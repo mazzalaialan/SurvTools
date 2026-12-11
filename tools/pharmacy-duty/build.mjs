@@ -2007,6 +2007,113 @@ async function buildZarate(z, file) {
   };
 }
 
+/**
+ * Santa Fe y Santo Tomé: el Colegio de Farmacéuticos de la Provincia de Santa Fe (1.ª Circunscripción) publica el afiche del mes
+ * (https://colfarsfe.org.ar/, «Afiche de Turnos <Mes> <año>»), una sola imagen: turnos numerados con sus fechas («Desde 8 hs. 01/12 -
+ * hasta 8 hs. 02/12») y las farmacias de cada uno con dirección y teléfono, más algunas que están en un turno «sólo del 01/12 al
+ * 02/12» (van en `exceptions`). Santa Fe: 12 turnos; Santo Tomé: 9. De 8 a 8. Se transcribió a mano el de diciembre de 2026
+ * (`transcripciones/santa-fe-2026-12.json`, con fuente y fecha; cada mes se suma uno nuevo y quedan los anteriores como histórico).
+ * Sin licencia declarada: se usa con crédito. `robots.txt` deja abierto `uploads`. Investigación: farmacias-de-turno.md.
+ */
+const SANTA_FE = {
+  source: 'Colegio de Farmacéuticos de la Provincia de Santa Fe (1.ª Circunscripción)',
+  sourceUrl: 'https://colfarsfe.org.ar/',
+  document: 'https://colfarsfe.org.ar/wp-content/uploads/2026/12/Afiche-de-Turnos-Diciembre-2026.pdf',
+  changeHour: 8,
+  validTo: '2027-03-31',
+  file: fileURLToPath(new URL('./transcripciones/santa-fe-2026-12.json', import.meta.url)),
+  zones: [
+    { id: 'santa-fe', city: 'Santa Fe', center: { lat: -31.6333, lon: -60.7 }, radiusKm: 8, localidad: '82063170', length: 12 },
+    { id: 'santo-tome', city: 'Santo Tomé', center: { lat: -31.663, lon: -60.7618 }, radiusKm: 4, localidad: '82063180', length: 9 },
+  ],
+};
+
+/**
+ * Los turnos numerados de un afiche (cada uno con sus fechas) como ciclo: comprueba que cada turno vuelva cada `length` días y que los
+ * turnos sigan el orden del número. Las farmacias «solo ese día» (`only`) salen del grupo y, en sus días de hoy en adelante, van como
+ * turnos aparte (`exceptions`).
+ */
+export function afficheCycle(turns, length, today, name) {
+  if (turns.length !== length) throw new Error(`${name}: ${turns.length} turnos (se esperaban ${length})`);
+  const all = turns.flatMap((t, i) => t.dates.map((d) => [d, i + 1])).sort((a, b) => a[0].localeCompare(b[0]));
+  const [refDate, refTurn] = all[0];
+  for (const [d, t] of all) {
+    const want = ((((refTurn - 1 + daysBetween(refDate, d)) % length) + length) % length) + 1;
+    if (want !== t) throw new Error(`${name}: el ${d} es el turno ${t}, no el ${want} del ciclo de ${length}`);
+  }
+  all.forEach(([d], i) => {
+    if (i && daysBetween(all[i - 1][0], d) !== 1) throw new Error(`${name}: falta un día antes del ${d}`);
+  });
+  const groups = turns.map((t) => t.pharmacies.filter((p) => !t.only?.[p.name]));
+  const extra = [];
+  const exceptions = {};
+  turns.forEach((t, i) => {
+    const byDate = {};
+    for (const [n, dates] of Object.entries(t.only ?? {})) {
+      const p = t.pharmacies.find((x) => x.name === n);
+      if (!p) throw new Error(`${name}: «${n}» (solo algunos días) no está en el turno ${i + 1}`);
+      for (const d of dates) {
+        if (!t.dates.includes(d)) throw new Error(`${name}: «${n}» el ${d}, que no es del turno ${i + 1}`);
+        (byDate[d] ??= []).push(p);
+      }
+    }
+    for (const [d, ps] of Object.entries(byDate).sort()) {
+      if (d < today) continue;
+      extra.push([...groups[i], ...ps]);
+      exceptions[d] = length + extra.length;
+    }
+  });
+  return { groups, extra, exceptions, cycle: { length, refDate, refTurn }, from: all[0][0], to: all.at(-1)[0] };
+}
+
+async function buildSantaFe(z, file) {
+  const t = JSON.parse(readFileSync(file || SANTA_FE.file, 'utf8'))[z.id];
+  const turns = t.turns.map((x) => ({
+    ...x,
+    pharmacies: x.pharmacies.map(([n, address, phone]) => ({ name: n, address, ...(phone ? { phone: `0342 ${phone}` } : {}) })),
+  }));
+  const today = new Date().toISOString().slice(0, 10);
+  const c = afficheCycle(turns, z.length, today, z.city);
+  const s = {
+    ...z,
+    province: 'Santa Fe',
+    department: 'La Capital',
+    locality: z.localidad,
+    georef: { localidad_censal: z.localidad },
+    nominatimArea: ['Santa Fe', '', z.city],
+  };
+  const named = (p) => ({ ...p, name: `Farmacia ${p.name}` });
+  // Georef y Nominatim, sin «, local 2» ni el barrio.
+  const lookup = (p) => ({ ...named(p), address: p.address.replace(/,.*$/, '').replace(/\s+P\.B\.$/, '') });
+  const uniq = [...new Map(turns.flatMap((x) => x.pharmacies).map((p) => [`${p.name}|${p.address}`, p])).values()];
+  const { place, stats } = await locator(uniq.map(lookup), s, z.city);
+  const placed = new Map(uniq.map((p) => [`${p.name}|${p.address}`, { ...place(lookup(p)), address: p.address }]));
+  const out = [...c.groups, ...c.extra].map((g) => g.map((p) => placed.get(`${p.name}|${p.address}`)));
+  console.log(
+    `${z.city}: ${c.from} a ${c.to}, ciclo de ${z.length}; ${uniq.length} farmacias, ${stats.located} ubicadas; ` +
+      `solo algunos días, por venir: ${Object.keys(c.exceptions).join(', ') || 'ninguno'}`,
+  );
+  const [y, m] = c.to.split('-').map(Number);
+  return {
+    id: z.id,
+    city: z.city,
+    center: z.center,
+    radiusKm: z.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y} en adelante`,
+    validFrom: c.from,
+    validTo: SANTA_FE.validTo,
+    changeHour: SANTA_FE.changeHour,
+    source: SANTA_FE.source,
+    sourceUrl: SANTA_FE.sourceUrl,
+    document: SANTA_FE.document,
+    inferred: true,
+    cycle: c.cycle,
+    ...(Object.keys(c.exceptions).length ? { exceptions: c.exceptions } : {}),
+    turns: out,
+    allDay: [],
+  };
+}
+
 const BUILDERS = {
   rosario: (file) => buildScheme(ROSARIO, file),
   hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
@@ -2020,6 +2127,7 @@ const BUILDERS = {
   ...Object.fromEntries(CHUBUT.zones.map((z) => [z.id, (file) => buildChubut(z, file)])),
   'la-plata': (file) => buildLaPlata(file),
   ...Object.fromEntries(ZARATE.zones.map((z) => [z.id, (file) => buildZarate(z, file)])),
+  ...Object.fromEntries(SANTA_FE.zones.map((z) => [z.id, (file) => buildSantaFe(z, file)])),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

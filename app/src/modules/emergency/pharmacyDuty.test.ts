@@ -246,6 +246,31 @@ describe('farmacias de turno', () => {
     expect(dutyNow(s, at(2026, 12, 14))!.pharmacies.map((p) => p.address)).toEqual(['Constitución 1286']);
   });
 
+  it('Santa Fe (12 turnos) y Santo Tomé (9), de 8 a 8, como el afiche de diciembre del Colegio, con las de «solo ese día»', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const sf = data.schemes.find((x) => x.id === 'santa-fe')!;
+    const st = data.schemes.find((x) => x.id === 'santo-tome')!;
+    expect(sf.cycle?.length).toBe(12);
+    expect(st.cycle?.length).toBe(9);
+    const names = (s: DutyScheme, d: Date) => dutyNow(s, d)!.pharmacies.map((p) => p.name.replace('Farmacia ', ''));
+    // El 11/12 es el undécimo turno (12 farmacias); el 23/12, otra vez.
+    expect(names(sf, at(2026, 12, 11))).toHaveLength(12);
+    expect(names(sf, at(2026, 12, 11))[0]).toBe('Argenti');
+    expect(names(sf, at(2026, 12, 23))).toEqual(names(sf, at(2026, 12, 11)));
+    // El 12/12, el duodécimo con Wagner Burgués y Zentner; el 24/12, sin ellas.
+    expect(names(sf, at(2026, 12, 12))).toEqual(expect.arrayContaining(['Bonazzola Estefanía', 'Wagner Burgués', 'Zentner']));
+    expect(names(sf, at(2026, 12, 24))).not.toContain('Zentner');
+    expect(names(sf, at(2026, 12, 24))).toHaveLength(11);
+    // Antes de las 8 sigue el del día anterior; el 31/12 es el séptimo y el 1/1/2027, el octavo.
+    expect(names(sf, at(2026, 12, 12, 7))).toEqual(names(sf, at(2026, 12, 11)));
+    expect(names(sf, at(2026, 12, 31))[0]).toBe('Bolognesi');
+    expect(names(sf, at(2027, 1, 1))[0]).toBe('Barrientos');
+    expect(names(st, at(2026, 12, 11))).toEqual(['Cirelli', 'Gómez', 'Zimmermann']);
+    expect(names(st, at(2026, 12, 31))).toEqual(['Pescetti Julieta', 'Berta', 'Cruz', 'Curado']);
+    expect(schemeAt(data, -31.6333, -60.7)?.id).toBe('santa-fe');
+    expect(schemeAt(data, -31.663, -60.7618)?.id).toBe('santo-tome');
+  });
+
   it('Zárate (ciclo de 13, con los canjes de diciembre) y Lima (ciclo de 4), de 8:30 a 8:30, como los carteles del Colegio', () => {
     const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
     const z = data.schemes.find((x) => x.id === 'zarate')!;
