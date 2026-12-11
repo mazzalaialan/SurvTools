@@ -1,6 +1,7 @@
 import { getDocumentProxy } from 'unpdf';
 import { fold, ocrWords, ocrWorkspace, renderPage, type OcrWord } from './ocr.ts';
 import type { DutyPharmacy } from './today.ts';
+import type { LpText } from './laPampa.ts';
 
 /**
  * Formosa capital (Ministerio de Desarrollo Humano de Formosa): https://salud.formosa.gob.ar/farmacias enlaza los PDF del mes (el nombre
@@ -92,6 +93,7 @@ export function formosaName(n: string): string {
     .replace(/^FARMACIA\s+/i, '')
     .replace(/(\p{L})(S\.C\.S)\b/u, '$1 $2')
     .replace(/^B\s*Y\s*V$/i, 'ByV');
+  if (/\bFARMACIA\b/i.test(t)) return titleCase(t); // «MI FARMACIA», no «Farmacia Mi Farmacia»
   return `Farmacia ${t === 'ByV' ? t : titleCase(t)}`;
 }
 /** Limpia la dirección: «N.*», «N.9», «N.?» (el «N.°» mal leído) fuera, «B*» y «8*» → «B°», separadores de la tabla fuera. */
@@ -191,11 +193,8 @@ export async function ocrFormosa(pdfBytes: Uint8Array): Promise<OcrWord[][]> {
   }
 }
 
-/**
- * El mes de Formosa capital: la página del Ministerio, el PDF de la capital de ese mes y su OCR. null si todavía no está el mes pedido
- * (la página muestra uno solo, el vigente).
- */
-export async function loadFormosa(month: string, fetchImpl: typeof fetch, ocr = ocrFormosa): Promise<{ changeHour: number; days: Record<string, DutyPharmacy[]>; allDay: DutyPharmacy[] } | null> {
+/** El PDF del mes que dice `kind` en su texto («formosa capital» o «interior provincial»). null si la página muestra otro mes. */
+async function formosaPdf(month: string, kind: string, fetchImpl: typeof fetch): Promise<Uint8Array | null> {
   const res = await fetchImpl(FORMOSA_PAGE, { headers: UA, signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   // La página es ISO-8859-1.
@@ -209,10 +208,170 @@ export async function loadFormosa(month: string, fetchImpl: typeof fetch, ocr = 
     const bytes = new Uint8Array(await r.arrayBuffer());
     const t = fold(await pdfText(bytes.slice()));
     // «DICIEMBRE 2026» (el año a veces sale partido: «202 6»).
-    if (!t.includes('formosa capital') || !t.includes(MONTHS[m - 1]!) || !t.replace(/\s+/g, '').includes(String(y))) continue;
-    const words = await ocr(bytes);
-    const weeks = words.map((w) => parseFormosaPage(w)).filter((w): w is FormosaWeek => !!w);
-    return { changeHour: 8.5, ...formosaMonth(weeks, month) };
+    if (t.includes(kind) && t.includes(MONTHS[m - 1]!) && t.replace(/\s+/g, '').includes(String(y))) return bytes;
   }
   return null;
+}
+
+/**
+ * El mes de Formosa capital: la página del Ministerio, el PDF de la capital de ese mes y su OCR. null si todavía no está el mes pedido
+ * (la página muestra uno solo, el vigente).
+ */
+export async function loadFormosa(month: string, fetchImpl: typeof fetch, ocr = ocrFormosa): Promise<{ changeHour: number; days: Record<string, DutyPharmacy[]>; allDay: DutyPharmacy[] } | null> {
+  const bytes = await formosaPdf(month, 'formosa capital', fetchImpl);
+  if (!bytes) return null;
+  const weeks = (await ocr(bytes)).map((w) => parseFormosaPage(w)).filter((w): w is FormosaWeek => !!w);
+  return { changeHour: 8.5, ...formosaMonth(weeks, month) };
+}
+
+/**
+ * Interior provincial: el otro PDF del mes (cuatro páginas, una fila por farmacia: nombre, dirección, días del mes, localidad y teléfono;
+ * varias celdas en dos renglones). A diferencia del de la capital, trae el texto (diciembre de 2026): se lee por la posición de cada
+ * texto, sin OCR (Tesseract confundía los días de dos renglones). Si un mes viene en curvas, no hay filas y falla (lo avisa la vigilancia).
+ * Sin hora de cambio de turno.
+ */
+export const FORMOSA_TOWNS = [
+  // id, cómo la escribe el PDF (sin acentos), nombre, centro, radio (km), departamento y localidad censal de Georef.
+  ['ingeniero-juarez', 'ingeniero juarez', 'Ingeniero Juárez', { lat: -23.8904, lon: -61.8503 }, 4, 'Matacos', '34028010'],
+  ['las-lomitas', 'las lomitas', 'Las Lomitas', { lat: -24.7075, lon: -60.5943 }, 4, 'Patiño', '34035100'],
+  ['comandante-fontana', 'cte. fontana', 'Comandante Fontana', { lat: -25.3349, lon: -59.6827 }, 3, 'Patiño', '34035030'],
+  ['estanislao-del-campo', 'estanislao del campo', 'Estanislao del Campo', { lat: -25.0536, lon: -60.0907 }, 3, 'Patiño', '34035050'],
+  ['ibarreta', 'ibarreta', 'Ibarreta', { lat: -25.2103, lon: -59.8547 }, 3, 'Patiño', '34035080'],
+  ['el-espinillo', 'el espinillo', 'El Espinillo', { lat: -24.9814, lon: -58.5527 }, 3, 'Pilagás', '34042020'],
+  ['laguna-blanca', 'laguna blanca', 'Laguna Blanca', { lat: -25.1317, lon: -58.2469 }, 3, 'Pilcomayo', '34049020'],
+  ['mayor-villafane', 'av. mayor edmundo villafane', 'Mayor Villafañe', { lat: -26.2051, lon: -59.0771 }, 3, 'Pirané', '34056010'],
+  ['villa-213', 'villa 213', 'Villa Dos Trece', { lat: -26.1872, lon: -59.3671 }, 3, 'Pirané', '34056050'],
+  ['el-colorado', 'el colorado', 'El Colorado', { lat: -26.309, lon: -59.3723 }, 4, 'Pirané', '34056020'],
+  ['palo-santo', 'palo santo', 'Palo Santo', { lat: -25.5645, lon: -59.3378 }, 3, 'Pirané', '34056030'],
+  ['pirane', 'pirane', 'Pirané', { lat: -25.7283, lon: -59.1063 }, 4, 'Pirané', '34056040'],
+  ['clorinda', 'clorinda', 'Clorinda', { lat: -25.29, lon: -57.7125 }, 6, 'Pilcomayo', '34049010'],
+] as const;
+export type FormosaTown = (typeof FORMOSA_TOWNS)[number][0];
+
+/** Una fila del interior: los textos de cada celda, unidos de arriba abajo. */
+export interface InteriorRow {
+  name: string;
+  address: string;
+  days: string;
+  town: string;
+  phone: string;
+}
+
+/** Los textos de cada página, con `y` medida desde arriba. */
+export async function interiorTexts(bytes: Uint8Array): Promise<LpText[][]> {
+  const doc = await getDocumentProxy(bytes);
+  const out: LpText[][] = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const h = page.getViewport({ scale: 1 }).height;
+    const c = await page.getTextContent();
+    out.push(
+      (c.items as { str?: string; transform?: number[] }[])
+        .filter((i) => i.str?.trim() && i.transform)
+        .map((i) => ({ x: Math.round(i.transform![4]!), y: Math.round(h - i.transform![5]!), size: Math.round(Math.abs(i.transform![0]!) * 10) / 10, str: i.str!.trim() })),
+    );
+  }
+  return out;
+}
+
+/**
+ * Una página → sus filas. Las columnas salen del encabezado (FARMACIAS, DIRECCIÓN, DÍAS, LOCALIDAD, TELÉFONO); cada nombre abre una fila
+ * (los de dos renglones, «SINDICATO LUZ / Y FUERZA», se unen) y el resto de los textos va a la fila cuyo nombre está más cerca en altura:
+ * el nombre está centrado en su celda.
+ */
+export function parseInteriorPage(texts: LpText[]): InteriorRow[] {
+  const head = texts.filter((t) => t.size >= 20 && /^(FARMACIAS|DIRECCI|D[IÍ]AS|LOCALIDAD|TEL[ÉE]FONO)/i.test(t.str)).sort((a, b) => a.x - b.x);
+  if (head.length !== 5) return [];
+  const cols = head.map((h) => h.x - 15);
+  const col = (t: LpText) => cols.findLastIndex((c) => t.x >= c);
+  const cells = texts.filter((t) => t.y > head[0]!.y + 10 && t.size < 20 && col(t) >= 0);
+  const rows: { name: LpText[]; parts: LpText[][] }[] = [];
+  for (const n of cells.filter((t) => col(t) === 0).sort((a, b) => a.y - b.y)) {
+    const last = rows.at(-1);
+    if (last && n.y - last.name.at(-1)!.y < 25) last.name.push(n);
+    else rows.push({ name: [n], parts: [[], [], [], []] });
+  }
+  if (!rows.length) return [];
+  const mid = (r: (typeof rows)[number]) => (r.name[0]!.y + r.name.at(-1)!.y) / 2;
+  for (const t of cells) {
+    if (col(t) === 0) continue;
+    const r = rows.reduce((a, b) => (Math.abs(mid(b) - t.y) < Math.abs(mid(a) - t.y) ? b : a));
+    r.parts[col(t) - 1]!.push(t);
+  }
+  // De arriba abajo; en el mismo renglón (±5), de izquierda a derecha («SAN MARTÍN -» «ESQ. RIVADAVIA»).
+  const text = (ts: LpText[]) =>
+    [...ts]
+      .sort((a, b) => (Math.abs(a.y - b.y) <= 5 ? a.x - b.x : a.y - b.y))
+      .map((t) => t.str)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  return rows.map((r) => ({ name: text(r.name), address: text(r.parts[0]!), days: text(r.parts[1]!), town: text(r.parts[2]!), phone: text(r.parts[3]!) }));
+}
+
+/**
+ * «1-3-5-7-9-11-13-15-1 -19-21…» → los días. Al cortar el renglón el PDF a veces pierde un día de una serie regular («…13-15 / 19-21…» en
+ * El Espinillo, «15-1 / -19» en Estanislao del Campo, diciembre de 2026): si todos los saltos son iguales salvo alguno del doble, se
+ * completa. Lo que no sube (el «1» suelto) se descarta. No se extiende la serie más allá del último día escrito.
+ */
+export function interiorDays(s: string, last: number): number[] {
+  const d: number[] = [];
+  for (const n of s.split(/\D+/).filter(Boolean).map(Number)) if (n >= 1 && n <= last && n > (d.at(-1) ?? 0)) d.push(n);
+  const steps = d.slice(1).map((n, i) => n - d[i]!);
+  const step = Math.min(...steps);
+  if (steps.filter((x) => x === step).length < 2 || !steps.every((x) => x === step || x === 2 * step)) return d;
+  return d.flatMap((n, i) => (steps[i] === 2 * step ? [n, n + step] : [n]));
+}
+
+/** Teléfono: el primero que se entiende; los que vienen sin característica llevan la más común de su localidad («432682» → «3715 432682»). */
+function interiorPhone(s: string, area: string): string {
+  for (const t of s.match(/\d{2,5}-\d{5,8}|\d{6,8}/g) ?? []) {
+    const [a, n] = t.includes('-') ? (t.split('-') as [string, string]) : [area, t];
+    if ((a.replace(/^0/, '') + n).length === 10) return `${a} ${n}`;
+  }
+  return '';
+}
+
+/**
+ * Las filas de las cuatro páginas → las farmacias de cada fecha, por localidad. Falla si una localidad de la lista no aparece o le faltan
+ * más de tres días (el PDF cambió o vino en curvas). En diciembre de 2026, el 31 de Clorinda no tiene farmacia en el PDF.
+ */
+export function formosaInterior(rows: InteriorRow[], month: string): Record<FormosaTown, Record<string, DutyPharmacy[]>> {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const out = {} as Record<FormosaTown, Record<string, DutyPharmacy[]>>;
+  for (const [id, label] of FORMOSA_TOWNS) {
+    const mine = rows.filter((r) => fold(r.town) === label);
+    const areas = new Map<string, number>();
+    for (const a of mine.flatMap((r) => r.phone.match(/\b\d{3,4}(?=-\d{6,7}\b)/g) ?? [])) areas.set(a, (areas.get(a) ?? 0) + 1);
+    const area = [...areas].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+    const days: Record<string, DutyPharmacy[]> = {};
+    for (const r of mine) {
+      const phone = interiorPhone(r.phone, area);
+      const p: DutyPharmacy = { name: formosaName(r.name), address: formosaAddress(r.address), ...(phone ? { phone } : {}) };
+      for (const d of interiorDays(r.days, last)) (days[`${month}-${String(d).padStart(2, '0')}`] ??= []).push(p);
+    }
+    if (Object.keys(days).length < last - 3) throw new Error(`Formosa interior: ${label} tiene ${Object.keys(days).length} días de ${last}`);
+    out[id] = days;
+  }
+  return out;
+}
+
+// Las 13 localidades salen del mismo PDF: se baja y se lee una vez por hora.
+const interiorCache = new Map<string, { at: number; p: Promise<Record<FormosaTown, Record<string, DutyPharmacy[]>> | null> }>();
+
+/** El mes de una localidad del interior (null si la página todavía muestra otro mes). */
+export async function loadFormosaInterior(town: FormosaTown, month: string, fetchImpl: typeof fetch, read = interiorTexts): Promise<{ days: Record<string, DutyPharmacy[]> } | null> {
+  let hit = interiorCache.get(month);
+  if (!hit || Date.now() - hit.at > 3_600_000 || read !== interiorTexts) {
+    const p = formosaPdf(month, 'interior provincial', fetchImpl).then(async (b) => (b ? formosaInterior((await read(b)).flatMap(parseInteriorPage), month) : null));
+    interiorCache.set(month, (hit = { at: Date.now(), p }));
+  }
+  try {
+    const all = await hit.p;
+    return all ? { days: all[town] } : null;
+  } catch (e) {
+    interiorCache.delete(month);
+    throw e;
+  }
 }

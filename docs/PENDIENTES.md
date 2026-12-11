@@ -9,7 +9,8 @@
 - **Punto 30 hecho** (avisos cifrados de la APK; servidor desplegado, falta publicar la APK con la próxima versión): `7fdc8a07` (servidor, clave por teléfono y `pushNotice` compartido) y `abd2d3ad` (`PushCipherService`). Probado en el Motorola (2026-12-11). Detalle en el histórico.
 - **Sin publicar (APK):** «Traer del reloj» une las partes de una salida y crea actividades con salidas que grabó solo el reloj (`a248a3a7`, `e9d9d7fb`, probado); banda de pulso con escaneo antes de reconectar (`de327e22`, sin probar). Falta la e2e completa antes de publicar.
 - **Verificar el 12/12:** que corra la vigilancia de farmacias por correo y la advertencia de pesca de `dgbyf.gob.ar`.
-- **Farmacias, siguiente:** interior de Formosa (14 localidades, celdas de varios renglones); Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027); La Mendieta (Jujuy) sin farmacias en la fuente.
+- **Farmacias, interior de Formosa** (13 localidades, no 14): el PDF trae texto, se lee por posición sin OCR (`formosa.ts`, `month.ts` con `formosa-<localidad>`); lector y pruebas hechos, falta ver la ubicación con Georef. Sin publicar.
+- **Farmacias, siguiente:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027); La Mendieta (Jujuy) sin farmacias en la fuente.
 - **Farmacias en espera:** Morón, Colegio provincial y Merlo (`pedidos-farmacias.md` §7 a §9); sin enviar: Lanús, Córdoba y 8 provincias (§10 a §12); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05 (vuelve sola).

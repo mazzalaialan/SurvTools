@@ -5,7 +5,8 @@ import { dateDays, lev } from '../src/pharmacy/ocr.ts';
 import { afficheDays, afficheLine, afficheUrl, knownAffiche, loadSantaFe, parseAfficheLines } from '../src/pharmacy/santaFe.ts';
 import { matchCell, ushuaiaGrid } from '../src/pharmacy/ushuaiaOcr.ts';
 import { loadUshuaia } from '../src/pharmacy/month.ts';
-import { formosaAddress, formosaLinks, formosaMonth, formosaName, formosaPhone, loadFormosa, parseFormosaPage, type FormosaWeek } from '../src/pharmacy/formosa.ts';
+import { formosaAddress, formosaInterior, formosaLinks, formosaMonth, formosaName, formosaPhone, interiorDays, loadFormosa, loadFormosaInterior, parseFormosaPage, parseInteriorPage, type FormosaWeek } from '../src/pharmacy/formosa.ts';
+import type { LpText } from '../src/pharmacy/laPampa.ts';
 import type { OcrWord } from '../src/pharmacy/ocr.ts';
 import { loadZarate, matchName, parseZarateCard, parseZarateDirectory, pickAddress } from '../src/pharmacy/zarate.ts';
 
@@ -202,5 +203,50 @@ describe('Formosa capital (Ministerio de Desarrollo Humano, PDF con OCR)', () =>
     assert.equal(Object.keys(r.days).length, 31);
     assert.equal(r.allDay.length, 2);
     assert.equal(await loadFormosa('2027-01', fetchImpl, async () => PAGES), null);
+  });
+});
+
+describe('Formosa interior (Ministerio de Desarrollo Humano, PDF con texto)', () => {
+  // Los textos de las 4 páginas de diciembre de 2026 (interiorTexts del PDF real).
+  const TEXTS = JSON.parse(fx('formosa-interior-2026-12.texts.json').toString('utf8')) as LpText[][];
+  const rows = TEXTS.flatMap(parseInteriorPage);
+
+  it('lee las 90 filas, con celdas de dos renglones', () => {
+    assert.equal(rows.length, 90);
+    assert.deepEqual(rows[3], { name: 'DOÑA ANA', address: 'SALTA S/N ENTRE DEGUEN Y SAN MARTÍN Bº CENTRO', days: '4-8-12-16-20-24- 28', town: 'INGENIERO JUÁREZ', phone: '3735-414323' });
+    assert.equal(rows.find((r) => r.name.startsWith('SINDICATO'))!.name, 'SINDICATO LUZ Y FUERZA');
+    assert.equal(rows.find((r) => r.name === 'FARMASOL')!.town, 'AV. MAYOR EDMUNDO VILLAFAÑE');
+  });
+
+  it('arma cada localidad: farmacias por fecha, teléfono con característica', () => {
+    const m = formosaInterior(rows, '2026-12');
+    assert.equal(Object.keys(m).length, 13);
+    assert.deepEqual(m['ingeniero-juarez']['2026-12-01'], [{ name: 'Farmacia Avenida', address: 'Av. Deggen s/n Belgrano Barrio Centro', phone: '3711 420030' }]);
+    // «432682» lleva la característica más común de Las Lomitas; «461690» (Pirané) no completa 10 cifras y queda afuera.
+    assert.equal(m['las-lomitas']['2026-12-05']![0]!.phone, '3715 432682');
+    assert.equal(m.pirane['2026-12-05']![0]!.phone, undefined);
+    // El 17 que el PDF perdió al cortar el renglón.
+    assert.equal(m['el-espinillo']['2026-12-17']![0]!.name, 'Farmacia El Espinillo');
+    assert.equal(m['estanislao-del-campo']['2026-12-17']![0]!.name, 'Farmacia Samuel');
+    assert.deepEqual(m['el-colorado']['2026-12-02']!.map((p) => p.name), ['Farmacia Candela', 'Farmacia Eben-Ezer']);
+    assert.deepEqual(m.clorinda['2026-12-01']!.map((p) => p.name), ['Farmacia Farmax Nielsen', 'Mi Farmacia', 'Farmacia San Luis IV']);
+    assert.equal(m.clorinda['2026-12-31'], undefined);
+    assert.throws(() => formosaInterior(rows.filter((r) => r.town !== 'IBARRETA'), '2026-12'), /ibarreta tiene 0/);
+  });
+
+  it('completa un día perdido de una serie regular, nada más', () => {
+    assert.deepEqual(interiorDays('1-3-5-7-9-11-13-15-1 -19-21', 31), [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21]);
+    assert.deepEqual(interiorDays('9-20', 31), [9, 20]);
+    assert.deepEqual(interiorDays('1-5-9-13-17-21- 25-29', 31), [1, 5, 9, 13, 17, 21, 25, 29]);
+    assert.deepEqual(interiorDays('2-7-17-20', 31), [2, 7, 17, 20]);
+  });
+
+  it('busca el PDF del interior del mes; otro mes, null', async () => {
+    const PAGE = '<h2>Farmacias de Turnos de Diciembre</h2><a href="https://archivos.formosa.gob.ar/media/uploads/archivo_turnos/archivo_turnos_aaa1.pdf">x</a><a href="https://archivos.formosa.gob.ar/media/uploads/archivo_turnos/archivo_turnos_bbb2.pdf">x</a>';
+    const fetchImpl = (async (u: string) =>
+      new Response(u.endsWith('aaa1.pdf') ? blankPdf('TURNOS DE FARMACIAS FORMOSA CAPITAL DICIEMBRE 2026') : u.endsWith('bbb2.pdf') ? blankPdf('TURNOS DE FARMACIAS INTERIOR PROVINCIAL DICIEMBRE 2026') : new TextEncoder().encode(PAGE))) as unknown as typeof fetch;
+    const r = (await loadFormosaInterior('clorinda', '2026-12', fetchImpl, async () => TEXTS))!;
+    assert.equal(Object.keys(r.days).length, 30);
+    assert.equal(await loadFormosaInterior('clorinda', '2027-01', fetchImpl, async () => TEXTS), null);
   });
 });

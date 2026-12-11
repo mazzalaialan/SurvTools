@@ -6,7 +6,7 @@ import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './
 import { ocrAvailable } from './ocr.ts';
 import { loadZarate } from './zarate.ts';
 import { loadSantaFe } from './santaFe.ts';
-import { FORMOSA_PAGE, loadFormosa } from './formosa.ts';
+import { FORMOSA_PAGE, FORMOSA_TOWNS, loadFormosa, loadFormosaInterior } from './formosa.ts';
 import { LA_PAMPA_PAGE, loadLaPampa, type LaPampaTown } from './laPampa.ts';
 import { ocrUshuaia } from './ushuaiaOcr.ts';
 import { LA_PLATA_PDF, laPlataKnown, laPlataMonth, parseLaPlataPdf, type LpItem } from './laPlata.ts';
@@ -936,6 +936,21 @@ export const MONTH_SOURCES: MonthSource[] = [
       return loadFormosa(month, fetchImpl);
     },
   },
+  // Interior de Formosa: un PDF con texto para las 13 localidades (formosa.ts), leído una vez por hora.
+  ...FORMOSA_TOWNS.map(
+    ([id, , city, center, radiusKm, department, localidad]): MonthSource => ({
+      id: `formosa-${id}`,
+      city,
+      center,
+      radiusKm,
+      province: 'Formosa',
+      department,
+      localidad,
+      source: 'Ministerio de Desarrollo Humano de Formosa',
+      page: FORMOSA_PAGE,
+      load: (month, fetchImpl) => loadFormosaInterior(id, month, fetchImpl),
+    }),
+  ),
   // La Pampa (Colegio de Farmacéuticos de La Pampa): un PDF con texto por mes y por ciudad, grupos con letra (laPampa.ts).
   ...(
     [
