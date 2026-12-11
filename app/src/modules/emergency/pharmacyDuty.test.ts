@@ -151,4 +151,20 @@ describe('farmacias de turno', () => {
     );
     expect(schemeAt(data, -38.7183, -62.2663)?.id).toBe('bahia-blanca');
   });
+
+  it('Tucumán: ciclo de 22 en San Miguel; el 10/12/2026 da las del sitio del Colegio; El Colmenar sigue el ciclo de San Miguel', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const t = data.schemes.find((s) => s.id === 'tucuman')!;
+    expect(t.cycle?.length).toBe(22);
+    expect(t.changeHour).toBe(8);
+    const d = dutyNow(t, at(2026, 12, 10))!;
+    expect(d.turn).toBe(2);
+    const names = d.pharmacies.map((p) => p.name.toLowerCase());
+    for (const w of ['advenir', 'farmas colon', 'maria iii', 'avenida', 'facubel', 'rio sali', 'lujan', 'ganim']) expect(names.some((n) => n.includes(w))).toBe(true);
+    // Un mes y medio después sigue el ciclo (el sitio lo confirma día por día hasta febrero de 2027).
+    expect(dutyNow(t, at(2027, 1, 31))!.turn).toBe(((2 + 52 - 1) % 22) + 1);
+    expect(data.schemes.find((s) => s.id === 'el-colmenar')?.cycle?.length).toBe(22);
+    expect(data.schemes.find((s) => s.id === 'aguilares')?.cycle?.length).toBe(15);
+    expect(schemeAt(data, -26.8303, -65.2038)?.id).toBe('tucuman');
+  });
 });

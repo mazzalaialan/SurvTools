@@ -129,4 +129,10 @@ La búsqueda en Paraguay, Bolivia y Perú rindió poco (el buscador devolvía so
 
 **Estado (2026-12-06):** el dueño eligió las etapas 0, 1 y 2, y están hechas. Pedidos en `pedidos-farmacias.md` (sin enviar). Rosario: `tools/pharmacy-duty/build.mjs` → `pharmacy-duty-AR.json` (45 KB; 503 farmacias, 475 ubicadas con Georef filtrando por la localidad censal de Rosario; 27 con teléfono de OSM). Farmacias 24 h de OSM: `h24` en `pharmacy-XX.json` (AR 99, BR sudeste 289, UY 36…).
 
+**Etapa 3 (2026-12-10):**
+- **Tucumán, hecho:** el sitio de COFATUC da las de turno de cualquier fecha (`admin-ajax.php?action=fdt_dia&fecha=…`), también futuras. Con 60 días bajados (10/12/2026 a 7/2/2027) cada localidad sigue un ciclo fijo: 22 días (San Miguel, Yerba Buena, Tafí Viejo, Concepción y alrededores), 15 (Aguilares, Lules, Monteros), 10 (Bella Vista), 8 (Famaillá, Alberdi, Simoca) y 4 (La Cocha). Son 22 localidades (`TUCUMAN` en `tools/pharmacy-duty/build.mjs`). Georef no tiene la numeración de las calles de Tucumán: con Nominatim y el nombre en OSM se ubica algo más de la mitad (San Miguel 110 de 191); las otras salen en la lista sin distancia. Vale hasta el 2027-06-30 (`inferred`, «confirmá por teléfono»); para renovar, volver a correrlo.
+- **Mendoza:** el sitio de Salud (`informacionoficial.mendoza.gob.ar`) da 403 desde CloudFront y el patrón viejo de los PDF ya no existe (2026-12 da 404). No se saltea: hay que pedir el calendario al Ministerio.
+- **Salta:** el PDF del Colegio trae los 15 grupos, pero no qué grupo toca cada día; ni el sitio ni el PDF lo dicen. Sigue el pedido a COFASAL (`pedidos-farmacias.md`).
+- **Santa Fe y Santo Tomé:** el afiche del mes es una imagen (2,7 MB): haría falta OCR o carga a mano todos los meses. Sin hacer; lo decide el dueño.
+
 **Recomendación original:** empezar por la 0 y la 1 (Rosario), que define el formato y la interfaz. Sumar la 2, que es barata y cubre todos los países. Ir a la 3 ciudad por ciudad, según lo que pida el dueño. Para las ciudades sin dato, Buscar cercanos no muestra la sección «De turno hoy» (no se inventan turnos). Como mucho, se pone el enlace al Colegio de la provincia.

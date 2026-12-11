@@ -20,9 +20,10 @@
  *
  * Hurlingham sale de otra forma: la página del municipio con el calendario del mes (ver `HURLINGHAM` y `buildMonthScheme`). Castelar, Haedo,
  * Morón, Ituzaingó y Villa Tesei, del calendario de la filial que publica Ituzaingó Digital (ver `OESTE` y `buildOeste`). Bahía Blanca, del
- * calendario en JSON de su filial (ver `BAHIA`).
+ * calendario en JSON de su filial (ver `BAHIA`). Tucumán, del sitio de su Colegio, que da las de turno de cualquier día (ver `TUCUMAN`).
  *
- * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]] [castelar|haedo|moron|ituzaingo|villa-tesei[=html]] [bahia-blanca[=turnos.json,farmacias.html]]   (con conexión; sin archivo baja la fuente; sin
+ * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]] [castelar|haedo|moron|ituzaingo|villa-tesei[=html]] [bahia-blanca[=turnos.json,farmacias.html]]
+ *   [tucuman[=AAAA-MM-DD] y las demás localidades de `TUCUMAN.zones`]   (con conexión; sin archivo baja la fuente; sin
  * argumentos rehace todos; los que no se nombran quedan como estaban)
  * Cada año, cuando el Colegio publica el turnero nuevo, se cambia `pdf` y `year` y se vuelve a correr (después, `npm run data-sizes`
  * en app/).
@@ -101,6 +102,8 @@ function title(s) {
     .toLowerCase()
     .replace(/(^|[\s.(/-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase())
     .replace(/\b(De|Del|La|Las|Los|Y|El)\b/g, (w) => w.toLowerCase())
+    // Números romanos («María III»).
+    .replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g, (w) => w.toUpperCase())
     .replace(/^(\p{L})/u, (c) => c.toUpperCase());
 }
 
@@ -202,6 +205,8 @@ const ABBREVIATIONS = [
   [/\bov\.?\s+/i, 'Ovidio '],
   [/\b(pcias|prov|pvcias)\.?\s+unidas/i, 'Provincias Unidas'],
   [/\bpte\.?\s+/i, 'Presidente '],
+  [/\bsto\.?\s+/i, 'Santo '],
+  [/^b\.\s*araoz/i, 'Benjamín Aráoz'],
   [/\bgral\.?\s+/i, 'General '],
   [/\bcnel\.?\s+/i, 'Coronel '],
   [/\bs\.\s*lorenzo/i, 'San Lorenzo'],
@@ -209,9 +214,12 @@ const ABBREVIATIONS = [
   [/\bb\.\s*rondeau/i, 'Rondeau'],
 ];
 
-/** Lo que Georef entiende: hasta el primer número (sin «Nº», «PB», locales ni «B»), sin abreviaturas. */
+/**
+ * Lo que Georef entiende: hasta el primer número (sin «Nº», «PB», locales ni «B»), sin abreviaturas. Si la calle empieza con un número
+ * («24 de Septiembre 1050»), ese número es parte del nombre: se corta en el número siguiente.
+ */
 function cleanAddress(a) {
-  const m = a.replace(/N[º°]\s*/g, '').match(/^(.*?\d+)/);
+  const m = a.replace(/N[º°]\s*/g, '').match(/^(\d*\D.*?\d+)/);
   let out = (m ? m[1] : a).replace(/\s+/g, ' ').trim();
   for (const [re, to] of ABBREVIATIONS) out = out.replace(re, to);
   return out;
@@ -576,7 +584,7 @@ export function oesteCycle({ groups, seq }, name) {
  * consulta por segundo y un User-Agent propio: van de a una, con caché en `~/.cache/vikarg-nominatim.json`.
  */
 const NOMINATIM_CACHE = join(homedir(), '.cache', 'vikarg-nominatim.json');
-async function nominatim(address, department) {
+async function nominatim(address, department, state = 'Buenos Aires', county = `Partido de ${department}`) {
   let cache = {};
   try {
     cache = JSON.parse(readFileSync(NOMINATIM_CACHE, 'utf8'));
@@ -588,7 +596,7 @@ async function nominatim(address, department) {
   const m = address.match(/^(.*?)\s+(\d+)/);
   let out = null;
   if (m) {
-    const q = new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'ar', state: 'Buenos Aires', county: `Partido de ${department}`, street: `${m[2]} ${m[1]}` });
+    const q = new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'ar', state, ...(county ? { county } : {}), street: `${m[2]} ${m[1]}` });
     await new Promise((r) => setTimeout(r, 1100));
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, { headers: { 'user-agent': 'VikArg-data-builder/1.0 (contacto.vikarg@gmail.com)' } });
     if (!res.ok) throw new Error(`Nominatim: HTTP ${res.status}`);
@@ -612,18 +620,20 @@ async function oesteHtmlOf(file) {
   return oesteHtml;
 }
 
-async function buildOeste(z, file) {
-  const html = await oesteHtmlOf(file);
-  const c = oesteCycle(parseOesteSection(html, z.section), z.city);
-  const s = { ...z, province: OESTE.province, locality: `dep:${z.department}`, georef: { departamento: z.department } };
-  const all = [...c.turns.flat(), ...c.allDay];
+/**
+ * Ubica las farmacias de una localidad: Georef; si no ubica o queda lejos, Nominatim (solo si da la casa); por último, la farmacia de
+ * OpenStreetMap con el mismo nombre, si hay una sola en la zona. `s` lleva `center`, `radiusKm`, `province`, `locality` (clave de la caché),
+ * `georef` (filtro de Georef) y `department`; `nominatimArea` cambia el estado y el partido o departamento de Nominatim (por defecto,
+ * Provincia de Buenos Aires). Devuelve `place(r)`, que arma la farmacia de la app con sus coordenadas, y la cuenta de ubicadas.
+ */
+async function locator(all, s, label) {
   // Georef a veces no responde (HTTP 522 el 2026-12-10): entonces se ubican solo por OpenStreetMap.
   let geo = new Map();
   try {
     // NO_GEOREF=1 lo saltea (cuando está caído, cada intento tarda un minuto y medio).
-    if (!process.env.NO_GEOREF) geo = await geocode(all.map((r) => cleanAddress(r.address)), s);
+    if (!process.env.NO_GEOREF && !s.noGeoref) geo = await geocode(all.map((r) => cleanAddress(r.address)), s);
   } catch (e) {
-    console.warn(`${z.city}: ${e.message}; se ubican por OpenStreetMap`);
+    console.warn(`${label}: ${e.message}; se ubican por OpenStreetMap`);
   }
   // Un poco más que el radio: la farmacia de un borde puede quedar del otro lado del centro.
   const reach = (s.radiusKm + 2) * 1000;
@@ -631,12 +641,11 @@ async function buildOeste(z, file) {
   for (const r of all) {
     const g = geo.get(cleanAddress(r.address));
     if (g && meters(g, s.center) <= reach) continue;
-    const n = await nominatim(cleanAddress(r.address), z.department);
+    const n = await nominatim(cleanAddress(r.address), s.department, ...(s.nominatimArea ?? []));
     if (n && meters(n, s.center) <= reach) geo.set(cleanAddress(r.address), n);
     else geo.delete(cleanAddress(r.address));
   }
-  let located = 0;
-  let byOsm = 0;
+  const stats = { located: 0, byOsm: 0 };
   const place = (r) => {
     const p = { name: r.name, address: r.address };
     if (r.phone) p.phone = r.phone;
@@ -649,20 +658,28 @@ async function buildOeste(z, file) {
       const hits = words.length ? osm.filter((o) => words.every((w) => norm(o.name).split(' ').includes(w))) : [];
       if (hits.length === 1) {
         g = hits[0];
-        byOsm++;
+        stats.byOsm++;
       }
     }
     if (g) {
       p.lat = Number(g.lat.toFixed(5));
       p.lon = Number(g.lon.toFixed(5));
-      located++;
+      stats.located++;
     }
     return p;
   };
+  return { place, stats };
+}
+
+async function buildOeste(z, file) {
+  const html = await oesteHtmlOf(file);
+  const c = oesteCycle(parseOesteSection(html, z.section), z.city);
+  const s = { ...z, province: OESTE.province, locality: `dep:${z.department}`, georef: { departamento: z.department } };
+  const { place, stats } = await locator([...c.turns.flat(), ...c.allDay], s, z.city);
   const turns = c.turns.map((g) => g.map(place));
   const allDay = c.allDay.map(place);
   const [y, m] = c.from.split('-').map(Number);
-  console.log(`${z.city}: ${c.days} días, ${turns.length} grupos; ${all.length} farmacias, ${located} ubicadas (${byOsm} por OSM), ${allDay.length} de 24 h`);
+  console.log(`${z.city}: ${c.days} días, ${turns.length} grupos; ${turns.flat().length + allDay.length} farmacias, ${stats.located} ubicadas (${stats.byOsm} por OSM), ${allDay.length} de 24 h`);
   return {
     id: z.id,
     city: z.city,
@@ -800,11 +817,216 @@ async function buildBahia(file) {
   };
 }
 
+/**
+ * Tucumán: el Colegio de Farmacéuticos (COFATUC) publica en su sitio las de turno de cualquier día, también de los que vienen: el widget
+ * de su página pide `admin-ajax.php?action=fdt_dia&fecha=AAAA-MM-DD` (WordPress; el `robots.txt` del sitio permite admin-ajax.php) y
+ * recibe, por localidad, «Turno N» y sus farmacias con dirección y teléfono. Cada localidad rota sus turnos de a uno por día, de 8 a 8
+ * («desde las 8:00 hs del día indicado hasta las 08:00 hs del día siguiente»), con ciclos de 22 (San Miguel y alrededores), 15, 10, 8 o 4
+ * días. Las localidades chicas no tienen farmacia en todos los turnos: ese día la lista queda vacía.
+ *
+ * Se piden `TUCUMAN.days` días desde hoy (de a uno, con pausa; caché en `~/.cache/vikarg-cofatuc/`), se deduce el ciclo de cada localidad
+ * y se comprueba contra todos los días. Si una localidad tiene pocos días observados y coincide día por día con una que se ve todos los
+ * días, toma su ciclo (El Colmenar: con 6 días también cerraría un ciclo de 11, pero sigue el de San Miguel, de 22).
+ */
+const TUCUMAN = {
+  ajax: 'https://cofatuc.org.ar/wordpress/wp-admin/admin-ajax.php',
+  page: 'https://cofatuc.org.ar/farmacias-de-turno-2/',
+  source: 'Colegio de Farmacéuticos de Tucumán (COFATUC)',
+  sourceUrl: 'https://cofatuc.org.ar/',
+  province: 'Tucumán',
+  changeHour: 8,
+  days: 60,
+  validTo: '2027-06-30',
+  // Centro aproximado de cada localidad y radio en que se ofrece; `department` (Georef) solo donde es seguro.
+  zones: [
+    { loc: 'San Miguel de Tucumán', id: 'tucuman', department: 'Capital', center: { lat: -26.8303, lon: -65.2038 }, radiusKm: 6 },
+    { loc: 'Yerba Buena', id: 'yerba-buena', department: 'Yerba Buena', center: { lat: -26.8166, lon: -65.317 }, radiusKm: 4 },
+    { loc: 'Tafí Viejo', id: 'tafi-viejo', department: 'Tafí Viejo', center: { lat: -26.732, lon: -65.261 }, radiusKm: 4 },
+    { loc: 'Las Talitas', id: 'las-talitas', department: 'Tafí Viejo', center: { lat: -26.775, lon: -65.21 }, radiusKm: 3 },
+    { loc: 'El Colmenar', id: 'el-colmenar', center: { lat: -26.778, lon: -65.195 }, radiusKm: 2.5 },
+    { loc: 'Villa Mariano Moreno', id: 'villa-mariano-moreno', center: { lat: -26.79, lon: -65.18 }, radiusKm: 2.5 },
+    { loc: 'Villa Carmela', id: 'villa-carmela', center: { lat: -26.768, lon: -65.272 }, radiusKm: 2.5 },
+    { loc: 'Banda del Río Salí', id: 'banda-del-rio-sali', department: 'Cruz Alta', center: { lat: -26.84, lon: -65.162 }, radiusKm: 3 },
+    { loc: 'Alderetes', id: 'alderetes', department: 'Cruz Alta', center: { lat: -26.819, lon: -65.142 }, radiusKm: 3 },
+    { loc: 'Lastenia', id: 'lastenia', department: 'Cruz Alta', center: { lat: -26.86, lon: -65.159 }, radiusKm: 2.5 },
+    { loc: 'Los Gutiérrez', id: 'los-gutierrez', department: 'Cruz Alta', center: { lat: -26.806, lon: -65.141 }, radiusKm: 2.5 },
+    { loc: 'San Andrés', id: 'san-andres', department: 'Cruz Alta', center: { lat: -26.888, lon: -65.194 }, radiusKm: 2.5 },
+    { loc: 'El Manantial', id: 'el-manantial', department: 'Lules', center: { lat: -26.847, lon: -65.28 }, radiusKm: 3 },
+    { loc: 'Lules', id: 'lules', department: 'Lules', center: { lat: -26.922, lon: -65.338 }, radiusKm: 4 },
+    { loc: 'Famaillá', id: 'famailla', department: 'Famaillá', center: { lat: -27.055, lon: -65.402 }, radiusKm: 4 },
+    { loc: 'Bella Vista', id: 'bella-vista-tuc', department: 'Leales', center: { lat: -27.033, lon: -65.307 }, radiusKm: 4 },
+    { loc: 'Monteros', id: 'monteros', department: 'Monteros', center: { lat: -27.165, lon: -65.497 }, radiusKm: 4 },
+    { loc: 'Simoca', id: 'simoca', department: 'Simoca', center: { lat: -27.263, lon: -65.358 }, radiusKm: 4 },
+    { loc: 'Concepción', id: 'concepcion-tuc', department: 'Chicligasta', center: { lat: -27.346, lon: -65.593 }, radiusKm: 4 },
+    { loc: 'Aguilares', id: 'aguilares', department: 'Río Chico', center: { lat: -27.433, lon: -65.615 }, radiusKm: 4 },
+    { loc: 'Juan Bautista Alberdi', id: 'juan-bautista-alberdi', department: 'Juan Bautista Alberdi', center: { lat: -27.586, lon: -65.617 }, radiusKm: 4 },
+    { loc: 'La Cocha', id: 'la-cocha', department: 'La Cocha', center: { lat: -27.77, lon: -65.588 }, radiusKm: 4 },
+  ],
+};
+
+/** Un día de COFATUC (el HTML de `fdt_dia`) → localidad → { turn, pharmacies }. */
+export function parseTucumanDay(html) {
+  const out = new Map();
+  for (const sec of html.split('<section class="fdt-loc"').slice(1)) {
+    const loc = decodeHtml(sec.match(/data-loc="([^"]*)"/)?.[1] ?? '');
+    const turn = Number(sec.match(/fdt-loc-turno">\s*Turno\s+(\d+)/)?.[1]);
+    if (!loc || !turn) continue;
+    const pharmacies = sec
+      .split('<article')
+      .slice(1)
+      .map((a) => {
+        const name = decodeHtml(strip(a.match(/fdt-card-name">([\s\S]*?)<\/h4>/)?.[1] ?? '')).replace(/^Farmacia\s+/i, '');
+        const address = strip(a.match(/fdt-card-line">[\s\S]*?<span>([\s\S]*?)<\/span>/)?.[1] ?? '');
+        const phone = strip(a.match(/href="tel:[^"]*">([\s\S]*?)<\/a>/)?.[1] ?? '');
+        return { name: `Farmacia ${title(name)}`, address, ...(phone ? { phone } : {}) };
+      })
+      .filter((p) => p.address);
+    out.set(loc, { turn, pharmacies });
+  }
+  return out;
+}
+
+const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+const turnAt = (L, ref, refTurn, date) => ((((daysBetween(ref, date) + refTurn - 1) % L) + L) % L) + 1;
+
+/**
+ * El ciclo de cada localidad a partir de lo observado: `obs` es localidad → [fecha, turno][] (ordenado). Devuelve localidad → { length,
+ * refDate, refTurn } o tira error si una localidad no sigue ningún ciclo de hasta 40 días.
+ */
+export function tucumanCycles(obs, allDates) {
+  const consistent = (list, L) => list.every(([d, t]) => t <= L && turnAt(L, list[0][0], list[0][1], d) === t);
+  const smallest = (list) => {
+    for (let L = Math.max(...list.map(([, t]) => t)); L <= 40; L++) if (consistent(list, L)) return L;
+    return null;
+  };
+  const out = new Map();
+  // Primero las que se ven todos los días: su ciclo es seguro.
+  const full = [...obs].filter(([, list]) => list.length === allDates.length);
+  for (const [loc, list] of full) {
+    const L = smallest(list);
+    if (!L || L * 2 > list.length) throw new Error(`Tucumán, ${loc}: sin ciclo claro en ${list.length} días`);
+    out.set(loc, { length: L, refDate: list[0][0], refTurn: list[0][1] });
+  }
+  for (const [loc, list] of obs) {
+    if (out.has(loc)) continue;
+    const same = [...out.values()].find((c) => list.every(([d, t]) => turnAt(c.length, c.refDate, c.refTurn, d) === t));
+    if (same) {
+      out.set(loc, { ...same });
+      continue;
+    }
+    const L = smallest(list);
+    if (!L) throw new Error(`Tucumán, ${loc}: no sigue ningún ciclo`);
+    const [d0, t0] = list[0];
+    out.set(loc, { length: L, refDate: allDates[0], refTurn: turnAt(L, d0, t0, allDates[0]) });
+    console.warn(`Tucumán, ${loc}: ciclo propio de ${L} días (con ${list.length} días observados)`);
+  }
+  return out;
+}
+
+async function tucumanDay(date) {
+  const dir = join(homedir(), '.cache', 'vikarg-cofatuc');
+  const file = join(dir, `${date}.json`);
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    // No está en la caché.
+  }
+  await new Promise((r) => setTimeout(r, 1500));
+  const res = await fetch(`${TUCUMAN.ajax}?action=fdt_dia&fecha=${date}`, { headers: { 'user-agent': 'VikArg/1.0 (+https://github.com/mazzalaialan/SurvTools)' } });
+  if (!res.ok) throw new Error(`COFATUC ${date}: HTTP ${res.status}`);
+  const json = await res.json();
+  if (!json.success || json.data?.fecha !== date) throw new Error(`COFATUC ${date}: respuesta inesperada`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(file, JSON.stringify(json));
+  return json;
+}
+
+let tucumanSchemes = null;
+/** Todas las localidades juntas (una sola descarga); `from` = AAAA-MM-DD del primer día (por defecto, hoy). */
+async function buildTucumanAll(from) {
+  const start = from || new Date().toISOString().slice(0, 10);
+  const dates = Array.from({ length: TUCUMAN.days }, (_, i) => new Date(Date.parse(`${start}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10));
+  const obs = new Map();
+  const lists = new Map(); // localidad → turno → farmacias (por nombre y dirección)
+  for (const date of dates) {
+    for (const [loc, { turn, pharmacies }] of parseTucumanDay((await tucumanDay(date)).data.html)) {
+      if (!obs.has(loc)) obs.set(loc, []);
+      obs.get(loc).push([date, turn]);
+      if (!lists.has(loc)) lists.set(loc, new Map());
+      const byTurn = lists.get(loc);
+      if (!byTurn.has(turn)) byTurn.set(turn, new Map());
+      const seen = byTurn.get(turn);
+      if (seen.size && pharmacies.some((p) => !seen.has(norm(p.name + ' ' + p.address)))) console.warn(`Tucumán, ${loc}, turno ${turn}: cambia la lista el ${date}`);
+      for (const p of pharmacies) seen.set(norm(p.name + ' ' + p.address), p);
+    }
+  }
+  const cycles = tucumanCycles(obs, dates);
+  const known = new Set(TUCUMAN.zones.map((z) => z.loc));
+  for (const loc of obs.keys()) if (!known.has(loc)) console.warn(`Tucumán: localidad nueva «${loc}», sin centro (agregarla a TUCUMAN.zones)`);
+  const out = new Map();
+  for (const z of TUCUMAN.zones) {
+    const c = cycles.get(z.loc);
+    if (!c) {
+      console.warn(`Tucumán: «${z.loc}» no aparece en ${dates.length} días`);
+      continue;
+    }
+    const byTurn = lists.get(z.loc);
+    let turns = Array.from({ length: c.length }, (_, i) => [...(byTurn.get(i + 1)?.values() ?? [])]);
+    // La que está en todos los turnos es de 24 horas.
+    const key = (p) => norm(p.name + ' ' + p.address);
+    const always = c.length > 1 ? turns[0].filter((p) => turns.every((t) => t.some((q) => key(q) === key(p)))) : [];
+    const alwaysKeys = new Set(always.map(key));
+    turns = turns.map((t) => t.filter((p) => !alwaysKeys.has(key(p))));
+    const s = {
+      ...z,
+      city: z.loc,
+      province: TUCUMAN.province,
+      locality: `tuc:${z.department ?? z.loc}`,
+      georef: z.department ? { departamento: z.department } : {},
+      department: z.department ?? '',
+      nominatimArea: [TUCUMAN.province, z.department ? `Departamento ${z.department}` : ''],
+      // Georef no tiene la numeración de las calles de Tucumán (2026-12-10: 0 resultados en San Miguel): directo a Nominatim.
+      noGeoref: true,
+    };
+    const { place, stats } = await locator([...turns.flat(), ...always], s, z.loc);
+    const placed = turns.map((t) => t.map(place));
+    const allDay = always.map(place);
+    const total = placed.flat().length + allDay.length;
+    console.log(`Tucumán, ${z.loc}: ciclo de ${c.length} (${obs.get(z.loc).length} días vistos); ${total} farmacias, ${stats.located} ubicadas (${stats.byOsm} por OSM), ${allDay.length} de 24 h`);
+    const [y, m] = dates[0].split('-').map(Number);
+    out.set(z.id, {
+      id: z.id,
+      city: z.loc,
+      center: z.center,
+      radiusKm: z.radiusKm,
+      calendar: `${MONTHS[m - 1]} de ${y} en adelante`,
+      validFrom: dates[0],
+      validTo: TUCUMAN.validTo,
+      changeHour: TUCUMAN.changeHour,
+      source: TUCUMAN.source,
+      sourceUrl: TUCUMAN.sourceUrl,
+      document: TUCUMAN.page,
+      inferred: true,
+      cycle: c,
+      turns: placed,
+      allDay,
+    });
+  }
+  return out;
+}
+
+async function buildTucuman(id, from) {
+  if (!tucumanSchemes) tucumanSchemes = await buildTucumanAll(from);
+  return tucumanSchemes.get(id) ?? null;
+}
+
 const BUILDERS = {
   rosario: (file) => buildScheme(ROSARIO, file),
   hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
   ...Object.fromEntries(OESTE.zones.map((z) => [z.id, (file) => buildOeste(z, file)])),
   'bahia-blanca': (file) => buildBahia(file),
+  // `tucuman=AAAA-MM-DD` arma desde esa fecha (por defecto, hoy); una sola descarga para todas las localidades.
+  ...Object.fromEntries(TUCUMAN.zones.map((z) => [z.id, (from) => buildTucuman(z.id, from)])),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
