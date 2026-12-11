@@ -23,7 +23,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 1. **Banda de pulso:** que arranque sola, sin abrir la app original (`de327e22`, escaneo antes de reconectar). «Banda de pulso JetBlack: probada».
 3. **Varios ya publicados:** que el radar no borre una lluvia grande, la lluvia estimada con radar, «Borrar todos mis datos», restaurar un backup sumando, ficha médica («Deshacer», llamar desde la pantalla de bloqueo) y que a las 00 se cierre el día. De la 0.138.0: pasos en el resumen, cianobacterias, planificador, Plagas, avisos de hidroponía con la app cerrada y fotos.
 8. **Navegación:** altura de ríos del INA (Rosario o Corrientes), focos de calor, ríos de Uruguay, aviso de crecida y descarga parcial. «Hay que probar en un celular real».
-11. **Reloj (Health Connect):** probado en la salida del 08/12 (anduvo). Falta ver «Traer del reloj» con una salida que el reloj guarde en 2 partes: tienen que unirse (`a248a3a7`).
+11. **Reloj (Health Connect):** probado el 08/12. Falta ver las partes unidas en «Traer del reloj» de una actividad (`a248a3a7`) y el botón nuevo de Entrenamiento que crea la actividad con una salida que grabó solo el reloj (`e9d9d7fb`).
 12. **Radio AM/FM:** que siga sonando con la pantalla apagada y que «Abrir la radio» abra la app de radio del teléfono.
 16. **Ozono y UV:** ver la capa del mapa del clima y revisar cómo queda el crédito de Copernicus. Opcional: aviso cuando el UV esté alto.
 17. **Alertas por waypoint:** crecida, aire y humo, y tsunami en el mapa.
