@@ -1,0 +1,65 @@
+{
+  "_fuente": "Colegio de Farmacéuticos de Zárate: https://colfarmazarate.com/TURNOS-ZARATE.pdf y https://colfarmazarate.com/TURNOS-LIMA.pdf (bajados el 2026-12-11). Los PDF son imágenes: transcripción a mano, día por día, del cartel «Farmacias de turno. Mes de diciembre». En el de Lima, la última página dice «noviembre» por error: son el 28 al 31 de diciembre (siguen a las anteriores). Sin licencia declarada: se usa con crédito.",
+  "zarate": {
+    "pharmacies": {
+      "Galatti": "Justa Lima 701", "Simini": "Av. Antártida 2001", "Infanti": "U. Fernández 415",
+      "Silvetti": "Justa Lima 330", "Davies": "Av. Anta 50", "Varesi": "Félix Pagola 400",
+      "Unreim": "España 2071", "Coria": "Av. Lavalle 1417", "Casey": "Lavalle 295",
+      "Stricker": "Brown 27", "Anfolisi": "Soler y Matheu", "Madeira": "A. Pacheco 1050",
+      "Ferrari": "De La Torre 1501", "Bortolussi": "Gral. Pinto 1201", "Villa Fox": "Justa Lima 1567",
+      "Fridman": "Félix Pagola 1487", "Adrados": "Av. Gallesio 416", "Justa Lima": "Justa Lima 1245",
+      "Melillo": "Rivadavia 1102", "Guidi": "H. Yrigoyen 500", "Pérez Longoni": "Av. Antártida 4955",
+      "Social Española": "Independencia 899", "Van Marrewijk": "Justa Lima 1877", "C.R. Salud": "Sarmiento 540",
+      "Montoya": "Av. Anta y Estrada", "Vecchio": "Pellegrini 1054", "Tuculet": "Justa Lima 170",
+      "Pasteur": "25 de Mayo 440", "Ostrovsky": "Av. Lavalle 1834", "Moyano": "Matheu 1100",
+      "Pérez Márquez": "Rivadavia 545", "Mestre": "Mitre 1355", "Palacios": "Félix Pagola 899",
+      "Odriozola": "19 de Marzo 441", "Lopez": "E. Carriego 268", "Pérez Ponsa": "Costanera L. Rocha 1859",
+      "Parada": "Rivadavia 1446", "Hernández": "Pellegrini 1794", "Sampaolesi": "3 de Febrero y V. Alsina"
+    },
+    "from": "2026-11-30",
+    "days": [
+      ["Galatti", "Simini", "Infanti"],
+      ["Silvetti", "Davies", "Varesi"],
+      ["Unreim", "Coria", "Casey"],
+      ["Stricker", "Anfolisi", "Madeira"],
+      ["Ferrari", "Bortolussi", "Villa Fox"],
+      ["Fridman", "Adrados", "Justa Lima"],
+      ["Melillo", "Guidi", "Pérez Longoni"],
+      ["Social Española", "Van Marrewijk", "C.R. Salud"],
+      ["Montoya", "Vecchio", "Tuculet"],
+      ["Pasteur", "Ostrovsky", "Moyano"],
+      ["Pérez Márquez", "Mestre", "Palacios"],
+      ["Odriozola", "Lopez", "Pérez Ponsa"],
+      ["Parada", "Hernández", "Sampaolesi"],
+      ["Galatti", "Simini", "Infanti"],
+      ["Silvetti", "Davies", "Varesi"],
+      ["Unreim", "Coria", "Casey"],
+      ["Stricker", "Anfolisi", "Madeira"],
+      ["Ferrari", "Bortolussi", "Villa Fox"],
+      ["Fridman", "Adrados", "Justa Lima"],
+      ["Melillo", "Guidi", "Pérez Longoni"],
+      ["Social Española", "C.R. Salud", "Justa Lima"],
+      ["Montoya", "Vecchio", "Tuculet"],
+      ["Pasteur", "Ostrovsky", "Moyano"],
+      ["Pérez Márquez", "Mestre", "Palacios"],
+      ["Odriozola", "Lopez"],
+      ["Parada", "Hernández", "Sampaolesi"],
+      ["Galatti", "Simini", "Palacios"],
+      ["Silvetti", "Davies", "Varesi"],
+      ["Unreim", "Coria", "Casey"],
+      ["Stricker", "Anfolisi", "Madeira"],
+      ["Ferrari", "Bortolussi", "Villa Fox"],
+      ["Fridman", "Adrados", "Justa Lima"]
+    ]
+  },
+  "lima": {
+    "pharmacies": { "Belazio": "Calle 20 N° 564", "Ullmann": "Calle 13 N° 345", "Fernandez": "Av. 11 N° 500", "Fabio": "Calle 7 N° 324" },
+    "from": "2026-11-30",
+    "days": [
+      ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"], ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"],
+      ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"], ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"],
+      ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"], ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"],
+      ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"], ["Belazio"], ["Ullmann"], ["Fernandez"], ["Fabio"]
+    ]
+  }
+}

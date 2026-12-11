@@ -906,6 +906,7 @@ export function parseTucumanDay(html) {
   return out;
 }
 
+const addDays = (d, n) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 const turnAt = (L, ref, refTurn, date) => ((((daysBetween(ref, date) + refTurn - 1) % L) + L) % L) + 1;
 
@@ -1918,6 +1919,94 @@ async function buildLaPlata(file) {
   };
 }
 
+/**
+ * Zárate y Lima (partido de Zárate): el Colegio de Farmacéuticos de Zárate publica el cartel del mes en PDF (una imagen por semana, sin
+ * texto: https://colfarmazarate.com/TURNOS-ZARATE.pdf y TURNOS-LIMA.pdf). Se transcribió a mano el de diciembre de 2026
+ * (`transcripciones/zarate-lima-2026-12.json`, con fuente y fecha). Zárate: 13 grupos de 3 farmacias que rotan de a uno por día, con
+ * canjes sueltos (el 20, el 24 y el 26 de diciembre), que van en `exceptions`; Lima: 4 farmacias, de a una por día, sin cortes. De
+ * 8:30 a 8:30. Sin teléfonos en el cartel. Sin licencia declarada: se usa con crédito. Investigación: farmacias-relevamiento-ba-2026-12-11.md.
+ * Para renovarlo: transcribir el cartel nuevo a otro JSON y pasarlo como archivo (`zarate=transcripciones/…json`).
+ */
+const ZARATE = {
+  source: 'Colegio de Farmacéuticos de Zárate',
+  sourceUrl: 'https://colfarmazarate.com/',
+  changeHour: 8.5,
+  validTo: '2027-03-31',
+  file: fileURLToPath(new URL('./transcripciones/zarate-lima-2026-12.json', import.meta.url)),
+  zones: [
+    { id: 'zarate', key: 'zarate', city: 'Zárate', center: { lat: -34.0957, lon: -59.0243 }, radiusKm: 5, localidad: '06882040', length: 13, pdf: 'https://colfarmazarate.com/TURNOS-ZARATE.pdf' },
+    { id: 'lima', key: 'lima', city: 'Lima', center: { lat: -34.0447, lon: -59.1961 }, radiusKm: 3, localidad: '06882030', length: 4, pdf: 'https://colfarmazarate.com/TURNOS-LIMA.pdf' },
+  ],
+};
+
+/**
+ * El ciclo más corto que sigue al menos el 85 % de los días (los grupos, de la primera vuelta) y los días que se apartan: los de hoy
+ * en adelante van como turnos aparte (`exceptions`, como Tandil); los pasados no importan.
+ */
+export function cycleWithExceptions(seq, today, name) {
+  const key = (l) => l.map((p) => norm(p.name)).sort().join('|');
+  for (let L = 2; 2 * L <= seq.length; L++) {
+    const off = seq.filter((d, i) => key(d.list) !== key(seq[i % L].list));
+    if (off.length > seq.length * 0.15) continue;
+    const future = off.filter((d) => d.date >= today);
+    return {
+      groups: seq.slice(0, L).map((d) => d.list),
+      cycle: { length: L, refDate: seq[0].date, refTurn: 1 },
+      future,
+      exceptions: Object.fromEntries(future.map((d, i) => [d.date, L + i + 1])),
+      off: off.map((d) => d.date),
+    };
+  }
+  throw new Error(`${name}: ${seq.length} días que no forman un ciclo`);
+}
+
+async function buildZarate(z, file) {
+  const t = JSON.parse(readFileSync(file || ZARATE.file, 'utf8'))[z.key];
+  const pharmacy = (n) => {
+    if (!t.pharmacies[n]) throw new Error(`${z.city}: «${n}» no está en el directorio de la transcripción`);
+    return { name: `Farmacia ${n}`, address: t.pharmacies[n] };
+  };
+  const seq = t.days.map((names, i) => ({ date: addDays(t.from, i), list: names.map(pharmacy) }));
+  const today = new Date().toISOString().slice(0, 10);
+  const c = cycleWithExceptions(seq, today, z.city);
+  if (c.cycle.length !== z.length) throw new Error(`${z.city}: ciclo de ${c.cycle.length} días (se transcribió uno de ${z.length})`);
+  const s = {
+    ...z,
+    province: 'Buenos Aires',
+    department: 'Zárate',
+    locality: z.localidad,
+    georef: { localidad_censal: z.localidad },
+    nominatimArea: ['Buenos Aires', '', z.city],
+  };
+  const uniq = Object.keys(t.pharmacies).map(pharmacy);
+  const { place, stats } = await locator(uniq, s, z.city);
+  const placed = new Map(uniq.map((p) => [p.name, place(p)]));
+  const turns = [...c.groups, ...c.future.map((d) => d.list)].map((g) => g.map((p) => placed.get(p.name)));
+  console.log(
+    `${z.city}: ${seq.length} días (${seq[0].date} a ${seq.at(-1).date}), ciclo de ${c.cycle.length}; ${uniq.length} farmacias, ` +
+      `${stats.located} ubicadas; días fuera del ciclo: ${c.off.join(', ') || 'ninguno'}`,
+  );
+  const [y, m] = c.cycle.refDate.split('-').map(Number);
+  return {
+    id: z.id,
+    city: z.city,
+    center: z.center,
+    radiusKm: z.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y} en adelante`,
+    validFrom: c.cycle.refDate,
+    validTo: ZARATE.validTo,
+    changeHour: ZARATE.changeHour,
+    source: ZARATE.source,
+    sourceUrl: ZARATE.sourceUrl,
+    document: z.pdf,
+    inferred: true,
+    cycle: c.cycle,
+    ...(c.future.length ? { exceptions: c.exceptions } : {}),
+    turns,
+    allDay: [],
+  };
+}
+
 const BUILDERS = {
   rosario: (file) => buildScheme(ROSARIO, file),
   hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
@@ -1930,6 +2019,7 @@ const BUILDERS = {
   'san-fernando': (file) => buildSanFernando(file),
   ...Object.fromEntries(CHUBUT.zones.map((z) => [z.id, (file) => buildChubut(z, file)])),
   'la-plata': (file) => buildLaPlata(file),
+  ...Object.fromEntries(ZARATE.zones.map((z) => [z.id, (file) => buildZarate(z, file)])),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

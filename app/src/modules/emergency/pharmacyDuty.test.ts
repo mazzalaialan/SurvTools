@@ -246,6 +246,29 @@ describe('farmacias de turno', () => {
     expect(dutyNow(s, at(2026, 12, 14))!.pharmacies.map((p) => p.address)).toEqual(['Constitución 1286']);
   });
 
+  it('Zárate (ciclo de 13, con los canjes de diciembre) y Lima (ciclo de 4), de 8:30 a 8:30, como los carteles del Colegio', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const z = data.schemes.find((x) => x.id === 'zarate')!;
+    const l = data.schemes.find((x) => x.id === 'lima')!;
+    expect(z.cycle?.length).toBe(13);
+    expect(l.cycle?.length).toBe(4);
+    const names = (s: DutyScheme, d: Date) => dutyNow(s, d)!.pharmacies.map((p) => p.name.replace('Farmacia ', ''));
+    // Cartel de diciembre de 2026: el 11 Odriozola, Lopez y Pérez Ponsa; el 13 vuelve al grupo del 30/11.
+    expect(names(z, at(2026, 12, 11))).toEqual(['Odriozola', 'Lopez', 'Pérez Ponsa']);
+    expect(names(z, at(2026, 12, 13))).toEqual(['Galatti', 'Simini', 'Infanti']);
+    // Los canjes: el 20, el 24 (dos farmacias) y el 26.
+    expect(names(z, at(2026, 12, 20))).toEqual(['Social Española', 'C.R. Salud', 'Justa Lima']);
+    expect(names(z, at(2026, 12, 24))).toEqual(['Odriozola', 'Lopez']);
+    expect(names(z, at(2026, 12, 26))).toEqual(['Galatti', 'Simini', 'Palacios']);
+    expect(names(z, at(2026, 12, 31))).toEqual(['Fridman', 'Adrados', 'Justa Lima']);
+    // A las 8 sigue la del día anterior.
+    expect(names(z, at(2026, 12, 21, 8))).toEqual(['Social Española', 'C.R. Salud', 'Justa Lima']);
+    expect(names(l, at(2026, 12, 11))).toEqual(['Fabio']);
+    expect(names(l, at(2026, 12, 29))).toEqual(['Ullmann']);
+    expect(schemeAt(data, -34.0957, -59.0243)?.id).toBe('zarate');
+    expect(schemeAt(data, -34.0447, -59.1961)?.id).toBe('lima');
+  });
+
   it('Chubut: Rawson y Playa Unión (ciclo de 8) y Rada Tilly (ciclo de 6), de 9 a 9, como las planillas del Colegio', () => {
     const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
     const r = data.schemes.find((x) => x.id === 'rawson')!;
