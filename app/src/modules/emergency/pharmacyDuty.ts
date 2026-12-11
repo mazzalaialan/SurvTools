@@ -47,6 +47,10 @@ export interface DutyScheme {
   turns: DutyPharmacy[][];
   /** Abiertas siempre (las 24 horas, todos los días). */
   allDay: DutyPharmacy[];
+  /** Lista «solo hoy» que bajó el servidor (server/src/pharmacy/today.ts): vale únicamente para su día (`days`). */
+  today?: boolean;
+  /** Cuándo la armó el servidor (ISO). */
+  fetchedAt?: string;
 }
 
 export interface DutyData {
@@ -77,6 +81,48 @@ export function loadDuty(country: Country): Promise<DutyData | null> {
 }
 
 export const forgetLoadedDuty = (country: Country): void => void loaded.delete(country);
+
+/**
+ * Las listas «solo hoy» del servidor (La Plata, Mar del Plata, Berazategui: ciudades sin calendario publicado). Con conexión se piden y se
+ * guardan; sin conexión (o si el servidor no responde) se usa la última guardada. Cada una trae su único día en `days`, así que `dutyNow`
+ * la muestra solo durante ese turno: nunca aparece una lista vieja.
+ */
+const TODAY_KEY = 'vikarg.pharmacyToday';
+const isScheme = (x: unknown): x is DutyScheme => {
+  const s = x as DutyScheme;
+  return !!s && typeof s.id === 'string' && typeof s.city === 'string' && !!s.center && Array.isArray(s.turns) && Array.isArray(s.allDay) && !!s.days;
+};
+const readTodayCache = (): DutyScheme[] => {
+  try {
+    const list = JSON.parse(localStorage.getItem(TODAY_KEY) ?? '[]') as unknown;
+    return Array.isArray(list) ? list.filter(isScheme) : [];
+  } catch {
+    return [];
+  }
+};
+export async function loadDutyToday(country: Country, serverUrl: string | undefined, timeoutMs = 8000): Promise<DutyScheme[]> {
+  if (country !== 'AR') return [];
+  const base = serverUrl?.trim().replace(/\/+$/, '');
+  if (!base || (typeof navigator !== 'undefined' && navigator.onLine === false)) return readTodayCache();
+  try {
+    const res = await fetch(`${base}/api/pharmacy/today`, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return readTodayCache();
+    const json = (await res.json()) as { schemes?: unknown };
+    const list = Array.isArray(json.schemes) ? json.schemes.filter(isScheme).map((s) => ({ ...s, today: true })) : null;
+    if (!list) return readTodayCache();
+    // Se suman a las guardadas (otra ciudad puede no tener la de hoy todavía) y se descartan las de días viejos.
+    const yesterday = isoOf(new Date(Date.now() - 2 * 86_400_000));
+    const merged = new Map([...readTodayCache(), ...list].filter((s) => s.validTo >= yesterday).map((s) => [s.id, s]));
+    try {
+      localStorage.setItem(TODAY_KEY, JSON.stringify([...merged.values()]));
+    } catch {
+      // Sin lugar: se usa igual.
+    }
+    return [...merged.values()];
+  } catch {
+    return readTodayCache();
+  }
+}
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

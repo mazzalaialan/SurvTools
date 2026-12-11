@@ -1,5 +1,6 @@
 import { redTideRoutes } from './redtide/chubut.ts';
 import { tsunamiRoutes } from './tsunami/routes.ts';
+import { pharmacyTodayRoutes } from './pharmacy/today.ts';
 import { cyanoRoutes } from './cyano/pba.ts';
 import { fecalRoutes } from './fecal/routes.ts';
 import { vectorRoutes } from './vectors/routes.ts';
@@ -98,6 +99,7 @@ export async function buildApp(
   omRoutes(app, { localUrl: config.openMeteoLocalUrl, archiveFromYear: config.openMeteoArchiveFromYear });
   addressRoutes(app);
   tidesRoutes(app);
+  pharmacyTodayRoutes(app, config.dataDir);
   iocRoutes(app, config);
   passesRoutes(app);
   firesRoutes(app);

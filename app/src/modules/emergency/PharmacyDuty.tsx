@@ -32,7 +32,7 @@ export function PharmacyDuty({ duties, items }: { duties: DutyNow[]; items: Duty
           {t('emergency.duty.title', { city: cities })}
         </h2>
         <p className="hint" style={{ margin: 0 }} data-testid="pharmacy-duty-turn">
-          {many ? t('emergency.duty.turnMany', { until }) : t('emergency.duty.turn', { turn: duty.turn, until })}
+          {many ? t('emergency.duty.turnMany', { until }) : duty.scheme.today ? t('emergency.duty.turnToday', { until }) : t('emergency.duty.turn', { turn: duty.turn, until })}
         </p>
       </div>
       {expired && (
@@ -72,9 +72,9 @@ export function PharmacyDuty({ duties, items }: { duties: DutyNow[]; items: Duty
       <p className="hint" style={{ margin: 0 }} data-testid="pharmacy-duty-source">
         {sources.map((src) => (
           <span key={src.id}>
-            {t('emergency.duty.source', { source: src.source, calendar: src.calendar })}{' '}
+            {t(src.today ? 'emergency.duty.sourceToday' : 'emergency.duty.source', { source: src.source, calendar: src.calendar })}{' '}
             <a href={src.document ?? src.sourceUrl} target="_blank" rel="noreferrer">
-              {t('emergency.duty.calendarLink')}
+              {t(src.today ? 'emergency.duty.todayLink' : 'emergency.duty.calendarLink')}
             </a>
             {'. '}
           </span>

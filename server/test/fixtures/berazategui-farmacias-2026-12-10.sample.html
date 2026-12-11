@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Farmacias de turno</title>
+    <link rel="stylesheet" href="css/stylelay.css" type="text/css" media="screen" />
+    <style>
+        :root{
+            --naranja: #ff6600;
+            --naranja-oscuro: #e55a00;
+            --blanco: #ffffff;
+        }
+
+        .farmacias,
+        .farmacias *{
+            box-sizing: border-box;
+        }
+
+        .farmacias{
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 8px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .fecha{
+            display: inline-block;
+            margin: 0 0 16px;
+            padding: 6px 16px;
+            background-color: var(--naranja);
+            color: var(--blanco);
+            font-size: 28px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 6px;
+        }
+
+        .grilla{
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .tarjeta{
+            display: flex;
+            flex-direction: column;
+            background-color: var(--naranja);
+            color: var(--blanco);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+        }
+
+        .tarjeta-nombre{
+            margin: 0;
+            padding: 14px 16px 10px;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, .6);
+        }
+
+        .tarjeta-cuerpo{
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px 16px 16px;
+        }
+
+        .dato{
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 16px;
+            line-height: 1.35;
+        }
+
+        .dato svg{
+            flex: 0 0 18px;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+            fill: currentColor;
+        }
+
+        .dato-etiqueta{
+            font-weight: bold;
+        }
+
+        .localidad{
+            display: inline-block;
+            margin-top: 4px;
+            padding: 1px 8px;
+            background-color: var(--blanco);
+            color: var(--naranja-oscuro);
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .separador{
+            height: 1px;
+            margin: 2px 0;
+            background-color: rgba(255, 255, 255, .35);
+        }
+
+        .acciones{
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 16px;
+        }
+
+        .boton{
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+            background-color: var(--blanco);
+            color: var(--naranja-oscuro);
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .boton svg{
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .boton:hover,
+        .boton:focus-visible{
+            background-color: #fff1e6;
+        }
+
+        .boton:focus-visible{
+            outline: 2px solid var(--blanco);
+            outline-offset: 2px;
+        }
+
+        .mensaje-vacio{
+            text-align: center;
+            font-size: 18px;
+            padding: 20px;
+        }
+
+        @media screen and (max-width: 650px){
+            .fecha{ font-size: 20px; }
+            .tarjeta-nombre{ font-size: 20px; }
+            .dato{ font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="farmacias">
+
+    <div class="fecha">Jueves 10 diciembre</div>
+
+            <div class="grilla">
+                            <article class="tarjeta">
+                    <h2 class="tarjeta-nombre">Pérez</h2>
+
+                    <div class="tarjeta-cuerpo">
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                            <div>
+                                Cno. Gral. Belgrano 4228<br>
+                                                            </div>
+                        </div>
+
+                        <div class="separador"></div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                            <div><span class="dato-etiqueta">Teléfono:</span> 1160671090</div>
+                        </div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.8 11.8 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>
+                            <div><span class="dato-etiqueta">Whatsapp:</span> -</div>
+                        </div>
+                    </div>
+
+                                                                <div class="acciones">
+                                                            <a class="boton" href="tel:+541160671090" target="_top">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                                    Llamar
+                                </a>
+                                                                                </div>
+                                    </article>
+                            <article class="tarjeta">
+                    <h2 class="tarjeta-nombre">Aranzana</h2>
+
+                    <div class="tarjeta-cuerpo">
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                            <div>
+                                7 y 126<br>
+                                                            </div>
+                        </div>
+
+                        <div class="separador"></div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                            <div><span class="dato-etiqueta">Teléfono:</span> 4226-5474</div>
+                        </div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.8 11.8 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>
+                            <div><span class="dato-etiqueta">Whatsapp:</span> -</div>
+                        </div>
+                    </div>
+
+                                                                <div class="acciones">
+                                                            <a class="boton" href="tel:+541142265474" target="_top">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                                    Llamar
+                                </a>
+                                                                                </div>
+                                    </article>
+                            <article class="tarjeta">
+                    <h2 class="tarjeta-nombre">Farmanobel</h2>
+
+                    <div class="tarjeta-cuerpo">
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                            <div>
+                                137 N° 6359<br>
+                                                            </div>
+                        </div>
+
+                        <div class="separador"></div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                            <div><span class="dato-etiqueta">Teléfono:</span> -</div>
+                        </div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.8 11.8 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>
+                            <div><span class="dato-etiqueta">Whatsapp:</span> 1156008030</div>
+                        </div>
+                    </div>
+
+                                                                <div class="acciones">
+                                                                                        <a class="boton" href="https://wa.me/5491156008030" target="_blank" rel="noopener">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.8 11.8 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>
+                                    WhatsApp
+                                </a>
+                                                    </div>
+                                    </article>
+                            <article class="tarjeta">
+                    <h2 class="tarjeta-nombre">Aufiero</h2>
+
+                    <div class="tarjeta-cuerpo">
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                            <div>
+                                137 e/11 y 12<br>
+                                                            </div>
+                        </div>
+
+                        <div class="separador"></div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                            <div><span class="dato-etiqueta">Teléfono:</span> 4216-6012</div>
+                        </div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.8 11.8 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>
+                            <div><span class="dato-etiqueta">Whatsapp:</span> -</div>
+                        </div>
+                    </div>
+
+                                                                <div class="acciones">
+                                                            <a class="boton" href="tel:+541142166012" target="_top">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                                    Llamar
+                                </a>
+                                                                                </div>
+                                    </article>
+                            <article class="tarjeta">
+                    <h2 class="tarjeta-nombre">Cantón</h2>
+
+                    <div class="tarjeta-cuerpo">
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                            <div>
+                                21 y 144<br>
+                                                            </div>
+                        </div>
+
+                        <div class="separador"></div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                            <div><span class="dato-etiqueta">Teléfono:</span> 1177209016</div>
+                        </div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.8 11.8 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>
+                            <div><span class="dato-etiqueta">Whatsapp:</span> -</div>
+                        </div>
+                    </div>
+
+                                                                <div class="acciones">
+                                                            <a class="boton" href="tel:+541177209016" target="_top">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                                    Llamar
+                                </a>
+                                                                                </div>
+                                    </article>
+                            <article class="tarjeta">
+                    <h2 class="tarjeta-nombre">Porta</h2>
+
+                    <div class="tarjeta-cuerpo">
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                            <div>
+                                Mitre y 14<br>
+                                                            </div>
+                        </div>
+
+                        <div class="separador"></div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                            <div><span class="dato-etiqueta">Teléfono:</span> 4256-1165</div>
+                        </div>
+
+                        <div class="dato">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 11.8 11.8 0 0 1-4.6-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>
+                            <div><span class="dato-etiqueta">Whatsapp:</span> -</div>
+                        </div>
+                    </div>
+
+                                                                <div class="acciones">
+                                                            <a class="boton" href="tel:+541142561165" target="_top">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+                                    Llamar
+                                </a>
+                                                                                </div>
+                                    </article>
+                    </div>
+    
+</div>
+
+</body>
+</html>

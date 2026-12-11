@@ -135,4 +135,6 @@ La búsqueda en Paraguay, Bolivia y Perú rindió poco (el buscador devolvía so
 - **Salta:** el PDF del Colegio trae los 15 grupos, pero no qué grupo toca cada día; ni el sitio ni el PDF lo dicen. Sigue el pedido a COFASAL (`pedidos-farmacias.md`).
 - **Santa Fe y Santo Tomé:** el afiche del mes es una imagen (2,7 MB): haría falta OCR o carga a mano todos los meses. Sin hacer; lo decide el dueño.
 
+**Etapa 4 (2026-12-10), hecha:** La Plata, Mar del Plata y Berazategui con conexión (`server/src/pharmacy/today.ts`, `GET /api/pharmacy/today`; app: `loadDutyToday` en `pharmacyDuty.ts`). El servidor reusa la página que guarda el histórico (una consulta por fuente y por día) y la sirve como un calendario de un solo día: la app no necesita lógica nueva y nunca muestra una lista vieja. Merlo (solo una quincena por zona) y Moreno (HTTP 500) no entran; Chile sigue sin acceso a MINSAL.
+
 **Recomendación original:** empezar por la 0 y la 1 (Rosario), que define el formato y la interfaz. Sumar la 2, que es barata y cubre todos los países. Ir a la 3 ciudad por ciudad, según lo que pida el dueño. Para las ciudades sin dato, Buscar cercanos no muestra la sección «De turno hoy» (no se inventan turnos). Como mucho, se pone el enlace al Colegio de la provincia.

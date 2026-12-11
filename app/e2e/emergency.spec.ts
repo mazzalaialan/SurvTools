@@ -490,6 +490,7 @@ test('buscar cercanos: farmacias de turno de Rosario: el turno del día calculad
   await page.clock.setFixedTime(new Date(2026, 11, 6, 12));
   await page.context().setGeolocation({ latitude: -32.9468, longitude: -60.6393 });
   await mockOsm(page);
+  await page.context().route('**/api/pharmacy/today', (route) => route.fulfill({ json: { schemes: [] } }));
   await setup(page);
   await page.goto('/#/first-aid/contacts/nearby');
   await page.getByRole('button', { name: 'Salud', exact: true }).click();
@@ -514,3 +515,58 @@ test('buscar cercanos: farmacias de turno de Rosario: el turno del día calculad
   await expect(page.getByTestId('nearby-map')).toBeVisible();
   await expect(duty).toHaveCount(0);
 });
+
+test('buscar cercanos: farmacias de turno de La Plata: la lista del día del servidor, y sin conexión solo durante ese turno', async ({ page }) => {
+  // 10/12/2026 al mediodía. La Plata no tiene calendario: el servidor lee la lista del día del Colegio (server/src/pharmacy/today.ts).
+  await page.clock.setFixedTime(new Date(2026, 11, 10, 12));
+  await page.context().setGeolocation({ latitude: -34.9214, longitude: -57.9545 });
+  await mockOsm(page);
+  const lista = {
+    id: 'today-la-plata',
+    city: 'La Plata',
+    center: { lat: -34.9214, lon: -57.9545 },
+    radiusKm: 14,
+    calendar: '10 de diciembre',
+    validFrom: '2026-12-10',
+    validTo: '2026-12-10',
+    changeHour: 8.5,
+    source: 'Colegio de Farmacéuticos de La Plata',
+    sourceUrl: 'https://www.colfarmalp.org.ar/turnos-la-plata/',
+    today: true,
+    days: { '2026-12-10': 1 },
+    turns: [
+      [
+        { name: 'Farmacia Aleksi', address: '7 e/ 80 y 81 bis nro 2364', phone: '221 156067355', lat: -34.93731, lon: -57.91915 },
+        { name: 'Farmacia Cantani', address: '54 e/4 y 5 nro 478' },
+      ],
+    ],
+    allDay: [],
+  };
+  await page.context().route('**/api/pharmacy/today', (route) => route.fulfill({ json: { schemes: [lista] } }));
+  await setup(page);
+  await page.goto('/#/first-aid/contacts/nearby');
+  await page.getByRole('button', { name: 'Salud', exact: true }).click();
+  await page.getByTestId('nearby-subfilters').getByRole('button', { name: 'Farmacias' }).click();
+  const duty = page.getByTestId('pharmacy-duty');
+  await expect(duty).toContainText('De turno ahora en La Plata');
+  await expect(page.getByTestId('pharmacy-duty-turn')).toContainText('Lista del día');
+  const rows = page.getByTestId('pharmacy-duty-list').locator('li');
+  await expect(rows).toHaveCount(2);
+  // La ubicada primero, con distancia; la otra, sin.
+  await expect(rows.first()).toContainText('Farmacia Aleksi');
+  await expect(rows.first()).toContainText(/ km · /);
+  await expect(page.getByTestId('pharmacy-duty-source')).toContainText('lista del 10 de diciembre');
+  await expect(page.getByTestId('pharmacy-duty-source')).toContainText('llamá antes de ir');
+  // Sin servidor (falla) queda la guardada, mientras sea el mismo turno.
+  await page.context().unroute('**/api/pharmacy/today');
+  await page.context().route('**/api/pharmacy/today', (route) => route.abort());
+  await page.reload();
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await page.goto('/#/first-aid/contacts/nearby');
+  await page.getByRole('button', { name: 'Salud', exact: true }).click();
+  await page.getByTestId('nearby-subfilters').getByRole('button', { name: 'Farmacias' }).click();
+  await expect(page.getByTestId('pharmacy-duty-turn')).toContainText('Lista del día');
+  await expect(page.getByTestId('pharmacy-duty-list').locator('li')).toHaveCount(2);
+});
+

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { dutyDate, dutyItems, dutyNow, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { dutyDate, dutyItems, dutyNow, loadDutyToday, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
 
@@ -166,5 +166,53 @@ describe('farmacias de turno', () => {
     expect(data.schemes.find((s) => s.id === 'el-colmenar')?.cycle?.length).toBe(22);
     expect(data.schemes.find((s) => s.id === 'aguilares')?.cycle?.length).toBe(15);
     expect(schemeAt(data, -26.8303, -65.2038)?.id).toBe('tucuman');
+  });
+
+  describe('listas «solo hoy» del servidor', () => {
+    const today = (day: string): DutyScheme => ({
+      id: 'today-la-plata',
+      city: 'La Plata',
+      center: { lat: -34.9214, lon: -57.9545 },
+      radiusKm: 14,
+      calendar: '10 de diciembre',
+      validFrom: day,
+      validTo: day,
+      changeHour: 8.5,
+      source: 'Colegio de Farmacéuticos de La Plata',
+      sourceUrl: 'https://example.org',
+      today: true,
+      days: { [day]: 1 },
+      turns: [[{ name: 'Farmacia Aleksi', address: '7 e/ 80 y 81', lat: -34.93731, lon: -57.91915 }]],
+      allDay: [],
+    });
+    const store = new Map<string, string>();
+    const useStorage = () =>
+      vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      store.clear();
+    });
+
+    it('vale solo durante su turno: de 8:30 a 8:30 del día siguiente', () => {
+      const s = today('2026-12-10');
+      expect(dutyNow(s, at(2026, 12, 10, 9))?.pharmacies.map((p) => p.name)).toEqual(['Farmacia Aleksi']);
+      expect(dutyNow(s, at(2026, 12, 11, 8))).not.toBeNull();
+      expect(dutyNow(s, at(2026, 12, 11, 9))).toBeNull();
+      expect(dutyNow(s, at(2026, 12, 10, 8))).toBeNull();
+    });
+
+    it('con conexión la baja y la guarda; sin servidor que responda, usa la guardada', async () => {
+      useStorage();
+      const now = new Date();
+      const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ schemes: [today(day), { basura: 1 }] }))));
+      const got = await loadDutyToday('AR', 'https://srv.example/');
+      expect(got.map((s) => s.id)).toEqual(['today-la-plata']);
+      expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('https://srv.example/api/pharmacy/today');
+      vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('sin red'))));
+      expect((await loadDutyToday('AR', 'https://srv.example')).map((s) => s.id)).toEqual(['today-la-plata']);
+      // Fuera de Argentina no hay.
+      expect(await loadDutyToday('CL', 'https://srv.example')).toEqual([]);
+    });
   });
 });

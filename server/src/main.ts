@@ -12,6 +12,7 @@ import { checkObservedRain, createObservedRainStatus } from './rain/noaaWatch.ts
 import { runRainWatch } from './rain/watch.ts';
 import { RADAR_LAG_MS, createRadarStore, radarTick } from './radar/sinarame.ts';
 import { collectDutyHistory, type HistoryAttempts } from './pharmacy/history.ts';
+import { prepareToday } from './pharmacy/today.ts';
 import { createRainMapStore, RAIN_MAP_ACTIVE_MS, updateRainMap } from './rain/map.ts';
 import { irObserver, withObservedRain } from './rain/observer.ts';
 import { withRadarCheck } from './rain/radarCheck.ts';
@@ -724,6 +725,9 @@ async function dutyHistoryTick() {
   try {
     const { saved, failed } = await collectDutyHistory(config.dataDir, new Date(), dutyAttempts);
     if (saved.length) app.log.info({ guardadas: saved }, 'histórico de farmacias de turno');
+    // Con la página del día guardada, se arma la lista «solo hoy» que sirve /api/pharmacy/today (pharmacy/today.ts).
+    const ready = await prepareToday(config.dataDir, new Date());
+    if (ready.length) app.log.info({ listas: ready }, 'farmacias de turno de hoy armadas');
     if (failed.length) app.log.warn({ fallidas: failed }, 'histórico de farmacias de turno: fuentes que fallaron');
   } catch (err) {
     app.log.error(err, 'falló el histórico de farmacias de turno');

@@ -6,6 +6,7 @@
 
 - **Última publicada: 0.165.1** (`ec668c33`, APK en el Motorola, servidor desplegado y healthy): farmacias de turno del oeste ubicadas con Georef (124 de 134), Bahía Blanca sin conexión e histórico diario «solo hoy» (`server/src/pharmacy/history.ts`; Moreno da HTTP 500). En local, sin subir: PENDIENTES, pedido a Merlo y `tools/mail/read.mjs` (baja en solo lectura los correos de un remitente; lo corre el dueño, como `drafts.mjs`).
 - **Tucumán sin conexión** (punto 22, etapa 3, sin publicar): 22 localidades con ciclo propio sacadas del sitio de COFATUC (60 días comprobados); algo más de la mitad ubicadas (Georef no tiene la numeración de Tucumán). Arreglo de paso: las direcciones que empiezan con número («24 de Septiembre 1050») ya no se cortan.
+- **Farmacias «solo hoy» con conexión** (punto 22, etapa 4, sin publicar): el servidor arma la lista del día de La Plata, Mar del Plata y Berazategui desde la página que ya guarda el histórico y la sirve en `GET /api/pharmacy/today`; la app la guarda y sin conexión la muestra solo durante su turno. **Al publicar, desplegar el servidor.**
 - **Farmacias en espera:** filial Morón, Colegio provincial y filial Merlo (2026-12-10, `pedidos-farmacias.md` §7 a §9); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Rosario vence el **2026-12-31**. Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05: se sirve lo del 26/11 y vuelve sola (`FUENTES-DE-DATOS.md`).
@@ -37,7 +38,7 @@ Verificados contra el código el 2026-12-02. El detalle está en `docs/PENDIENTE
 18. **Zonas peligrosas:** etapas 1 a 4 y pedidos (`docs/investigaciones/zonas-peligrosas.md`).
 19. **Senderos y pasos de frontera:** verlos en el celular; opcional achicar Perú y pasos fluviales de Paraguay.
 21. **Propagación de HF por banda** (sin analizar).
-22. **Farmacias de turno:** etapa 3: Tucumán hecho (sin publicar); Mendoza bloqueada (CloudFront, hay que pedirlo), Salta sin calendario de grupos (pedido), Santa Fe solo con OCR mensual (lo decide el dueño). Siguen la 4 (listas «solo hoy») y la 5 (capa del mapa). Detalle: `farmacias-de-turno.md` §5.
+22. **Farmacias de turno:** etapa 3: Tucumán hecho (sin publicar); Mendoza bloqueada (CloudFront, hay que pedirlo), Salta sin calendario de grupos (pedido), Santa Fe solo con OCR mensual (lo decide el dueño). Etapa 4 hecha (sin publicar): La Plata, Mar del Plata y Berazategui con conexión. Sigue la 5 (capa del mapa). Detalle: `farmacias-de-turno.md` §5.
 23. **Granja: apicultura** (sin analizar). «Granja: apicultura».
 24. **Rutas por calles sin conexión:** factible por provincia (`tools/route-graph/`). «Rutas por calles sin conexión».
 25. **«Mañana en casa»:** probar en el Motorola («Probar en 1 minuto», con y sin red). «Resumen del día».
