@@ -13,40 +13,44 @@
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05: se sirve lo del 26/11 y vuelve sola (`FUENTES-DE-DATOS.md`).
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` (no tiene que haber archivos sin seguimiento).
-- El RELEVO largo anterior (0.158.0 a 0.165.1) está en el histórico, «Sacado de PENDIENTES el 2026-12-10».
 
 ## Abiertos (lista numerada para elegir)
 
-Verificados contra el código el 2026-12-02. El detalle está en `docs/PENDIENTES-HISTORICO.md`: buscalo con `grep -n` por el título entre comillas y leé solo esas líneas.
+Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el detalle en `docs/PENDIENTES-HISTORICO.md` con `grep -n` (leé solo esas líneas).
 
-1. **Banda de pulso:** probar con la app cerrada (`HeartLogPlugin`) y una salida real de 20-30 min con la JetBlack.
-2. **Alertas biológicas:** el **18/12/2026** revisar FEPAM (RS) y que se renueve la capa del IAT.
-3. **Probar en el Motorola lo publicado:** radar (filtro de ecos fijos y lluvia extensa), lluvia estimada con radar, borrar datos del teléfono, restaurar sumando, ficha médica (Deshacer, llamar en bloqueo), a las 00 el cierre del día, y lo de la 0.138.0 (pasos del resumen, cianobacterias, planificador, Plagas, hidroponía, fotos).
-4. **Nudos:** stash `stash@{0}`, silla de bombero, ocho de dos gazas, diagonal y frapeo. «PRIMERA TAREA al reiniciarse».
-5. **Geología:** falta Chile y enviar los pedidos (`~/vikarg-fishing-work/geologia/pedidos.md`). «Geología fina fuera de Argentina».
-6. **Huerta con INTA/ProHuerta:** plagas sin fuente, kcal de 9 cultivos, Res. 204/2024. «Huerta: «Cuánto plantar para comer»».
-7. **Nieve de Refugios y Anclajes** con un guía argentino. «Anclajes para el refugio».
-8. **Navegación en un celular real:** INA, focos de calor, ríos de Uruguay, push de crecida. «Hay que probar en un celular real».
-9. **Datos:** umbrales de animales, caza de Mendoza y Formosa, zonas de Tucumán, fotos de frutos. «Lista de pendientes revisada con el dueño».
-10. **Ideas de Navegación:** altura del INA, caudales, marea con viento. «Avance de Navegación».
-11. **Reloj por Health Connect:** probar «Traer del reloj» con teléfono y reloj a la vez.
-12. **Radio AM/FM:** probar ▶ con la pantalla apagada y «Abrir la radio». SDR solo si lo trae el dueño.
-13. **Celular a celular:** espera un segundo teléfono del dueño.
-14. **Lo decide el dueño o un tercero:** correos de permiso, copia comercial sin probar, abogado, releases en español. «Riesgos que decidir».
-15. **Cobertura por país** (`docs/investigaciones/cobertura-por-pais.md`).
-16. **Ozono y UV:** verlo en el celular, crédito de Copernicus, aviso push opcional.
-17. **Alertas por waypoint** (etapas 1 a 5): verlas en el celular.
-18. **Zonas peligrosas:** etapas 1 a 4 y pedidos (`docs/investigaciones/zonas-peligrosas.md`).
-19. **Senderos y pasos de frontera:** verlos en el celular; opcional achicar Perú y pasos fluviales de Paraguay.
-21. **Propagación de HF por banda** (sin analizar).
-22. **Farmacias de turno:** etapa 3: Tucumán hecho (sin publicar); Mendoza bloqueada (CloudFront, hay que pedirlo), Salta sin calendario de grupos (pedido), Santa Fe solo con OCR mensual (lo decide el dueño). Etapa 4 hecha (sin publicar): La Plata, Mar del Plata y Berazategui con conexión. Sigue la 5 (capa del mapa). Detalle: `farmacias-de-turno.md` §5.
-23. **Granja: apicultura** (sin analizar). «Granja: apicultura».
-24. **Rutas por calles sin conexión:** factible por provincia (`tools/route-graph/`). «Rutas por calles sin conexión».
-25. **«Mañana en casa»:** probar en el Motorola («Probar en 1 minuto», con y sin red). «Resumen del día».
-26. **Balanza Xiaomi:** ver la composición con una pesada nueva. «Balanza Xiaomi».
-27. **Desnivel con el terreno (C1 a C4):** verlo en el celular. «Etapa C1» a «Etapa C4 hecha».
-28. **Línea de tiempo en el mapa:** probar en el Motorola. Al final de «Desnivel con el terreno».
-29. **Vehículo en un entrenamiento a pie:** probar con pantalla apagada y en un colectivo real. «Vehículo durante un entrenamiento».
+**Probar en el Motorola** (el código ya está; falta verlo andar en un teléfono real):
+1. **Banda de pulso (JetBlack):** grabar un entrenamiento, cerrar la app y ver que el pulso se siga guardando; después, una salida real de 20-30 min. Si no hace contacto, la banda manda 0.
+3. **Varios ya publicados:** que el radar no borre una lluvia grande, la lluvia estimada con radar, «Borrar todos mis datos», restaurar un backup sumando, ficha médica («Deshacer», llamar desde la pantalla de bloqueo) y que a las 00 se cierre el día. De la 0.138.0: pasos en el resumen, cianobacterias, planificador, Plagas, avisos de hidroponía con la app cerrada y fotos.
+8. **Navegación:** altura de ríos del INA (Rosario o Corrientes), focos de calor, ríos de Uruguay, aviso de crecida y descarga parcial. «Hay que probar en un celular real».
+11. **Reloj (Health Connect):** grabar una salida con teléfono y reloj a la vez y probar «Traer del reloj».
+12. **Radio AM/FM:** que siga sonando con la pantalla apagada y que «Abrir la radio» abra la app de radio del teléfono.
+16. **Ozono y UV:** ver la capa del mapa del clima y revisar cómo queda el crédito de Copernicus. Opcional: aviso cuando el UV esté alto.
+17. **Alertas por waypoint:** crecida, aire y humo, y tsunami en el mapa.
+19. **Senderos y pasos de frontera:** verlos en el mapa y el buscador. Opcional: achicar los senderos de Perú (8,8 MB).
+25. **«Mañana en casa»** en el resumen del día: «Probar en 1 minuto», con y sin internet. «Resumen del día».
+26. **Balanza Xiaomi:** pesarse y ver la composición (grasa, músculo). «Balanza Xiaomi».
+27. **Desnivel con el terreno:** perfil y altímetro con la altura del suelo. «Etapa C1».
+28. **Línea de tiempo en el mapa:** reproducir una salida (vista desde atrás y panorámica 3D). Al final de «Desnivel con el terreno».
+29. **Vehículo en una caminata:** que avise si subís a un colectivo, con la pantalla apagada. «Vehículo durante un entrenamiento».
+
+**Con fecha o esperando a alguien:**
+2. **Alertas biológicas:** el **18/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT).
+13. **Celular a celular sin señal:** espera que consigas un segundo teléfono para probar.
+14. **Lo decidís vos o un tercero:** mandar los correos de permiso de datos, probar alguna vez la copia paga (`VITE_COMMERCIAL=1`), consultar al abogado y escribir en español el texto de las versiones en GitHub. «Riesgos que decidir».
+
+**Trabajo por hacer en el código o los datos:**
+4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
+5. **Geología fina de Chile** (solo hay hojas sueltas) y mandar los pedidos de datos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
+6. **Huerta:** confirmar con INTA/ProHuerta datos sin fuente (36 plagas, polilla de la papa, calorías de 9 cultivos, norma de la langosta).
+7. **Refugios y Anclajes en nieve:** que un guía argentino revise los números marcados «sin confirmar».
+9. **Datos sueltos:** temperaturas límite de burro, mula, pato, ganso, pavo, llama y alpaca; caza de Mendoza y Formosa; zonas de Tucumán sin ubicar; fotos de frutos comestibles.
+10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
+15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
+18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
+21. **Propagación de HF por banda** en Radio: qué bandas andan a cada hora (sin analizar).
+22. **Farmacias de turno:** falta la capa en el mapa principal (etapa 5). Mendoza y Salta esperan un pedido; Santa Fe necesitaría leer una imagen todos los meses (decidís vos).
+23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
+24. **Rutas para auto sin internet:** se puede hacer por provincia (`tools/route-graph/`). «Rutas por calles sin conexión».
 
 ## Cómo mantener este archivo
 
