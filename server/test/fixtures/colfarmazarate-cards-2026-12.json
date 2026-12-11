@@ -1,0 +1,1011 @@
+{
+ "_fuente": "Tarjetas leídas con OCR (Tesseract 5.5, Alpine) de https://colfarmazarate.com/TURNOS-ZARATE.pdf y TURNOS-LIMA.pdf, diciembre de 2026, bajados el 2026-12-11.",
+ "zarate": [
+  {
+   "day": 30,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "GALATTI",
+     "address": "Justa Lima 701"
+    },
+    {
+     "name": "SIMINI",
+     "address": "Av. Antártida 2001"
+    },
+    {
+     "name": "INFANTI",
+     "address": "U. Fernández 415"
+    }
+   ]
+  },
+  {
+   "day": 1,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "SILVETTI",
+     "address": "Justa Lima 330"
+    },
+    {
+     "name": "DAVIES",
+     "address": "Av. Anta 50"
+    },
+    {
+     "name": "VARESI",
+     "address": "Félix Pagola 400"
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "UNREIM",
+     "address": "España 2071"
+    },
+    {
+     "name": "CORIA",
+     "address": "Av. Lavalle 1417"
+    },
+    {
+     "name": "CASEY",
+     "address": "Lavalle 295"
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "STRICKER",
+     "address": "Brown 27"
+    },
+    {
+     "name": "ANFOLISI",
+     "address": "Soler y Matheu"
+    },
+    {
+     "name": "MADEIRA",
+     "address": "A. Pacheco 1050"
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "FERRARI",
+     "address": "De La Torre 1501"
+    },
+    {
+     "name": "BORTOLUSSI",
+     "address": "Gral. Pinto 1201"
+    },
+    {
+     "name": "VILLA FOX",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "FRIDMAN",
+     "address": "Félix Pagola 1487"
+    },
+    {
+     "name": "ADRADOS",
+     "address": "Av. Gallesio 416"
+    },
+    {
+     "name": "JUSTA LIMA",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "MELILLO",
+     "address": "Rivadavia 1102"
+    },
+    {
+     "name": "GUIDI",
+     "address": "H. Yrigoyen 500"
+    },
+    {
+     "name": "PÉREZ LONGON|",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "SOCIAL ESPAÑOL",
+     "address": "Independencia 899"
+    },
+    {
+     "name": "VAN MARREWL",
+     "address": "Justa Lima 1877"
+    },
+    {
+     "name": "C.R. SALUD",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "SOCIAL ESPAÑOLA",
+     "address": "Independencia 899"
+    },
+    {
+     "name": "VAN MARREWIK",
+     "address": "Justa Lima 1877"
+    },
+    {
+     "name": "C.R. SALUD",
+     "address": "Sarmiento 540"
+    }
+   ]
+  },
+  {
+   "day": 8,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "MONTOYA",
+     "address": "Av. Anta y Estrada"
+    },
+    {
+     "name": "VECCHIO",
+     "address": "Pellegrini 1054"
+    },
+    {
+     "name": "TUCULET",
+     "address": "Jueta |l ima 170"
+    }
+   ]
+  },
+  {
+   "day": 9,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "PASTEUR",
+     "address": "25 de Mayo 440"
+    },
+    {
+     "name": "OSTROVSKY",
+     "address": "Av. Lavalle 1834"
+    },
+    {
+     "name": "MOYANO",
+     "address": "Mather 1100"
+    }
+   ]
+  },
+  {
+   "day": 10,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "PÉREZ MÁRQUI",
+     "address": "Rivadavia 545"
+    },
+    {
+     "name": "MESTRE",
+     "address": "Mitre 1355"
+    },
+    {
+     "name": "PALACIOS",
+     "address": "Fálix Panola 299"
+    }
+   ]
+  },
+  {
+   "day": 11,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "ODRIOZOLA",
+     "address": "19 de Marzo 441"
+    },
+    {
+     "name": "LOPEZ",
+     "address": "E. Carriego 268"
+    },
+    {
+     "name": "PÉREZ PONSA",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 12,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "PARADA",
+     "address": "Rivadavia 1446"
+    },
+    {
+     "name": "HERNÁNDEZ",
+     "address": "Pellegrini 1794"
+    },
+    {
+     "name": "SAMPAOLESI",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 13,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "GALATTI",
+     "address": "Justa Lima 701"
+    },
+    {
+     "name": "SIMINI",
+     "address": "Av. Antártida 2001"
+    },
+    {
+     "name": "INFANTI",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 14,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "SILVETTI",
+     "address": "Justa Lima 330"
+    },
+    {
+     "name": "DAVIES",
+     "address": "Av. Anta 50"
+    },
+    {
+     "name": "VARESI",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 14,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "SILVETTI",
+     "address": "Justa Lima 330"
+    },
+    {
+     "name": "DAVIES",
+     "address": "Av. Anta 50"
+    },
+    {
+     "name": "VARESI",
+     "address": "Fálix Pannla 400"
+    }
+   ]
+  },
+  {
+   "day": 15,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "UNREIM",
+     "address": "España 2071"
+    },
+    {
+     "name": "CORIA",
+     "address": "Av. Lavalle 1417"
+    },
+    {
+     "name": "CASEY",
+     "address": "| ayalla 705"
+    }
+   ]
+  },
+  {
+   "day": 16,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "STRICKER",
+     "address": "Brown 27"
+    },
+    {
+     "name": "ANFOLISI",
+     "address": "Soler y Matheu"
+    },
+    {
+     "name": "MADEIRA",
+     "address": "A Parharn 1050"
+    }
+   ]
+  },
+  {
+   "day": 17,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "FERRARI",
+     "address": "De La Torre 1501"
+    },
+    {
+     "name": "BORTOLUSSI",
+     "address": "Gral. Pinto 1201"
+    },
+    {
+     "name": "VILLA FOX",
+     "address": "Jueta !l ima 1567"
+    }
+   ]
+  },
+  {
+   "day": 18,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "FRIDMAN",
+     "address": "Félix Pagola 1487"
+    },
+    {
+     "name": "ADRADOS",
+     "address": "Av. Gallesio 416"
+    },
+    {
+     "name": "JUSTA LIMA",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 19,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "MELILLO",
+     "address": "Rivadavia 1102"
+    },
+    {
+     "name": "GUIDI",
+     "address": "H. Yrigoyen 500"
+    },
+    {
+     "name": "PÉREZ LONGONI",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 20,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "SOCIAL ESPAÑOL",
+     "address": "Independencia 899"
+    },
+    {
+     "name": "C.R. SALUD",
+     "address": "Sarmiento 540"
+    },
+    {
+     "name": "JUSTA LIMA",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 21,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "MONTOYA",
+     "address": "Av. Anta y Estrada"
+    },
+    {
+     "name": "VECCHIO",
+     "address": "Pellegrini 1054"
+    },
+    {
+     "name": "TUCULET",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 21,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "MONTOYA",
+     "address": "Av. Anta y Estrada"
+    },
+    {
+     "name": "VECCHIO",
+     "address": "Pellegrini 1054"
+    },
+    {
+     "name": "TUCULET",
+     "address": "Justa Lima 170"
+    }
+   ]
+  },
+  {
+   "day": 22,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "PASTEUR",
+     "address": "25 de Mayo 440"
+    },
+    {
+     "name": "OSTROVSKY",
+     "address": "Av. Lavalle 1834"
+    },
+    {
+     "name": "MOYANO",
+     "address": "Matheu 1100"
+    }
+   ]
+  },
+  {
+   "day": 23,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "PÉREZ MÁRQUE:",
+     "address": "Rivadavia 545"
+    },
+    {
+     "name": "MESTRE",
+     "address": "Mitre 1355"
+    },
+    {
+     "name": "PALACIOS",
+     "address": "Félix Pagola 899"
+    }
+   ]
+  },
+  {
+   "day": 24,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "ODRIOZOLA",
+     "address": "19 de Marzo 441"
+    },
+    {
+     "name": "LOPEZ",
+     "address": "E. Carriego 268"
+    }
+   ]
+  },
+  {
+   "day": 25,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "PARADA",
+     "address": "Rivadavia 1446"
+    },
+    {
+     "name": "HERNÁNDEZ",
+     "address": "Pellegrini 1794"
+    },
+    {
+     "name": "SAMPAQOLESI",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 26,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "GALATTI",
+     "address": "Justa Lima 701"
+    },
+    {
+     "name": "SIMINI",
+     "address": "Av. Antártida 2001"
+    },
+    {
+     "name": "PALACIOS",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 27,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "SILVETTI",
+     "address": "Justa Lima 330"
+    },
+    {
+     "name": "DAVIES",
+     "address": "Av. Anta 50"
+    },
+    {
+     "name": "VARESI",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 28,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "UNREIM",
+     "address": "España 2071"
+    },
+    {
+     "name": "CORIA",
+     "address": "Av. Lavalle 1417"
+    },
+    {
+     "name": "CASEY",
+     "address": ""
+    }
+   ]
+  },
+  {
+   "day": 28,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "UNREIM",
+     "address": "España 2071"
+    },
+    {
+     "name": "CORIA",
+     "address": "Av. Lavalle 1417"
+    },
+    {
+     "name": "CASEY",
+     "address": "Lavalle 295"
+    }
+   ]
+  },
+  {
+   "day": 29,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "STRICKER",
+     "address": "Brown 27"
+    },
+    {
+     "name": "ANFOLISI",
+     "address": "Soler y Matheu"
+    },
+    {
+     "name": "MADEIRA",
+     "address": "A. Pacheco 1050"
+    }
+   ]
+  },
+  {
+   "day": 30,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "FERRARI",
+     "address": "De La Torre 1501"
+    },
+    {
+     "name": "BORTOLUSSI",
+     "address": "Gral. Pinto 1201"
+    },
+    {
+     "name": "VILLA FOX",
+     "address": "Justa Lima 1567"
+    }
+   ]
+  },
+  {
+   "day": 31,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "FRIDMAN",
+     "address": "Félix Pagola 1487"
+    },
+    {
+     "name": "ADRADOS",
+     "address": "Av. Gallesio 416"
+    },
+    {
+     "name": "JUSTA LIMA",
+     "address": "Justa Lima 1245"
+    }
+   ]
+  }
+ ],
+ "lima": [
+  {
+   "day": 30,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N* 564"
+    }
+   ]
+  },
+  {
+   "day": 1,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N9 324"
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N* 564"
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N? 324"
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N9 324"
+    }
+   ]
+  },
+  {
+   "day": 8,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N? 564"
+    }
+   ]
+  },
+  {
+   "day": 9,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9%345"
+    }
+   ]
+  },
+  {
+   "day": 10,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 11,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N9 324"
+    }
+   ]
+  },
+  {
+   "day": 12,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N9 564"
+    }
+   ]
+  },
+  {
+   "day": 13,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 14,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 14,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 15,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N* 324"
+    }
+   ]
+  },
+  {
+   "day": 16,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N* 564"
+    }
+   ]
+  },
+  {
+   "day": 17,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 18,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 19,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N9 324"
+    }
+   ]
+  },
+  {
+   "day": 20,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N* 564"
+    }
+   ]
+  },
+  {
+   "day": 21,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 21,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 22,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 23,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N9 324"
+    }
+   ]
+  },
+  {
+   "day": 24,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N? 564"
+    }
+   ]
+  },
+  {
+   "day": 25,
+   "weekday": 5,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 26,
+   "weekday": 6,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 27,
+   "weekday": 0,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N? 324"
+    }
+   ]
+  },
+  {
+   "day": 28,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N* 564"
+    }
+   ]
+  },
+  {
+   "day": 28,
+   "weekday": 1,
+   "pharmacies": [
+    {
+     "name": "BELAZIO",
+     "address": "Calle 20 N* 564"
+    }
+   ]
+  },
+  {
+   "day": 29,
+   "weekday": 2,
+   "pharmacies": [
+    {
+     "name": "ULLMANN",
+     "address": "Calle 13 N9345"
+    }
+   ]
+  },
+  {
+   "day": 30,
+   "weekday": 3,
+   "pharmacies": [
+    {
+     "name": "FERNANDEZ",
+     "address": "Av. 11 N9 500"
+    }
+   ]
+  },
+  {
+   "day": 31,
+   "weekday": 4,
+   "pharmacies": [
+    {
+     "name": "FABIO",
+     "address": "Calle 7 N? 324"
+    }
+   ]
+  }
+ ]
+}

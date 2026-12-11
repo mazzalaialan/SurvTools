@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { getDocumentProxy } from 'unpdf';
 import { docText, xlsSheets, xlsxSheets, type Sheet } from './office.ts';
 import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './today.ts';
+import { ocrAvailable } from './ocr.ts';
+import { loadZarate } from './zarate.ts';
 import { LA_PLATA_PDF, laPlataKnown, laPlataMonth, parseLaPlataPdf, type LpItem } from './laPlata.ts';
 
 /**
@@ -779,6 +781,29 @@ export const MONTH_SOURCES: MonthSource[] = [
     load: (month, fetchImpl, ctx) => loadLaPlata(month, fetchImpl, ctx.dir),
     noGeocode: true,
   },
+  ...(
+    [
+      ['zarate', 'Zárate', { lat: -34.0957, lon: -59.0243 }, 5, '06882040'],
+      ['lima', 'Lima', { lat: -34.0447, lon: -59.1961 }, 3, '06882030'],
+    ] as const
+  ).map(
+    ([id, city, center, radiusKm, localidad]): MonthSource => ({
+      id,
+      city,
+      center,
+      radiusKm,
+      province: 'Buenos Aires',
+      department: 'Zárate',
+      localidad,
+      source: 'Colegio de Farmacéuticos de Zárate',
+      page: 'https://colfarmazarate.com/',
+      // El cartel es una imagen: OCR (zarate.ts). Sin Tesseract en la máquina, falla a la vista en el registro.
+      load: async (month, fetchImpl) => {
+        if (!(await ocrAvailable())) throw new Error('falta Tesseract o pdftoppm para el OCR');
+        return loadZarate(id, month, fetchImpl);
+      },
+    }),
+  ),
   {
     id: 'florencio-varela',
     city: 'Florencio Varela',
