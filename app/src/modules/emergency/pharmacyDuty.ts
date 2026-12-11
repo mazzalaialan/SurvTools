@@ -136,14 +136,19 @@ export async function loadDutyToday(country: Country, serverUrl: string | undefi
   }
 }
 
+/** La ciudad de una lista del servidor: «today-la-plata» y «month-la-plata-2026-12» → «la-plata» (el id del calendario de la app). */
+const cityId = (id: string) => id.replace(/^today-/, '').replace(/^month-(.+)-\d{4}-\d{2}$/, '$1');
+
 /**
- * Los calendarios de la app más las listas «solo hoy» del servidor. Cuando una ciudad tiene las dos (La Plata: el ciclo del PDF mensual
- * y la lista del día con nombre, teléfono y coordenadas), mientras la lista del día está vigente se usa solo ella; sin conexión o pasado
- * su turno vuelve el calendario.
+ * Los calendarios de la app más las listas del servidor («solo hoy» y calendarios del mes). Cuando una ciudad tiene varias, mientras rige
+ * la más precisa se usa solo ella: primero la lista del día (nombre, teléfono y coordenadas), después el calendario del mes que bajó el
+ * servidor (La Plata: el PDF del mes) y por último el calendario que trae la app; sin conexión o pasado su turno vuelve el siguiente.
  */
 export function mergeDuty(calendar: DutyScheme[], today: DutyScheme[], now: Date): DutyScheme[] {
-  const live = new Set(today.filter((s) => dutyNow(s, now)).map((s) => s.id.replace(/^today-/, '')));
-  return [...calendar.filter((s) => !live.has(s.id)), ...today];
+  const live = today.filter((s) => dutyNow(s, now));
+  const liveAny = new Set(live.map((s) => cityId(s.id)));
+  const liveDay = new Set(live.filter((s) => s.id.startsWith('today-')).map((s) => cityId(s.id)));
+  return [...calendar.filter((s) => !liveAny.has(s.id)), ...today.filter((s) => !(s.id.startsWith('month-') && liveDay.has(cityId(s.id))))];
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

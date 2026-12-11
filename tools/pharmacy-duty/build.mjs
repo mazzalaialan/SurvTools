@@ -1791,6 +1791,22 @@ function lpCrossing(crossings, a, b) {
   return c;
 }
 
+/**
+ * La tabla de cruces que usa el servidor para el calendario del mes de La Plata (server/src/pharmacy/laPlata.ts): `"a+b" → [lon, lat]`,
+ * un punto por cruce (el promedio de `lpCrossing`), sin los que existen en dos lugares. Datos © colaboradores de OpenStreetMap (ODbL).
+ * Se rehace con `node tools/pharmacy-duty/la-plata-cruces.mjs` cuando cambian las calles (rara vez).
+ */
+export function laPlataCrossingTable() {
+  const { crossings } = laPlataStreets();
+  const out = {};
+  for (const k of Object.keys(crossings).sort()) {
+    const [a, b] = k.split('+');
+    const c = lpCrossing(crossings, a, b);
+    if (c) out[k] = [Number(c.lon.toFixed(5)), Number(c.lat.toFixed(5))];
+  }
+  return out;
+}
+
 /** El lugar de una esquina: el cruce, o el medio de la cuadra («E/»). */
 export function lpPlace(crossings, c) {
   if (!c) return null;

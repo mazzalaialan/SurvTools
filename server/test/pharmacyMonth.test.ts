@@ -1,10 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { docText, xlsSheets, xlsxSheets } from '../src/pharmacy/office.ts';
-import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela, parseUshuaia, pdfItems, parseColfaNeuquen, loadUshuaia, ushuaiaFromTranscription } from '../src/pharmacy/month.ts';
+import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela, parseUshuaia, pdfItems, parseColfaNeuquen, loadUshuaia, ushuaiaFromTranscription, loadLaPlata } from '../src/pharmacy/month.ts';
 import type { GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Turnero de Viedma de diciembre de 2026, bajado el 2026-12-11.
@@ -106,11 +107,11 @@ describe('farmacias de turno: calendarios del mes', () => {
       return new Response('', { status: 404 });
     }) as unknown as typeof fetch;
     const trelew = MONTH_SOURCES.find((s) => s.id === 'chubut-trelew')!;
-    const dec = await trelew.load!('2026-12', fetchImpl);
+    const dec = await trelew.load!('2026-12', fetchImpl, { dir: '' });
     assert.equal(Object.keys(dec!.days).length, 31);
     assert.ok(asked.includes('https://farmaceuticoschubut.com.ar/wp-content/uploads/2026/12/DICIEMBRE-2026.doc'));
     // Enero todavía no está publicado.
-    assert.equal(await trelew.load!('2027-01', fetchImpl), null);
+    assert.equal(await trelew.load!('2027-01', fetchImpl, { dir: '' }), null);
   });
 
   it('sin Georef: la farmacia de OSM con la misma calle y número, o la única con el mismo nombre', () => {
@@ -188,6 +189,24 @@ describe('farmacias de turno: calendarios del mes', () => {
     assert.deepEqual(r.days['2026-12-04']!.map((p) => p.name), ['Farmacia Austral', 'Farmacia Andina']);
     assert.ok(Object.values(r.days).flat().every((p) => p.address && p.phone));
     assert.equal(ushuaiaFromTranscription({ month: '2026-12', days: {}, directory: {} }, '2027-01'), null);
+  });
+
+  it('La Plata: las esquinas del PDF del mes, con nombre y teléfono de las listas del día guardadas y ubicadas con los cruces de OSM', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lp-'));
+    mkdirSync(join(dir, 'pharmacy-history', 'la-plata'), { recursive: true });
+    writeFileSync(join(dir, 'pharmacy-history', 'la-plata', '2026-12-10.html.gz'), gzipSync(fx('colfarmalp-turnos-2026-12-10.sample.html')));
+    const fetchImpl = (async () => new Response(new Uint8Array(fx('colfarmalp-lp-2026-12.pdf')))) as unknown as typeof fetch;
+    const r = (await loadLaPlata('2026-12', fetchImpl, dir))!;
+    assert.equal(r.changeHour, 8.5);
+    // Del 1 al 31 (el 1.º de enero del PDF no es de este mes).
+    assert.equal(Object.keys(r.days).length, 31);
+    assert.ok(Object.keys(r.days).every((d) => d.startsWith('2026-12-')));
+    const all = Object.values(r.days).flat();
+    assert.ok(all.some((p) => p.name !== 'Farmacia' && p.phone), 'con nombre de la lista del día');
+    assert.ok(all.filter((p) => p.lat != null).length > all.length * 0.7, 'la mayoría ubicadas');
+    assert.ok(r.days['2026-12-01']!.some((p) => p.address === '7 y 520 bis'));
+    // El mismo PDF pedido como enero: todavía no está.
+    assert.equal(await loadLaPlata('2027-01', fetchImpl, dir), null);
   });
 
   it('Neuquén: el rango de fechas del Colegio, un bloque por día; los teléfonos sin característica la toman de la localidad', () => {

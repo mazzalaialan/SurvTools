@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { getDocumentProxy } from 'unpdf';
 import { docText, xlsSheets, xlsxSheets, type Sheet } from './office.ts';
 import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './today.ts';
+import { LA_PLATA_PDF, laPlataKnown, laPlataMonth, parseLaPlataPdf, type LpItem } from './laPlata.ts';
 
 /**
  * Farmacias de turno de ciudades que publican **el calendario del mes** sin un ciclo fijo (pendiente 22): Río Negro (turnero del Colegio,
@@ -36,7 +37,9 @@ export interface MonthSource {
   /** La página del mes (`month` = AAAA-MM), si se lee con `parse`. */
   url?: (month: string) => string;
   /** En lugar de `url` y `parse`: baja y lee el mes por su cuenta (null si todavía no está publicado). */
-  load?: (month: string, fetchImpl: typeof fetch) => Promise<MonthParsed | null>;
+  load?: (month: string, fetchImpl: typeof fetch, ctx: { dir: string }) => Promise<MonthParsed | null>;
+  /** Las direcciones no son calles con número (La Plata: esquinas): no se buscan en Georef ni en OSM; se usa la ubicación que trae. */
+  noGeocode?: boolean;
   /** Lo que ve la persona (el enlace de la app). */
   page: string;
   /** Lee la página del mes: la hora del cambio de turno (si la dice) y las farmacias de cada fecha. */
@@ -580,6 +583,22 @@ function ushuaiaTranscription(month: string): MonthParsed | null {
   }
 }
 
+/** La Plata (laPlata.ts): el PDF del mes, con la posición de cada texto desde arriba, y los nombres de las listas del día del histórico. */
+export async function loadLaPlata(month: string, fetchImpl: typeof fetch, dir: string): Promise<MonthParsed | null> {
+  const res = await fetchImpl(LA_PLATA_PDF, { headers: UA, signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const pdf = await getDocumentProxy(new Uint8Array(await res.arrayBuffer()));
+  const page = await pdf.getPage(1);
+  const height = page.getViewport({ scale: 1 }).height;
+  const items: LpItem[] = (await page.getTextContent()).items.flatMap((i) =>
+    'str' in i && i.str.trim() ? [{ str: i.str.trim(), x: Number((i.transform[4] as number).toFixed(1)), y: Number((height - (i.transform[5] as number)).toFixed(1)) }] : [],
+  );
+  const parsed = parseLaPlataPdf(items);
+  // El PDF es siempre el mismo archivo: cuando se pide el mes siguiente, todavía es el de este mes (null).
+  const days = parsed && laPlataMonth(parsed, month, laPlataKnown(dir));
+  return days ? { changeHour: 8.5, days } : null;
+}
+
 const USHUAIA_PAGE = 'https://colfartdf.wordpress.com/turneros/';
 /** El PDF del mes de la página de turneros (el nombre cambia: «enero-2027_.pdf», «turnero-diciembre-.pdf»; no las «suplencias»). */
 export async function loadUshuaia(month: string, fetchImpl: typeof fetch): Promise<MonthParsed | null> {
@@ -749,6 +768,18 @@ export const MONTH_SOURCES: MonthSource[] = [
     load: (month, fetchImpl) => loadUshuaia(month, fetchImpl),
   },
   {
+    id: 'la-plata',
+    city: 'La Plata',
+    center: { lat: -34.9214, lon: -57.9545 },
+    radiusKm: 14,
+    province: 'Buenos Aires',
+    department: 'La Plata',
+    source: 'Colegio de Farmacéuticos de La Plata',
+    page: 'https://www.colfarmalp.org.ar/turnos-la-plata/',
+    load: (month, fetchImpl, ctx) => loadLaPlata(month, fetchImpl, ctx.dir),
+    noGeocode: true,
+  },
+  {
     id: 'florencio-varela',
     city: 'Florencio Varela',
     center: { lat: -34.8044, lon: -58.2793 },
@@ -913,7 +944,7 @@ export async function collectMonths(
       }
       try {
         let parsed: MonthParsed | null;
-        if (s.load) parsed = await s.load(month, fetchImpl);
+        if (s.load) parsed = await s.load(month, fetchImpl, { dir });
         else {
           const res = await fetchImpl(s.url!(month), { headers: UA, signal: AbortSignal.timeout(60_000) });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -925,7 +956,7 @@ export async function collectMonths(
         if (!parsed || Object.keys(parsed.days).length < Math.min(7, left)) continue;
         const key = (p: DutyPharmacy) => `${s.id}|${p.address}`;
         const all = [...Object.values(parsed.days).flat(), ...(parsed.allDay ?? [])];
-        const missing = [...new Map(all.filter((p) => p.lat == null && p.address && !(key(p) in cache)).map((p) => [key(p), p])).values()];
+        const missing = s.noGeocode ? [] : [...new Map(all.filter((p) => p.lat == null && p.address && !(key(p) in cache)).map((p) => [key(p), p])).values()];
         if (missing.length) {
           try {
             const found = await geocode(missing.map((p) => ({ address: p.address, department: s.department, province: s.province, ...(s.localidad ? { localidad: s.localidad } : {}) })));
@@ -935,7 +966,7 @@ export async function collectMonths(
           }
         }
         // Lo que Georef no ubicó, con OpenStreetMap (sin guardarlo en la caché: OSM se actualiza).
-        const osm = osmPharmacies ? osmPharmacies(s.center.lat, s.center.lon, (s.radiusKm + 2) * 1000) : [];
+        const osm = osmPharmacies && !s.noGeocode ? osmPharmacies(s.center.lat, s.center.lon, (s.radiusKm + 2) * 1000) : [];
         const place = (p: DutyPharmacy): DutyPharmacy => {
           const g = p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : (cache[key(p)] ?? (osm.length ? osmMatch(p, osm) : null));
           const { lat: _lat, lon: _lon, ...rest } = p;

@@ -342,6 +342,12 @@ describe('farmacias de turno', () => {
     const today: DutyScheme = { ...s, id: 'today-la-plata', today: true, cycle: undefined, exceptions: undefined, days: { '2026-12-17': 1 }, turns: [[{ name: 'Farmacia Uno', address: '7 y 86' }]] };
     expect(mergeDuty(data.schemes, [today], at(2026, 12, 17)).filter((x) => x.city === 'La Plata').map((x) => x.id)).toEqual(['today-la-plata']);
     expect(mergeDuty(data.schemes, [today], at(2026, 12, 18)).filter((x) => x.city === 'La Plata').map((x) => x.id)).toEqual(['la-plata', 'today-la-plata']);
+    // El calendario del mes del servidor reemplaza al de la app; la lista del día, a los dos.
+    const month: DutyScheme = { ...s, id: 'month-la-plata-2026-12', today: false, cycle: undefined, exceptions: undefined, validTo: '2026-12-31', days: { '2026-12-17': 1, '2026-12-18': 1 }, turns: [[{ name: 'Farmacia Dos', address: '7 y 86' }]] };
+    const ids = (d: Date) => mergeDuty(data.schemes, [today, month], d).filter((x) => x.city === 'La Plata' && dutyNow(x, d)).map((x) => x.id);
+    expect(ids(at(2026, 12, 17))).toEqual(['today-la-plata']);
+    expect(ids(at(2026, 12, 18))).toEqual(['month-la-plata-2026-12']);
+    expect(ids(at(2026, 12, 20))).toEqual(['la-plata']);
   });
 
   describe('listas «solo hoy» del servidor', () => {
