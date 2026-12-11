@@ -94,7 +94,8 @@ export function loadDuty(country: Country): Promise<DutyData | null> {
 export const forgetLoadedDuty = (country: Country): void => void loaded.delete(country);
 
 /**
- * Las listas «solo hoy» del servidor (La Plata, Mar del Plata, Berazategui: ciudades sin calendario publicado). Con conexión se piden y se
+ * Las listas «solo hoy» del servidor (La Plata, Mar del Plata, Berazategui, Jujuy: ciudades sin calendario publicado) y los calendarios
+ * del mes que arma el servidor (Río Negro; `today: false`, server/src/pharmacy/month.ts). Con conexión se piden y se
  * guardan; sin conexión (o si el servidor no responde) se usa la última guardada. Cada una trae su único día en `days`, así que `dutyNow`
  * la muestra solo durante ese turno: nunca aparece una lista vieja.
  */
@@ -119,7 +120,7 @@ export async function loadDutyToday(country: Country, serverUrl: string | undefi
     const res = await fetch(`${base}/api/pharmacy/today`, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return readTodayCache();
     const json = (await res.json()) as { schemes?: unknown };
-    const list = Array.isArray(json.schemes) ? json.schemes.filter(isScheme).map((s) => ({ ...s, today: true })) : null;
+    const list = Array.isArray(json.schemes) ? json.schemes.filter(isScheme).map((s) => ({ ...s, today: s.today !== false })) : null;
     if (!list) return readTodayCache();
     // Se suman a las guardadas (otra ciudad puede no tener la de hoy todavía) y se descartan las de días viejos.
     const yesterday = isoOf(new Date(Date.now() - 2 * 86_400_000));

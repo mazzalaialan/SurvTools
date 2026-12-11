@@ -32,7 +32,7 @@ export function PharmacyDuty({ duties, items }: { duties: DutyNow[]; items: Duty
           {t('emergency.duty.title', { city: cities })}
         </h2>
         <p className="hint" style={{ margin: 0 }} data-testid="pharmacy-duty-turn">
-          {many ? t('emergency.duty.turnMany', { until }) : duty.closed ? t('emergency.duty.closed', { until }) : duty.scheme.today ? t('emergency.duty.turnToday', { until }) : t('emergency.duty.turn', { turn: duty.turn, until })}
+          {many ? t('emergency.duty.turnMany', { until }) : duty.closed ? t('emergency.duty.closed', { until }) : duty.scheme.today ? t('emergency.duty.turnToday', { until }) : !duty.scheme.cycle ? t('emergency.duty.turnMonth', { calendar: duty.scheme.calendar, until }) : t('emergency.duty.turn', { turn: duty.turn, until })}
         </p>
       </div>
       {expired && (

@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { GEOREF } from '../address/georef.ts';
 import { localParts } from '../time.ts';
 import { historyPath, JUJUY_PAGE, JUJUY_TOWNS } from './history.ts';
+import { currentMonths } from './month.ts';
 
 /**
  * Farmacias de turno «solo hoy» con conexión (pendiente 22, etapa 4; docs/investigaciones/farmacias-de-turno.md). Hay ciudades cuyo
@@ -238,12 +239,18 @@ export function todayScheme(s: TodaySource, day: string, pharmacies: DutyPharmac
 }
 export type TodayScheme = ReturnType<typeof todayScheme>;
 
-export type GeocodeFn = (items: { address: string; department: string; province?: string }[]) => Promise<({ lat: number; lon: number } | null)[]>;
+export type GeocodeFn = (items: { address: string; department: string; province?: string; localidad?: string }[]) => Promise<({ lat: number; lon: number } | null)[]>;
 
 /** Georef (`POST /direcciones`), por defecto en la provincia de Buenos Aires; puede tardar casi un minuto. */
 export const georefGeocode: GeocodeFn = async (items) => {
   const body = {
-    direcciones: items.map((i) => ({ direccion: i.address.replace(/N[º°]\s*/g, ''), departamento: i.department, provincia: i.province ?? 'Buenos Aires', max: 1 })),
+    direcciones: items.map((i) => ({
+      direccion: i.address.replace(/N[º°]\s*/g, ''),
+      provincia: i.province ?? 'Buenos Aires',
+      // Con la localidad censal no hace falta el departamento (y en Río Negro uno tiene varias ciudades con las mismas calles).
+      ...(i.localidad ? { localidad_censal: i.localidad } : { departamento: i.department }),
+      max: 1,
+    })),
   };
   const res = await fetch(`${GEOREF}/direcciones`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(`georef ${res.status}`);
@@ -333,6 +340,7 @@ export function currentToday(dir: string, now: Date, sources: TodaySource[] = TO
 export function pharmacyTodayRoutes(app: FastifyInstance, dir: string, now: () => Date = () => new Date()): void {
   app.get('/api/pharmacy/today', async (_req, reply) => {
     reply.header('cache-control', 'public, max-age=600');
-    return { schemes: currentToday(dir, now()) };
+    // Más los calendarios del mes (pharmacy/month.ts), que la app usa igual.
+    return { schemes: [...currentToday(dir, now()), ...currentMonths(dir, now())] };
   });
 }

@@ -12,6 +12,7 @@ import { checkObservedRain, createObservedRainStatus } from './rain/noaaWatch.ts
 import { runRainWatch } from './rain/watch.ts';
 import { RADAR_LAG_MS, createRadarStore, radarTick } from './radar/sinarame.ts';
 import { collectDutyHistory, type HistoryAttempts } from './pharmacy/history.ts';
+import { collectMonths } from './pharmacy/month.ts';
 import { prepareToday } from './pharmacy/today.ts';
 import { createRainMapStore, RAIN_MAP_ACTIVE_MS, updateRainMap } from './rain/map.ts';
 import { irObserver, withObservedRain } from './rain/observer.ts';
@@ -735,6 +736,18 @@ async function dutyHistoryTick() {
 }
 const dutyHistoryTimer = config.pharmacyHistory ? setInterval(() => void dutyHistoryTick(), 30 * 60_000) : undefined;
 if (config.pharmacyHistory) setTimeout(() => void dutyHistoryTick(), 120_000);
+// Calendarios del mes (Río Negro…; pharmacy/month.ts): cada 6 horas, y cada fuente se baja una sola vez por día.
+async function dutyMonthTick() {
+  try {
+    const { saved, failed } = await collectMonths(config.dataDir, new Date());
+    if (saved.length) app.log.info({ meses: saved.length }, 'calendarios de farmacias de turno del mes armados');
+    if (failed.length) app.log.warn({ fallidas: failed }, 'calendarios de farmacias de turno del mes: fuentes que fallaron');
+  } catch (err) {
+    app.log.error(err, 'fallaron los calendarios de farmacias de turno del mes');
+  }
+}
+const dutyMonthTimer = config.pharmacyHistory ? setInterval(() => void dutyMonthTick(), 6 * 3_600_000) : undefined;
+if (config.pharmacyHistory) setTimeout(() => void dutyMonthTick(), 180_000);
 setTimeout(() => void hazardTick(), 30_000);
 setTimeout(() => void spaceTick(), 45_000);
 setTimeout(() => void floodTick(), 90_000);
@@ -771,6 +784,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(officialTimer);
     clearInterval(gardenTimer);
     clearInterval(dutyHistoryTimer);
+    clearInterval(dutyMonthTimer);
     clearInterval(outingTimer);
     await app.close();
     db.close();
