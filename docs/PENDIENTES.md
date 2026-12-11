@@ -2,11 +2,10 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-11, 0.167.0)
+## RELEVO (2026-12-11, 0.168.0)
 
-- **Última publicada: 0.167.0** (`c97ca049`, 2026-12-11; servidor desplegado y healthy, APK en la release): capa «Farmacias de turno» del mapa (punto 22), sin conexión (`tools/pharmacy-duty`) y en el servidor («solo hoy» y calendarios del mes, `pharmacy/month.ts`). Detalle en `FUENTES-DE-DATOS.md`.
-- **Producción (2026-12-11):** faltan por la fuente Aluminé, Villa Pehuenia, Chichinales, Dina Huapi, Valcheta y Moreno (HTTP 500); desde la próxima versión los avisa la vigilancia por correo.
-- **Sin publicar (2026-12-11, hay que desplegar el servidor):** del mes en el servidor, con OCR: Ushuaia, La Plata, Zárate, Lima, Santa Fe, Santo Tomé y Formosa capital (con sus 24 h); sin OCR: Santa Rosa y General Pico (La Pampa). Imagen Docker +106 MB (Tesseract, poppler, qpdf). **Vigilancia** (`pharmacy/watch.ts`): correo si un listado queda viejo o un calendario de la app vence pronto. App: farmacias de 24 h en Buscar cercanos y en el mapa. E2E del lote: 234 bien y 1 intermitente (`country-pack`, pasa sola); APK en el Motorola.
+- **Última publicada: 0.168.0** (`e8912c4f`, 2026-12-11; servidor desplegado y healthy con Tesseract/poppler/qpdf, APK en la release): calendarios del mes en el servidor con OCR (Ushuaia, La Plata, Zárate, Lima, Santa Fe, Santo Tomé, Formosa) y sin OCR (Santa Rosa, General Pico); vigilancia por correo (`pharmacy/watch.ts`); farmacias de 24 h en Buscar cercanos y el mapa. En producción armó 9 meses sin fallas; `moreno` sigue con HTTP 500. Aviso de actualización sin mandar (faltan los textos es/en).
+- **Verificar mañana:** que la vigilancia por correo corra (los registros de su primera vuelta) y la advertencia de pesca `dgbyf.gob.ar` (fetch failed).
 - **Farmacias, siguiente:** interior de Formosa (14 localidades, celdas de varios renglones); Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027); La Mendieta (Jujuy) sin farmacias en la fuente.
 - **Farmacias en espera:** Morón, Colegio provincial y Merlo (`pedidos-farmacias.md` §7 a §9); sin enviar: Lanús, Córdoba y 8 provincias (§10 a §12, `pedidos-farmacias-*.json`); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
