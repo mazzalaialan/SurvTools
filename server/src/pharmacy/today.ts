@@ -274,11 +274,26 @@ export type TodayScheme = ReturnType<typeof todayScheme>;
 
 export type GeocodeFn = (items: { address: string; department: string; province?: string; localidad?: string }[]) => Promise<({ lat: number; lon: number } | null)[]>;
 
+/**
+ * La dirección como la entiende Georef: sin «N.°», «Calle» ni «s/n», «- esq. B» → «y B», «A 57 entre B y C» → «A y B» y «A 491 y B» → «A y B» (la esquina más cercana
+ * escrita: en los pueblos de Formosa Georef no tiene la numeración, pero sí las esquinas).
+ */
+export function georefAddress(a: string): string {
+  return a
+    .replace(/N[º°]\s*/g, '')
+    .replace(/\bcalle\s+(?!\d)/gi, '')
+    .replace(/\s+s\/n\b/gi, '')
+    .replace(/\s*-?\s+esq(?:uina)?\.?\s+/gi, ' y ')
+    .replace(/^(.+?)(?:\s+\d+)?\s+(?:entre|e\/)\s+(.+?)\s+y\s+.+$/i, '$1 y $2')
+    .replace(/^(.+?)\s+\d+\s+y\s+/, '$1 y ')
+    .trim();
+}
+
 /** Georef (`POST /direcciones`), por defecto en la provincia de Buenos Aires; puede tardar casi un minuto. */
 export const georefGeocode: GeocodeFn = async (items) => {
   const body = {
     direcciones: items.map((i) => ({
-      direccion: i.address.replace(/N[º°]\s*/g, ''),
+      direccion: georefAddress(i.address),
       provincia: i.province ?? 'Buenos Aires',
       // Con la localidad censal no hace falta el departamento (y en Río Negro uno tiene varias ciudades con las mismas calles).
       ...(i.localidad ? { localidad_censal: i.localidad } : { departamento: i.department }),

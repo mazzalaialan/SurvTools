@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { historyPath } from '../src/pharmacy/history.ts';
-import { currentToday, dutyDateAt, parseBerazategui, parseGualeguaychu, parseJujuy, parseLaPlata, parseMarDelPlata, prepareToday, TODAY_SOURCES, type GeocodeFn } from '../src/pharmacy/today.ts';
+import { currentToday, dutyDateAt, georefAddress, parseBerazategui, parseGualeguaychu, parseJujuy, parseLaPlata, parseMarDelPlata, prepareToday, TODAY_SOURCES, type GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Páginas reales bajadas el 2026-12-10 a la noche (Mar del Plata ya mostraba el turno del 11).
 const fixture = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
@@ -109,5 +109,18 @@ describe('farmacias de turno «solo hoy»', () => {
     // Al otro día, después del cambio de turno, la de ayer ya no se sirve.
     assert.deepEqual(currentToday(dir, new Date('2026-12-11T12:00:00Z')), []);
     assert.equal(TODAY_SOURCES.length, 4 + 16);
+  });
+});
+
+describe('georefAddress (lo que se manda a Georef)', () => {
+  it('deja la esquina cuando Georef no tiene la numeración del pueblo', () => {
+    assert.equal(georefAddress('Av. Mitre Nº 134'), 'Av. Mitre 134');
+    assert.equal(georefAddress('Sarmiento 57 Entre 25 de Mayo y San Martín'), 'Sarmiento y 25 de Mayo');
+    assert.equal(georefAddress('Av. Deggen e/ Salta y Fdo Anaquin'), 'Av. Deggen y Salta');
+    assert.equal(georefAddress('San Martín - esq. Rivadavia'), 'San Martín y Rivadavia');
+    assert.equal(georefAddress('Av. 2 de Abril 491 y Calle Italo Camera'), 'Av. 2 de Abril y Italo Camera');
+    assert.equal(georefAddress('9 de Julio s/n Entre N. Kirchner y Fontana'), '9 de Julio y N. Kirchner');
+    assert.equal(georefAddress('12 de Octubre y Alberdi'), '12 de Octubre y Alberdi');
+    assert.equal(georefAddress('Calle 20 843'), 'Calle 20 843');
   });
 });
