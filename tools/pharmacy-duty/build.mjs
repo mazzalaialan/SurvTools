@@ -1919,20 +1919,28 @@ async function buildLaPlata(file) {
   };
 }
 
+/** La transcripción más nueva de `transcripciones/` con ese prefijo (`<prefijo>-AAAA-MM.json`). */
+function latestTranscription(prefix) {
+  const dir = fileURLToPath(new URL('./transcripciones/', import.meta.url));
+  const files = readdirSync(dir).filter((f) => new RegExp(`^${prefix}-\\d{4}-\\d{2}\\.json$`).test(f)).sort();
+  return join(dir, files.at(-1));
+}
+
 /**
  * Zárate y Lima (partido de Zárate): el Colegio de Farmacéuticos de Zárate publica el cartel del mes en PDF (una imagen por semana, sin
- * texto: https://colfarmazarate.com/TURNOS-ZARATE.pdf y TURNOS-LIMA.pdf). Se transcribió a mano el de diciembre de 2026
- * (`transcripciones/zarate-lima-2026-12.json`, con fuente y fecha). Zárate: 13 grupos de 3 farmacias que rotan de a uno por día, con
- * canjes sueltos (el 20, el 24 y el 26 de diciembre), que van en `exceptions`; Lima: 4 farmacias, de a una por día, sin cortes. De
- * 8:30 a 8:30. Sin teléfonos en el cartel. Sin licencia declarada: se usa con crédito. Investigación: farmacias-relevamiento-ba-2026-12-11.md.
- * Para renovarlo: transcribir el cartel nuevo a otro JSON y pasarlo como archivo (`zarate=transcripciones/…json`).
+ * texto: https://colfarmazarate.com/TURNOS-ZARATE.pdf y TURNOS-LIMA.pdf). Se lee con OCR (`ocr.mjs zarate`: un JSON por mes en
+ * `transcripciones/`, con fuente y fecha, que queda como histórico); teléfonos y direcciones, del directorio del sitio. Zárate: 13 grupos
+ * de 3 farmacias que rotan de a uno por día, con canjes sueltos (el 20, el 24 y el 26 de diciembre de 2026), que van en `exceptions`;
+ * Lima: 4 farmacias, de a una por día, sin cortes. De 8:30 a 8:30. Sin licencia declarada: se usa con crédito. Investigación:
+ * farmacias-relevamiento-ba-2026-12-11.md. Para renovarlo: `node tools/pharmacy-duty/ocr.mjs zarate AAAA-MM` y después `build.mjs zarate lima`.
  */
 const ZARATE = {
   source: 'Colegio de Farmacéuticos de Zárate',
   sourceUrl: 'https://colfarmazarate.com/',
   changeHour: 8.5,
   validTo: '2027-03-31',
-  file: fileURLToPath(new URL('./transcripciones/zarate-lima-2026-12.json', import.meta.url)),
+  // El último mes leído (`ocr.mjs zarate` escribe uno por mes y quedan los anteriores).
+  file: latestTranscription('zarate-lima'),
   zones: [
     { id: 'zarate', key: 'zarate', city: 'Zárate', center: { lat: -34.0957, lon: -59.0243 }, radiusKm: 5, localidad: '06882040', length: 13, pdf: 'https://colfarmazarate.com/TURNOS-ZARATE.pdf' },
     { id: 'lima', key: 'lima', city: 'Lima', center: { lat: -34.0447, lon: -59.1961 }, radiusKm: 3, localidad: '06882030', length: 4, pdf: 'https://colfarmazarate.com/TURNOS-LIMA.pdf' },
@@ -1964,7 +1972,7 @@ async function buildZarate(z, file) {
   const t = JSON.parse(readFileSync(file || ZARATE.file, 'utf8'))[z.key];
   const pharmacy = (n) => {
     if (!t.pharmacies[n]) throw new Error(`${z.city}: «${n}» no está en el directorio de la transcripción`);
-    return { name: `Farmacia ${n}`, address: t.pharmacies[n] };
+    return { name: `Farmacia ${n}`, address: t.pharmacies[n], ...(t.phones?.[n] ? { phone: t.phones[n] } : {}) };
   };
   const seq = t.days.map((names, i) => ({ date: addDays(t.from, i), list: names.map(pharmacy) }));
   const today = new Date().toISOString().slice(0, 10);
@@ -2021,7 +2029,7 @@ const SANTA_FE = {
   document: 'https://colfarsfe.org.ar/wp-content/uploads/2026/12/Afiche-de-Turnos-Diciembre-2026.pdf',
   changeHour: 8,
   validTo: '2027-03-31',
-  file: fileURLToPath(new URL('./transcripciones/santa-fe-2026-12.json', import.meta.url)),
+  file: latestTranscription('santa-fe'),
   zones: [
     { id: 'santa-fe', city: 'Santa Fe', center: { lat: -31.6333, lon: -60.7 }, radiusKm: 8, localidad: '82063170', length: 12 },
     { id: 'santo-tome', city: 'Santo Tomé', center: { lat: -31.663, lon: -60.7618 }, radiusKm: 4, localidad: '82063180', length: 9 },
