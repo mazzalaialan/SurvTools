@@ -66,7 +66,7 @@ export function parseStations(json: unknown, now = Date.now()): { station: HfSta
     if (lat < BOX.latMin || lat > BOX.latMax || lon < BOX.lonMin || lon > BOX.lonMax || now - at > HF_FRESH_MS) continue;
     // Una foF2 fuera de lo físico (el autoscaling a veces lee un eco) no se guarda.
     if (fof2 > 25 || mufd > 80 || mufd < fof2) continue;
-    out.push({ station: { code: s.code, name: s.name ?? s.code, lat, lon }, reading: { code: s.code, at, fof2, mufd } });
+    out.push({ station: { code: s.code, name: (s.name ?? s.code).replace(s.code, '').trim() || s.code, lat, lon }, reading: { code: s.code, at, fof2, mufd } });
   }
   return out;
 }

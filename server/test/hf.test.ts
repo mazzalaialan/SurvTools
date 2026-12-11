@@ -19,6 +19,8 @@ describe('propagación de HF (ionosondas y D-RAP)', () => {
     assert.equal(rows.length, 5, codes.join());
     const bb = rows.find((r) => r.station.code === 'BBJ3R')!;
     assert.equal(bb.station.lon, -62.3);
+    // KC2G le pega el código al nombre de Tucumán («Tucuman, Argentina TUJ2O»).
+    assert.equal(rows.find((r) => r.station.code === 'TUJ2O')!.station.name, 'Tucuman, Argentina');
     assert.equal(bb.reading.fof2, 10.8);
     assert.equal(bb.reading.mufd, 35.3);
     assert.equal(bb.reading.at, Date.parse('2026-12-11T19:50:00Z'));
