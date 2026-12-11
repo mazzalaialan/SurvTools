@@ -96,11 +96,11 @@ export const nativeBackend: NotificationBackend = {
 };
 
 /**
- * Pantalla que abre un aviso de FCM al tocarlo, según el tipo que viaja en el mensaje (lo demás va a la lista de avisos). Lluvia y rayos
- * abren Clima, como en la PWA: en la lista de avisos del inventario no aparecen.
+ * Pantalla que abre un aviso de FCM al tocarlo. El aviso solo dice «Tenés avisos nuevos» (el texto no viaja por Google), así que abre
+ * «Avisos recibidos», que trae el detalle de nuestro servidor y lleva a la pantalla de cada uno. La prueba no se guarda: va a Ajustes.
  */
 export function routeForPush(data: { type?: string } | undefined): string {
-  return data?.type === 'rain' || data?.type === 'lightning' ? '#/weather/forecast' : '#/inventory/alerts';
+  return data?.type === 'test' ? '#/settings' : '#/notifications';
 }
 
 const open = (url: string) => {

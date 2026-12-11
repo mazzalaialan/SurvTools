@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OfficialWeatherNotice } from '@/ui/OfficialWeatherNotice';
 import { Collapsible } from '@/ui/Collapsible';
-import { Bell, BellOff, Send } from 'lucide-react';
+import { Bell, BellOff, Inbox, Send } from 'lucide-react';
 import {
   ServerError,
   disableNotifications,
@@ -123,6 +123,11 @@ export function NotificationsSection({ showServer = false }: { showServer?: bool
             <button className="btn" type="button" disabled={busy} onClick={() => void run(async () => setTestSent(await sendTestNotification()))}>
               <Send size={18} /> {t('notifications.test')}
             </button>
+            {state?.push && (
+              <a className="btn" href="#/notifications">
+                <Inbox size={18} /> {t('notifications.received.title')}
+              </a>
+            )}
           </div>
         </>
       ) : (

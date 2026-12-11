@@ -2441,6 +2441,14 @@
     "pushPending": "A server is configured but this device isn't registered. Turn notifications off and on again.",
     "localOnly": "No server: approximate daily check (Chrome only does it if the app is installed and used often).",
     "inAppOnly": "On this device, alerts only show up when you open the app.",
+    "received": {
+      "title": "Received alerts",
+      "intro": "What the server sent you in the last 7 days. Tap one to open its screen.",
+      "loading": "Loading…",
+      "error": "Could not reach the server. Try again when you are online.",
+      "noServer": "Server notifications are not turned on on this device.",
+      "empty": "No alerts arrived in the last 7 days."
+    },
     "error": {
       "insecure": "The address must start with https:// (with http your device code would travel unencrypted). http is only accepted on your own machine or local network.",
       "unreachable": "Couldn't reach the server. Check the address and your connection.",

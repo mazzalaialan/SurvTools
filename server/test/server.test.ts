@@ -8,6 +8,7 @@ import type { PushPayload, PushSender, PushSubscriptionJson } from '../src/push.
 import { runScheduler } from '../src/scheduler.ts';
 import { generateCode, normalizeCode } from '../src/routes/transfers.ts';
 import { announce, parseAnnouncement } from '../src/announce.ts';
+import { logPush } from '../src/pushLog.ts';
 
 class FakePush implements PushSender {
   publicKey = 'test-public-key';
@@ -55,6 +56,21 @@ describe('servidor', () => {
   it('health expone la clave pública VAPID', async () => {
     const res = await app.inject('/api/health');
     assert.equal(res.json().vapidPublicKey, 'test-public-key');
+  });
+
+  it('«Avisos recibidos»: devuelve los avisos de los últimos 7 días del dispositivo y los borra con la cuenta', async () => {
+    const { deviceId, token } = await register();
+    const now = Date.now();
+    logPush(db, subscription, { type: 'test' }, now); // la prueba no se guarda
+    logPush(db, subscription, { type: 'alerts', alerts: [] }, now - 8 * 86_400_000); // vencido
+    logPush(db, subscription, { type: 'lightning' } as never, now - 1000);
+    logPush(db, { ...subscription, endpoint: 'https://push.example.com/otro' }, { type: 'rain' } as never, now);
+    const url = `/api/devices/${deviceId}/notifications`;
+    assert.equal((await app.inject({ url, headers: { authorization: 'Bearer otro' } })).statusCode, 401);
+    const res = await app.inject({ url, headers: { authorization: `Bearer ${token}` } });
+    assert.deepEqual(res.json().notifications.map((n: { payload: { type: string } }) => n.payload.type), ['lightning']);
+    await app.inject({ method: 'DELETE', url: `/api/devices/${deviceId}`, headers: { authorization: `Bearer ${token}` } });
+    assert.equal((db.prepare("SELECT count(*) AS n FROM push_log WHERE target = ?").get(subscription.endpoint) as { n: number }).n, 0);
   });
 
   it('rechaza zonas horarias inválidas', async () => {

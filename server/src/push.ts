@@ -1,6 +1,7 @@
 import webpush from 'web-push';
 import { getSetting, setSetting, type Db } from './db.ts';
 import type { FcmSender, FcmTarget } from './fcm.ts';
+import { logPush } from './pushLog.ts';
 
 export interface PushSubscriptionJson {
   endpoint: string;
@@ -209,12 +210,15 @@ export function createPushSender(db: Db, subject: string, fcm: FcmSender | null 
       if (isFcmTarget(subscription)) {
         // Un dispositivo nativo sin FCM configurado (se quitó la cuenta): es un error de configuración, no un token vencido; no se borra el dispositivo.
         if (!fcm) throw new Error('fcm-not-configured');
-        return fcm.send(subscription, payload, urgencyOf(payload));
+        const delivered = await fcm.send(subscription, payload, urgencyOf(payload));
+        if (delivered) logPush(db, subscription, payload);
+        return delivered;
       }
       try {
         // El contenido viaja cifrado de punta a punta (RFC 8291): el servicio push no lo puede leer.
         // Lo urgente con prioridad alta: si no, Android puede demorarlo mientras el celular está en reposo.
         await webpush.sendNotification(subscription, JSON.stringify(payload), { vapidDetails: details, TTL: 24 * 3600, urgency: urgencyOf(payload) });
+        logPush(db, subscription, payload);
         return true;
       } catch (err) {
         const status = (err as { statusCode?: number }).statusCode;

@@ -2441,6 +2441,14 @@
     "pushPending": "Hay un servidor configurado pero este dispositivo no está registrado. Desactivá y volvé a activar.",
     "localOnly": "Sin servidor: aviso diario aproximado (Chrome lo hace solo si la app está instalada y la usás seguido).",
     "inAppOnly": "En este dispositivo las alertas solo se ven al abrir la app.",
+    "received": {
+      "title": "Avisos recibidos",
+      "intro": "Lo que te mandó el servidor en los últimos 7 días. Tocá uno para abrir su pantalla.",
+      "loading": "Cargando…",
+      "error": "No se pudo consultar al servidor. Probá de nuevo con conexión.",
+      "noServer": "Las notificaciones del servidor no están activadas en este dispositivo.",
+      "empty": "No llegó ningún aviso en los últimos 7 días."
+    },
     "error": {
       "insecure": "La dirección tiene que empezar con https:// (con http el código de tu dispositivo viajaría sin cifrar). Solo se acepta http en tu propia máquina o red local.",
       "unreachable": "No se pudo conectar con el servidor. Revisá la dirección y la conexión.",

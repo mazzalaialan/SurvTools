@@ -285,6 +285,8 @@ Si una fuente externa falla 3 veces seguidas durante al menos 30 minutos (`MONIT
 
 **Monitoreo externo** (2026-12-11, `.github/workflows/monitor.yml`): estos avisos salen de la misma máquina, así que si se corta la luz, internet o Docker no avisa nadie. Cada 15 minutos GitHub Actions consulta `/api/health` desde afuera (tres intentos, para que un despliegue no avise) y, si no responde `ok`, el workflow falla y GitHub manda su aviso por correo a quien editó el cron por última vez (Settings → Notifications → Actions). Se prueba a mano desde la pestaña Actions → «Monitoreo del servidor» → Run workflow.
 
+**Avisos recibidos** (2026-12-11, `server/src/pushLog.ts`): cada aviso entregado (salvo la prueba) se guarda 7 días en `push_log`, por suscripción (token de FCM o endpoint del Web Push), y `GET /api/devices/:id/notifications` (con el token del dispositivo) devuelve los últimos 50. Es para la pantalla «Avisos recibidos» de la app: en la APK el aviso de FCM no lleva texto (Google lo vería) y tocarlo abre esa lista. Se borra con «Eliminar mi cuenta».
+
 ## Avisos de actualizaciones importantes
 
 No salen solos con cada versión: se mandan a mano, solo cuando una versión trae algo importante. Llegan a los dispositivos con notificaciones que no apagaron **Ajustes → Notificaciones → "Avisarme de actualizaciones importantes de la app"** (viene prendido). Al tocarlo se abre la app, que baja la versión nueva. Cada versión se anuncia una sola vez: el servidor anota cuáles ya mandó (tabla `announcements`).

@@ -21,17 +21,17 @@ describe('migraciones', () => {
     }
   });
 
-  it('una base de la versión anterior (sin la tabla de crecidas de GloFAS) suma la tabla sin tocar lo demás', () => {
+  it('una base de la versión anterior (sin el registro de avisos) suma la tabla sin tocar lo demás', () => {
     const dir = mkdtempSync(join(tmpdir(), 'mig-'));
     try {
       const db = openDb(dir);
       const latest = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
       db.prepare("INSERT INTO settings (key, value) VALUES ('antes', 'sigue')").run();
-      db.exec(`DROP TABLE flood_points; PRAGMA user_version = ${latest - 1};`);
+      db.exec(`DROP TABLE push_log; PRAGMA user_version = ${latest - 1};`);
       db.close();
       const again = openDb(dir);
+      assert.ok(again.prepare("SELECT name FROM sqlite_master WHERE name = 'push_log'").get());
       assert.ok(again.prepare("SELECT name FROM sqlite_master WHERE name = 'flood_points'").get());
-      assert.ok(again.prepare("SELECT name FROM sqlite_master WHERE name = 'farm_places'").get());
       assert.equal((again.prepare("SELECT value FROM settings WHERE key = 'antes'").get() as { value: string }).value, 'sigue');
       again.close();
     } finally {

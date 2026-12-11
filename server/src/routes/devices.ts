@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { recentPushes } from '../pushLog.ts';
 import { deleteDevice } from '../deleteDevice.ts';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { Db } from '../db.ts';
@@ -610,6 +611,13 @@ export function deviceRoutes(app: FastifyInstance, db: Db, push: PushSender, lim
     if (!authorize(req)) return reply.code(401).send({ error: 'unauthorized' });
     deleteDevice(db, req.params.id);
     return reply.code(204).send();
+  });
+
+  // «Avisos recibidos» de la app: en la APK el aviso llega sin texto y el detalle se lee acá (pushLog.ts).
+  app.get<{ Params: { id: string } }>('/api/devices/:id/notifications', async (req, reply) => {
+    if (!authorize(req)) return reply.code(401).send({ error: 'unauthorized' });
+    const row = db.prepare('SELECT subscription FROM devices WHERE id = ?').get(req.params.id) as { subscription: string };
+    return reply.header('cache-control', 'no-store').send({ notifications: recentPushes(db, JSON.parse(row.subscription) as PushTarget) });
   });
 
   app.post<{ Params: { id: string } }>('/api/devices/:id/test', async (req, reply) => {

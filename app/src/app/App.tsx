@@ -171,6 +171,7 @@ const GardenPage = page(() => import('@/modules/garden/GardenPage').then((m) => 
 const SettingsPage = page(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const AboutPage = page(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 const LicensesPage = page(() => import('./pages/LicensesPage').then((m) => ({ default: m.LicensesPage })));
+const ReceivedNotificationsPage = page(() => import('./pages/ReceivedNotificationsPage').then((m) => ({ default: m.ReceivedNotificationsPage })));
 
 // MapLibre pesa ~1 MB: se carga recién al abrir los mapas (igual queda guardado para usarlo sin conexión).
 const MapsPage = page(() => import('@/modules/maps/MapsPage').then((m) => ({ default: m.MapsPage })));
@@ -341,6 +342,7 @@ const router = createHashRouter([
       { path: '/settings', element: <SettingsPage /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/about/licenses', element: <LicensesPage /> },
+      { path: '/notifications', element: <ReceivedNotificationsPage /> },
       // Una dirección que no existe (un enlace viejo o mal escrito) vuelve al Inicio: sin esto aparece la pantalla de error por defecto del router, en inglés.
       { path: '*', element: <Navigate to="/" replace /> },
     ],

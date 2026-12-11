@@ -84,12 +84,11 @@ describe('notificaciones en la app nativa', () => {
     expect(local.removeDeliveredNotifications).toHaveBeenCalledWith({ notifications: [delivered] });
   });
 
-  it('al tocar un aviso de FCM se abre la pantalla según el tipo; lo desconocido va a la lista de avisos', () => {
-    expect(routeForPush({ type: 'rain' })).toBe('#/weather/forecast');
-    expect(routeForPush({ type: 'lightning' })).toBe('#/weather/forecast');
-    expect(routeForPush({ type: 'alerts' })).toBe('#/inventory/alerts');
-    expect(routeForPush({ type: 'algo-nuevo' })).toBe('#/inventory/alerts');
-    expect(routeForPush(undefined)).toBe('#/inventory/alerts');
+  it('al tocar un aviso de FCM se abre «Avisos recibidos» (la prueba, Ajustes)', () => {
+    expect(routeForPush({ type: 'rain' })).toBe('#/notifications');
+    expect(routeForPush({ type: 'alerts' })).toBe('#/notifications');
+    expect(routeForPush(undefined)).toBe('#/notifications');
+    expect(routeForPush({ type: 'test' })).toBe('#/settings');
   });
 
   it('desregistrar el push no falla aunque el plugin falle', async () => {
@@ -109,7 +108,7 @@ describe('notificaciones en la app nativa', () => {
     const n = (local.schedule.mock.calls[0] as unknown as [{ notifications: { id: number; title: string; body: string; extra: { url: string } }[] }])[0].notifications[0]!;
     expect(n.title).toBe('VikArg');
     expect(n.body).toBe('Tenés avisos nuevos');
-    expect(n.extra.url).toBe('#/weather/forecast');
+    expect(n.extra.url).toBe('#/notifications');
     expect(n.id).toBe(idForTag('vikarg-alerts'));
     local.schedule.mockClear();
     listeners.get('pushNotificationReceived')!({ data: { type: 'test' } });

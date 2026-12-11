@@ -181,6 +181,15 @@ const MIGRATIONS = [
      q20 REAL,
      checked_at INTEGER NOT NULL
    );`,
+  // Avisos mandados a cada suscripción en los últimos 7 días (pushLog.ts): en la APK el aviso de FCM no lleva el texto (Google lo vería), y la
+  // app lo consulta acá para mostrar «Avisos recibidos». `target` es el token de FCM o el endpoint del Web Push.
+  `CREATE TABLE IF NOT EXISTS push_log (
+     id INTEGER PRIMARY KEY,
+     target TEXT NOT NULL,
+     sent_at INTEGER NOT NULL,
+     payload TEXT NOT NULL
+   );
+   CREATE INDEX IF NOT EXISTS push_log_target ON push_log (target, sent_at);`,
 ];
 
 export type Db = DatabaseSync;
