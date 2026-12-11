@@ -40,7 +40,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
-5. **Geología de Chile:** etapa 1 hecha (sin publicar): la base es ahora el 1:1.000.000 oficial de SERNAGEOMIN (con nombre de unidad, edad y tipo de roca). Etapa 2, a decidir: las 103 hojas 1:100.000/1:250.000 del catálogo (4,1 GB, casi todas del norte). Falta mandar los pedidos de datos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
+5. **Geología de Chile:** etapa 1 hecha (sin publicar): la base es ahora el 1:1.000.000 oficial de SERNAGEOMIN (con nombre de unidad, edad y tipo de roca). Etapa 2 (pedida): las 103 hojas 1:100.000/1:250.000 ya bajadas en `~/vikarg-fishing-work/geologia/cl-hojas/` (4,1 GB; 96 en `.gdb`, 6 shp+`.mdb`): falta GDAL para leerlas. Falta mandar los pedidos de datos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
 6. **Huerta:** confirmar con INTA/ProHuerta datos sin fuente (36 plagas, polilla de la papa, calorías de 9 cultivos, norma de la langosta).
 7. **Refugios y Anclajes en nieve:** que un guía argentino revise los números marcados «sin confirmar».
 9. **Datos sueltos:** temperaturas límite de burro, mula, pato, ganso, pavo, llama y alpaca; caza de Mendoza y Formosa; zonas de Tucumán sin ubicar; fotos de frutos comestibles.
