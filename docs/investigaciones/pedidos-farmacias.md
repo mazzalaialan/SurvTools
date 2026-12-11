@@ -202,3 +202,23 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 > 3. Cómo enterarnos de los cambios, y su conformidad para mostrarlo en la app con crédito visible a la Filial, o las condiciones que prefieran.
 >
 > [cierre]
+
+## 11. Colegio de Farmacéuticos de la Provincia de Córdoba
+
+**Contexto (2026-12-11):** Córdoba no tiene turnos ni farmacias de 24 horas publicados: el sitio del Colegio (https://www.colfacor.org.ar/) no tiene ninguna página de turnos y los municipios de Córdoba, Río Cuarto y Villa María tampoco (`farmacias-relevamiento-provincias-2026-12-11.md`). Un agregador privado dice usar el «cronograma oficial» del Colegio, pero no publica el origen: no se usa. En OpenStreetMap, de 264 farmacias de Córdoba capital solo una tiene horario 24/7.
+**Canal:** presidencia@colfacor.org.ar (casilla institucional de Presidencia, Secretaría y Consejo Ejecutivo, en https://www.colfacor.org.ar/institucional_contactos.php, consultado el 2026-12-11; sede: Corro 146, Córdoba; tel. 0351 424-9511, int. 251). Se usa la casilla institucional, no las personales del listado.
+**Sin enviar.** Borrador para Gmail: `node tools/mail/drafts.mjs ~/vikarg/deploy/.env docs/investigaciones/pedidos-farmacias-cordoba.json` (lo corre el dueño).
+**Asunto:** Turnos y farmacias de 24 horas de Córdoba para una app gratuita sin conexión
+
+> Estimados/as del Colegio:
+>
+> [texto común]
+>
+> En la sección de servicios cercanos mostramos las farmacias de turno y las abiertas las 24 horas, también sin conexión: el teléfono calcula el turno del día con el calendario de cada localidad, como ya hacemos en Rosario, Santa Fe, La Plata, Mar del Plata, Tucumán y otras ciudades, siempre con crédito al Colegio que lo publica. Para la provincia de Córdoba no encontramos los turnos publicados en el sitio del Colegio ni en los de los municipios de Córdoba, Río Cuarto y Villa María. Les pedimos:
+>
+> 1. El cronograma de turnos de la ciudad de Córdoba (y, si lo tienen, de Río Cuarto, Villa María, Villa Carlos Paz y las demás localidades): qué farmacias están de turno cada día o qué farmacias forman cada grupo y en qué orden rotan, con dirección y teléfono, y el horario del turno. Nos sirve en el formato que ya tengan (planilla, PDF o el listado del mes).
+> 2. La lista de farmacias que atienden las 24 horas todos los días, con dirección y teléfono.
+> 3. Si lo publican en algún lugar con fecha (una página web, un PDF mensual, un archivo de datos), la dirección, así la app lo toma de ahí cada mes y no tienen que mandárnoslo.
+> 4. Cómo enterarnos de los cambios, y su conformidad para mostrarlo en la app con crédito visible al Colegio, o las condiciones que prefieran.
+>
+> [cierre]
