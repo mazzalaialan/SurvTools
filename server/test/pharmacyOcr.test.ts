@@ -5,11 +5,21 @@ import { dateDays, lev } from '../src/pharmacy/ocr.ts';
 import { afficheDays, afficheLine, afficheUrl, knownAffiche, loadSantaFe, parseAfficheLines } from '../src/pharmacy/santaFe.ts';
 import { matchCell, ushuaiaGrid } from '../src/pharmacy/ushuaiaOcr.ts';
 import { loadUshuaia } from '../src/pharmacy/month.ts';
+import { formosaAddress, formosaLinks, formosaMonth, formosaName, formosaPhone, loadFormosa, parseFormosaPage, type FormosaWeek } from '../src/pharmacy/formosa.ts';
+import type { OcrWord } from '../src/pharmacy/ocr.ts';
 import { loadZarate, matchName, parseZarateCard, parseZarateDirectory, pickAddress } from '../src/pharmacy/zarate.ts';
 
-/** Un PDF de una página sin texto, como un escaneo. */
-const blankPdf = () => {
-  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 1000] >>'];
+/** Un PDF de una página sin texto, como un escaneo; con `text`, ese renglón como texto. */
+const blankPdf = (text?: string) => {
+  const stream = text ? `BT /F1 12 Tf 50 900 Td (${text}) Tj ET` : '';
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    text
+      ? '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 1000] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>'
+      : '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 1000] >>',
+    ...(text ? [`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'] : []),
+  ];
   let body = '%PDF-1.4\n';
   const offs: number[] = [];
   objs.forEach((o, i) => {
@@ -128,5 +138,69 @@ describe('farmacias de turno: carteles en imagen (OCR)', () => {
     // Si el OCR no puede, queda la transcripción a mano del mes (diciembre de 2026 la tiene).
     const t = (await loadUshuaia('2026-12', fetchImpl, undefined, async () => null))!;
     assert.equal(Object.keys(t.days).length, 31);
+  });
+});
+
+describe('Formosa capital (Ministerio de Desarrollo Humano, PDF con OCR)', () => {
+  // Lo que leyó Tesseract en las 4 páginas de diciembre de 2026 (palabras con su caja, a 200 ppp).
+  const PAGES = JSON.parse(fx('formosa-capital-2026-12.words.json').toString('utf8')) as OcrWord[][];
+  const PAGE = '<h2 class="title">Farmacias de Turnos de Diciembre</h2><a href="https://archivos.formosa.gob.ar/media/uploads/archivo_turnos/archivo_turnos_aaa1.pdf">x</a><a href="https://archivos.formosa.gob.ar/media/uploads/archivo_turnos/archivo_turnos_bbb2.pdf">x</a>';
+
+  it('lee cada semana: los días, tres farmacias por día y las de 24 horas del pie', () => {
+    const weeks = PAGES.map((p) => parseFormosaPage(p)).filter((w): w is FormosaWeek => !!w);
+    assert.deepEqual(
+      weeks.map((w) => [w.from, w.to, w.rows.length]),
+      [[1, 8, 24], [9, 16, 24], [17, 24, 24], [25, 31, 21]],
+    );
+    const m = formosaMonth(weeks, '2026-12');
+    assert.equal(Object.keys(m.days).length, 31);
+    assert.deepEqual(m.days['2026-12-01']!.map((p) => p.name), ['Farmacia Pasteur', 'Farmacia San Marco', 'Farmacia Argentina']);
+    assert.deepEqual(m.days['2026-12-06']!.map((p) => [p.name, p.address]), [
+      ['Farmacia La Nueva Estrella', 'Av. Juan Domingo Perón 1297 Esquina Puchini'],
+      ['Farmacia Nueva Recalde', 'Av. Gutnisky 4605 y Fray M. Esquiú'],
+      ['Farmacia Galeno', 'Fotheringham 2745'],
+    ]);
+    // «4473937» (mal leído dos veces) pierde contra «4473932» (cuatro); «906» pierde contra «806».
+    assert.equal(m.days['2026-12-04']![0]!.phone, '0370 4473932');
+    assert.deepEqual(m.allDay, [
+      { name: 'Farmacia San Luis', address: 'Mariano Moreno 602' },
+      { name: 'Farmacia Farmacity', address: 'Mariano Moreno 806 esq. 25 de Mayo' },
+    ]);
+  });
+
+  it('una semana con filas de menos o un día salteado no se usa', () => {
+    const weeks = PAGES.map((p) => parseFormosaPage(p)).filter((w): w is FormosaWeek => !!w);
+    assert.throws(() => formosaMonth([{ ...weeks[0]!, rows: weeks[0]!.rows.slice(1) }, ...weeks.slice(1)], '2026-12'), /24/);
+    assert.throws(() => formosaMonth([weeks[0]!, ...weeks.slice(2)], '2026-12'), /no sigue/);
+  });
+
+  it('limpia nombres, direcciones y teléfonos leídos por el OCR', () => {
+    assert.equal(formosaName('MORENO S.C.S ANEXO |'), 'Farmacia Moreno S.C.S Anexo I');
+    assert.equal(formosaName('SAN LUIS IIl'), 'Farmacia San Luis III');
+    assert.equal(formosaName('SANTÍSIMA TRINIDAD —'), 'Farmacia Santísima Trinidad');
+    assert.equal(formosaAddress('AV. GONZÁLEZ LELONG N.* 714'), 'Av. González Lelong 714');
+    assert.equal(formosaAddress('— B SIMÓN BOLÍVAR - AVENIDA ESTER ELÍAS DE CÁNEPA 1846'), 'B° Simón Bolívar - Avenida Ester Elías de Cánepa 1846');
+    assert.equal(formosaAddress('AV. JUAN B CABRAL N.* 190'), 'Av. Juan B Cabral 190');
+    assert.equal(formosaPhone('Tel: 4456889'), '0370 4456889');
+    assert.equal(formosaPhone('370-4310604 | 370-4430436'), '370 4310604');
+    assert.equal(formosaPhone('3704-392357 - 3704-376595'), '3704 392357');
+    assert.equal(formosaPhone(''), '');
+  });
+
+  it('busca el PDF de la capital del mes en la página; otro mes, null', async () => {
+    assert.deepEqual(formosaLinks(PAGE).month, 12);
+    assert.equal(formosaLinks(PAGE).pdfs.length, 2);
+    const fetchImpl = (async (u: string) =>
+      new Response(u.endsWith('aaa1.pdf') ? blankPdf('TURNOS DE FARMACIAS INTERIOR PROVINCIAL DICIEMBRE 2026') : u.endsWith('bbb2.pdf') ? blankPdf('TURNOS DE FARMACIAS FORMOSA CAPITAL DICIEMBRE 2026') : new TextEncoder().encode(PAGE))) as unknown as typeof fetch;
+    let read = 0;
+    const r = (await loadFormosa('2026-12', fetchImpl, async () => {
+      read++;
+      return PAGES;
+    }))!;
+    assert.equal(read, 1);
+    assert.equal(r.changeHour, 8.5);
+    assert.equal(Object.keys(r.days).length, 31);
+    assert.equal(r.allDay.length, 2);
+    assert.equal(await loadFormosa('2027-01', fetchImpl, async () => PAGES), null);
   });
 });

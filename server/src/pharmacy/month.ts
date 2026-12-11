@@ -6,6 +6,7 @@ import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './
 import { ocrAvailable } from './ocr.ts';
 import { loadZarate } from './zarate.ts';
 import { loadSantaFe } from './santaFe.ts';
+import { FORMOSA_PAGE, loadFormosa } from './formosa.ts';
 import { ocrUshuaia } from './ushuaiaOcr.ts';
 import { LA_PLATA_PDF, laPlataKnown, laPlataMonth, parseLaPlataPdf, type LpItem } from './laPlata.ts';
 
@@ -918,6 +919,22 @@ export const MONTH_SOURCES: MonthSource[] = [
     },
   },
   chubut('comodoro', 'Comodoro Rivadavia', /\(comodoro/, [-45.8606, -67.4966], 12, 'Escalante', '26021030', (b, m) => ({ changeHour: 9, ...parseComodoro(sheetsOf(b), m) })),
+  {
+    id: 'formosa',
+    city: 'Formosa',
+    center: { lat: -26.1852, lon: -58.1744 },
+    radiusKm: 8,
+    province: 'Formosa',
+    department: 'Formosa',
+    localidad: '34014020',
+    source: 'Ministerio de Desarrollo Humano de Formosa',
+    page: FORMOSA_PAGE,
+    // El PDF del mes tiene nombres y direcciones dibujados: OCR (formosa.ts). Trae también las abiertas las 24 horas.
+    load: async (month, fetchImpl) => {
+      if (!(await ocrAvailable())) throw new Error('falta Tesseract o pdftoppm para el OCR');
+      return loadFormosa(month, fetchImpl);
+    },
+  },
 ];
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
