@@ -1582,6 +1582,342 @@ async function buildChubut(z, file) {
   };
 }
 
+/**
+ * La Plata: el Colegio de Farmacéuticos de La Plata publica cada mes un PDF con texto que se pisa (`lp.pdf`): dos mitades de 16 días
+ * (1 a 16 y 17 a 31, más el 1.º del mes siguiente), cada día con una letra de grupo (A a P) y 4 columnas (zonas) de 4 a 6 farmacias, de
+ * 8:30 a 8:30. **Solo trae la esquina** («7 Y 86», «44 E/ 201 Y 202», «DG.73 Y 34»): ni nombre, ni teléfono, ni coordenadas.
+ * - El ciclo es de 16 días, pero entre una vuelta y la siguiente cambian 2 o 3 farmacias por grupo: los grupos salen de la segunda mitad
+ *   (la vuelta más nueva) y los días de la primera que todavía no pasaron y difieren van en `exceptions`.
+ * - Las esquinas se ubican con las calles de OpenStreetMap (extracto local de Argentina, `OSM_PBF`; hace falta `osmium`): el cruce de las
+ *   dos calles, o el medio de la cuadra para «E/». Georef no ubica esquinas. Se descartan las calles de Berisso, Ensenada, Berazategui y
+ *   Florencio Varela, que también tienen calles numeradas.
+ * - Nombre, teléfono y ubicación exacta salen de la lista del día del Colegio (`/turnos-la-plata/`, que el servidor guarda a diario) cuando
+ *   la esquina coincide; sin eso, la farmacia figura como «Farmacia» con la esquina.
+ * Sin licencia declarada: se usa con crédito. `robots.txt` solo cierra /wp-admin/. Investigación: farmacias-relevamiento-ba-2026-12-11.md §1.2.
+ */
+const LA_PLATA = {
+  id: 'la-plata',
+  city: 'La Plata',
+  center: { lat: -34.9214, lon: -57.9545 },
+  radiusKm: 14,
+  pdf: 'https://www.colfarmalp.org.ar/wp-content/uploads/turnos/lp.pdf',
+  today: 'https://www.colfarmalp.org.ar/turnos-la-plata/',
+  source: 'Colegio de Farmacéuticos de La Plata',
+  sourceUrl: 'https://www.colfarmalp.org.ar/turnos-la-plata/',
+  changeHour: 8.5,
+  bbox: [-58.25, -35.1, -57.85, -34.82],
+  exclude: ['Partido de Berisso', 'Partido de Ensenada', 'Partido de Berazategui', 'Partido de Florencio Varela'],
+  validTo: '2027-06-30',
+};
+const OSM_PBF = process.env.OSM_PBF ?? join(homedir(), 'vikarg-trails-work', 'argentina-latest.osm.pbf');
+
+const WEEKDAY_RE = /^(lun|mar|mi[eé]|jue|vie|s[aá]b|dom)\.?$/i;
+
+/**
+ * Las palabras del PDF (`pdftotext -bbox`) → fecha y esquinas de cada día. Cada mitad de la hoja tiene 16 bloques que empiezan con el día
+ * de la semana; en la columna de la izquierda de cada mitad van el día de la semana, la letra y el número del día; el resto son las
+ * esquinas, una por renglón dentro de cada columna. `year` y `month` (1-12) son los del título.
+ */
+export function parseLaPlataPdf(words, year, month) {
+  const halves = [
+    { label: [0, 30], cols: [30, 95, 158, 229, 300] },
+    { label: [300, 326], cols: [326, 389, 452, 523, 600] },
+  ];
+  const out = [];
+  for (const h of halves) {
+    const inLabel = (w) => w.x >= h.label[0] && w.x < h.label[1];
+    const starts = words.filter((w) => inLabel(w) && WEEKDAY_RE.test(w.t)).map((w) => w.y).sort((a, b) => a - b);
+    if (starts.length !== 16) throw new Error(`La Plata: ${starts.length} días en una mitad (se esperan 16)`);
+    const blockOf = (y) => {
+      let b = -1;
+      starts.forEach((s, i) => (y >= s - 1.5 ? (b = i) : null));
+      return b;
+    };
+    const blocks = starts.map(() => ({ day: 0, lines: new Map() }));
+    for (const w of words) {
+      if (w.x < h.label[0] || w.x >= h.cols.at(-1)) continue;
+      const b = blockOf(w.y);
+      if (b < 0) continue;
+      if (inLabel(w)) {
+        if (/^\d{2}$/.test(w.t)) blocks[b].day = Number(w.t);
+        continue;
+      }
+      const col = h.cols.findIndex((c, i) => w.x >= c && w.x < h.cols[i + 1]);
+      const key = `${col}|${Math.round(w.y)}`;
+      // Renglones a 1 punto de distancia son el mismo.
+      const near = [...blocks[b].lines.keys()].find((k) => k.split('|')[0] === String(col) && Math.abs(Number(k.split('|')[1]) - w.y) <= 1.5);
+      const k = near ?? key;
+      blocks[b].lines.set(k, [...(blocks[b].lines.get(k) ?? []), w]);
+    }
+    let m = month;
+    let y = year;
+    let prev = 0;
+    for (const b of blocks) {
+      if (!b.day) throw new Error('La Plata: un bloque sin número de día');
+      // La segunda mitad termina con el 1.º del mes siguiente.
+      if (b.day < prev) (m = m === 12 ? 1 : m + 1), (y = m === 1 ? y + 1 : y);
+      prev = b.day;
+      const corners = [...b.lines.values()]
+        .map((ws) => ws.sort((a, c) => a.x - c.x).map((w) => w.t).join(' ').trim())
+        .filter((t) => t && t !== '.');
+      out.push({ date: iso(y, m - 1, b.day), corners });
+    }
+  }
+  return out.sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/** Una calle de La Plata: «7», «520bis», «dg73». */
+const lpStreet = (t) => {
+  const m = t.match(/^(DG\.?\s*)?(\d+)\s*(BIS)?$/i);
+  return m ? `${m[1] ? 'dg' : ''}${m[2]}${m[3] ? 'bis' : ''}` : null;
+};
+const STREET_TOKEN = String.raw`(?:DG\.?\s*)?\d+(?:\s*BIS\b)?`;
+
+/**
+ * La esquina de un texto del PDF o de la lista del día: `{ on, from, to }` para «A E/ B Y C» (entre B y C, por A) o `{ on, at }` para
+ * «A Y B» o «A ESQ B». Un paréntesis con otra esquina («DG.73 Y 34(29 Y 34)», «DG.73 (3 Y 64)») va como alternativa (`alt`). null si no es
+ * una esquina («En Chango Mas»).
+ */
+export function lpCorner(text) {
+  // «21 nro 509 e/ 42 y 43», «50 Nro 1051 Esq. 16»: el número de la puerta no sirve para la esquina.
+  const t = text.replace(/\bnro\.?\s*\d+/gi, ' ').replace(/\s+/g, ' ').trim();
+  const paren = t.match(/\(([^)]*)\)/)?.[1];
+  const main = t.replace(/\([^)]*\)/g, ' ').trim();
+  const parse = (s) => {
+    const between = s.match(new RegExp(`^(${STREET_TOKEN})\\s*E\\/\\s*(${STREET_TOKEN})\\s*Y\\s*(${STREET_TOKEN})`, 'i'));
+    if (between) {
+      const [on, from, to] = between.slice(1).map(lpStreet);
+      return on && from && to ? { on, from, to } : null;
+    }
+    const corner = s.match(new RegExp(`^(${STREET_TOKEN})\\s*(?:Y|ESQ\\.?)\\s*(${STREET_TOKEN})`, 'i'));
+    if (corner) {
+      const [on, at] = corner.slice(1).map(lpStreet);
+      return on && at ? { on, at } : null;
+    }
+    return null;
+  };
+  const c = parse(main) ?? (paren ? parse(paren) : null);
+  if (!c) return null;
+  const alt = paren && parse(main) ? parse(paren) : null;
+  return alt ? { ...c, alt } : c;
+}
+/** Clave para cruzar la esquina del PDF con la de la lista del día. */
+const lpKey = (c) => (c ? (c.at ? [c.on, c.at].sort().join('+') : `${c.on}:${[c.from, c.to].sort().join('-')}`) : '');
+
+/** «Calle 7», «Avenida 7», «Calle 520 Bis», «Diagonal 73» → la calle de La Plata; null si no es numerada. */
+const osmStreet = (name) => {
+  const m = name.match(/^(Calle|Avenida|Diagonal)\s+(\d+)(\s+Bis)?$/i);
+  return m ? `${/^diagonal/i.test(m[1]) ? 'dg' : ''}${m[2]}${m[3] ? 'bis' : ''}` : null;
+};
+
+function inPolygon(pt, rings) {
+  let inside = false;
+  for (const ring of rings)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if (yi > pt[1] !== yj > pt[1] && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+  return inside;
+}
+
+/**
+ * Los puntos de cada calle numerada (`calle → [[lon, lat], …]`) y los cruces (`"a+b" → [[lon, lat], …]`), de OSM. Se guarda en
+ * `~/.cache/vikarg-laplata-streets.json` (rehacerlo: borrar el archivo).
+ */
+function laPlataStreets() {
+  const cache = join(homedir(), '.cache', 'vikarg-laplata-streets.json');
+  try {
+    return JSON.parse(readFileSync(cache, 'utf8'));
+  } catch {
+    // Se arma.
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'duty-osm-'));
+  const box = join(dir, 'box.pbf');
+  const [w, s, e, n] = LA_PLATA.bbox;
+  execFileSync('osmium', ['extract', '-b', `${w - 0.3},${s - 0.3},${e + 0.3},${n + 0.3}`, '-s', 'smart', OSM_PBF, '-o', box], { stdio: 'ignore' });
+  const read = (filter, geom) => {
+    const pbf = join(dir, `${geom}.pbf`);
+    const seq = join(dir, `${geom}.geojsonseq`);
+    execFileSync('osmium', ['tags-filter', box, filter, '-o', pbf], { stdio: 'ignore' });
+    execFileSync('osmium', ['export', pbf, '-f', 'geojsonseq', `--geometry-types=${geom}`, '-o', seq], { stdio: 'ignore' });
+    return readFileSync(seq, 'utf8')
+      .split('\n')
+      .filter((l) => l.trim())
+      .map((l) => JSON.parse(l.replace(/^\x1e/, '')));
+  };
+  const excluded = read('r/boundary=administrative', 'polygon')
+    .filter((f) => LA_PLATA.exclude.includes(f.properties.name))
+    .map((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates));
+  if (excluded.length !== LA_PLATA.exclude.length) throw new Error(`La Plata: ${excluded.length} partidos para descartar de ${LA_PLATA.exclude.length}`);
+  const streets = {};
+  const byPoint = new Map();
+  for (const f of read('w/highway', 'linestring')) {
+    const st = f.properties.name && osmStreet(f.properties.name);
+    if (!st) continue;
+    const pts = f.geometry.coordinates;
+    const mid = pts[Math.floor(pts.length / 2)];
+    if (mid[0] < w || mid[0] > e || mid[1] < s || mid[1] > n) continue;
+    if (excluded.some((mp) => mp.some((rings) => inPolygon(mid, rings)))) continue;
+    (streets[st] ??= []).push(...pts);
+    for (const p of pts) {
+      const k = `${p[0]},${p[1]}`;
+      byPoint.set(k, (byPoint.get(k) ?? new Set()).add(st));
+    }
+  }
+  const crossings = {};
+  for (const [k, set] of byPoint) {
+    if (set.size < 2) continue;
+    const p = k.split(',').map(Number);
+    const list = [...set];
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) (crossings[[list[i], list[j]].sort().join('+')] ??= []).push(p);
+  }
+  const out = { streets: Object.keys(streets).length, crossings };
+  mkdirSync(join(homedir(), '.cache'), { recursive: true });
+  writeFileSync(cache, JSON.stringify(out));
+  return out;
+}
+
+/**
+ * El punto de un cruce. Las avenidas con dos manos dan varios puntos juntos: se promedian. Si hay puntos a más de 400 m entre sí, la misma
+ * esquina existe en dos lugares (numeraciones que se repiten): no se usa.
+ */
+function lpCrossing(crossings, a, b) {
+  const pts = crossings[[a, b].sort().join('+')];
+  if (!pts?.length) return null;
+  const c = { lon: pts.reduce((s, p) => s + p[0], 0) / pts.length, lat: pts.reduce((s, p) => s + p[1], 0) / pts.length };
+  if (pts.some((p) => meters({ lat: p[1], lon: p[0] }, c) > 400)) return null;
+  return c;
+}
+
+/** El lugar de una esquina: el cruce, o el medio de la cuadra («E/»). */
+export function lpPlace(crossings, c) {
+  if (!c) return null;
+  const one = (x) => {
+    if (x.at) return lpCrossing(crossings, x.on, x.at);
+    const a = lpCrossing(crossings, x.on, x.from);
+    const b = lpCrossing(crossings, x.on, x.to);
+    // Una cuadra de La Plata tiene unos 120 m: dos cruces más lejos no son la misma cuadra.
+    if (!a || !b || meters(a, b) > 250) return a && !b ? a : !a && b ? b : null;
+    return { lat: (a.lat + b.lat) / 2, lon: (a.lon + b.lon) / 2 };
+  };
+  return one(c) ?? (c.alt ? one(c.alt) : null);
+}
+
+/** La lista del día del Colegio (la misma página que lee server/src/pharmacy/today.ts): farmacia, dirección, teléfono y coordenadas. */
+export function parseLaPlataToday(html) {
+  const out = [];
+  for (const row of html.split('<div class="tr">').slice(1)) {
+    const cells = [...row.matchAll(/<div class="td">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+    // La página escribe «Direcci&oacute;n»: se compara el rótulo sin acentos ni entidades.
+    const label = (c) => norm(decodeHtml(c.match(/<span>([^<]*)<\/span>/)?.[1] ?? '').replace(/&(\w)acute;/g, '$1'));
+    const field = (name) => strip(cells.find((c) => label(c) === norm(name))?.replace(/<span>[^<]*<\/span>/, '') ?? '');
+    const name = field('Farmacia');
+    const address = field('Dirección');
+    if (!name || !address) continue;
+    const phone = field('Teléfono');
+    const at = row.match(/destination=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    out.push({
+      name: /^farmacia\b/i.test(name) ? title(name) : `Farmacia ${title(name)}`,
+      address,
+      ...(phone && phone !== '-' ? { phone } : {}),
+      ...(at ? { lat: Number(at[1]), lon: Number(at[2]) } : {}),
+    });
+  }
+  return out;
+}
+
+async function buildLaPlata(file) {
+  // Con archivo: «lp.pdf[,dia1.html,dia2.html…]» (listas del día guardadas, por ejemplo del histórico del servidor).
+  const [pdfArg, ...todayFiles] = file ? file.split(',') : [];
+  let pdf = pdfArg;
+  if (!pdf) {
+    const res = await fetch(LA_PLATA.pdf, { headers: UA });
+    if (!res.ok) throw new Error(`${LA_PLATA.pdf}: HTTP ${res.status}`);
+    pdf = join(mkdtempSync(join(tmpdir(), 'duty-')), 'lp.pdf');
+    writeFileSync(pdf, Buffer.from(await res.arrayBuffer()));
+  }
+  const bbox = execFileSync('pdftotext', ['-bbox', pdf, '-'], { encoding: 'utf8' });
+  const words = [...bbox.matchAll(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" yMax="[\d.]+">([^<]*)<\/word>/g)].map((m) => ({
+    x: Number(m[1]),
+    y: Number(m[2]),
+    t: decodeHtml(m[3]),
+  }));
+  const head = words.filter((w) => w.y < 40).map((w) => w.t).join(' ');
+  const mm = norm(head).match(new RegExp(`(${MONTHS.join('|')}) (\\d{4})`));
+  if (!mm) throw new Error(`La Plata: sin mes en el título («${head}»)`);
+  const days = parseLaPlataPdf(words, Number(mm[2]), MONTHS.indexOf(mm[1]) + 1);
+  for (let i = 1; i < days.length; i++) if (daysBetween(days[i - 1].date, days[i].date) !== 1) throw new Error(`La Plata: falta un día antes del ${days[i].date}`);
+  if (days.length !== 32) console.warn(`La Plata: ${days.length} días (se esperan 32)`);
+  // Listas del día: nombre, teléfono y coordenadas por esquina.
+  const todays = todayFiles.length ? todayFiles.map((f) => readFileSync(f, 'utf8')) : [await getText(LA_PLATA.today)];
+  const known = new Map();
+  for (const h of todays)
+    for (const p of parseLaPlataToday(h)) {
+      const k = lpKey(lpCorner(p.address));
+      if (k) known.set(k, p);
+    }
+  const { streets, crossings } = laPlataStreets();
+  const L = 16;
+  const keyOfDay = (d) => d.corners.map((c) => lpKey(lpCorner(c)) || norm(c)).sort().join('|');
+  // Grupos: la última aparición de cada posición del ciclo.
+  const ref = days[0].date;
+  const pos = (d) => daysBetween(ref, d.date) % L;
+  const groups = [];
+  for (const d of days) groups[pos(d)] = d;
+  if (groups.filter(Boolean).length !== L) throw new Error('La Plata: el mes no cubre las 16 posiciones del ciclo');
+  const today = new Date().toISOString().slice(0, 10);
+  const special = days.filter((d) => d.date >= today && keyOfDay(d) !== keyOfDay(groups[pos(d)]));
+  let changed = 0;
+  let total = 0;
+  for (const d of days) {
+    const g = new Set(groups[pos(d)].corners.map(norm));
+    total += d.corners.length;
+    changed += d.corners.filter((c) => !g.has(norm(c))).length;
+  }
+  const stats = { pdf: 0, named: 0, placed: 0 };
+  const cache = new Map();
+  const pharmacy = (corner) => {
+    if (cache.has(corner)) return cache.get(corner);
+    const c = lpCorner(corner);
+    const k = known.get(lpKey(c));
+    const addr = corner.replace(/\s+/g, ' ').replace(/\s*E\/\s*/gi, ' e/ ').replace(/\bY\b/g, 'y').replace(/\bESQ\b/gi, 'esq.').replace(/\bDG\.\s*/gi, 'Diag. ').replace(/\bBIS\b/gi, 'bis').replace(/\s+/g, ' ').trim();
+    const g = k?.lat != null ? { lat: k.lat, lon: k.lon } : lpPlace(crossings, c);
+    const p = { name: k?.name ?? 'Farmacia', address: addr, ...(k?.phone ? { phone: k.phone } : {}), ...(g ? { lat: Number(g.lat.toFixed(5)), lon: Number(g.lon.toFixed(5)) } : {}) };
+    stats.pdf++;
+    if (k) stats.named++;
+    if (g) stats.placed++;
+    cache.set(corner, p);
+    return p;
+  };
+  const turns = [...groups, ...special].map((d) => d.corners.map(pharmacy));
+  const exceptions = Object.fromEntries(special.map((d, i) => [d.date, L + i + 1]));
+  console.log(
+    `La Plata: ${days.length} días (${days[0].date} a ${days.at(-1).date}), ciclo de ${L}; ${changed} de ${total} esquinas cambian entre vueltas; ` +
+      `${stats.pdf} farmacias, ${stats.named} con nombre (listas del día: ${todays.length}), ${stats.placed} ubicadas; ${streets} calles de OSM; ` +
+      `días que se apartan por venir: ${special.map((d) => d.date).join(', ') || 'ninguno'}`,
+  );
+  const [y, m] = ref.split('-').map(Number);
+  return {
+    id: LA_PLATA.id,
+    city: LA_PLATA.city,
+    center: LA_PLATA.center,
+    radiusKm: LA_PLATA.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y} en adelante`,
+    validFrom: ref,
+    validTo: LA_PLATA.validTo,
+    changeHour: LA_PLATA.changeHour,
+    source: LA_PLATA.source,
+    sourceUrl: LA_PLATA.sourceUrl,
+    document: LA_PLATA.pdf,
+    inferred: true,
+    cycle: { length: L, refDate: ref, refTurn: 1 },
+    ...(special.length ? { exceptions } : {}),
+    turns,
+    allDay: [],
+  };
+}
+
 const BUILDERS = {
   rosario: (file) => buildScheme(ROSARIO, file),
   hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
@@ -1593,6 +1929,7 @@ const BUILDERS = {
   'san-luis': (file) => buildSanLuis(file),
   'san-fernando': (file) => buildSanFernando(file),
   ...Object.fromEntries(CHUBUT.zones.map((z) => [z.id, (file) => buildChubut(z, file)])),
+  'la-plata': (file) => buildLaPlata(file),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
