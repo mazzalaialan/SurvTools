@@ -5,6 +5,7 @@ import { simplify, type TrackPoint } from '@/modules/tracks/gpx';
 import { analyzeRecording } from '../stats';
 import { recalculated } from '../history';
 import { appendSample, heartSummary } from './hr';
+import { distanceMeters } from '@/core/geo/geo';
 import { matchSession, type HcRoutePoint, type HcSession } from './healthConnect';
 
 /**
@@ -29,6 +30,54 @@ export function findWatchSession(sessions: HcSession[], w: Pick<Workout, 'starte
     if (d <= NEAR_START_MS && (!best || d < Math.abs(best.start - start))) best = s;
   }
   return best;
+}
+
+/** Una parte termina «en el mismo punto» donde empieza la siguiente si están a menos de esto (el GPS del reloj tarda en fijar al arrancar). */
+export const JOIN_M = 200;
+
+/** El entrenamiento del reloj para la actividad, ya unido si el reloj lo guardó en partes; `points` es la ruta ya leída de las partes. */
+export interface WatchOuting {
+  session: HcSession;
+  parts: number;
+  points?: HcRoutePoint[];
+}
+
+/**
+ * Como `findWatchSession`, pero si el reloj cortó la salida en varias partes (pedido del dueño, 2026-12-11: la caminata del 08/12 quedó en
+ * dos), las une: partes de la misma app dentro de la actividad, una después de la otra, que empiezan donde terminó la anterior. Para
+ * saber dónde empiezan y terminan hay que leer sus rutas (`readRoute`); sin ruta, una parte no se une.
+ */
+export async function findWatchOuting(
+  sessions: HcSession[],
+  w: Pick<Workout, 'startedAt' | 'totalS'>,
+  readRoute: (s: HcSession) => Promise<{ points: HcRoutePoint[] }>,
+): Promise<WatchOuting | null> {
+  const start = Date.parse(w.startedAt);
+  const end = start + w.totalS * 1000;
+  const inside = w.totalS > 0 ? sessions.filter((s) => s.hasRoute && s.end > start && s.start < end).sort((a, b) => a.start - b.start) : [];
+  const joined: WatchOuting[] = [];
+  if (inside.length > 1) {
+    const routes = await Promise.all(inside.map((s) => readRoute(s).then((r) => [...r.points].sort((a, b) => a[0] - b[0])).catch(() => [] as HcRoutePoint[])));
+    let cur: WatchOuting | null = null;
+    inside.forEach((s, i) => {
+      const pts = routes[i]!;
+      const last = cur?.points?.at(-1);
+      const first = pts[0];
+      const sameSpot = !!cur && !!last && !!first && cur.session.origin === s.origin && s.start >= cur.session.end && distanceMeters({ lat: last[1], lon: last[2] }, { lat: first[1], lon: first[2] }) <= JOIN_M;
+      if (cur && sameSpot) cur = { session: { ...cur.session, id: `${cur.session.id}+${s.id}`, end: s.end }, parts: cur.parts + 1, points: [...cur.points!, ...pts] };
+      else {
+        if (cur) joined.push(cur);
+        cur = pts.length ? { session: s, parts: 1, points: pts } : null;
+      }
+    });
+    if (cur) joined.push(cur);
+  }
+  const multi = joined.filter((j) => j.parts > 1);
+  const used = new Set(multi.flatMap((j) => j.session.id.split('+')));
+  const pool = [...sessions.filter((s) => !used.has(s.id)), ...multi.map((j) => j.session)];
+  const best = findWatchSession(pool, w);
+  if (!best) return null;
+  return multi.find((j) => j.session === best) ?? { session: best, parts: 1 };
 }
 
 /** Ventana donde buscar los entrenamientos del reloj: la actividad con medio día de margen a cada lado. */

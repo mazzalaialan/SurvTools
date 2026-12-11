@@ -5,9 +5,9 @@ import type { Track, Workout } from '@/core/model/types';
 import { useSettings } from '@/core/settings/settings';
 import { useTracks } from '@/modules/tracks/store';
 import { useTraining } from '../store';
-import { healthConnect, type HcSession } from './healthConnect';
+import { healthConnect } from './healthConnect';
 import { sustainedMax } from './hr';
-import { findWatchSession, heartFromWatch, searchWindow, segmentsFromWatch, withWatchHeart, withWatchRoute } from './watchImport';
+import { findWatchOuting, heartFromWatch, searchWindow, segmentsFromWatch, withWatchHeart, withWatchRoute, type WatchOuting } from './watchImport';
 
 /** Nombre de la app que escribió el entrenamiento (el paquete, si no es una conocida). */
 const ORIGINS: Record<string, string> = {
@@ -21,7 +21,7 @@ const ORIGINS: Record<string, string> = {
   'com.huami.watch.hmwatchmanager': 'Zepp',
 };
 
-type Phase = { kind: 'idle' } | { kind: 'busy' } | { kind: 'found'; session: HcSession } | { kind: 'msg'; text: string; settings?: boolean };
+type Phase = { kind: 'idle' } | { kind: 'busy' } | { kind: 'found'; outing: WatchOuting } | { kind: 'msg'; text: string; settings?: boolean };
 
 /**
  * «Traer del reloj» en el resumen de una actividad: busca en Health Connect el entrenamiento del reloj que le corresponde y suma su pulso
@@ -58,26 +58,26 @@ export function WatchImport({ workout: w, track }: { workout: Workout; track: Tr
         return;
       }
       const win = searchWindow(w);
-      const session = findWatchSession(await healthConnect.sessions(win.from, win.to), w);
-      if (!session) {
+      const outing = await findWatchOuting(await healthConnect.sessions(win.from, win.to), w, healthConnect.route);
+      if (!outing) {
         setPhase({ kind: 'msg', text: t('training.watch.none') });
         return;
       }
-      setUseRoute(!track && session.hasRoute);
-      setPhase({ kind: 'found', session });
+      setUseRoute(!track && outing.session.hasRoute);
+      setPhase({ kind: 'found', outing });
     } catch {
       setPhase({ kind: 'msg', text: t('training.watch.error') });
     }
   }
 
-  async function apply(session: HcSession) {
+  async function apply({ session, points }: WatchOuting) {
     setPhase({ kind: 'busy' });
     try {
       let workout = w;
       let tr = track;
       const done: string[] = [];
       if (useRoute && session.hasRoute) {
-        const r = await healthConnect.route(session);
+        const r = points ? { points, declined: false } : await healthConnect.route(session);
         if (r.points.length > 1) {
           const segments = await segmentsFromWatch(r.points);
           ({ workout, track: tr } = withWatchRoute(workout, tr, segments, session));
@@ -114,12 +114,17 @@ export function WatchImport({ workout: w, track }: { workout: Workout; track: Tr
       {phase.kind === 'found' ? (
         <>
           <p style={{ margin: 0 }} data-testid="w-watch-found">
-            {t('training.watch.found', { app: ORIGINS[phase.session.origin] ?? phase.session.origin, from: time(phase.session.start), to: time(phase.session.end) })}
+            {t('training.watch.found', { app: ORIGINS[phase.outing.session.origin] ?? phase.outing.session.origin, from: time(phase.outing.session.start), to: time(phase.outing.session.end) })}
           </p>
+          {phase.outing.parts > 1 && (
+            <p className="hint" style={{ margin: 0 }} data-testid="w-watch-joined">
+              {t('training.watch.joined', { count: phase.outing.parts })}
+            </p>
+          )}
           <p className="hint" style={{ margin: 0 }}>
             {band ? t('training.watch.bandWins') : t('training.watch.heartWill')}
           </p>
-          {phase.session.hasRoute ? (
+          {phase.outing.session.hasRoute ? (
             <label className="check">
               <input type="checkbox" checked={useRoute} onChange={(e) => setUseRoute(e.target.checked)} data-testid="w-watch-route" />
               <span>{track ? t('training.watch.replaceRoute') : t('training.watch.addRoute')}</span>
@@ -132,7 +137,7 @@ export function WatchImport({ workout: w, track }: { workout: Workout; track: Tr
             <button className="btn" type="button" onClick={() => setPhase({ kind: 'idle' })}>
               {t('common.cancel')}
             </button>
-            <button className="btn btn-primary" type="button" disabled={band && !useRoute} onClick={() => void apply(phase.session)} data-testid="w-watch-apply">
+            <button className="btn btn-primary" type="button" disabled={band && !useRoute} onClick={() => void apply(phase.outing)} data-testid="w-watch-apply">
               {t('training.watch.apply')}
             </button>
           </div>

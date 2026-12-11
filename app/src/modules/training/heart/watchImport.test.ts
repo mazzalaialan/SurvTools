@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Track, Workout } from '@/core/model/types';
 import { blankWorkout } from '../store';
 import type { HcRoutePoint, HcSession } from './healthConnect';
-import { findWatchSession, heartFromWatch, segmentsFromWatch, withWatchHeart, withWatchRoute } from './watchImport';
+import { findWatchOuting, findWatchSession, heartFromWatch, segmentsFromWatch, withWatchHeart, withWatchRoute } from './watchImport';
 
 const T0 = Date.parse('2026-11-13T10:00:00Z');
 const session = (start: number, end: number, hasRoute = true): HcSession => ({ id: `s${start}`, origin: 'com.xiaomi.wearable', type: 53, title: null, start, end, hasRoute });
@@ -80,5 +80,44 @@ describe('traer del reloj', () => {
     const both = withWatchHeart(w, tr, heart);
     expect(both.workout.heart).toBeUndefined();
     expect(both.track!.heart).toEqual(heart);
+  });
+
+  it('une las partes en que el reloj cortó la salida si cada una empieza donde terminó la anterior', async () => {
+    const w = { ...blankWorkout('walk', 'x', new Date(T0).toISOString()), totalS: 9000 };
+    // Tres partes de 40 min dentro de una salida de 2,5 h: ninguna cubre la mitad sola.
+    const a = session(T0, T0 + 2400_000);
+    const b = session(T0 + 2700_000, T0 + 5100_000);
+    const c = session(T0 + 5400_000, T0 + 7800_000);
+    const at = (ms: number, lat: number): HcRoutePoint => [ms, lat, -58.4, null, null];
+    const routes: Record<string, HcRoutePoint[]> = {
+      [a.id]: [at(a.start, -34.6), at(a.end, -34.59)],
+      // Empieza a ~50 m de donde terminó a.
+      [b.id]: [at(b.start, -34.5895), at(b.end, -34.58)],
+      [c.id]: [at(c.start, -34.58), at(c.end, -34.57)],
+    };
+    const read = async (s: HcSession) => ({ points: routes[s.id]! });
+    expect(findWatchSession([a, b, c], w)).toBeNull();
+    const o = (await findWatchOuting([a, b, c], w, read))!;
+    expect(o.parts).toBe(3);
+    expect(o.session).toMatchObject({ start: a.start, end: c.end, hasRoute: true });
+    expect(o.points!.map((p) => p[1])).toEqual([-34.6, -34.59, -34.5895, -34.58, -34.58, -34.57]);
+
+    // c empieza lejos (2 km): se unen solo a y b, que ya cubren la mitad de la salida.
+    routes[c.id] = [at(c.start, -34.56), at(c.end, -34.55)];
+    const two = (await findWatchOuting([a, b, c], w, read))!;
+    expect(two.parts).toBe(2);
+    expect(two.session.end).toBe(b.end);
+  });
+
+  it('una sola parte, o partes de otra app, se buscan como siempre (sin leer rutas de más)', async () => {
+    const w = { ...blankWorkout('walk', 'x', new Date(T0).toISOString()), totalS: 3600 };
+    const one = session(T0, T0 + 3600_000);
+    let reads = 0;
+    const read = async () => ((reads += 1), { points: walk(2) });
+    expect(await findWatchOuting([one], w, read)).toEqual({ session: one, parts: 1 });
+    expect(reads).toBe(0);
+    const other = { ...session(T0 + 1900_000, T0 + 3500_000), origin: 'com.samsung.android.wear.shealth' };
+    const first = session(T0, T0 + 1700_000);
+    expect((await findWatchOuting([first, other], w, async (s) => ({ points: s === first ? [[T0, -34.6, -58.4, null, null]] : [[T0 + 1900_000, -34.6, -58.4, null, null]] })))).toBeNull();
   });
 });
