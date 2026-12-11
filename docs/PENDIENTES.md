@@ -5,8 +5,8 @@
 ## RELEVO (2026-12-11, 0.168.0)
 
 - **Última publicada: 0.168.0** (`e8912c4f`, 2026-12-11; servidor desplegado y healthy con Tesseract/poppler/qpdf, APK en la release): calendarios del mes en el servidor con OCR (Ushuaia, La Plata, Zárate, Lima, Santa Fe, Santo Tomé, Formosa) y sin OCR (Santa Rosa, General Pico); vigilancia por correo (`pharmacy/watch.ts`); farmacias de 24 h en Buscar cercanos y el mapa. En producción armó 9 meses sin fallas; `moreno` sigue con HTTP 500. Aviso de actualización sin mandar (faltan los textos es/en).
-- **Sin publicar (2026-12-11, hay que desplegar el servidor y la APK):** «Avisos recibidos» (`/notifications`, Ajustes → Notificaciones): el servidor guarda 7 días lo que mandó (`pushLog.ts`, migración 18 probada contra una copia de producción) y tocar el aviso genérico de la APK abre la lista. Falta: e2e del lote y verlo en el Motorola.
-- **Verificar mañana:** que la vigilancia por correo corra (los registros de su primera vuelta) y la advertencia de pesca `dgbyf.gob.ar` (fetch failed).
+- **Sin publicar (2026-12-11; desplegar servidor y APK):** «Avisos recibidos» (`8d2fc971`, `pushLog.ts`, migración 18 probada con copia de producción): tocar el aviso de la APK abre la lista. Falta e2e y verlo en el Motorola.
+- **Verificar el 12/12:** que corra la vigilancia de farmacias por correo y la advertencia de pesca de `dgbyf.gob.ar`.
 - **Farmacias, siguiente:** interior de Formosa (14 localidades, celdas de varios renglones); Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027); La Mendieta (Jujuy) sin farmacias en la fuente.
 - **Farmacias en espera:** Morón, Colegio provincial y Merlo (`pedidos-farmacias.md` §7 a §9); sin enviar: Lanús, Córdoba y 8 provincias (§10 a §12, `pedidos-farmacias-*.json`); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
