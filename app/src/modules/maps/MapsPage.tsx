@@ -51,6 +51,8 @@ import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { loadPopular, popularLayer, resetPopular, type PopularPack, type PopularProps } from './popular';
 import { PopularCard, PopularLegend } from './PopularCard';
 import { PharmacyCard, PharmacyLegend } from './PharmacyCard';
+import { loadService } from '@/modules/emergency/services';
+import type { Place } from '@/modules/emergency/data';
 import { dutyLayer, dutyNow, dutyUnplaced, hasDuty, loadDuty, loadDutyToday, mergeDuty, nextDutyChange, type DutyPointProps, type DutyScheme } from '@/modules/emergency/pharmacyDuty';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
@@ -143,6 +145,7 @@ export function MapsPage() {
   const [dutySchemes, setDutySchemes] = useState<DutyScheme[]>([]);
   const [dutyTodaySchemes, setDutyTodaySchemes] = useState<DutyScheme[]>([]);
   const [dutyLoaded, setDutyLoaded] = useState(false);
+  const [osm24, setOsm24] = useState<Place[]>([]);
   const [dutyClock, setDutyClock] = useState(() => new Date());
   const [pickedPharmacy, setPickedPharmacy] = useState<{ props: DutyPointProps; lat: number; lon: number } | null>(null);
   // Lo elegido en el buscador (pendiente 20): marca en el mapa hasta que se busca otra cosa o se cierra.
@@ -446,12 +449,17 @@ export function MapsPage() {
       setDutyLoaded(true);
       setDutyClock(new Date());
     });
+    // Las abiertas las 24 horas según OpenStreetMap (el paquete de farmacias del país, si está): completan donde no hay lista oficial.
+    void Promise.all(DUTY_COUNTRIES.map((c) => loadService('pharmacy', c).then((d) => d.places.filter((p) => p.h24), () => []))).then((lists) => {
+      if (alive) setOsm24(lists.flat());
+    });
     return () => {
       alive = false;
     };
   }, [layers.pharmacies, serverUrl]);
   const dutyNows = useMemo(() => mergeDuty(dutySchemes, dutyTodaySchemes, dutyClock).flatMap((s) => dutyNow(s, dutyClock) ?? []), [dutySchemes, dutyTodaySchemes, dutyClock]);
-  const pharmacyGeo = useMemo(() => dutyLayer(dutyNows), [dutyNows]);
+  const pharmacyGeo = useMemo(() => dutyLayer(dutyNows, osm24), [dutyNows, osm24]);
+  const osm24Shown = useMemo(() => pharmacyGeo.features.filter((f) => f.properties.osm).length, [pharmacyGeo]);
   // El turno cambia a una hora fija (8 o 8:30): se vuelve a calcular justo ahí y al volver a la app (el teléfono pudo dormir).
   useEffect(() => {
     if (!layers.pharmacies) return;
@@ -950,7 +958,7 @@ export function MapsPage() {
         {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
         {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
         {layers.popular && <PopularLegend packs={popularPacks} loaded={popularLoaded} />}
-        {layers.pharmacies && <PharmacyLegend count={pharmacyGeo.features.length} cities={dutyNows.length} unplaced={dutyUnplaced(dutyNows)} loaded={dutyLoaded} />}
+        {layers.pharmacies && <PharmacyLegend count={pharmacyGeo.features.length} cities={dutyNows.length} unplaced={dutyUnplaced(dutyNows)} loaded={dutyLoaded} osm={osm24Shown} />}
         {layers.trails && (
           <p className="hint" style={{ margin: 0 }} data-testid="trails-credit">
             {trailsLoaded && !trails ? t('trails.none') : t('trails.legend', { credit: TRAILS_CREDIT })}

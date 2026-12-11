@@ -288,15 +288,18 @@ export interface DutyPointProps {
   phone?: string;
   /** Abierta las 24 horas (lista fija), no por el turno. */
   allDay: boolean;
-  /** El calendario (`DutyScheme.id`): de ahí salen la fuente, el año y los avisos de la ficha. */
+  /** El calendario (`DutyScheme.id`): de ahí salen la fuente, el año y los avisos de la ficha. Vacío en las de OpenStreetMap. */
   scheme: string;
+  /** Abierta las 24 horas según OpenStreetMap (`opening_hours=24/7`), no por una lista oficial. */
+  osm?: boolean;
 }
 
 /**
  * Las de turno ahora y las de 24 horas de todos los calendarios, para el mapa (solo las que tienen coordenadas). Una farmacia que figura
  * en dos listas (de turno y 24 horas, o en dos localidades vecinas) se dibuja una vez, con la primera que aparece: de turno antes que 24 h.
+ * Al final, las abiertas las 24 horas según OpenStreetMap (`osm24`), salvo las que están a menos de 80 m de una de las listas (la misma).
  */
-export function dutyLayer(nows: DutyNow[]): FeatureCollection<Point, DutyPointProps> {
+export function dutyLayer(nows: DutyNow[], osm24: { name: string; address?: string; phone?: string; lat: number; lon: number }[] = []): FeatureCollection<Point, DutyPointProps> {
   const seen = new Set<string>();
   const features: Feature<Point, DutyPointProps>[] = [];
   for (const allDay of [false, true]) {
@@ -311,6 +314,13 @@ export function dutyLayer(nows: DutyNow[]): FeatureCollection<Point, DutyPointPr
         features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: props });
       }
     }
+  }
+  const listed = features.map((f) => ({ lon: f.geometry.coordinates[0]!, lat: f.geometry.coordinates[1]! }));
+  for (const o of osm24) {
+    if (listed.some((p) => distanceMeters(p, o) < 80)) continue;
+    const props: DutyPointProps = { name: o.name, address: o.address ?? '', city: '', allDay: true, scheme: '', osm: true };
+    if (o.phone) props.phone = o.phone;
+    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [o.lon, o.lat] }, properties: props });
   }
   return { type: 'FeatureCollection', features };
 }

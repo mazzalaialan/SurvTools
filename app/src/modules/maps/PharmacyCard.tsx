@@ -25,9 +25,9 @@ export function PharmacyCard({ item, lat, lon, duty, onClose, testId = 'map-phar
           <X size={18} />
         </button>
       </div>
-      <p style={{ margin: 0 }}>{`${item.address}, ${item.city}`}</p>
+      <p style={{ margin: 0 }}>{[item.address, item.city].filter(Boolean).join(', ')}</p>
       <p className="hint" style={{ margin: 0 }} data-testid={`${testId}-when`}>
-        {item.allDay ? t('emergency.duty.allDay') : until ? t('dutyMap.until', { until }) : t('emergency.duty.onDuty')}
+        {item.osm ? t('emergency.h24Osm') : item.allDay ? t('emergency.duty.allDay') : until ? t('dutyMap.until', { until }) : t('emergency.duty.onDuty')}
       </p>
       {duty?.expired && (
         <p className="hint" role="status" style={{ margin: 0 }}>
@@ -51,13 +51,14 @@ export function PharmacyCard({ item, lat, lon, duty, onClose, testId = 'map-phar
       <p className="hint" style={{ margin: 0 }}>
         {scheme && (
           <>
-            {t(scheme.today ? 'emergency.duty.sourceToday' : 'emergency.duty.source', { source: scheme.source, calendar: scheme.calendar })}{' '}
+            {t(scheme.allDayOnly ? 'emergency.duty.sourceAllDay' : scheme.today ? 'emergency.duty.sourceToday' : 'emergency.duty.source', { source: scheme.source, calendar: scheme.calendar })}{' '}
             <a href={scheme.document ?? scheme.sourceUrl} target="_blank" rel="noreferrer">
-              {t(scheme.today ? 'emergency.duty.todayLink' : 'emergency.duty.calendarLink')}
+              {t(scheme.allDayOnly ? 'emergency.duty.allDayLink' : scheme.today ? 'emergency.duty.todayLink' : 'emergency.duty.calendarLink')}
             </a>
             {'. '}
           </>
         )}
+        {item.osm && `${t('emergency.duty.sourceOsm')} `}
         {t('emergency.duty.notice')}
       </p>
     </section>
@@ -65,12 +66,13 @@ export function PharmacyCard({ item, lat, lon, duty, onClose, testId = 'map-phar
 }
 
 /** Leyenda de la capa: qué color es cada cosa, cuántas no se pudieron ubicar y de dónde salen. */
-export function PharmacyLegend({ count, cities, unplaced, loaded }: { count: number; cities: number; unplaced: number; loaded: boolean }) {
+export function PharmacyLegend({ count, cities, unplaced, loaded, osm = 0 }: { count: number; cities: number; unplaced: number; loaded: boolean; osm?: number }) {
   const { t } = useTranslation();
-  if (loaded && !cities) return <p className="hint" style={{ margin: 0 }} data-testid="pharmacy-legend">{t('dutyMap.none')}</p>;
+  if (loaded && !cities && !osm) return <p className="hint" style={{ margin: 0 }} data-testid="pharmacy-legend">{t('dutyMap.none')}</p>;
   return (
     <p className="hint" style={{ margin: 0 }} data-testid="pharmacy-legend">
-      {t('dutyMap.legend', { count, cities })}
+      {t('dutyMap.legend', { count: count - osm, cities })}
+      {osm > 0 ? ` ${t('dutyMap.osm24', { count: osm })}` : ''}
       {unplaced > 0 ? ` ${t('dutyMap.unplaced', { count: unplaced })}` : ''} {t('emergency.duty.notice')}
     </p>
   );

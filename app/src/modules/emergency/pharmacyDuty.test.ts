@@ -442,4 +442,29 @@ describe('farmacias de turno', () => {
     ]);
     expect(r[0]).toMatchObject({ allDay: true, phone: '123' });
   });
+  it('la capa del mapa suma las de 24 horas de OpenStreetMap que no están en las listas oficiales', () => {
+    const s: DutyScheme = {
+      id: 'c',
+      city: 'Ciudad',
+      center: { lat: -30, lon: -60 },
+      radiusKm: 5,
+      calendar: '2026',
+      validFrom: '2026-01-01',
+      validTo: '2027-12-31',
+      changeHour: 8,
+      source: 'Colegio',
+      sourceUrl: 'https://example.org/',
+      cycle: { length: 1, refDate: '2026-01-01', refTurn: 1 },
+      turns: [[{ name: 'Farmacia Turno', address: 'Calle 1', lat: -30, lon: -60 }]],
+      allDay: [],
+    };
+    const geo = dutyLayer([dutyNow(s, at(2026, 12, 12))!], [
+      { name: 'Turno (OSM)', lat: -30.0003, lon: -60 },
+      { name: 'Noche', address: 'Calle 5', phone: '123', lat: -30.01, lon: -60 },
+    ]);
+    expect(geo.features.map((f) => [f.properties.name, f.properties.allDay, !!f.properties.osm, f.properties.scheme])).toEqual([
+      ['Farmacia Turno', false, false, 'c'],
+      ['Noche', true, true, ''],
+    ]);
+  });
 });
