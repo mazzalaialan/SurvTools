@@ -1022,7 +1022,7 @@ test('mapas offline: barrios populares (villas, asentamientos y conjuntos) con s
   await expect(card).toHaveCount(0);
 });
 
-test('mapas offline: farmacias de turno en el mapa, con su ficha, la fuente e «Ir»', async ({ page, context }, testInfo) => {
+test('mapas offline: farmacias de turno en el mapa, con su ficha, la fuente y cómo llegar', async ({ page, context }, testInfo) => {
   test.setTimeout(120_000);
   // 6/12/2026 al mediodía: en Rosario rige el turno 3 (el mismo de la e2e de Buscar cercanos).
   await page.clock.setFixedTime(new Date(2026, 11, 6, 12));
@@ -1059,11 +1059,9 @@ test('mapas offline: farmacias de turno en el mapa, con su ficha, la fuente e «
   await expect(card).toContainText('llamá antes de ir');
   await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-pharmacies.png` });
   await card.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-pharmacy-card.png` });
-  // «Ir» abre la guía hasta la farmacia y «Atrás» vuelve al mapa.
-  await page.getByTestId('map-pharmacy-go').click();
-  await expect(page).toHaveURL(/#\/orientation\/go\?lat=-32\.\d+&lon=-60\.\d+&name=.+&view=map&back=/);
-  await page.getByRole('link', { name: 'Volver' }).first().click();
-  await expect(page).toHaveURL(/#\/orientation\/maps$/);
+  // «Cómo llegar» abre el recorrido en Google Maps; «Otra app», la app de navegación que elija el teléfono.
+  await expect(page.getByTestId('map-pharmacy-go')).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-32\.\d{6},-60\.\d{6}&travelmode=driving$/);
+  await expect(page.getByTestId('map-pharmacy-other')).toHaveAttribute('href', /^geo:-32\.\d{6},-60\.\d{6}\?q=-32\.\d{6},-60\.\d{6}\(.+\)$/);
 });
 
 test('mapas offline: barrios populares del país que se mira (Uruguay con el país en Argentina)', async ({ page, context }) => {

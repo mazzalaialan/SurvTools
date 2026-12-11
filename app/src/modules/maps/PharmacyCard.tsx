@@ -1,19 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import { AlertTriangle, Navigation, Pill, X } from 'lucide-react';
+import { AlertTriangle, ExternalLink, Navigation, Pill, X } from 'lucide-react';
 import { PhoneActions } from '@/modules/emergency/parts';
 import type { DutyNow, DutyPointProps } from '@/modules/emergency/pharmacyDuty';
 
 /**
  * Ficha de una farmacia tocada en la capa «Farmacias de turno» del mapa: dirección, teléfono, hasta cuándo está de turno, la fuente
- * con su calendario y los mismos avisos que Buscar cercanos (calendario vencido, ciclo deducido, lista del día). «Ir» abre la guía
- * hasta la farmacia (mapa o brújula) y vuelve al mapa.
+ * con su calendario y los mismos avisos que Buscar cercanos (calendario vencido, ciclo deducido, lista del día). «Cómo llegar» abre
+ * el recorrido en Google Maps y «Otra app», la app de navegación que elija el teléfono (enlace geo:, Waze, OsmAnd…): pedido del dueño.
  */
 export function PharmacyCard({ item, lat, lon, duty, onClose, testId = 'map-pharmacy' }: { item: DutyPointProps; lat: number; lon: number; duty: DutyNow | undefined; onClose: () => void; testId?: string }) {
   const { t, i18n } = useTranslation();
   const scheme = duty?.scheme;
   const until = duty?.until.toLocaleString(i18n.language, { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-  const goTo = `/orientation/go?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&name=${encodeURIComponent(item.name.slice(0, 80))}&view=map&back=${encodeURIComponent('/orientation/maps')}`;
+  const coords = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${coords}&travelmode=driving`;
+  const geo = `geo:${coords}?q=${coords}(${encodeURIComponent(item.name.slice(0, 80))})`;
   return (
     <section className="card stack" style={{ gap: 4 }} data-testid={testId}>
       <div className="row-between">
@@ -40,9 +41,12 @@ export function PharmacyCard({ item, lat, lon, duty, onClose, testId = 'map-phar
       )}
       <div className="row-end" style={{ flexWrap: 'wrap', gap: 8 }}>
         <PhoneActions phone={item.phone ?? ''} testId={`${testId}-call`} />
-        <Link className="btn" to={goTo} data-testid={`${testId}-go`}>
-          <Navigation size={16} aria-hidden /> {t('goto.button')}
-        </Link>
+        <a className="btn" href={directions} target="_blank" rel="noreferrer" data-testid={`${testId}-go`}>
+          <Navigation size={16} aria-hidden /> {t('dutyMap.directions')}
+        </a>
+        <a className="btn" href={geo} title={t('emergency.openOtherTitle')} data-testid={`${testId}-other`}>
+          <ExternalLink size={16} aria-hidden /> {t('dutyMap.otherApp')}
+        </a>
       </div>
       <p className="hint" style={{ margin: 0 }}>
         {scheme && (
