@@ -222,3 +222,23 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 > 4. Cómo enterarnos de los cambios, y su conformidad para mostrarlo en la app con crédito visible al Colegio, o las condiciones que prefieran.
 >
 > [cierre]
+
+## 12. Colegios de las provincias sin turnos publicados (8 pedidos)
+
+**Contexto (2026-12-11):** relevamiento de las provincias sin fuente pública de turnos (Colegio, Ministerio y municipios): ninguna publica turnos salvo La Pampa (el Colegio sube un PDF por mes de Santa Rosa y General Pico, que se carga en el servidor). Mendoza: el Ministerio de Salud publica PDF por departamento, pero su página da 403 desde acá; se pide también al Colegio. Lo que no se pudo: **Catamarca** (sin sitio del Colegio; el único correo, de un listado de FEFARA de 2016, no está confirmado) y **San Juan** (el sitio del Colegio no abre: error de certificado); quedan sin pedido hasta tener un contacto confirmado. Santa Fe interior: el afiche de la 1.ª Circunscripción trae solo Santa Fe y Santo Tomé; Venado Tuerto es de la 2.ª (pedido §2).
+**Canal:** el correo institucional que publica cada Colegio (en Santa Cruz, la casilla Gmail que el propio Colegio publicaba; su dominio ya no existe, así que puede rebotar):
+
+| Organismo | Correo | Dónde se vio |
+|---|---|---|
+| Colegio de Farmacéuticos de Corrientes | colfarmaceuticosctes@cofarco.com.ar | https://cofarco.com.ar/ar/ (portada) |
+| Colegio de Farmacéuticos de Misiones | colfarmi@colfarmi.com | https://colfarmi.com/inicio/contacto |
+| Colegio de Farmacéuticos del Chaco | info@cfchaco.org | https://cfchaco.org/ |
+| Colegio de Farmacéuticos de Santiago del Estero | info@colfarse.com.ar | https://colfarse.com.ar/contacto-1/ |
+| Colegio Farmacéutico de La Rioja | colegiofarmaceutico@yahoo.com | https://colfarlar.org.ar/ |
+| Colegio de Farmacéuticos de Entre Ríos | presidencia@cofaer.org.ar | https://www.cofaer.org.ar/mvc/5/contacto.php |
+| Colegio Farmacéutico de Mendoza | recepcion@cofam.org.ar | cofam.org.ar (copia del Internet Archive del 2026-08-11; el sitio actual no muestra contacto) |
+| Colegio de Farmacéuticos de Santa Cruz | colfarsantacruz@gmail.com | colfarsantacruz.com.ar (copia del Internet Archive de 2025; el dominio ya no existe) |
+
+**Sin enviar.** Borradores para Gmail (los 8 juntos): `node tools/mail/drafts.mjs ~/vikarg/deploy/.env docs/investigaciones/pedidos-farmacias-provincias.json` (lo corre el dueño).
+**Asunto:** Turnos de farmacias de <provincia> para una app gratuita sin conexión
+**Texto:** el mismo de §11 (Córdoba), con las localidades de cada provincia; en Mendoza se agrega que la página de turnos del Ministerio no carga desde fuera de la provincia.
