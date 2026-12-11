@@ -4,7 +4,7 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 ## Banda de pulso JetBlack: probada (sacado de PENDIENTES el 2026-12-11, punto 1)
 
-El dueño la usó en la caminata del martes 2026-12-08 con la APK y el pulso se guardó bien con la app cerrada. Lo que costó fue que la banda arrancara: la app de VikArg no la encontraba hasta que el dueño abrió la app original de la banda; después la cerró y VikArg la tomó sin problemas. Sin analizar todavía si la banda necesita que su app la «despierte» o si a nuestra búsqueda le falta algo (`training/heart/band.ts`).
+El dueño la usó en la caminata del martes 2026-12-08 con la APK y el pulso se guardó bien con la app cerrada. Lo que costó fue que la banda arrancara: la app de VikArg no la encontraba hasta que el dueño abrió la app original de la banda; después la cerró y VikArg la tomó sin problemas. Causa probable (logcat del 2026-12-11): la banda usa una dirección aleatoria estática (D2:22:41:…); si Android no la vio en un escaneo reciente, `connectGatt` la toma como pública y queda esperando. Arreglo en `de327e22`: al reconectar la banda recordada, la app la busca antes con un escaneo de hasta 12 s (`scanFor` en `hr.ts`). APK de prueba instalada; falta verlo con la banda (sin abrir la app original).
 
 ## Avisos de la APK cifrados (decisión del dueño, 2026-12-11)
 
