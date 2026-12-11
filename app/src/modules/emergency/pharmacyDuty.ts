@@ -35,6 +35,11 @@ export interface DutyScheme {
   validTo: string;
   /** Hora del cambio de turno, hora local (8 en Rosario, 8.5 = 8:30 en Hurlingham). */
   changeHour: number;
+  /**
+   * Hora en que termina el turno, si no dura hasta el cambio del día siguiente (San Luis: de 8 a 24, `endHour` 24). Entre `endHour` y
+   * `changeHour` no hay farmacia de turno: solo las de 24 horas.
+   */
+  endHour?: number;
   /** El ciclo se dedujo de un calendario corto (Hurlingham: un mes): la app pide confirmarlo por teléfono. */
   inferred?: boolean;
   source: string;
@@ -44,6 +49,11 @@ export interface DutyScheme {
   cycle?: { length: number; refDate: string; refTurn: number };
   /** Sin ciclo: el turno de cada fecha (AAAA-MM-DD). */
   days?: Record<string, number>;
+  /**
+   * Con ciclo: los días que el calendario publicado se aparta de él (feriados, canjes entre farmacias), fecha → turno; esos turnos van al
+   * final de `turns`, después de los `cycle.length` del ciclo. Una versión vieja de la app no lo lee y usa el ciclo.
+   */
+  exceptions?: Record<string, number>;
   /** `turns[n - 1]` son las farmacias del turno n. */
   turns: DutyPharmacy[][];
   /** Abiertas siempre (las 24 horas, todos los días). */
@@ -142,8 +152,10 @@ export function dutyDate(scheme: Pick<DutyScheme, 'changeHour'>, now: Date): str
 }
 
 /** El turno (1…n) de una fecha, o null si el calendario no lo dice. */
-export function turnOn(scheme: Pick<DutyScheme, 'cycle' | 'days'>, date: string): number | null {
+export function turnOn(scheme: Pick<DutyScheme, 'cycle' | 'days' | 'exceptions'>, date: string): number | null {
   if (scheme.days) return scheme.days[date] ?? null;
+  const special = scheme.exceptions?.[date];
+  if (special) return special;
   const c = scheme.cycle;
   if (!c) return null;
   const n = Math.round(utcDay(date) - utcDay(c.refDate));
@@ -155,22 +167,35 @@ export interface DutyNow {
   turn: number;
   /** Fecha del turno (empieza ese día a `changeHour`). */
   date: string;
-  /** Hasta cuándo rige (el día siguiente a `changeHour`). */
+  /** Hasta cuándo rige (el día siguiente a `changeHour`, o `endHour`). Si `closed`, cuándo empieza el turno siguiente. */
   until: Date;
+  /** Pasó `endHour` y todavía no empezó el turno siguiente: no hay de turno (`pharmacies` vacía), solo las de 24 horas. */
+  closed?: boolean;
   /** La fecha está fuera del período del calendario: el ciclo se sigue calculando, pero puede haber cambiado. */
   expired: boolean;
   pharmacies: DutyPharmacy[];
 }
 
-/** El turno vigente de un calendario; null si el calendario no tiene esa fecha. */
+const at = (y: number, m: number, d: number, hour: number) => new Date(y, m, d, Math.floor(hour), Math.round((hour % 1) * 60));
+
+/**
+ * El turno vigente de un calendario; null si el calendario no tiene esa fecha. Con `endHour`, pasada esa hora y hasta el cambio del día
+ * siguiente da `closed` (sin farmacias de turno, `until` = cuándo empieza el próximo), o null si el calendario tampoco tiene de 24 horas.
+ */
 export function dutyNow(scheme: DutyScheme, now: Date): DutyNow | null {
   const date = dutyDate(scheme, now);
   const turn = turnOn(scheme, date);
   const pharmacies = turn ? scheme.turns[turn - 1] : undefined;
   if (!turn || !pharmacies) return null;
   const [y, m, d] = partsOf(date);
-  const until = new Date(y, m, d + 1, Math.floor(scheme.changeHour), Math.round((scheme.changeHour % 1) * 60));
-  return { scheme, turn, date, until, expired: date < scheme.validFrom || date > scheme.validTo, pharmacies };
+  const next = at(y, m, d + 1, scheme.changeHour);
+  const expired = date < scheme.validFrom || date > scheme.validTo;
+  if (scheme.endHour != null) {
+    const end = at(y, m, d, scheme.endHour);
+    if (end < next && now >= end) return scheme.allDay.length ? { scheme, turn, date, until: next, expired, pharmacies: [], closed: true } : null;
+    if (end < next) return { scheme, turn, date, until: end, expired, pharmacies };
+  }
+  return { scheme, turn, date, until: next, expired, pharmacies };
 }
 
 /**

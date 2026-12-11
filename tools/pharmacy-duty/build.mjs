@@ -21,9 +21,12 @@
  * Hurlingham sale de otra forma: la página del municipio con el calendario del mes (ver `HURLINGHAM` y `buildMonthScheme`). Castelar, Haedo,
  * Morón, Ituzaingó y Villa Tesei, del calendario de la filial que publica Ituzaingó Digital (ver `OESTE` y `buildOeste`). Bahía Blanca, del
  * calendario en JSON de su filial (ver `BAHIA`). Tucumán, del sitio de su Colegio, que da las de turno de cualquier día (ver `TUCUMAN`).
+ * Tandil, del JSON de FarmaTurno Tandil (ver `TANDIL`); San Luis, del DOCX anual de su Colegio, con turnos de 8 a 24 (ver `SAN_LUIS`); San
+ * Fernando, del turnero HTML del mes de su Colegio (ver `SAN_FERNANDO`).
  *
  * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]] [castelar|haedo|moron|ituzaingo|villa-tesei[=html]] [bahia-blanca[=turnos.json,farmacias.html]]
- *   [tucuman[=AAAA-MM-DD] y las demás localidades de `TUCUMAN.zones`]   (con conexión; sin archivo baja la fuente; sin
+ *   [tucuman[=AAAA-MM-DD] y las demás localidades de `TUCUMAN.zones`] [tandil[=shifts.json,pharmacies.json]] [san-luis[=docx]]
+ *   [san-fernando[=html]]   (con conexión; sin archivo baja la fuente; sin
  * argumentos rehace todos; los que no se nombran quedan como estaban)
  * Cada año, cuando el Colegio publica el turnero nuevo, se cambia `pdf` y `year` y se vuelve a correr (después, `npm run data-sizes`
  * en app/).
@@ -584,7 +587,7 @@ export function oesteCycle({ groups, seq }, name) {
  * consulta por segundo y un User-Agent propio: van de a una, con caché en `~/.cache/vikarg-nominatim.json`.
  */
 const NOMINATIM_CACHE = join(homedir(), '.cache', 'vikarg-nominatim.json');
-async function nominatim(address, department, state = 'Buenos Aires', county = `Partido de ${department}`) {
+async function nominatim(address, department, state = 'Buenos Aires', county = `Partido de ${department}`, city = '') {
   let cache = {};
   try {
     cache = JSON.parse(readFileSync(NOMINATIM_CACHE, 'utf8'));
@@ -596,7 +599,7 @@ async function nominatim(address, department, state = 'Buenos Aires', county = `
   const m = address.match(/^(.*?)\s+(\d+)/);
   let out = null;
   if (m) {
-    const q = new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'ar', state, ...(county ? { county } : {}), street: `${m[2]} ${m[1]}` });
+    const q = new URLSearchParams({ format: 'jsonv2', limit: '1', countrycodes: 'ar', state, ...(county ? { county } : {}), ...(city ? { city } : {}), street: `${m[2]} ${m[1]}` });
     await new Promise((r) => setTimeout(r, 1100));
     const res = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, { headers: { 'user-agent': 'VikArg-data-builder/1.0 (contacto.vikarg@gmail.com)' } });
     if (!res.ok) throw new Error(`Nominatim: HTTP ${res.status}`);
@@ -623,8 +626,8 @@ async function oesteHtmlOf(file) {
 /**
  * Ubica las farmacias de una localidad: Georef; si no ubica o queda lejos, Nominatim (solo si da la casa); por último, la farmacia de
  * OpenStreetMap con el mismo nombre, si hay una sola en la zona. `s` lleva `center`, `radiusKm`, `province`, `locality` (clave de la caché),
- * `georef` (filtro de Georef) y `department`; `nominatimArea` cambia el estado y el partido o departamento de Nominatim (por defecto,
- * Provincia de Buenos Aires). Devuelve `place(r)`, que arma la farmacia de la app con sus coordenadas, y la cuenta de ubicadas.
+ * `georef` (filtro de Georef) y `department`; `nominatimArea` cambia el estado, el partido o departamento y la ciudad de Nominatim (por
+ * defecto, Provincia de Buenos Aires y el partido). Devuelve `place(r)`, que arma la farmacia de la app con sus coordenadas, y la cuenta de ubicadas.
  */
 async function locator(all, s, label) {
   // Georef a veces no responde (HTTP 522 el 2026-12-10): entonces se ubican solo por OpenStreetMap.
@@ -641,6 +644,11 @@ async function locator(all, s, label) {
   for (const r of all) {
     const g = geo.get(cleanAddress(r.address));
     if (g && meters(g, s.center) <= reach) continue;
+    // «Bº 142 Viv M 329 C 26» (barrio, manzana y casa) no es una calle: Nominatim daría cualquier casa con ese número.
+    if (/^(b[º°]|barrio|mza|manzana)\b/i.test(cleanAddress(r.address))) {
+      geo.delete(cleanAddress(r.address));
+      continue;
+    }
     const n = await nominatim(cleanAddress(r.address), s.department, ...(s.nominatimArea ?? []));
     if (n && meters(n, s.center) <= reach) geo.set(cleanAddress(r.address), n);
     else geo.delete(cleanAddress(r.address));
@@ -651,10 +659,11 @@ async function locator(all, s, label) {
     if (r.phone) p.phone = r.phone;
     let g = geo.get(cleanAddress(r.address));
     if (!g) {
-      // La farmacia de OpenStreetMap con el mismo nombre (todas sus palabras distintivas), si hay una sola en la zona.
+      // La farmacia de OpenStreetMap con el mismo nombre (todas sus palabras distintivas), si hay una sola en la zona. Los números y los
+      // romanos también cuentan: «Quintana IV» no es la «Quintana III» de OSM.
       const words = norm(r.name)
         .split(' ')
-        .filter((w) => w.length > 2 && !['farmacia', 'fcia', 'scs', 'sca', 'srl', 'del', 'las', 'los'].includes(w));
+        .filter((w) => (w.length > 2 || /^(\d+|[ivx]+)$/.test(w)) && !['farmacia', 'fcia', 'scs', 'sca', 'srl', 'del', 'las', 'los'].includes(w));
       const hits = words.length ? osm.filter((o) => words.every((w) => norm(o.name).split(' ').includes(w))) : [];
       if (hits.length === 1) {
         g = hits[0];
@@ -734,8 +743,13 @@ export function parseBahiaPharmacies(html) {
   return out;
 }
 
-/** El ciclo del calendario día por día: la farmacia de todos los días pasa a 24 h; los grupos, en el orden en que aparecen. */
-export function bahiaCycle(turnos, today) {
+/**
+ * El ciclo de un calendario día por día (`{ fecha, farmaciasIds }[]`): la farmacia de todos los días pasa a 24 h; los grupos, en el orden
+ * en que aparecen. Opciones (las usa Tandil): `recent`, cuántas apariciones de cada posición del ciclo cuentan, de las últimas (un grupo
+ * que cambió hace meses no debe ganar por las viejas); `minMatch`, la parte de los días que tiene que repetir el del ciclo (con muchos
+ * canjes es menor); `exceptions`, en lugar de cortar con los días especiales por venir, los devuelve en `future` para la app.
+ */
+export function bahiaCycle(turnos, today, { name = 'Bahía Blanca', recent = Infinity, minMatch = 0.9, exceptions = false } = {}) {
   // El JSON trae restos de prueba (2023-10-01 con ids 1 y 2): se queda el tramo más largo de días seguidos con ids de texto.
   const sorted = turnos.filter((t) => t.farmaciasIds.every((id) => typeof id === 'string')).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const dayN = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
@@ -755,19 +769,24 @@ export function bahiaCycle(turnos, today) {
   let length = 0;
   for (let n = 2; n <= 40 && !length; n++) {
     const ok = days.filter((d, i) => i + n >= days.length || keyOf(d) === keyOf(days[i + n])).length;
-    if (ok / days.length >= 0.9) length = n;
+    if (ok / days.length >= minMatch) length = n;
   }
-  if (!length) throw new Error('Bahía Blanca: el calendario no forma un ciclo');
+  if (!length) throw new Error(`${name}: el calendario no forma un ciclo`);
   // Cada grupo es el que más se repite en su posición del ciclo; los días que no coinciden son especiales.
   const groups = Array.from({ length }, (_, k) => {
     const tally = new Map();
-    days.filter((_, i) => i % length === k).forEach((d) => tally.set(keyOf(d), (tally.get(keyOf(d)) ?? 0) + 1));
-    return [...tally].sort((a, b) => b[1] - a[1])[0][0].split('|');
+    days
+      .filter((_, i) => i % length === k)
+      .slice(-recent)
+      .forEach((d, j) => tally.set(keyOf(d), { n: (tally.get(keyOf(d))?.n ?? 0) + 1, last: j }));
+    // Empate: el más reciente (solo con `recent`; si no, el que apareció primero, como siempre).
+    return [...tally].sort((a, b) => b[1].n - a[1].n || (recent < Infinity ? b[1].last - a[1].last : 0))[0][0].split('|');
   });
-  const special = days.filter((d, i) => keyOf(d) !== groups[i % length].join('|')).map((d) => d.fecha);
-  const future = special.filter((d) => d >= today);
-  if (future.length) throw new Error(`Bahía Blanca: días especiales por venir (${future.join(', ')}): el ciclo no los representa`);
-  return { length, groups, always, refDate: days[0].fecha, to: days.at(-1).fecha, special, days: days.length };
+  const specialDays = days.filter((d, i) => keyOf(d) !== groups[i % length].join('|'));
+  const special = specialDays.map((d) => d.fecha);
+  const future = specialDays.filter((d) => d.fecha >= today).map((d) => ({ fecha: d.fecha, ids: keyOf(d).split('|') }));
+  if (future.length && !exceptions) throw new Error(`${name}: días especiales por venir (${future.map((d) => d.fecha).join(', ')}): el ciclo no los representa`);
+  return { length, groups, always, refDate: days[0].fecha, to: days.at(-1).fecha, special, future, days: days.length };
 }
 
 async function buildBahia(file) {
@@ -1020,6 +1039,332 @@ async function buildTucuman(id, from) {
   return tucumanSchemes.get(id) ?? null;
 }
 
+/**
+ * Tandil: «FarmaTurno Tandil» (https://farmaciasdeturnotandil.com.ar/, el sitio que enlaza la Municipalidad en su menú «Farmacias de
+ * turno») publica en JSON el calendario día por día (`/api/shifts`, junio a diciembre de 2026) y las farmacias con dirección y teléfono
+ * (`/api/pharmacies`, sin coordenadas). Son 13 grupos de 3 o 4 farmacias que rotan de a uno por día, de 8:30 a 8:30, pero con canjes
+ * frecuentes (feriados, refuerzos: uno cada diez días) y un grupo que cambió en octubre de 2026 (Brasil pasó de un grupo a otro): los
+ * grupos salen de las últimas apariciones de cada posición y los días que el calendario se aparta por venir van en `exceptions`.
+ * El pie del sitio dice «Todos los derechos reservados»: protege la página, no los datos (decisión del dueño, 2026-12-11); se usan con
+ * crédito. `robots.txt`: `Allow: /`. Investigación: docs/investigaciones/farmacias-relevamiento-ba-2026-12-11.md §1.4.
+ */
+const TANDIL = {
+  id: 'tandil',
+  city: 'Tandil',
+  province: 'Buenos Aires',
+  department: 'Tandil',
+  center: { lat: -37.3217, lon: -59.1332 },
+  radiusKm: 6,
+  shifts: 'https://farmaciasdeturnotandil.com.ar/api/shifts',
+  pharmacies: 'https://farmaciasdeturnotandil.com.ar/api/pharmacies',
+  source: 'FarmaTurno Tandil (sitio enlazado por la Municipalidad de Tandil)',
+  sourceUrl: 'https://farmaciasdeturnotandil.com.ar/',
+  changeHour: 8.5,
+  // Los grupos cambiaron dentro de los 7 meses publicados: el ciclo se sigue calculando menos tiempo que en las otras ciudades.
+  validTo: '2027-03-31',
+};
+
+const UA = { 'user-agent': 'VikArg/1.0 (+https://github.com/mazzalaialan/SurvTools)' };
+async function getText(url) {
+  const res = await fetch(url, { headers: UA });
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return res.text();
+}
+
+/** «444 0076» → «0249 444 0076» (el sitio da el número sin la característica de Tandil). */
+export const tandilPhone = (t) => (t && t.replace(/\D/g, '').length === 7 ? `0249 ${t.trim()}` : (t ?? '').trim());
+
+async function buildTandil(file) {
+  // Con archivo: «shifts.json,pharmacies.json» ya bajados.
+  const [sf, pf] = file ? file.split(',') : [];
+  const shifts = JSON.parse(sf ? readFileSync(sf, 'utf8') : await getText(TANDIL.shifts));
+  const list = JSON.parse(pf ? readFileSync(pf, 'utf8') : await getText(TANDIL.pharmacies));
+  const today = new Date().toISOString().slice(0, 10);
+  const c = bahiaCycle(
+    shifts.map((x) => ({ fecha: x.date, farmaciasIds: x.pharmacyIds })),
+    today,
+    // 5 apariciones son unos dos meses; con un canje cada diez días, el 70 % de los días repite el del ciclo.
+    { name: 'Tandil', recent: 5, minMatch: 0.6, exceptions: true },
+  );
+  if (c.length !== 13) console.warn(`Tandil: ciclo de ${c.length} días (la investigación dio 13)`);
+  const byId = new Map(
+    list.map((p) => [p.id, { name: `Farmacia ${title(p.nombre).replace(/\bS\.c\.s\.?/i, 'S.C.S.')}`, address: p.direccion.trim(), ...(p.telefono ? { phone: tandilPhone(p.telefono) } : {}) }]),
+  );
+  const ids = [...new Set([...c.groups.flat(), ...c.always, ...c.future.flatMap((f) => f.ids)])];
+  const missing = ids.filter((id) => !byId.has(id));
+  if (missing.length) throw new Error(`Tandil: sin datos de ${missing.join(', ')}`);
+  const s = { ...TANDIL, locality: 'dep:Tandil', georef: { departamento: 'Tandil' } };
+  const { place, stats } = await locator(ids.map((id) => byId.get(id)), s, 'Tandil');
+  const placed = new Map(ids.map((id) => [id, place(byId.get(id))]));
+  const turns = [...c.groups, ...c.future.map((f) => f.ids)].map((g) => g.map((id) => placed.get(id)));
+  const exceptions = Object.fromEntries(c.future.map((f, i) => [f.fecha, c.length + i + 1]));
+  console.log(
+    `Tandil: ${c.days} días (${c.refDate} a ${c.to}), ciclo de ${c.length}; ${ids.length} farmacias, ${stats.located} ubicadas (${stats.byOsm} por OSM); ` +
+      `días especiales pasados: ${c.special.length - c.future.length}, por venir: ${c.future.map((f) => f.fecha).join(', ') || 'ninguno'}`,
+  );
+  const [y, m] = c.refDate.split('-').map(Number);
+  return {
+    id: TANDIL.id,
+    city: TANDIL.city,
+    center: TANDIL.center,
+    radiusKm: TANDIL.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y} en adelante`,
+    validFrom: c.refDate,
+    validTo: TANDIL.validTo,
+    changeHour: TANDIL.changeHour,
+    source: TANDIL.source,
+    sourceUrl: TANDIL.sourceUrl,
+    document: TANDIL.sourceUrl,
+    inferred: true,
+    cycle: { length: c.length, refDate: c.refDate, refTurn: 1 },
+    ...(c.future.length ? { exceptions } : {}),
+    turns,
+    allDay: c.always.map((id) => placed.get(id)),
+  };
+}
+
+/**
+ * San Luis (capital): el Colegio de Farmacéuticos de San Luis publica un archivo por localidad y por año (DOCX con texto). Trae la tabla
+ * «día × mes» con la letra del grupo (A a O), las «REFERENCIAS» con las 5 farmacias de cada grupo (nombre, dirección y casi siempre
+ * teléfono) y dos «turnos permanentes». Los 15 grupos rotan de a uno por día sin cortar (los 365 días de 2026), de 8 a 24 («sin
+ * excepción»): el archivo lleva `endHour` 24 y de 0 a 8 la app no muestra ninguna de turno. Las permanentes también cumplen ese horario
+ * (el documento no dice que abran las 24 horas): van en cada grupo, no en `allDay`. Sin licencia declarada: se usa con crédito.
+ * `robots.txt` permite todo con `Crawl-delay: 60`; es un pedido al año. Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A1.
+ * Cada año: cambiar `year` y, si cambia, el enlace del archivo (`file`).
+ */
+const SAN_LUIS = {
+  id: 'san-luis',
+  city: 'San Luis',
+  province: 'San Luis',
+  department: 'Juan Martín de Pueyrredón',
+  center: { lat: -33.3017, lon: -66.3378 },
+  radiusKm: 6,
+  year: 2026,
+  file: 'https://www.colfarsl.org.ar/download/farmacia-de-turno-san-luis/?wpdmdl=1361',
+  page: 'https://www.colfarsl.org.ar/download/farmacia-de-turno-san-luis/',
+  source: 'Colegio de Farmacéuticos de San Luis',
+  sourceUrl: 'https://www.colfarsl.org.ar/farmacias-de-turno/',
+  changeHour: 8,
+  endHour: 24,
+};
+
+/** El texto de los párrafos de un trozo de document.xml, unidos con « / ». */
+const docxText = (x) =>
+  [...x.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)]
+    .map((p) => decodeHtml([...p[0].matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')))
+    .join(' / ');
+/** Las tablas de document.xml: tabla → fila → celda (texto). */
+const docxTables = (xml) =>
+  [...xml.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/g)].map((t) =>
+    [...t[0].matchAll(/<w:tr[ >][\s\S]*?<\/w:tr>/g)].map((r) => [...r[0].matchAll(/<w:tc>[\s\S]*?<\/w:tc>/g)].map((c) => docxText(c[0]).trim())),
+  );
+
+/** «2664449281», «4429105» (sin característica) o «2657213808 - 2664746692» (el primero). */
+const sanLuisPhone = (t) => {
+  const first = (t.replace(/\//g, ' ').match(/\d[\d ]{5,}\d/)?.[0] ?? '').replace(/\s+/g, '');
+  return first.length === 7 ? `266 ${first}` : first;
+};
+
+/**
+ * Las farmacias de una celda de «REFERENCIAS». Cada una es «Nombre: dirección-Tel número», separadas por párrafos (« / ») o pegadas
+ * («…-Tel 2664457555Puntana: Av España 571»); un párrafo también puede cortar una dirección («(E) Bº / AMPYA-Tel»). Lo único seguro son
+ * los dos puntos después del nombre: el nombre empieza al principio, después de « / » o pegado a una cifra.
+ */
+export function parseSanLuisCell(text) {
+  const heads = [...text.matchAll(/(?:^|\s\/\s|(?<=\d))([A-ZÁÉÍÓÚÑ][^:/]*?):/gu)];
+  return heads
+    .map((h, i) => {
+      const body = text.slice(h.index + h[0].length, heads[i + 1]?.index ?? text.length).replace(/\s+\/\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      const [address, tel = ''] = body.split(/-\s*Tel\b/i);
+      const phone = sanLuisPhone(tel);
+      return { name: `Farmacia ${h[1].trim()}`, address: address.replace(/[\s-]+$/, '').trim(), ...(phone ? { phone } : {}) };
+    })
+    .filter((p) => p.address);
+}
+
+/** El documento: turno (1 = A) de cada fecha, las farmacias de cada grupo y las permanentes. */
+export function parseSanLuisDocx(xml, year) {
+  const tables = docxTables(xml);
+  const cal = tables.find((t) => /^DIA$/i.test(t[0]?.[0] ?? '') && t[0].length === 13);
+  const refs = tables.find((t) => t.length && t.every((r) => r.length % 2 === 0) && /^[A-O]\b/.test(t[0][0]));
+  if (!cal || !refs) throw new Error('San Luis: no están las tablas del calendario y de las referencias');
+  const days = new Map();
+  for (const row of cal.slice(1)) {
+    const day = Number(row[0]);
+    row.slice(1).forEach((letter, m) => {
+      if (/^[A-Z]$/.test(letter)) days.set(iso(year, m, day), letter.charCodeAt(0) - 64);
+    });
+  }
+  const groups = new Map();
+  for (const row of refs)
+    for (let i = 0; i < row.length; i += 2) {
+      const letter = row[i].replace(/[^A-Z]/g, '');
+      if (letter.length === 1) groups.set(letter.charCodeAt(0) - 64, parseSanLuisCell(row[i + 1]));
+    }
+  // «FCIA LOS ALAMOS: PRINGLES Nº 911 - TE: 2664446695 - 2664402406».
+  const permanent = [];
+  const body = xml.replace(/<w:tbl>[\s\S]*?<\/w:tbl>/g, '');
+  for (const m of docxText(body).matchAll(/FCIA\s+([^:/]+?):\s*([^/]+?)\s*-\s*TE:\s*([\d\s-]+)/gi))
+    permanent.push({ name: `Farmacia ${title(m[1].trim())}`, address: title(m[2].replace(/N[º°]\s*/g, '').trim()), phone: sanLuisPhone(m[3]) });
+  return { days, groups, permanent };
+}
+
+async function buildSanLuis(file) {
+  let path = file;
+  if (!path) {
+    const res = await fetch(SAN_LUIS.file, { headers: UA });
+    if (!res.ok) throw new Error(`${SAN_LUIS.file}: HTTP ${res.status}`);
+    path = join(mkdtempSync(join(tmpdir(), 'duty-')), 'san-luis.docx');
+    writeFileSync(path, Buffer.from(await res.arrayBuffer()));
+  }
+  const xml = execFileSync('unzip', ['-p', path, 'word/document.xml'], { encoding: 'utf8', maxBuffer: 64 << 20 });
+  const { days, groups, permanent } = parseSanLuisDocx(xml, SAN_LUIS.year);
+  const daysInYear = dayOfYear(SAN_LUIS.year, 11, 31) + 1;
+  const n = Math.max(...groups.keys());
+  if (days.size !== daysInYear) throw new Error(`San Luis: ${days.size} días de ${daysInYear}`);
+  if (n !== 15 || groups.size !== 15 || [...groups.values()].some((g) => g.length < 4)) throw new Error(`San Luis: ${groups.size} grupos, alguno con menos de 4 farmacias`);
+  if (permanent.length < 1) throw new Error('San Luis: no están los turnos permanentes');
+  const cycle = cycleOf(days, SAN_LUIS.year, n);
+  const s = {
+    ...SAN_LUIS,
+    locality: 'sl:San Luis',
+    georef: { departamento: SAN_LUIS.department },
+    nominatimArea: [SAN_LUIS.province, '', 'San Luis'],
+  };
+  const all = [...[...groups.values()].flat(), ...permanent];
+  const { place, stats } = await locator(all, s, 'San Luis');
+  const perm = permanent.map(place);
+  const turns = Array.from({ length: n }, (_, i) => [...groups.get(i + 1).map(place), ...perm]);
+  console.log(`San Luis: ${days.size} días, ${n} grupos, ciclo ${cycle ? 'sí' : 'NO'}; ${all.length} farmacias, ${stats.located} ubicadas (${stats.byOsm} por OSM), ${perm.length} permanentes`);
+  return {
+    id: SAN_LUIS.id,
+    city: SAN_LUIS.city,
+    center: SAN_LUIS.center,
+    radiusKm: SAN_LUIS.radiusKm,
+    calendar: String(SAN_LUIS.year),
+    validFrom: iso(SAN_LUIS.year, 0, 1),
+    validTo: iso(SAN_LUIS.year, 11, 31),
+    changeHour: SAN_LUIS.changeHour,
+    endHour: SAN_LUIS.endHour,
+    source: SAN_LUIS.source,
+    sourceUrl: SAN_LUIS.sourceUrl,
+    document: SAN_LUIS.page,
+    ...(cycle ? { cycle } : { days: Object.fromEntries(days) }),
+    turns,
+    allDay: [],
+  };
+}
+
+/**
+ * San Fernando (Provincia de Buenos Aires: San Fernando, Victoria y Virreyes): el Colegio de Farmacéuticos de San Fernando publica el
+ * turnero del mes en su sitio (HTML: una fila con dos fechas, «Martes 1:» o «Viernes 01/01/2027:», y otra con las farmacias de cada una,
+ * «Melesi: 9 de Julio 1493 San Fdo.», una por renglón). Una o dos farmacias por día, de 8:30 a 8:30, en 17 grupos que rotan sin cortar
+ * (diciembre de 2026 y los primeros días de enero). El ciclo se deduce del mes publicado y se comprueba contra todos los días. Sin teléfono
+ * ni coordenadas; sin licencia declarada: se usa con crédito. Investigación: farmacias-relevamiento-ba-2026-12-11.md §1.1.
+ */
+const SAN_FERNANDO = {
+  id: 'san-fernando',
+  city: 'San Fernando',
+  province: 'Buenos Aires',
+  department: 'San Fernando',
+  center: { lat: -34.455, lon: -58.565 },
+  radiusKm: 5,
+  page: 'https://colfarmasanfdo.org.ar/turnero.html',
+  source: 'Colegio de Farmacéuticos de San Fernando',
+  sourceUrl: 'https://colfarmasanfdo.org.ar/',
+  changeHour: 8.5,
+  validTo: '2027-06-30',
+};
+
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+const SF_TOWNS = [
+  [/\s+(San Fdo|S\.\s*F)\.?$/i, ''],
+  [/\s+Vict\.?$/i, ', Victoria'],
+  [/\s+Virr\.?$/i, ', Virreyes'],
+];
+
+/** Los días del turnero (fecha y farmacias), comprobando que cada fecha caiga en el día de la semana que dice. */
+export function parseSanFernando(html) {
+  const y0 = Number(html.match(/data-turnero-cal-year="(\d{4})"/)?.[1]);
+  const m0 = Number(html.match(/data-turnero-cal-month="(\d{1,2})"/)?.[1]);
+  if (!y0 || !m0) throw new Error('San Fernando: sin mes del turnero');
+  const rows = [...html.matchAll(/<tr( class="fecha")?>([\s\S]*?)<\/tr>/g)];
+  const out = [];
+  rows.forEach((r, i) => {
+    if (!r[1]) return;
+    const cells = (x) => [...x.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]);
+    const dates = cells(r[2]).map((c) => strip(c));
+    const lists = cells(rows[i + 1]?.[2] ?? '');
+    dates.forEach((label, j) => {
+      const full = label.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      const d = full ? Number(full[1]) : Number(label.match(/(\d{1,2})\s*:/)?.[1]);
+      const mo = full ? Number(full[2]) - 1 : m0 - 1;
+      const y = full ? Number(full[3]) : y0;
+      if (!d) throw new Error(`San Fernando: fecha ilegible «${label}»`);
+      const wd = WEEKDAYS[new Date(Date.UTC(y, mo, d)).getUTCDay()];
+      if (!norm(label).startsWith(wd)) throw new Error(`San Fernando: el ${d}/${mo + 1}/${y} no es ${label}`);
+      const list = (lists[j] ?? '')
+        .split(/<br\s*\/?>/i)
+        .map((l) => strip(l))
+        .filter(Boolean)
+        .map((l) => {
+          const m = l.match(/^([^:]+):\s*(.+)$/);
+          if (!m) throw new Error(`San Fernando: renglón ilegible «${l}»`);
+          let address = m[2].trim();
+          for (const [re, to] of SF_TOWNS) address = address.replace(re, to);
+          return { name: `Farmacia ${m[1].trim()}`, address: address.replace(/^Av\.\s*/i, 'Av. ') };
+        });
+      if (!list.length) throw new Error(`San Fernando: el ${d}/${mo + 1} no tiene farmacias`);
+      out.push({ date: iso(y, mo, d), list });
+    });
+  });
+  return out;
+}
+
+/** El ciclo más corto con el que cada día repite las farmacias del día que está un ciclo antes (al menos dos vueltas). */
+export function sanFernandoCycle(seq) {
+  const key = (d) => d.list.map((p) => norm(p.name)).sort().join('|');
+  seq.forEach((d, i) => {
+    if (i && daysBetween(seq[i - 1].date, d.date) !== 1) throw new Error(`San Fernando: falta un día antes del ${d.date}`);
+  });
+  for (let L = 2; 2 * L <= seq.length; L++)
+    if (seq.every((d, i) => i + L >= seq.length || key(d) === key(seq[i + L])))
+      return { groups: seq.slice(0, L).map((d) => d.list), cycle: { length: L, refDate: seq[0].date, refTurn: 1 } };
+  throw new Error(`San Fernando: ${seq.length} días que no forman un ciclo`);
+}
+
+async function buildSanFernando(file) {
+  const html = file ? readFileSync(file, 'utf8') : await getText(SAN_FERNANDO.page);
+  const seq = parseSanFernando(html);
+  const { groups, cycle } = sanFernandoCycle(seq);
+  if (cycle.length !== 17) console.warn(`San Fernando: ciclo de ${cycle.length} días (la investigación dio 17)`);
+  const s = { ...SAN_FERNANDO, locality: 'dep:San Fernando', georef: { departamento: SAN_FERNANDO.department } };
+  // Georef y Nominatim buscan sin la localidad («, Victoria»).
+  const lookup = (p) => ({ ...p, address: p.address.replace(/,.*$/, '') });
+  const uniq = [...new Map(groups.flat().map((p) => [norm(p.name + ' ' + p.address), p])).values()];
+  const { place, stats } = await locator(uniq.map(lookup), s, 'San Fernando');
+  const turns = groups.map((g) => g.map((p) => ({ ...place(lookup(p)), address: p.address })));
+  const [y, m] = cycle.refDate.split('-').map(Number);
+  console.log(`San Fernando: ${seq.length} días (${seq[0].date} a ${seq.at(-1).date}), ciclo de ${cycle.length}; ${uniq.length} farmacias, ${stats.located} ubicadas (${stats.byOsm} por OSM)`);
+  return {
+    id: SAN_FERNANDO.id,
+    city: SAN_FERNANDO.city,
+    center: SAN_FERNANDO.center,
+    radiusKm: SAN_FERNANDO.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y}`,
+    validFrom: cycle.refDate,
+    validTo: SAN_FERNANDO.validTo,
+    changeHour: SAN_FERNANDO.changeHour,
+    source: SAN_FERNANDO.source,
+    sourceUrl: SAN_FERNANDO.sourceUrl,
+    document: SAN_FERNANDO.page,
+    inferred: true,
+    cycle,
+    turns,
+    allDay: [],
+  };
+}
+
 const BUILDERS = {
   rosario: (file) => buildScheme(ROSARIO, file),
   hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
@@ -1027,6 +1372,9 @@ const BUILDERS = {
   'bahia-blanca': (file) => buildBahia(file),
   // `tucuman=AAAA-MM-DD` arma desde esa fecha (por defecto, hoy); una sola descarga para todas las localidades.
   ...Object.fromEntries(TUCUMAN.zones.map((z) => [z.id, (from) => buildTucuman(z.id, from)])),
+  tandil: (file) => buildTandil(file),
+  'san-luis': (file) => buildSanLuis(file),
+  'san-fernando': (file) => buildSanFernando(file),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

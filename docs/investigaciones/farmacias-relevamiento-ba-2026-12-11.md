@@ -27,6 +27,8 @@ Pergamino tiene directorio oficial con coordenadas y la letra de grupo de cada f
 
 ### 1.1 San Fernando (Victoria, Virreyes, Pacheco): sumar
 
+> **Hecho (2026-12-11):** `SAN_FERNANDO` en `tools/pharmacy-duty/build.mjs`; ciclo de 17 comprobado en los 36 días.
+
 - **Quién:** Colegio de Farmacéuticos de San Fernando (Av. del Libertador 1184; 4744-5310).
 - **URL:** https://colfarmasanfdo.org.ar/turnero.html
 - **Formato:** HTML estático (tabla). Una fila de fechas (2 días) y una fila con las farmacias de cada día separadas por `<br>`. Formato de cada farmacia: `Nombre: dirección localidad.` (ej. «Melesi: 9 de Julio 1493 San Fdo.»). Sin teléfono ni coordenadas.
@@ -60,6 +62,8 @@ Pergamino tiene directorio oficial con coordenadas y la letra de grupo de cada f
 - **Con el ciclo de 26 días y 26 tarjetas leídas** (con OCR o a mano, una sola vez) el teléfono calcula todo el año; solo hay que revisar que el ciclo no se corte en los feriados.
 
 ### 1.4 Tandil: ciclo de 13 días, pero con «derechos reservados»
+
+> **Hecho (2026-12-11):** `TANDIL` en `tools/pharmacy-duty/build.mjs`, con crédito (el pie protege la página, no los datos: decisión del dueño). Grupos de las últimas 5 vueltas; los canjes por venir van en `exceptions`.
 
 - **Quién:** «FarmaTurno Tandil», sitio https://farmaciasdeturnotandil.com.ar/ que enlaza la Municipalidad de Tandil en su menú oficial («Farmacias de turno», `tandil.gob.ar`). El Colegio de Tandil (Mitre 949, 0249-4448320) no tiene sitio propio que se haya podido ubicar.
 - **Datos:** `GET /api/shifts` (JSON, 214 días: 2026-06-01 a 2026-12-31, sin huecos) y `GET /api/pharmacies` (46 farmacias con nombre, dirección y, en 46, teléfono; sin coordenadas, con enlace de Google Maps). Se hicieron 1 consulta a cada endpoint.

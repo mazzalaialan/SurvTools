@@ -57,6 +57,29 @@ describe('farmacias de turno', () => {
     expect(turnOn({ days: { '2026-12-06': 7 } }, '2026-12-07')).toBeNull();
   });
 
+  it('los días que el calendario se aparta del ciclo usan su turno especial', () => {
+    const e = { ...scheme, exceptions: { '2026-12-25': 27 }, turns: [...scheme.turns, [{ name: 'Feriado', address: 'Calle 9' }]] };
+    expect(turnOn(e, '2026-12-25')).toBe(27);
+    expect(turnOn(e, '2026-12-26')).toBe(turnOn(scheme, '2026-12-26'));
+    expect(dutyNow(e, at(2026, 12, 26, 7))!.pharmacies.map((p) => p.name)).toEqual(['Feriado']);
+  });
+
+  it('con turno de 8 a 24 (San Luis), de 0 a 8 no hay de turno: solo las de 24 horas', () => {
+    const sl = { ...scheme, endHour: 24 };
+    const day = dutyNow(sl, at(2026, 12, 12, 23))!;
+    expect(day.closed).toBeUndefined();
+    expect(day.until).toEqual(new Date(2026, 11, 13, 0));
+    const night = dutyNow(sl, at(2026, 12, 13, 1))!;
+    expect(night.closed).toBe(true);
+    expect(night.pharmacies).toEqual([]);
+    // El próximo cambio es cuando empieza el turno siguiente.
+    expect(night.until).toEqual(new Date(2026, 11, 13, 8));
+    expect(dutyItems(night, -32.95, -60.64).every((p) => p.allDay)).toBe(true);
+    // Sin farmacias de 24 horas no hay nada que mostrar.
+    expect(dutyNow({ ...sl, allDay: [] }, at(2026, 12, 13, 1))).toBeNull();
+    expect(dutyNow({ ...sl, allDay: [] }, at(2026, 12, 13, 8))!.turn).toBe(turnOn(scheme, '2026-12-13'));
+  });
+
   it('antes de las 8 sigue el turno del día anterior', () => {
     expect(dutyDate(scheme, at(2026, 12, 6, 7))).toBe('2026-12-05');
     expect(dutyDate(scheme, at(2026, 12, 6, 8))).toBe('2026-12-06');
@@ -181,6 +204,46 @@ describe('farmacias de turno', () => {
     expect(data.schemes.find((s) => s.id === 'el-colmenar')?.cycle?.length).toBe(22);
     expect(data.schemes.find((s) => s.id === 'aguilares')?.cycle?.length).toBe(15);
     expect(schemeAt(data, -26.8303, -65.2038)?.id).toBe('tucuman');
+  });
+
+  it('Tandil: ciclo de 13 de 8:30 a 8:30; el 10/12/2026 da las del calendario de FarmaTurno', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const t = data.schemes.find((s) => s.id === 'tandil')!;
+    expect(t.cycle?.length).toBe(13);
+    expect(t.changeHour).toBe(8.5);
+    const names = (d: Date) => dutyNow(t, d)!.pharmacies.map((p) => p.name.toLowerCase()).sort();
+    expect(names(at(2026, 12, 10))).toEqual(['farmacia brasil', 'farmacia de la sierra s.c.s.', 'farmacia nova farma', 'farmacia roveda']);
+    // El 23/12, una vuelta después, el mismo grupo; el 11/12, el siguiente.
+    expect(names(at(2026, 12, 23))).toEqual(names(at(2026, 12, 10)));
+    expect(names(at(2026, 12, 11))).toEqual(['farmacia alperin', 'farmacia avenida', 'farmacia garbellini', 'farmacia romero']);
+    expect(t.turns.slice(0, 13).flat().every((p) => p.phone)).toBe(true);
+    expect(schemeAt(data, -37.3217, -59.1332)?.id).toBe('tandil');
+  });
+
+  it('San Luis: 15 grupos de 8 a 24; el 12/12/2026 es el grupo A, con las dos permanentes', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const s = data.schemes.find((x) => x.id === 'san-luis')!;
+    expect(s.cycle).toEqual({ length: 15, refDate: '2026-01-01', refTurn: 1 });
+    expect(s.endHour).toBe(24);
+    const d = dutyNow(s, at(2026, 12, 12))!;
+    expect(d.turn).toBe(1);
+    const names = d.pharmacies.map((p) => p.name);
+    for (const n of ['Farmacia Del Sol', 'Farmacia Mas Farma San Luis', 'Farmacia Los Fresnos', 'Farmacia Junín', 'Farmacia Los Alamos', 'Farmacia Farmacity Suc 91']) expect(names).toContain(n);
+    // El 11/12 es el grupo O (el último).
+    expect(dutyNow(s, at(2026, 12, 11))!.turn).toBe(15);
+    // A la 1 de la mañana no hay ninguna de turno (no hay farmacias de 24 horas en el documento).
+    expect(dutyNow(s, at(2026, 12, 13, 1))).toBeNull();
+  });
+
+  it('San Fernando: ciclo de 17 de 8:30 a 8:30, igual que el turnero del Colegio', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const s = data.schemes.find((x) => x.id === 'san-fernando')!;
+    expect(s.cycle?.length).toBe(17);
+    const names = (d: Date) => dutyNow(s, d)!.pharmacies.map((p) => p.name).sort();
+    expect(names(at(2026, 12, 11))).toEqual(['Farmacia Libertador 2200', 'Farmacia Pacheco Virreyes']);
+    expect(names(at(2026, 12, 18))).toEqual(['Farmacia Canal San Fdo.', 'Farmacia Iriondo 609']);
+    expect(names(at(2027, 1, 5))).toEqual(['Farmacia Contreras', 'Farmacia Martín']);
+    expect(dutyNow(s, at(2026, 12, 14))!.pharmacies.map((p) => p.address)).toEqual(['Constitución 1286']);
   });
 
   describe('listas «solo hoy» del servidor', () => {

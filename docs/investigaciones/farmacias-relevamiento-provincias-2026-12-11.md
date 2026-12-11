@@ -41,6 +41,8 @@ Además, el Colegio de Jujuy declara en su `robots.txt` `Content-Signal: search=
 
 ### A1. San Luis capital: ciclo de 15 grupos (el mejor caso)
 
+> **Hecho (2026-12-11):** `SAN_LUIS` en `tools/pharmacy-duty/build.mjs`, con `endHour` 24 (la app no muestra de turno de 0 a 8). Solo 15 de 74 ubicadas.
+
 - **Quién:** Colegio de Farmacéuticos de San Luis.
 - **Página:** https://www.colfarsl.org.ar/farmacias-de-turno/ (lista de localidades con un archivo por cada una).
 - **Archivo de la ciudad:** https://www.colfarsl.org.ar/download/farmacia-de-turno-san-luis/ (página del archivo; el archivo sale con el enlace `?wpdmdl=1361`). Se baja como `SAN LUIS 2026.docx` (16 KB, «última actualización 13 enero 2026»). Se convirtió con LibreOffice a texto.
