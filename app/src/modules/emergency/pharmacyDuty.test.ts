@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dutyDate, dutyItems, dutyLayer, dutyNow, dutyUnplaced, loadDutyToday, mergeDuty, nextDutyChange, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
+import { dutyDate, dutyItems, dutyLayer, dutyNow, dutyUnplaced, loadDutyToday, mergeDuty, nextDutyChange, schemeAt, schemesAt, turnOn, withOsm24, type DutyData, type DutyScheme } from './pharmacyDuty';
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
 
@@ -396,5 +396,50 @@ describe('farmacias de turno', () => {
       // Fuera de Argentina no hay.
       expect(await loadDutyToday('CL', 'https://srv.example')).toEqual([]);
     });
+  });
+  it('lista «solo 24 h» de una ciudad: siempre vigente, sin farmacias de turno, y sus farmacias se suman a las del calendario de turnos', () => {
+    const only: DutyScheme = {
+      id: '24h-ciudad',
+      city: 'Ciudad',
+      center: { lat: -30, lon: -60 },
+      radiusKm: 5,
+      calendar: 'consultada el 2026-12-11',
+      validFrom: '2026-12-11',
+      validTo: '2027-12-31',
+      changeHour: 0,
+      source: 'Colegio',
+      sourceUrl: 'https://example.org/',
+      allDayOnly: true,
+      cycle: { length: 1, refDate: '2026-12-11', refTurn: 1 },
+      turns: [[]],
+      allDay: [{ name: 'Farmacia Siempre', address: 'Calle 1', lat: -30.001, lon: -60 }],
+    };
+    for (const d of [at(2026, 12, 11, 3), at(2027, 3, 1, 23)]) {
+      const n = dutyNow(only, d)!;
+      expect(n.pharmacies).toEqual([]);
+      expect(dutyItems(n, -30, -60).map((p) => [p.name, p.allDay])).toEqual([['Farmacia Siempre', true]]);
+    }
+    const shift: DutyScheme = { ...only, id: 'ciudad', allDayOnly: undefined, turns: [[{ name: 'Farmacia Turno', address: 'Calle 2' }]], allDay: [{ name: 'Farmacia Siempre', address: 'Calle 1' }] };
+    const items = dutyItems([dutyNow(shift, at(2026, 12, 12))!, dutyNow(only, at(2026, 12, 12))!], -30, -60);
+    // La misma farmacia en las dos listas sale una vez.
+    expect(items.map((p) => p.name).sort()).toEqual(['Farmacia Siempre', 'Farmacia Turno']);
+    expect(dutyLayer([dutyNow(only, at(2026, 12, 12))!]).features.map((f) => f.properties.allDay)).toEqual([true]);
+  });
+  it('las de 24 horas de OpenStreetMap se suman a la tarjeta, por distancia, sin repetir la que ya está en la lista oficial', () => {
+    const items = [
+      { name: 'Farmacia Turno', address: 'Calle 1', lat: -30, lon: -60, distance: 300, allDay: false, city: 'Ciudad' },
+      { name: 'Farmacia Sin Ubicar', address: 'Calle 9', distance: null, allDay: true, city: 'Ciudad' },
+    ];
+    const osm = [
+      { name: 'Farmacia Turno (OSM)', address: 'Calle 1', lat: -30.0003, lon: -60, distance: 290 },
+      { name: 'Farmacia Noche', address: 'Calle 5', phone: '123', lat: -30.01, lon: -60, distance: 100 },
+    ];
+    const r = withOsm24(items, osm);
+    expect(r.map((p) => [p.name, !!p.osm])).toEqual([
+      ['Farmacia Noche', true],
+      ['Farmacia Turno', false],
+      ['Farmacia Sin Ubicar', false],
+    ]);
+    expect(r[0]).toMatchObject({ allDay: true, phone: '123' });
   });
 });

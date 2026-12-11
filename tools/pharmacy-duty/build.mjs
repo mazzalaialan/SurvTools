@@ -2154,6 +2154,73 @@ const BUILDERS = {
   ...Object.fromEntries(SANTA_FE.zones.map((z) => [z.id, (file) => buildSantaFe(z, file)])),
 };
 
+/**
+ * Farmacias abiertas las 24 horas que publican Colegios, círculos farmacéuticos y municipios de ciudades sin calendario de turnos que la
+ * app lea (o cuyo calendario no las trae): `farmacias-24h.json` (relevamiento con fuente, enlace y fecha de cada lista; se renueva a mano
+ * cuando cambia). Una «lista solo 24 h» por localidad (`allDayOnly`: ciclo de 1 con el turno vacío). El centro y la localidad censal salen
+ * de Georef (`localidades-censales`); cada farmacia se ubica con Georef, Nominatim y OSM como las demás. Uso: `build.mjs 24h[=archivo]`.
+ */
+const H24_FILE = fileURLToPath(new URL('./farmacias-24h.json', import.meta.url));
+const slugOf = (s) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+async function censusLocality(city, province) {
+  const url = `https://apis.datos.gob.ar/georef/api/localidades-censales?nombre=${encodeURIComponent(city)}&provincia=${encodeURIComponent(province)}&max=1&campos=id,nombre,centroide,departamento.nombre,provincia.nombre`;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(120_000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const l = (await res.json()).localidades_censales?.[0];
+      return l ? { id: l.id, center: { lat: l.centroide.lat, lon: l.centroide.lon }, department: l.departamento?.nombre ?? '', province: l.provincia?.nombre ?? province } : null;
+    } catch (e) {
+      console.warn(`Georef ${city}: ${e.message} (intento ${attempt})`);
+    }
+  }
+  return null;
+}
+
+async function build24h(file) {
+  const t = JSON.parse(readFileSync(file || H24_FILE, 'utf8'));
+  const groups = new Map();
+  for (const f of t.farmacias) {
+    const key = `${f.localidad}|${f.provincia}`;
+    (groups.get(key) ?? groups.set(key, []).get(key)).push(f);
+  }
+  const out = [];
+  for (const [key, list] of groups) {
+    const [city, province] = key.split('|');
+    const src = t.fuentes[list[0].fuente];
+    if (!src) throw new Error(`24 h: «${list[0].fuente}» no está en fuentes`);
+    const loc = await censusLocality(city, province);
+    if (!loc) {
+      console.warn(`24 h: ${city} (${province}) no está en Georef: se saltea`);
+      continue;
+    }
+    // Las capitales y ciudades grandes, con más radio.
+    const radiusKm = list.length >= 8 ? 12 : list.length >= 3 ? 8 : 5;
+    const s = { city, center: loc.center, radiusKm, province: loc.province, department: loc.department, locality: loc.id, georef: { localidad_censal: loc.id }, nominatimArea: [loc.province, '', city] };
+    const rows = list.map((f) => ({ name: /^farmacia\b/i.test(f.nombre) ? f.nombre : `Farmacia ${f.nombre}`, address: f.direccion, ...(f.telefono ? { phone: f.telefono } : {}) }));
+    const { place, stats } = await locator(rows, s, city);
+    console.log(`24 h ${city} (${province}): ${rows.length} farmacias, ${stats.located} ubicadas`);
+    out.push({
+      id: `24h-${slugOf(city)}-${slugOf(loc.province)}`,
+      city,
+      center: loc.center,
+      radiusKm,
+      calendar: `consultada el ${src.fecha}`,
+      validFrom: src.fecha,
+      validTo: addDays(src.fecha, 365),
+      changeHour: 0,
+      source: src.organismo,
+      sourceUrl: src.url,
+      allDayOnly: true,
+      cycle: { length: 1, refDate: src.fecha, refTurn: 1 },
+      turns: [[]],
+      allDay: rows.map(place),
+    });
+  }
+  return out;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Argumentos: `id` o `id=archivo` (el PDF o la página ya bajados). Sin argumentos, todos. Los que no se nombran quedan como estaban.
   const args = process.argv.slice(2).map((a) => a.split('='));
@@ -2165,13 +2232,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // Primera vez.
   }
   const built = new Map();
+  let h24 = null;
   for (const [id, file] of wanted) {
-    if (!BUILDERS[id]) throw new Error(`calendario desconocido: ${id} (hay ${Object.keys(BUILDERS).join(', ')})`);
+    // Las listas de 24 h son varias (una por localidad): reemplazan juntas a las anteriores.
+    if (id === '24h') {
+      h24 = await build24h(file);
+      continue;
+    }
+    if (!BUILDERS[id]) throw new Error(`calendario desconocido: ${id} (hay ${Object.keys(BUILDERS).join(', ')}, 24h)`);
     built.set(id, await BUILDERS[id](file));
   }
-  const schemes = Object.keys(BUILDERS)
-    .map((id) => built.get(id) ?? previous.find((p) => p.id === id))
-    .filter(Boolean);
+  const schemes = [
+    ...Object.keys(BUILDERS)
+      .map((id) => built.get(id) ?? previous.find((p) => p.id === id))
+      .filter(Boolean),
+    ...(h24 ?? previous.filter((p) => p.id.startsWith('24h-'))),
+  ];
   const out = {
     country: 'AR',
     generatedAt: new Date().toISOString().slice(0, 10),

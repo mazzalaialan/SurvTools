@@ -15,7 +15,7 @@ import { fetchOsmNearby } from './osm';
 import { NAUTICAL_IDS, nauticalIdOf, type NauticalId } from './nautical';
 import { formatDistance, KindIcon, MapLink, OsmReportLink, ParkRadioList, PhoneActions } from './parts';
 import { useContacts } from './store';
-import { dutyItems, dutyNow, loadDuty, loadDutyToday, mergeDuty, schemesAt, type DutyData, type DutyScheme } from './pharmacyDuty';
+import { dutyItems, dutyNow, loadDuty, loadDutyToday, mergeDuty, schemesAt, withOsm24, type DutyData, type DutyScheme } from './pharmacyDuty';
 import { PharmacyDuty } from './PharmacyDuty';
 
 /** El mapa va aparte: MapLibre se carga recién al tocar "Ver en el mapa". */
@@ -86,7 +86,10 @@ export function NearbyPage() {
   const service = serviceOf(selection);
   const matches = (k: ContactKind) => SELECTION_KINDS[selection].includes(k);
   // En Náutica, además, solo los tipos elegidos (uno que no se reconoce se deja).
-  const typeOn = (p: NearbyPlace) => selection !== 'nautical' || p.kind !== 'nautical' || ((id) => id === null || nauticalOn.has(id))(nauticalIdOf(p.detail));
+  // «Solo 24 horas» (con el filtro de farmacias): las de OpenStreetMap marcadas 24/7 y, en la tarjeta de turno, las listas de 24 h.
+  const [only24, setOnly24] = useState(false);
+  const h24On = (p: NearbyPlace) => selection !== 'pharmacy' || !only24 || !!p.h24;
+  const typeOn = (p: NearbyPlace) => h24On(p) && (selection !== 'nautical' || p.kind !== 'nautical' || ((id) => id === null || nauticalOn.has(id))(nauticalIdOf(p.detail)));
   function chooseFilter(f: Filter) {
     setFilter(f);
     // Salud y Vehículos arrancan con su primera opción (hospitales y centros de atención; estaciones de servicio).
@@ -146,16 +149,6 @@ export function NearbyPage() {
     const nows = schemesAt(all, place.lat, place.lon).flatMap((s) => dutyNow(s, now) ?? []);
     return nows.length ? { now: nows, items: dutyItems(nows, place.lat, place.lon) } : null;
   }, [dutyData, dutyToday, place?.lat, place?.lon, now]); // eslint-disable-line react-hooks/exhaustive-deps
-  /** Las de turno en el mapa, con su color (las que se pudieron ubicar). */
-  const dutyOnMap = useMemo<NearbyPlace[]>(
-    () =>
-      (duty?.items ?? []).flatMap((p, i) =>
-        p.lat != null && p.lon != null && p.distance != null
-          ? [{ key: `duty-${i}`, kind: 'pharmacy' as const, name: p.name, phone: p.phone ?? '', address: p.address, lat: p.lat, lon: p.lon, distance: p.distance, source: 'official' as const, detail: '', duty: true, note: p.allDay ? t('emergency.duty.allDay') : t('emergency.duty.onDuty') }]
-          : [],
-      ),
-    [duty, t],
-  );
   // Parques nacionales y áreas de CONAF (intendencias, oficinas y frecuencias): Argentina y Chile.
   useEffect(() => {
     void loadParks(country).then(setParks);
@@ -224,6 +217,26 @@ export function NearbyPage() {
   // Nada en el rango: igual se muestra lo más cercano de cada tipo, aunque esté lejos.
   const fallback = radiusKm !== 0 && shown.length === 0 ? nearestPerKind(everything.filter((r) => matches(r.kind) && typeOn(r)), 1) : [];
   const visible = (fallback.length ? fallback : shown).slice(0, MAX_SHOWN);
+
+  // La tarjeta de farmacias: las de turno, las de las listas de 24 horas y las abiertas las 24 horas según OpenStreetMap (sin radio
+  // elegido, hasta 15 km), todas juntas por distancia. Con «Solo 24 horas», sin las de turno.
+  const dutyCard = useMemo(() => {
+    if (selection !== 'pharmacy') return null;
+    const reach = (radiusKm || 15) * 1000;
+    const osm24 = everything.filter((p) => p.kind === 'pharmacy' && p.h24 && p.distance <= reach);
+    const items = withOsm24(duty?.items ?? [], osm24).filter((p) => !only24 || p.allDay);
+    return items.length ? { now: duty?.now ?? [], items } : null;
+  }, [selection, everything, radiusKm, duty, only24]);
+  /** Las de la tarjeta en el mapa, con su color (las que se pudieron ubicar). */
+  const dutyOnMap = useMemo<NearbyPlace[]>(
+    () =>
+      (dutyCard?.items ?? []).flatMap((p, i) =>
+        p.lat != null && p.lon != null && p.distance != null && !p.osm
+          ? [{ key: `duty-${i}`, kind: 'pharmacy' as const, name: p.name, phone: p.phone ?? '', address: p.address, lat: p.lat, lon: p.lon, distance: p.distance, source: 'official' as const, detail: '', duty: true, note: p.allDay ? t('emergency.duty.allDay') : t('emergency.duty.onDuty') }]
+          : [],
+      ),
+    [dutyCard, t],
+  );
 
   const savedKeys = useMemo(() => new Set([...contacts.values()].map((c) => `${c.name}|${c.lat?.toFixed(4)}|${c.lon?.toFixed(4)}`)), [contacts]);
   const isSaved = (p: NearbyPlace) => savedKeys.has(`${p.name}|${p.lat.toFixed(4)}|${p.lon.toFixed(4)}`);
@@ -303,6 +316,13 @@ export function NearbyPage() {
           ))}
         </div>
       )}
+      {selection === 'pharmacy' && (
+        <div className="chips nearby-subfilters" role="group" aria-label={t('emergency.only24Label')}>
+          <button type="button" className="chip" aria-pressed={only24} onClick={() => setOnly24((v) => !v)} data-testid="nearby-only24">
+            {t('emergency.only24')}
+          </button>
+        </div>
+      )}
       {/* Ver los resultados en el mapa: la distancia en línea recta no dice si se llega (un río, una montaña, la ruta). */}
       <button className="btn" type="button" onClick={() => setOnMap((v) => !v)} disabled={!place} aria-pressed={onMap} data-testid="nearby-map-toggle">
         {onMap ? <List size={18} aria-hidden /> : <MapIcon size={18} aria-hidden />} {onMap ? t('emergency.viewList') : t('emergency.viewOnMap')}
@@ -327,7 +347,7 @@ export function NearbyPage() {
         </button>
       )}
 
-      {duty && !onMap && <PharmacyDuty duties={duty.now} items={duty.items} />}
+      {dutyCard && !onMap && <PharmacyDuty duties={dutyCard.now} items={dutyCard.items} />}
 
       {!place ? (
         <p className="empty">{t('emergency.needPlace')}</p>

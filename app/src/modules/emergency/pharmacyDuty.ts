@@ -58,6 +58,11 @@ export interface DutyScheme {
   turns: DutyPharmacy[][];
   /** Abiertas siempre (las 24 horas, todos los días). */
   allDay: DutyPharmacy[];
+  /**
+   * Solo la lista de las abiertas las 24 horas de una ciudad (la publica un Colegio o un municipio, sin calendario de turnos): un ciclo de 1
+   * con el turno vacío, así una versión vieja de la app la muestra igual. La tarjeta no dice turno ni hora de cambio.
+   */
+  allDayOnly?: boolean;
   /** Lista «solo hoy» que bajó el servidor (server/src/pharmacy/today.ts): vale únicamente para su día (`days`). */
   today?: boolean;
   /** Cuándo la armó el servidor (ISO). */
@@ -238,6 +243,20 @@ export interface DutyItem extends DutyPharmacy {
   allDay: boolean;
   /** La localidad del calendario (para la dirección y, si hay varios, para distinguirlas). */
   city: string;
+  /** Abierta las 24 horas según OpenStreetMap (`opening_hours=24/7`), no por una lista oficial (NearbyPage). */
+  osm?: boolean;
+}
+
+/**
+ * Suma a las de turno y las de 24 horas de los calendarios las abiertas las 24 horas según OpenStreetMap, sin repetir: una de OSM a menos de
+ * 80 m de una de la lista (la misma farmacia) no se agrega. De la más cercana a la más lejana.
+ */
+export function withOsm24(items: DutyItem[], osm: { name: string; address: string; phone?: string; lat: number; lon: number; distance: number }[]): DutyItem[] {
+  const placed = items.filter((p) => p.lat != null && p.lon != null);
+  const extra = osm
+    .filter((o) => !placed.some((p) => distanceMeters({ lat: p.lat!, lon: p.lon! }, o) < 80))
+    .map((o): DutyItem => ({ name: o.name, address: o.address, ...(o.phone ? { phone: o.phone } : {}), lat: o.lat, lon: o.lon, distance: o.distance, allDay: true, city: '', osm: true }));
+  return [...items, ...extra].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
 }
 
 /** Las de turno y las de 24 horas de uno o varios calendarios, de la más cercana a la más lejana (las que no se ubicaron, al final). Sin repetir. */
