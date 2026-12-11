@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DailySummaryPlugin.class);
         registerPlugin(ScaleWatchPlugin.class);
         registerPlugin(AppDataPlugin.class);
+        registerPlugin(PushKeyPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

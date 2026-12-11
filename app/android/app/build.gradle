@@ -65,6 +65,8 @@ dependencies {
     // Celular a celular sin señal, etapa 0 (prueba de campo, docs/investigaciones/celular-a-celular.md): Nearby Connections de los servicios
     // de Google Play. Funciona sin internet; en teléfonos sin servicios de Google la prueba lo informa y no arranca.
     implementation 'com.google.android.gms:play-services-nearby:19.5.1'
+    // Avisos cifrados de FCM (PushCipherService.java extiende el servicio de @capacitor/push-notifications): la misma versión que usa el plugin.
+    implementation 'com.google.firebase:firebase-messaging:25.0.1'
     testImplementation "junit:junit:$junitVersion"
     // org.json de verdad en las pruebas locales (el de Android es un stub que falla): DayLogTest.
     testImplementation "org.json:json:20260814"

@@ -231,6 +231,7 @@ export async function syncPushAlerts(subscription?: unknown): Promise<void> {
   }).catch(() => null);
   // 401: el servidor ya no conoce este dispositivo (p. ej. se reinstaló): hay que volver a activar.
   if (res?.status === 401) await updateNotificationState({ push: null });
+  else if (res?.ok) await notificationBackend().ensurePushKey?.(push).catch((err: unknown) => console.error('[avisos] sin clave del aviso cifrado', err));
 }
 
 let syncTimer: ReturnType<typeof setTimeout> | undefined;

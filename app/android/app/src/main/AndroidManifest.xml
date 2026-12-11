@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="${allowBackup}"
@@ -114,6 +115,13 @@
             </intent-filter>
         </receiver>
         <!-- Ícono chico (silueta blanca) y color de los avisos de Firebase: sin esto Android muestra el ícono de la app como un cuadrado gris. -->
+        <!-- Avisos de FCM cifrados (PushCipherService): reemplaza al servicio del plugin de push, que sigue atendiendo lo que no viene cifrado. -->
+        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+        <service android:name=".PushCipherService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_vikarg" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_color" />
     </application>

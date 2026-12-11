@@ -23,7 +23,7 @@ import java.io.File;
 @CapacitorPlugin(name = "AppData")
 public class AppDataPlugin extends Plugin {
 
-    private static final String[] PREFS = { "daily_summary", ScaleWatch.PREFS, NearbyProbeService.PREFS };
+    private static final String[] PREFS = { "daily_summary", ScaleWatch.PREFS, NearbyProbeService.PREFS, PushCipherService.PREFS };
 
     @PluginMethod
     public void clearAll(PluginCall call) {

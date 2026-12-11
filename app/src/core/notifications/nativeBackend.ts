@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { setNotificationBackend, type LocalNotification, type NotificationBackend, type ShownNotification } from './backend';
@@ -6,6 +6,14 @@ import { useSettings } from '@/core/settings/settings';
 import { genericPushNotification, testNotification } from './format';
 import { syncPushAlerts } from './notifications';
 import { cancelDaily, refreshNativeDaily } from './nativeDaily';
+import type { PushRegistration } from './state';
+
+/** Clave del aviso cifrado de FCM (PushKeyPlugin.java / PushCipherService.java; server/src/fcm.ts). Solo Android. */
+interface PushKeyPlugin {
+  get(): Promise<{ deviceId: string | null }>;
+  set(o: { deviceId: string | null; key: string | null }): Promise<void>;
+}
+const pushKey = registerPlugin<PushKeyPlugin>('PushKey');
 
 /**
  * Notificaciones en la app nativa (Capacitor): avisos locales con `@capacitor/local-notifications` y push con Firebase Cloud Messaging
@@ -78,6 +86,15 @@ export const nativeBackend: NotificationBackend = {
   },
   async unsubscribePush() {
     await PushNotifications.unregister().catch(() => undefined);
+    await pushKey.set({ deviceId: null, key: null }).catch(() => undefined);
+  },
+  async ensurePushKey(push: PushRegistration) {
+    if (platformName() !== 'android' || (await pushKey.get()).deviceId === push.deviceId) return;
+    // Una clave por dispositivo del servidor: con la cuenta nueva (otro servidor, reinstalación), se pide otra.
+    const res = await fetch(`${push.serverUrl}/api/devices/${push.deviceId}/key`, { method: 'POST', headers: { authorization: `Bearer ${push.token}` } });
+    if (!res.ok) return; // servidor viejo (404): siguen los avisos genéricos
+    const { key } = (await res.json()) as { key: string };
+    await pushKey.set({ deviceId: push.deviceId, key });
   },
   async showLocal({ title, body, tag, url, data }: LocalNotification) {
     await LocalNotifications.schedule({

@@ -32,4 +32,19 @@ describe('enlaces de las notificaciones nativas', () => {
     expect(window.location.hash).toBe('');
     vi.unstubAllGlobals();
   });
+
+  it('un aviso cifrado del servidor abre su pantalla (PushCipherService.java)', async () => {
+    vi.stubGlobal('window', { location: { hash: '' } });
+    for (const route of ['#/notifications', '#/weather/navigation?lat=-34.60000&lon=-58.40000', '#/garden/hydro/a1', '#/inventory/alerts', '#/']) {
+      vi.mocked(App.getLaunchUrl).mockResolvedValue({ url: `https://mazzalaialan.github.io/SurvTools/${route}` });
+      window.location.hash = '';
+      await startIncomingLinks();
+      expect(window.location.hash).toBe(route);
+    }
+    vi.mocked(App.getLaunchUrl).mockResolvedValue({ url: 'https://mazzalaialan.github.io/SurvTools/#/weatherx' });
+    window.location.hash = '';
+    await startIncomingLinks();
+    expect(window.location.hash).toBe('');
+    vi.unstubAllGlobals();
+  });
 });

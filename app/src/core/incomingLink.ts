@@ -8,13 +8,17 @@ import { parseTransferLink, PUBLIC_APP_URL } from '@/core/backup/transfer';
  */
 export const isAppLink = (url: string): boolean => url.startsWith(PUBLIC_APP_URL.replace(/\/$/, '')) && parseTransferLink(url) !== null;
 
-/** Rutas de la app que abre una notificación nativa (DailySummary.java manda a la ficha «Hoy»; antes, a Entrenamiento y Salud). */
-const OPENABLE = ['#/training', '#/training/today'];
+/**
+ * Rutas de la app que abre una notificación nativa: la ficha «Hoy» y la balanza (DailySummary.java, ScaleWatch.java) y las pantallas de los
+ * avisos del servidor (PushCipherService.java, `pushNotice` en format.ts). Otras no: un enlace de afuera no lleva a Ajustes ni a otra pantalla.
+ */
+const OPENABLE = ['#/training', '#/notifications', '#/weather', '#/garden', '#/farm', '#/inventory/alerts'];
+const openable = (hash: string) => hash === '#/' || OPENABLE.some((p) => hash === p || hash.startsWith(`${p}/`) || hash.startsWith(`${p}?`));
 
 function go(url: string | undefined | null): boolean {
   if (!url) return false;
   const hash = url.startsWith(PUBLIC_APP_URL) ? url.slice(PUBLIC_APP_URL.length) : '';
-  if (OPENABLE.includes(hash)) {
+  if (openable(hash)) {
     window.location.hash = hash;
     return true;
   }

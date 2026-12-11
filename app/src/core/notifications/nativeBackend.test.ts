@@ -17,7 +17,8 @@ const local = {
   removeDeliveredNotifications: vi.fn(async () => undefined),
   addListener: vi.fn(async () => ({ remove: async () => undefined })),
 };
-vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' } }));
+const keyPlugin = { get: vi.fn(async () => ({ deviceId: null as string | null })), set: vi.fn(async () => undefined) };
+vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' }, registerPlugin: () => keyPlugin }));
 vi.mock('@capacitor/push-notifications', () => ({ PushNotifications: push }));
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: local }));
 
@@ -120,5 +121,24 @@ describe('notificaciones en la app nativa', () => {
     listeners.get('pushNotificationReceived')!({ data: { type: 'alerts' } });
     await Promise.resolve();
     expect((local.schedule.mock.calls[0] as unknown as [{ notifications: { body: string }[] }])[0].notifications[0]!.body).toBe('You have new alerts');
+  });
+
+  it('clave del aviso cifrado: la pide una vez por dispositivo del servidor y la guarda en la parte nativa; un servidor viejo no la da', async () => {
+    const reg = { serverUrl: 'https://srv', deviceId: 'd1', token: 'tk' };
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ key: 'K' }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await nativeBackend.ensurePushKey!(reg);
+    expect(fetchMock).toHaveBeenCalledWith('https://srv/api/devices/d1/key', { method: 'POST', headers: { authorization: 'Bearer tk' } });
+    expect(keyPlugin.set).toHaveBeenCalledWith({ deviceId: 'd1', key: 'K' });
+    keyPlugin.get.mockResolvedValueOnce({ deviceId: 'd1' });
+    await nativeBackend.ensurePushKey!(reg);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
+    keyPlugin.set.mockClear();
+    await nativeBackend.ensurePushKey!({ ...reg, deviceId: 'd2' });
+    expect(keyPlugin.set).not.toHaveBeenCalled();
+    await nativeBackend.unsubscribePush();
+    expect(keyPlugin.set).toHaveBeenCalledWith({ deviceId: null, key: null });
+    vi.unstubAllGlobals();
   });
 });
