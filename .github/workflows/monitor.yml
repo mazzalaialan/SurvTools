@@ -1,0 +1,27 @@
+# Monitoreo externo del servidor de producción: los avisos del propio servidor (correo por fuentes caídas, farmacias)
+# salen de la misma máquina, así que si se corta la luz, internet o Docker no avisa nadie. Esto lo mira desde afuera.
+# Si falla, GitHub manda su aviso de «workflow falló» a quien editó este cron por última vez (configurable en
+# Settings → Notifications → Actions). Las fuentes caídas (`sourcesDown`) no cuentan: esas ya avisan por correo.
+name: Monitoreo del servidor
+
+on:
+  schedule:
+    - cron: '*/15 * * * *' # GitHub puede demorar las tareas programadas unos minutos.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: /api/health responde ok
+        run: |
+          # Tres intentos espaciados: un reinicio por despliegue tarda menos de un minuto y no tiene que avisar.
+          for i in 1 2 3; do
+            if curl -fsS -m 20 https://valhallarust2.ddns.net/api/health | grep -q '"ok":true'; then echo "ok"; exit 0; fi
+            echo "intento $i falló"; sleep 60
+          done
+          echo "::error::El servidor de producción no responde ok en /api/health"
+          exit 1
