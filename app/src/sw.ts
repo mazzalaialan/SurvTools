@@ -3,37 +3,7 @@ import { PrecacheController, PrecacheRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { SERVER_PAGES } from './core/portable/swRoutes';
 import { db } from '@/core/db/db';
-import {
-  alertsNotification,
-  gardenNotification,
-  lightningNotification,
-  rainNotification,
-  testNotification,
-  updateNotification,
-  hazardNotification,
-  officialNotification,
-  type OfficialPush,
-  riverNotification,
-  cyanoNotification,
-  type CyanoPush,
-  volcanoNotification,
-  tsunamiNotification,
-  spaceNotification,
-  floodNotification,
-  airNotification,
-  type SpacePush,
-  type FloodPush,
-  type AirPush,
-  type VolcanoPush,
-  type TsunamiPush,
-  type AlertSummary,
-  type GardenPush,
-  type HazardPush,
-  type LightningPush,
-  type RainPush,
-  type RiverPush,
-  type UpdatePush,
-} from '@/core/notifications/format';
+import { alertsNotification, pushNotice, type ServerPush } from '@/core/notifications/format';
 import { selectNotifiable } from '@/core/notifications/notifiable';
 import { readNotificationState, updateNotificationState } from '@/core/notifications/state';
 import type { Settings } from '@/core/settings/settings';
@@ -183,164 +153,26 @@ async function show(title: string, body: string, url = ALERTS_URL) {
 
 /** Push del servidor propio: el contenido llega cifrado de punta a punta. */
 self.addEventListener('push', (event) => {
-  const payload = (event.data?.json() ?? {}) as { type?: string; alerts?: AlertSummary[]; rain?: RainPush; lightning?: LightningPush; update?: UpdatePush; hazard?: HazardPush; garden?: GardenPush; official?: OfficialPush; volcano?: VolcanoPush; tsunami?: TsunamiPush; space?: SpacePush; flood?: FloodPush; air?: AirPush; river?: RiverPush; cyano?: CyanoPush; outing?: { outingId: string; title: string; body: string } };
+  const payload = (event.data?.json() ?? {}) as ServerPush;
   event.waitUntil(
     (async () => {
       const lang = await language();
-      if (payload.type === 'rain' && payload.rain) {
-        // Misma etiqueta que el aviso de la app abierta: si ya avisó, lo reemplaza sin volver a sonar.
-        const { title, body } = rainNotification(payload.rain, lang);
-        const tag = `rain-${payload.rain.placeId}`;
-        const data = { url: '#/weather/forecast', state: payload.rain.state, startsAt: payload.rain.startsAt ?? null };
-        if (payload.rain.clear) {
-          // Dejó de llover: se saca el aviso. El navegador exige mostrar algo por cada push: se muestra y se cierra enseguida, sin sonar.
-          await self.registration.showNotification(title, { icon: ICON, badge: ICON, tag, silent: true, data });
-          for (const n of await self.registration.getNotifications({ tag })) n.close();
-        } else {
-          // «Va a llover» → «Está lloviendo»: misma etiqueta, lo reemplaza sin volver a sonar.
-          await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag, silent: payload.rain.update === true, data });
-        }
-      } else if (payload.type === 'lightning' && payload.lightning) {
-        const { title, body } = lightningNotification(payload.lightning, lang);
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          tag: `lightning-${payload.lightning.placeId}`,
-          // Que vibre aunque haya otro aviso igual en la barra: es urgente.
-          renotify: true,
-          vibrate: [300, 150, 300, 150, 300],
-          data: { url: '#/weather/forecast' },
-        } as NotificationOptions);
-      } else if (payload.type === 'hazard' && payload.hazard) {
-        const { title, body } = hazardNotification(payload.hazard, lang);
-        const urgent = payload.hazard.tsunami || payload.hazard.level === 'Red' || (payload.hazard.magnitude ?? 0) >= 6;
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          tag: `hazard-${payload.hazard.placeId}-${payload.hazard.kind}`,
-          renotify: true,
-          ...(urgent ? { vibrate: [500, 200, 500, 200, 500], requireInteraction: true } : {}),
-          data: { url: '#/weather/map' },
-        } as NotificationOptions);
-      } else if (payload.type === 'official' && payload.official) {
-        const o = payload.official;
-        const { title, body } = officialNotification(o, lang);
-        const urgent = o.severity === 'Severe' || o.severity === 'Extreme';
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          // Una por alerta: una renovación con otro identificador reemplaza la anterior del mismo fenómeno.
-          tag: `official-${o.source}-${o.event}`,
-          renotify: urgent,
-          ...(urgent ? { vibrate: [500, 200, 500, 200, 500], requireInteraction: true } : {}),
-          data: { url: '#/weather/map' },
-        } as NotificationOptions);
-      } else if (payload.type === 'volcano' && payload.volcano) {
-        const v = payload.volcano;
-        const { title, body } = volcanoNotification(v, lang);
-        const urgent = v.level !== 'yellow';
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          tag: `volcano-${v.name}`,
-          renotify: true,
-          ...(urgent ? { vibrate: [500, 200, 500, 200, 500], requireInteraction: true } : {}),
-          data: { url: '#/weather/map' },
-        } as NotificationOptions);
-      } else if (payload.type === 'tsunami' && payload.tsunami) {
-        const t = payload.tsunami;
-        const { title, body } = tsunamiNotification(t, lang);
-        // Lo que no terminó es urgente: vibra largo y queda fijo hasta que se toque.
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          tag: `tsunami-${t.placeId}`,
-          renotify: true,
-          ...(t.ended ? {} : { vibrate: [800, 200, 800, 200, 800, 200, 800], requireInteraction: true }),
-          data: { url: '#/weather/map' },
-        } as NotificationOptions);
-      } else if (payload.type === 'space' && payload.space) {
-        const p = payload.space;
-        const { title, body } = spaceNotification(p, lang);
-        // Uno por tipo: el de nivel más alto reemplaza al anterior.
-        await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag: `space-${p.kind}`, renotify: true, data: { url: '#/weather' } } as NotificationOptions);
-      } else if (payload.type === 'flood' && payload.flood) {
-        const f = payload.flood;
-        const { title, body } = floodNotification(f, lang);
-        // Es un pronóstico a días: sin vibración larga; uno por lugar, el de nivel más alto reemplaza al anterior.
-        await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag: `flood-${f.placeId}`, renotify: true, data: { url: '#/weather/navigation' } } as NotificationOptions);
-      } else if (payload.type === 'air' && payload.air) {
-        const a = payload.air;
-        const { title, body } = airNotification(a, lang);
-        await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag: `air-${a.placeId}`, renotify: true, data: { url: '#/weather' } } as NotificationOptions);
-      } else if (payload.type === 'river' && payload.river) {
-        const r = payload.river;
-        const { title, body } = riverNotification(r, lang);
-        // El aviso anticipado (pronóstico) no es tan urgente como el nivel ya alcanzado: sin vibración larga ni quedarse fija.
-        const urgent = (r.state === 'alert' || r.state === 'evac') && !r.forecast;
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          tag: r.forecast ? `river-fc-${r.station}` : `river-${r.station}`,
-          renotify: true,
-          ...(urgent ? { vibrate: [500, 200, 500, 200, 500], requireInteraction: true } : {}),
-          data: { url: '#/weather/navigation' },
-        } as NotificationOptions);
-      } else if (payload.type === 'cyano' && payload.cyano) {
-        const c = payload.cyano;
-        const { title, body } = cyanoNotification(c, lang);
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          tag: `cyano-${c.source}-${c.point}`,
-          renotify: true,
-          ...(c.level === 'red' ? { vibrate: [300, 150, 300] } : {}),
-          data: { url: `#/weather/navigation?lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}` },
-        } as NotificationOptions);
-      } else if (payload.type === 'garden' && payload.garden) {
-        const g = payload.garden;
-        const { title, body } = gardenNotification(g, lang);
-        await self.registration.showNotification(title, {
-          body,
-          icon: ICON,
-          badge: ICON,
-          // Una sola notificación por lugar (helada o riego) y una para las tareas.
-          tag: g.kind === 'tasks' ? 'garden-tasks' : `garden-${g.kind}-${g.placeId}`,
-          ...(g.kind === 'frost' ? { renotify: true, vibrate: [300, 150, 300] } : {}),
-          // Un sistema de hidroponía (lugar `hydro:<id>`, garden/hydro/reminders.ts) abre su página.
-          data: { url: 'placeId' in g && g.placeId.startsWith('hydro:') ? `#/garden/hydro/${g.placeId.slice(6)}` : g.kind.startsWith('farm') ? '#/farm/herd' : '#/garden/beds' },
-        } as NotificationOptions);
-      } else if (payload.type === 'outing' && payload.outing) {
-        // Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma.
-        const o = payload.outing;
-        await self.registration.showNotification(o.title, {
-          body: o.body,
-          icon: ICON,
-          badge: ICON,
-          tag: 'outing-plan',
-          renotify: true,
-          requireInteraction: true,
-          vibrate: [500, 200, 500, 200, 500],
-          data: { url: `#/training/outings/${encodeURIComponent(o.outingId)}` },
-        } as NotificationOptions);
-      } else if (payload.type === 'update' && payload.update) {
-        // Al abrir la app, el service worker baja la versión nueva (y la app ofrece actualizar).
-        const { title, body } = updateNotification(payload.update, lang);
-        await self.registration.showNotification(title, { body, icon: ICON, badge: ICON, tag: 'vikarg-update', data: { url: '' } });
-      } else if (payload.type === 'alerts' && payload.alerts?.length) {
-        const { title, body } = alertsNotification(payload.alerts, lang, today());
-        await show(title, body);
-      } else {
-        const { title, body } = testNotification(lang);
-        await show(title, body, '');
-      }
+      // Un tipo que esta versión no conoce: se muestra la prueba (el navegador exige mostrar algo por cada push).
+      const n = pushNotice(payload, lang, Date.now(), today()) ?? pushNotice({ type: 'test' }, lang, Date.now(), today())!;
+      const data = payload.type === 'rain' && payload.rain ? { url: n.url, state: payload.rain.state, startsAt: payload.rain.startsAt ?? null } : { url: n.url };
+      await self.registration.showNotification(n.title, {
+        body: n.close ? undefined : n.body,
+        icon: ICON,
+        badge: ICON,
+        tag: n.tag,
+        silent: n.silent,
+        renotify: n.renotify,
+        vibrate: n.vibrate,
+        requireInteraction: n.sticky,
+        data,
+      } as NotificationOptions);
+      // Dejó de llover: se muestra y se cierra enseguida, sin sonar.
+      if (n.close) for (const shown of await self.registration.getNotifications({ tag: n.tag })) shown.close();
     })(),
   );
 });

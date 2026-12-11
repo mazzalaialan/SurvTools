@@ -11,6 +11,18 @@ export interface AlertSummary {
 
 type Lang = 'es' | 'en' | 'pt';
 
+/** Zona horaria de las horas que dicen los avisos: en la app, la del teléfono; el servidor arma el texto con la de cada dispositivo (`inTimeZone`). */
+let zone: string | undefined;
+export function inTimeZone<T>(timeZone: string, fn: () => T): T {
+  const prev = zone;
+  zone = timeZone;
+  try {
+    return fn();
+  } finally {
+    zone = prev;
+  }
+}
+
 /**
  * Los faltantes de un botiquín viajan como `artículo␟botiquín` en el nombre del artículo (separador U+001F): así el aviso se agrupa
  * («Faltan 12 artículos en Botiquín del auto») sin cambiar el formato del índice ni lo que acepta el servidor, que guarda el nombre tal cual.
@@ -477,7 +489,7 @@ export interface OfficialPush {
 
 export function officialNotification(o: OfficialPush, lang: Lang, now = Date.now()): { title: string; body: string } {
   const tx = TEXT[lang];
-  const when = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const when = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: zone });
   const where = [...(o.here ? [tx.officialHere] : []), ...o.places];
   const sev = tx.severities[o.severity];
   const title = tx.official(tx.sources[o.source] ?? o.source, o.headline) + (sev ? ` (${sev})` : '');
@@ -557,7 +569,7 @@ export function tsunamiNotification(t: TsunamiPush, lang: Lang, now = Date.now()
   const country = name(t.country);
   const title = `${t.possible ? tx.tsunamiPossible(country) : tx.tsunamiTitle[t.level](country)} · ${place}`;
   const mag = t.magnitude !== undefined ? new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(t.magnitude) : null;
-  const when = t.eta ? new Date(t.eta).toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null;
+  const when = t.eta ? new Date(t.eta).toLocaleString(lang, { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: zone }) : null;
   const body = [
     mag ? tx.tsunamiQuake(mag, where) : null,
     when && t.etaPlace ? tx.tsunamiEta(titleCase(t.etaPlace), when) : null,
@@ -635,7 +647,7 @@ export interface AirPush {
 
 export function airNotification(a: AirPush, lang: Lang, now = Date.now()): { title: string; body: string } {
   const tx = TEXT[lang];
-  const when = new Date(a.from).toLocaleString(lang, { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const when = new Date(a.from).toLocaleString(lang, { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: zone });
   const body = [
     tx.airBody(new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(a.pm25), when, a.dust ? tx.airCause.dust : tx.airCause.smoke),
     tx.airAdvice[a.level === 1 ? 1 : 2],
@@ -672,7 +684,7 @@ export function riverNotification(r: RiverPush, lang: Lang, now = Date.now()): {
   const num = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const km = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   if (r.forecast) {
-    const when = new Date(r.at).toLocaleString(lang, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const when = new Date(r.at).toLocaleString(lang, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: zone });
     const fcExtra = (r.stock?.length ? `\n${tx.hazardStock(r.stock.join(', '))}` : '') + lastFixNote(r.fixAt, lang, now);
     return {
       title: tx.riverForecast(r.river, r.station, tx.riverForecastStates[r.state](num.format(r.threshold)), when, km.format(Math.max(0.1, r.distanceKm)), dir, r.label ?? tx.officialHere),
@@ -681,7 +693,7 @@ export function riverNotification(r: RiverPush, lang: Lang, now = Date.now()): {
   }
   const states = r.source === 'ANA' && r.state !== 'low' ? tx.riverStatesBR[r.state] : tx.riverStates[r.state];
   const title = tx.river(r.river, r.station, num.format(r.level), states(num.format(r.threshold)), km.format(Math.max(0.1, r.distanceKm)), dir, r.label ?? tx.officialHere);
-  const measured = new Date(r.at).toLocaleString(lang, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const measured = new Date(r.at).toLocaleString(lang, { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: zone });
   const extra = (r.stock?.length ? `\n${tx.hazardStock(r.stock.join(', '))}` : '') + lastFixNote(r.fixAt, lang, now);
   if (r.source === 'ANA') return { title, body: tx.riverBodyBR(measured) + extra };
   return { title, body: tx.riverBody(measured) + extra };
@@ -707,7 +719,7 @@ export function cyanoNotification(c: CyanoPush, lang: Lang, now = Date.now()): {
   const tx = TEXT[lang];
   const dir = tx.dirs[Math.round((((c.bearing % 360) + 360) % 360) / 45) % 8]!;
   const km = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-  const date = c.date ? new Date(`${c.date}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'short' }) : '—';
+  const date = c.date ? new Date(`${c.date}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '—';
   return {
     title: tx.cyano(tx.cyanoLevels[c.level], c.point, c.area, km.format(Math.max(0.1, c.distanceKm)), dir, c.label ?? tx.officialHere),
     body: tx.cyanoBody(date, tx.cyanoSources[c.source]) + lastFixNote(c.fixAt, lang, now),
@@ -721,7 +733,7 @@ export function lightningNotification(l: LightningPush, lang: Lang, now = Date.n
 }
 
 /** Hora local del dispositivo, «15:40». */
-export const clockTime = (ms: number, lang: Lang): string => new Date(ms).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+export const clockTime = (ms: number, lang: Lang): string => new Date(ms).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: zone });
 
 /**
  * Texto del aviso de lluvia. Con la hora de inicio (`startsAt`) el título dice «Lluvia a las 15:40», que sigue siendo cierto
@@ -766,4 +778,109 @@ export function gardenNotification(g: GardenPush, lang: Lang): { title: string; 
   const lines = g.tasks.slice(0, MAX_LISTED);
   if (g.tasks.length > MAX_LISTED) lines.push(tx.more(g.tasks.length - MAX_LISTED));
   return { title: tx.gardenTasks(g.tasks.length), body: lines.join('\n') };
+}
+
+/** Lo que manda el servidor en cada aviso (server/src/push.ts, `PushPayload`). */
+export interface ServerPush {
+  type?: string;
+  alerts?: AlertSummary[];
+  rain?: RainPush;
+  lightning?: LightningPush;
+  update?: UpdatePush;
+  hazard?: HazardPush;
+  garden?: GardenPush;
+  official?: OfficialPush;
+  volcano?: VolcanoPush;
+  tsunami?: TsunamiPush;
+  space?: SpacePush;
+  flood?: FloodPush;
+  air?: AirPush;
+  river?: RiverPush;
+  cyano?: CyanoPush;
+  outing?: { outingId: string; title: string; body: string };
+}
+
+/** Cómo se muestra un aviso: lo usan la web (sw.ts), «Avisos recibidos» (received.ts) y el servidor para la APK (server/src/push.ts). */
+export interface PushNotice {
+  title: string;
+  body: string;
+  /** Pantalla que abre al tocarlo. */
+  url: string;
+  /** Un aviso con la misma etiqueta reemplaza al anterior. */
+  tag: string;
+  /** Que vuelva a sonar aunque reemplace a otro. */
+  renotify?: boolean;
+  vibrate?: number[];
+  /** Queda fijo hasta que se toque. */
+  sticky?: boolean;
+  silent?: boolean;
+  /** Se saca el aviso de esa etiqueta (dejó de llover). */
+  close?: boolean;
+}
+
+const URGENT = [500, 200, 500, 200, 500];
+
+/** `null` si es un tipo que esta versión no conoce. `at` es la hora del envío y `today` el día local (YYYY-MM-DD), para los vencimientos. */
+export function pushNotice(p: ServerPush, lang: Lang, at: number, today: string): PushNotice | null {
+  if (p.type === 'rain' && p.rain) {
+    // Misma etiqueta que el aviso de la app abierta: «va a llover» → «está lloviendo» lo reemplaza sin volver a sonar.
+    return { ...rainNotification(p.rain, lang, at), url: '#/weather/forecast', tag: `rain-${p.rain.placeId}`, silent: p.rain.update === true || p.rain.clear === true, close: p.rain.clear === true };
+  }
+  if (p.type === 'lightning' && p.lightning) return { ...lightningNotification(p.lightning, lang, at), url: '#/weather/forecast', tag: `lightning-${p.lightning.placeId}`, renotify: true, vibrate: [300, 150, 300, 150, 300] };
+  if (p.type === 'hazard' && p.hazard) {
+    const h = p.hazard;
+    const urgent = h.tsunami || h.level === 'Red' || (h.magnitude ?? 0) >= 6;
+    return { ...hazardNotification(h, lang, at), url: '#/weather/map', tag: `hazard-${h.placeId}-${h.kind}`, renotify: true, ...(urgent ? { vibrate: URGENT, sticky: true } : {}) };
+  }
+  if (p.type === 'official' && p.official) {
+    const o = p.official;
+    const urgent = o.severity === 'Severe' || o.severity === 'Extreme';
+    // Una por alerta: una renovación con otro identificador reemplaza la anterior del mismo fenómeno.
+    return { ...officialNotification(o, lang, at), url: '#/weather/map', tag: `official-${o.source}-${o.event}`, renotify: urgent, ...(urgent ? { vibrate: URGENT, sticky: true } : {}) };
+  }
+  if (p.type === 'volcano' && p.volcano) {
+    const v = p.volcano;
+    return { ...volcanoNotification(v, lang, at), url: '#/weather/map', tag: `volcano-${v.name}`, renotify: true, ...(v.level !== 'yellow' ? { vibrate: URGENT, sticky: true } : {}) };
+  }
+  if (p.type === 'tsunami' && p.tsunami) {
+    const t = p.tsunami;
+    // Lo que no terminó es urgente: vibra largo y queda fijo hasta que se toque.
+    return { ...tsunamiNotification(t, lang, at), url: '#/weather/map', tag: `tsunami-${t.placeId}`, renotify: true, ...(t.ended ? {} : { vibrate: [800, 200, 800, 200, 800, 200, 800], sticky: true }) };
+  }
+  // Uno por tipo: el de nivel más alto reemplaza al anterior.
+  if (p.type === 'space' && p.space) return { ...spaceNotification(p.space, lang), url: '#/weather', tag: `space-${p.space.kind}`, renotify: true };
+  // Pronóstico a días: sin vibración larga; uno por lugar.
+  if (p.type === 'flood' && p.flood) return { ...floodNotification(p.flood, lang, at), url: '#/weather/navigation', tag: `flood-${p.flood.placeId}`, renotify: true };
+  if (p.type === 'air' && p.air) return { ...airNotification(p.air, lang, at), url: '#/weather', tag: `air-${p.air.placeId}`, renotify: true };
+  if (p.type === 'river' && p.river) {
+    const r = p.river;
+    // El aviso anticipado (pronóstico) no es tan urgente como el nivel ya alcanzado.
+    const urgent = (r.state === 'alert' || r.state === 'evac') && !r.forecast;
+    return { ...riverNotification(r, lang, at), url: '#/weather/navigation', tag: r.forecast ? `river-fc-${r.station}` : `river-${r.station}`, renotify: true, ...(urgent ? { vibrate: URGENT, sticky: true } : {}) };
+  }
+  if (p.type === 'cyano' && p.cyano) {
+    const c = p.cyano;
+    return {
+      ...cyanoNotification(c, lang, at),
+      url: `#/weather/navigation?lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}`,
+      tag: `cyano-${c.source}-${c.point}`,
+      renotify: true,
+      ...(c.level === 'red' ? { vibrate: [300, 150, 300] } : {}),
+    };
+  }
+  if (p.type === 'garden' && p.garden) {
+    const g = p.garden;
+    // Un sistema de hidroponía (lugar `hydro:<id>`, garden/hydro/reminders.ts) abre su página.
+    const url = 'placeId' in g && g.placeId.startsWith('hydro:') ? `#/garden/hydro/${g.placeId.slice(6)}` : g.kind.startsWith('farm') ? '#/farm/herd' : '#/garden/beds';
+    // Una sola notificación por lugar (helada o riego) y una para las tareas.
+    return { ...gardenNotification(g, lang), url, tag: g.kind === 'tasks' ? 'garden-tasks' : `garden-${g.kind}-${g.placeId}`, ...(g.kind === 'frost' ? { renotify: true, vibrate: [300, 150, 300] } : {}) };
+  }
+  // Pasó la hora límite de regreso de una salida: el texto ya viene escrito por la app en su idioma.
+  if (p.type === 'outing' && p.outing) {
+    return { title: p.outing.title, body: p.outing.body, url: `#/training/outings/${encodeURIComponent(p.outing.outingId)}`, tag: 'outing-plan', renotify: true, sticky: true, vibrate: URGENT };
+  }
+  if (p.type === 'update' && p.update) return { ...updateNotification(p.update, lang), url: '#/', tag: 'vikarg-update' };
+  if (p.type === 'alerts' && p.alerts?.length) return { ...alertsNotification(p.alerts, lang, today), url: '#/inventory/alerts', tag: 'vikarg-alerts' };
+  if (p.type === 'test') return { ...testNotification(lang), url: '', tag: 'vikarg-alerts' };
+  return null;
 }

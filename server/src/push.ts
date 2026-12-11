@@ -2,6 +2,8 @@ import webpush from 'web-push';
 import { getSetting, setSetting, type Db } from './db.ts';
 import type { FcmSender, FcmTarget } from './fcm.ts';
 import { logPush } from './pushLog.ts';
+import { localParts } from './time.ts';
+import { inTimeZone, pushNotice, type PushNotice } from '../../app/src/core/notifications/format.ts';
 
 export interface PushSubscriptionJson {
   endpoint: string;
@@ -192,6 +194,16 @@ export function urgencyOf(payload: PushPayload): 'high' | 'normal' {
   return payload.type === 'outing' || payload.type === 'hazard' || payload.type === 'tsunami' || payload.type === 'official' || payload.type === 'volcano' || payload.type === 'river' || payload.type === 'cyano' || payload.type === 'lightning' || payload.type === 'rain' || payload.garden?.kind === 'frost' ? 'high' : 'normal';
 }
 
+/**
+ * Texto del aviso para la APK que lo recibe cifrado: el mismo que muestra la web (app/src/core/notifications/format.ts, compartido; la imagen
+ * Docker lo copia), en el idioma y la zona horaria del dispositivo. `undefined` si el tipo no tiene texto: va el aviso genérico.
+ */
+export function nativeNotice(db: Db, fcmToken: string, payload: PushPayload, now = Date.now()): PushNotice | undefined {
+  const row = db.prepare("SELECT language, timezone FROM devices WHERE json_extract(subscription, '$.fcm') = ?").get(fcmToken) as { language: 'es' | 'en' | 'pt'; timezone: string } | undefined;
+  if (!row) return undefined;
+  return inTimeZone(row.timezone, () => pushNotice(payload, row.language, now, localParts(new Date(now), row.timezone).day)) ?? undefined;
+}
+
 /** Claves VAPID: se generan en el primer arranque y se guardan en la base. */
 export function createPushSender(db: Db, subject: string, fcm: FcmSender | null = null): PushSender {
   let publicKey = getSetting(db, 'vapid_public');
@@ -210,7 +222,7 @@ export function createPushSender(db: Db, subject: string, fcm: FcmSender | null 
       if (isFcmTarget(subscription)) {
         // Un dispositivo nativo sin FCM configurado (se quitó la cuenta): es un error de configuración, no un token vencido; no se borra el dispositivo.
         if (!fcm) throw new Error('fcm-not-configured');
-        const delivered = await fcm.send(subscription, payload, urgencyOf(payload));
+        const delivered = await fcm.send(subscription, payload, urgencyOf(payload), subscription.key ? nativeNotice(db, subscription.fcm, payload) : undefined);
         if (delivered) logPush(db, subscription, payload);
         return delivered;
       }

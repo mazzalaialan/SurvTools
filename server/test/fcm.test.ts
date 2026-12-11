@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, createVerify } from 'node:crypto';
+import { createDecipheriv, generateKeyPairSync, createVerify } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
 import { openDb } from '../src/db.ts';
-import { createFcmSender, fcmMessage, signServiceJwt, type FcmSender, type ServiceAccount } from '../src/fcm.ts';
+import { createFcmSender, fcmMessage, sealNotice, signServiceJwt, type FcmSender, type FcmTarget, type ServiceAccount } from '../src/fcm.ts';
 import { createPushSender, type PushSender } from '../src/push.ts';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
@@ -149,5 +149,63 @@ describe('registro de dispositivos nativos', () => {
     assert.equal((await post(app, { fcm: 'corto', platform: 'android' })).statusCode, 400);
     assert.equal((await post(app, { fcm: TOKEN, platform: 'windows' })).statusCode, 400);
     assert.equal((await post(app, {})).statusCode, 400);
+  });
+});
+
+describe('aviso cifrado de la APK (clave por dispositivo)', () => {
+  const prefs = { timezone: 'America/Argentina/Buenos_Aires', notifyHour: 9, language: 'es' };
+  const base: PushSender = { publicKey: 'k', async send() { return true; }, fcmEnabled: true };
+  const open = (key: string, m: { iv: string; ct: string }) => {
+    const ct = Buffer.from(m.ct, 'base64');
+    const d = createDecipheriv('aes-256-gcm', Buffer.from(key, 'base64'), Buffer.from(m.iv, 'base64'));
+    d.setAuthTag(ct.subarray(-16));
+    return JSON.parse(Buffer.concat([d.update(ct.subarray(0, -16)), d.final()]).toString('utf8'));
+  };
+
+  it('la clave se pide aparte, sigue al renovar el token y el aviso sale con el texto en el idioma y la hora del dispositivo', async () => {
+    const db = openDb(':memory:');
+    const app = await buildApp(loadConfig({ DATA_DIR: ':memory:' }), db, base, false);
+    const { deviceId, token } = JSON.parse((await app.inject({ method: 'POST', url: '/api/devices', payload: { subscription: { fcm: TOKEN, platform: 'android' }, ...prefs } })).body);
+    const auth = { authorization: `Bearer ${token}` };
+    assert.equal((await app.inject({ method: 'POST', url: `/api/devices/${deviceId}/key` })).statusCode, 401);
+    const { key } = JSON.parse((await app.inject({ method: 'POST', url: `/api/devices/${deviceId}/key`, headers: auth })).body);
+    assert.equal(Buffer.from(key, 'base64').length, 32);
+    const renewed = 'r'.repeat(60);
+    assert.equal((await app.inject({ method: 'PUT', url: `/api/devices/${deviceId}`, headers: auth, payload: { subscription: { fcm: renewed, platform: 'android', key: 'del cliente no' }, alerts: [] } })).statusCode, 204);
+    const stored = JSON.parse((db.prepare('SELECT subscription FROM devices').get() as { subscription: string }).subscription) as FcmTarget;
+    assert.deepEqual(stored, { fcm: renewed, platform: 'android', key });
+
+    const sent: unknown[] = [];
+    const fcm: FcmSender = { projectId: 'p', send: async (t, _p, _u, n) => (sent.push(fcmMessage(t, _p, 'high', n)), true) };
+    // 18:00 UTC = 15:00 en Buenos Aires.
+    const startsAt = Date.UTC(2026, 11, 11, 18, 0);
+    await createPushSender(db, 'https://x', fcm).send(stored, { type: 'rain', rain: { placeId: 'casa', label: 'Casa', state: 'soon', inMinutes: 30, mm: 4, fixAt: null, startsAt } });
+    const msg = sent[0] as { notification?: unknown; data: { v: string; iv: string; ct: string }; android: { priority: string } };
+    assert.equal(msg.notification, undefined, 'sin bloque notification: Android no lo muestra solo');
+    assert.deepEqual(Object.keys(msg.data).sort(), ['ct', 'iv', 'v']);
+    assert.equal(msg.android.priority, 'HIGH');
+    assert.ok(!JSON.stringify(msg).includes('Casa'), 'el texto no viaja en claro');
+    const notice = open(key, msg.data);
+    assert.equal(notice.title, 'Lluvia a las 15:00 · Casa');
+    assert.equal(notice.tag, 'rain-casa');
+    assert.equal(notice.url, '#/weather/forecast');
+  });
+
+  it('una APK vieja (sin clave) o un web no piden clave: siguen con el aviso genérico', async () => {
+    const db = openDb(':memory:');
+    const app = await buildApp(loadConfig({ DATA_DIR: ':memory:' }), db, base, false);
+    const { deviceId, token } = JSON.parse((await app.inject({ method: 'POST', url: '/api/devices', payload: { subscription: { endpoint: 'https://push.example/abc', keys: { p256dh: 'p', auth: 'a' } }, ...prefs } })).body);
+    assert.equal((await app.inject({ method: 'POST', url: `/api/devices/${deviceId}/key`, headers: { authorization: `Bearer ${token}` } })).statusCode, 400);
+    const msg = fcmMessage({ fcm: TOKEN, platform: 'android' }, { type: 'hazard' }, 'high') as { notification?: unknown };
+    assert.ok(msg.notification);
+  });
+
+  it('el cifrado no se repite (IV nuevo cada vez) y no se abre con otra clave', () => {
+    const key = Buffer.alloc(32, 1).toString('base64');
+    const n = { title: 'T', body: 'B', url: '', tag: 't' };
+    const a = sealNotice(key, n);
+    assert.notEqual(a.ct, sealNotice(key, n).ct);
+    assert.deepEqual(open(key, a), n);
+    assert.throws(() => open(Buffer.alloc(32, 2).toString('base64'), a));
   });
 });

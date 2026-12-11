@@ -17,6 +17,8 @@ WORKDIR /srv
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY server/src ./src
+# Textos de los avisos, compartidos con la app (server/src/push.ts los importa con ../../app/...): mismo camino relativo que en el repositorio.
+COPY app/src/core/notifications/format.ts /app/src/core/notifications/format.ts
 COPY --from=app /build/dist ./public
 
 RUN mkdir -p /data && chown node:node /data

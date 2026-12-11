@@ -57,9 +57,9 @@ const fcmSubscriptionSchema = {
 
 const subscriptionSchema = { anyOf: [webSubscriptionSchema, fcmSubscriptionSchema] } as const;
 
-/** Lo que se guarda de la suscripción: solo los campos conocidos (nada más del cuerpo del pedido). */
-function storedTarget(target: PushTarget): PushTarget {
-  return isFcmTarget(target) ? { fcm: target.fcm, platform: target.platform } : { endpoint: target.endpoint, keys: { p256dh: target.keys.p256dh, auth: target.keys.auth } };
+/** Lo que se guarda de la suscripción: solo los campos conocidos (nada más del cuerpo del pedido); la clave de cifrado la pone el servidor. */
+function storedTarget(target: PushTarget, key?: string): PushTarget {
+  return isFcmTarget(target) ? { fcm: target.fcm, platform: target.platform, ...(key ? { key } : {}) } : { endpoint: target.endpoint, keys: { p256dh: target.keys.p256dh, auth: target.keys.auth } };
 }
 
 const prefsProperties = {
@@ -278,6 +278,8 @@ export function deviceRoutes(app: FastifyInstance, db: Db, push: PushSender, lim
       if (timezone && !isValidTimeZone(timezone)) return reply.code(400).send({ error: 'invalid-timezone' });
       if (subscription && isFcmTarget(subscription) && !push.fcmEnabled) return reply.code(400).send({ error: 'fcm-not-configured' });
 
+      // Token de FCM renovado: la clave de cifrado del dispositivo sigue (fcm.ts).
+      const oldKey = subscription && isFcmTarget(subscription) ? (JSON.parse((db.prepare('SELECT subscription FROM devices WHERE id = ?').get(id) as { subscription: string }).subscription) as { key?: string }).key : undefined;
       db.exec('BEGIN');
       try {
         db.prepare(
@@ -291,7 +293,7 @@ export function deviceRoutes(app: FastifyInstance, db: Db, push: PushSender, lim
              updated_at = ?
            WHERE id = ?`,
         ).run(
-          subscription ? JSON.stringify(storedTarget(subscription)) : null,
+          subscription ? JSON.stringify(storedTarget(subscription, oldKey)) : null,
           timezone ?? null,
           notifyHour ?? null,
           language ?? null,
@@ -618,6 +620,17 @@ export function deviceRoutes(app: FastifyInstance, db: Db, push: PushSender, lim
     if (!authorize(req)) return reply.code(401).send({ error: 'unauthorized' });
     const row = db.prepare('SELECT subscription FROM devices WHERE id = ?').get(req.params.id) as { subscription: string };
     return reply.header('cache-control', 'no-store').send({ notifications: recentPushes(db, JSON.parse(row.subscription) as PushTarget) });
+  });
+
+  // Clave por dispositivo para el aviso cifrado de la APK (fcm.ts): solo la pide la app que sabe descifrar; una nueva reemplaza a la anterior.
+  app.post<{ Params: { id: string } }>('/api/devices/:id/key', async (req, reply) => {
+    if (!authorize(req)) return reply.code(401).send({ error: 'unauthorized' });
+    const row = db.prepare('SELECT subscription FROM devices WHERE id = ?').get(req.params.id) as { subscription: string };
+    const target = JSON.parse(row.subscription) as PushTarget;
+    if (!isFcmTarget(target) || target.platform !== 'android') return reply.code(400).send({ error: 'not-android' });
+    const key = randomBytes(32).toString('base64');
+    db.prepare('UPDATE devices SET subscription = ? WHERE id = ?').run(JSON.stringify(storedTarget(target, key)), req.params.id);
+    return reply.header('cache-control', 'no-store').send({ key });
   });
 
   app.post<{ Params: { id: string } }>('/api/devices/:id/test', async (req, reply) => {
