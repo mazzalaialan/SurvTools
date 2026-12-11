@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Track, Workout } from '@/core/model/types';
 import { blankWorkout } from '../store';
 import type { HcRoutePoint, HcSession } from './healthConnect';
-import { findWatchOuting, findWatchSession, heartFromWatch, segmentsFromWatch, withWatchHeart, withWatchRoute } from './watchImport';
+import { findWatchOuting, findWatchSession, heartFromWatch, joinWatchParts, workoutFromWatch, segmentsFromWatch, withWatchHeart, withWatchRoute } from './watchImport';
 
 const T0 = Date.parse('2026-11-13T10:00:00Z');
 const session = (start: number, end: number, hasRoute = true): HcSession => ({ id: `s${start}`, origin: 'com.xiaomi.wearable', type: 53, title: null, start, end, hasRoute });
@@ -119,5 +119,33 @@ describe('traer del reloj', () => {
     const other = { ...session(T0 + 1900_000, T0 + 3500_000), origin: 'com.samsung.android.wear.shealth' };
     const first = session(T0, T0 + 1700_000);
     expect((await findWatchOuting([first, other], w, async (s) => ({ points: s === first ? [[T0, -34.6, -58.4, null, null]] : [[T0 + 1900_000, -34.6, -58.4, null, null]] })))).toBeNull();
+  });
+
+  it('en la lista del reloj: une solo partes seguidas (hasta 2 h entre ellas) y no lee rutas de las que no podrían unirse', async () => {
+    const at = (ms: number, lat: number): HcRoutePoint => [ms, lat, -58.4, null, null];
+    const a = session(T0, T0 + 3600_000);
+    const b = session(T0 + 4000_000, T0 + 7000_000);
+    const tomorrow = session(T0 + 86_400_000, T0 + 90_000_000);
+    const noRoute = session(T0 + 2 * 86_400_000, T0 + 2 * 86_400_000 + 3600_000, false);
+    const read = async (s: HcSession) => ({ points: s === a ? [at(a.start, -34.6), at(a.end, -34.59)] : [at(s.start, -34.5899), at(s.end, -34.58)] });
+    const readSpy = { n: 0 };
+    const out = await joinWatchParts([tomorrow, b, noRoute, a], async (s) => ((readSpy.n += 1), read(s)));
+    expect(out.map((o) => o.parts)).toEqual([2, 1, 1]);
+    expect(out[0]!.session).toMatchObject({ start: a.start, end: b.end });
+    expect(readSpy.n).toBe(2);
+  });
+
+  it('una salida que el teléfono no grabó: actividad nueva del reloj, con su recorrido y su pulso', async () => {
+    const pts = walk(600);
+    const o = { session: session(T0, T0 + 600_000), parts: 1 };
+    const heart = heartFromWatch(pts.flatMap((p) => [p[0], 100]));
+    const { workout, track } = workoutFromWatch({ ...blankWorkout('trek', 'Trekking'), weightKg: 70 }, o, await segmentsFromWatch(pts, async () => null), heart);
+    expect(workout).toMatchObject({ kind: 'trek', source: 'watch', startedAt: new Date(T0).toISOString(), trackId: track!.id, avgHr: 100 });
+    expect(workout.distanceM).toBeGreaterThan(600);
+    expect(track!.heart!.length).toBeGreaterThan(0);
+    // Sin ruta ni pulso: igual queda la actividad con su horario.
+    const bare = workoutFromWatch(blankWorkout('walk', 'x'), { session: session(T0, T0 + 1800_000, false), parts: 1 }, [], []);
+    expect(bare.track).toBeUndefined();
+    expect(bare.workout.totalS).toBe(1800);
   });
 });

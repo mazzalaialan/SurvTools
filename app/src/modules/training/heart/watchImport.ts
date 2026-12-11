@@ -42,11 +42,53 @@ export interface WatchOuting {
   points?: HcRoutePoint[];
 }
 
+/** Entre el fin de una parte y el comienzo de la siguiente, como mucho esto (un descanso largo, el reloj que se cortó y se volvió a iniciar). */
+export const JOIN_GAP_MS = 2 * 3600_000;
+
 /**
- * Como `findWatchSession`, pero si el reloj cortó la salida en varias partes (pedido del dueño, 2026-12-11: la caminata del 08/12 quedó en
- * dos), las une: partes de la misma app dentro de la actividad, una después de la otra, que empiezan donde terminó la anterior. Para
- * saber dónde empiezan y terminan hay que leer sus rutas (`readRoute`); sin ruta, una parte no se une.
+ * Une las partes en que el reloj cortó una salida (pedido del dueño, 2026-12-11: la caminata del 08/12 quedó en dos): de la misma app,
+ * una después de la otra (hasta `maxGapMs` entre ellas) y cada una empezando donde terminó la anterior. Para saber dónde empiezan y
+ * terminan se leen las rutas (`readRoute`), solo de las que podrían unirse; sin ruta, una parte queda sola. Devuelve todas, unidas o no.
  */
+export async function joinWatchParts(
+  sessions: HcSession[],
+  readRoute: (s: HcSession) => Promise<{ points: HcRoutePoint[] }>,
+  maxGapMs = JOIN_GAP_MS,
+): Promise<WatchOuting[]> {
+  const sorted = [...sessions].sort((a, b) => a.start - b.start);
+  // Primero por horario: grupos de partes seguidas de la misma app.
+  const groups: HcSession[][] = [];
+  for (const s of sorted) {
+    const g = groups.at(-1);
+    const prev = g?.at(-1);
+    if (g && prev && prev.hasRoute && s.hasRoute && prev.origin === s.origin && s.start >= prev.end && s.start - prev.end <= maxGapMs) g.push(s);
+    else groups.push([s]);
+  }
+  const out: WatchOuting[] = [];
+  for (const g of groups) {
+    if (g.length === 1) {
+      out.push({ session: g[0]!, parts: 1 });
+      continue;
+    }
+    const routes = await Promise.all(g.map((s) => readRoute(s).then((r) => [...r.points].sort((a, b) => a[0] - b[0])).catch(() => [] as HcRoutePoint[])));
+    let cur: WatchOuting | null = null;
+    g.forEach((s, i) => {
+      const pts = routes[i]!;
+      const last = cur?.points?.at(-1);
+      const first = pts[0];
+      if (cur && last && first && distanceMeters({ lat: last[1], lon: last[2] }, { lat: first[1], lon: first[2] }) <= JOIN_M) {
+        cur = { session: { ...cur.session, id: `${cur.session.id}+${s.id}`, end: s.end }, parts: cur.parts + 1, points: [...cur.points!, ...pts] };
+      } else {
+        if (cur) out.push(cur);
+        cur = { session: s, parts: 1, ...(pts.length ? { points: pts } : {}) };
+      }
+    });
+    if (cur) out.push(cur);
+  }
+  return out;
+}
+
+/** Como `findWatchSession`, pero con las partes de la salida ya unidas (solo las que caen dentro de la actividad). */
 export async function findWatchOuting(
   sessions: HcSession[],
   w: Pick<Workout, 'startedAt' | 'totalS'>,
@@ -54,30 +96,24 @@ export async function findWatchOuting(
 ): Promise<WatchOuting | null> {
   const start = Date.parse(w.startedAt);
   const end = start + w.totalS * 1000;
-  const inside = w.totalS > 0 ? sessions.filter((s) => s.hasRoute && s.end > start && s.start < end).sort((a, b) => a.start - b.start) : [];
-  const joined: WatchOuting[] = [];
-  if (inside.length > 1) {
-    const routes = await Promise.all(inside.map((s) => readRoute(s).then((r) => [...r.points].sort((a, b) => a[0] - b[0])).catch(() => [] as HcRoutePoint[])));
-    let cur: WatchOuting | null = null;
-    inside.forEach((s, i) => {
-      const pts = routes[i]!;
-      const last = cur?.points?.at(-1);
-      const first = pts[0];
-      const sameSpot = !!cur && !!last && !!first && cur.session.origin === s.origin && s.start >= cur.session.end && distanceMeters({ lat: last[1], lon: last[2] }, { lat: first[1], lon: first[2] }) <= JOIN_M;
-      if (cur && sameSpot) cur = { session: { ...cur.session, id: `${cur.session.id}+${s.id}`, end: s.end }, parts: cur.parts + 1, points: [...cur.points!, ...pts] };
-      else {
-        if (cur) joined.push(cur);
-        cur = pts.length ? { session: s, parts: 1, points: pts } : null;
-      }
-    });
-    if (cur) joined.push(cur);
-  }
-  const multi = joined.filter((j) => j.parts > 1);
+  const inside = w.totalS > 0 ? sessions.filter((s) => s.hasRoute && s.end > start && s.start < end) : [];
+  const multi = inside.length > 1 ? (await joinWatchParts(inside, readRoute, Infinity)).filter((j) => j.parts > 1) : [];
   const used = new Set(multi.flatMap((j) => j.session.id.split('+')));
   const pool = [...sessions.filter((s) => !used.has(s.id)), ...multi.map((j) => j.session)];
   const best = findWatchSession(pool, w);
   if (!best) return null;
   return multi.find((j) => j.session === best) ?? { session: best, parts: 1 };
+}
+
+/**
+ * Actividad nueva a partir de un entrenamiento del reloj que el teléfono no grabó: la ruta (con la altura del relieve) y el pulso. El tipo
+ * lo elige la persona (el de Health Connect no se usa: cada app lo escribe a su manera).
+ */
+export function workoutFromWatch(base: Workout, outing: WatchOuting, segments: TrackPoint[][], heart: number[]): { workout: Workout; track?: Track } {
+  const w: Workout = { ...base, source: 'watch', startedAt: new Date(outing.session.start).toISOString(), totalS: Math.round((outing.session.end - outing.session.start) / 1000) };
+  const routed = segments.length ? withWatchRoute(w, undefined, segments, outing.session) : { workout: w, track: undefined };
+  if (heart.length < 4) return routed;
+  return withWatchHeart(routed.workout, routed.track, heart);
 }
 
 /** Ventana donde buscar los entrenamientos del reloj: la actividad con medio día de margen a cada lado. */

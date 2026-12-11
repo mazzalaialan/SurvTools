@@ -22,6 +22,7 @@ import { Countdown } from './Countdown';
 import { IntervalPicker } from './IntervalPicker';
 import type { IntervalPlan } from './intervals';
 import { useTraining } from './store';
+import { WatchOutings } from './heart/WatchOutings';
 
 /** Sesiones de entrenamiento: empezar una, ver la semana y el historial. */
 export function TrainingPage() {
@@ -219,6 +220,7 @@ export function TrainingPage() {
             }}
           />
         </div>
+        <WatchOutings kind={kind} weightKg={weight} />
         {importError && <p className="error" role="alert" style={{ margin: 0 }}>{importError}</p>}
         {status !== 'idle' && <p className="hint" style={{ margin: 0 }}>{t('training.alreadyRecording')}</p>}
         <p className="hint" style={{ margin: 0 }}>{t('training.estimate')}{isNativePlatform() ? '' : ` ${t('training.estimateWeb')}`}</p>
