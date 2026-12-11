@@ -566,6 +566,78 @@ export async function loadUshuaia(month: string, fetchImpl: typeof fetch): Promi
   return null;
 }
 
+/**
+ * Neuquén (Colegio Farmacéutico de la Provincia del Neuquén, http://colfaneuquen.org.ar/cf/consultarturnos.aspx): formulario ASP.NET con
+ * la localidad y un rango de fechas «desde / hasta»; devuelve un bloque por día («Farmacias de turno para el día 01/12/2026») con una
+ * tarjeta por farmacia (nombre, dirección, teléfonos). 18 localidades; de 8:30 a 8:30. Un pedido por localidad y por mes (el mes entero).
+ * El sitio no tiene robots.txt ni licencia declarada: se usa con crédito.
+ */
+export function parseColfaNeuquen(html: string, month: string, area = '299'): MonthParsed {
+  const days: Record<string, DutyPharmacy[]> = {};
+  const blocks = html.split(/<div class='fluid title-turno'>/).slice(1);
+  for (const b of blocks) {
+    const d = b.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!d || `${d[3]}-${d[2]}` !== month) continue;
+    const list: DutyPharmacy[] = [];
+    for (const card of b.split(/<div class='fluid cell-2'>/).slice(1)) {
+      const ps = [...card.matchAll(/<p class='text-style-\d+'>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]!));
+      const [name, address, phone] = ps;
+      if (!name) continue;
+      const tel = (phone ?? '').split(/\s+-\s*|\s*\(/)[0]!.trim();
+      list.push({
+        name: pharmacyName(name),
+        address: titleCase((address ?? '').replace(/\s*N\s*[°º]\s*/gi, ' ')).replace(/\bEsq\b\.?/g, 'esq.').trim(),
+        ...(/\d{6}/.test(tel.replace(/\D/g, '')) ? { phone: tel.replace(/\D/g, '').length >= 10 ? tel : phoneWith(area, tel) } : {}),
+      });
+    }
+    if (list.length) days[`${d[3]}-${d[2]}-${d[1]}`] = list;
+  }
+  return { changeHour: 8.5, days };
+}
+
+const COLFA_NQN = 'http://colfaneuquen.org.ar/cf/consultarturnos.aspx';
+/** El mes entero de una localidad del Colegio de Neuquén: la página del formulario (por sus campos ocultos) y un POST con el rango. */
+export async function loadColfaNeuquen(loc: string, month: string, fetchImpl: typeof fetch, area = '299'): Promise<MonthParsed | null> {
+  const res = await fetchImpl(COLFA_NQN, { headers: UA, signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const page = await res.text();
+  const cookie = (res.headers.get('set-cookie') ?? '').split(';')[0];
+  const form: Record<string, string> = {};
+  for (const m of page.matchAll(/<input type="hidden" name="(__[A-Z]+)" id="__[A-Z]+" value="([^"]*)"/g)) form[m[1]!] = decode(m[2]!);
+  const [y, m] = month.split('-');
+  const body = new URLSearchParams({
+    ...form,
+    ctl00$ContentPlaceHolder1$CboLocalidad: loc,
+    ctl00$ContentPlaceHolder1$TxtDesde: `01/${m}/${y}`,
+    ctl00$ContentPlaceHolder1$TxtHasta: `${String(daysIn(month)).padStart(2, '0')}/${m}/${y}`,
+    ctl00$ContentPlaceHolder1$BtnConsultar: 'Consultar',
+  });
+  await new Promise((r) => setTimeout(r, 1500));
+  const r = await fetchImpl(COLFA_NQN, {
+    method: 'POST',
+    headers: { ...UA, 'content-type': 'application/x-www-form-urlencoded', ...(cookie ? { cookie } : {}) },
+    body: body.toString(),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const parsed = parseColfaNeuquen(await r.text(), month, area);
+  return Object.keys(parsed.days).length ? parsed : null;
+}
+
+/** `area`: la característica, para los teléfonos que el Colegio da sin ella. */
+const neuquen = (loc: string, id: string, city: string, center: [number, number], radiusKm: number, department: string, localidad: string, area = '299'): MonthSource => ({
+  id: `neuquen-${id}`,
+  city,
+  center: { lat: center[0], lon: center[1] },
+  radiusKm,
+  province: 'Neuquén',
+  department,
+  localidad,
+  source: 'Colegio Farmacéutico de la Provincia del Neuquén',
+  page: COLFA_NQN,
+  load: (month, fetchImpl) => loadColfaNeuquen(loc, month, fetchImpl, area),
+});
+
 /** Las 24 localidades del turnero (código `loc`, localidad censal de Georef). Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A4. */
 export const MONTH_SOURCES: MonthSource[] = [
   rioNegro(1, 'allen', 'Allen', [-38.9795, -67.828], 3, 'General Roca', '62042010'),
@@ -592,6 +664,25 @@ export const MONTH_SOURCES: MonthSource[] = [
   rioNegro(44, 'valcheta', 'Valcheta', [-40.6766, -66.1671], 2, 'Valcheta', '62084060'),
   rioNegro(45, 'viedma', 'Viedma', [-40.8083, -62.9947], 5, 'Adolfo Alsina', '62007090'),
   rioNegro(48, 'villa-regina', 'Villa Regina', [-39.1016, -67.0795], 3, 'General Roca', '62042560'),
+  // Neuquén: las 18 localidades del Colegio (la capital también: el calendario del mes es mejor que la lista del día de la Municipalidad).
+  neuquen('1', 'neuquen', 'Neuquén', [-38.9513, -68.0591], 8, 'Confluencia', '58035070'),
+  neuquen('2', 'centenario', 'Centenario', [-38.8301, -68.1215], 4, 'Confluencia', '58035030'),
+  neuquen('5', 'plottier', 'Plottier', [-38.9523, -68.227], 4, 'Confluencia', '58035100'),
+  neuquen('79', 'senillosa', 'Senillosa', [-39.0088, -68.4268], 2, 'Confluencia', '58035110'),
+  neuquen('8', 'cutral-co', 'Cutral Có', [-38.9379, -69.2294], 3, 'Confluencia', '58035040'),
+  neuquen('6', 'plaza-huincul', 'Plaza Huincul', [-38.9294, -69.2053], 2, 'Confluencia', '58035090'),
+  neuquen('40', 'san-patricio-del-chanar', 'San Patricio del Chañar', [-38.6258, -68.2986], 2, 'Añelo', '58014020'),
+  neuquen('123', 'anelo', 'Añelo', [-38.3514, -68.792], 2, 'Añelo', '58014010'),
+  neuquen('7', 'rincon-de-los-sauces', 'Rincón de los Sauces', [-37.3902, -68.9253], 3, 'Pehuenches', '58091040'),
+  neuquen('9', 'zapala', 'Zapala', [-38.8964, -70.0676], 4, 'Zapala', '58112040', '2942'),
+  neuquen('85', 'las-lajas', 'Las Lajas', [-38.5235, -70.3616], 2, 'Picunches', '58105030', '2942'),
+  neuquen('10', 'loncopue', 'Loncopué', [-38.0732, -70.6144], 2, 'Loncopué', '58063020', '2948'),
+  neuquen('41', 'chos-malal', 'Chos Malal', [-37.3748, -70.2765], 3, 'Chos Malal', '58042010', '2948'),
+  neuquen('38', 'alumine', 'Aluminé', [-39.2384, -70.9159], 2, 'Aluminé', '58007010', '2942'),
+  neuquen('30', 'villa-pehuenia', 'Villa Pehuenia', [-38.8813, -71.1741], 3, 'Aluminé', '58007020', '2942'),
+  neuquen('13', 'junin-de-los-andes', 'Junín de los Andes', [-39.9509, -71.0709], 3, 'Huiliches', '58049010', '2972'),
+  neuquen('12', 'san-martin-de-los-andes', 'San Martín de los Andes', [-40.1568, -71.3527], 5, 'Lácar', '58056010', '2972'),
+  neuquen('14', 'villa-la-angostura', 'Villa La Angostura', [-40.7619, -71.6479], 5, 'Los Lagos', '58070010', '294'),
   // Chubut: Rawson y Rada Tilly tienen ciclo fijo y van en la app (tools/pharmacy-duty); estas, sin ciclo (§A3). Comodoro dice el horario
   // en la planilla (9 a 9); Trelew, Madryn y Esquel no lo dicen: se toma el mismo, y la app pide confirmar por teléfono.
   chubut('trelew', 'Trelew', /\(trelew\)/, [-43.2531, -65.3095], 5, 'Rawson', '26077040', (b, m) => ({ changeHour: 9, ...parseTrelew(docText(b), m) })),

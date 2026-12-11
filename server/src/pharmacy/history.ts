@@ -77,9 +77,6 @@ export const JUJUY_TOWNS: { id: string; form: string; city: string; center: { la
 export const JUJUY_PAGE = 'https://turnosjujuy.com.ar/';
 
 DUTY_SOURCES.push(
-  // Neuquén capital (Municipalidad): la lista del día con su fecha; la cambian a media mañana. Su robots.txt cierra el sitio solo a bots de
-  // IA nombrados uno por uno (este pedido no es uno de ellos). Investigación: farmacias-relevamiento-provincias-2026-12-11.md §B2.
-  { id: 'neuquen', name: 'Municipalidad de Neuquén', url: 'https://www.neuquencapital.gov.ar/farmacias-de-la-ciudad/', changeHour: 8, fetchAfter: 12 },
   // Gualeguaychú (Municipalidad, con la lista del Círculo Farmacéutico): «Hoy» y «Mañana», de 8 a 8, sin fecha (§B4).
   { id: 'gualeguaychu', name: 'Municipalidad de Gualeguaychú (Círculo Farmacéutico Gualeguaychú)', url: 'https://gualeguaychu.gov.ar/farmaciasdeturno', changeHour: 8, fetchAfter: 12 },
   ...JUJUY_TOWNS.map((t) => ({

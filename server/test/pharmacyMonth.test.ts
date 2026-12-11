@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { docText, xlsSheets, xlsxSheets } from '../src/pharmacy/office.ts';
-import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela, parseUshuaia, pdfItems } from '../src/pharmacy/month.ts';
+import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela, parseUshuaia, pdfItems, parseColfaNeuquen } from '../src/pharmacy/month.ts';
 import type { GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Turnero de Viedma de diciembre de 2026, bajado el 2026-12-11.
@@ -175,5 +175,23 @@ describe('farmacias de turno: calendarios del mes', () => {
     // Otro mes con el mismo PDF: no.
     assert.equal(parseUshuaia(items, '2026-12'), null);
     assert.equal(parseUshuaia([], '2027-01'), null);
+  });
+
+  it('Neuquén: el rango de fechas del Colegio, un bloque por día; los teléfonos sin característica la toman de la localidad', () => {
+    const html = fx('colfaneuquen-san-martin-de-los-andes-2026-12.sample.html').toString('utf8');
+    const r = parseColfaNeuquen(html, '2026-12', '2972');
+    assert.equal(r.changeHour, 8.5);
+    assert.equal(Object.keys(r.days).length, 31);
+    assert.deepEqual(r.days['2026-12-01'], [
+      { name: 'Farmacia Perito Moreno', address: 'Perito Moreno 1210 Local 6', phone: '02972-414833' },
+      { name: 'Farmacia De los Andes', address: 'La Rioja 10 Local 6', phone: '02972-426181' },
+    ]);
+    // «0294 5919661 (whattsap) - 02972 422228 (fijo)»: el primero.
+    assert.equal(r.days['2026-12-03']![0]!.phone, '0294 5919661');
+    // Ciclo de 10 días: el 11 repite el 1.
+    assert.deepEqual(r.days['2026-12-11'], r.days['2026-12-01']);
+    // El rango también trae enero: no entra en diciembre.
+    assert.equal(Object.keys(parseColfaNeuquen(html, '2027-01').days).length, 31);
+    assert.equal(parseColfaNeuquen('<div class=\'fluid title-turno\'>Farmacias de turno para el día 02/12/2026</div><div class=\'fluid cell-2\'><p class=\'text-style-22\'>X</p><p class=\'text-style-11\'>Belgrano 1</p><p class=\'text-style-11\'>4438306</p></div>', '2026-12').days['2026-12-02']![0]!.phone, '0299 4438306');
   });
 });

@@ -9,7 +9,7 @@ import { currentMonths } from './month.ts';
 
 /**
  * Farmacias de turno «solo hoy» con conexión (pendiente 22, etapa 4; docs/investigaciones/farmacias-de-turno.md). Hay ciudades cuyo
- * Colegio publica solo la lista del día, sin calendario: La Plata, Mar del Plata y Batán, Berazategui, Neuquén, Gualeguaychú y 16 localidades de Jujuy (con
+ * Colegio publica solo la lista del día, sin calendario: La Plata, Mar del Plata y Batán, Berazategui, Gualeguaychú y 16 localidades de Jujuy (con
  * coordenadas). El servidor ya guarda esa página
  * una vez por día (history.ts); acá se lee, se ubica cada farmacia (La Plata trae las coordenadas; las otras, con Georef) y se arma un
  * calendario de **un solo día** con la misma forma que los de la app (`DutyScheme` de app/src/modules/emergency/pharmacyDuty.ts): un turno,
@@ -157,31 +157,6 @@ export function parseJujuy(html: string): { date?: string; pharmacies: DutyPharm
   return { ...(d && month ? { date: dmyToIso(d[1]!, String(month), d[3]!) } : {}), pharmacies, allDay };
 }
 
-/** Los renglones de texto de un trozo de página (sin scripts, estilos ni dibujos). */
-const lines = (h: string) =>
-  decode(h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '\n').replace(/&#8211;/g, '-'))
-    .split('\n')
-    .map((l) => l.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-
-/**
- * Neuquén capital: «Farmacias de turno para el día 10/12/2026» y, debajo, por farmacia: nombre, dirección y teléfonos («0299-4422027 -
- * 2994131649»: el primero).
- */
-export function parseNeuquen(html: string): { date?: string; pharmacies: DutyPharmacy[] } {
-  const i = html.lastIndexOf('Farmacias de turno para');
-  if (i < 0) return { pharmacies: [] };
-  const ls = lines(html.slice(i, i + 40_000));
-  const d = ls[0]!.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  const pharmacies: DutyPharmacy[] = [];
-  for (let k = 1; k + 2 < ls.length + 1 && ls[k]; k += 3) {
-    const [name, address, phone] = [ls[k]!, ls[k + 1] ?? '', ls[k + 2] ?? ''];
-    if (!/^[\p{Lu}\d .'-]+$/u.test(name) || !/\d/.test(address) || !/^\d[\d\s-]{6,}$/.test(phone)) break;
-    pharmacies.push({ name: farmacia(name), address: address.replace(/\s*N\s*[°º]\s*/g, ' '), phone: phone.split(/\s+-\s+/)[0]!.trim() });
-  }
-  return { ...(d ? { date: dmyToIso(d[1]!, d[2]!, d[3]!) } : {}), pharmacies };
-}
-
 /**
  * Gualeguaychú: bloques «Hoy (hasta las 8am)» y «Mañana (desde las 8am)», con `<h2>` nombre, dirección (enlace al mapa) y teléfono. La
  * página aclara que el turno va de las 8 del día a las 8 del siguiente: «Hoy» es el turno del día en que se lee (después de que la
@@ -236,18 +211,6 @@ export const TODAY_SOURCES: TodaySource[] = [
     page: 'https://berazategui.gob.ar/farmacias_web/prueba.php',
     changeHour: 8.5,
     parse: parseBerazategui,
-  },
-  {
-    id: 'neuquen',
-    city: 'Neuquén',
-    center: { lat: -38.9513, lon: -68.0591 },
-    radiusKm: 8,
-    department: 'Confluencia',
-    province: 'Neuquén',
-    source: 'Municipalidad de Neuquén',
-    page: 'https://www.neuquencapital.gov.ar/farmacias-de-la-ciudad/',
-    changeHour: 8,
-    parse: parseNeuquen,
   },
   {
     id: 'gualeguaychu',
