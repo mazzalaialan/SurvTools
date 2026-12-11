@@ -246,6 +246,34 @@ describe('farmacias de turno', () => {
     expect(dutyNow(s, at(2026, 12, 14))!.pharmacies.map((p) => p.address)).toEqual(['Constitución 1286']);
   });
 
+  it('Chubut: Rawson y Playa Unión (ciclo de 8) y Rada Tilly (ciclo de 6), de 9 a 9, como las planillas del Colegio', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const r = data.schemes.find((x) => x.id === 'rawson')!;
+    const t = data.schemes.find((x) => x.id === 'rada-tilly')!;
+    expect(r.cycle?.length).toBe(8);
+    expect(t.cycle?.length).toBe(6);
+    const one = (s: DutyScheme, d: Date) => {
+      const p = dutyNow(s, d)!.pharmacies;
+      expect(p).toHaveLength(1);
+      return `${p[0]!.name} · ${p[0]!.address}`;
+    };
+    // Planilla de diciembre de 2026 de Rawson: el 11 Fada, el 14 y el 15 Patagónicas de Rawson, el 16 De la Bahía.
+    expect(one(r, at(2026, 12, 11))).toBe('Farmacia Fada · José Hernández 507, Playa Unión');
+    expect(one(r, at(2026, 12, 14))).toBe('Farmacias Patagónicas · Av. Sarmiento 445');
+    expect(one(r, at(2026, 12, 15))).toBe(one(r, at(2026, 12, 14)));
+    expect(one(r, at(2026, 12, 16))).toBe('Farmacia De la Bahía · Playa Unión');
+    // A las 8 de la mañana sigue la del día anterior (San Martín el 10/12).
+    expect(one(r, at(2026, 12, 11, 8))).toBe('Farmacia San Martín · Av. Juan Vucetich 199-299');
+    // Rada Tilly: el 11/12 Social XII; el 31/12 Cristal Rada y el 1/1/2027, una vuelta después del 26/12, Farmatilly.
+    expect(one(t, at(2026, 12, 11))).toBe('Farmacia Social XII · Av. Moyano 1711');
+    expect(one(t, at(2026, 12, 31))).toBe('Farmacia Cristal Rada · Contralmirante Guerrico 132');
+    expect(one(t, at(2027, 1, 1))).toBe(one(t, at(2026, 12, 26)));
+    expect(schemeAt(data, -43.3219, -65.0476)?.id).toBe('rawson');
+    expect(schemeAt(data, -45.9239, -67.5574)?.id).toBe('rada-tilly');
+    // Comodoro (a 12 km) no cae en Rada Tilly.
+    expect(schemeAt(data, -45.8641, -67.4966)).toBeNull();
+  });
+
   describe('listas «solo hoy» del servidor', () => {
     const today = (day: string): DutyScheme => ({
       id: 'today-la-plata',

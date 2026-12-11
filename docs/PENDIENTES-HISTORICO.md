@@ -7,6 +7,18 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 
 
+## Sacado de PENDIENTES el 2026-12-11 (Rawson y Rada Tilly; recorte a < 8 KB)
+
+- **Última publicada: 0.166.0** (`408718a3`, 2026-12-10; servidor desplegado y healthy, APK en la release): Tucumán sin conexión, farmacias «solo hoy» (`/api/pharmacy/today`, verificado con las 3 listas) y geología de Chile (base 1:1 M en la app; detalle de las cartas desde `/data/geology/cl-detail.json.gz`, ya copiado al volumen de producción y verificado en Chañaral). La carpeta de trabajo de las cartas quedó en 171 MB (sin las descargas).
+
+5. **Geología de Chile:** publicado en la 0.166.0. Base 1:1.000.000 oficial de SERNAGEOMIN en la app; cartas 1:100.000 y 1:250.000 (102, casi todas del norte) servidas como detalle desde `<DATA_DIR>/geology/cl-detail.json.gz` (se arma con `tools/geology-data/build-cl-sheets.mjs`). Falta: verlo en el mapa con una zona del norte bajada. Falta mandar los pedidos de datos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
+
+- **Sin publicar: capa «Farmacias de turno» del mapa principal** (punto 22, etapa 5; 2026-12-11): de turno ahora y de 24 horas, con ficha, «Cómo llegar» y «Otra app». E2e: `maps.spec.ts -g "farmacias de turno"`.
+- **Sin publicar: Tandil (13), San Luis (15, de 8 a 24) y San Fernando (17)** sin conexión (2026-12-11; `TANDIL`, `SAN_LUIS`, `SAN_FERNANDO` en tools/pharmacy-duty). La app suma `exceptions` (días fuera del ciclo) y `endHour` (de 0 a 8 San Luis no tiene de turno). San Luis: solo 15 de 74 ubicadas; renovar el DOCX en enero.
+- **Farmacias, fuentes que siguen** (`investigaciones/farmacias-relevamiento-ba-2026-12-11.md` y `…-provincias-…`): La Plata (16, PDF mensual), Zárate y Lima (26, imagen), Rawson (8), Rada Tilly (6); por mes: Río Negro (24 localidades), Chubut, Ushuaia, Balcarce, Trenque Lauquen, Florencio Varela. «Derechos reservados» al pie: se usan con crédito. Escobar afuera (robots.txt).
+
+22. **Farmacias de turno:** hechas y sin publicar: la capa del mapa, y Tandil, San Luis y San Fernando (falta verlas en el Motorola). Lo que sigue, en orden: (a) **Rawson/Playa Unión (8) y Rada Tilly (6)**, ciclo fijo del XLS mensual de Chubut (`…-provincias-…` §A2); (b) **Jujuy «solo hoy»** con coordenadas, en el servidor (§B1); (c) **La Plata con ciclo de 16** sin conexión, cruzando el PDF mensual con la lista del día (`…-ba-…` §1.2); (d) por mes en el servidor: Río Negro (24 localidades, §A4), Trelew/Madryn/Esquel/Comodoro (§A3), Ushuaia (§A5), Balcarce, Trenque Lauquen, Florencio Varela y Tres Arroyos; (e) Zárate y Lima (26, PDF en imagen: falta OCR) y Santa Rosa (12, sin fuente oficial en línea); (f) Neuquén y Gualeguaychú «solo hoy». **Santa Fe y Santo Tomé:** OCR del afiche mensual y guardar el histórico (decisión del dueño, 2026-12-11). Mendoza y Salta esperan un pedido.
+
 ## RELEVO del 2026-12-10 (sacado de PENDIENTES al terminar la geología de Chile)
 
 - **Tucumán sin conexión** (punto 22, etapa 3, sin publicar): 22 localidades con ciclo propio sacadas del sitio de COFATUC (60 días comprobados); algo más de la mitad ubicadas (Georef no tiene la numeración de Tucumán). Arreglo de paso: las direcciones que empiezan con número («24 de Septiembre 1050») ya no se cortan.

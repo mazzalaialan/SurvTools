@@ -62,6 +62,8 @@ Además, el Colegio de Jujuy declara en su `robots.txt` `Content-Signal: search=
 
 ### A2. Chubut: Rawson/Playa Unión (ciclo de 8 días) y Rada Tilly (ciclo de 6 días)
 
+> **Hecho (2026-12-11):** sin conexión en `tools/pharmacy-duty` (`CHUBUT`, ids `rawson` y `rada-tilly`); ciclo comprobado otra vez con noviembre y diciembre.
+
 - **Quién:** Colegio Profesional de Farmacéuticos de la Provincia del Chubut (zonales: del Este, etc.).
 - **Página:** https://farmaceuticoschubut.com.ar/farmacias-de-turno/ (tabla con un archivo por ciudad y por mes, con paginación a meses anteriores; los de este mes se subieron el 26-30 de noviembre).
 - **Archivos de diciembre 2026** (todos bajados y convertidos):

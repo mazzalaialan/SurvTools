@@ -22,18 +22,19 @@
  * Morón, Ituzaingó y Villa Tesei, del calendario de la filial que publica Ituzaingó Digital (ver `OESTE` y `buildOeste`). Bahía Blanca, del
  * calendario en JSON de su filial (ver `BAHIA`). Tucumán, del sitio de su Colegio, que da las de turno de cualquier día (ver `TUCUMAN`).
  * Tandil, del JSON de FarmaTurno Tandil (ver `TANDIL`); San Luis, del DOCX anual de su Colegio, con turnos de 8 a 24 (ver `SAN_LUIS`); San
- * Fernando, del turnero HTML del mes de su Colegio (ver `SAN_FERNANDO`).
+ * Fernando, del turnero HTML del mes de su Colegio (ver `SAN_FERNANDO`). Rawson y Playa Unión, y Rada Tilly, de los XLS mensuales del
+ * Colegio del Chubut, con ciclo fijo (ver `CHUBUT`; hace falta LibreOffice).
  *
  * Uso: node tools/pharmacy-duty/build.mjs [rosario[=pdf]] [hurlingham[=html]] [castelar|haedo|moron|ituzaingo|villa-tesei[=html]] [bahia-blanca[=turnos.json,farmacias.html]]
  *   [tucuman[=AAAA-MM-DD] y las demás localidades de `TUCUMAN.zones`] [tandil[=shifts.json,pharmacies.json]] [san-luis[=docx]]
- *   [san-fernando[=html]]   (con conexión; sin archivo baja la fuente; sin
+ *   [san-fernando[=html]] [rawson|rada-tilly[=nov.xls,dic.xls]]   (con conexión; sin archivo baja la fuente; sin
  * argumentos rehace todos; los que no se nombran quedan como estaban)
  * Cada año, cuando el Colegio publica el turnero nuevo, se cambia `pdf` y `year` y se vuelve a correr (después, `npm run data-sizes`
  * en app/).
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1322,15 +1323,16 @@ export function parseSanFernando(html) {
 }
 
 /** El ciclo más corto con el que cada día repite las farmacias del día que está un ciclo antes (al menos dos vueltas). */
-export function sanFernandoCycle(seq) {
-  const key = (d) => d.list.map((p) => norm(p.name)).sort().join('|');
+export function sanFernandoCycle(seq, name = 'San Fernando') {
+  // Con la dirección: Rawson tiene dos «Farmacias Patagónicas».
+  const key = (d) => d.list.map((p) => norm(`${p.name} ${p.address}`)).sort().join('|');
   seq.forEach((d, i) => {
-    if (i && daysBetween(seq[i - 1].date, d.date) !== 1) throw new Error(`San Fernando: falta un día antes del ${d.date}`);
+    if (i && daysBetween(seq[i - 1].date, d.date) !== 1) throw new Error(`${name}: falta un día antes del ${d.date}`);
   });
   for (let L = 2; 2 * L <= seq.length; L++)
     if (seq.every((d, i) => i + L >= seq.length || key(d) === key(seq[i + L])))
       return { groups: seq.slice(0, L).map((d) => d.list), cycle: { length: L, refDate: seq[0].date, refTurn: 1 } };
-  throw new Error(`San Fernando: ${seq.length} días que no forman un ciclo`);
+  throw new Error(`${name}: ${seq.length} días que no forman un ciclo`);
 }
 
 async function buildSanFernando(file) {
@@ -1365,6 +1367,221 @@ async function buildSanFernando(file) {
   };
 }
 
+/**
+ * Chubut: el Colegio Profesional de Farmacéuticos de la Provincia del Chubut publica un XLS por ciudad y por mes
+ * (https://farmaceuticoschubut.com.ar/farmacias-de-turno/), una fila por día: día de la semana, número del día y la farmacia con la
+ * dirección en el mismo texto. Rawson y Playa Unión (una sola planilla) rotan 8 farmacias de a una por día (Patagónicas de Rawson, dos
+ * días seguidos); Rada Tilly (hoja aparte del archivo de Comodoro), 6, de 9 a 9. Se comprobó con noviembre y diciembre de 2026: el
+ * ciclo se cumple todos los días y sigue al pasar de mes, así que se calcula sin conexión (`inferred`, como San Fernando). La planilla
+ * de Rawson no dice el horario: se toma el de 9 a 9 del resto del Colegio, y la app pide confirmar por teléfono. El pie del sitio dice
+ * «Todos los derechos reservados»: protege la página, no los datos (decisión del dueño, 2026-12-11); se usan con crédito. `robots.txt`
+ * deja abierto `uploads`. Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A2. Lee el XLS con LibreOffice (`soffice`).
+ * Para renovarlo, cambiar `files` por los dos últimos meses (los nombres de archivo cambian cada mes: tomarlos de la página).
+ */
+const CHUBUT = {
+  province: 'Chubut',
+  source: 'Colegio Profesional de Farmacéuticos de la Provincia del Chubut',
+  sourceUrl: 'https://farmaceuticoschubut.com.ar/farmacias-de-turno/',
+  changeHour: 9,
+  validTo: '2027-06-30',
+  zones: [
+    {
+      id: 'rawson',
+      city: 'Rawson y Playa Unión',
+      center: { lat: -43.31, lon: -65.076 },
+      radiusKm: 5,
+      sheet: 'Hoja1',
+      files: [
+        { month: '2026-11', url: 'https://farmaceuticoschubut.com.ar/wp-content/uploads/2026/11/2026-11-1.xls' },
+        { month: '2026-12', url: 'https://farmaceuticoschubut.com.ar/wp-content/uploads/2026/11/2026-12.xls' },
+      ],
+      // Localidades censales de Georef: el departamento Rawson incluye Trelew, con calles del mismo nombre.
+      towns: [
+        { name: 'Rawson', re: /^Rawson\b/i, localidad: '26077030' },
+        { name: 'Playa Unión', re: /^Playa Uni[oó]n\b/i, localidad: '26077020' },
+      ],
+      // La planilla no separa el nombre de la dirección: los nombres van acá (uno nuevo hace fallar el armado, y se suma).
+      names: [
+        [/^SOCIAL 20\b/i, 'Farmacia Social 20'],
+        [/^SOCIAL 32\b/i, 'Farmacia Social 32'],
+        [/^SAN MARTIN\b/i, 'Farmacia San Martín'],
+        [/^FADA\b/i, 'Farmacia Fada'],
+        [/^PATAGONICAS\b/i, 'Farmacias Patagónicas'],
+        [/^DE LA BAHIA\b/i, 'Farmacia De la Bahía'],
+      ],
+      length: 8,
+    },
+    {
+      id: 'rada-tilly',
+      city: 'Rada Tilly',
+      center: { lat: -45.9239, lon: -67.5574 },
+      radiusKm: 3,
+      sheet: 'RADA TILLY',
+      files: [
+        { month: '2026-11', url: 'https://farmaceuticoschubut.com.ar/wp-content/uploads/2026/10/TURNOS-NOVIEMBRE-2026.xls' },
+        { month: '2026-12', url: 'https://farmaceuticoschubut.com.ar/wp-content/uploads/2026/11/TURNOS-DICIEMBRE-2026.xls' },
+      ],
+      towns: [{ name: 'Rada Tilly', re: /^$/, localidad: '26021050' }],
+      length: 6,
+    },
+  ],
+};
+
+/** Los renglones de un CSV de LibreOffice (separado por comas, texto entre comillas si hace falta). */
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') cell += text[++i];
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') row.push(cell), (cell = '');
+    else if (c === '\n') row.push(cell), rows.push(row), (row = []), (cell = '');
+    else if (c !== '\r') cell += c;
+  }
+  if (cell || row.length) row.push(cell), rows.push(row);
+  return rows;
+}
+
+/** Las hojas de un XLS como renglones (`{ hoja: filas }`), con LibreOffice. */
+function xlsSheets(path) {
+  const dir = mkdtempSync(join(tmpdir(), 'duty-xls-'));
+  // 44 = coma, 34 = comillas, 76 = UTF-8; el último -1 exporta todas las hojas (una por archivo, «<nombre>-<hoja>.csv»).
+  execFileSync('soffice', ['--headless', '--convert-to', 'csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,false,false,false,-1', '--outdir', dir, path], { stdio: 'ignore' });
+  const base = path.replace(/^.*\//, '').replace(/\.xlsx?$/i, '');
+  return Object.fromEntries(
+    readdirSync(dir)
+      .filter((f) => f.startsWith(`${base}-`) && f.endsWith('.csv'))
+      .map((f) => [f.slice(base.length + 1, -4).trim(), parseCsv(readFileSync(join(dir, f), 'utf8'))]),
+  );
+}
+
+const WEEKDAYS_UP = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
+
+/**
+ * Los días de una planilla del mes («MARTES,1,SOCIAL 20 Murga 344»): fecha y texto de la farmacia. Comprueba que el título sea de ese
+ * mes, que cada número caiga en el día de la semana que dice y que estén todos los días del mes.
+ */
+export function chubutDays(rows, month) {
+  const [y, m] = month.split('-').map(Number);
+  const titleRow = rows.slice(0, 3).map((r) => r.join(' ')).join(' ');
+  if (!norm(titleRow).includes(MONTHS[m - 1])) throw new Error(`Chubut: la planilla no es de ${MONTHS[m - 1]} («${titleRow.trim()}»)`);
+  const out = [];
+  for (const r of rows) {
+    const wd = norm(r[0] ?? '').toUpperCase();
+    const d = Number(r[1]);
+    if (!WEEKDAYS_UP.includes(wd) || !d) continue;
+    const date = iso(y, m - 1, d);
+    if (WEEKDAYS_UP[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] !== wd) throw new Error(`Chubut: el ${date} no es ${r[0]}`);
+    const text = r.slice(2).join(' ').replace(/\s+/g, ' ').trim();
+    if (!text) throw new Error(`Chubut: el ${date} no tiene farmacia`);
+    out.push({ date, text });
+  }
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (out.length !== days) throw new Error(`Chubut: ${out.length} días de ${days} en ${month}`);
+  return out;
+}
+
+/** «4452425» → «0297 445 2425»; «154269303» → «0297 15 426 9303»; «2974117061», igual. */
+const radaPhone = (t) => {
+  const n = t.replace(/\D/g, '');
+  if (n.length === 7) return `0297 ${n.slice(0, 3)} ${n.slice(3)}`;
+  if (n.length === 9 && n.startsWith('15')) return `0297 15 ${n.slice(2, 5)} ${n.slice(5)}`;
+  return n;
+};
+
+/**
+ * La farmacia de un renglón. Rada Tilly: «FARMACIA CRISTAL RADA- COLTRALMIRANTE GUERRICO N° 132- 2974117061» (nombre, dirección y
+ * teléfono separados por guiones). Rawson: «FADA Playa Union J Hernandez 507» (nombre de `z.names`, la localidad y la dirección; si no
+ * hay dirección, la localidad sola). Devuelve también la localidad, para ubicarla con la de Georef que corresponde.
+ */
+export function chubutPharmacy(text, z) {
+  if (!z.names) {
+    const [name, address, phone = ''] = text.split(/\s*-\s+|\s+-\s*/);
+    if (!address) throw new Error(`${z.city}: renglón ilegible «${text}»`);
+    const a = title(address.replace(/N[º°]\s*/g, '').replace(/^COLTRALMIRANTE\b/i, 'Contralmirante')).replace(/\bAv\s+Aca\b/, 'Av. ACA').replace(/^Av\s/, 'Av. ');
+    const p = radaPhone(phone);
+    return { town: z.towns[0], name: title(name.replace(/^FARMACIA\s+/i, 'Farmacia ')).replace(/\bXii\b/, 'XII'), address: a, ...(p ? { phone: p } : {}) };
+  }
+  const hit = z.names.find(([re]) => re.test(text));
+  if (!hit) throw new Error(`${z.city}: farmacia nueva «${text}» (sumarla a names)`);
+  let rest = text.replace(hit[0], '').trim();
+  const town = z.towns.find((t) => t.re.test(rest)) ?? z.towns[0];
+  rest = rest.replace(town.re, '').trim();
+  const address = rest
+    .replace(/^Avda\.?\s+/i, 'Av. ')
+    .replace(/^J\s+Hernandez\b/i, 'José Hernández')
+    .replace(/\s+/g, ' ');
+  return { town, name: hit[1], address: address ? (town === z.towns[0] ? address : `${address}, ${town.name}`) : town.name };
+}
+
+async function buildChubut(z, file) {
+  // Con archivo: «nov.xls,dic.xls» ya bajados, en el orden de `files`.
+  const paths = file ? file.split(',') : [];
+  const days = [];
+  for (const [i, f] of z.files.entries()) {
+    let path = paths[i];
+    if (!path) {
+      const res = await fetch(f.url, { headers: UA });
+      if (!res.ok) throw new Error(`${f.url}: HTTP ${res.status}`);
+      path = join(mkdtempSync(join(tmpdir(), 'duty-')), f.url.replace(/^.*\//, ''));
+      writeFileSync(path, Buffer.from(await res.arrayBuffer()));
+    }
+    const sheets = xlsSheets(path);
+    const rows = sheets[z.sheet];
+    if (!rows) throw new Error(`${z.city}: ${path} sin la hoja «${z.sheet}» (tiene ${Object.keys(sheets).join(', ') || 'ninguna'})`);
+    days.push(...chubutDays(rows, f.month));
+  }
+  const seq = days.map((d) => ({ date: d.date, list: [chubutPharmacy(d.text, z)] }));
+  const { groups, cycle } = sanFernandoCycle(seq, z.city);
+  if (cycle.length !== z.length) throw new Error(`${z.city}: ciclo de ${cycle.length} días (se comprobó ${z.length})`);
+  // Cada farmacia, ubicada con la localidad censal de su pueblo.
+  const places = new Map();
+  let located = 0;
+  for (const town of z.towns) {
+    const mine = [...new Map(groups.flat().filter((p) => p.town === town).map((p) => [p.address, p])).values()];
+    if (!mine.length) continue;
+    const s = {
+      ...z,
+      province: CHUBUT.province,
+      department: town.name,
+      locality: town.localidad,
+      georef: { localidad_censal: town.localidad },
+      nominatimArea: [CHUBUT.province, '', town.name],
+    };
+    // Georef y Nominatim, sin la localidad del final («, Playa Unión»).
+    const lookup = (p) => ({ name: p.name, address: p.address.replace(/,.*$/, ''), ...(p.phone ? { phone: p.phone } : {}) });
+    const { place, stats } = await locator(mine.map(lookup), s, z.city);
+    for (const p of mine) places.set(p.address, { ...place(lookup(p)), address: p.address });
+    located += stats.located;
+  }
+  const turns = groups.map((g) => g.map((p) => places.get(p.address)));
+  const [y, m] = cycle.refDate.split('-').map(Number);
+  console.log(`${z.city}: ${seq.length} días (${seq[0].date} a ${seq.at(-1).date}), ciclo de ${cycle.length}; ${places.size} farmacias, ${located} ubicadas`);
+  return {
+    id: z.id,
+    city: z.city,
+    center: z.center,
+    radiusKm: z.radiusKm,
+    calendar: `${MONTHS[m - 1]} de ${y} en adelante`,
+    validFrom: cycle.refDate,
+    validTo: CHUBUT.validTo,
+    changeHour: CHUBUT.changeHour,
+    source: CHUBUT.source,
+    sourceUrl: CHUBUT.sourceUrl,
+    document: CHUBUT.sourceUrl,
+    inferred: true,
+    cycle,
+    turns,
+    allDay: [],
+  };
+}
+
 const BUILDERS = {
   rosario: (file) => buildScheme(ROSARIO, file),
   hurlingham: (file) => buildMonthScheme(HURLINGHAM, file),
@@ -1375,6 +1592,7 @@ const BUILDERS = {
   tandil: (file) => buildTandil(file),
   'san-luis': (file) => buildSanLuis(file),
   'san-fernando': (file) => buildSanFernando(file),
+  ...Object.fromEntries(CHUBUT.zones.map((z) => [z.id, (file) => buildChubut(z, file)])),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
