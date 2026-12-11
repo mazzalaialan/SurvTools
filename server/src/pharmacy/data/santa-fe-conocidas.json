@@ -1,0 +1,703 @@
+{
+ "_fuente": "Farmacias conocidas (nombre, dirección y teléfono sin característica 0342) de la transcripción revisada a mano del afiche de diciembre de 2026 del Colegio de Farmacéuticos de la Provincia de Santa Fe, 1.ª Circunscripción (tools/pharmacy-duty/transcripciones/santa-fe-2026-12.json). El OCR del servidor (santaFe.ts) corrige con esto lo que lee. Sin licencia declarada: se usa con crédito.",
+ "santa-fe": {
+  "Abregú": [
+   "Av. Freyre 3029",
+   "453 1300"
+  ],
+  "Acosta": [
+   "Suipacha 2506",
+   "455 6677"
+  ],
+  "Alejandro Senn": [
+   "4 de Enero 2599",
+   "452 9302"
+  ],
+  "Amherdt": [
+   "Saavedra 2498",
+   "452 4846"
+  ],
+  "Argenti": [
+   "San Jerónimo 1746",
+   "459 2943"
+  ],
+  "Armando": [
+   "25 de Mayo 3441",
+   "452 0603"
+  ],
+  "Arrimada": [
+   "Alvear 3618",
+   "581 6232"
+  ],
+  "Asinari": [
+   "Crespo 2808",
+   "453 0042"
+  ],
+  "Azanza": [
+   "San Martín 3001",
+   "481 1118"
+  ],
+  "Banchio": [
+   "Irigoyen Freyre 2200",
+   "452 2268"
+  ],
+  "Barrientos": [
+   "9 de Julio 2198",
+   "459 9601"
+  ],
+  "Belgrano": [
+   "Rivadavia 3237",
+   "456 1118"
+  ],
+  "Berron": [
+   "Diagonal Goyena 3221",
+   "489 4530"
+  ],
+  "Bertolin": [
+   "Urquiza 1067",
+   "412 1091"
+  ],
+  "Bolognesi": [
+   "Av. Fdo. Zuviría 5079",
+   "488 7805"
+  ],
+  "Bonazzola": [
+   "Av. Freyre 2298",
+   "452 7939"
+  ],
+  "Bonazzola Denise": [
+   "Gral. López 2740",
+   "156 139373"
+  ],
+  "Bonazzola Estefanía": [
+   "A. del Valle 5118",
+   "452 6519"
+  ],
+  "Bordignon": [
+   "Suipacha 2310",
+   "452 7618"
+  ],
+  "Bosch": [
+   "Stgo. del Estero 2764",
+   "456 9919"
+  ],
+  "Bourdin": [
+   "Alberdi 3500",
+   "452 8066"
+  ],
+  "Brambilla": [
+   "E. Zeballos 3731",
+   "489 4243"
+  ],
+  "Bruno": [
+   "Av. Gral. Paz 5550",
+   "460 2204"
+  ],
+  "Burgi": [
+   "Bv. Pellegrini 3187",
+   "581 5787"
+  ],
+  "Burgués Romano": [
+   "Av. Blas Parera 7001",
+   "489 1807"
+  ],
+  "Camilatto": [
+   "Estanislao Zeballos 2702",
+   "460 3413"
+  ],
+  "Camusso": [
+   "4 de Enero 1594",
+   "459 4678"
+  ],
+  "Caporizzo": [
+   "Av. A. del Valle 9284",
+   "412 2564"
+  ],
+  "Capra": [
+   "Entre Ríos 3115",
+   "459 7877"
+  ],
+  "Caraballo": [
+   "Diagonal Goyena 3460",
+   "155 555286"
+  ],
+  "Cardoso": [
+   "Av. Freyre 2638",
+   "453 7137"
+  ],
+  "Castro Karina": [
+   "Dra. Grierson 8231",
+   "155 691900"
+  ],
+  "Chelini": [
+   "Av. Facundo Zuviría 4679",
+   "453 0348"
+  ],
+  "Chemes": [
+   "Av. Urquiza 2179",
+   "459 7575"
+  ],
+  "Clavé": [
+   "Av. G. Paz 4548",
+   "154 622615"
+  ],
+  "Coll": [
+   "Av. A. del Valle 6029",
+   "581 8682"
+  ],
+  "Colucci": [
+   "Av. Freyre 1908",
+   "459 9418"
+  ],
+  "Coniglio": [
+   "Av. Facundo Zuviría 5912",
+   "489 3327"
+  ],
+  "Costa": [
+   "Av. Blas Parera 5671",
+   "489 5215"
+  ],
+  "Costa Samita": [
+   "Av. A. del Valle 6378",
+   "460 2586"
+  ],
+  "Damiani": [
+   "Urquiza 3180",
+   "456 5287"
+  ],
+  "Daniel Lagger": [
+   "Av. Fdo. Zuviría 6536",
+   "489 5994"
+  ],
+  "Dentesani": [
+   "Ituzaingó 1357 P.B.",
+   "154 492052"
+  ],
+  "Domet Hurani": [
+   "Av. Gorriti 3751, local 2",
+   "155 139889"
+  ],
+  "Donadío": [
+   "Javier de la Rosa 322",
+   "460 6020"
+  ],
+  "El Inca": [
+   "San Martín 2255",
+   "452 1747"
+  ],
+  "Escudero": [
+   "Av. Galicia 1881",
+   "460 7386"
+  ],
+  "Esterkin": [
+   "San Jerónimo 1995",
+   "459 7766"
+  ],
+  "Facino": [
+   "Diagonal España 3176",
+   "580 5041"
+  ],
+  "Fanessi": [
+   "1° de Mayo 2899",
+   "453 9000"
+  ],
+  "Ferro": [
+   "Francia 2998",
+   "581 7632"
+  ],
+  "Figueroa Sobrero": [
+   "Av. Gral. Paz 7471",
+   "460 1179"
+  ],
+  "Finelli": [
+   "Las Heras 7304",
+   "460 0104"
+  ],
+  "Fucksmann": [
+   "Saavedra 3081/85",
+   "452 3165"
+  ],
+  "Gabriel Jauregui": [
+   "Echagüe 7254",
+   "460 4556"
+  ],
+  "García": [
+   "Rivadavia 3193",
+   "455 0724"
+  ],
+  "Germán López": [
+   "Av. Gral Paz 5210",
+   "452 8048"
+  ],
+  "Gheco": [
+   "Av. Blas Parera 7621",
+   "155 927199"
+  ],
+  "Ghersi": [
+   "Pte. Roca 2993",
+   "580 8542"
+  ],
+  "Giménez": [
+   "Urquiza 2332",
+   "452 6256"
+  ],
+  "Giulioni": [
+   "Gorostiaga 3038",
+   "488 9970"
+  ],
+  "Gottero": [
+   "San Martín 2699",
+   "453 0644"
+  ],
+  "Gómez": [
+   "Av. Vera Peñaloza 6839",
+   "484 3684"
+  ],
+  "Ignacio Azanza": [
+   "Av. L. y Planes 3901",
+   "452 6526"
+  ],
+  "Imhof": [
+   "Marcial Candioti 2796",
+   "456 6137"
+  ],
+  "Imvinkelried": [
+   "Lavalle 4201",
+   "456 6576"
+  ],
+  "Judith Acevedo": [
+   "Castelli 3642",
+   "155 329661"
+  ],
+  "Jullier": [
+   "Av. Freyre 3313",
+   "455 2838"
+  ],
+  "Junges": [
+   "Güemes 3701",
+   "456 1203"
+  ],
+  "Labath": [
+   "Stgo. del Estero 3142, local 5",
+   "455 5146"
+  ],
+  "Lagger Zurbriggen": [
+   "Las Heras 5401",
+   "460 3331"
+  ],
+  "Lauxmann": [
+   "Bv. Zavalla 1417",
+   "459 9610"
+  ],
+  "Leiva": [
+   "La Rioja 2511",
+   "453 7968"
+  ],
+  "Lencinas": [
+   "Balcarce 2384",
+   "481 1613"
+  ],
+  "León": [
+   "Av. Peñaloza 7308",
+   "155 849314"
+  ],
+  "Liliana Martínez": [
+   "Belgrano 6254",
+   "460 6780"
+  ],
+  "Long": [
+   "Av. A. del Valle 4026",
+   "455 2457"
+  ],
+  "Lucía Banchio": [
+   "Av. Gral. Paz 7165",
+   "460 3500"
+  ],
+  "Luero": [
+   "9 de Julio 1898",
+   "459 4785"
+  ],
+  "López": [
+   "Av. López y Planes 4267",
+   "453 4829"
+  ],
+  "Mai": [
+   "Av. A. del Valle 7431",
+   "460 2224"
+  ],
+  "Mansilla": [
+   "9 de Julio 1181",
+   "459 8798"
+  ],
+  "Marcelo Galizzi": [
+   "Av. Blas Parera 8953",
+   "484 0578"
+  ],
+  "Mario Martínez": [
+   "Av. A. del Valle 4499",
+   "453 1597"
+  ],
+  "Martínez": [
+   "Av. Galicia 1519",
+   "460 6375"
+  ],
+  "Martínez Juan José": [
+   "Urquiza 1859",
+   "459 9949"
+  ],
+  "María Selva": [
+   "Av. A. del Valle 6600",
+   "484 7455"
+  ],
+  "Mazzali": [
+   "Juan de Garay 2915",
+   "458 1286"
+  ],
+  "Menapace": [
+   "Blas Parera 7831",
+   "489 0660"
+  ],
+  "Mercado Central": [
+   "San Gerónimo 2179",
+   "459 7200"
+  ],
+  "Montes": [
+   "Av. Gral. Paz 6765",
+   "460 5026"
+  ],
+  "Morales": [
+   "Av. A. del Valle 5855",
+   "469 6396"
+  ],
+  "Morante": [
+   "Barrio El Pozo M.8 Vda.43",
+   "451 1485"
+  ],
+  "Morello": [
+   "Av. F. Zuviría 4201",
+   "453 1215"
+  ],
+  "Méndez": [
+   "Güemes 4356",
+   "453 1945"
+  ],
+  "Mónica Wagner": [
+   "Marcial Candioti 3899",
+   "452 2242"
+  ],
+  "Naito": [
+   "Mendoza 4098",
+   "456 3842"
+  ],
+  "Nebiolo": [
+   "Av. A. del Valle 7781",
+   "460 9883"
+  ],
+  "Nicolau Manzur": [
+   "1° de Mayo 2699",
+   "452 3002"
+  ],
+  "Ortega": [
+   "Blas Parera 8448",
+   "484 2593"
+  ],
+  "Ortiz de Zárate": [
+   "Av. J.J. Paso 3299",
+   "459 9865"
+  ],
+  "Pacce": [
+   "Av. A. del Valle 4900",
+   "455 8517"
+  ],
+  "Pardo": [
+   "9 de Julio 3443",
+   "456 6267"
+  ],
+  "Pasteur": [
+   "Marcial Candioti 3499",
+   "452 0608"
+  ],
+  "Pedro A. Kornijuk": [
+   "Av. F. Zuviría 5323",
+   "488 2156"
+  ],
+  "Peiro": [
+   "Av. Fdo. Zuviría 6253",
+   "154 725272"
+  ],
+  "Pellegrini": [
+   "Bv. Pellegrini 3465",
+   "452 1233"
+  ],
+  "Pescetti": [
+   "P. Genesio 1901",
+   "460 4447"
+  ],
+  "Pescetti Maximiliano": [
+   "Mendoza 2676",
+   "452 2928"
+  ],
+  "Pirola": [
+   "Av. López y Planes 4499",
+   "456 3029"
+  ],
+  "Plank": [
+   "Av. Gral. Paz 4880",
+   "412 1360"
+  ],
+  "Queglas": [
+   "12 de Infantería 4400, Las Flores II - M 8 - Dto. 379 - P. Baja",
+   "489 7439"
+  ],
+  "Ranzuglia": [
+   "Fray C. Rodríguez 3889",
+   "488 4801"
+  ],
+  "Rita Martínez": [
+   "Av. A. del Valle 10479",
+   "469 4874"
+  ],
+  "Rojas": [
+   "Blas Parera 7202",
+   "489 2747"
+  ],
+  "Rojas Sotelo": [
+   "Alvear 6303",
+   "460 7603"
+  ],
+  "Sabio": [
+   "Angel Cassanello 898",
+   "460 8172"
+  ],
+  "Salvatierra": [
+   "Av. Gral. López 3272",
+   "459 8352"
+  ],
+  "San Lorenzo": [
+   "Av. Freyre 1598",
+   "459 3487"
+  ],
+  "Santa Fe": [
+   "Saavedra 1822",
+   "459 2301"
+  ],
+  "Santiago": [
+   "Necochea 4162",
+   "580 5630"
+  ],
+  "Santiváñez": [
+   "Estanislao Zeballos 4453",
+   "489 2739"
+  ],
+  "Sartor": [
+   "Rivadavia 3300",
+   "455 5412"
+  ],
+  "Scalzo": [
+   "Gobernador Vera 3206",
+   "455 3083"
+  ],
+  "Seib": [
+   "Urquiza 2899",
+   "154 781886"
+  ],
+  "Sen - Coltrinari": [
+   "Salv. del Carril 1672",
+   "460 5463"
+  ],
+  "Sileoni": [
+   "Angel Casanello 519",
+   "460 4940"
+  ],
+  "Sobrero": [
+   "Saavedra 2296/2298",
+   "154 056175"
+  ],
+  "Strada": [
+   "Bv. Zavalla 1067",
+   "459 9798"
+  ],
+  "Stricker": [
+   "Chacabuco 2116",
+   "453 9095"
+  ],
+  "Suppo": [
+   "Av. A. del Valle 6897",
+   "460 4141"
+  ],
+  "Theiller": [
+   "Av. Gral. Paz 5773",
+   "460 4334"
+  ],
+  "Timofiejuk": [
+   "Rivadavia 2443",
+   "155 922104"
+  ],
+  "Tonini": [
+   "Avellaneda 3498",
+   "453 8391"
+  ],
+  "Trucco": [
+   "Las Heras 4501",
+   "452 8523"
+  ],
+  "Ugolini": [
+   "Av. Gorriti 4512",
+   "480 2555"
+  ],
+  "Valetti": [
+   "Av. Gral. Paz 6440",
+   "469 1813"
+  ],
+  "Valverde": [
+   "1º de Mayo 2215",
+   "453 5891"
+  ],
+  "Vignolo": [
+   "Av. Gral. Paz 4698",
+   "453 8276"
+  ],
+  "Vilarrubi": [
+   "Av. Peñaloza 7512",
+   "488 3608"
+  ],
+  "Vinderola": [
+   "Bv. Pellegrini 3060",
+   "453 1674"
+  ],
+  "Wagner Burgués": [
+   "Rivadavia 3098",
+   "456 1500"
+  ],
+  "Wuilloud": [
+   "San Jerónimo 1801",
+   "459 7895"
+  ],
+  "Zapata Morán": [
+   "Av. Peñaloza 5978",
+   "482 2235"
+  ],
+  "Zentner": [
+   "San Gerónimo 3101",
+   "453 2805"
+  ],
+  "Zimmerman": [
+   "Padre Genesio 2971",
+   "469 1616"
+  ]
+ },
+ "santo-tome": {
+  "Berta": [
+   "Ejército Argentino 2695",
+   "474 9893"
+  ],
+  "Bonino": [
+   "Obispo Gelabert 2198",
+   "474 4484"
+  ],
+  "Cirelli": [
+   "25 de Mayo 1654",
+   "474 0427"
+  ],
+  "Contini": [
+   "Sarmiento 1776",
+   "474 0422"
+  ],
+  "Cruz": [
+   "M. Candioti 2493",
+   "474 3501"
+  ],
+  "Curado": [
+   "Paseo Las Acacias, AP01 km 151, locales U31 y U37",
+   "155 317070"
+  ],
+  "Erica Tepp": [
+   "Av. Richeri 3296",
+   "474 1041"
+  ],
+  "Escobar": [
+   "Av. 7 de Marzo 1527",
+   "474 0133"
+  ],
+  "Firmani": [
+   "25 de Mayo 1878",
+   "474 4847"
+  ],
+  "Gómez": [
+   "La Rioja 2295",
+   "475 3219"
+  ],
+  "Macagno": [
+   "Av. 7 de Marzo 2601",
+   "474 2196"
+  ],
+  "Marcolini": [
+   "Av. Luján 2659",
+   "474 1354"
+  ],
+  "Mariana Gómez": [
+   "Avenida Luján 2468",
+   "474 2737"
+  ],
+  "Marta Tepp": [
+   "Av. Luján 3636",
+   "474 4804"
+  ],
+  "Martínez": [
+   "Hipólito Yrigoyen 2235",
+   "474 3995"
+  ],
+  "Mayoráz": [
+   "25 de Mayo 2017",
+   "474 7057"
+  ],
+  "Olivero": [
+   "Hernandarias 1793",
+   "475 1075"
+  ],
+  "Palacin": [
+   "Mariano Candioti 3677",
+   "474 1674"
+  ],
+  "Pescetti Julieta": [
+   "Av. 7 de Marzo 1760",
+   "474 0375"
+  ],
+  "Quassolo": [
+   "Sarmiento 2343",
+   "474 7428"
+  ],
+  "Rivero": [
+   "Mariano Candioti 2801",
+   "154 623606"
+  ],
+  "San Roque": [
+   "Av. 7 de Marzo 2118",
+   "474 0466"
+  ],
+  "Sauco": [
+   "Alberdi 2154",
+   "474 6180"
+  ],
+  "Stessens": [
+   "Av. 7 de Marzo 1882",
+   "474 3669"
+  ],
+  "Terenzi": [
+   "Belgrano 3018",
+   "474 4371"
+  ],
+  "Tosello": [
+   "López y Planes 2865",
+   "154 470671"
+  ],
+  "Villata": [
+   "Av. Luján 2979",
+   "474 3371"
+  ],
+  "Zimmermann": [
+   "Mariano Candioti 3226",
+   "474 7279"
+  ]
+ }
+}

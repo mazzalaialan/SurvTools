@@ -5,6 +5,7 @@ import { docText, xlsSheets, xlsxSheets, type Sheet } from './office.ts';
 import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './today.ts';
 import { ocrAvailable } from './ocr.ts';
 import { loadZarate } from './zarate.ts';
+import { loadSantaFe } from './santaFe.ts';
 import { LA_PLATA_PDF, laPlataKnown, laPlataMonth, parseLaPlataPdf, type LpItem } from './laPlata.ts';
 
 /**
@@ -801,6 +802,29 @@ export const MONTH_SOURCES: MonthSource[] = [
       load: async (month, fetchImpl) => {
         if (!(await ocrAvailable())) throw new Error('falta Tesseract o pdftoppm para el OCR');
         return loadZarate(id, month, fetchImpl);
+      },
+    }),
+  ),
+  ...(
+    [
+      ['santa-fe', 'Santa Fe', { lat: -31.6333, lon: -60.7 }, 8, '82063170'],
+      ['santo-tome', 'Santo Tomé', { lat: -31.663, lon: -60.7618 }, 4, '82063180'],
+    ] as const
+  ).map(
+    ([id, city, center, radiusKm, localidad]): MonthSource => ({
+      id,
+      city,
+      center,
+      radiusKm,
+      province: 'Santa Fe',
+      department: 'La Capital',
+      localidad,
+      source: 'Colegio de Farmacéuticos de la Provincia de Santa Fe (1.ª Circunscripción)',
+      page: 'https://colfarsfe.org.ar/',
+      // El afiche es una imagen: OCR (santaFe.ts).
+      load: async (month, fetchImpl) => {
+        if (!(await ocrAvailable())) throw new Error('falta Tesseract o pdftoppm para el OCR');
+        return loadSantaFe(id, month, fetchImpl);
       },
     }),
   ),

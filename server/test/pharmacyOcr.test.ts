@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dateDays, lev } from '../src/pharmacy/ocr.ts';
+import { afficheDays, afficheLine, afficheUrl, knownAffiche, loadSantaFe, parseAfficheLines } from '../src/pharmacy/santaFe.ts';
 import { loadZarate, matchName, parseZarateCard, parseZarateDirectory, pickAddress } from '../src/pharmacy/zarate.ts';
 
 const fx = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url));
@@ -45,5 +46,43 @@ describe('farmacias de turno: carteles en imagen (OCR)', () => {
     // Pedido como enero (desde el 20 se pide también el mes siguiente): los días de la semana no coinciden, no es de enero.
     assert.equal(await loadZarate('zarate', '2027-01', fetchDir, async () => CARDS.zarate), null);
     assert.equal(await loadZarate('lima', '2026-11', fetchDir, async () => CARDS.lima), null);
+  });
+  // Lo que leyó Tesseract en el afiche de Santa Fe de diciembre de 2026 (los 12 recuadros de Santa Fe y la columna de Santo Tomé).
+  const AFFICHE = JSON.parse(fx('colfarsfe-afiche-2026-12.ocr.json').toString('utf8')) as Record<'santa-fe' | 'santo-tome', string[]>;
+  const home = '<a href="https://colfarsfe.org.ar/wp-content/uploads/2026/12/Afiche-de-Turnos-Diciembre-2026.pdf">Afiche</a>';
+  const sfFetch = (async (u: string) => (u.endsWith('.pdf') ? (u.includes('Diciembre-2026') ? new Response(new Uint8Array([1, 2])) : new Response('', { status: 404 })) : new Response(home))) as unknown as typeof fetch;
+
+  it('Santa Fe y Santo Tomé: los turnos del afiche, con las «sólo del …» solo ese día, corregidos con las farmacias conocidas', async () => {
+    const sf = (await loadSantaFe('santa-fe', '2026-12', sfFetch, async () => AFFICHE))!;
+    assert.equal(sf.changeHour, 8);
+    assert.equal(Object.keys(sf.days).length, 31);
+    // El 1/12 está Azanza («sólo del 01/12 al 02/12»); el 13/12, mismo turno, no.
+    assert.ok(sf.days['2026-12-01']!.some((p) => p.name === 'Farmacia Azanza'));
+    assert.ok(!sf.days['2026-12-13']!.some((p) => p.name === 'Farmacia Azanza'));
+    // El aviso dice «Bordigrion» (OCR): es Bordignon.
+    assert.ok(sf.days['2026-12-02']!.some((p) => p.name === 'Farmacia Bordignon'));
+    assert.ok(!sf.days['2026-12-14']!.some((p) => p.name === 'Farmacia Bordignon'));
+    // «Bosch . Stgo. del Estero 2764 454 0404» (teléfono mal leído): la conocida, con su teléfono.
+    assert.deepEqual(sf.days['2026-12-10']!.find((p) => p.name === 'Farmacia Bosch'), { name: 'Farmacia Bosch', address: 'Stgo. del Estero 2764', phone: '0342 456 9919' });
+    assert.ok(Object.values(sf.days).flat().every((p) => p.phone?.startsWith('0342 ')));
+    const st = (await loadSantaFe('santo-tome', '2026-12', sfFetch, async () => AFFICHE))!;
+    assert.equal(Object.keys(st.days).length, 31);
+    assert.equal(st.days['2026-12-09']!.length, 3);
+    // Enero todavía no está publicado.
+    assert.equal(await loadSantaFe('santa-fe', '2027-01', sfFetch, async () => AFFICHE), null);
+    assert.equal(await afficheUrl('2027-01', sfFetch), 'https://colfarsfe.org.ar/wp-content/uploads/2027/01/Afiche-de-Turnos-Enero-2027.pdf');
+  });
+
+  it('Santa Fe: un turno de menos, un día salteado o un renglón ilegible no arman el mes', () => {
+    const known = knownAffiche('santa-fe');
+    const turns = parseAfficheLines(AFFICHE['santa-fe'], 2026, 12);
+    assert.equal(turns.length, 12);
+    assert.throws(() => afficheDays(turns.slice(1), 'santa-fe', known), /11 turnos/);
+    assert.throws(() => afficheDays(turns.map((t, i) => (i === 3 ? { ...t, dates: t.dates.slice(1) } : t)), 'santa-fe', known), /falta un día/);
+    assert.throws(() => afficheDays(turns.map((t, i) => (i === 0 ? { ...t, lines: [...t.lines, 'Xq .... 12 452 0000'] } : t)), 'santa-fe', known), /no pudo leer/);
+    // Una farmacia nueva bien leída sí entra.
+    const added = afficheDays(turns.map((t, i) => (i === 0 ? { ...t, lines: [...t.lines, 'Nuevita ........ San Martín 1234 452 1111'] } : t)), 'santa-fe', known).added;
+    assert.deepEqual(added, ['Nuevita (San Martín 1234)']);
+    assert.equal(afficheLine('Banchio ..... Irigoyen Freyre 2200 452 2268', known).name, 'Banchio');
   });
 });
