@@ -2,6 +2,7 @@ import { request } from 'node:https';
 import { rootCertificates } from 'node:tls';
 import { flatPolys } from './simplify.ts';
 import { tileBounds, type TileId } from './tiles.ts';
+import { clPoint, clTile } from './geology-cl.ts';
 import { fetchGeologyPoint, fetchGeologyTile, GEOLOGY_TILE_DEG, type GeologyTile, type GeologyUnit } from './segemar.ts';
 
 /**
@@ -14,6 +15,7 @@ import { fetchGeologyPoint, fetchGeologyTile, GEOLOGY_TILE_DEG, type GeologyTile
  * - Perú: INGEMMET, «Geología 1:100.000 integrada» (GEOCATMIN, ArcGIS REST). Se trata como no comercial (como la base 1:1 M): en una
  *   copia paga no se pide. El servidor no manda el certificado intermedio (Sectigo OV R36): se suma acá, junto a las raíces del sistema;
  *   la verificación sigue completa (no se saltea).
+ * - Chile: SERNAGEOMIN, cartas 1:100.000 y 1:250.000, de un archivo armado una vez (geology-cl.ts). No comercial.
  * Respuestas reales del 2026-12-03 en test/fixtures (miem-uy-*, sgb-*, ingemmet-*).
  */
 const UA = 'VikArg-Survival-Tools/1.0';
@@ -24,7 +26,7 @@ const MIN_AREA = 2e-8;
 
 type Box = [number, number, number, number];
 export interface DetailSource {
-  id: 'AR' | 'UY' | 'BR' | 'PE';
+  id: 'AR' | 'UY' | 'BR' | 'PE' | 'CL';
   /** Cita que va con la tesela. */
   credit: string;
   /** [oeste, sur, este, norte], con margen: fuera de estas cajas el servicio no tiene datos. */
@@ -350,6 +352,15 @@ export async function fetchPePoint(lat: number, lon: number, get = getJsonPe): P
 
 // ---- Todas las fuentes ------------------------------------------------------------------------------------------------------------
 export const DETAIL_SOURCES: DetailSource[] = [
+  {
+    // Primero: en el punto gana la más fina, y la caja de Argentina también toca Chile.
+    id: 'CL',
+    credit: 'SERNAGEOMIN, Cartas geológicas 1:100.000 y 1:250.000 (Chile), uso no comercial',
+    boxes: [[-74.5, -48.2, -67.5, -17.3]],
+    nonCommercial: true,
+    tile: (t) => clTile(t),
+    point: (lat, lon) => clPoint(lat, lon),
+  },
   {
     id: 'AR',
     credit: 'SEGEMAR, SIGAM, 1:250.000, CC BY 4.0',

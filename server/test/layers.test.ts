@@ -9,6 +9,7 @@ import { layersRoutes, type LayerSources } from '../src/routes/layers.ts';
 import {
   brUnit, DETAIL_SOURCES, fetchDetailPoint, fetchDetailTile, inDetailCoverage, peAges, sentenceCase, toBrTile, toPeTile, toUyTile, type DetailSource,
 } from '../src/layers/geology-detail.ts';
+import { clPoint, clTile, setClDetailFile } from '../src/layers/geology-cl.ts';
 
 // Respuestas reales (recortadas) de SEGEMAR y del Ministerio de Ambiente cerca del lago Lolog (16-nov-2026).
 const seg = JSON.parse(readFileSync(new URL('./fixtures/segemar-lolog.json', import.meta.url), 'utf8')) as { features: Parameters<typeof toGeologyTile>[1] };
@@ -184,6 +185,26 @@ describe('geología con detalle fuera de Argentina', () => {
     assert.ok(inDetailCoverage(tileOf(-22.9, -43.2, 0.4), true));
     assert.ok(!inDetailCoverage(tileOf(10, 10, 0.4)));
     assert.equal(DETAIL_SOURCES.find((s) => s.id === 'PE')?.nonCommercial, true);
+  });
+
+  it('Chile: las cartas de SERNAGEOMIN salen del archivo armado (recorte real de la carta M21, Chañaral)', async () => {
+    setClDetailFile(new URL('./fixtures/sernageomin-cartas-cl-2026-12-10.sample.json.gz', import.meta.url).pathname);
+    const cl = DETAIL_SOURCES.find((s) => s.id === 'CL')!;
+    assert.equal(cl.nonCommercial, true);
+    assert.ok(inDetailCoverage(tileOf(-26.2, -70.55, 0.4)));
+    const t = await clTile(tileOf(-26.2, -70.55, 0.4));
+    assert.equal(t.polys.length, 949);
+    assert.ok(t.units.every((u) => u.scale === 100000 || u.scale === 250000));
+    assert.ok(t.polys.every((p) => t.units[p.u]));
+    const u = await clPoint(-26.2, -70.55);
+    assert.equal(u?.name, 'Depósitos coluviales (Qc)');
+    assert.equal(u?.from, 'Cuaternario');
+    assert.equal(u?.scale, 100000); // la 1:100.000 (M21) le gana a la 1:250.000 (M117) que la pisa
+    assert.equal(await clPoint(-26.05, -70.65), null); // el mar
+    assert.equal((await clTile(tileOf(-40, -60, 0.4))).polys.length, 0);
+    setClDetailFile('/no/existe.json.gz');
+    assert.equal(await clPoint(-26.2, -70.55), null);
+    assert.equal((await clTile(tileOf(-26.2, -70.55, 0.4))).polys.length, 0);
   });
 
   it('junta las fuentes que tocan la tesela, con sus créditos; si una falla, falla todo', async () => {

@@ -6,6 +6,13 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 
 
+
+## RELEVO del 2026-12-10 (sacado de PENDIENTES al terminar la geología de Chile)
+
+- **Tucumán sin conexión** (punto 22, etapa 3, sin publicar): 22 localidades con ciclo propio sacadas del sitio de COFATUC (60 días comprobados); algo más de la mitad ubicadas (Georef no tiene la numeración de Tucumán). Arreglo de paso: las direcciones que empiezan con número («24 de Septiembre 1050») ya no se cortan.
+- **Farmacias «solo hoy» con conexión** (punto 22, etapa 4, sin publicar): el servidor arma la lista del día de La Plata, Mar del Plata y Berazategui desde la página que ya guarda el histórico y la sirve en `GET /api/pharmacy/today`; la app la guarda y sin conexión la muestra solo durante su turno. **Al publicar, desplegar el servidor.**
+- **Geología de Chile:** etapa 1 hecha (sin publicar): la base es ahora el 1:1.000.000 oficial de SERNAGEOMIN (con nombre de unidad, edad y tipo de roca). Etapa 2 (pedida): las 103 hojas 1:100.000/1:250.000 ya bajadas en `~/vikarg-fishing-work/geologia/cl-hojas/` (4,1 GB; 96 en `.gdb`, 6 shp+`.mdb`): falta GDAL para leerlas. Falta mandar los pedidos de datos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
+
 ## Sacado de PENDIENTES el 2026-12-10 (recorte a < 8 KB)
 
 Copia textual del RELEVO y de la lista antes del recorte; el estado vigente sigue en `docs/PENDIENTES.md`.

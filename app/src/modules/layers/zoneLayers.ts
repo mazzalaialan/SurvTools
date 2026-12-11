@@ -17,8 +17,8 @@ export const LAYER_TILE_DEG: Record<LayerKind, number> = { geology: 0.4, forest:
 export const MAX_LAYER_TILES = 16;
 type Rect = [number, number, number, number];
 /**
- * Dónde hay datos (con margen), [oeste, sur, este, norte]: geología en Argentina, Uruguay, Brasil (tres rectángulos, como su base) y Perú
- * (no comercial: no entra en una copia paga); bosque en la cordillera patagónica. Las mismas cajas que server/src/layers/geology-detail.ts.
+ * Dónde hay datos (con margen), [oeste, sur, este, norte]: geología en Argentina, Uruguay, Brasil (tres rectángulos, como su base), Perú
+ * y las cartas de Chile (estas dos, no comerciales: no entran en una copia paga); bosque en la cordillera patagónica. Las mismas cajas que server/src/layers/geology-detail.ts.
  */
 const GEOLOGY_DETAIL: { box: Rect; nonCommercial?: boolean }[] = [
   { box: [-74, -56, -53, -21] },
@@ -27,6 +27,7 @@ const GEOLOGY_DETAIL: { box: Rect; nonCommercial?: boolean }[] = [
   { box: [-62, -34, -34.7, -11.2] },
   { box: [-44, -11.2, -34.7, -1] },
   { box: [-82, -19, -68, 0.5], nonCommercial: true },
+  { box: [-74.5, -48.2, -67.5, -17.3], nonCommercial: true },
 ];
 const coverage = (kind: LayerKind, commercial: boolean): Rect[] =>
   kind === 'forest' ? [[-74, -55.3, -69.5, -36]] : GEOLOGY_DETAIL.filter((g) => !(commercial && g.nonCommercial)).map((g) => g.box);

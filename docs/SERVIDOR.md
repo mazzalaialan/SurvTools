@@ -385,6 +385,10 @@ Baja las listas públicas de NASA FIRMS (VIIRS NOAA-20 y NOAA-21, últimos 7 dí
 - `server/src/pharmacy/today.ts` (pendiente 22, etapa 4). Después de guardar la página del día de cada fuente (`pharmacy/history.ts`, `PHARMACY_HISTORY`), el mismo temporizador arma la lista de La Plata, Mar del Plata y Berazategui en `<DATA_DIR>/pharmacy-today/<fuente>.json`, con la forma de un calendario de la app de **un solo día** (`days: { fecha: 1 }`, `today: true`). La Plata trae las coordenadas; las demás se ubican con Georef (caché en `pharmacy-today/geocode.json`). Si la página dice otra fecha que la del turno (Mar del Plata publica la del día siguiente a la noche), no se usa.
 - `GET /api/pharmacy/today` devuelve `{ schemes }` con las listas del turno vigente (vacío si todavía no hay). Caché pública de 10 minutos. La app las suma a sus calendarios en Buscar cercanos → Farmacias y las guarda: sin conexión se ven solo durante su turno.
 
+## Geología fina de Chile: archivo de cartas de SERNAGEOMIN
+
+El detalle de geología de Chile (cartas 1:100.000 y 1:250.000, casi todas del norte) no se pide a ningún servicio: sale de un archivo armado una vez con `tools/geology-data/build-cl-sheets.mjs` (ver `docs/FUENTES-DE-DATOS.md`). Va en **`<DATA_DIR>/geology/cl-detail.json.gz`** (7,6 MB). El servidor lo lee la primera vez que se pide una tesela de Chile y lo deja en memoria (~60 MB, 0,3 s). Sin el archivo no falla: Chile queda sin detalle y la app usa su base 1:1.000.000. Es de uso no comercial: no se sirve con `commercial=1`. Al publicar hay que copiarlo a mano al volumen de datos de producción; no va en el repositorio.
+
 ## Open-Meteo propio: GET /api/om/v1/{forecast|archive|marine}
 
 **Qué es.** Una copia propia de Open-Meteo (software AGPL-3.0, imagen `ghcr.io/open-meteo/open-meteo`) con los datos de la región (lat −57 a 1, lon −83 a −33) bajados del bucket público de Open-Meteo. Es la **primera opción** para el clima; el servicio público (`api.open-meteo.com`) queda de respaldo.
