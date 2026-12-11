@@ -2,6 +2,10 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Reloj (Health Connect): probado (sacado de PENDIENTES el 2026-12-11, punto 11)
+
+Probado en la caminata del 08/12. El reloj la guardó en 2 partes: desde ese día «Traer del reloj» une las partes de una salida (misma app, hasta 2 h entre ellas, cada una empezando a menos de 200 m de donde terminó la anterior; `joinWatchParts` en `watchImport.ts`), tanto dentro de una actividad (`a248a3a7`) como en el botón nuevo de Entrenamiento que crea la actividad con una salida que grabó solo el reloj (`e9d9d7fb`, `WatchOutings.tsx`; el tipo es el elegido en la pantalla, no el de Health Connect). El dueño lo probó en el Motorola: las dos partes salieron unidas.
+
 ## Banda de pulso JetBlack: probada (sacado de PENDIENTES el 2026-12-11, punto 1)
 
 El dueño la usó en la caminata del martes 2026-12-08 con la APK y el pulso se guardó bien con la app cerrada. Lo que costó fue que la banda arrancara: la app de VikArg no la encontraba hasta que el dueño abrió la app original de la banda; después la cerró y VikArg la tomó sin problemas. Causa probable (logcat del 2026-12-11): la banda usa una dirección aleatoria estática (D2:22:41:…); si Android no la vio en un escaneo reciente, `connectGatt` la toma como pública y queda esperando. Arreglo en `de327e22`: al reconectar la banda recordada, la app la busca antes con un escaneo de hasta 12 s (`scanFor` en `hr.ts`). APK de prueba instalada; falta verlo con la banda (sin abrir la app original).
