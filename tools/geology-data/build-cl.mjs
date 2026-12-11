@@ -2,63 +2,59 @@
 /**
  * Geología de Chile, base nacional para usar sin conexión: app/public/data/geology-CL.json.
  *
- * Fuente: SERNAGEOMIN, Mapa Geológico de Chile 1:1.000.000, republicado por CIGIDEN en ArcGIS Online (copia de 2015, 18.935 polígonos):
- * https://services7.arcgis.com/UeyripQFTg6pfUe5/arcgis/rest/services/Mapa_Geol%C3%B3gico_de_Chile/FeatureServer/0
- * Licencia/estado: la capa de CIGIDEN no declara licencia («Autor: CIGIDEN. Fuente: SERNAGEOMIN», 11-nov-2015); el original de SERNAGEOMIN
- * dice «solo uso no comercial» (WMS de OneGeology, 2013). Existe una copia con CC BY 4.0 en Datos para Resiliencia (DOI 10.71578/LK3QWR)
- * con archivos restringidos. Decisión del proyecto: se usa mientras la app sea gratuita (interruptor para una copia paga).
+ * Fuente (desde el 2026-12-10): SERNAGEOMIN, «Mapa Geológico de Chile, escala 1:1.000.000» (Publicación M61, 2002; capa `Lito_Geo`
+ * revisada por SERNAGEOMIN en julio de 2026), del catálogo de publicaciones geológicas del Servicio:
+ *   https://www.sernageomin.cl/doctransparencia/Productos/Paquetes_Mapas_OSIG/M61_Geologia_Chile_Millon.zip (54 MB)
+ * El servidor no manda el certificado intermedio (GlobalSign GCC R6 AlphaSSL CA 2025): para bajarlo con curl, sumar el intermedio de
+ * http://secure.globalsign.com/cacert/gsgccr6alphasslca2025.crt a las raíces del sistema (`--cacert`), sin saltear la verificación.
+ * Antes se usaba la copia de CIGIDEN en ArcGIS Online (2015), sin nombre de unidad.
+ * Licencia: el original dice «solo uso no comercial» (WMS de OneGeology, 2013): se usa mientras la app sea gratuita (interruptor para
+ * una copia paga), con el crédito a SERNAGEOMIN.
  *
- * Campos usados: geo (código de unidad), composicio (litología general), epoca, periodo, era. La fuente no trae nombre de unidad ni tildes:
- * el nombre se arma como «<litología> (<código>)» y se traducen los textos (tablas de abajo). Edad: se toma de `epoca` (rango «A B» →
- * from=A, to=B); si falta, de `periodo`; si falta, de `era`; «S I» / «Sin Informacion» → vacío.
+ * Campos usados: UNIDAD (nombre), CD_GEOL (código), EDAD_MAX y EDAD_MIN (edad), AMBIENTE (tipo de roca o depósito). La fuente viene sin
+ * tildes: se corrigen las palabras de la tabla `TILDES`. Coordenadas UTM 19 S (SIRGAS-Chile): se pasan a grados (tools/lib/shapefile.mjs).
  *
- * Uso: node tools/geology-data/build-cl.mjs [carpeta con p0.geojson…pN.geojson]
- *   Sin argumento baja el Feature Service (paginación de 2000, WGS84, f=geojson). El resultado se versiona.
+ * Uso: node tools/geology-data/build-cl.mjs <carpeta M61_Geologia_Chile_Millon descomprimida>. El resultado se versiona.
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ringArea, simplifyRing } from '../lib/osm-geo.mjs';
 import { periodColor } from './periods.mjs';
+import { groupRings, readDbf, readShpPolygons, utmSouthToLonLat } from '../lib/shapefile.mjs';
 
 const OUT = fileURLToPath(new URL('../../app/public/data/geology-CL.json', import.meta.url));
-const SVC = 'https://services7.arcgis.com/UeyripQFTg6pfUe5/arcgis/rest/services/Mapa_Geol%C3%B3gico_de_Chile/FeatureServer/0';
 const TOL = 0.01; // ≈1 km
 const MIN_AREA = 0.0004; // grados² (≈5 km²)
-
-async function load(dir) {
-  const feats = [];
-  if (dir) {
-    for (let i = 0; ; i++) {
-      let t;
-      try { t = await readFile(`${dir}/p${i}.geojson`, 'utf8'); } catch { break; }
-      feats.push(...JSON.parse(t).features);
-    }
-  } else {
-    for (let off = 0; ; off += 2000) {
-      const r = await fetch(`${SVC}/query?where=1%3D1&outFields=*&outSR=4326&f=geojson&resultOffset=${off}&resultRecordCount=2000&orderByFields=OBJECTID`, { signal: AbortSignal.timeout(120_000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const f = (await r.json()).features;
-      if (!f.length) break;
-      feats.push(...f);
-    }
-  }
-  return feats;
-}
 
 // Tablas de traducción (la fuente viene sin tildes). Se busca en orden de aparición dentro del texto de `epoca`.
 const EDADES = [
   ['holoceno', 'Holoceno'], ['pleistoceno', 'Pleistoceno'], ['cuaternario', 'Cuaternario'], ['plioceno', 'Plioceno'], ['mioceno', 'Mioceno'],
   ['neogeno', 'Neógeno'], ['oligoceno', 'Oligoceno'], ['eoceno', 'Eoceno'], ['paleoceno', 'Paleoceno'], ['paleogeno', 'Paleógeno'],
   ['terciario', 'Terciario'], ['cretacico', 'Cretácico'], ['campaniano', 'Cretácico'], ['maastrichtiano', 'Cretácico'], ['neocomiano', 'Cretácico'],
-  ['aptiano', 'Cretácico'], ['cenomaniano', 'Cretácico'], ['jurasico', 'Jurásico'], ['triasico', 'Triásico'], ['permico', 'Pérmico'],
+  ['aptiano', 'Cretácico'], ['barremiano', 'Cretácico'], ['hauteriviano', 'Cretácico'], ['maastrichiano', 'Cretácico'], ['cenomaniano', 'Cretácico'], ['jurasico', 'Jurásico'], ['triasico', 'Triásico'], ['permico', 'Pérmico'],
   ['carbonifero', 'Carbonífero'], ['devonico', 'Devónico'], ['silurico', 'Silúrico'], ['ordovicico', 'Ordovícico'], ['cambrico', 'Cámbrico'],
-  ['paleozoico', 'Paleozoico'], ['mesozoico', 'Mesozoico'], ['cenozoico', 'Cenozoico'], ['precambrico', 'Precámbrico'],
+  ['paleozoico', 'Paleozoico'], ['proterozoico', 'Precámbrico'], ['mesozoico', 'Mesozoico'], ['cenozoico', 'Cenozoico'], ['precambrico', 'Precámbrico'],
 ];
-const LITO = {
-  'rocas intrusivas': 'Rocas intrusivas', 'secuencias sedimentarias': 'Secuencias sedimentarias',
-  'secuencias volcanosedimenta': 'Secuencias volcanosedimentarias', 'secuencias volcanicas': 'Secuencias volcánicas',
-  'rocas metamorficas': 'Rocas metamórficas',
+/** Palabras que la fuente trae sin tilde (o con errores de tipeo) → como se escriben. */
+const TILDES = {
+  acidas: 'ácidas', acidos: 'ácidos', antropico: 'antrópico', bahia: 'bahía', basicos: 'básicos', clasticas: 'clásticas', cordon: 'cordón',
+  depositos: 'depósitos', eolicas: 'eólicas', eolicos: 'eólicos', evaporiticos: 'evaporíticos', formacion: 'formación', frias: 'frías',
+  ibanez: 'Ibáñez', igneo: 'ígneo', inutil: 'inútil', lavicas: 'lávicas', metamorficas: 'metamórficas', metamorfico: 'metamórfico',
+  morrenicos: 'morrénicos', ofioliricos: 'ofiolíticos', paralicas: 'parálicas', peninsula: 'península', piroclasticas: 'piroclásticas',
+  piroclastico: 'piroclástico', piroclasticos: 'piroclásticos', remocion: 'remoción', rio: 'río', surpatagonico: 'surpatagónico',
+  transici: 'transición', turbiditicas: 'turbidíticas', volcanica: 'volcánica', volcanicas: 'volcánicas', volcanico: 'volcánico',
+  volcanicos: 'volcánicos', fluvioglacioales: 'fluvioglaciales', mitrauquen: 'Mitrauquén', ramirez: 'Ramírez', traiguen: 'Traiguén',
+  plutonico: 'plutónico', transicionales: 'transicionales',
 };
+const tildes = (s) =>
+  String(s ?? '')
+    .trim()
+    .replace(/\p{L}+/gu, (w) => {
+      const fix = TILDES[w.toLowerCase()];
+      if (!fix) return w;
+      return w[0] === w[0].toUpperCase() ? fix[0].toUpperCase() + fix.slice(1) : fix;
+    });
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const sinDato = (s) => !s.trim() || /^(s i|sin informacion)$/.test(s.trim());
 
@@ -71,41 +67,48 @@ function edades(texto) {
   return hits.sort((a, b) => a[0] - b[0]).map((h) => h[1]);
 }
 function edadDe(p) {
-  for (const campo of [p.epoca, p.periodo, p.era]) {
-    const e = edades(campo);
-    if (e.length) return { from: e[0], to: e[e.length - 1] };
-  }
-  return { from: '', to: '' };
+  const max = edades(p.EDAD_MAX);
+  const min = edades(p.EDAD_MIN);
+  const from = max[0] ?? min[0] ?? '';
+  const to = min.at(-1) ?? max.at(-1) ?? '';
+  return { from, to };
 }
 
-const feats = await load(process.argv[2]);
+const dir = process.argv[2];
+if (!dir) throw new Error('falta la carpeta M61_Geologia_Chile_Millon (ver el comentario de arriba)');
+const shapes = readShpPolygons(join(dir, 'Lito_Geo.shp'));
+const rows = readDbf(join(dir, 'Lito_Geo.dbf'));
+if (shapes.length !== rows.length) throw new Error(`Lito_Geo: ${shapes.length} formas y ${rows.length} registros`);
 const units = [];
 const byKey = new Map();
 const polys = [];
-for (const f of feats) {
-  const p = f.properties;
-  if (!f.geometry) continue;
-  const lk = norm(p.composicio).trim();
-  const litho = sinDato(lk) ? 'Sin información' : (LITO[lk] ?? String(p.composicio).trim());
-  const code = String(p.geo ?? '').trim();
-  const unit = { name: code ? `${litho} (${code})` : litho, litho, ...edadDe(p) };
+shapes.forEach((rings, k) => {
+  if (!rings) return;
+  const p = rows[k];
+  // Sin unidad ni ambiente son los campos de hielo (Hielo Sur y Norte, Cordillera Darwin) y los lagos grandes (General Carrera,
+  // Llanquihue, Ranco): el mapa no les da geología y se dejan sin pintar.
+  if (!p.UNIDAD.trim() && !p.AMBIENTE.trim()) return;
+  const code = p.CD_GEOL.trim();
+  const unidad = tildes(p.UNIDAD) || tildes(p.AMBIENTE);
+  const litho = tildes(p.AMBIENTE);
+  const unit = { name: code ? `${unidad} (${code})` : unidad, litho, ...edadDe(p) };
   const key = JSON.stringify(unit);
   let i = byKey.get(key);
   if (i === undefined) {
     i = units.push({ ...unit, color: periodColor(unit.to || unit.from) }) - 1;
     byKey.set(key, i);
   }
-  const parts = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-  for (const part of parts) {
-    const rings = part
+  for (const part of groupRings(rings)) {
+    const lonlat = part.map((r) => r.map(([x, y]) => utmSouthToLonLat(x, y, 19)));
+    const out = lonlat
       .map((r) => simplifyRing(r, TOL).map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]))
-      .filter((r, k) => r.length >= 4 && (k > 0 || ringArea(r) > MIN_AREA));
-    if (rings.length && ringArea(rings[0]) > MIN_AREA) polys.push({ u: i, p: rings.map((r) => r.flat()) });
+      .filter((r, j) => r.length >= 4 && (j > 0 || ringArea(r) > MIN_AREA));
+    if (out.length && ringArea(out[0]) > MIN_AREA) polys.push({ u: i, p: out.map((r) => r.flat()) });
   }
-}
+});
 const data = {
   generatedAt: new Date().toISOString().slice(0, 10),
-  source: 'SERNAGEOMIN, Mapa Geológico de Chile 1:1.000.000 (vía CIGIDEN, 2015); solo uso no comercial',
+  source: 'SERNAGEOMIN, Mapa Geológico de Chile 1:1.000.000 (M61, revisión 2026); solo uso no comercial',
   units,
   polys,
 };

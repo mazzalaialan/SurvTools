@@ -33,7 +33,7 @@ export interface GeologyData {
 }
 
 /**
- * Un paquete de geología por país (`geology-<CC>.json`, mismo formato): Argentina (SEGEMAR, CC BY 4.0), Chile (SERNAGEOMIN vía CIGIDEN, solo
+ * Un paquete de geología por país (`geology-<CC>.json`, mismo formato): Argentina (SEGEMAR, CC BY 4.0), Chile (SERNAGEOMIN 1:1.000.000, solo
  * uso no comercial), Perú (INGEMMET, acceso público, se cita), Uruguay (DINAMIGE, Loureiro et al. 2024), Bolivia, Paraguay y Brasil (Macrostrat, CC BY 4.0).
  * Los de uso no comercial se apagan en una copia paga, con publicidad o institucional (`VITE_COMMERCIAL=1`, ver navigation/sources.ts).
  * `box` es [oeste, sur, este, norte] (con margen): fuera de todas las cajas no se carga nada.

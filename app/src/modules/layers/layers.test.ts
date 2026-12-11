@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.setConfig({ testTimeout: 30_000 });
 import base from '../../../public/data/geology-AR.json';
 import baseBR from '../../../public/data/geology-BR.json';
+import baseCL from '../../../public/data/geology-CL.json';
 import { geologyAlong, geologyAt, geologyGeoJSON, boxedFrom, inGeologyCoverage, unitAge, unitColor, type GeologyData, type GeologyIndex } from './geology';
 import { LEGEND_PERIODS, periodColor } from './periods';
 import { layerKey, layerTiles, MAX_LAYER_TILES, mergeForest, zoneLayerTiles } from './zoneLayers';
@@ -20,6 +21,18 @@ describe('geología: base nacional', () => {
     expect(geologyAt(idx, -34.6, -58.4)?.unit.name).toBeTruthy(); // Buenos Aires
     expect(geologyAt(idx, -24.2, -65.3)?.unit.name).toBeTruthy(); // Jujuy
     expect(geologyAt(idx, 10, 10)).toBeNull();
+  });
+  it('Chile (SERNAGEOMIN 1:1.000.000 oficial): nombre de la unidad con tildes, edad y tipo de roca', () => {
+    const cl: GeologyIndex = { detail: [], base: boxedFrom(baseCL as unknown as GeologyData), credits: [] };
+    const villarrica = geologyAt(cl, -39.42, -71.93)!.unit;
+    expect(villarrica.name).toBe('Estratovolcanes y complejos volcánicos (Q3i)');
+    expect(villarrica.litho).toMatch(/Volcánico/);
+    expect(villarrica.from).toBeTruthy();
+    for (const [lat, lon] of [[-33.45, -70.65], [-23.65, -70.35], [-41.47, -72.94], [-53.16, -70.92]] as const) expect(geologyAt(cl, lat, lon)?.unit.name, `${lat},${lon}`).toBeTruthy();
+    expect(geologyAt(cl, -34.6, -58.4)).toBeNull(); // Buenos Aires
+    // Campo de Hielo Sur: el mapa no le da geología y queda sin pintar.
+    expect(geologyAt(cl, -49.78, -73.48)).toBeNull();
+    expect((baseCL as { source: string }).source).toContain('SERNAGEOMIN');
   });
   it('Brasil (Macrostrat 1:5.000.000): una unidad en ciudades de varias regiones y nada fuera del país', () => {
     const br: GeologyIndex = { detail: [], base: boxedFrom(baseBR as unknown as GeologyData), credits: [] };
