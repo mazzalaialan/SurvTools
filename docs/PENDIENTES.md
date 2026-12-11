@@ -38,10 +38,10 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 2. **Alertas biológicas:** el **18/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT).
 13. **Celular a celular sin señal:** espera que consigas un segundo teléfono para probar.
 14. **Lo decidís vos o un tercero:** mandar los correos de permiso de datos, probar alguna vez la copia paga (`VITE_COMMERCIAL=1`), consultar al abogado y escribir en español el texto de las versiones en GitHub. «Riesgos que decidir».
+5. **Pedidos de datos de geología:** mandar los borradores de Uruguay, Perú, Brasil y Chile (`~/vikarg-fishing-work/geologia/pedidos.md`, nada enviado).
 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
-5. **Geología de Chile** (publicada en la 0.166.0; base 1:1 M y detalle desde `<DATA_DIR>/geology/cl-detail.json.gz`): falta verla en el mapa con una zona del norte bajada y mandar los pedidos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
 6. **Huerta:** confirmar con INTA/ProHuerta datos sin fuente (36 plagas, polilla de la papa, calorías de 9 cultivos, norma de la langosta).
 7. **Refugios y Anclajes en nieve:** que un guía argentino revise los números marcados «sin confirmar».
 9. **Datos sueltos:** temperaturas límite de burro, mula, pato, ganso, pavo, llama y alpaca; caza de Mendoza y Formosa; zonas de Tucumán sin ubicar; fotos de frutos comestibles.

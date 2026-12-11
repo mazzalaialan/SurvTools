@@ -2,6 +2,10 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Geología de Chile: cerrada (sacado de PENDIENTES el 2026-12-11, punto 5)
+
+Publicada en la 0.166.0 (base 1:1 M de SERNAGEOMIN y detalle de 102 cartas desde `<DATA_DIR>/geology/cl-detail.json.gz`, verificado en Chañaral). El dueño la da por terminada. Los pedidos de datos de los otros países pasan a «Esperando a alguien» con el mismo número.
+
 ## Reloj (Health Connect): probado (sacado de PENDIENTES el 2026-12-11, punto 11)
 
 Probado en la caminata del 08/12. El reloj la guardó en 2 partes: desde ese día «Traer del reloj» une las partes de una salida (misma app, hasta 2 h entre ellas, cada una empezando a menos de 200 m de donde terminó la anterior; `joinWatchParts` en `watchImport.ts`), tanto dentro de una actividad (`a248a3a7`) como en el botón nuevo de Entrenamiento que crea la actividad con una salida que grabó solo el reloj (`e9d9d7fb`, `WatchOutings.tsx`; el tipo es el elegido en la pantalla, no el de Health Connect). El dueño lo probó en el Motorola: las dos partes salieron unidas.
