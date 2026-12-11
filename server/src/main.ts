@@ -45,6 +45,7 @@ import { PtwcTracker } from './tsunami/ptwc.ts';
 import { runTsunamiWatch } from './tsunami/watch.ts';
 import { saveTsunamiState } from './tsunami/routes.ts';
 import { fetchSpaceScales, runSpaceWeatherWatch } from './spaceweather/swpc.ts';
+import { fetchDrap, fetchStations, saveDrap, saveReadings } from './hf/ionosondes.ts';
 import { fetchForecasts as fetchFloodForecasts } from './flood/glofas.ts';
 import { AIR_EVERY_MS, airPoints, fetchAir, runAirWatch } from './airquality/watch.ts';
 import { cellsFor, FLOOD_EVERY_MS, floodPlaces, pendingPoints, resolvePoints, runFloodWatch } from './flood/watch.ts';
@@ -328,6 +329,28 @@ async function spaceTick() {
   }
 }
 const spaceTimer = setInterval(() => void spaceTick(), 5 * 60_000);
+
+// Propagación de HF: ionosondas de Sudamérica (KC2G) y absorción D-RAP (SWPC) cada 15 minutos; cada una por su lado.
+async function hfTick() {
+  if (!config.hfEnabled) return;
+  try {
+    const added = saveReadings(db, await fetchStations());
+    await monitor.ok('kc2g', 'Las ionosondas de KC2G (GIRO e INGV)');
+    app.log.debug({ lecturas: added }, 'ionosondas leídas');
+  } catch (err) {
+    await monitor.fail('kc2g', 'Las ionosondas de KC2G (GIRO e INGV)', err);
+    app.log.warn(err, 'no se pudieron leer las ionosondas de KC2G');
+  }
+  try {
+    saveDrap(db, await fetchDrap());
+    await monitor.ok('drap', 'La absorción D-RAP del SWPC (NOAA)');
+  } catch (err) {
+    await monitor.fail('drap', 'La absorción D-RAP del SWPC (NOAA)', err);
+    app.log.warn(err, 'no se pudo leer el D-RAP del SWPC');
+  }
+}
+const hfTimer = setInterval(() => void hfTick(), 15 * 60_000);
+void hfTick();
 
 // Niveles de los ríos de Argentina (INA): cada media hora, solo de las estaciones que tienen un lugar guardado a menos de 5 km.
 let riverStations: RiverStation[] | null = null;
@@ -817,6 +840,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(lightningTimer);
     clearInterval(hazardTimer);
     clearInterval(spaceTimer);
+    clearInterval(hfTimer);
     clearInterval(floodTimer);
     clearInterval(airTimer);
     clearInterval(riverTimer);

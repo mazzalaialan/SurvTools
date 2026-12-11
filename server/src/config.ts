@@ -64,6 +64,8 @@ export interface Config {
   radarBaseUrl: string;
   /** Avisos de peligros naturales (sismos de USGS y eventos de GDACS). */
   hazardsEnabled: boolean;
+  /** Propagación de HF: leer las ionosondas de KC2G y el D-RAP del SWPC cada 15 min (`HF_ENABLED=false` lo apaga). */
+  hfEnabled: boolean;
   /** Copia paga, con publicidad o institucional (`COMMERCIAL=1`): se apagan las fuentes de uso no comercial (hoy, la crecida de GloFAS y la calidad del aire de CAMS, las dos por Open-Meteo). */
   commercial: boolean;
   /** Carpeta con vector.pmtiles y elevation.pmtiles (mapas offline); sin archivos, la app usa las fuentes públicas. */
@@ -147,6 +149,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     radarPauseMs: Math.max(0, Number(env.RADAR_PAUSE_MS ?? 300)),
     radarBaseUrl: env.RADAR_BASE_URL?.trim() || 'https://radares.hidricosargentina.gob.ar',
     hazardsEnabled: (env.HAZARDS_ENABLED ?? 'true') !== 'false',
+    hfEnabled: (env.HF_ENABLED ?? 'true') !== 'false',
     commercial: env.COMMERCIAL === '1',
     osmIndexPath: env.OSM_INDEX === '' ? null : (env.OSM_INDEX ?? `${env.DATA_DIR ?? './data'}/osm/around.sqlite`),
     mapsDir: env.MAPS_DIR === '' ? null : (env.MAPS_DIR ?? `${env.DATA_DIR ?? './data'}/maps`),

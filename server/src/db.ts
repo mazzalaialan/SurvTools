@@ -190,6 +190,20 @@ const MIGRATIONS = [
      payload TEXT NOT NULL
    );
    CREATE INDEX IF NOT EXISTS push_log_target ON push_log (target, sent_at);`,
+  // Propagación de HF (hf/ionosondes.ts): las ionosondas de Sudamérica de KC2G y una lectura cada 15 min durante 27 días.
+  `CREATE TABLE IF NOT EXISTS hf_stations (
+     code TEXT PRIMARY KEY,
+     name TEXT NOT NULL,
+     lat REAL NOT NULL,
+     lon REAL NOT NULL
+   );
+   CREATE TABLE IF NOT EXISTS hf_readings (
+     code TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     fof2 REAL NOT NULL,
+     mufd REAL NOT NULL,
+     PRIMARY KEY (code, at)
+   );`,
 ];
 
 export type Db = DatabaseSync;

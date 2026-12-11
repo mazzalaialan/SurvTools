@@ -1,5 +1,6 @@
 import { redTideRoutes } from './redtide/chubut.ts';
 import { tsunamiRoutes } from './tsunami/routes.ts';
+import { hfRoutes } from './hf/routes.ts';
 import { pharmacyTodayRoutes } from './pharmacy/today.ts';
 import { cyanoRoutes } from './cyano/pba.ts';
 import { fecalRoutes } from './fecal/routes.ts';
@@ -88,6 +89,7 @@ export async function buildApp(
   mapRoutes(app, maps, config);
   redTideRoutes(app, db);
   tsunamiRoutes(app, db);
+  hfRoutes(app, db);
   cyanoRoutes(app, db);
   fecalRoutes(app, db);
   vectorRoutes(app, db);

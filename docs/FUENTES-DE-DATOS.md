@@ -299,6 +299,13 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Uso:** el servidor avisa por push con G3 o más (en curso o pronosticada) o R3 o más; no depende del lugar. Muestra real (día tranquilo) en `server/test/fixtures/swpc-scales-2026-12-06.sample.json`. Es informativo, no oficial.
 - **En la app:** tarjeta «Clima espacial» en Meteo y Radio (`app/src/modules/weather/SpaceWeatherCard.tsx`), que pide los dos archivos directo a la NOAA (sin servidor propio) y guarda la última lectura cifrada para verla sin conexión.
 
+## Propagación de HF: ionosondas (KC2G, GIRO, INGV) y D-RAP (SWPC), en el servidor desde el 2026-12-11
+
+- **Ionosondas:** `https://prop.kc2g.com/api/stations.json` (KC2G, Andrew Rodland; junta GIRO de Lowell e INGV). Una entrada por estación con `fof2` (lo más alto que rebota en vertical: NVIS) y `mufd` (MUF(3000)F2), hora UTC sin zona y `cs` (confianza; INGV manda -1). Sin clave y **sin CORS**: pasa por el servidor. En Sudamérica reportan hoy Bahía Blanca y Tucumán (INGV), Campo Grande, São Luís y Boa Vista (GIRO); Cachoeira Paulista, Jicamarca, Santa Maria, Fortaleza, Belém y Port Stanley están paradas (la Patagonia sur queda lejos de toda ionosonda).
+- **Licencia:** KC2G no declara licencia sobre los datos: se usan con crédito (CC BY por política). Crédito: «KC2G (prop.kc2g.com), con datos de GIRO e INGV». **Falta revisar** si GIRO o INGV piden algo más (texto de reconocimiento).
+- **D-RAP:** `https://services.swpc.noaa.gov/text/drap_global_frequencies.txt` (NOAA SWPC, dominio público): frecuencia más alta que absorbe la capa D, cada 2° de latitud y 4° de longitud. Se recorta a Sudamérica (38 × 17).
+- **Uso:** el servidor lee las dos cada 15 min (`server/src/hf/ionosondes.ts`, `HF_ENABLED=false` lo apaga), guarda cada lectura 27 días y `GET /api/hf` da por estación la última lectura y la mediana por hora UTC (ciclo del día), más el D-RAP. Muestras reales en `server/test/fixtures/kc2g-stations-2026-12-11.sample.json` y `swpc-drap-2026-12-11.sample.txt`.
+
 ## Tsunami: PTWC (NOAA), en uso desde el 2026-12-06
 
 - **Fuente:** «Tsunami Threat Message» del Pacific Tsunami Warning Center (NOAA/NWS) para el Pacífico, producto WEPA40. Feed `https://www.tsunami.gov/events/xml/PHEBAtom.xml` y el texto de cada mensaje en `https://www.tsunami.gov/events/PHEB/AAAA/MM/DD/<evento>/<n>/WEPA40/WEPA40.txt`. Sin clave ni anti-bot (probado el 2026-12-06). Investigación en `docs/investigaciones/alertas-nuevas.md`.
