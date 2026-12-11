@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { docText, xlsSheets, xlsxSheets } from '../src/pharmacy/office.ts';
-import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela } from '../src/pharmacy/month.ts';
+import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela, parseUshuaia, pdfItems } from '../src/pharmacy/month.ts';
 import type { GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Turnero de Viedma de diciembre de 2026, bajado el 2026-12-11.
@@ -161,5 +161,19 @@ describe('farmacias de turno: calendarios del mes', () => {
     assert.deepEqual(Object.keys(r!.days), ['2026-12-29', '2026-12-30', '2026-12-31']);
     assert.ok(bodies.every((b) => b.includes('__EVENTTARGET=tur_fecha') && b.includes('__VIEWSTATE=')));
     assert.ok(bodies[0]!.includes('__EVENTARGUMENT=9859'));
+  });
+
+  it('Ushuaia: la grilla del PDF por posición, con el directorio de abajo; un PDF sin texto no se arma', async () => {
+    const items = await pdfItems(new Uint8Array(fx('colfartdf-ushuaia-2027-01.pdf')));
+    const r = parseUshuaia(items, '2027-01')!;
+    assert.equal(r.changeHour, 9);
+    assert.equal(Object.keys(r.days).length, 31);
+    // «SAN MARTÍN» y «(Kuanip)» en dos renglones son una; «AUSTRAL» y «ANDINA», dos.
+    assert.deepEqual(r.days['2027-01-02'], [{ name: 'Farmacia San Martin (Kuanip)', address: 'Kuanip 1366', phone: '2901514774' }]);
+    assert.deepEqual(r.days['2027-01-12']!.map((p) => p.name), ['Farmacia Austral', 'Farmacia Andina']);
+    assert.ok(Object.values(r.days).flat().every((p) => p.address));
+    // Otro mes con el mismo PDF: no.
+    assert.equal(parseUshuaia(items, '2026-12'), null);
+    assert.equal(parseUshuaia([], '2027-01'), null);
   });
 });

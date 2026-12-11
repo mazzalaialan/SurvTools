@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { getDocumentProxy } from 'unpdf';
 import { docText, xlsSheets, xlsxSheets, type Sheet } from './office.ts';
 import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './today.ts';
 
@@ -493,6 +494,78 @@ export async function loadVarela(month: string, fetchImpl: typeof fetch, now: Da
   return { changeHour: 9, days: out };
 }
 
+type PdfItem = { x: number; y: number; str: string };
+
+/** Los textos de la primera página de un PDF con su posición (vacío si es una imagen escaneada). */
+export async function pdfItems(buf: Uint8Array): Promise<PdfItem[]> {
+  const pdf = await getDocumentProxy(buf);
+  const content = await (await pdf.getPage(1)).getTextContent();
+  return content.items.flatMap((i) => ('str' in i && i.str.trim() ? [{ str: i.str.trim(), x: Math.round(i.transform[4] as number), y: Math.round(i.transform[5] as number) }] : []));
+}
+
+/**
+ * Ushuaia (Colegio de Farmacéuticos de Tierra del Fuego, https://colfartdf.wordpress.com/turneros/): un PDF por mes con la grilla del
+ * calendario (el número del día y, debajo, la farmacia; «SAN MARTÍN» «(Kuanip)» en dos renglones es una sola, «AUSTRAL» «ANDINA», dos) y
+ * abajo el directorio («ACIGAMI | FACUNDO QUIROGA 1668 Te: 2901 449416»). De 9 a 9. Algunos meses el PDF es una imagen (diciembre de
+ * 2026): entonces no hay texto y no se arma. Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A5.
+ */
+export function parseUshuaia(items: PdfItem[], month: string): MonthParsed | null {
+  const [y, m] = month.split('-').map(Number);
+  const title = fold(items.find((i) => /farmacias de turno/i.test(i.str))?.str ?? '');
+  if (!title.includes(`${MONTH_NAMES[m! - 1]} ${y}`)) return null;
+  const header = items.filter((i) => WEEKDAY.test(fold(i.str)));
+  if (header.length !== 7) return null;
+  const cols = header.map((h) => h.x);
+  const headY = header[0]!.y;
+  // Directorio: «… Te: …» y el nombre a su izquierda, en el mismo renglón.
+  const dir = new Map<string, DutyPharmacy>();
+  const tel = items.filter((i) => /\bTe:/.test(i.str));
+  for (const t of tel) {
+    const name = items.filter((i) => i.y === t.y && i.x < t.x).sort((a, b) => b.x - a.x)[0];
+    if (!name) continue;
+    const [addr, phone] = t.str.split(/\s*Te:\s*/);
+    dir.set(fold(name.str).replace(/\s+/g, ' '), {
+      name: pharmacyName(name.str),
+      address: titleCase(addr!.replace(/\s*N\s*[°º]\s*/g, ' ').replace(/^AVDA\.?\s+/i, 'Av. ')).trim(),
+      ...(phone?.trim() ? { phone: phoneWith('2901', phone) } : {}),
+    });
+  }
+  const bottom = tel.length ? Math.max(...tel.map((t) => t.y)) + 5 : 0;
+  const grid = items.filter((i) => i.y < headY && i.y > bottom && cols.includes(i.x));
+  const days: Record<string, DutyPharmacy[]> = {};
+  for (const n of grid.filter((i) => /^\d{1,2}$/.test(i.str))) {
+    const d = Number(n.str);
+    if (d > daysIn(month)) continue;
+    const below = grid.filter((i) => i.x === n.x && i.y < n.y && i.y > n.y - 40 && !/^\d{1,2}$/.test(i.str)).sort((a, b) => b.y - a.y);
+    const names: string[] = [];
+    for (const b of below) {
+      if (/^\(.*\)$/.test(b.str) && names.length) names[names.length - 1] += ` ${b.str}`;
+      else names.push(b.str);
+    }
+    days[isoDay(month, d)] = names.map((nm) => dir.get(fold(nm).replace(/\s+/g, ' ')) ?? { name: pharmacyName(nm), address: '' });
+  }
+  return { changeHour: 9, days };
+}
+
+const USHUAIA_PAGE = 'https://colfartdf.wordpress.com/turneros/';
+/** El PDF del mes de la página de turneros (el nombre cambia: «enero-2027_.pdf», «turnero-diciembre-.pdf»; no las «suplencias»). */
+export async function loadUshuaia(month: string, fetchImpl: typeof fetch): Promise<MonthParsed | null> {
+  const res = await fetchImpl(USHUAIA_PAGE, { headers: UA, signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const [, m] = month.split('-').map(Number);
+  const links = [...new Set([...(await res.text()).matchAll(/href="([^"]+\.pdf)"/g)].map((x) => x[1]!))].filter(
+    (u) => fold(u).includes(MONTH_NAMES[m! - 1]!) && !/suplencia/i.test(u) && !/rio-grande/i.test(u),
+  );
+  for (const u of links) {
+    const r = await fetchImpl(u, { headers: UA, signal: AbortSignal.timeout(60_000) });
+    if (!r.ok) continue;
+    // Si es del mismo mes de otro año, el título no coincide y da null.
+    const parsed = parseUshuaia(await pdfItems(new Uint8Array(await r.arrayBuffer())), month);
+    if (parsed) return parsed;
+  }
+  return null;
+}
+
 /** Las 24 localidades del turnero (código `loc`, localidad censal de Georef). Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A4. */
 export const MONTH_SOURCES: MonthSource[] = [
   rioNegro(1, 'allen', 'Allen', [-38.9795, -67.828], 3, 'General Roca', '62042010'),
@@ -537,6 +610,18 @@ export const MONTH_SOURCES: MonthSource[] = [
     // Solo trae el mes en curso, de hoy en adelante.
     url: () => 'https://www.trenquelauquen.gov.ar/wp-json/muniapi/v1/getfarmaciavigentes',
     parse: parseTrenqueLauquen,
+  },
+  {
+    id: 'ushuaia',
+    city: 'Ushuaia',
+    center: { lat: -54.8073, lon: -68.3075 },
+    radiusKm: 7,
+    province: 'Tierra del Fuego, Antártida e Islas del Atlántico Sur',
+    department: 'Ushuaia',
+    localidad: '94015020',
+    source: 'Colegio de Farmacéuticos de Tierra del Fuego',
+    page: USHUAIA_PAGE,
+    load: (month, fetchImpl) => loadUshuaia(month, fetchImpl),
   },
   {
     id: 'florencio-varela',
