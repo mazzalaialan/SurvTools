@@ -1,5 +1,6 @@
 import { localWeatherFetch } from './weather/openMeteoLocal.ts';
 import { buildApp } from './app.ts';
+import { openAroundIndex } from './osm/around.ts';
 import { loadConfig } from './config.ts';
 import { openDb } from './db.ts';
 import { createFcmSender, readServiceAccount } from './fcm.ts';
@@ -92,6 +93,8 @@ const officialStore = createOfficialStore();
 const officialCache = createOfficialCache();
 const senamhiPeCache = createPeCache();
 const ozoneStore = createOzoneStore();
+// El índice local de OpenStreetMap: lo usan la app (Alrededor, Buscar cercanos) y los calendarios de farmacias del mes (pharmacy/month.ts).
+const osmIndex = openAroundIndex(config.osmIndexPath);
 const app = await buildApp(
   config,
   db,
@@ -102,7 +105,7 @@ const app = await buildApp(
   { store: rainMapStore, wake: () => void rainMapTick() },
   undefined,
   officialStore,
-  undefined,
+  osmIndex,
   { store: radarStore },
   ozoneStore,
 );
@@ -739,7 +742,9 @@ if (config.pharmacyHistory) setTimeout(() => void dutyHistoryTick(), 120_000);
 // Calendarios del mes (Río Negro…; pharmacy/month.ts): cada 6 horas, y cada fuente se baja una sola vez por día.
 async function dutyMonthTick() {
   try {
-    const { saved, failed } = await collectMonths(config.dataDir, new Date());
+    const osmPharmacies = (lat: number, lon: number, radiusM: number) =>
+      (osmIndex?.nearby(lat, lon, radiusM, 'pharmacy')?.elements ?? []).filter((e) => e.tags.amenity === 'pharmacy' || e.tags.healthcare === 'pharmacy');
+    const { saved, failed } = await collectMonths(config.dataDir, new Date(), fetch, undefined, undefined, osmPharmacies);
     if (saved.length) app.log.info({ meses: saved.length }, 'calendarios de farmacias de turno del mes armados');
     if (failed.length) app.log.warn({ fallidas: failed }, 'calendarios de farmacias de turno del mes: fuentes que fallaron');
   } catch (err) {

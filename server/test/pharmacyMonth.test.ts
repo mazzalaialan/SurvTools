@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseRioNegro } from '../src/pharmacy/month.ts';
+import { docText, xlsSheets, xlsxSheets } from '../src/pharmacy/office.ts';
+import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch } from '../src/pharmacy/month.ts';
 import type { GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Turnero de Viedma de diciembre de 2026, bajado el 2026-12-11.
 const VIEDMA = readFileSync(new URL('./fixtures/colfarrn-viedma-2026-12.sample.html', import.meta.url), 'utf8');
+// Archivos de diciembre de 2026 del Colegio del Chubut, bajados el 2026-12-11, y la tabla de la página.
+const fx = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url));
 
 describe('farmacias de turno: calendarios del mes', () => {
   it('Río Negro: las farmacias de cada día con su dirección, y el horario', () => {
@@ -63,5 +66,62 @@ describe('farmacias de turno: calendarios del mes', () => {
   it('desde el 20 también se baja el mes siguiente', () => {
     assert.deepEqual(monthsToFetch(new Date('2026-12-11T15:00:00Z')), ['2026-12']);
     assert.deepEqual(monthsToFetch(new Date('2026-12-21T15:00:00Z')), ['2026-12', '2027-01']);
+  });
+
+  it('lectores de Office: XLS, XLSX y DOC sin LibreOffice', () => {
+    const xls = xlsSheets(fx('chubut-comodoro-2026-12.xls'));
+    assert.deepEqual(xls.map((s) => s.name.trim()), ['COMODORO', 'RADA TILLY']);
+    assert.equal(xls[0]!.rows[2]![2], 'FARMACIA SARTORIO-EEUU 895-4461681');
+    assert.equal(xlsxSheets(fx('chubut-esquel-2026-12.xlsx'))[0]!.rows[1]![1], 'LUNES');
+    assert.match(docText(fx('chubut-trelew-2026-12.doc')), /SADER \( MICHAEL JONES 1346\)/);
+  });
+
+  it('Chubut: Madryn, Comodoro (tres zonas), Esquel (grilla) y Trelew (con las de 24 horas)', () => {
+    const md = parseMadryn(xlsSheets(fx('chubut-madryn-2026-12.xls')), '2026-12');
+    assert.equal(Object.keys(md.days).length, 31);
+    assert.deepEqual(md.days['2026-12-02'], [{ name: 'Farmacia Global Gales', address: 'Av. Gales 1310' }]);
+    const cr = parseComodoro(xlsSheets(fx('chubut-comodoro-2026-12.xls')), '2026-12');
+    assert.equal(cr.changeHour, 9);
+    assert.deepEqual(cr.days['2026-12-01']![0], { name: 'Farmacia Sartorio', address: 'EE. UU. 895', phone: '0297 4461681' });
+    assert.equal(cr.days['2026-12-01']!.length, 3);
+    assert.equal(cr.days['2026-12-11']![2]!.phone, '0297 15 4933207 int. 211');
+    const eq = parseEsquel(xlsxSheets(fx('chubut-esquel-2026-12.xlsx')), '2026-12');
+    assert.equal(Object.keys(eq.days).length, 31);
+    assert.deepEqual(eq.days['2026-12-11'], [{ name: 'Farmacia Social 14', address: '9 de julio 800', phone: '2945590345' }]);
+    assert.deepEqual(eq.days['2026-12-01'], [{ name: 'Farmacia Del Barrio', address: 'Holdich 3', phone: '02945 15 687241' }]);
+    const tw = parseTrelew(docText(fx('chubut-trelew-2026-12.doc')), '2026-12');
+    assert.equal(Object.keys(tw.days).length, 31);
+    assert.deepEqual(tw.days['2026-12-09'], [{ name: 'Farmacia Sader', address: 'Belgrano esq. Centenario' }]);
+    assert.deepEqual(tw.allDay!.map((p) => p.name), ['Farmacia Gutierrez', 'Farmacias Patagonicas']);
+    assert.deepEqual(splitNameAddress('PATAGONICAS 25 de mayo 540'), { name: 'PATAGONICAS', address: '25 de mayo 540' });
+  });
+
+  it('Chubut: busca el archivo del mes y la ciudad en la tabla de la página', async () => {
+    resetChubutIndex();
+    const asked: string[] = [];
+    const fetchImpl = (async (url: string) => {
+      asked.push(url);
+      if (url.endsWith('/farmacias-de-turno/')) return new Response(fx('chubut-turnos-2026-12-11.sample.html'));
+      if (url.endsWith('DICIEMBRE-2026.doc')) return new Response(fx('chubut-trelew-2026-12.doc'));
+      return new Response('', { status: 404 });
+    }) as unknown as typeof fetch;
+    const trelew = MONTH_SOURCES.find((s) => s.id === 'chubut-trelew')!;
+    const dec = await trelew.load!('2026-12', fetchImpl);
+    assert.equal(Object.keys(dec!.days).length, 31);
+    assert.ok(asked.includes('https://farmaceuticoschubut.com.ar/wp-content/uploads/2026/12/DICIEMBRE-2026.doc'));
+    // Enero todavía no está publicado.
+    assert.equal(await trelew.load!('2027-01', fetchImpl), null);
+  });
+
+  it('sin Georef: la farmacia de OSM con la misma calle y número, o la única con el mismo nombre', () => {
+    const osm: { lat: number; lon: number; tags: Record<string, string> }[] = [
+      { lat: -43.25, lon: -65.31, tags: { name: 'Farmacia Sader', 'addr:street': 'Michael Jones', 'addr:housenumber': '1346' } },
+      { lat: -43.26, lon: -65.3, tags: { name: 'Farmacia Sader' } },
+      { lat: -43.27, lon: -65.29, tags: { name: 'Farmanort' } },
+    ];
+    assert.deepEqual(osmMatch({ name: 'Farmacia Sader', address: 'Michael Jones 1346' }, osm), osm[0]);
+    // Dos «Sader» sin la dirección: no se adivina.
+    assert.equal(osmMatch({ name: 'Farmacia Sader', address: 'Mitre 1122' }, osm), null);
+    assert.deepEqual(osmMatch({ name: 'Farmacia Farmanort', address: 'Cambrin 668' }, osm), osm[2]);
   });
 });

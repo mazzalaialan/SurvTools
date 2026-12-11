@@ -1,10 +1,11 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { docText, xlsSheets, xlsxSheets, type Sheet } from './office.ts';
 import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './today.ts';
 
 /**
  * Farmacias de turno de ciudades que publican **el calendario del mes** sin un ciclo fijo (pendiente 22): Río Negro (turnero del Colegio,
- * 24 localidades). No conviene meterlas en la app (habría que publicar una versión por mes): el servidor baja el mes una vez por día
+ * 24 localidades) y Chubut (Trelew, Puerto Madryn, Esquel y Comodoro: XLS, XLSX y DOC del Colegio, leídos con office.ts). No conviene meterlas en la app (habría que publicar una versión por mes): el servidor baja el mes una vez por día
  * (los encargados lo corrigen sobre la marcha), ubica las direcciones con Georef y lo sirve junto con las listas «solo hoy» en
  * `/api/pharmacy/today`, con la forma de un calendario de la app (`days` con cada fecha del mes). La app lo guarda y lo usa sin conexión
  * hasta que termina el mes. Hacia fin de mes también se baja el siguiente, si ya está cargado.
@@ -12,6 +13,13 @@ import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './
  * Archivos: `<dataDir>/pharmacy-month/<fuente>-<AAAA-MM>.json` (el calendario armado) y la ubicación de cada dirección en
  * `<dataDir>/pharmacy-month/geocode.json`.
  */
+
+/** Lo que se lee de un mes: la hora del cambio de turno (si la dice), las farmacias de cada fecha y las abiertas siempre. */
+export interface MonthParsed {
+  changeHour?: number;
+  days: Record<string, DutyPharmacy[]>;
+  allDay?: DutyPharmacy[];
+}
 
 export interface MonthSource {
   id: string;
@@ -24,12 +32,14 @@ export interface MonthSource {
   /** Localidad censal de Georef (más precisa que el departamento, que puede tener varias ciudades). */
   localidad?: string;
   source: string;
-  /** La página del mes (`month` = AAAA-MM). */
-  url: (month: string) => string;
+  /** La página del mes (`month` = AAAA-MM), si se lee con `parse`. */
+  url?: (month: string) => string;
+  /** En lugar de `url` y `parse`: baja y lee el mes por su cuenta (null si todavía no está publicado). */
+  load?: (month: string, fetchImpl: typeof fetch) => Promise<MonthParsed | null>;
   /** Lo que ve la persona (el enlace de la app). */
   page: string;
   /** Lee la página del mes: la hora del cambio de turno (si la dice) y las farmacias de cada fecha. */
-  parse: (html: string, month: string) => { changeHour?: number; days: Record<string, DutyPharmacy[]> };
+  parse?: (html: string, month: string) => MonthParsed;
 }
 
 const decode = (h: string) =>
@@ -38,6 +48,7 @@ const decode = (h: string) =>
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'")
     .replace(/&amp;/g, '&');
+const UA = { 'user-agent': 'VikArg/1.0 (+https://github.com/mazzalaialan/SurvTools)' };
 const text = (h: string) => decode(h.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 /**
@@ -85,6 +96,219 @@ const rioNegro = (loc: number, id: string, city: string, center: [number, number
   parse: parseRioNegro,
 });
 
+const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fold = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+/** «SOCIAL 14» → «Social 14»; deja los romanos («XII») y las siglas cortas. */
+const titleCase = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/(^|[\s.(/-])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase())
+    .replace(/\b(De|Del|La|Las|Los|Y|El)\b/g, (w) => w.toLowerCase())
+    .replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii|Xiii|Xiv|Xv|Xvi|Xvii|Xviii|Xix|Xx|Xxi|Xxii|Xxiii|Xxiv|Xxv|Xxvi|Xxvii|Xxviii|Xxix|Xxx|Km)\b/g, (w) =>
+      w === 'Km' ? 'km' : w.toUpperCase(),
+    )
+    .replace(/^(\p{L})/u, (c) => c.toUpperCase());
+const pharmacyName = (n: string) => {
+  const t = titleCase(n.replace(/^(FARMACIAS?|FCIAS?\.?)\s+/i, '').trim());
+  return /^fcias?\b|^farmacias\b/i.test(n.trim()) ? `Farmacias ${t}` : `Farmacia ${t}`;
+};
+/** Teléfono con la característica de la ciudad si viene sin ella («4461681» → «0297 446 1681»; «154218184» → «0297 15 421 8184»). */
+const phoneWith = (area: string, t: string) => {
+  const n = t.replace(/\D/g, '');
+  const local = 10 - area.length;
+  if (n.length === local) return `0${area} ${n}`;
+  if (n.length === local + 2 && n.startsWith('15')) return `0${area} 15 ${n.slice(2)}`;
+  return n;
+};
+
+/**
+ * Separa el nombre (en mayúsculas) de la dirección (la primera palabra con minúsculas: «SER FARMA España 919», «GLOBAL GALES Av. Gales
+ * 1310»). Si todo está en mayúsculas («DEL BARRIO HOLDICH 3»), la dirección son las dos últimas palabras.
+ */
+export function splitNameAddress(s: string): { name: string; address: string } {
+  const words = s.replace(/\s+/g, ' ').trim().split(' ');
+  let i = words.findIndex((w) => /\p{Ll}/u.test(w));
+  // «SOCIAL 14 9 de julio 800», «PATAGONICAS 25 de mayo 540»: el número antes de «de» es parte de la calle.
+  if (i > 0 && /^(de|del|y)$/.test(words[i]!) && /^\d+$/.test(words[i - 1]!)) i--;
+  if (i < 0) i = words.length >= 3 && /^\d/.test(words.at(-1)!) ? words.length - 2 : words.length;
+  return { name: words.slice(0, i).join(' '), address: words.slice(i).join(' ') };
+}
+
+/**
+ * Chubut (Colegio Profesional de Farmacéuticos de la Provincia del Chubut, https://farmaceuticoschubut.com.ar/farmacias-de-turno/): una
+ * tabla con un archivo por ciudad y por mes («Diciembre 2026 – (Trelew) Farmacias de Turno», con el enlace de descarga). Los nombres de
+ * los archivos cambian cada mes: se lee la tabla una vez por pasada y se busca el del mes y la ciudad.
+ */
+const CHUBUT_PAGE = 'https://farmaceuticoschubut.com.ar/farmacias-de-turno/';
+let chubutIndex: { at: number; html: string } | null = null;
+export async function chubutFile(month: string, city: RegExp, fetchImpl: typeof fetch): Promise<Buffer | null> {
+  if (!chubutIndex || Date.now() - chubutIndex.at > 3_600_000) {
+    const res = await fetchImpl(CHUBUT_PAGE, { headers: UA, signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) throw new Error(`Chubut: HTTP ${res.status}`);
+    chubutIndex = { at: Date.now(), html: await res.text() };
+  }
+  const [y, m] = month.split('-').map(Number);
+  for (const row of chubutIndex.html.split('<tr').slice(1)) {
+    const title = fold(text(row.match(/data-label="Título">([\s\S]*?)<\/td>/)?.[1] ?? ''));
+    if (!title.startsWith(`${MONTH_NAMES[m! - 1]} ${y}`) || !city.test(title)) continue;
+    const href = row.match(/href="([^"]+\.(?:xlsx?|docx?))"/i)?.[1];
+    if (!href) continue;
+    const res = await fetchImpl(decode(href), { headers: UA, signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) throw new Error(`Chubut: ${href}: HTTP ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+  return null;
+}
+export const resetChubutIndex = () => (chubutIndex = null);
+
+const WEEKDAY = /^(lunes|martes|miercoles|jueves|viernes|sabado|domingo)$/;
+const isoDay = (month: string, d: number) => `${month}-${String(d).padStart(2, '0')}`;
+const daysIn = (month: string) => {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y!, m!, 0)).getUTCDate();
+};
+
+/** Puerto Madryn (XLS): «MARTES | 1 | SER FARMA  España 919». */
+export function parseMadryn(sheets: Sheet[], month: string): MonthParsed {
+  const days: Record<string, DutyPharmacy[]> = {};
+  for (const r of sheets[0]?.rows ?? []) {
+    const d = Number(r[1]);
+    if (!WEEKDAY.test(fold(r[0] ?? '').trim()) || !d || d > daysIn(month) || !r[2]?.trim()) continue;
+    const { name, address } = splitNameAddress(r[2]);
+    days[isoDay(month, d)] = [{ name: pharmacyName(name), address: address.replace(/^Avda\.?\s+/i, 'Av. ') }];
+  }
+  return { days };
+}
+
+/**
+ * Comodoro Rivadavia (XLS, hoja «COMODORO»): por día, tres zonas (centro, sur, norte) con «FARMACIA SARTORIO-EEUU 895-4461681»
+ * (nombre, dirección y teléfono separados por guiones; a veces el teléfono va pegado a la dirección). Arriba, «HORARIO 9:00 HS A 9:00 HS».
+ */
+export function parseComodoro(sheets: Sheet[], month: string): MonthParsed {
+  const sh = sheets.find((s) => /comodoro/i.test(s.name)) ?? sheets[0];
+  const rows = sh?.rows ?? [];
+  const hour = rows.slice(0, 3).flat().join(' ').match(/HORARIO\s*(\d{1,2})(?:[:.](\d{2}))?/i);
+  const days: Record<string, DutyPharmacy[]> = {};
+  for (const r of rows) {
+    const d = Number(r[1]);
+    if (!WEEKDAY.test(fold(r[0] ?? '').trim()) || !d || d > daysIn(month)) continue;
+    const list: DutyPharmacy[] = [];
+    for (const cell of r.slice(2)) {
+      const c = cell.replace(/\s+/g, ' ').trim();
+      if (!c) continue;
+      const parts = c.split(/\s*-\s*/).filter(Boolean);
+      const name = parts.shift()!;
+      let phone = '';
+      // «154933207 INT 211»: teléfono con interno.
+      while (parts.length && /^\d[\d ]{6,}(\s*INT\.?\s*\d+)?$/i.test(parts.at(-1)!)) phone ||= parts.pop()!.replace(/\s*INT\.?\s*(\d+)/i, ' int. $1');
+      let address = parts.join(', ');
+      const tail = address.match(/\s(\d{7,10})$/);
+      if (tail) (phone ||= tail[1]!), (address = address.slice(0, -tail[0].length));
+      const int = phone.match(/ int\. \d+$/)?.[0] ?? '';
+      list.push({
+        name: pharmacyName(name),
+        address: titleCase(address.replace(/N[°º]\s*/g, '')).replace(/\bEeuu\b/, 'EE. UU.'),
+        ...(phone ? { phone: phoneWith('297', phone.replace(int, '')) + int } : {}),
+      });
+    }
+    if (list.length) days[isoDay(month, d)] = list;
+  }
+  return { ...(hour ? { changeHour: Number(hour[1]) + Number(hour[2] ?? 0) / 60 } : {}), days };
+}
+
+/**
+ * Esquel (XLSX): grilla de calendario: una fila con los números de los días (lunes a domingo) y debajo otra con la farmacia de cada uno
+ * («FARMACIA  SOCIAL 14  9 de julio 800  2945590345»). La última semana sigue con los días del mes siguiente, que se descartan.
+ */
+export function parseEsquel(sheets: Sheet[], month: string): MonthParsed {
+  const rows = sheets[0]?.rows ?? [];
+  const days: Record<string, DutyPharmacy[]> = {};
+  let last = 0;
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const nums = rows[i]!.map((c) => (/^\d{1,2}$/.test(c.trim()) ? Number(c) : 0));
+    if (nums.filter(Boolean).length < 2) continue;
+    nums.forEach((d, j) => {
+      if (!d || d <= last - 20 || d < last) return;
+      last = d;
+      const cell = (rows[i + 1]![j] ?? '').replace(/\s+/g, ' ').trim();
+      if (!cell) return;
+      const tel = cell.match(/\s(\d{6,10})$/);
+      const body = (tel ? cell.slice(0, -tel[0].length) : cell).replace(/^FARMACIA\s+/i, '');
+      // «AUSTRAL Antartida Argentina 564 451385»: el teléfono puede venir pegado.
+      const { name, address } = splitNameAddress(body);
+      days[isoDay(month, d)] = [{ name: pharmacyName(name), address: /\p{Ll}/u.test(address) ? address : titleCase(address), ...(tel ? { phone: phoneWith('2945', tel[1]!) } : {}) }];
+    });
+    i++;
+  }
+  return { days };
+}
+
+/**
+ * Trelew (DOC del Colegio del Este del Chubut): renglones «1», «MARTES», «SADER ( MICHAEL JONES 1346)»; al final, «FARMACIAS CON ATENCION
+ * 24HS» con las abiertas siempre.
+ */
+export function parseTrelew(doc: string, month: string): MonthParsed {
+  const lines = doc
+    .split('\n')
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  const entry = (l: string): DutyPharmacy | null => {
+    const m = l.match(/^(.*?)\s*\(\s*([\s\S]*?)\s*\)?$/);
+    if (!m || !m[1]) return null;
+    return { name: pharmacyName(m[1]), address: titleCase(m[2]!).replace(/\bEsq\b\.?/, 'esq.') };
+  };
+  const days: Record<string, DutyPharmacy[]> = {};
+  const allDay: DutyPharmacy[] = [];
+  let i24 = lines.findIndex((l) => /ATENCION 24/i.test(fold(l).toUpperCase()));
+  if (i24 < 0) i24 = lines.length;
+  for (let i = 0; i + 2 < i24; i++) {
+    const d = Number(lines[i]);
+    if (!/^\d{1,2}$/.test(lines[i]!) || !WEEKDAY.test(fold(lines[i + 1]!)) || d > daysIn(month)) continue;
+    const e = entry(lines[i + 2]!);
+    if (e) days[isoDay(month, d)] = [e];
+    i += 2;
+  }
+  // Las de 24 horas: una por renglón; un paréntesis puede seguir en el renglón siguiente.
+  const rest = lines.slice(i24 + 1).join(' ').match(/[^()]+\([^)]*\)/g) ?? [];
+  for (const r of rest) {
+    const e = entry(r.trim());
+    if (e) allDay.push(e);
+  }
+  return { days, allDay };
+}
+
+const CH = 'Colegio Profesional de Farmacéuticos de la Provincia del Chubut';
+const chubut = (
+  id: string,
+  city: string,
+  re: RegExp,
+  center: [number, number],
+  radiusKm: number,
+  department: string,
+  localidad: string,
+  read: (buf: Buffer, month: string) => MonthParsed,
+): MonthSource => ({
+  id: `chubut-${id}`,
+  city,
+  center: { lat: center[0], lon: center[1] },
+  radiusKm,
+  province: 'Chubut',
+  department,
+  localidad,
+  source: CH,
+  page: CHUBUT_PAGE,
+  load: async (month, fetchImpl) => {
+    const buf = await chubutFile(month, re, fetchImpl);
+    return buf ? read(buf, month) : null;
+  },
+});
+/** Office sin LibreOffice: XLS y DOC son CFB; XLSX, zip (office.ts). */
+const sheetsOf = (buf: Buffer) => (buf[0] === 0x50 ? xlsxSheets(buf) : xlsSheets(buf));
+
 /** Las 24 localidades del turnero (código `loc`, localidad censal de Georef). Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A4. */
 export const MONTH_SOURCES: MonthSource[] = [
   rioNegro(1, 'allen', 'Allen', [-38.9795, -67.828], 3, 'General Roca', '62042010'),
@@ -111,12 +335,18 @@ export const MONTH_SOURCES: MonthSource[] = [
   rioNegro(44, 'valcheta', 'Valcheta', [-40.6766, -66.1671], 2, 'Valcheta', '62084060'),
   rioNegro(45, 'viedma', 'Viedma', [-40.8083, -62.9947], 5, 'Adolfo Alsina', '62007090'),
   rioNegro(48, 'villa-regina', 'Villa Regina', [-39.1016, -67.0795], 3, 'General Roca', '62042560'),
+  // Chubut: Rawson y Rada Tilly tienen ciclo fijo y van en la app (tools/pharmacy-duty); estas, sin ciclo (§A3). Comodoro dice el horario
+  // en la planilla (9 a 9); Trelew, Madryn y Esquel no lo dicen: se toma el mismo, y la app pide confirmar por teléfono.
+  chubut('trelew', 'Trelew', /\(trelew\)/, [-43.2531, -65.3095], 5, 'Rawson', '26077040', (b, m) => ({ changeHour: 9, ...parseTrelew(docText(b), m) })),
+  chubut('puerto-madryn', 'Puerto Madryn', /\((pto\.?|puerto) madryn\)/, [-42.7673, -65.0366], 6, 'Biedma', '26007020', (b, m) => ({ changeHour: 9, ...parseMadryn(sheetsOf(b), m) })),
+  chubut('esquel', 'Esquel', /\(esquel\)/, [-42.9133, -71.3185], 4, 'Futaleufú', '26035030', (b, m) => ({ changeHour: 9, ...parseEsquel(sheetsOf(b), m) })),
+  chubut('comodoro', 'Comodoro Rivadavia', /\(comodoro/, [-45.8606, -67.4966], 12, 'Escalante', '26021030', (b, m) => ({ changeHour: 9, ...parseComodoro(sheetsOf(b), m) })),
 ];
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 /** El calendario del mes con la forma de la app: un turno por cada conjunto distinto de farmacias y `days` con el de cada fecha. */
-export function monthScheme(s: MonthSource, month: string, changeHour: number, days: Record<string, DutyPharmacy[]>, fetchedAt: string) {
+export function monthScheme(s: MonthSource, month: string, changeHour: number, days: Record<string, DutyPharmacy[]>, fetchedAt: string, allDay: DutyPharmacy[] = []) {
   const dates = Object.keys(days).sort();
   const turns: DutyPharmacy[][] = [];
   const index = new Map<string, number>();
@@ -143,10 +373,36 @@ export function monthScheme(s: MonthSource, month: string, changeHour: number, d
     fetchedAt,
     days: byDate,
     turns,
-    allDay: [] as DutyPharmacy[],
+    allDay,
   };
 }
 export type MonthScheme = ReturnType<typeof monthScheme>;
+
+/** Las farmacias de OpenStreetMap cerca de un punto (el índice local del servidor, osm/around.ts). */
+export type OsmPharmacies = (lat: number, lon: number, radiusM: number) => { lat: number; lon: number; tags: Record<string, string> }[];
+
+const STOP = new Set(['farmacia', 'farmacias', 'fcia', 'scs', 'srl', 'del', 'las', 'los', 'de', 'la', 'el']);
+/**
+ * Cuando Georef no tiene la numeración de la ciudad (Trelew, Comodoro): la farmacia de OpenStreetMap con la misma calle y número
+ * (`addr:street`, `addr:housenumber`) o, si no, la única de la zona cuyo nombre tiene todas las palabras distintivas del de la planilla.
+ */
+export function osmMatch(p: DutyPharmacy, osm: { lat: number; lon: number; tags: Record<string, string> }[]): { lat: number; lon: number } | null {
+  const a = fold(p.address).match(/^(.*?)\s+(\d+)\b/);
+  if (a) {
+    const street = a[1]!.split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)).at(-1);
+    const hits = osm.filter((o) => o.tags['addr:housenumber'] === a[2] && street && fold(o.tags['addr:street'] ?? '').includes(street));
+    if (hits.length === 1) return hits[0]!;
+  }
+  const words = fold(p.name)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => (w.length > 2 || /^(\d+|[ivx]+)$/.test(w)) && !STOP.has(w));
+  if (!words.length) return null;
+  const hits = osm.filter((o) => {
+    const n = fold(o.tags.name ?? '').split(/[^a-z0-9]+/);
+    return words.every((w) => n.includes(w));
+  });
+  return hits.length === 1 ? hits[0]! : null;
+}
 
 const monthDir = (dir: string) => join(dir, 'pharmacy-month');
 const monthFile = (dir: string, id: string, month: string) => join(monthDir(dir), `${id}-${month}.json`);
@@ -177,6 +433,7 @@ export async function collectMonths(
   fetchImpl: typeof fetch = fetch,
   geocode: GeocodeFn = georefGeocode,
   sources: MonthSource[] = MONTH_SOURCES,
+  osmPharmacies?: OsmPharmacies,
 ): Promise<{ saved: string[]; failed: { id: string; error: string }[] }> {
   const out = { saved: [] as string[], failed: [] as { id: string; error: string }[] };
   mkdirSync(monthDir(dir), { recursive: true });
@@ -198,13 +455,17 @@ export async function collectMonths(
         // No estaba.
       }
       try {
-        const res = await fetchImpl(s.url(month), { headers: { 'user-agent': 'VikArg/1.0 (+https://github.com/mazzalaialan/SurvTools)' }, signal: AbortSignal.timeout(60_000) });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const parsed = s.parse(await res.text(), month);
+        let parsed: MonthParsed | null;
+        if (s.load) parsed = await s.load(month, fetchImpl);
+        else {
+          const res = await fetchImpl(s.url!(month), { headers: UA, signal: AbortSignal.timeout(60_000) });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          parsed = s.parse!(await res.text(), month);
+        }
         // Un mes que todavía no cargaron (o casi vacío: enero trae solo el 1.º a fin de diciembre) no se guarda.
-        if (Object.keys(parsed.days).length < 7) continue;
+        if (!parsed || Object.keys(parsed.days).length < 7) continue;
         const key = (p: DutyPharmacy) => `${s.id}|${p.address}`;
-        const all = Object.values(parsed.days).flat();
+        const all = [...Object.values(parsed.days).flat(), ...(parsed.allDay ?? [])];
         const missing = [...new Map(all.filter((p) => p.lat == null && p.address && !(key(p) in cache)).map((p) => [key(p), p])).values()];
         if (missing.length) {
           try {
@@ -214,15 +475,17 @@ export async function collectMonths(
             // Georef caído: se arma sin ubicar y se reintenta mañana.
           }
         }
+        // Lo que Georef no ubicó, con OpenStreetMap (sin guardarlo en la caché: OSM se actualiza).
+        const osm = osmPharmacies ? osmPharmacies(s.center.lat, s.center.lon, (s.radiusKm + 2) * 1000) : [];
         const place = (p: DutyPharmacy): DutyPharmacy => {
-          const g = p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : cache[key(p)];
+          const g = p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : (cache[key(p)] ?? (osm.length ? osmMatch(p, osm) : null));
           const { lat: _lat, lon: _lon, ...rest } = p;
           const base = rest.address ? rest : { ...rest, address: s.city };
           if (!g || distKm(g, s.center) > s.radiusKm + 3) return base;
           return { ...base, lat: Number(g.lat.toFixed(5)), lon: Number(g.lon.toFixed(5)) };
         };
         const days = Object.fromEntries(Object.entries(parsed.days).map(([d, list]) => [d, list.map(place)]));
-        writeFileSync(monthFile(dir, s.id, month), JSON.stringify(monthScheme(s, month, parsed.changeHour ?? 8, days, now.toISOString())));
+        writeFileSync(monthFile(dir, s.id, month), JSON.stringify(monthScheme(s, month, parsed.changeHour ?? 8, days, now.toISOString(), (parsed.allDay ?? []).map(place))));
         out.saved.push(`${s.id}-${month}`);
       } catch (e) {
         out.failed.push({ id: `${s.id}-${month}`, error: e instanceof Error ? e.message : String(e) });
