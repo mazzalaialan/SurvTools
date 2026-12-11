@@ -5,13 +5,13 @@
 ## RELEVO (2026-12-11, 0.168.0)
 
 - **Última publicada: 0.168.0** (`e8912c4f`, 2026-12-11; servidor desplegado y healthy con Tesseract/poppler/qpdf, APK en la release): calendarios del mes en el servidor con OCR (Ushuaia, La Plata, Zárate, Lima, Santa Fe, Santo Tomé, Formosa) y sin OCR (Santa Rosa, General Pico); vigilancia por correo (`pharmacy/watch.ts`); farmacias de 24 h en Buscar cercanos y el mapa. En producción armó 9 meses sin fallas; `moreno` sigue con HTTP 500. Aviso de actualización sin mandar (faltan los textos es/en).
-- **Sin publicar (2026-12-11; desplegar servidor y APK):** «Avisos recibidos» (`8d2fc971`, `pushLog.ts`, migración 18 probada con copia de producción): tocar el aviso de la APK abre la lista. Falta e2e y verlo en el Motorola.
-- **Punto 30, avisos cifrados de la APK (sin publicar):** etapa 1, servidor (`7fdc8a07`): `POST /api/devices/:id/key` da la clave AES-256 (sigue al renovar el token), y a quien la tiene le va FCM de solo datos `{ v, iv, ct }` con título, texto, pantalla, etiqueta y vibración de `pushNotice` (`format.ts`, compartido: el Dockerfile lo copia). Sigue la etapa 2 (servicio nativo que descifra y pide la clave) y la 3 (Motorola con la app cerrada).
+- **Sin publicar (desplegar servidor y APK):** «Avisos recibidos» (`8d2fc971`, migración 18 probada con copia de producción). Falta e2e y verlo en el Motorola.
+- **Punto 30, avisos cifrados de la APK (sin publicar):** servidor (`7fdc8a07`): `POST /api/devices/:id/key` da la clave AES-256 y a quien la tiene le va FCM de solo datos `{ v, iv, ct }` con el texto de `pushNotice` (`format.ts` compartido; el Dockerfile lo copia). Android (`abd2d3ad`): `PushCipherService` descifra y muestra; sin clave, el genérico. Falta la etapa 3: probar en el Motorola con la app cerrada (necesita el servidor nuevo).
 - **Verificar el 12/12:** que corra la vigilancia de farmacias por correo y la advertencia de pesca de `dgbyf.gob.ar`.
 - **Farmacias, siguiente:** interior de Formosa (14 localidades, celdas de varios renglones); Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027); La Mendieta (Jujuy) sin farmacias en la fuente.
-- **Farmacias en espera:** Morón, Colegio provincial y Merlo (`pedidos-farmacias.md` §7 a §9); sin enviar: Lanús, Córdoba y 8 provincias (§10 a §12, `pedidos-farmacias-*.json`); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
+- **Farmacias en espera:** Morón, Colegio provincial y Merlo (`pedidos-farmacias.md` §7 a §9); sin enviar: Lanús, Córdoba y 8 provincias (§10 a §12); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
-- **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05: se sirve lo del 26/11 y vuelve sola (`FUENTES-DE-DATOS.md`).
+- **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05 (vuelve sola).
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` (no tiene que haber archivos sin seguimiento).
 
