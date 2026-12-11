@@ -2,6 +2,10 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+## Banda de pulso JetBlack: probada (sacado de PENDIENTES el 2026-12-11, punto 1)
+
+El dueño la usó en la caminata del martes 2026-12-08 con la APK y el pulso se guardó bien con la app cerrada. Lo que costó fue que la banda arrancara: la app de VikArg no la encontraba hasta que el dueño abrió la app original de la banda; después la cerró y VikArg la tomó sin problemas. Sin analizar todavía si la banda necesita que su app la «despierte» o si a nuestra búsqueda le falta algo (`training/heart/band.ts`).
+
 ## Avisos de la APK cifrados (decisión del dueño, 2026-12-11)
 
 **Hecho y probado en el Motorola el 2026-12-11** (sacado de PENDIENTES, punto 30). Servidor desplegado en producción (`5735aaf7`, sin versión nueva). Cómo quedó:
