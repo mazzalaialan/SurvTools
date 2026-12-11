@@ -11,8 +11,8 @@ RUN npm run build
 
 # ---------- 2. Servidor ----------
 FROM node:26-alpine
-# OCR de los carteles de farmacias de turno que se publican como imagen (server/src/pharmacy/ocr.ts): Tesseract en español y pdftoppm.
-RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-spa poppler-utils
+# OCR de los carteles de farmacias de turno que se publican como imagen (server/src/pharmacy/ocr.ts): Tesseract en español, pdftoppm y qpdf (endereza los escaneos de costado).
+RUN apk add --no-cache tesseract-ocr tesseract-ocr-data-spa poppler-utils qpdf
 WORKDIR /srv
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund

@@ -1,0 +1,25 @@
+{
+ "_fuente": "Directorio de farmacias de Ushuaia (nombre como en la grilla → «DIRECCIÓN Te: teléfono») del turnero de diciembre de 2026 del Colegio de Farmacéuticos de Tierra del Fuego (transcripciones/ushuaia-2026-12.json). El servidor lo reemplaza por el del último mes con texto (pharmacy-month/ushuaia-directorio.json). Sin licencia declarada: se usa con crédito.",
+ "directory": {
+  "ACIGAMI": "FACUNDO QUIROGA 1668 Te: 2901 449416",
+  "ALEM": "LEANDRO ALEM 2654 Te: 425045",
+  "ANDINA": "SAN MARTIN 638 Te: 423431",
+  "AUSTRAL": "PIONEROS FUEGUINOS 4631 Te: 433101",
+  "BAHIA": "SAN MARTIN 1533 Te: 436262",
+  "DEL SOLIER GSM": "TRANSPORTE PATAGONIA 92 Te: 2901-657811",
+  "ECONOFARMA": "LEANDRO ALEM Nº 1407 Te: 2901-488722",
+  "FARMAMET": "12 DE OCTUBRE 1298 Te: 15557200",
+  "FARMATOTAL": "AVDA MAGALLANES 856 Te: 2901-484509",
+  "LA BANCARIA": "MAIPÚ 333 Te: 434004",
+  "SALK LUGONES": "LEOPOLDO LUGONES 1893 Te: 422797",
+  "SALK Suc. CENTRO": "SAN MARTIN 931 Te: 424090",
+  "SALK Suc. JAINEN": "JAINEN Nº 162 Te: 432268",
+  "SAN FRANCISCO": "GOBERNADOR PAZ 1095 Te: 422449",
+  "SAN MARTIN (Andorra)": "SOLDADO AGUIRRE 2496 Te: 2901-542420",
+  "SAN MARTIN (centro)": "SAN MARTIN 1241 Te: 2901-514398",
+  "SAN MARTIN (Kuanip)": "KUANIP 1366 Te: 2901-514774",
+  "SAN SALVADOR": "HIPOLITO IRIGOYEN 493 Te: 2901-459495",
+  "USHUAIA": "POLIDORO SEGERS 192 Te: 431053",
+  "USHUAIA DEL PIPO": "DE LA ESTANCIA 2496 Te: 2901-413121"
+ }
+}

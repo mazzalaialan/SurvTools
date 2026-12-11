@@ -6,6 +6,7 @@ import { dutyDateAt, georefGeocode, type DutyPharmacy, type GeocodeFn } from './
 import { ocrAvailable } from './ocr.ts';
 import { loadZarate } from './zarate.ts';
 import { loadSantaFe } from './santaFe.ts';
+import { ocrUshuaia } from './ushuaiaOcr.ts';
 import { LA_PLATA_PDF, laPlataKnown, laPlataMonth, parseLaPlataPdf, type LpItem } from './laPlata.ts';
 
 /**
@@ -604,21 +605,61 @@ export async function loadLaPlata(month: string, fetchImpl: typeof fetch, dir: s
 
 const USHUAIA_PAGE = 'https://colfartdf.wordpress.com/turneros/';
 /** El PDF del mes de la página de turneros (el nombre cambia: «enero-2027_.pdf», «turnero-diciembre-.pdf»; no las «suplencias»). */
-export async function loadUshuaia(month: string, fetchImpl: typeof fetch): Promise<MonthParsed | null> {
+/** El directorio de un PDF de Ushuaia con texto: nombre (como en la grilla) → «DIRECCIÓN Te: teléfono». */
+export function ushuaiaDirectory(items: PdfItem[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const t of items.filter((i) => /\bTe:/.test(i.str))) {
+    const name = items.filter((i) => i.y === t.y && i.x < t.x).sort((a, b) => b.x - a.x)[0];
+    if (name) out[name.str.replace(/\s+/g, ' ').trim()] = t.str;
+  }
+  return out;
+}
+const ushuaiaDirFile = (dir: string) => join(monthDir(dir), 'ushuaia-directorio.json');
+function savedUshuaiaDirectory(dir?: string): Record<string, string> {
+  for (const f of [dir ? ushuaiaDirFile(dir) : '', new URL('./data/ushuaia-directorio.json', import.meta.url)]) {
+    if (!f) continue;
+    try {
+      const d = (JSON.parse(readFileSync(f, 'utf8')) as { directory?: Record<string, string> }).directory;
+      if (d && Object.keys(d).length) return d;
+    } catch {
+      // Sigue con el siguiente.
+    }
+  }
+  return {};
+}
+
+export async function loadUshuaia(month: string, fetchImpl: typeof fetch, dir?: string, ocr = ocrUshuaia): Promise<MonthParsed | null> {
   const res = await fetchImpl(USHUAIA_PAGE, { headers: UA, signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const [, m] = month.split('-').map(Number);
   const links = [...new Set([...(await res.text()).matchAll(/href="([^"]+\.pdf)"/g)].map((x) => x[1]!))].filter(
     (u) => fold(u).includes(MONTH_NAMES[m! - 1]!) && !/suplencia/i.test(u) && !/rio-grande/i.test(u),
   );
+  const scans: Uint8Array[] = [];
   for (const u of links) {
     const r = await fetchImpl(u, { headers: UA, signal: AbortSignal.timeout(60_000) });
     if (!r.ok) continue;
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const items = await pdfItems(bytes.slice());
     // Si es del mismo mes de otro año, el título no coincide y da null.
-    const parsed = parseUshuaia(await pdfItems(new Uint8Array(await r.arrayBuffer())), month);
-    if (parsed) return parsed;
+    const parsed = parseUshuaia(items, month);
+    if (parsed) {
+      // El directorio de este mes queda para los meses escaneados.
+      if (dir) {
+        mkdirSync(monthDir(dir), { recursive: true });
+        writeFileSync(ushuaiaDirFile(dir), JSON.stringify({ month, directory: ushuaiaDirectory(items) }));
+      }
+      return parsed;
+    }
+    if (items.length < 5) scans.push(bytes);
   }
-  // El PDF del mes es una imagen (diciembre de 2026): la transcripción del escaneo, si la hay.
+  // El PDF del mes es una imagen (diciembre de 2026): OCR del escaneo (ushuaiaOcr.ts) y, si no se pudo, la transcripción a mano.
+  const directory = savedUshuaiaDirectory(dir);
+  if (scans.length && Object.keys(directory).length && (ocr !== ocrUshuaia || (await ocrAvailable())))
+    for (const scan of scans) {
+      const days = await ocr(scan, month, Object.keys(directory));
+      if (days) return ushuaiaFromTranscription({ month, days, directory }, month);
+    }
   return ushuaiaTranscription(month);
 }
 
@@ -768,7 +809,7 @@ export const MONTH_SOURCES: MonthSource[] = [
     localidad: '94015020',
     source: 'Colegio de Farmacéuticos de Tierra del Fuego',
     page: USHUAIA_PAGE,
-    load: (month, fetchImpl) => loadUshuaia(month, fetchImpl),
+    load: (month, fetchImpl, ctx) => loadUshuaia(month, fetchImpl, ctx.dir),
   },
   {
     id: 'la-plata',

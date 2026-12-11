@@ -58,10 +58,46 @@ export async function ocrLines(png: string, psm = 6): Promise<string[]> {
     .filter(Boolean);
 }
 
+/** Una palabra leída con su caja, en píxeles de la imagen (`tsv` de Tesseract). */
+export interface OcrWord {
+  text: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Las palabras que lee Tesseract en un PNG, con su posición. */
+export async function ocrWords(png: string, psm = 4): Promise<OcrWord[]> {
+  const image = process.env.VIKARG_OCR_IMAGE;
+  const args = ['-', '-l', 'spa', '--psm', String(psm), 'tsv'];
+  const { stdout } = image
+    ? await run('docker', ['run', '--rm', '--network', 'none', '-v', `${dirname(png)}:/w:ro`, '--entrypoint', 'tesseract', image, `/w/${basename(png)}`, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+    : await run('tesseract', [png, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  return stdout
+    .split('\n')
+    .slice(1)
+    .map((l) => l.split('\t'))
+    .filter((c) => c.length >= 12 && c[11]!.trim() && Number(c[10]) > 0)
+    .map((c) => ({ text: c[11]!.trim(), x: Number(c[6]), y: Number(c[7]), w: Number(c[8]), h: Number(c[9]) }));
+}
+
+/** El PDF girado `degrees` (90, 180, 270) con qpdf, para los escaneos de costado. qpdf avisa con código 3 cuando el PDF tiene detalles: sirve igual. */
+export async function rotatePdf(pdf: string, degrees: number, dir: string): Promise<string> {
+  const out = join(dir, `rot${degrees}.pdf`);
+  try {
+    await run('qpdf', [pdf, `--rotate=+${degrees}`, out]);
+  } catch (e) {
+    if ((e as { code?: number }).code !== 3) throw e;
+  }
+  return out;
+}
+
 /** ¿Están Tesseract y pdftoppm? (Sin ellos, las fuentes con OCR no se arman y la app sigue con el calendario que trae.) */
 export async function ocrAvailable(): Promise<boolean> {
   try {
     await run('pdftoppm', ['-v']);
+    await run('qpdf', ['--version']);
     if (process.env.VIKARG_OCR_IMAGE) return true;
     await run('tesseract', ['--version']);
     return true;

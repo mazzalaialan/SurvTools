@@ -3,8 +3,23 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dateDays, lev } from '../src/pharmacy/ocr.ts';
 import { afficheDays, afficheLine, afficheUrl, knownAffiche, loadSantaFe, parseAfficheLines } from '../src/pharmacy/santaFe.ts';
+import { matchCell, ushuaiaGrid } from '../src/pharmacy/ushuaiaOcr.ts';
+import { loadUshuaia } from '../src/pharmacy/month.ts';
 import { loadZarate, matchName, parseZarateCard, parseZarateDirectory, pickAddress } from '../src/pharmacy/zarate.ts';
 
+/** Un PDF de una página sin texto, como un escaneo. */
+const blankPdf = () => {
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 1000] >>'];
+  let body = '%PDF-1.4\n';
+  const offs: number[] = [];
+  objs.forEach((o, i) => {
+    offs.push(body.length);
+    body += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = body.length;
+  body += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(body);
+};
 const fx = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url));
 // Lo que leyó Tesseract en los carteles de diciembre de 2026 (las pruebas no necesitan Tesseract).
 const CARDS = JSON.parse(fx('colfarmazarate-cards-2026-12.json').toString('utf8')) as Record<'zarate' | 'lima', { day: number; weekday: number; pharmacies: { name: string; address: string }[] }[]>;
@@ -84,5 +99,34 @@ describe('farmacias de turno: carteles en imagen (OCR)', () => {
     const added = afficheDays(turns.map((t, i) => (i === 0 ? { ...t, lines: [...t.lines, 'Nuevita ........ San Martín 1234 452 1111'] } : t)), 'santa-fe', known).added;
     assert.deepEqual(added, ['Nuevita (San Martín 1234)']);
     assert.equal(afficheLine('Banchio ..... Irigoyen Freyre 2200 452 2268', known).name, 'Banchio');
+  });
+  it('Ushuaia escaneado: la grilla sale de los días de la semana y los números; cada casilla se empareja con el directorio', async () => {
+    const words = (JSON.parse(fx('colfartdf-ushuaia-2026-12.words.json').toString('utf8')).words as [string, number, number, number, number][]).map(([text, x, y, w, h]) => ({ text, x, y, w, h }));
+    const grid = ushuaiaGrid(words, 31, 2784)!;
+    assert.equal(grid.size, 31);
+    // El 1.º es martes y el 6, domingo (otra fila, primera columna).
+    assert.ok(grid.get(1)![0] > grid.get(6)![0] && grid.get(6)![1] > grid.get(1)![1]);
+    const names = ['AUSTRAL', 'ANDINA', 'SAN MARTIN (Kuanip)', 'SAN MARTIN (Andorra)', 'SAN MARTIN (centro)', 'SALK Suc. JAINEN', 'SALK LUGONES', 'USHUAIA', 'USHUAIA DEL PIPO'];
+    assert.deepEqual(matchCell('AUSTRAL ANDINA', names).names, ['AUSTRAL', 'ANDINA']);
+    assert.deepEqual(matchCell('SAN MARTÍN (Kuanip)', names).names, ['SAN MARTIN (Kuanip)']);
+    assert.deepEqual(matchCell('SAN MARTIN\n(Centro)', names).names, ['SAN MARTIN (centro)']);
+    assert.deepEqual(matchCell('USHUAIA DEL PlPO', names).names, ['USHUAIA DEL PIPO']);
+    assert.deepEqual(matchCell('SALK Suc. JAINÉN', names).names, ['SALK Suc. JAINEN']);
+    assert.match(matchCell('FARMACIA NUEVA', names).rest, /[a-z]{4,}/);
+    // En loadUshuaia: un PDF sin texto (un escaneo) pasa al OCR con el directorio y arma el mes con direcciones y teléfonos.
+    const page = '<a href="https://colfartdf.wordpress.com/wp-content/uploads/2026/11/turnero-diciembre-.pdf">x</a>';
+    const fetchImpl = (async (u: string) => (u.endsWith('.pdf') ? new Response(blankPdf()) : new Response(page))) as unknown as typeof fetch;
+    let asked: string[] = [];
+    const r = (await loadUshuaia('2026-12', fetchImpl, undefined, async (_pdf, month, dirNames) => {
+      asked = dirNames;
+      return month === '2026-12' ? { '1': ['ECONOFARMA'], '4': ['AUSTRAL', 'ANDINA'] } : null;
+    }))!;
+    assert.ok(asked.includes('SAN MARTIN (Kuanip)'));
+    assert.deepEqual(Object.keys(r.days), ['2026-12-01', '2026-12-04']);
+    assert.deepEqual(r.days['2026-12-04']!.map((p) => p.address), ['Pioneros Fueguinos 4631', 'San Martin 638']);
+    assert.equal(r.days['2026-12-01']![0]!.phone, '2901488722');
+    // Si el OCR no puede, queda la transcripción a mano del mes (diciembre de 2026 la tiene).
+    const t = (await loadUshuaia('2026-12', fetchImpl, undefined, async () => null))!;
+    assert.equal(Object.keys(t.days).length, 31);
   });
 });
