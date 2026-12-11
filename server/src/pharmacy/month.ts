@@ -7,6 +7,7 @@ import { ocrAvailable } from './ocr.ts';
 import { loadZarate } from './zarate.ts';
 import { loadSantaFe } from './santaFe.ts';
 import { FORMOSA_PAGE, loadFormosa } from './formosa.ts';
+import { LA_PAMPA_PAGE, loadLaPampa, type LaPampaTown } from './laPampa.ts';
 import { ocrUshuaia } from './ushuaiaOcr.ts';
 import { LA_PLATA_PDF, laPlataKnown, laPlataMonth, parseLaPlataPdf, type LpItem } from './laPlata.ts';
 
@@ -935,6 +936,26 @@ export const MONTH_SOURCES: MonthSource[] = [
       return loadFormosa(month, fetchImpl);
     },
   },
+  // La Pampa (Colegio de Farmacéuticos de La Pampa): un PDF con texto por mes y por ciudad, grupos con letra (laPampa.ts).
+  ...(
+    [
+      ['santa-rosa-lp', 'santa-rosa', 'Santa Rosa', { lat: -36.6204, lon: -64.2906 }, 8, 'Capital', '42021020'],
+      ['general-pico', 'general-pico', 'General Pico', { lat: -35.6588, lon: -63.757 }, 6, 'Maracó', '42105030'],
+    ] as const
+  ).map(
+    ([id, town, city, center, radiusKm, department, localidad]): MonthSource => ({
+      id,
+      city,
+      center,
+      radiusKm,
+      province: 'La Pampa',
+      department,
+      localidad,
+      source: 'Colegio de Farmacéuticos de La Pampa',
+      page: LA_PAMPA_PAGE,
+      load: (month, fetchImpl) => loadLaPampa(town as LaPampaTown, month, fetchImpl),
+    }),
+  ),
 ];
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
