@@ -20,6 +20,8 @@ export interface DutySource {
   url: string;
   /** Hora local en que cambia el turno (8,5 = 8:30); se consulta una hora después, para que el sitio ya lo haya actualizado. */
   changeHour: number;
+  /** Hora local desde la que se consulta, si el sitio actualiza tarde la lista (Neuquén, a media mañana). */
+  fetchAfter?: number;
   /** Para los que piden la fecha (POST); recibe la fecha del turno. */
   body?: (date: string) => string;
 }
@@ -75,6 +77,11 @@ export const JUJUY_TOWNS: { id: string; form: string; city: string; center: { la
 export const JUJUY_PAGE = 'https://turnosjujuy.com.ar/';
 
 DUTY_SOURCES.push(
+  // Neuquén capital (Municipalidad): la lista del día con su fecha; la cambian a media mañana. Su robots.txt cierra el sitio solo a bots de
+  // IA nombrados uno por uno (este pedido no es uno de ellos). Investigación: farmacias-relevamiento-provincias-2026-12-11.md §B2.
+  { id: 'neuquen', name: 'Municipalidad de Neuquén', url: 'https://www.neuquencapital.gov.ar/farmacias-de-la-ciudad/', changeHour: 8, fetchAfter: 12 },
+  // Gualeguaychú (Municipalidad, con la lista del Círculo Farmacéutico): «Hoy» y «Mañana», de 8 a 8, sin fecha (§B4).
+  { id: 'gualeguaychu', name: 'Municipalidad de Gualeguaychú (Círculo Farmacéutico Gualeguaychú)', url: 'https://gualeguaychu.gov.ar/farmaciasdeturno', changeHour: 8, fetchAfter: 12 },
   ...JUJUY_TOWNS.map((t) => ({
     id: `jujuy-${t.id}`,
     name: `Colegio Farmacéutico de Jujuy (${t.city})`,
@@ -91,11 +98,11 @@ const LAST_HOUR = 22;
 const MIN_BYTES = 200;
 
 /** La fecha del turno vigente a esa hora y si ya pasó una hora del cambio (para consultar). */
-export function dutyDay(now: Date, changeHour: number): { day: string; ready: boolean } {
+export function dutyDay(now: Date, changeHour: number, fetchAfter = 0): { day: string; ready: boolean } {
   const { day, hour } = localParts(now, TIME_ZONE);
   const minutes = Number(new Intl.DateTimeFormat('en', { timeZone: TIME_ZONE, minute: '2-digit' }).format(now));
   const h = hour + minutes / 60;
-  return { day, ready: h >= changeHour + 1 && h < LAST_HOUR };
+  return { day, ready: h >= Math.max(changeHour + 1, fetchAfter) && h < LAST_HOUR };
 }
 
 export const historyPath = (dir: string, source: string, day: string) => join(dir, 'pharmacy-history', source, `${day}.html.gz`);
@@ -118,7 +125,7 @@ export async function collectDutyHistory(
 ): Promise<HistoryResult> {
   const result: HistoryResult = { saved: [], failed: [] };
   for (const s of sources) {
-    const { day, ready } = dutyDay(now, s.changeHour);
+    const { day, ready } = dutyDay(now, s.changeHour, s.fetchAfter);
     const file = historyPath(dir, s.id, day);
     if (!ready || existsSync(file)) continue;
     const last = attempts.get(s.id);

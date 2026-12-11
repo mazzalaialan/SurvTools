@@ -16,6 +16,9 @@ describe('histórico de farmacias de turno', () => {
     assert.deepEqual(dutyDay(new Date('2026-12-10T11:00:00Z'), 8.5), { day: '2026-12-10', ready: false }); // 8:00
     assert.deepEqual(dutyDay(new Date('2026-12-10T12:31:00Z'), 8.5), { day: '2026-12-10', ready: true }); // 9:31
     assert.deepEqual(dutyDay(new Date('2026-12-11T01:30:00Z'), 8.5), { day: '2026-12-10', ready: false }); // 22:30
+    // Neuquén actualiza a media mañana: se consulta desde las 12.
+    assert.deepEqual(dutyDay(new Date('2026-12-10T12:31:00Z'), 8, 12), { day: '2026-12-10', ready: false }); // 9:31
+    assert.deepEqual(dutyDay(new Date('2026-12-10T15:01:00Z'), 8, 12), { day: '2026-12-10', ready: true }); // 12:01
   });
 
   it('guarda la página una vez por día, comprimida, y con fecha el POST que la pide', async () => {

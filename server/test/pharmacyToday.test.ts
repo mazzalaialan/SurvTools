@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { historyPath } from '../src/pharmacy/history.ts';
-import { currentToday, dutyDateAt, parseBerazategui, parseJujuy, parseLaPlata, parseMarDelPlata, prepareToday, TODAY_SOURCES, type GeocodeFn } from '../src/pharmacy/today.ts';
+import { currentToday, dutyDateAt, parseBerazategui, parseGualeguaychu, parseJujuy, parseNeuquen, parseLaPlata, parseMarDelPlata, prepareToday, TODAY_SOURCES, type GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Páginas reales bajadas el 2026-12-10 a la noche (Mar del Plata ya mostraba el turno del 11).
 const fixture = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
@@ -63,6 +63,20 @@ describe('farmacias de turno «solo hoy»', () => {
     assert.equal(s.source, 'Colegio Farmacéutico de Jujuy');
   });
 
+  it('Neuquén (con la fecha) y Gualeguaychú (el bloque «Hoy», con la característica)', () => {
+    const nq = parseNeuquen(fixture('neuquencapital-farmacias-2026-12-11.sample.html'));
+    assert.equal(nq.date, '2026-12-10');
+    assert.deepEqual(nq.pharmacies, [
+      { name: 'Farmacia Monserratte', address: 'Avenida Pérez Novella 4792', phone: '299155475569' },
+      { name: 'Farmacia Neuquen', address: 'Sarmiento 160', phone: '0299-4422027' },
+    ]);
+    const gu = parseGualeguaychu(fixture('gualeguaychu-farmacias-2026-12-11.sample.html'));
+    assert.deepEqual(gu.pharmacies, [
+      { name: 'Farmacia Sabín', address: 'Urquiza 1205', phone: '03446 425759' },
+      { name: 'Farmacia Catedral', address: 'Urquiza 511', phone: '03446 423030' },
+    ]);
+  });
+
   it('antes del cambio de turno sigue el día anterior', () => {
     assert.equal(dutyDateAt(new Date('2026-12-11T11:00:00Z'), 8.5), '2026-12-10'); // 8:00
     assert.equal(dutyDateAt(new Date('2026-12-11T11:31:00Z'), 8.5), '2026-12-11'); // 8:31
@@ -100,6 +114,6 @@ describe('farmacias de turno «solo hoy»', () => {
     assert.equal(asked.length, 0);
     // Al otro día, después del cambio de turno, la de ayer ya no se sirve.
     assert.deepEqual(currentToday(dir, new Date('2026-12-11T12:00:00Z')), []);
-    assert.equal(TODAY_SOURCES.length, 3 + 16);
+    assert.equal(TODAY_SOURCES.length, 5 + 16);
   });
 });
