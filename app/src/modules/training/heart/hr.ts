@@ -201,3 +201,32 @@ export function mergeHeart(series: number[] | undefined, extraMs: number[], ever
   }
   return out;
 }
+
+/** Cuánto se busca la banda antes de cada reconexión (Android, band.ts). */
+const SCAN_MS = 12_000;
+
+/**
+ * Android: antes de reconectar hay que VER la banda en un escaneo. La JetBlack usa una dirección aleatoria estática y, si Android no la
+ * vio hace poco, la toma como pública y la conexión queda esperando sin fin: el 2026-12-08 no conectó hasta que el dueño abrió la app
+ * original de la banda (que escanea). `false` si no apareció en `ms` (apagada, lejos o sin contacto con la piel): se reintenta después.
+ */
+export function scanFor(
+  c: { requestLEScan(o: { services: string[] }, cb: (r: { device: { deviceId: string } }) => void): Promise<void>; stopLEScan(): Promise<void> },
+  id: string,
+  ms = SCAN_MS,
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    let over = false;
+    const done = (found: boolean) => {
+      if (over) return;
+      over = true;
+      clearTimeout(timer);
+      void c.stopLEScan().catch(() => undefined);
+      resolve(found);
+    };
+    const timer = setTimeout(() => done(false), ms);
+    c.requestLEScan({ services: [HR_SERVICE] }, (r) => {
+      if (r.device.deviceId === id) done(true);
+    }).catch(() => done(false));
+  });
+}

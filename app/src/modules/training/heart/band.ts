@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { useSettings } from '@/core/settings/settings';
 import { useRecorder } from '@/modules/tracks/recorder';
 import { nativeHeart } from './nativeLog';
-import { BATTERY_LEVEL, BATTERY_SERVICE, HR_MEASUREMENT, HR_SERVICE, parseHeartRate, usable } from './hr';
+import { BATTERY_LEVEL, BATTERY_SERVICE, HR_MEASUREMENT, HR_SERVICE, parseHeartRate, scanFor, usable } from './hr';
 
 /**
  * Banda de pulso por Bluetooth (pedido del dueño, 2026-12-02: una JetBlack con el perfil estándar de frecuencia cardíaca). En la APK, con
@@ -182,9 +182,10 @@ async function tryReconnectOnce(): Promise<void> {
   if (!Capacitor.isNativePlatform()) {
     const known = await c.getDevices([saved.id]).catch(() => []);
     if (!known.length) throw new Error('not known');
-  }
+  } else if (!(await scanFor(c, saved.id))) throw new Error('not found');
   await attach(saved.id);
 }
+
 
 /** El pulso de ahora, o null si no hay o ya es viejo. */
 export function freshBpm(s: Pick<BandState, 'bpm' | 'at'>, now = Date.now()): number | null {
