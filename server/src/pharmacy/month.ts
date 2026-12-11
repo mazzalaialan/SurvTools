@@ -507,7 +507,7 @@ export async function pdfItems(buf: Uint8Array): Promise<PdfItem[]> {
  * Ushuaia (Colegio de Farmacéuticos de Tierra del Fuego, https://colfartdf.wordpress.com/turneros/): un PDF por mes con la grilla del
  * calendario (el número del día y, debajo, la farmacia; «SAN MARTÍN» «(Kuanip)» en dos renglones es una sola, «AUSTRAL» «ANDINA», dos) y
  * abajo el directorio («ACIGAMI | FACUNDO QUIROGA 1668 Te: 2901 449416»). De 9 a 9. Algunos meses el PDF es una imagen (diciembre de
- * 2026): entonces no hay texto y no se arma. Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A5.
+ * 2026): entonces no hay texto y se usa la transcripción del escaneo de `transcripciones/` (ushuaiaFromTranscription), si la hay. Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A5.
  */
 export function parseUshuaia(items: PdfItem[], month: string): MonthParsed | null {
   const [y, m] = month.split('-').map(Number);
@@ -522,13 +522,7 @@ export function parseUshuaia(items: PdfItem[], month: string): MonthParsed | nul
   const tel = items.filter((i) => /\bTe:/.test(i.str));
   for (const t of tel) {
     const name = items.filter((i) => i.y === t.y && i.x < t.x).sort((a, b) => b.x - a.x)[0];
-    if (!name) continue;
-    const [addr, phone] = t.str.split(/\s*Te:\s*/);
-    dir.set(fold(name.str).replace(/\s+/g, ' '), {
-      name: pharmacyName(name.str),
-      address: titleCase(addr!.replace(/\s*N\s*[°º]\s*/g, ' ').replace(/^AVDA\.?\s+/i, 'Av. ')).trim(),
-      ...(phone?.trim() ? { phone: phoneWith('2901', phone) } : {}),
-    });
+    if (name) dir.set(ushuaiaKey(name.str), ushuaiaEntry(name.str, t.str));
   }
   const bottom = tel.length ? Math.max(...tel.map((t) => t.y)) + 5 : 0;
   const grid = items.filter((i) => i.y < headY && i.y > bottom && cols.includes(i.x));
@@ -542,9 +536,48 @@ export function parseUshuaia(items: PdfItem[], month: string): MonthParsed | nul
       if (/^\(.*\)$/.test(b.str) && names.length) names[names.length - 1] += ` ${b.str}`;
       else names.push(b.str);
     }
-    days[isoDay(month, d)] = names.map((nm) => dir.get(fold(nm).replace(/\s+/g, ' ')) ?? { name: pharmacyName(nm), address: '' });
+    days[isoDay(month, d)] = names.map((nm) => dir.get(ushuaiaKey(nm)) ?? { name: pharmacyName(nm), address: '' });
   }
   return { changeHour: 9, days };
+}
+
+const ushuaiaKey = (name: string) => fold(name).replace(/\s+/g, ' ');
+/** Un renglón del directorio de Ushuaia: el nombre y «FACUNDO QUIROGA 1668 Te: 2901 449416». */
+function ushuaiaEntry(name: string, line: string): DutyPharmacy {
+  const [addr, phone] = line.split(/\s*Te:\s*/);
+  return {
+    name: pharmacyName(name),
+    address: titleCase(addr!.replace(/\s*N\s*[°º]\s*/g, ' ').replace(/^AVDA\.?\s+/i, 'Av. ')).trim(),
+    ...(phone?.trim() ? { phone: phoneWith('2901', phone) } : {}),
+  };
+}
+
+/**
+ * Transcripción de un mes de Ushuaia cuyo PDF es una imagen (`transcripciones/ushuaia-AAAA-MM.json`, leída del escaneo a mano, con
+ * fuente y fecha): `days` con el número del día y los nombres como en la grilla, y `directory` con el renglón de cada farmacia.
+ */
+export interface UshuaiaTranscription {
+  month: string;
+  days: Record<string, string[]>;
+  directory: Record<string, string>;
+}
+export function ushuaiaFromTranscription(t: UshuaiaTranscription, month: string): MonthParsed | null {
+  if (t.month !== month) return null;
+  const dir = new Map(Object.entries(t.directory).map(([n, line]) => [ushuaiaKey(n), ushuaiaEntry(n, line)]));
+  const days: Record<string, DutyPharmacy[]> = {};
+  for (const [d, names] of Object.entries(t.days)) {
+    if (Number(d) > daysIn(month)) continue;
+    days[isoDay(month, Number(d))] = names.map((nm) => dir.get(ushuaiaKey(nm)) ?? { name: pharmacyName(nm), address: '' });
+  }
+  return { changeHour: 9, days };
+}
+function ushuaiaTranscription(month: string): MonthParsed | null {
+  try {
+    const t = JSON.parse(readFileSync(new URL(`./transcripciones/ushuaia-${month}.json`, import.meta.url), 'utf8')) as UshuaiaTranscription;
+    return ushuaiaFromTranscription(t, month);
+  } catch {
+    return null;
+  }
 }
 
 const USHUAIA_PAGE = 'https://colfartdf.wordpress.com/turneros/';
@@ -563,7 +596,8 @@ export async function loadUshuaia(month: string, fetchImpl: typeof fetch): Promi
     const parsed = parseUshuaia(await pdfItems(new Uint8Array(await r.arrayBuffer())), month);
     if (parsed) return parsed;
   }
-  return null;
+  // El PDF del mes es una imagen (diciembre de 2026): la transcripción del escaneo, si la hay.
+  return ushuaiaTranscription(month);
 }
 
 /**

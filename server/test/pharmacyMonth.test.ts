@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { docText, xlsSheets, xlsxSheets } from '../src/pharmacy/office.ts';
-import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela, parseUshuaia, pdfItems, parseColfaNeuquen } from '../src/pharmacy/month.ts';
+import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela, parseUshuaia, pdfItems, parseColfaNeuquen, loadUshuaia, ushuaiaFromTranscription } from '../src/pharmacy/month.ts';
 import type { GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Turnero de Viedma de diciembre de 2026, bajado el 2026-12-11.
@@ -175,6 +175,19 @@ describe('farmacias de turno: calendarios del mes', () => {
     // Otro mes con el mismo PDF: no.
     assert.equal(parseUshuaia(items, '2026-12'), null);
     assert.equal(parseUshuaia([], '2027-01'), null);
+  });
+
+  it('Ushuaia: si el PDF del mes es una imagen, la transcripción del escaneo (diciembre de 2026), con el mismo directorio', async () => {
+    const page = '<a href="https://colfartdf.wordpress.com/wp-content/uploads/2026/11/turnero-diciembre-.pdf">x</a>';
+    const fetchImpl = (async (u: string) => (u.endsWith('.pdf') ? new Response(new Uint8Array(fx('colfartdf-ushuaia-2027-01.pdf'))) : new Response(page))) as unknown as typeof fetch;
+    // El PDF bajado no es de diciembre (no tiene el título): queda la transcripción.
+    const r = (await loadUshuaia('2026-12', fetchImpl))!;
+    assert.equal(r.changeHour, 9);
+    assert.equal(Object.keys(r.days).length, 31);
+    assert.deepEqual(r.days['2026-12-14'], [{ name: 'Farmacia San Martin (Kuanip)', address: 'Kuanip 1366', phone: '2901514774' }]);
+    assert.deepEqual(r.days['2026-12-04']!.map((p) => p.name), ['Farmacia Austral', 'Farmacia Andina']);
+    assert.ok(Object.values(r.days).flat().every((p) => p.address && p.phone));
+    assert.equal(ushuaiaFromTranscription({ month: '2026-12', days: {}, directory: {} }, '2027-01'), null);
   });
 
   it('Neuquén: el rango de fechas del Colegio, un bloque por día; los teléfonos sin característica la toman de la localidad', () => {
