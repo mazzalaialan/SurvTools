@@ -183,3 +183,22 @@ Cierre: «Agradecemos desde ya la atención. Responder a: contacto.vikarg@gmail.
 > 3. Su conformidad para mostrarlo en la app con crédito visible a la Filial, o las condiciones que prefieran.
 >
 > [cierre]
+
+## 10. Filial Lanús del Colegio de Farmacéuticos de la Provincia de Buenos Aires
+
+**Contexto (2026-12-11):** Lanús no tiene turnos publicados: el sitio de la Filial que figura en el listado del Colegio (colfarmalanus.com.ar) no existe y el portal municipal no tiene farmacias de turno (`farmacias-relevamiento-ba-2026-12-11.md`). En la web solo aparecen redes sociales y un agregador privado sin fuente declarada, que no se usa.
+**Canal:** colfarlanus@gmail.com (listado de filiales de https://colfarma.org.ar/contacto-filiales/, consultado el 2026-12-11; sede: Eva Perón 1144, Lanús; tel. 11 7395-0437 y 11 4570-3706). El otro correo del listado, mail@colfarmalanus.com, es de un dominio que no existe: no se usa.
+**Sin enviar.** Borrador para Gmail: `node tools/mail/drafts.mjs ~/vikarg/deploy/.env docs/investigaciones/pedidos-farmacias-lanus.json` (lo corre el dueño).
+**Asunto:** Calendario de turnos de farmacias de Lanús para una app gratuita sin conexión
+
+> Estimados/as de la Filial:
+>
+> [texto común]
+>
+> En la sección de servicios cercanos mostramos las farmacias de turno, también sin conexión: el teléfono calcula el turno del día con el calendario de cada localidad, como ya hacemos en Rosario, La Plata, Bahía Blanca y Morón, Hurlingham e Ituzaingó, siempre con crédito al Colegio y el aviso de llamar antes de ir. Para el partido de Lanús no encontramos los turnos publicados en internet (el sitio de la Filial no carga y el municipio no los publica). Les pedimos:
+>
+> 1. El calendario de turnos del partido (Lanús Este, Lanús Oeste, Remedios de Escalada, Gerli, Monte Chingolo y Valentín Alsina, o como lo organicen): qué farmacias están de turno cada día o qué farmacias forman cada grupo y en qué orden rotan, con dirección y teléfono, y el horario del turno. Nos sirve en el formato que ya tengan (planilla, PDF o imagen del cartel del mes).
+> 2. Si lo publican en algún lugar con fecha (una página web, un PDF mensual), la dirección, así la app lo toma de ahí cada mes y no tienen que mandárnoslo.
+> 3. Cómo enterarnos de los cambios, y su conformidad para mostrarlo en la app con crédito visible a la Filial, o las condiciones que prefieran.
+>
+> [cierre]
