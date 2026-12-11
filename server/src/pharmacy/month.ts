@@ -40,6 +40,8 @@ export interface MonthSource {
   page: string;
   /** Lee la página del mes: la hora del cambio de turno (si la dice) y las farmacias de cada fecha. */
   parse?: (html: string, month: string) => MonthParsed;
+  /** Cada cuántos días se vuelve a bajar (por defecto, 1). Florencio Varela pide un pedido por día del mes: una vez por semana. */
+  refreshDays?: number;
 }
 
 const decode = (h: string) =>
@@ -309,6 +311,188 @@ const chubut = (
 /** Office sin LibreOffice: XLS y DOC son CFB; XLSX, zip (office.ts). */
 const sheetsOf = (buf: Buffer) => (buf[0] === 0x50 ? xlsxSheets(buf) : xlsSheets(buf));
 
+/**
+ * Trenque Lauquen (Municipalidad, https://www.trenquelauquen.gov.ar/farmacias/): JSON sin clave con los días de hoy a fin de mes, cada uno
+ * con su farmacia (`farmacia`, `direccion`, `nrocalle`, `telefono`) y, los fines de semana y feriados, una de refuerzo (`refuerzo: "si"`,
+ * de 10 a 22). Turno de 8 a 8. Los días que ya pasaron no vienen. Investigación: farmacias-relevamiento-ba-2026-12-11.md §1.6.
+ */
+export function parseTrenqueLauquen(json: string, month: string): MonthParsed {
+  const list = JSON.parse(json) as { fecha?: string; farmacias?: { farmacia?: string; direccion?: string; nrocalle?: number | string; telefono?: string; refuerzo?: string }[] }[];
+  const days: Record<string, DutyPharmacy[]> = {};
+  for (const d of Array.isArray(list) ? list : []) {
+    if (!d.fecha?.startsWith(month)) continue;
+    const ph = (d.farmacias ?? [])
+      .filter((f) => f.farmacia && f.direccion)
+      .map((f) => ({
+        name: `Farmacia ${f.farmacia!.trim()}${f.refuerzo === 'si' ? ' (refuerzo, de 10 a 22)' : ''}`,
+        address: `${f.direccion!.trim()} ${f.nrocalle ?? ''}`.trim(),
+        ...(f.telefono?.trim() ? { phone: phoneWith('2392', f.telefono) } : {}),
+      }));
+    if (ph.length) days[d.fecha] = ph;
+  }
+  return { changeHour: 8, days };
+}
+
+/**
+ * Tres Arroyos (Colegio de Farmacéuticos, filial Tres Arroyos, https://www.colfarmatsas.com.ar/): la página trae el «Calendario de
+ * turnos - Diciembre 2026» (dos o tres nombres por día, «Di Marco», «Franco Argentina») y el directorio de farmacias en los botones «Ver
+ * detalles» (JSON con dirección, teléfono y coordenadas). Se cruzan por nombre. Turno de 8:30 a 8:30. Investigación: …-ba-… §1.7.
+ */
+export function parseTresArroyos(html: string, month: string): MonthParsed | null {
+  const [y, m] = month.split('-').map(Number);
+  const head = fold(decode(html)).match(/calendario de turnos\s*-\s*([a-z]+)\s+(\d{4})/);
+  if (!head || head[1] !== MONTH_NAMES[m! - 1] || Number(head[2]) !== y) return null;
+  const dir = new Map<string, DutyPharmacy>();
+  for (const b of html.matchAll(/mostrarDetallesFarmacia\((\{[\s\S]*?\})\)/g)) {
+    try {
+      const f = JSON.parse(b[1]!.replace(/&quot;/g, '"').replace(/&amp;/g, '&')) as { nombre?: string; direccion?: string; telefono?: string; lat?: string; lng?: string };
+      if (!f.nombre) continue;
+      const lat = Number(f.lat);
+      const lon = Number(f.lng);
+      dir.set(fold(f.nombre).trim(), {
+        name: `Farmacia ${f.nombre.trim()}`,
+        address: (f.direccion ?? '').trim(),
+        ...(f.telefono?.trim() ? { phone: f.telefono.trim() } : {}),
+        ...(lat && lon ? { lat, lon } : {}),
+      });
+    } catch {
+      // Un botón con otro formato: se saltea.
+    }
+  }
+  const cal = html.slice(html.search(/Calendario de turnos/i));
+  const days: Record<string, DutyPharmacy[]> = {};
+  for (const cell of cal.split('<td').slice(1)) {
+    const d = Number(cell.match(/<strong>(\d{1,2})<\/strong>/)?.[1]);
+    if (!d || d > daysIn(month)) continue;
+    const names = [...cell.matchAll(/<div class='small[^']*'>([^<]+)<\/div>/g)].map((x) => text(x[1]!));
+    if (names.length) days[isoDay(month, d)] = names.map((n) => dir.get(fold(n).trim()) ?? { name: `Farmacia ${n}`, address: '' });
+    if (/Todas las Farmacias/i.test(cell)) break;
+  }
+  return { changeHour: 8.5, days };
+}
+
+/** Los renglones de texto de una página (sin scripts ni estilos). */
+const htmlLines = (html: string) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')
+    .replace(/<[^>]+>/g, '\n')
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&')
+    .split('\n')
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+/** El directorio de Balcarce (página «Farmacias de Balcarce»): renglones nombre, dirección y teléfono. */
+export function parseBalcarceDirectory(html: string): Map<string, DutyPharmacy> {
+  const lines = htmlLines(html);
+  const out = new Map<string, DutyPharmacy>();
+  const start = lines.lastIndexOf('Farmacias de Balcarce');
+  for (let i = start + 1; i + 2 < lines.length; i++) {
+    if (!/^(av\.?|calle|diagonal)\b/i.test(lines[i + 1]!) || !/^\d{2}-\d{4,6}$/.test(lines[i + 2]!)) continue;
+    out.set(fold(lines[i]!), {
+      name: `Farmacia ${lines[i]}`,
+      address: lines[i + 1]!.replace(/\s*N[°º]\s*/g, ' '),
+      phone: `02266 ${lines[i + 2]}`,
+    });
+    i += 2;
+  }
+  return out;
+}
+
+/**
+ * Balcarce (Colegio de Farmacéuticos de Balcarce, Google Sites https://www.colbalcarce.com/farmacias-de-turno): «DICIEMBRE» «2026» y un
+ * renglón por día, «MARTES 8 GALINDO - NORTE (FERIADO)»; a veces publican solo parte del mes. De 9 a 9. Las direcciones salen del
+ * directorio («SAN JOSE PLAZA» es la «San José»: se busca por el nombre más largo que esté). Investigación: …-ba-… §1.5.
+ */
+export function parseBalcarce(html: string, month: string, directory: Map<string, DutyPharmacy>): MonthParsed | null {
+  const [y, m] = month.split('-').map(Number);
+  const lines = htmlLines(html);
+  const i = lines.findIndex((l, k) => fold(l) === MONTH_NAMES[m! - 1] && lines[k + 1] === String(y));
+  if (i < 0) return null;
+  const find = (n: string): DutyPharmacy => {
+    const words = fold(n).split(/\s+/);
+    for (let k = words.length; k > 0; k--) {
+      const hit = directory.get(words.slice(0, k).join(' '));
+      if (hit) return hit;
+    }
+    return { name: `Farmacia ${titleCase(n)}`, address: '' };
+  };
+  const days: Record<string, DutyPharmacy[]> = {};
+  for (const l of lines.slice(i + 2)) {
+    const r = fold(l).match(/^(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s+(\d{1,2})(?:\/\d{1,2})?\s+(.+)$/);
+    if (!r) {
+      if (Object.keys(days).length) break;
+      continue;
+    }
+    const d = Number(r[2]);
+    if (d > daysIn(month)) continue;
+    days[isoDay(month, d)] = r[3]!
+      .replace(/\(.*?\)/g, '')
+      .split(/\s+-\s+/)
+      .map((n) => n.trim())
+      .filter(Boolean)
+      .map(find);
+  }
+  return { changeHour: 9, days };
+}
+
+/**
+ * Florencio Varela (Municipalidad, https://www.varela.gob.ar/farmaciasdeturno/): página ASP.NET con el calendario del mes; cada día es un
+ * `__doPostBack('tur_fecha', N)` (N = días desde el 1/1/2000) que devuelve las farmacias de ese día en tarjetas: nombre, mapa incrustado
+ * de Google (con las coordenadas en `!2d<lon>!3d<lat>`) y «dirección, localidad». De 9 a 9. Lee una página: las farmacias que muestra,
+ * el mes del calendario, el número de cada día y los campos del formulario para el pedido siguiente. Investigación: …-ba-… §1.8.
+ */
+export function parseVarela(html: string): { pharmacies: DutyPharmacy[]; days: Map<string, string>; form: Record<string, string> } {
+  const form: Record<string, string> = {};
+  for (const m of html.matchAll(/<input type="hidden" name="(__[A-Z]+)" id="__[A-Z]+" value="([^"]*)"/g)) form[m[1]!] = decode(m[2]!);
+  const days = new Map<string, string>();
+  for (const m of html.matchAll(/__doPostBack\('tur_fecha','(\d+)'\)/g)) {
+    const date = new Date(Date.UTC(2000, 0, 1) + Number(m[1]) * 86_400_000).toISOString().slice(0, 10);
+    days.set(date, m[1]!);
+  }
+  const pharmacies: DutyPharmacy[] = [];
+  const list = html.slice(html.indexOf('id="farmacias"'));
+  for (const card of list.split('<div class="card">').slice(1)) {
+    const name = text(card.match(/<h5 class="card-title">([\s\S]*?)<\/h5>/)?.[1] ?? '');
+    const address = text(card.match(/<small class="text-muted">([\s\S]*?)<\/small>/)?.[1] ?? '');
+    if (!name) continue;
+    const at = card.match(/!2d(-?\d+\.\d+)!3d(-?\d+\.\d+)/);
+    pharmacies.push({ name: pharmacyName(name), address, ...(at ? { lat: Number(Number(at[2]).toFixed(5)), lon: Number(Number(at[1]).toFixed(5)) } : {}) });
+  }
+  return { pharmacies, days, form };
+}
+
+const VARELA = 'https://www.varela.gob.ar/farmaciasdeturno/';
+/** Baja de hoy a fin de mes en Florencio Varela, un pedido por día con pausa. Solo el mes que muestra la página (el en curso). */
+export async function loadVarela(month: string, fetchImpl: typeof fetch, now: Date = new Date(), pause = 1500): Promise<MonthParsed | null> {
+  const res = await fetchImpl(VARELA, { headers: UA, signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  let page = parseVarela(await res.text());
+  const today = dutyDateAt(now, 9);
+  const dates = [...page.days.keys()].filter((d) => d.startsWith(month) && d >= today).sort();
+  if (!dates.length) return null;
+  const out: Record<string, DutyPharmacy[]> = {};
+  for (const d of dates) {
+    const arg = page.days.get(d);
+    if (!arg) continue;
+    if (pause) await new Promise((r) => setTimeout(r, pause));
+    const body = new URLSearchParams({ ...page.form, __EVENTTARGET: 'tur_fecha', __EVENTARGUMENT: arg });
+    const r = await fetchImpl(VARELA, {
+      method: 'POST',
+      headers: { ...UA, 'content-type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status} (${d})`);
+    page = parseVarela(await r.text());
+    if (page.pharmacies.length) out[d] = page.pharmacies;
+  }
+  return { changeHour: 9, days: out };
+}
+
 /** Las 24 localidades del turnero (código `loc`, localidad censal de Georef). Investigación: farmacias-relevamiento-provincias-2026-12-11.md §A4. */
 export const MONTH_SOURCES: MonthSource[] = [
   rioNegro(1, 'allen', 'Allen', [-38.9795, -67.828], 3, 'General Roca', '62042010'),
@@ -340,6 +524,68 @@ export const MONTH_SOURCES: MonthSource[] = [
   chubut('trelew', 'Trelew', /\(trelew\)/, [-43.2531, -65.3095], 5, 'Rawson', '26077040', (b, m) => ({ changeHour: 9, ...parseTrelew(docText(b), m) })),
   chubut('puerto-madryn', 'Puerto Madryn', /\((pto\.?|puerto) madryn\)/, [-42.7673, -65.0366], 6, 'Biedma', '26007020', (b, m) => ({ changeHour: 9, ...parseMadryn(sheetsOf(b), m) })),
   chubut('esquel', 'Esquel', /\(esquel\)/, [-42.9133, -71.3185], 4, 'Futaleufú', '26035030', (b, m) => ({ changeHour: 9, ...parseEsquel(sheetsOf(b), m) })),
+  {
+    id: 'trenque-lauquen',
+    city: 'Trenque Lauquen',
+    center: { lat: -35.9733, lon: -62.7326 },
+    radiusKm: 4,
+    province: 'Buenos Aires',
+    department: 'Trenque Lauquen',
+    localidad: '06826050',
+    source: 'Municipalidad de Trenque Lauquen',
+    page: 'https://www.trenquelauquen.gov.ar/farmacias/',
+    // Solo trae el mes en curso, de hoy en adelante.
+    url: () => 'https://www.trenquelauquen.gov.ar/wp-json/muniapi/v1/getfarmaciavigentes',
+    parse: parseTrenqueLauquen,
+  },
+  {
+    id: 'florencio-varela',
+    city: 'Florencio Varela',
+    center: { lat: -34.8044, lon: -58.2793 },
+    radiusKm: 8,
+    province: 'Buenos Aires',
+    department: 'Florencio Varela',
+    source: 'Municipalidad de Florencio Varela',
+    page: VARELA,
+    refreshDays: 7,
+    load: (month, fetchImpl) => loadVarela(month, fetchImpl),
+  },
+  {
+    id: 'balcarce',
+    city: 'Balcarce',
+    center: { lat: -37.8464, lon: -58.2555 },
+    radiusKm: 4,
+    province: 'Buenos Aires',
+    department: 'Balcarce',
+    localidad: '06063010',
+    source: 'Colegio de Farmacéuticos de Balcarce',
+    page: 'https://www.colbalcarce.com/farmacias-de-turno',
+    load: async (month, fetchImpl) => {
+      const get = async (u: string) => {
+        const res = await fetchImpl(u, { headers: UA, signal: AbortSignal.timeout(60_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      };
+      const cal = await get('https://www.colbalcarce.com/farmacias-de-turno');
+      return parseBalcarce(cal, month, parseBalcarceDirectory(await get('https://www.colbalcarce.com/farmacias-de-balcarce')));
+    },
+  },
+  {
+    id: 'tres-arroyos',
+    city: 'Tres Arroyos',
+    center: { lat: -38.3739, lon: -60.2798 },
+    radiusKm: 4,
+    province: 'Buenos Aires',
+    department: 'Tres Arroyos',
+    source: 'Colegio de Farmacéuticos de la Provincia de Buenos Aires, filial Tres Arroyos',
+    page: 'https://www.colfarmatsas.com.ar/',
+    // La página muestra solo el mes en curso: para otro mes, parseTresArroyos da null.
+    load: async (month, fetchImpl) => {
+      const res = await fetchImpl('https://www.colfarmatsas.com.ar/', { headers: UA, signal: AbortSignal.timeout(60_000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return parseTresArroyos(await res.text(), month);
+    },
+  },
   chubut('comodoro', 'Comodoro Rivadavia', /\(comodoro/, [-45.8606, -67.4966], 12, 'Escalante', '26021030', (b, m) => ({ changeHour: 9, ...parseComodoro(sheetsOf(b), m) })),
 ];
 
@@ -450,6 +696,7 @@ export async function collectMonths(
     for (const month of months) {
       try {
         const prev = JSON.parse(readFileSync(monthFile(dir, s.id, month), 'utf8')) as MonthScheme;
+        if (prev.fetchedAt && now.getTime() - Date.parse(prev.fetchedAt) < (s.refreshDays ?? 1) * 86_400_000 - 3_600_000) continue;
         if (prev.fetchedAt && dutyDateAt(new Date(prev.fetchedAt), 0) === today) continue;
       } catch {
         // No estaba.
@@ -462,8 +709,10 @@ export async function collectMonths(
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           parsed = s.parse!(await res.text(), month);
         }
-        // Un mes que todavía no cargaron (o casi vacío: enero trae solo el 1.º a fin de diciembre) no se guarda.
-        if (!parsed || Object.keys(parsed.days).length < 7) continue;
+        // Un mes que todavía no cargaron (o casi vacío: enero trae solo el 1.º a fin de diciembre) no se guarda. Las fuentes que dan solo
+        // de hoy en adelante (Trenque Lauquen) a fin de mes traen pocos días: alcanza con los que quedan.
+        const left = month === months[0] ? daysIn(month) - Number(today.slice(8)) + 1 : daysIn(month);
+        if (!parsed || Object.keys(parsed.days).length < Math.min(7, left)) continue;
         const key = (p: DutyPharmacy) => `${s.id}|${p.address}`;
         const all = [...Object.values(parsed.days).flat(), ...(parsed.allDay ?? [])];
         const missing = [...new Map(all.filter((p) => p.lat == null && p.address && !(key(p) in cache)).map((p) => [key(p), p])).values()];

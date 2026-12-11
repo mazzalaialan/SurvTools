@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>COLFARMA - Tres Arroyos </title>
+  <meta name="description" content="Encontrá infomación sobre las farmacias de Tres Arroyos, Turnos, datos de cada farmacia.">
+  <meta name="keywords" content="Encontrá infomación sobre las farmacias de Tres Arroyos, Turnos, datos de cada farmacia.">
+
+  <!-- Favicons -->
+  <link href="assets/img/logo-f.png" rel="icon">
+  <link href="assets/img/logo-f.png" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <!-- Main CSS File -->
+  <link href="assets/css/main.css" rel="stylesheet">
+
+
+</head>
+
+<body class="blog-page" id="hero">
+
+    <header id="header" class="header fixed-top">
+
+        <div class="topbar d-flex align-items-center">
+            <div class="container d-flex justify-content-center justify-content-md-between">
+                <div class="contact-info d-flex align-items-center">
+                    <i class="bi bi-envelope d-flex align-items-center"><a href="/cdn-cgi/l/email-protection#50333f3c633122223f293f2310373d31393c7e333f3d"><span class="__cf_email__" data-cfemail="4a292526792b3838253325390a2d272b232664292527">[email&#160;protected]</span></a></i>
+                    <i class="bi bi-phone d-flex align-items-center ms-4"><span>(02983)430751</span></i>
+                </div>
+                <div class="contact-info d-flex align-items-center">
+
+                <span style="color:#fff;"></span>
+
+                </div>
+            </div>
+        </div><div class="branding d-flex align-items-cente">
+
+            <div class="container position-relative d-flex align-items-center justify-content-between">
+                <a href="index.php" class="logo d-flex align-items-center">
+                <img src="assets/img/logo-f.png" alt="Logo Colegio de Farmacéuticos" class="page-logo">      <h1 class="sitename">Colegio de Farmacéuticos de Bs. As.</br>
+                    Filial Tres Arroyos</h1>
+                    <span>.</span>
+                </a>
+
+                <nav id="navmenu" class="navmenu">
+                    <ul>
+                        <li><a href="#hero">Inicio<br></a></li>
+                        <li><a href="#turnos">Farmacias de Turno</a></li>
+                        <li><a href="#portfolio">Calendario</a></li>
+                        <li><a href="#todas-farmacias">Farmacias</a></li>
+                       
+                    </ul>
+                    <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+                </nav>
+
+            </div>
+
+        </div>
+
+    </header>
+
+  <main class="main">
+
+    <!-- Page Title -->
+    <div class="page-title">
+      <div class="heading">
+        <div class="container">
+          <div class="row d-flex justify-content-center text-center">
+            <div class="col-lg-8">
+              <h1>Farmacias de turno hoy</h1>
+              <h2>10/12/2026</h2>
+              <p class="mb-0">Los turnos son de 8:30hs del día hasta el dia siguiente a las 8:30hs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- End Page Title -->
+
+    <!-- Blog Posts Section -->
+    <section id="turnos" class="blog-posts section" style="background-color: #ebebeb !important;">
+
+      <div class="container">
+        <div class="row gy-6">
+              <!-- En la sección de cada farmacia (dentro del foreach) -->
+      <div class="col-lg-6">
+  <article class="farmacia-card">
+    <div class="post-img-container">
+      <img src="frentes/680c064b14d81.jpg" alt="Argentina" class="img-fluid farmacia-portada">
+      
+       <!-- Modifica el botón flotante en cada farmacia -->
+<a href="#" 
+   class="ver-flotante"
+   onclick="mostrarDetallesFarmacia({&quot;id&quot;:7,&quot;nombre&quot;:&quot;Argentina&quot;,&quot;direccion&quot;:&quot;Col\u00f3n 198&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos &quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(2983)425149&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Brindando servicio a la comunidad y atenci\u00f3n desde 1888, siendo la cuarta generaci\u00f3n siguiendo la tradici\u00f3n familiar.&lt;br&gt;\r\n - Atenci\u00f3n de todas las obras sociales y sus respectivos coseguros. &lt;br&gt;\r\n- PAMI 100% - PAMI PA\u00d1ALES - PAMI ALTO COSTO &lt;br&gt;\r\n-  Formulas magistrales  &lt;br&gt;\r\n- Perfumer\u00ed\u00ada y belleza  &lt;br&gt;\r\n- Suplementos deportivos &lt;br&gt;\r\nTodos los medios de pago - Env\u00ed\u00ados a domicilio sin cargo&lt;br&gt;\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983653388&quot;,&quot;logo&quot;:&quot;6810282f93d84.jpg&quot;,&quot;foto_frente&quot;:&quot;680c064b14d81.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3790485&quot;,&quot;lng&quot;:&quot;-60.2747941&quot;,&quot;instagram&quot;:&quot;farmacia.argentina.tsas&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;farmacia.argentina.tsas@gmail.com&quot;,&quot;fecha&quot;:&quot;2026-12-10&quot;})">
+    <i class="bi bi-eye"></i>
+</a>
+   
+    </div>
+
+    <div class="farmacia-info">
+      <div class="farmacia-header">
+        <h2 class="farmacia-nombre">Argentina</h2>
+                  <a href="https://wa.me/+5492983653388?text=Hola,%20quisiera%20más%20información" 
+             target="_blank" 
+             class="whatsapp-btn">
+            <i class="bi bi-whatsapp"></i> Contactar
+          </a>
+              </div>
+
+      <p class="farmacia-direccion">Colón 198</p>
+
+
+      <p class="farmacia-direccion">(2983)425149</p>
+
+              <img src="logos/6810282f93d84.jpg" class="farmacia-logo" alt="Logo Argentina">
+      
+              <button class="btn btn-primary btn-mapa" 
+                onclick="mostrarModalFarmacia('Argentina', 
+                                            -38.3790485, 
+                                            -60.2747941, 
+                                            'Colón 198')">
+          <i class="bi bi-map"></i> Ver mapa
+        </button>
+          </div>
+  </article>
+</div><!-- End post list item --><!-- End post list item -->
+                <!-- En la sección de cada farmacia (dentro del foreach) -->
+      <div class="col-lg-6">
+  <article class="farmacia-card">
+    <div class="post-img-container">
+      <img src="frentes/681b4d10a5a1a.jpg" alt="Dambrosio" class="img-fluid farmacia-portada">
+      
+       <!-- Modifica el botón flotante en cada farmacia -->
+<a href="#" 
+   class="ver-flotante"
+   onclick="mostrarDetallesFarmacia({&quot;id&quot;:11,&quot;nombre&quot;:&quot;Dambrosio&quot;,&quot;direccion&quot;:&quot;Derqui 452&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 427100&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Con m\u00e1s de 30 a\u00f1os al servicio de la comunidad de Tres Arroyos, Farmacia Dambrosio es una farmacia de barrio y car\u00e1cter familiar que se destaca por su atenci\u00f3n personalizada, basada en la responsabilidad y el compromiso profesional.\r\n Ofrece expendio de medicamentos, accesorios, perfumer\u00ed\u00ada, y trabaja con todas las prepagas, IOMA y co-seguros.\r\n Adem\u00e1s, brinda vacunaci\u00f3n general y vacunaci\u00f3n gratuita para afiliados PAMI. \r\nSu equipo capacitado garantiza una atenci\u00f3n cercana, \u00e9tica y confiable, con foco en el bienestar integral del paciente.\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983 696721&quot;,&quot;logo&quot;:&quot;682486c46c013.jpg&quot;,&quot;foto_frente&quot;:&quot;681b4d10a5a1a.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3696907&quot;,&quot;lng&quot;:&quot;-60.2764058&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;,&quot;fecha&quot;:&quot;2026-12-10&quot;})">
+    <i class="bi bi-eye"></i>
+</a>
+   
+    </div>
+
+    <div class="farmacia-info">
+      <div class="farmacia-header">
+        <h2 class="farmacia-nombre">Dambrosio</h2>
+                  <a href="https://wa.me/+5492983 696721?text=Hola,%20quisiera%20más%20información" 
+             target="_blank" 
+             class="whatsapp-btn">
+            <i class="bi bi-whatsapp"></i> Contactar
+          </a>
+              </div>
+
+      <p class="farmacia-direccion">Derqui 452</p>
+
+
+      <p class="farmacia-direccion">(02983) 427100</p>
+
+              <img src="logos/682486c46c013.jpg" class="farmacia-logo" alt="Logo Dambrosio">
+      
+              <button class="btn btn-primary btn-mapa" 
+                onclick="mostrarModalFarmacia('Dambrosio', 
+                                            -38.3696907, 
+                                            -60.2764058, 
+                                            'Derqui 452')">
+          <i class="bi bi-map"></i> Ver mapa
+        </button>
+          </div>
+  </article>
+</div><!-- End post list item --><!-- End post list item -->
+                  
+
+    
+           
+
+      
+
+        </div>
+      </div>
+
+    </section>
+    
+    <section class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 text-center bg-light p-4 rounded shadow-sm">
+            <h4 class="mb-3">EL TURNO DE FARMACIA ES PARA ATENDER SITUACIONES DE URGENCIA</h4>
+            <ul class="list-unstyled">
+                <li class="mb-2">✅ Es un servicio de apoyo para que cumplas tu tratamiento</li>
+                <li class="mb-2">✅ Sólo se dispensan medicamentos o productos médicos de primera necesidad</li>
+                <li class="mb-2">✅ Las farmacias somos una extensión del sistema de salud</li>
+            </ul>
+            <p class="fw-bold mt-3">Colaborá con tu farmacéutica/o</p>
+            <p class="fw-bold">UTILIZÁ EL SERVICIO DE TURNO CUANDO SEA IMPRESCINDIBLE</p>
+        </div>
+    </div>
+</section>
+    
+    <!-- /Blog Posts Section -->
+  <!-- Portfolio Section -->
+  <section id="portfolio" class="portfolio section">
+  <!-- Section Title -->
+<div class="container section-title" data-aos="fade-up">
+  <h2> Calendario de turnos - 
+  Diciembre 2026</h2>
+  <p>Cada turno inicia a las 8:30 AM del día indicado y finaliza a las 8:30 AM del día siguiente.</p>
+</div><!-- End Section Title -->
+
+<div class="container">
+
+<div class="table-responsive">
+  <table class="table table-bordered text-center bg-white">
+    <thead class="thead-light">
+      <tr>
+        <th>Dom</th><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th>      </tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td></td><td><strong>1</strong><div class='small text-success'>Pascual</div><div class='small text-success'>Di Marco</div></td><td><strong>2</strong><div class='small text-success'>Dambrosio</div><div class='small text-success'>Kreff</div></td><td><strong>3</strong><div class='small text-success'>Martinez</div><div class='small text-success'>Rendo</div></td><td><strong>4</strong><div class='small text-success'>Argentina</div><div class='small text-success'>Verkuyl</div></td><td><strong>5</strong><div class='small text-success'>Podestá</div><div class='small text-success'>Vidal</div></td></tr><tr><td><strong>6</strong><div class='small text-success'>Vidal</div><div class='small text-success'>Podestá</div></td><td><strong>7</strong><div class='small text-success'>San Luis</div><div class='small text-success'>Vidal</div></td><td><strong>8</strong><div class='small text-success'>Cepeda</div><div class='small text-success'>Vidal</div></td><td><strong>9</strong><div class='small text-success'>Pascual</div><div class='small text-success'>Di Marco</div></td><td><strong>10</strong><div class='small text-success'>Argentina</div><div class='small text-success'>Dambrosio</div></td><td class='bg-warning'><strong>11</strong><div class='small text-success'>Martinez</div><div class='small text-success'>Rendo</div></td><td><strong>12</strong><div class='small text-success'>Santirso</div><div class='small text-success'>Di Rocco</div></td></tr><tr><td><strong>13</strong><div class='small text-success'>Di Rocco</div><div class='small text-success'>Santirso</div></td><td><strong>14</strong><div class='small text-success'>Tres Arroyos</div><div class='small text-success'>Dambrosio</div></td><td><strong>15</strong><div class='small text-success'>Franco Argentina</div><div class='small text-success'>San Luis</div></td><td><strong>16</strong><div class='small text-success'>Cepeda</div><div class='small text-success'>Vidal</div></td><td><strong>17</strong><div class='small text-success'>Pascual</div><div class='small text-success'>Di Marco</div></td><td><strong>18</strong><div class='small text-success'>Dambrosio</div><div class='small text-success'>Di Rocco</div></td><td><strong>19</strong><div class='small text-success'>Argentina</div><div class='small text-success'>Verkuyl</div></td></tr><tr><td><strong>20</strong><div class='small text-success'>Argentina</div><div class='small text-success'>Verkuyl</div></td><td><strong>21</strong><div class='small text-success'>Podestá</div><div class='small text-success'>Di Rocco</div></td><td><strong>22</strong><div class='small text-success'>Di Marco</div><div class='small text-success'>Tres Arroyos</div></td><td><strong>23</strong><div class='small text-success'>San Luis</div><div class='small text-success'>Franco Argentina</div></td><td><strong>24</strong><div class='small text-success'>Cepeda</div><div class='small text-success'>Vidal</div></td><td><strong>25</strong><div class='small text-success'>Pascual</div><div class='small text-success'>Di Marco</div></td><td><strong>26</strong><div class='small text-success'>Rendo</div><div class='small text-success'>Martinez</div></td></tr><tr><td><strong>27</strong><div class='small text-success'>Rendo</div><div class='small text-success'>Martinez</div></td><td><strong>28</strong><div class='small text-success'>Santirso</div><div class='small text-success'>Argentina</div></td><td><strong>29</strong><div class='small text-success'>Di Rocco</div><div class='small text-success'>Podestá</div></td><td><strong>30</strong><div class='small text-success'>Kreff</div><div class='small text-success'>Martinez</div></td><td><strong>31</strong><div class='small text-success'>Franco Argentina</div><div class='small text-success'>San Luis</div></td><td></td><td></td></tr>    </tbody>
+  </table>
+</div>
+
+    </div> 
+  
+
+</div>
+
+</section>
+    <!-- Blog Pagination Section -->
+ <!-- Agrega esta sección después de la sección del calendario y antes del footer -->
+<section id="todas-farmacias" class="todas-farmacias section py-5" style="background-color: #f8f9fa;">
+    <div class="container">
+        <div class="section-title" data-aos="fade-up">
+            <h2>Todas las Farmacias</h2>
+            <p>Listado completo de farmacias asociadas</p>
+        </div>
+
+        <div class="row g-4">
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/6810282f93d84.jpg" alt="Argentina" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Argentina</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;7&quot;,&quot;nombre&quot;:&quot;Argentina&quot;,&quot;direccion&quot;:&quot;Col\u00f3n 198&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos &quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(2983)425149&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Brindando servicio a la comunidad y atenci\u00f3n desde 1888, siendo la cuarta generaci\u00f3n siguiendo la tradici\u00f3n familiar.&lt;br&gt;\r\n - Atenci\u00f3n de todas las obras sociales y sus respectivos coseguros. &lt;br&gt;\r\n- PAMI 100% - PAMI PA\u00d1ALES - PAMI ALTO COSTO &lt;br&gt;\r\n-  Formulas magistrales  &lt;br&gt;\r\n- Perfumer\u00ed\u00ada y belleza  &lt;br&gt;\r\n- Suplementos deportivos &lt;br&gt;\r\nTodos los medios de pago - Env\u00ed\u00ados a domicilio sin cargo&lt;br&gt;\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983653388&quot;,&quot;logo&quot;:&quot;6810282f93d84.jpg&quot;,&quot;foto_frente&quot;:&quot;680c064b14d81.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3790485&quot;,&quot;lng&quot;:&quot;-60.2747941&quot;,&quot;instagram&quot;:&quot;farmacia.argentina.tsas&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;farmacia.argentina.tsas@gmail.com&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/680ce6fca88bb.png" alt="Cepeda" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Cepeda</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;10&quot;,&quot;nombre&quot;:&quot;Cepeda&quot;,&quot;direccion&quot;:&quot;Av. Rivadavia 199&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 425483&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;+5492983507166&quot;,&quot;logo&quot;:&quot;680ce6fca88bb.png&quot;,&quot;foto_frente&quot;:&quot;680c066bcd903.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3782550&quot;,&quot;lng&quot;:&quot;-60.2776471&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;0&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/682486c46c013.jpg" alt="Dambrosio" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Dambrosio</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;11&quot;,&quot;nombre&quot;:&quot;Dambrosio&quot;,&quot;direccion&quot;:&quot;Derqui 452&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 427100&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Con m\u00e1s de 30 a\u00f1os al servicio de la comunidad de Tres Arroyos, Farmacia Dambrosio es una farmacia de barrio y car\u00e1cter familiar que se destaca por su atenci\u00f3n personalizada, basada en la responsabilidad y el compromiso profesional.\r\n Ofrece expendio de medicamentos, accesorios, perfumer\u00ed\u00ada, y trabaja con todas las prepagas, IOMA y co-seguros.\r\n Adem\u00e1s, brinda vacunaci\u00f3n general y vacunaci\u00f3n gratuita para afiliados PAMI. \r\nSu equipo capacitado garantiza una atenci\u00f3n cercana, \u00e9tica y confiable, con foco en el bienestar integral del paciente.\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983 696721&quot;,&quot;logo&quot;:&quot;682486c46c013.jpg&quot;,&quot;foto_frente&quot;:&quot;681b4d10a5a1a.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3696907&quot;,&quot;lng&quot;:&quot;-60.2764058&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/680c0c8ecd2c4.png" alt="Di Marco" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Di Marco</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;12&quot;,&quot;nombre&quot;:&quot;Di Marco&quot;,&quot;direccion&quot;:&quot;San Martin 417&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 423489&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;FARMACIA DI MARCO&lt;br&gt;\r\n\&quot;TU SALUD ESTA PRIMERO\&quot;&lt;br&gt;\r\nTE BRINDAMOS LA MEJOR ATENCION&lt;br&gt;\r\n*OBRAS SOCIALES&lt;br&gt;\r\n*PAMI&lt;br&gt;\r\n*PERFUMERIA-CUIDADO PERSONAL&lt;br&gt;\r\n*VENTA ONLINE ( GPS FARMA Y MAS FARMACIAS)&lt;br&gt;\r\n*INYECTABLES&lt;br&gt;\r\n*TOMA DE PRESION&lt;br&gt;\r\n*RECIBIMOS RESIDUOS PATOGENICOS TODOS LOS MEDIOS DE PAGO&lt;br&gt;\r\nWHATSAPP : 2983-561829\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983561829&quot;,&quot;logo&quot;:&quot;680c0c8ecd2c4.png&quot;,&quot;foto_frente&quot;:&quot;682fd3f0a3c2c.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;682f407b3fe48.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;-38.3736397&quot;,&quot;lng&quot;:&quot;-60.2797598&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;https:\/\/www.farmaciadirocco.com.ar\/&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/680c0c7face25.png" alt="Di Rocco" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Di Rocco</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;13&quot;,&quot;nombre&quot;:&quot;Di Rocco&quot;,&quot;direccion&quot;:&quot;Av. Moreno 953&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 430479&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;FARMACIA DI ROCCO&lt;br&gt;\r\n\&quot;TU SALUD ESTA PRIMERO\&quot;&lt;br&gt;\r\nTE BRINDAMOS LA MEJOR ATENCION&lt;br&gt;\r\n*OBRAS SOCIALES&lt;br&gt;\r\n*PAMI&lt;br&gt;\r\n*PERFUMERIA-CUIDADO PERSONAL&lt;br&gt;\r\n*VENTA ONLINE ( GPS FARMA Y MAS FARMACIAS)&lt;br&gt;\r\n*PLANES ESPECIALES&lt;br&gt;\r\n*SUPLEMENTOS DEPORTIVOS&lt;br&gt;\r\n*INYECTABLES&lt;br&gt;\r\n*TOMA DE PRESION&lt;br&gt;\r\n*RECIBIMOS RESIDUOS PATOGENICOS&lt;br&gt;&lt;br&gt;\r\n\r\nTODOS LOS MEDIOS DE PAGO&lt;br&gt;\r\nWHATSAPP : 2983-555411\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983-555411&quot;,&quot;logo&quot;:&quot;680c0c7face25.png&quot;,&quot;foto_frente&quot;:&quot;6835c6131def0.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;6835c61335e31.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;-38.3840211&quot;,&quot;lng&quot;:&quot;-60.2666207&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;0&quot;,&quot;web&quot;:&quot;https:\/\/www.farmaciadirocco.com.ar\/&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    
+                                                <div class="nombre-sin-logo mb-3">Farmacia Copetonas</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;29&quot;,&quot;nombre&quot;:&quot;Farmacia Copetonas&quot;,&quot;direccion&quot;:&quot;Av. San Martin 346&quot;,&quot;ciudad&quot;:&quot;&quot;,&quot;google_maps_link&quot;:null,&quot;telefono&quot;:&quot;&quot;,&quot;redes&quot;:null,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;&quot;,&quot;logo&quot;:null,&quot;foto_frente&quot;:null,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.7225087&quot;,&quot;lng&quot;:&quot;-60.4508167&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    
+                                                <div class="nombre-sin-logo mb-3">Franco Argentina</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;14&quot;,&quot;nombre&quot;:&quot;Franco Argentina&quot;,&quot;direccion&quot;:&quot;Chacabuco 401&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 424449&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;&quot;,&quot;logo&quot;:null,&quot;foto_frente&quot;:&quot;681d2f020dd92.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3815642&quot;,&quot;lng&quot;:&quot;-60.2736785&quot;,&quot;instagram&quot;:&quot;farmaciafrancoargentina&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    
+                                                <div class="nombre-sin-logo mb-3">Gómez</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;15&quot;,&quot;nombre&quot;:&quot;G\u00f3mez&quot;,&quot;direccion&quot;:&quot;Calle 7 n\u00b0 2179&quot;,&quot;ciudad&quot;:&quot;Claromec\u00f3&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02982) 495310&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;&quot;,&quot;logo&quot;:null,&quot;foto_frente&quot;:null,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.8573581&quot;,&quot;lng&quot;:&quot;-60.0785306&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/6810e3b1a572c.png" alt="Kreff" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Kreff</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;16&quot;,&quot;nombre&quot;:&quot;Kreff&quot;,&quot;direccion&quot;:&quot;Belgrano 301&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;02983423118&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Atenci\u00f3n pami, ioma, obras sociales y preparas. Perfumer\u00ed\u00ada. Env\u00ed\u00ados a domicilio sin cargo&quot;,&quot;whatsapp&quot;:&quot;+5492983541402&quot;,&quot;logo&quot;:&quot;6810e3b1a572c.png&quot;,&quot;foto_frente&quot;:&quot;6a0b941bbffdf.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;6a0b941bd46a3.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;-38.3745983&quot;,&quot;lng&quot;:&quot;-60.2726975&quot;,&quot;instagram&quot;:&quot;farmaciakreff&quot;,&quot;facebook&quot;:&quot;Farmacia Kreff&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;jorgelamberta@gmail.com&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/681210b887caa.png" alt="Martinez" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Martinez</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;17&quot;,&quot;nombre&quot;:&quot;Martinez&quot;,&quot;direccion&quot;:&quot;Av. Rivadavia 661&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 422775&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Farmacia Martinez &lt;br&gt;\r\nWhatsApp 2983609950 Te: 02983 422775 Av. Rivadavia 661 &lt;br&gt;\r\nCorreo electr\u00f3nico: farmaciamartinez2003@yahoo.com.ar &lt;br&gt;\r\nObras sociales-perfumer\u00ed\u00ada-formulas magistrales-env\u00ed\u00ados a domicilio&lt;br&gt;\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983609950&quot;,&quot;logo&quot;:&quot;681210b887caa.png&quot;,&quot;foto_frente&quot;:&quot;681210b8aa255.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;681210b8bd99f.jpg\&quot;,\&quot;681210b8cd061.jpg\&quot;,\&quot;681210b8dd286.jpg\&quot;,\&quot;681210b8ec910.jpg\&quot;,\&quot;681210b908e8e.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;-38.3818251&quot;,&quot;lng&quot;:&quot;-60.2820160&quot;,&quot;instagram&quot;:&quot;farmaciamartinez2003&quot;,&quot;facebook&quot;:&quot;Farmacia Martinez&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;farmaciamartinez2003@yahoo.com.ar&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    
+                                                <div class="nombre-sin-logo mb-3">Orense S.C.S.</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;18&quot;,&quot;nombre&quot;:&quot;Orense S.C.S.&quot;,&quot;direccion&quot;:&quot;Josefina Riglos 156&quot;,&quot;ciudad&quot;:&quot;Orense&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02982) 420504&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;&quot;,&quot;logo&quot;:null,&quot;foto_frente&quot;:null,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.6854072&quot;,&quot;lng&quot;:&quot;-59.7783113&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    
+                                                <div class="nombre-sin-logo mb-3">Oriente S.C.S.</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;19&quot;,&quot;nombre&quot;:&quot;Oriente S.C.S.&quot;,&quot;direccion&quot;:&quot;Santamarina 530&quot;,&quot;ciudad&quot;:&quot;Oriente&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 495023&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;&quot;,&quot;logo&quot;:null,&quot;foto_frente&quot;:null,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;&quot;,&quot;lng&quot;:&quot;&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;0&quot;,&quot;web&quot;:&quot;0&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/681214a3db283.png" alt="Pascual" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Pascual</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;20&quot;,&quot;nombre&quot;:&quot;Pascual&quot;,&quot;direccion&quot;:&quot;Lucio V. Lopez 81&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 425264&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;+54 9 2983 60-6519&quot;,&quot;logo&quot;:&quot;681214a3db283.png&quot;,&quot;foto_frente&quot;:&quot;680c02f5a8d54.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;&quot;,&quot;lng&quot;:&quot;&quot;,&quot;instagram&quot;:&quot;farmacia.pascual&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    
+                                                <div class="nombre-sin-logo mb-3">Pasteur</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;21&quot;,&quot;nombre&quot;:&quot;Pasteur&quot;,&quot;direccion&quot;:&quot;Av. Moreno 199&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;\t(02983) 426322&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;&quot;,&quot;logo&quot;:null,&quot;foto_frente&quot;:null,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;&quot;,&quot;lng&quot;:&quot;&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;0&quot;,&quot;web&quot;:&quot;0&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/680ce67cdb0d9.png" alt="Podestá" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Podestá</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;22&quot;,&quot;nombre&quot;:&quot;Podest\u00e1&quot;,&quot;direccion&quot;:&quot;Betolaza 114&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 432582&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Productos de belleza, higiene, cuidado personal y medicamentos&quot;,&quot;whatsapp&quot;:&quot;+54 9 2983 45-7223&quot;,&quot;logo&quot;:&quot;680ce67cdb0d9.png&quot;,&quot;foto_frente&quot;:&quot;680c130830290.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3786754&quot;,&quot;lng&quot;:&quot;-60.2758004&quot;,&quot;instagram&quot;:&quot;farmaciapodestatsas&quot;,&quot;facebook&quot;:&quot;marianapodesta.farmacia&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/68101e3cbfed4.png" alt="Rendo" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Rendo</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;23&quot;,&quot;nombre&quot;:&quot;Rendo&quot;,&quot;direccion&quot;:&quot;Humberto Primo 386&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot; 02983-425524&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Obras sociales, recetas magistrales, flores de bach, &lt;br&gt;aplicaci\u00f3n de inyecciones, toma de presi\u00f3n, perfumer\u00eda\r\n&quot;,&quot;whatsapp&quot;:&quot; +54 92983564258&quot;,&quot;logo&quot;:&quot;68101e3cbfed4.png&quot;,&quot;foto_frente&quot;:&quot;68101b46520f8.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;68104b3e9635e.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;-38.3758221&quot;,&quot;lng&quot;:&quot;-60.2672799&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;0&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/6810d86550130.png" alt="San Luis" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">San Luis</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;24&quot;,&quot;nombre&quot;:&quot;San Luis&quot;,&quot;direccion&quot;:&quot;Av. Belgrano 625&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Farmacia SAN LUIS: &lt;br&gt;La farmacia de confianza para toda la vida...porque tu salud es nuestro compromiso. &lt;br&gt;Somos una farmacia con m\u00e1s de 20 a\u00f1osde trayectoria, acompa\u00f1ando y brindando a nuestros pacientes el mejor asesoramiento en cada consulta.&lt;br&gt; Atendemos todas las obras sociales y te asesoramos con la mejor calidad y calidez en productos de belleza, higiene, cuidado personal y medicamentos. &lt;br&gt;\r\nEstamos de lunes a viernes de 8:30 a 12:00 y de 16:00 a 20:00 hs\r\n&quot;,&quot;whatsapp&quot;:&quot;+5492983 358850 &quot;,&quot;logo&quot;:&quot;6810d86550130.png&quot;,&quot;foto_frente&quot;:&quot;680c02a841ba8.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3721894&quot;,&quot;lng&quot;:&quot;-60.2696957&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/6818d3fa5f622.jpg" alt="Santirso" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Santirso</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;25&quot;,&quot;nombre&quot;:&quot;Santirso&quot;,&quot;direccion&quot;:&quot;1\u00b0 Junta 92&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 433330&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;OBRAS SOCIALES -PERFUMERIA -GABINETE DE APLICACIONES Y CONTROL DE PRESI\u00d3N ARTERIAL - ENV\u00cdOS A DOMICILIO EN EL D\u00cdA&quot;,&quot;whatsapp&quot;:&quot;+54 9 2983 66-4931&quot;,&quot;logo&quot;:&quot;6818d3fa5f622.jpg&quot;,&quot;foto_frente&quot;:&quot;6810f4e69660e.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;6818d588735d9.jpeg\&quot;,\&quot;6818d588bf5ad.jpeg\&quot;,\&quot;6818d58922f2f.jpeg\&quot;,\&quot;6818d5896f6ba.jpeg\&quot;,\&quot;6818d589b0862.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;&quot;,&quot;lng&quot;:&quot;&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;https:\/\/g.co\/kgs\/YSUYcqa&quot;,&quot;email&quot;:&quot;farmaciasantirso@hotmail.com&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/681212d9ad9f8.png" alt="Tres Arroyos" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Tres Arroyos</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;26&quot;,&quot;nombre&quot;:&quot;Tres Arroyos&quot;,&quot;direccion&quot;:&quot;Av. San Martin 733&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 423774&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;&quot;,&quot;whatsapp&quot;:&quot;+5492983-615537&quot;,&quot;logo&quot;:&quot;681212d9ad9f8.png&quot;,&quot;foto_frente&quot;:&quot;68120f8af1410.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;&quot;,&quot;lat&quot;:&quot;-38.3713428&quot;,&quot;lng&quot;:&quot;-60.2827504&quot;,&quot;instagram&quot;:&quot;farmaciatresarroyos&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;farmaciatresarroyos@gmail.com&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/680c09e9a5466.png" alt="Verkuyl" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Verkuyl</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;27&quot;,&quot;nombre&quot;:&quot;Verkuyl&quot;,&quot;direccion&quot;:&quot;Av. Moreno 315&quot;,&quot;ciudad&quot;:&quot;Tres Arroyos&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;(02983) 423408&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;Preparados Magistrales, Dermocosmetica Farmac\u00e9utica, suplementos, obras sociales.&quot;,&quot;whatsapp&quot;:&quot;+5492983600331&quot;,&quot;logo&quot;:&quot;680c09e9a5466.png&quot;,&quot;foto_frente&quot;:&quot;680ffbd4028a3.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;68120efd63957.jpg\&quot;,\&quot;68120efd75800.jpg\&quot;,\&quot;68120efd86f0d.jpg\&quot;,\&quot;68120efd99812.jpg\&quot;,\&quot;68120efdaab5f.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;-38.3793980&quot;,&quot;lng&quot;:&quot;-60.2726443&quot;,&quot;instagram&quot;:&quot;farmaciaverkuyl&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;farmaciaverkuyl@gmail.com&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                        <div class="col-6 col-md-4 col-lg-3">
+                <div class="card farmacia-item h-100">
+                    <div class="card-body text-center">
+                                                    <img src="logos/680c0953eb878.jpg" alt="Vidal" class="img-fluid mb-3" style="max-height: 80px;">
+                                                <div class="nombre-sin-logo mb-3">Vidal</div>
+                        <button class="btn btn-sm btn-outline-primary" 
+                        onclick="mostrarDetallesFarmacia({&quot;id&quot;:&quot;28&quot;,&quot;nombre&quot;:&quot;Vidal&quot;,&quot;direccion&quot;:&quot;Bolivar 329&quot;,&quot;ciudad&quot;:&quot;&quot;,&quot;google_maps_link&quot;:&quot;&quot;,&quot;telefono&quot;:&quot;2983 594545&quot;,&quot;redes&quot;:&quot;&quot;,&quot;descripcion&quot;:&quot;En Farmacia Vidal vamos a brindarte la informaci\u00f3n y el apoyo necesario para un uso seguro y responsable de los medicamentos, a los cuales podr\u00e1s acceder con tu obra social o prepaga y todos los medios de pago, de la forma m\u00e1s f\u00e1cil y c\u00f3moda, pensada para vos. &lt;br&gt;Adem\u00e1s, encontrar\u00e1s una amplia gama de productos de perfumer\u00eda e higiene personal de tus marcas favoritas. &lt;br&gt;Nos enorgullece ser parte de la comunidad de Tres Arroyos y estar cerca de cada uno de ustedes.&quot;,&quot;whatsapp&quot;:&quot;+54 9 2983 594545&quot;,&quot;logo&quot;:&quot;680c0953eb878.jpg&quot;,&quot;foto_frente&quot;:&quot;680c095403883.jpg&quot;,&quot;fotos_adicionales&quot;:&quot;[\&quot;680c095416f8c.jpg\&quot;,\&quot;680c0954252ba.jpg\&quot;]&quot;,&quot;lat&quot;:&quot;-38.3774240&quot;,&quot;lng&quot;:&quot;-60.2827191&quot;,&quot;instagram&quot;:&quot;&quot;,&quot;facebook&quot;:&quot;&quot;,&quot;web&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;})">
+                            <i class="bi bi-eye"></i> Ver detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+                    </div>
+    </div>
+</section>
+
+  </main>
+
+  <footer id="footer" class="footer accent-background">
+
+    <div class="container footer-top">
+      <div class="row gy-4">
+        <div class="col-lg-5 col-md-12 footer-about">
+        <a href="index.php" class="logo d-flex align-items-center">
+                <img src="assets/img/logo-f.png" alt="Logo Colegio de Farmacéuticos" class="page-logo">      <h3 class="sitename">Colegio de Farmacéuticos de Bs. As.</br>
+                    Filial Tres Arroyos</h3>
+                    <span>.</span>
+                </a>
+          <p>Encontrá infomación sobre las farmacias de Tres Arroyos, Turnos, datos de cada farmacia.</p>
+   
+        </div>
+
+      
+
+        <div class="col-lg-2 col-6 footer-links">
+         
+        </div>
+
+        <div class="col-lg-3 col-md-12 footer-contact text-center text-md-start">
+          <h4>Contactenos </h4>
+          <p>Lavalle 515 - Tres Arroyos </p>
+          <p>Teléfonos: 430751 y 424319</p>
+          
+          <p class="mt-4"><strong>Teléfonos:</strong> <span>430751 y 424319</span></p>
+          <p><strong>Email:</strong> <span>Teléfonos: 430751 y 424319</span></p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="container copyright text-center mt-4">
+      <p>© <span>Copyright</span> <strong class="px-1 sitename">COLFARMA - 2025</strong> <span>All Rights Reserved</span></p>
+      <div class="credits">
+      
+        Diseño:  <a href="https://wa.me/+5492983651952?text=Hola,%20quisiera%20más%20información">FABIAN TRONCOSO</a>
+      </div>
+    </div>
+
+  </footer>
+<!-- Modal -->
+<div class="modal fade" id="modalFarmacia" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitulo">Farmacia</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p id="modalDireccion"></p>
+          <div id="mapa-farmacia"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agrega esta modal justo antes del cierre del body (junto a la otra modal) -->
+<div class="modal fade" id="modalDetallesFarmacia" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detallesTitulo">Detalles de Farmacia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="detallesContenido">
+                <!-- Contenido se llenará dinámicamente -->
+            </div>
+        </div>
+    </div>
+</div>
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Main JS File -->
+  
+  
+  
+  
+  
+</body>
+
+</html>

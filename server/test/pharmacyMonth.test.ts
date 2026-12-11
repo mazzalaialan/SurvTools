@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { docText, xlsSheets, xlsxSheets } from '../src/pharmacy/office.ts';
-import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch } from '../src/pharmacy/month.ts';
+import { collectMonths, currentMonths, MONTH_SOURCES, monthsToFetch, parseComodoro, parseEsquel, parseMadryn, parseRioNegro, parseTrelew, resetChubutIndex, splitNameAddress, osmMatch, parseTrenqueLauquen, parseTresArroyos, parseBalcarce, parseBalcarceDirectory, parseVarela, loadVarela } from '../src/pharmacy/month.ts';
 import type { GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Turnero de Viedma de diciembre de 2026, bajado el 2026-12-11.
@@ -123,5 +123,43 @@ describe('farmacias de turno: calendarios del mes', () => {
     // Dos «Sader» sin la dirección: no se adivina.
     assert.equal(osmMatch({ name: 'Farmacia Sader', address: 'Mitre 1122' }, osm), null);
     assert.deepEqual(osmMatch({ name: 'Farmacia Farmanort', address: 'Cambrin 668' }, osm), osm[2]);
+  });
+
+  it('Buenos Aires: Trenque Lauquen (JSON, con refuerzo), Tres Arroyos (directorio con coordenadas) y Balcarce (directorio aparte)', () => {
+    const tl = parseTrenqueLauquen(fx('trenquelauquen-2026-12-10.json').toString('utf8'), '2026-12');
+    assert.equal(Object.keys(tl.days).length, 22);
+    assert.deepEqual(tl.days['2026-12-12']![0], { name: 'Farmacia Cavagnaro (refuerzo, de 10 a 22)', address: 'Dorrego 630', phone: '02392 411785' });
+    const ta = parseTresArroyos(fx('colfarmatsas-2026-12-11.sample.html').toString('utf8'), '2026-12')!;
+    assert.equal(ta.changeHour, 8.5);
+    assert.equal(Object.keys(ta.days).length, 31);
+    assert.deepEqual(ta.days['2026-12-15']!.map((p) => p.name), ['Farmacia Franco Argentina', 'Farmacia San Luis']);
+    assert.equal(ta.days['2026-12-15']![0]!.lat, -38.3815642);
+    // Otro mes: la página no lo tiene.
+    assert.equal(parseTresArroyos(fx('colfarmatsas-2026-12-11.sample.html').toString('utf8'), '2027-01'), null);
+    const dir = parseBalcarceDirectory(fx('colbalcarce-farmacias-2026-12-11.sample.html').toString('utf8'));
+    assert.equal(dir.size, 13);
+    const bc = parseBalcarce(fx('colbalcarce-turnos-2026-12-11.sample.html').toString('utf8'), '2026-12', dir)!;
+    assert.equal(Object.keys(bc.days).length, 20);
+    assert.deepEqual(bc.days['2026-12-08']!.map((p) => p.name), ['Farmacia Galindo', 'Farmacia Norte']);
+    // «SAN JOSE PLAZA» es la San José del directorio.
+    assert.equal(bc.days['2026-12-13']![1]!.address, 'Av. Kelly 993 e/ 29 y 31');
+  });
+
+  it('Florencio Varela: las farmacias del día con las coordenadas del mapa, y un pedido por día desde hoy', async () => {
+    const html = fx('varela-farmacias-2026-12-11.sample.html').toString('utf8');
+    const p = parseVarela(html);
+    assert.equal(p.pharmacies.length, 6);
+    assert.deepEqual(p.pharmacies[0], { name: 'Farmacia Iudicelli', address: 'Montevideo y Progreso, V. Vatteone', lat: -34.81889, lon: -58.27416 });
+    assert.equal(p.days.get('2026-12-01'), '9831');
+    assert.ok(p.form.__VIEWSTATE);
+    const bodies: string[] = [];
+    const fetchImpl = (async (_u: string, o?: RequestInit) => {
+      if (o?.body) bodies.push(String(o.body));
+      return new Response(html);
+    }) as unknown as typeof fetch;
+    const r = await loadVarela('2026-12', fetchImpl, new Date('2026-12-29T15:00:00Z'), 0);
+    assert.deepEqual(Object.keys(r!.days), ['2026-12-29', '2026-12-30', '2026-12-31']);
+    assert.ok(bodies.every((b) => b.includes('__EVENTTARGET=tur_fecha') && b.includes('__VIEWSTATE=')));
+    assert.ok(bodies[0]!.includes('__EVENTARGUMENT=9859'));
   });
 });
