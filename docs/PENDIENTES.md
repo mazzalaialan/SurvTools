@@ -2,10 +2,10 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-10, 0.166.0)
+## RELEVO (2026-12-11, 0.167.0)
 
-- **Última publicada: 0.166.0** (`408718a3`, 2026-12-10; servidor desplegado y healthy, APK en la release): Tucumán sin conexión, farmacias «solo hoy» y geología de Chile.
-- **Sin publicar (punto 22, 2026-12-11):** la capa «Farmacias de turno» del mapa (e2e: `maps.spec.ts -g "farmacias de turno"`). Sin conexión (`tools/pharmacy-duty`): Tandil, San Luis (renovar el DOCX en enero), San Fernando, Rawson/Playa Unión, Rada Tilly, La Plata, Zárate, Lima, Santa Fe y Santo Tomé. En el servidor (**hay que desplegarlo**): «solo hoy» de Jujuy (16) y Gualeguaychú; calendarios del mes (`pharmacy/month.ts`) de Neuquén (18, Colegio), Río Negro (24), Chubut (4), Ushuaia, Balcarce, Trenque Lauquen, Florencio Varela y Tres Arroyos. Detalle en `FUENTES-DE-DATOS.md`.
+- **Última publicada: 0.167.0** (`c97ca049`, 2026-12-11; servidor desplegado y healthy, APK en la release): capa «Farmacias de turno» del mapa (punto 22), sin conexión (`tools/pharmacy-duty`) y en el servidor («solo hoy» y calendarios del mes, `pharmacy/month.ts`). Detalle en `FUENTES-DE-DATOS.md`.
+- **Revisado en producción (2026-12-11):** sirve La Plata, Berazategui, Jujuy (15), Neuquén (16 de 18), Río Negro (21 de 24), Chubut (4), Balcarce, Trenque Lauquen, Florencio Varela y Tres Arroyos. Gualeguaychú se baja después de las 12 y Mar del Plata después de las 10. **Faltan, por la fuente:** Ushuaia de diciembre (el PDF es una imagen; enero ya tiene texto y entra desde el 20), Aluminé y Villa Pehuenia (el Colegio no trae el mes) y Chichinales, Dina Huapi y Valcheta (turnero vacío). Moreno (solo histórico) sigue con HTTP 500.
 - **Farmacias en espera:** filial Morón, Colegio provincial y filial Merlo (2026-12-10, `pedidos-farmacias.md` §7 a §9); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Rosario vence el **2026-12-31**. Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05: se sirve lo del 26/11 y vuelve sola (`FUENTES-DE-DATOS.md`).
