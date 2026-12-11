@@ -308,3 +308,51 @@ test('clima espacial: Kp y escalas G, S y R en Meteo y en Radio, y sin conexión
   await expect(page.getByTestId('radio-space-weather-r')).toHaveText('R3 · fuerte');
   await context.setOffline(false);
 });
+
+test('propagación de HF en Radio: bandas por hora, cerca y lejos, y sin conexión lo guardado', async ({ page, context }) => {
+  // Forma de GET /api/hf (server/src/hf/routes.ts) con las lecturas reales de Bahía Blanca y Tucumán del 2026-12-11, corridas a ahora.
+  const at = new Date(Math.floor(Date.now() / 600_000) * 600_000).toISOString();
+  const nada = () => Array(24).fill(null);
+  const st = (code: string, name: string, lat: number, lon: number, fof2: number, mufd: number) => ({ code, name, lat, lon, last: { at, fof2, mufd }, fof2: nada(), mufd: nada(), days: Array(24).fill(0) });
+  const body = { generatedAt: new Date().toISOString(), credits: 'KC2G', drap: null, stations: [st('BBJ3R', 'Bahia Blanca, Argentina', -38.7, -62.3, 10.5, 33.6), st('TUJ2O', 'Tucuman, Argentina', -26.9, -65.4, 11.9, 34.5)] };
+  let requests = 0;
+  await context.route('**/api/hf', async (route) => {
+    requests++;
+    await route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+
+  await page.goto('/#/first-aid/radio');
+  const card = page.getByTestId('hf-propagation');
+  await expect(card.getByRole('heading', { name: 'Propagación de HF por banda' })).toBeVisible();
+  const grid = page.getByTestId('hf-grid');
+  await expect(grid.locator('tbody tr')).toHaveCount(9);
+  await expect(grid.locator('thead th')).toHaveCount(13);
+  // 40 m siempre abre cerca con una foF2 de 10 MHz; 10 m nunca.
+  await expect(grid.getByRole('row', { name: /^40 m/ }).locator('td').first()).toHaveAttribute('data-o', '2');
+  await expect(grid.getByRole('row', { name: /^10 m/ }).locator('td').first()).toHaveAttribute('data-o', '0');
+  await expect(page.getByTestId('hf-stations')).toContainText('Bahia Blanca, Argentina (a ');
+  await expect(card.getByText(/ciclo típico del día/)).toBeVisible();
+  await page.getByTestId('hf-far').click();
+  await expect(page.getByTestId('hf-far')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.getByText(/un salto de 3000 km llega hasta/)).toBeVisible();
+  await expect(card.getByText(/KC2G \(prop\.kc2g\.com\), con datos de GIRO e INGV/)).toBeVisible();
+  await card.screenshot({ path: `e2e-results/screens/${test.info().project.name}-16d-hf-propagation.png` });
+  expect(requests).toBe(1);
+
+  // Sin conexión: al volver a Radio la grilla sale de lo guardado (cambio de ruta, sin recargar: la bóveda sigue abierta).
+  await context.unroute('**/api/hf');
+  await context.route('**/api/hf', (route) => route.abort());
+  await context.setOffline(true);
+  await page.goto('/#/');
+  await page.goto('/#/first-aid/radio');
+  await expect(page.getByTestId('hf-grid').locator('tbody tr')).toHaveCount(9);
+  await context.setOffline(false);
+});

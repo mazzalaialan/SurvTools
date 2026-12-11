@@ -5,7 +5,7 @@
 ## RELEVO (2026-12-11, 0.168.0)
 
 - **Última publicada: 0.168.0** (`e8912c4f`, 2026-12-11; servidor desplegado y healthy con Tesseract/poppler/qpdf, APK en la release): calendarios del mes en el servidor con OCR (Ushuaia, La Plata, Zárate, Lima, Santa Fe, Santo Tomé, Formosa) y sin OCR (Santa Rosa, General Pico); vigilancia por correo (`pharmacy/watch.ts`); farmacias de 24 h en Buscar cercanos y el mapa. En producción armó 9 meses sin fallas; `moreno` sigue con HTTP 500. Aviso de actualización sin mandar (faltan los textos es/en).
-- **Servidor desplegado el 2026-12-11** (`5735aaf7`, sin versión nueva; e2e 235 OK, healthy, base en la 18): «Avisos recibidos» y los avisos cifrados. La APK de prueba está instalada en el Motorola; la release lleva la APK vieja hasta la próxima versión.
+- **Servidor desplegado el 2026-12-11** (`5735aaf7` y después `bc9b8edc`, sin versión nueva): «Avisos recibidos», avisos cifrados y HF. e2e 235/238 (`maps.spec.ts:1092`, barrios de Chile, intermitente: falla 1 de cada 2). La APK de prueba está instalada en el Motorola; la release lleva la APK vieja hasta la próxima versión.
 - **Punto 30 hecho** (avisos cifrados de la APK; servidor desplegado, falta publicar la APK con la próxima versión): `7fdc8a07` (servidor, clave por teléfono y `pushNotice` compartido) y `abd2d3ad` (`PushCipherService`). Probado en el Motorola (2026-12-11). Detalle en el histórico.
 - **Sin publicar (APK):** «Traer del reloj» une las partes de una salida y crea actividades con salidas que grabó solo el reloj (`a248a3a7`, `e9d9d7fb`, probado); banda de pulso con escaneo antes de reconectar (`de327e22`, sin probar). Falta la e2e completa antes de publicar.
 - **Verificar el 12/12:** que corra la vigilancia de farmacias por correo y la advertencia de pesca de `dgbyf.gob.ar`.
@@ -14,7 +14,7 @@
 - **Farmacias en espera:** Morón, Colegio provincial y Merlo (`pedidos-farmacias.md` §7 a §9); sin enviar: Lanús, Córdoba y 8 provincias (§10 a §12); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05 (vuelve sola).
-- **HF (punto 21), etapa 1 sin publicar:** colector de ionosondas (KC2G) y D-RAP cada 15 min, `GET /api/hf`, migración 19 (probada en copia de prod). Desplegar pronto: el ciclo del día necesita días de lecturas.
+- **HF (punto 21):** servidor desplegado el 2026-12-11 (`bc9b8edc`, base en la 19; `/api/hf` con 5 ionosondas). Etapa 2 (grilla por banda en Radio, cerca y lejos, sin conexión) hecha y sin publicar; e2e propia en `weather.spec.ts`. El ciclo del día propio aparece a los 3 días de lecturas.
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` (no tiene que haber archivos sin seguimiento).
 
@@ -50,7 +50,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
-21. **Propagación de HF por banda:** etapa 1 hecha (ver RELEVO); siguen la grilla en Radio (2) y los créditos (3); confirmar qué piden GIRO e INGV.
+21. **Propagación de HF por banda:** etapas 1 y 2 hechas (ver RELEVO); falta verla en el Motorola, crédito en `FUENTES` (hecho) y confirmar qué piden GIRO e INGV.
 22. **Farmacias de turno:** lo relevado está hecho (ver RELEVO); falta verlo en el Motorola. Los meses con OCR los arma solo el servidor (`pharmacy/laPlata.ts`, `zarate.ts`, `santaFe.ts`, `ushuaiaOcr.ts`); a mano solo San Luis (DOCX en enero). Si llega el correo de la vigilancia, revisar esa fuente. **Sin hacer:** Mendoza y Salta esperan un pedido; Escobar afuera (robots.txt).
 23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
 24. **Rutas para auto sin internet:** se puede hacer por provincia (`tools/route-graph/`). «Rutas por calles sin conexión».

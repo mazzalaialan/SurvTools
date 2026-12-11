@@ -20,6 +20,7 @@ import { useOnline } from '@/core/useOnline';
 import { nearestFm, streamSource, streamUrl } from './radioListen';
 import { PhoneRadioBlock, StreamButton, useStreamPlayer } from './ListenControls';
 import { SpaceWeatherCard } from '@/modules/weather/SpaceWeatherCard';
+import { HfPropagationCard } from './HfPropagationCard';
 
 /**
  * Radio en una emergencia: la emisora de Radio Nacional más cercana (para
@@ -280,6 +281,8 @@ export function RadioPage() {
 
       {/* La HF es lo primero que cortan las tormentas solares. */}
       <SpaceWeatherCard testId="radio-space-weather" />
+
+      <HfPropagationCard place={place} />
 
       <HamSection country={country} />
 

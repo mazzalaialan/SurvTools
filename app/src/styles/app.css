@@ -2323,6 +2323,17 @@ a.module-card:active {
   scroll-behavior: auto !important;
 }
 
+/* Propagación de HF: grilla de bandas por hora (Radio). */
+.hf-grid { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hf-grid th, .hf-grid td { padding: 0.15rem 0.3rem; text-align: center; }
+.hf-grid tbody th { text-align: start; white-space: nowrap; }
+.hf-grid thead th { font-weight: 400; font-size: 0.8rem; color: var(--text-muted); }
+.hf-grid td { line-height: 0; }
+.hf-cell { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; border: 1px solid var(--text-muted); opacity: 0.35; vertical-align: middle; }
+.hf-cell[data-o='2'] { background: var(--scale-3); border-color: var(--scale-3); opacity: 1; }
+.hf-cell[data-o='1'] { background: var(--scale-4); border-color: var(--scale-4); opacity: 1; }
+.hf-key { display: inline-flex; align-items: center; gap: 0.3rem; margin-inline-end: 0.8rem; }
+
 /* Valores coloreados por nivel (clima). */
 .lvl[data-scale='1'] { color: var(--scale-1); }
 .lvl[data-scale='2'] { color: var(--scale-2); }
@@ -5032,7 +5043,7 @@ a.module-card:active {
 
 /* Pantalla en vivo de Entrenamiento: números grandes para mirar de reojo. */
 .live { align-items: stretch; text-align: center; }
-.live-kind { margin: 0; color: var(--text-muted, inherit); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: var(--fs-sm); }
+.live-kind { margin: 0; color: var(--text-muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; font-size: var(--fs-sm); }
 .live-clock { margin: 0; font-size: clamp(3.5rem, 18vw, 6rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .live-clock[data-paused='true'] { color: var(--text-muted); } /* en pausa: gris legible (antes opacidad .45, bajo el contraste mínimo); el rótulo de arriba dice «Pausada» */
 .live-main { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
@@ -5718,7 +5729,7 @@ a.module-card:active {
   padding: 0 6px;
   font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--text-muted, inherit);
+  color: var(--text-muted);
 }
 
 /* Selector de país de Ajustes con el estado del paquete de datos de cada uno (bajado y al día, desactualizado o sin bajar). */
