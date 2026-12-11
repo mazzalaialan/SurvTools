@@ -4,6 +4,13 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 ## Avisos de la APK cifrados (decisión del dueño, 2026-12-11)
 
+**Hecho y probado en el Motorola el 2026-12-11** (sacado de PENDIENTES, punto 30). Servidor desplegado en producción (`5735aaf7`, sin versión nueva). Cómo quedó:
+- Servidor (`7fdc8a07`): `POST /api/devices/:id/key` crea la clave AES-256 (la guarda dentro del JSON de `devices.subscription`, sin migración; sigue al renovar el token; se va con la cuenta). A quien tiene clave, `push.ts` le arma el aviso con `pushNotice` de `app/src/core/notifications/format.ts` (compartido con la web y «Avisos recibidos»; el Dockerfile lo copia a `/app/src/core/notifications/`) en su idioma y zona horaria (`inTimeZone`), y `fcm.ts` lo manda como solo datos `{ v, iv, ct }` (AES-GCM, IV de 12 bytes, `ct` = cifrado + etiqueta).
+- Android (`abd2d3ad`): `PushCipherService` (reemplaza en el manifiesto al servicio de `@capacitor/push-notifications` y le pasa lo que no viene cifrado) descifra y muestra con su etiqueta, canal «Avisos urgentes» para los que vibran y la pantalla que abre (`incomingLink.ts`, lista de prefijos). `PushKeyPlugin` guarda la clave; la app la pide al sincronizar (`ensurePushKey`). Sin clave o si falla, el genérico que abre «Avisos recibidos».
+- Probado: prueba con la app cerrada, en segundo plano y abierta (el dueño) y un aviso de lluvia real cifrado por producción. Sin hacer: iPhone (APNs).
+
+Plan original:
+
 Hoy por FCM viaja solo el tipo de aviso y el teléfono muestra «Tenés avisos nuevos» (decisión provisional del 2026-11-18, `server/src/fcm.ts`): Google ve todo lo que pasa por FCM, que no tiene el cifrado de punta a punta del Web Push. Desde el 2026-12-11 (`8d2fc971`) el texto se puede leer en «Avisos recibidos», pero el aviso de la barra no dice nada. Se descartaron mandar el texto en claro por Google (opción 1) y la mezcla de texto sin lugar para lo público (opción 3).
 
 **Qué hacer (opción 2):**
