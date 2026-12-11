@@ -48,6 +48,42 @@ export const DUTY_SOURCES: DutySource[] = [
   },
 ];
 
+/**
+ * Jujuy: el Colegio Farmacéutico de Jujuy publica en https://turnosjujuy.com.ar/ la lista del día de 16 localidades (una por pedido,
+ * formulario `POST` con `localidad`), con dirección, teléfono, «de 8:00 a 8:00» o «Permanente» y las coordenadas en el enlace al mapa.
+ * Sin `robots.txt` ni licencia en ese sitio; el del Colegio dice «Todos los derechos reservados», que protege la página y no los datos
+ * (decisión del dueño, 2026-12-11): se usan con crédito. 16 pedidos por día. Investigación: farmacias-relevamiento-provincias-2026-12-11.md §B1.
+ */
+export const JUJUY_TOWNS: { id: string; form: string; city: string; center: { lat: number; lon: number }; radiusKm: number }[] = [
+  { id: 'abra-pampa', form: 'ABRA PAMPA', city: 'Abra Pampa', center: { lat: -22.7227, lon: -65.6971 }, radiusKm: 3 },
+  { id: 'calilegua', form: 'CALILEGUA', city: 'Calilegua', center: { lat: -23.7751, lon: -64.7699 }, radiusKm: 2 },
+  { id: 'el-carmen', form: 'EL CARMEN', city: 'El Carmen', center: { lat: -24.3889, lon: -65.2613 }, radiusKm: 3 },
+  { id: 'fraile-pintado', form: 'FRAILE PINTADO', city: 'Fraile Pintado', center: { lat: -23.944, lon: -64.8031 }, radiusKm: 3 },
+  { id: 'humahuaca', form: 'HUMAHUACA', city: 'Humahuaca', center: { lat: -23.2059, lon: -65.3477 }, radiusKm: 3 },
+  { id: 'la-esperanza', form: 'LA ESPERANZA', city: 'La Esperanza', center: { lat: -24.2247, lon: -64.838 }, radiusKm: 3 },
+  { id: 'la-mendieta', form: 'LA MENDIETA', city: 'La Mendieta', center: { lat: -24.3143, lon: -64.9666 }, radiusKm: 2 },
+  { id: 'la-quiaca', form: 'LA QUIACA', city: 'La Quiaca', center: { lat: -22.1045, lon: -65.5964 }, radiusKm: 3 },
+  { id: 'libertador', form: 'LDOR. GRAL SAN MARTIN', city: 'Libertador General San Martín', center: { lat: -23.8148, lon: -64.7931 }, radiusKm: 4 },
+  { id: 'monterrico', form: 'MONTERRICO', city: 'Monterrico', center: { lat: -24.4427, lon: -65.1661 }, radiusKm: 3 },
+  { id: 'palpala', form: 'PALPALA', city: 'Palpalá', center: { lat: -24.2573, lon: -65.2137 }, radiusKm: 4 },
+  { id: 'perico', form: 'PERICO', city: 'Perico', center: { lat: -24.3756, lon: -65.1175 }, radiusKm: 4 },
+  { id: 'san-pedro-jujuy', form: 'SAN PEDRO DE JUJUY', city: 'San Pedro de Jujuy', center: { lat: -24.2313, lon: -64.8682 }, radiusKm: 4 },
+  { id: 'san-salvador-de-jujuy', form: 'SAN SALVADOR DE JUJUY', city: 'San Salvador de Jujuy', center: { lat: -24.1858, lon: -65.2991 }, radiusKm: 7 },
+  { id: 'tilcara', form: 'TILCARA', city: 'Tilcara', center: { lat: -23.5769, lon: -65.3934 }, radiusKm: 3 },
+  { id: 'yuto', form: 'YUTO', city: 'Yuto', center: { lat: -23.6427, lon: -64.4717 }, radiusKm: 3 },
+];
+export const JUJUY_PAGE = 'https://turnosjujuy.com.ar/';
+
+DUTY_SOURCES.push(
+  ...JUJUY_TOWNS.map((t) => ({
+    id: `jujuy-${t.id}`,
+    name: `Colegio Farmacéutico de Jujuy (${t.city})`,
+    url: JUJUY_PAGE,
+    changeHour: 8,
+    body: () => `localidad=${encodeURIComponent(t.form)}`,
+  })),
+);
+
 const TIME_ZONE = 'America/Argentina/Buenos_Aires';
 const RETRY_MS = 3 * 3_600_000;
 const LAST_HOUR = 22;

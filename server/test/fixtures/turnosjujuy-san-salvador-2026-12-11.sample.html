@@ -1,0 +1,362 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmacias de Turno Jujuy</title>
+	
+	<link href="/css/5.3.6/bootstrap.min.css" rel="stylesheet">    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+
+    
+</head>
+<body>
+
+
+
+<div id="splash-screen">
+    <div class="splash-content">
+        <div class="splash-text">Un servicio desarrollado por el</div>
+        <img src="logo60.png" alt="Colegio de Farmacéuticos de Jujuy" class="splash-logo img-fluid">
+        <div class="splash-subtext"></div>
+    </div>
+</div>
+
+
+
+
+<div class="container py-3 py-md-5">
+    <div class="row mb-3 mb-md-4">
+        <div class="col d-flex justify-content-between align-items-center">
+            <div class="pe-2 overflow-hidden">
+                <h4 class="fw-bold titulo-principal d-flex align-items-center">
+                    <i class="fas fa-prescription-bottle-med text-success me-1">
+                        <img alt="" src="CruzT.png" class="img-fluid icono-cruz">
+                    </i> Farmacias de Turno hoy
+                </h4>
+                <p class="text-muted small mb-0">viernes, 11 de diciembre de 2026</p>
+            </div>
+            <div class="flex-shrink-0">
+                <a target="_blank" href="https://www.colfarjuy.org.ar/"><img src="LOGO60c.png" alt="Logo 60 Aniversario" class="img-fluid logo-cabecera"></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-3 mb-md-4">
+        <div class="card-body py-2 py-md-3">
+            <form method="post" action="?" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <label class="fw-semibold small">Localidad:</label>
+                </div>
+                <div class="col-sm-4 col-12">
+                    <select name="localidad" class="form-select border-0 bg-light form-select-sm fs-6" onchange="this.form.submit()">						
+						<option >ABRA PAMPA</option>
+						<option >CALILEGUA</option>
+						<option >EL CARMEN</option>
+						<option >FRAILE PINTADO</option>		
+						<option >HUMAHUACA</option>	
+						<option >LA ESPERANZA</option>
+						<option >LA MENDIETA</option>
+						<option >LA QUIACA</option>
+						<option >LDOR. GRAL SAN MARTIN</option>
+						<option >MONTERRICO</option>
+						<option >PALPALA</option>
+						<option >PERICO</option>
+						<option >SAN PEDRO DE JUJUY</option>
+						<option selected>SAN SALVADOR DE JUJUY</option>
+						<option >TILCARA</option>	
+						<option >YUTO</option>
+					
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="map" class="shadow-sm"></div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header card-header-jujuy py-2 py-md-3">
+            Listado de Turnos
+        </div>
+        
+        <div class="table-responsive d-none d-md-block">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary small">
+                    <tr>
+                        <th class="ps-4">LOCALIDAD</th>
+                        <th>FARMACIA</th>
+                        <th>DIRECCIÓN / TELÉFONO</th>
+                        <th>ESTADO</th>
+                        <th class="text-center">INDICACIONES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr data-farmacia-id="469" class="item-farmacia-target">
+                        <td class="ps-4">
+                            <span class="text-uppercase small fw-bold text-muted">SAN SALVADOR DE JUJUY</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">DEL SOL</div>
+                        </td>
+                        <td>
+                            <div class="small"><i class="fas fa-map-marker-alt me-1 text-danger"></i> AV. PRESIDENTE PERÓN N°880</div>
+                            <div class="small"><i class="fas fa-phone me-1 text-success"></i> 0383-4224334</div>
+                        </td>
+                        <td>
+                            
+                                	<span class="badge badge-open px-3 py-2 rounded-pill font-monospace" style="font-size:medium; width: 180px;">de 8:00 a 8:00</span>
+                            
+                        </td>
+                        <td class="text-center">
+                            <a href="https://www.google.com/maps?q=-24.20378,-65.29562" target="_blank" class="btn btn-sm btn-how-to px-4">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    
+                    <tr data-farmacia-id="368" class="item-farmacia-target">
+                        <td class="ps-4">
+                            <span class="text-uppercase small fw-bold text-muted">SAN SALVADOR DE JUJUY</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">NUEVA FARMACIA GORRITI</div>
+                        </td>
+                        <td>
+                            <div class="small"><i class="fas fa-map-marker-alt me-1 text-danger"></i> AVDA.VESPUCIO Nº 2314 ESQ. FRIAS</div>
+                            <div class="small"><i class="fas fa-phone me-1 text-success"></i> 0388-4253651</div>
+                        </td>
+                        <td>
+                            
+                                	<span class="badge badge-open px-3 py-2 rounded-pill font-monospace" style="font-size:medium; width: 180px;">de 8:00 a 8:00</span>
+                            
+                        </td>
+                        <td class="text-center">
+                            <a href="https://www.google.com/maps?q=-24.20757,-65.27285" target="_blank" class="btn btn-sm btn-how-to px-4">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    
+                    <tr data-farmacia-id="498" class="item-farmacia-target">
+                        <td class="ps-4">
+                            <span class="text-uppercase small fw-bold text-muted">SAN SALVADOR DE JUJUY</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">FARMACITY YRIGOYEN</div>
+                        </td>
+                        <td>
+                            <div class="small"><i class="fas fa-map-marker-alt me-1 text-danger"></i> AVDA. YRIGOYEN Nº 1116</div>
+                            <div class="small"><i class="fas fa-phone me-1 text-success"></i> </div>
+                        </td>
+                        <td>
+                            
+                            		<span class="badge px-3 py-2 rounded-pill font-monospace" style="font-size:large; background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; width: 180px;">Permanente</span>
+                            	
+                        </td>
+                        <td class="text-center">
+                            <a href="https://www.google.com/maps?q=-24.19018078,-65.3035782" target="_blank" class="btn btn-sm btn-how-to px-4">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    
+                    <tr data-farmacia-id="499" class="item-farmacia-target">
+                        <td class="ps-4">
+                            <span class="text-uppercase small fw-bold text-muted">SAN SALVADOR DE JUJUY</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">BELGRANO</div>
+                        </td>
+                        <td>
+                            <div class="small"><i class="fas fa-map-marker-alt me-1 text-danger"></i> BELGRANO Nº 1002</div>
+                            <div class="small"><i class="fas fa-phone me-1 text-success"></i> </div>
+                        </td>
+                        <td>
+                            
+                            		<span class="badge px-3 py-2 rounded-pill font-monospace" style="font-size:large; background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; width: 180px;">Permanente</span>
+                            	
+                        </td>
+                        <td class="text-center">
+                            <a href="https://www.google.com/maps?q=-24.185595,-65.306908" target="_blank" class="btn btn-sm btn-how-to px-4">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-block d-md-none">
+            <div class="list-group list-group-flush">
+                
+                <div class="list-group-item p-3 border-bottom item-farmacia-target" data-farmacia-id="469">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="text-uppercase tracking-wider text-muted d-block" style="font-size: 10px; font-weight:700;">SAN SALVADOR DE JUJUY</span>
+                            <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">DEL SOL</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="text-secondary mb-3" style="font-size: 14px; line-height: 1.4;">
+                        <div class="mb-1">
+                            <i class="fas fa-map-marker-alt text-danger me-1"></i> AV. PRESIDENTE PERÓN N°880
+                        </div>
+                        
+                        <div>
+                            <i class="fas fa-phone text-success me-1"></i> 0383-4224334
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-6">
+                            
+                                <span class="badge badge-open py-2 rounded-pill font-monospace w-100 text-center d-block" style="font-size:13px;">de 8:00 a 8:00</span>
+                            
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <a href="https://www.google.com/maps?q=-24.20378,-65.29562" target="_blank" class="btn btn-sm btn-how-to py-2 w-100 text-center d-block" style="font-size: 13px; font-weight: 600;">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="list-group-item p-3 border-bottom item-farmacia-target" data-farmacia-id="368">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="text-uppercase tracking-wider text-muted d-block" style="font-size: 10px; font-weight:700;">SAN SALVADOR DE JUJUY</span>
+                            <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">NUEVA FARMACIA GORRITI</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="text-secondary mb-3" style="font-size: 14px; line-height: 1.4;">
+                        <div class="mb-1">
+                            <i class="fas fa-map-marker-alt text-danger me-1"></i> AVDA.VESPUCIO Nº 2314 ESQ. FRIAS
+                        </div>
+                        
+                        <div>
+                            <i class="fas fa-phone text-success me-1"></i> 0388-4253651
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-6">
+                            
+                                <span class="badge badge-open py-2 rounded-pill font-monospace w-100 text-center d-block" style="font-size:13px;">de 8:00 a 8:00</span>
+                            
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <a href="https://www.google.com/maps?q=-24.20757,-65.27285" target="_blank" class="btn btn-sm btn-how-to py-2 w-100 text-center d-block" style="font-size: 13px; font-weight: 600;">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="list-group-item p-3 border-bottom item-farmacia-target" data-farmacia-id="498">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="text-uppercase tracking-wider text-muted d-block" style="font-size: 10px; font-weight:700;">SAN SALVADOR DE JUJUY</span>
+                            <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">FARMACITY YRIGOYEN</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="text-secondary mb-3" style="font-size: 14px; line-height: 1.4;">
+                        <div class="mb-1">
+                            <i class="fas fa-map-marker-alt text-danger me-1"></i> AVDA. YRIGOYEN Nº 1116
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-6">
+                            
+                            		<span class="badge py-2 rounded-pill font-monospace w-100 text-center d-block" style="font-size:13px; background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7;">Permanente</span>
+                            	
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <a href="https://www.google.com/maps?q=-24.19018078,-65.3035782" target="_blank" class="btn btn-sm btn-how-to py-2 w-100 text-center d-block" style="font-size: 13px; font-weight: 600;">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="list-group-item p-3 border-bottom item-farmacia-target" data-farmacia-id="499">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="text-uppercase tracking-wider text-muted d-block" style="font-size: 10px; font-weight:700;">SAN SALVADOR DE JUJUY</span>
+                            <h5 class="fw-bold text-dark mb-0" style="font-size: 16px;">BELGRANO</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="text-secondary mb-3" style="font-size: 14px; line-height: 1.4;">
+                        <div class="mb-1">
+                            <i class="fas fa-map-marker-alt text-danger me-1"></i> BELGRANO Nº 1002
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-6">
+                            
+                            		<span class="badge py-2 rounded-pill font-monospace w-100 text-center d-block" style="font-size:13px; background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7;">Permanente</span>
+                            	
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <a href="https://www.google.com/maps?q=-24.185595,-65.306908" target="_blank" class="btn btn-sm btn-how-to py-2 w-100 text-center d-block" style="font-size: 13px; font-weight: 600;">
+                                CÓMO LLEGAR <i class="fas fa-external-link-alt ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="myModal4" class="modal fade" role="dialog">
+  <div class="modal-dialog modal-lg modal-dialog-centered"> 
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Google Maps</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0" style="overflow: hidden;"> 
+        <div style="width: 100%; height: 450px;"> 
+          <iframe src="" name="frame1" style="border:0; width: 100%; height: 100%;" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

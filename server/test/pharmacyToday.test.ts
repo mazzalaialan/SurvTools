@@ -5,13 +5,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { historyPath } from '../src/pharmacy/history.ts';
-import { currentToday, dutyDateAt, parseBerazategui, parseLaPlata, parseMarDelPlata, prepareToday, TODAY_SOURCES, type GeocodeFn } from '../src/pharmacy/today.ts';
+import { currentToday, dutyDateAt, parseBerazategui, parseJujuy, parseLaPlata, parseMarDelPlata, prepareToday, TODAY_SOURCES, type GeocodeFn } from '../src/pharmacy/today.ts';
 
 // Páginas reales bajadas el 2026-12-10 a la noche (Mar del Plata ya mostraba el turno del 11).
 const fixture = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), 'utf8');
 const LP = fixture('colfarmalp-turnos-2026-12-10.sample.html');
 const MDP = fixture('colfarmamdp-buscaturno-2026-12-11.sample.html');
 const BERA = fixture('berazategui-farmacias-2026-12-10.sample.html');
+// San Salvador de Jujuy, bajada el 2026-12-11 a la 1 (sin scripts ni estilos).
+const JUJ = fixture('turnosjujuy-san-salvador-2026-12-11.sample.html');
 
 describe('farmacias de turno «solo hoy»', () => {
   it('La Plata: nombre, dirección, teléfono y las coordenadas del enlace al mapa', () => {
@@ -33,6 +35,32 @@ describe('farmacias de turno «solo hoy»', () => {
     const { pharmacies } = parseBerazategui(BERA);
     assert.ok(pharmacies.length >= 3, `${pharmacies.length}`);
     assert.deepEqual(pharmacies[0], { name: 'Farmacia Pérez', address: 'Cno. Gral. Belgrano 4228', phone: '1160671090' });
+  });
+
+  it('Jujuy: la fecha, las de turno con coordenadas y las permanentes aparte', () => {
+    const { date, pharmacies, allDay } = parseJujuy(JUJ);
+    assert.equal(date, '2026-12-11');
+    assert.deepEqual(pharmacies, [
+      { name: 'Farmacia Del Sol', address: 'Av. Presidente Perón 880', phone: '0383-4224334', lat: -24.20378, lon: -65.29562 },
+      { name: 'Nueva Farmacia Gorriti', address: 'Av. Vespucio 2314 Esq. Frias', phone: '0388-4253651', lat: -24.20757, lon: -65.27285 },
+    ]);
+    assert.equal(allDay.length, 2);
+    assert.ok(allDay.every((p) => p.lat != null && p.lon != null));
+    assert.ok(allDay.some((p) => /Belgrano 1002/.test(p.address)));
+  });
+
+  it('Jujuy: la lista armada lleva las permanentes en allDay, sin pedir ubicación', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'today-'));
+    mkdirSync(join(dir, 'pharmacy-history', 'jujuy-san-salvador-de-jujuy'), { recursive: true });
+    writeFileSync(historyPath(dir, 'jujuy-san-salvador-de-jujuy', '2026-12-11'), gzipSync(Buffer.from(JUJ)));
+    const geocode: GeocodeFn = async () => assert.fail('no hace falta Georef');
+    const at = new Date('2026-12-11T15:00:00Z');
+    assert.deepEqual(await prepareToday(dir, at, geocode), ['jujuy-san-salvador-de-jujuy']);
+    const s = currentToday(dir, at).find((x) => x.id === 'today-jujuy-san-salvador-de-jujuy')!;
+    assert.equal(s.turns[0]!.length, 2);
+    assert.equal(s.allDay.length, 2);
+    assert.equal(s.changeHour, 8);
+    assert.equal(s.source, 'Colegio Farmacéutico de Jujuy');
   });
 
   it('antes del cambio de turno sigue el día anterior', () => {
@@ -72,6 +100,6 @@ describe('farmacias de turno «solo hoy»', () => {
     assert.equal(asked.length, 0);
     // Al otro día, después del cambio de turno, la de ayer ya no se sirve.
     assert.deepEqual(currentToday(dir, new Date('2026-12-11T12:00:00Z')), []);
-    assert.equal(TODAY_SOURCES.length, 3);
+    assert.equal(TODAY_SOURCES.length, 3 + 16);
   });
 });

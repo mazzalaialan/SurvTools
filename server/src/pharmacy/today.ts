@@ -4,11 +4,12 @@ import { gunzipSync } from 'node:zlib';
 import type { FastifyInstance } from 'fastify';
 import { GEOREF } from '../address/georef.ts';
 import { localParts } from '../time.ts';
-import { historyPath } from './history.ts';
+import { historyPath, JUJUY_PAGE, JUJUY_TOWNS } from './history.ts';
 
 /**
  * Farmacias de turno «solo hoy» con conexión (pendiente 22, etapa 4; docs/investigaciones/farmacias-de-turno.md). Hay ciudades cuyo
- * Colegio publica solo la lista del día, sin calendario: La Plata, Mar del Plata y Batán, y Berazategui. El servidor ya guarda esa página
+ * Colegio publica solo la lista del día, sin calendario: La Plata, Mar del Plata y Batán, Berazategui y 16 localidades de Jujuy (con
+ * coordenadas). El servidor ya guarda esa página
  * una vez por día (history.ts); acá se lee, se ubica cada farmacia (La Plata trae las coordenadas; las otras, con Georef) y se arma un
  * calendario de **un solo día** con la misma forma que los de la app (`DutyScheme` de app/src/modules/emergency/pharmacyDuty.ts): un turno,
  * `days` con esa fecha y nada más. Así la app lo suma a los suyos sin lógica nueva, y sin conexión lo muestra solo mientras sea el turno de
@@ -31,14 +32,16 @@ export interface TodaySource {
   city: string;
   center: { lat: number; lon: number };
   radiusKm: number;
-  /** Partido, para Georef (provincia de Buenos Aires). */
+  /** Partido o departamento, para Georef. */
   department: string;
+  /** Provincia, para Georef (por defecto, Buenos Aires). */
+  province?: string;
   source: string;
   /** La página que ve la persona (el enlace de la app). */
   page: string;
   changeHour: number;
-  /** Lee la página guardada: la fecha que dice (si la dice) y las farmacias. */
-  parse: (html: string) => { date?: string; pharmacies: DutyPharmacy[] };
+  /** Lee la página guardada: la fecha que dice (si la dice), las farmacias de turno y las abiertas siempre (`allDay`). */
+  parse: (html: string) => { date?: string; pharmacies: DutyPharmacy[]; allDay?: DutyPharmacy[] };
 }
 
 const TIME_ZONE = 'America/Argentina/Buenos_Aires';
@@ -67,7 +70,8 @@ function title(s: string): string {
     .replace(/\b(Scs|Srl|Sa|Sca|Ii|Iii|Iv)\b/g, (w) => w.toUpperCase())
     .replace(/^(\p{L})/u, (c) => c.toUpperCase());
 }
-const farmacia = (name: string) => (/^(farmacia|fcia)\b/i.test(name) ? title(name.replace(/^fcia\.?\s*/i, 'Farmacia ')) : `Farmacia ${title(name)}`);
+// «NUEVA FARMACIA GORRITI» ya dice farmacia: no se le antepone otra vez.
+const farmacia = (name: string) => (/^fcia\b|\bfarmacia\b/i.test(name) ? title(name.replace(/^fcia\.?\s*/i, 'Farmacia ')) : `Farmacia ${title(name)}`);
 const dmyToIso = (d: string, m: string, y: string) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
 
 /** La Plata: filas `div.tr` con farmacia, dirección, zona, teléfono y el enlace al mapa con las coordenadas. */
@@ -120,6 +124,38 @@ export function parseBerazategui(html: string): { pharmacies: DutyPharmacy[] } {
   return { pharmacies };
 }
 
+const MONTH_NUM: Record<string, number> = Object.fromEntries(
+  ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'].map((m, i) => [m, i + 1]),
+);
+
+/**
+ * Jujuy (turnosjujuy.com.ar): la fecha («viernes, 11 de diciembre de 2026») y la tabla de escritorio (el `tbody`; abajo la página repite
+ * las mismas farmacias en tarjetas para el celular), con farmacia, dirección, teléfono, estado y el enlace al mapa con las coordenadas.
+ * «Permanente» es una farmacia abierta siempre: va en `allDay`.
+ */
+export function parseJujuy(html: string): { date?: string; pharmacies: DutyPharmacy[]; allDay: DutyPharmacy[] } {
+  const d = decode(html).match(/(\d{1,2}) de ([a-z]+) de (\d{4})/i);
+  const month = d ? MONTH_NUM[d[2]!.toLowerCase()] : undefined;
+  const body = html.split('<tbody')[1]?.split('</tbody>')[0] ?? '';
+  const pharmacies: DutyPharmacy[] = [];
+  const allDay: DutyPharmacy[] = [];
+  for (const row of body.split('<tr').slice(1)) {
+    const name = text(row.match(/fw-bold text-dark">([\s\S]*?)<\/div>/)?.[1] ?? '');
+    const address = text(row.match(/fa-map-marker-alt[^>]*><\/i>([\s\S]*?)<\/div>/)?.[1] ?? '');
+    const phone = text(row.match(/fa-phone[^>]*><\/i>([\s\S]*?)<\/div>/)?.[1] ?? '');
+    const at = row.match(/maps\?q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (!name || !address) continue;
+    const p: DutyPharmacy = {
+      name: farmacia(name),
+      address: title(address.replace(/\bN\s*[º°]\s*/gi, '').replace(/^AVDA?\.\s*/i, 'Av. ')).replace(/^Av\.\s*/, 'Av. '),
+      ...(phone && phone !== '-' ? { phone } : {}),
+      ...(at ? { lat: Number(at[1]), lon: Number(at[2]) } : {}),
+    };
+    (/Permanente/i.test(row) ? allDay : pharmacies).push(p);
+  }
+  return { ...(d && month ? { date: dmyToIso(d[1]!, String(month), d[3]!) } : {}), pharmacies, allDay };
+}
+
 export const TODAY_SOURCES: TodaySource[] = [
   {
     id: 'la-plata',
@@ -154,6 +190,18 @@ export const TODAY_SOURCES: TodaySource[] = [
     changeHour: 8.5,
     parse: parseBerazategui,
   },
+  ...JUJUY_TOWNS.map((t) => ({
+    id: `jujuy-${t.id}`,
+    city: t.city,
+    center: t.center,
+    radiusKm: t.radiusKm,
+    department: t.city,
+    province: 'Jujuy',
+    source: 'Colegio Farmacéutico de Jujuy',
+    page: JUJUY_PAGE,
+    changeHour: 8,
+    parse: parseJujuy,
+  })),
 ];
 
 /** La fecha del turno vigente a esa hora: antes de `changeHour` sigue el del día anterior. */
@@ -168,7 +216,7 @@ export function dutyDateAt(now: Date, changeHour: number): string {
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 /** El calendario de un día con la forma de la app (`DutyScheme`), con `today: true` para que lo diga así. */
-export function todayScheme(s: TodaySource, day: string, pharmacies: DutyPharmacy[], fetchedAt: string) {
+export function todayScheme(s: TodaySource, day: string, pharmacies: DutyPharmacy[], fetchedAt: string, allDay: DutyPharmacy[] = []) {
   const [, m, d] = day.split('-').map(Number);
   return {
     id: `today-${s.id}`,
@@ -185,16 +233,18 @@ export function todayScheme(s: TodaySource, day: string, pharmacies: DutyPharmac
     fetchedAt,
     days: { [day]: 1 },
     turns: [pharmacies],
-    allDay: [],
+    allDay,
   };
 }
 export type TodayScheme = ReturnType<typeof todayScheme>;
 
-export type GeocodeFn = (items: { address: string; department: string }[]) => Promise<({ lat: number; lon: number } | null)[]>;
+export type GeocodeFn = (items: { address: string; department: string; province?: string }[]) => Promise<({ lat: number; lon: number } | null)[]>;
 
-/** Georef (`POST /direcciones`), provincia de Buenos Aires; puede tardar casi un minuto. */
+/** Georef (`POST /direcciones`), por defecto en la provincia de Buenos Aires; puede tardar casi un minuto. */
 export const georefGeocode: GeocodeFn = async (items) => {
-  const body = { direcciones: items.map((i) => ({ direccion: i.address.replace(/N[º°]\s*/g, ''), departamento: i.department, provincia: 'Buenos Aires', max: 1 })) };
+  const body = {
+    direcciones: items.map((i) => ({ direccion: i.address.replace(/N[º°]\s*/g, ''), departamento: i.department, provincia: i.province ?? 'Buenos Aires', max: 1 })),
+  };
   const res = await fetch(`${GEOREF}/direcciones`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) });
   if (!res.ok) throw new Error(`georef ${res.status}`);
   const json = (await res.json()) as { resultados?: { direcciones?: { ubicacion?: { lat: number | null; lon: number | null } }[] }[] };
@@ -240,23 +290,24 @@ export async function prepareToday(dir: string, now: Date, geocode: GeocodeFn = 
     if (parsed.date && parsed.date !== day) continue;
     if (!parsed.pharmacies.length) continue;
     const key = (p: DutyPharmacy) => `${s.department}|${p.address}`;
-    const missing = parsed.pharmacies.filter((p) => p.lat == null && !(key(p) in cache));
+    const all = [...parsed.pharmacies, ...(parsed.allDay ?? [])];
+    const missing = all.filter((p) => p.lat == null && !(key(p) in cache));
     if (missing.length) {
       try {
-        const found = await geocode(missing.map((p) => ({ address: p.address, department: s.department })));
+        const found = await geocode(missing.map((p) => ({ address: p.address, department: s.department, ...(s.province ? { province: s.province } : {}) })));
         missing.forEach((p, i) => (cache[key(p)] = found[i] ?? null));
       } catch {
         // Georef caído: se arma igual, sin ubicar (se reintenta al día siguiente con las que falten).
       }
     }
-    const pharmacies = parsed.pharmacies.map((p) => {
+    const located = (p: DutyPharmacy) => {
       const g = p.lat != null && p.lon != null ? { lat: p.lat, lon: p.lon } : cache[key(p)];
       const { lat: _lat, lon: _lon, ...rest } = p;
       if (!g || distKm(g, s.center) > s.radiusKm + 3) return rest;
       return { ...rest, lat: Number(g.lat.toFixed(5)), lon: Number(g.lon.toFixed(5)) };
-    });
+    };
     mkdirSync(todayDir(dir), { recursive: true });
-    writeFileSync(todayFile(dir, s.id), JSON.stringify(todayScheme(s, day, pharmacies, now.toISOString())));
+    writeFileSync(todayFile(dir, s.id), JSON.stringify(todayScheme(s, day, parsed.pharmacies.map(located), now.toISOString(), (parsed.allDay ?? []).map(located))));
     done.push(s.id);
   }
   mkdirSync(todayDir(dir), { recursive: true });

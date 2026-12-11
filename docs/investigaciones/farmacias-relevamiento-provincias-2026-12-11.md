@@ -135,6 +135,8 @@ Cada mes hay que bajar archivos nuevos y los nombres cambian (`2026-12.xls`, `DI
 
 ### B1. Jujuy (San Salvador de Jujuy, Palpalá, Perico, San Pedro, La Quiaca, Humahuaca, Tilcara, Yuto y otras): turneros QR del Colegio
 
+> **Hecho (2026-12-11):** «solo hoy» en el servidor (`jujuy-*` en `server/src/pharmacy/history.ts` y `today.ts`), las 16 localidades.
+
 - **Quién:** Colegio Farmacéutico de Jujuy. Anuncio: https://www.colfarjuy.org.ar/farmacias-de-turno-con-qr (6 de julio de 2026) que remite a https://turnosjujuy.com.ar/.
 - **URL:** https://turnosjujuy.com.ar/ (devuelve la lista de Abra Pampa por defecto). Para otra localidad: formulario `POST` con el campo `localidad` (por ejemplo `localidad=SAN SALVADOR DE JUJUY`); funcionó con un solo pedido por localidad.
 - **Localidades (16):** Abra Pampa, Calilegua, El Carmen, Fraile Pintado, Humahuaca, La Esperanza, La Mendieta, La Quiaca, Libertador Gral. San Martín, Monterrico, Palpalá, Perico, San Pedro de Jujuy, San Salvador de Jujuy, Tilcara, Yuto.
