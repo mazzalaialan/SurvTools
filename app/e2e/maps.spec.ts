@@ -1022,6 +1022,50 @@ test('mapas offline: barrios populares (villas, asentamientos y conjuntos) con s
   await expect(card).toHaveCount(0);
 });
 
+test('mapas offline: farmacias de turno en el mapa, con su ficha, la fuente e «Ir»', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000);
+  // 6/12/2026 al mediodía: en Rosario rige el turno 3 (el mismo de la e2e de Buscar cercanos).
+  await page.clock.setFixedTime(new Date(2026, 11, 6, 12));
+  await mockMaps(page);
+  await context.route('**/api/pharmacy/today', (route) => route.fulfill({ json: { schemes: [] } }));
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // El GPS sobre Bergese (Sarmiento 830), de turno ese día: el mapa arranca centrado ahí.
+  await context.setGeolocation({ latitude: -32.94681, longitude: -60.63831 });
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  const layer = page.getByRole('button', { name: 'Farmacias de turno', exact: true });
+  await expect(layer).toHaveAttribute('aria-pressed', 'false');
+  await layer.click();
+  // Todas las localidades con calendario a la vez (no depende de lo que se mira).
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-pharmacies', /^\d{2,}$/, { timeout: 30_000 });
+  await expect(page.getByTestId('pharmacy-legend')).toContainText('De turno ahora (verde');
+  await expect(page.getByTestId('pharmacy-legend')).toContainText('llamá antes de ir');
+  // Se suma a las otras capas (no es exclusiva).
+  await page.getByRole('button', { name: 'Barrios populares', exact: true }).click();
+  await expect(layer).toHaveAttribute('aria-pressed', 'true');
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  const card = page.getByTestId('map-pharmacy');
+  await expect(card).toContainText('Rosario', { timeout: 10_000 });
+  await expect(page.getByTestId('map-pharmacy-when')).toHaveText(/De turno hasta el .*08|Abierta las 24 horas/);
+  await expect(card).toContainText('Colegio de Farmacéuticos de Santa Fe');
+  await expect(card).toContainText('llamá antes de ir');
+  await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-pharmacies.png` });
+  await card.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-pharmacy-card.png` });
+  // «Ir» abre la guía hasta la farmacia y «Atrás» vuelve al mapa.
+  await page.getByTestId('map-pharmacy-go').click();
+  await expect(page).toHaveURL(/#\/orientation\/go\?lat=-32\.\d+&lon=-60\.\d+&name=.+&view=map&back=/);
+  await page.getByRole('link', { name: 'Volver' }).first().click();
+  await expect(page).toHaveURL(/#\/orientation\/maps$/);
+});
+
 test('mapas offline: barrios populares del país que se mira (Uruguay con el país en Argentina)', async ({ page, context }) => {
   test.setTimeout(120_000);
   await mockMaps(page);

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dutyDate, dutyItems, dutyNow, loadDutyToday, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
+import { dutyDate, dutyItems, dutyLayer, dutyNow, dutyUnplaced, loadDutyToday, nextDutyChange, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
 
@@ -25,6 +25,21 @@ const scheme: DutyScheme = {
 };
 
 describe('farmacias de turno', () => {
+  it('arma la capa del mapa: de turno y 24 horas ubicadas, sin repetir', () => {
+    const other: DutyScheme = { ...scheme, id: 'vecina', city: 'Vecina', changeHour: 8.5, turns: [[{ name: 'Siempre', address: 'Calle 2', lat: -32.9, lon: -60.6 }, { name: 'Sin ubicar', address: 'Calle 3' }]], cycle: { length: 1, refDate: '2026-01-01', refTurn: 1 }, allDay: [] };
+    const nows = [dutyNow(scheme, at(2026, 12, 6)), dutyNow(other, at(2026, 12, 6))].filter((d) => d !== null);
+    const fc = dutyLayer(nows);
+    expect(fc.features.map((f) => [f.properties.name, f.properties.allDay, f.properties.scheme])).toEqual([
+      ['Turno 3', false, 'rosario'],
+      // De turno en la vecina antes que 24 horas en Rosario: se dibuja una vez, como de turno.
+      ['Siempre', false, 'vecina'],
+    ]);
+    expect(fc.features[0]!.geometry.coordinates).toEqual([-60.64, -32.95]);
+    expect(dutyUnplaced(nows)).toBe(1);
+    expect(nextDutyChange(nows)).toEqual(new Date(2026, 11, 7, 8));
+    expect(nextDutyChange([])).toBeNull();
+  });
+
   it('calcula el turno con el ciclo, igual que la tabla del turnero', () => {
     expect(turnOn(scheme, '2026-01-01')).toBe(2);
     expect(turnOn(scheme, '2026-01-25')).toBe(26);

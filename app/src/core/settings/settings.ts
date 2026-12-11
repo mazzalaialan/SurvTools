@@ -268,6 +268,8 @@ export interface MapLayers {
   crime: boolean;
   /** Barrios populares (villas, asentamientos y conjuntos habitacionales: RENABAP, BA Data y OSM). Solo el contorno: se suma a las demás. */
   popular: boolean;
+  /** Farmacias de turno ahora y las de 24 horas, de los calendarios de los Colegios (pendiente 22, etapa 5). Puntos: se suma a las demás. */
+  pharmacies: boolean;
 }
 
 /** Capas del Mapa de Meteorología. Las que usan internet solo se descargan si están prendidas. */
@@ -389,7 +391,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fireHighOnly: false,
   bioLayers: { cyano: true, fecal: true, vector: true },
   mapSource: 'auto',
-  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true, crime: false, popular: false },
+  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true, crime: false, popular: false, pharmacies: false },
   mapCrimeKind: 'violent',
   snowlineManual: null,
   snowlineFallback: 1500,

@@ -71,6 +71,8 @@ export interface MapLayersOn {
   crime?: boolean;
   /** Barrios populares (ver popular.ts). */
   popular?: boolean;
+  /** Farmacias de turno y de 24 horas (ver `dutyLayer` en pharmacyDuty.ts). */
+  pharmacies?: boolean;
 }
 
 /** Teselas de la capa de pendiente para una línea de nieve y un sotavento. */

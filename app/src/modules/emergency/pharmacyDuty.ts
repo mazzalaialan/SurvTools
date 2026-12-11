@@ -1,3 +1,4 @@
+import type { Feature, FeatureCollection, Point } from 'geojson';
 import { distanceMeters } from '@/core/geo/geo';
 import type { Country } from '@/core/settings/settings';
 import { loadDataFile } from './dataFile';
@@ -217,4 +218,49 @@ export function dutyItems(duty: DutyNow | DutyNow[], lat: number, lon: number): 
     }
   }
   return items.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+}
+
+/** Lo que lleva cada punto de la capa «Farmacias de turno» del mapa principal (MapView). */
+export interface DutyPointProps {
+  name: string;
+  address: string;
+  city: string;
+  phone?: string;
+  /** Abierta las 24 horas (lista fija), no por el turno. */
+  allDay: boolean;
+  /** El calendario (`DutyScheme.id`): de ahí salen la fuente, el año y los avisos de la ficha. */
+  scheme: string;
+}
+
+/**
+ * Las de turno ahora y las de 24 horas de todos los calendarios, para el mapa (solo las que tienen coordenadas). Una farmacia que figura
+ * en dos listas (de turno y 24 horas, o en dos localidades vecinas) se dibuja una vez, con la primera que aparece: de turno antes que 24 h.
+ */
+export function dutyLayer(nows: DutyNow[]): FeatureCollection<Point, DutyPointProps> {
+  const seen = new Set<string>();
+  const features: Feature<Point, DutyPointProps>[] = [];
+  for (const allDay of [false, true]) {
+    for (const d of nows) {
+      for (const p of allDay ? d.scheme.allDay : d.pharmacies) {
+        if (p.lat == null || p.lon == null) continue;
+        const key = `${p.name}|${p.address}`.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const props: DutyPointProps = { name: p.name, address: p.address, city: d.scheme.city, allDay, scheme: d.scheme.id };
+        if (p.phone) props.phone = p.phone;
+        features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: props });
+      }
+    }
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+/** Cuántas de turno ahora no tienen coordenadas (no van al mapa; están en Buscar cercanos). */
+export function dutyUnplaced(nows: DutyNow[]): number {
+  return nows.reduce((n, d) => n + d.pharmacies.filter((p) => p.lat == null || p.lon == null).length, 0);
+}
+
+/** El próximo cambio de turno de esos calendarios (el `until` más cercano), para volver a calcular la capa justo ahí. */
+export function nextDutyChange(nows: DutyNow[]): Date | null {
+  return nows.reduce<Date | null>((min, d) => (!min || d.until < min ? d.until : min), null);
 }

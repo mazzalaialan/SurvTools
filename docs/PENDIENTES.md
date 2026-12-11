@@ -5,7 +5,7 @@
 ## RELEVO (2026-12-10, 0.166.0)
 
 - **Última publicada: 0.166.0** (`408718a3`, 2026-12-10; servidor desplegado y healthy, APK en la release): Tucumán sin conexión, farmacias «solo hoy» (`/api/pharmacy/today`, verificado con las 3 listas) y geología de Chile (base 1:1 M en la app; detalle de las cartas desde `/data/geology/cl-detail.json.gz`, ya copiado al volumen de producción y verificado en Chañaral). La carpeta de trabajo de las cartas quedó en 171 MB (sin las descargas).
-- **Sigue la etapa 5 del punto 22** (capa «Farmacias de turno» en el mapa principal, `MapView`/`MapsPage`; datos: `dutyNow` de todos los calendarios y `loadDutyToday`). Al terminar el lote, correr la e2e completa (las de farmacias ya pasan: `emergency.spec.ts -g "farmacias de turno"`).
+- **Sin publicar: capa «Farmacias de turno» del mapa principal** (punto 22, etapa 5; 2026-12-11): todas las de turno ahora (verde con cruz) y las de 24 horas (azul) de los 30 calendarios y las listas «solo hoy»; se recalcula al cambio de turno y al volver a la app; ficha con teléfono, «Ir a este punto» (vuelve al mapa con `?back=`), fuente y avisos de vencido o deducido. E2e: `maps.spec.ts -g "farmacias de turno"`.
 - **Farmacias en espera:** filial Morón, Colegio provincial y filial Merlo (2026-12-10, `pedidos-farmacias.md` §7 a §9); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Rosario vence el **2026-12-31**. Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción (mirar si el plazo es corto). `cyano-pba` caída en el origen desde el 2026-12-05: se sirve lo del 26/11 y vuelve sola (`FUENTES-DE-DATOS.md`).
@@ -46,7 +46,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
 21. **Propagación de HF por banda** en Radio: qué bandas andan a cada hora (sin analizar).
-22. **Farmacias de turno:** falta la capa en el mapa principal (etapa 5). Mendoza y Salta esperan un pedido; Santa Fe necesitaría leer una imagen todos los meses (decidís vos).
+22. **Farmacias de turno:** la capa del mapa está hecha (sin publicar); falta verla en el Motorola. Mendoza y Salta esperan un pedido. **Santa Fe y Santo Tomé (decisión del dueño, 2026-12-11):** leer el afiche mensual en imagen (OCR) todos los meses y guardar el histórico, para ver si el ciclo se repite y se puede calcular sin conexión (`investigaciones/farmacias-de-turno.md`, fila de Santa Fe).
 23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
 24. **Rutas para auto sin internet:** se puede hacer por provincia (`tools/route-graph/`). «Rutas por calles sin conexión».
 

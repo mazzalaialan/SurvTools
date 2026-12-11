@@ -12,6 +12,9 @@ export function GoToPointPage() {
   const lon = Number(params.get('lon'));
   const view = params.get('view') === 'map' ? 'map' : params.get('view') === '3d' ? '3d' : undefined;
   const name = params.get('name')?.trim() || t('goto.pointName');
+  // A dónde vuelve «Atrás» (desde el mapa principal, al mapa): solo rutas de la app.
+  const back = params.get('back');
+  const backTo = back && /^\/[a-z0-9/-]*$/i.test(back) ? back : '/first-aid/contacts/nearby';
   const valid = params.has('lat') && params.has('lon') && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
   const target = useMemo<Waypoint | null>(
     () => (valid ? ({ id: 'temp-point', name, lat, lon, alt: null, icon: 'pin', notes: '', rainAlerts: false, createdAt: 0, updatedAt: 0 } as unknown as Waypoint) : null),
@@ -24,5 +27,5 @@ export function GoToPointPage() {
       </p>
     );
   }
-  return <GoTo target={target} backTo="/first-aid/contacts/nearby" initialView={view} />;
+  return <GoTo target={target} backTo={backTo} initialView={view} />;
 }

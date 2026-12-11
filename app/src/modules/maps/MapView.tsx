@@ -110,6 +110,10 @@ interface Props {
   popular?: FeatureCollection | null;
   /** Toque dentro de un barrio popular; si no hay ninguno, sigue con los delitos y `onPick`. */
   onPopularPick?: (props: Record<string, unknown>) => void;
+  /** Farmacias de turno ahora y de 24 horas (capa opcional, ver `dutyLayer` en pharmacyDuty.ts). */
+  pharmacies?: FeatureCollection | null;
+  /** Toque sobre una farmacia (la más cercana a 16 px del dedo); va antes que senderos, barrios y delitos. */
+  onPharmacyPick?: (props: Record<string, unknown>) => void;
 }
 
 export interface MapTrack {
@@ -295,10 +299,60 @@ function ensurePopularLayers(map: MlMap, c: MapColors, p: Props) {
   });
 }
 
+/**
+ * Farmacias de turno: círculo verde con una cruz (de turno ahora) o azul (abiertas las 24 horas), con el nombre de cerca. Va arriba
+ * de todo (son puntos chicos que no tapan nada) y se ve desde lejos: son pocas, una o dos por localidad.
+ */
+/** Cruz blanca de 20×20 px (a 2×: 10 px en pantalla), de trazo grueso. */
+function crossImage(): { width: number; height: number; data: Uint8Array } {
+  const size = 20;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const inBar = (a: number, b: number) => a >= 3 && a < 17 && b >= 7 && b < 13;
+      if (inBar(x, y) || inBar(y, x)) data.fill(255, (y * size + x) * 4, (y * size + x) * 4 + 4);
+    }
+  return { width: size, height: size, data };
+}
+export const PHARMACY_LAYERS = ['pharmacy-points', 'pharmacy-cross', 'pharmacy-names'];
+function ensurePharmacyLayers(map: MlMap, c: MapColors, p: Props) {
+  if (!p.layers.pharmacies || !p.pharmacies || map.getLayer('pharmacy-points')) return;
+  if (!map.getSource('pharmacies')) map.addSource('pharmacies', { type: 'geojson', data: p.pharmacies });
+  map.addLayer({
+    id: 'pharmacy-points',
+    type: 'circle',
+    source: 'pharmacies',
+    paint: {
+      'circle-color': ['case', ['get', 'allDay'], c.info, c.ok],
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4, 12, 7, 16, 10],
+      'circle-stroke-color': c.surface,
+      'circle-stroke-width': 1.5,
+    },
+  });
+  // La cruz es una imagen y no una letra: se ve aunque no estén bajadas las letras del mapa (sin conexión).
+  if (!map.hasImage('pharmacy-cross')) map.addImage('pharmacy-cross', crossImage(), { pixelRatio: 2 });
+  map.addLayer({
+    id: 'pharmacy-cross',
+    type: 'symbol',
+    source: 'pharmacies',
+    minzoom: 10,
+    layout: { 'icon-image': 'pharmacy-cross', 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 16, 1], 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+  });
+  map.addLayer({
+    id: 'pharmacy-names',
+    type: 'symbol',
+    source: 'pharmacies',
+    minzoom: 13,
+    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-max-width': 9, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+    paint: { 'text-color': c.text, 'text-halo-color': c.surface, 'text-halo-width': 2 },
+  });
+}
+
 function ensureAreaLayers(map: MlMap, c: MapColors, p: Props) {
   ensureTrailLayers(map, c, p);
   ensureCrimeLayers(map, c, p);
   ensurePopularLayers(map, c, p);
+  ensurePharmacyLayers(map, c, p);
   const d = data(p);
   if (p.layers.ecoregions && !map.getLayer('ecoregion-fill')) {
     // Las capas de áreas no necesitan más detalle que ~1 km (zoom 10) ni teselas finas: menos trabajo para el proceso del mapa.
@@ -581,6 +635,11 @@ export function MapView(props: Props) {
         const ids = [...new Set(hits.map((f) => f.properties?.id as string).filter(Boolean))];
         if (ids.length) return latest.current.onFishingPick(ids);
       }
+      if (latest.current.onPharmacyPick && m.getLayer('pharmacy-points') && latest.current.layers.pharmacies) {
+        const r = 16;
+        const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['pharmacy-points'] })[0];
+        if (hit?.properties) return latest.current.onPharmacyPick(hit.properties);
+      }
       if (latest.current.onTrailPick && m.getLayer('trail-lines') && latest.current.layers.trails) {
         const r = 16;
         const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['trail-lines'] })[0];
@@ -635,6 +694,7 @@ export function MapView(props: Props) {
     for (const id of ['geology-fill', 'geology-line']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.geology ? 'visible' : 'none');
     for (const id of TRAIL_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.trails ? 'visible' : 'none');
     for (const id of POPULAR_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.popular ? 'visible' : 'none');
+    for (const id of PHARMACY_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.pharmacies ? 'visible' : 'none');
     for (const id of CRIME_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.crime ? 'visible' : 'none');
     for (const id of ['ecoregion-fill', 'ecoregion-line', 'ecoregion-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.ecoregions ? 'visible' : 'none');
     for (const id of ['hillshade']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.hillshade ? 'visible' : 'none');
@@ -642,7 +702,7 @@ export function MapView(props: Props) {
     for (const id of ['contour-lines', 'contour-labels']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.contours ? 'visible' : 'none');
     for (const id of ['mine-routes', 'mine-waypoints', 'mine-waypoint-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showMine ? 'visible' : 'none');
     for (const id of ['track-lines', 'track-points', 'track-point-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showTracks ? 'visible' : 'none');
-  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.layers.crime, !!props.crime, props.layers.popular, !!props.popular, props.showMine, props.showTracks]);
+  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.layers.crime, !!props.crime, props.layers.popular, !!props.popular, props.layers.pharmacies, !!props.pharmacies, props.showMine, props.showTracks]);
 
   // Senderos: solo cuando cambia el paquete (se bajó o se borró un país).
   useEffect(() => {
@@ -667,6 +727,14 @@ export function MapView(props: Props) {
     (m.getSource('popular') as GeoJSONSource | undefined)?.setData(props.popular ?? EMPTY);
     container.current?.setAttribute('data-popular', String(props.popular?.features.length ?? 0));
   }, [props.popular]);
+
+  // Farmacias de turno: cuando se leyeron los calendarios o cambió el turno.
+  useEffect(() => {
+    container.current?.setAttribute('data-pharmacies', String(props.pharmacies?.features.length ?? 0));
+    const m = map.current;
+    if (!m || !styleReady.current) return;
+    (m.getSource('pharmacies') as GeoJSONSource | undefined)?.setData(props.pharmacies ?? EMPTY);
+  }, [props.pharmacies]);
 
   // Nueva línea de nieve: se vuelven a pintar las teselas de pendiente.
   useEffect(() => {

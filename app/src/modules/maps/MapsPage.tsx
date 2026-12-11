@@ -8,7 +8,7 @@ import { useCapabilities } from '@/core/capabilities/capabilities';
 import { formatDms } from '@/core/geo/geo';
 import { useGeolocation } from '@/core/geo/useGeolocation';
 import { useHeading } from '@/core/sensors/useHeading';
-import { useSettings, type MapLayers } from '@/core/settings/settings';
+import { COUNTRIES, useSettings, type MapLayers } from '@/core/settings/settings';
 import { RecordButton, useRecordedLines } from '@/modules/tracks/Recording';
 import { gapLines } from '@/modules/tracks/record';
 import { useRecorder } from '@/modules/tracks/recorder';
@@ -50,15 +50,19 @@ import { crimeCellById, crimeLayer, loadCrime, type CrimeCellProps, type CrimePa
 import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { loadPopular, popularLayer, resetPopular, type PopularPack, type PopularProps } from './popular';
 import { PopularCard, PopularLegend } from './PopularCard';
+import { PharmacyCard, PharmacyLegend } from './PharmacyCard';
+import { dutyLayer, dutyNow, dutyUnplaced, hasDuty, loadDuty, loadDutyToday, nextDutyChange, type DutyPointProps, type DutyScheme } from '@/modules/emergency/pharmacyDuty';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
 import { TrackTimeline } from '@/modules/tracks/TrackTimeline';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
 const RADII = [2, 5, 10, 20, 50, 100, 200];
-const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'crime', 'popular', 'trails', 'mine', 'tracks'];
+/** Países con calendarios de farmacias de turno en esta copia de la app (hoy, Argentina): sin ninguno, la capa no se ofrece. */
+const DUTY_COUNTRIES = COUNTRIES.filter(hasDuty);
+const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'crime', 'popular', ...(DUTY_COUNTRIES.length ? (['pharmacies'] as const) : []), 'trails', 'mine', 'tracks'];
 /** Capas del menú de pantalla completa que no se pisan con nada: conviven con cualquiera de las otras. */
-const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails', 'popular'];
+const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails', 'popular', ...(DUTY_COUNTRIES.length ? (['pharmacies'] as const) : [])];
 const SLOPE_ZONES = ['low', 'caution', 'avalanche', 'steep', 'extreme'] as const;
 /** Vista que muestra un track entero (centro y zoom según lo que ocupa). */
 function trackView(tr: { segments: [number, number, number | null, number?][][] }): ViewState | null {
@@ -135,6 +139,11 @@ export function MapsPage() {
   const [popularPacks, setPopularPacks] = useState<PopularPack[]>([]);
   const [popularLoaded, setPopularLoaded] = useState(false);
   const [pickedPopular, setPickedPopular] = useState<PopularProps | null>(null);
+  // Farmacias de turno (pendiente 22, etapa 5): calendarios de la app y listas «solo hoy» del servidor, al prender la capa.
+  const [dutySchemes, setDutySchemes] = useState<DutyScheme[]>([]);
+  const [dutyLoaded, setDutyLoaded] = useState(false);
+  const [dutyClock, setDutyClock] = useState(() => new Date());
+  const [pickedPharmacy, setPickedPharmacy] = useState<{ props: DutyPointProps; lat: number; lon: number } | null>(null);
   // Lo elegido en el buscador (pendiente 20): marca en el mapa hasta que se busca otra cosa o se cierra.
   const [found, setFound] = useState<{ lat: number; lon: number; name: string } | null>(null);
   const [trailBusy, setTrailBusy] = useState(false);
@@ -422,6 +431,48 @@ export function MapsPage() {
   }, [layers.popular]);
   const popularCard = (testId: string) =>
     pickedPopular && layers.popular && <PopularCard item={pickedPopular} packs={popularPacks} onClose={() => setPickedPopular(null)} testId={testId} />;
+  useEffect(() => {
+    if (!layers.pharmacies) {
+      setPickedPharmacy(null);
+      return;
+    }
+    let alive = true;
+    void Promise.all([...DUTY_COUNTRIES.map((c) => loadDuty(c).then((d) => d?.schemes ?? [])), ...DUTY_COUNTRIES.map((c) => loadDutyToday(c, serverUrl))]).then((lists) => {
+      if (!alive) return;
+      setDutySchemes(lists.flat());
+      setDutyLoaded(true);
+      setDutyClock(new Date());
+    });
+    return () => {
+      alive = false;
+    };
+  }, [layers.pharmacies, serverUrl]);
+  const dutyNows = useMemo(() => dutySchemes.flatMap((s) => dutyNow(s, dutyClock) ?? []), [dutySchemes, dutyClock]);
+  const pharmacyGeo = useMemo(() => dutyLayer(dutyNows), [dutyNows]);
+  // El turno cambia a una hora fija (8 o 8:30): se vuelve a calcular justo ahí y al volver a la app (el teléfono pudo dormir).
+  useEffect(() => {
+    if (!layers.pharmacies) return;
+    const next = nextDutyChange(dutyNows);
+    const timer = next ? setTimeout(() => setDutyClock(new Date()), Math.min(Math.max(next.getTime() - Date.now() + 1000, 1000), 6 * 3_600_000)) : undefined;
+    const onVisible = () => document.visibilityState === 'visible' && setDutyClock(new Date());
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [layers.pharmacies, dutyNows]);
+  const pharmacyCard = (testId: string) =>
+    pickedPharmacy &&
+    layers.pharmacies && (
+      <PharmacyCard
+        item={pickedPharmacy.props}
+        lat={pickedPharmacy.lat}
+        lon={pickedPharmacy.lon}
+        duty={dutyNows.find((d) => d.scheme.id === pickedPharmacy.props.scheme)}
+        onClose={() => setPickedPharmacy(null)}
+        testId={testId}
+      />
+    );
   const crimeKind = useSettings((s) => s.settings.mapCrimeKind);
   const crimeGeo = useMemo(() => crimeLayer(crimePacks, crimeKind), [crimePacks, crimeKind]);
   useEffect(() => {
@@ -741,6 +792,7 @@ export function MapsPage() {
               </div>
             )}
             {pickedPopular && layers.popular && <div className="maps-area-overlay">{popularCard('fs-map-popular')}</div>}
+            {pickedPharmacy && layers.pharmacies && <div className="maps-area-overlay">{pharmacyCard('fs-map-pharmacy')}</div>}
             {crimeCell && layers.crime && <div className="maps-area-overlay">{crimeCard('fs-map-crime')}</div>}
             {((picked && (layers.ecoregions || layers.geology)) || (layers.slope && !slopeHidden)) && (
               <div className="maps-area-overlay" data-testid="fs-area-info">
@@ -782,6 +834,17 @@ export function MapsPage() {
           onPopularPick={(p) => {
             setPickedCrime(null);
             setPickedPopular(p as unknown as PopularProps);
+          }}
+          pharmacies={layers.pharmacies ? pharmacyGeo : null}
+          onPharmacyPick={(p) => {
+            const props = p as unknown as DutyPointProps;
+            // Las propiedades vuelven del mapa sin las coordenadas: se buscan en la capa por calendario, nombre y dirección.
+            const f = pharmacyGeo.features.find((x) => x.properties.scheme === props.scheme && x.properties.name === props.name && x.properties.address === props.address);
+            if (!f) return;
+            setPickedCrime(null);
+            setPickedPopular(null);
+            setPickedTrail(null);
+            setPickedPharmacy({ props: f.properties, lat: f.geometry.coordinates[1]!, lon: f.geometry.coordinates[0]! });
           }}
           flyTo={flyTo}
           tilesVersion={tilesVersion}
@@ -853,6 +916,7 @@ export function MapsPage() {
 
       {crimeCard('map-crime')}
       {popularCard('map-popular')}
+      {pharmacyCard('map-pharmacy')}
 
       {selectedWp && (
         <section className="card row-between" data-testid="map-waypoint">
@@ -883,6 +947,7 @@ export function MapsPage() {
         {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
         {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
         {layers.popular && <PopularLegend packs={popularPacks} loaded={popularLoaded} />}
+        {layers.pharmacies && <PharmacyLegend count={pharmacyGeo.features.length} cities={dutyNows.length} unplaced={dutyUnplaced(dutyNows)} loaded={dutyLoaded} />}
         {layers.trails && (
           <p className="hint" style={{ margin: 0 }} data-testid="trails-credit">
             {trailsLoaded && !trails ? t('trails.none') : t('trails.legend', { credit: TRAILS_CREDIT })}
