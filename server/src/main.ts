@@ -14,6 +14,7 @@ import { runRainWatch } from './rain/watch.ts';
 import { RADAR_LAG_MS, createRadarStore, radarTick } from './radar/sinarame.ts';
 import { collectDutyHistory, type HistoryAttempts } from './pharmacy/history.ts';
 import { collectMonths } from './pharmacy/month.ts';
+import { runDutyWatch } from './pharmacy/watch.ts';
 import { prepareToday } from './pharmacy/today.ts';
 import { createRainMapStore, RAIN_MAP_ACTIVE_MS, updateRainMap } from './rain/map.ts';
 import { irObserver, withObservedRain } from './rain/observer.ts';
@@ -210,7 +211,9 @@ async function rainMapTick() {
       rainMapBytes += done.bytes;
       app.log.info({ bytes: done.bytes, total: rainMapBytes, pixelesRadar: done.radarPixels }, 'mapa de lluvia estimada actualizado');
     }
+    await monitor.ok('rain-map', 'El mapa de lluvia estimada (NOAA)');
   } catch (err) {
+    await monitor.fail('rain-map', 'El mapa de lluvia estimada (NOAA)', err);
     app.log.error(err, 'falló el mapa de lluvia estimada');
   } finally {
     rainMapBusy = false;
@@ -287,8 +290,12 @@ async function radarTickRun() {
       radarImages += got;
       app.log.info({ imagenes: got, total: radarImages, bytes: radarStore.bytes }, 'imágenes de radar bajadas');
     }
-    if (radarStore.backoffUntil > Date.now()) app.log.warn({ hasta: new Date(radarStore.backoffUntil).toISOString() }, 'el servicio de radares falló: se espera antes de volver a pedir');
+    if (radarStore.backoffUntil > Date.now()) {
+      app.log.warn({ hasta: new Date(radarStore.backoffUntil).toISOString() }, 'el servicio de radares falló: se espera antes de volver a pedir');
+      await monitor.fail('sinarame', 'Los radares del SMN (SINARAME)', `en espera por fallas hasta ${new Date(radarStore.backoffUntil).toISOString()}`);
+    } else if (got) await monitor.ok('sinarame', 'Los radares del SMN (SINARAME)');
   } catch (err) {
+    await monitor.fail('sinarame', 'Los radares del SMN (SINARAME)', err);
     app.log.error(err, 'falló la tarea de radares');
   } finally {
     radarBusy = false;
@@ -707,7 +714,9 @@ async function ozoneTick() {
   try {
     const polar = await refreshPolar(ozoneStore, config.camsKey, camsPolarCachePath(config.dataDir));
     if (polar) app.log.info(polar, 'CAMS: ozono del hemisferio sur');
+    await monitor.ok('cams-polar', 'El ozono del hemisferio sur de CAMS (Copernicus)');
   } catch (err) {
+    await monitor.fail('cams-polar', 'El ozono del hemisferio sur de CAMS (Copernicus)', err);
     app.log.warn(err, 'no se pudo bajar el ozono del hemisferio sur de CAMS');
   } finally {
     ozoneRunning = false;
@@ -725,9 +734,14 @@ if (config.camsKey) {
 const gardenTimer = setInterval(() => void gardenTick(), 15 * 60_000);
 // Farmacias de turno «solo hoy»: guarda la página del día de cada fuente, para analizar después si los grupos se repiten (pharmacy/history.ts).
 const dutyAttempts: HistoryAttempts = new Map();
+// Último error de cada fuente de farmacias (por id), para el correo de la vigilancia; se borra cuando la fuente vuelve a andar.
+const dutyTodayErrors: Record<string, string> = {};
+const dutyMonthErrors: Record<string, string> = {};
 async function dutyHistoryTick() {
   try {
     const { saved, failed } = await collectDutyHistory(config.dataDir, new Date(), dutyAttempts);
+    for (const id of saved) delete dutyTodayErrors[id];
+    for (const f of failed) dutyTodayErrors[f.id] = f.error;
     if (saved.length) app.log.info({ guardadas: saved }, 'histórico de farmacias de turno');
     // Con la página del día guardada, se arma la lista «solo hoy» que sirve /api/pharmacy/today (pharmacy/today.ts).
     const ready = await prepareToday(config.dataDir, new Date());
@@ -745,6 +759,10 @@ async function dutyMonthTick() {
     const osmPharmacies = (lat: number, lon: number, radiusM: number) =>
       (osmIndex?.nearby(lat, lon, radiusM, 'pharmacy')?.elements ?? []).filter((e) => e.tags.amenity === 'pharmacy' || e.tags.healthcare === 'pharmacy');
     const { saved, failed } = await collectMonths(config.dataDir, new Date(), fetch, undefined, undefined, osmPharmacies);
+    // Los ids vienen con el mes («zarate-2026-12»); el error que importa es el del mes en curso.
+    const cur = new Date().toISOString().slice(0, 7);
+    for (const id of saved) if (id.endsWith(cur)) delete dutyMonthErrors[id.slice(0, -8)];
+    for (const f of failed) if (f.id.endsWith(cur)) dutyMonthErrors[f.id.slice(0, -8)] = f.error;
     if (saved.length) app.log.info({ meses: saved.length }, 'calendarios de farmacias de turno del mes armados');
     if (failed.length) app.log.warn({ fallidas: failed }, 'calendarios de farmacias de turno del mes: fuentes que fallaron');
   } catch (err) {
@@ -753,6 +771,23 @@ async function dutyMonthTick() {
 }
 const dutyMonthTimer = config.pharmacyHistory ? setInterval(() => void dutyMonthTick(), 6 * 3_600_000) : undefined;
 if (config.pharmacyHistory) setTimeout(() => void dutyMonthTick(), 180_000);
+// Vigilancia: si un listado de farmacias queda desactualizado (la tarea no corrió o falla), correo al administrador (pharmacy/watch.ts).
+async function dutyWatchTick() {
+  try {
+    const { issues, sent } = await runDutyWatch(config.dataDir, new Date(), adminMail, {
+      monthErrors: dutyMonthErrors,
+      todayErrors: dutyTodayErrors,
+      packUrl: config.pharmacyPackUrl,
+      log: (msg, data) => app.log.warn(data ?? {}, msg),
+    });
+    if (sent) app.log.info({ pendientes: issues.length }, 'vigilancia de farmacias: aviso enviado');
+  } catch (err) {
+    app.log.error(err, 'falló la vigilancia de farmacias de turno');
+  }
+}
+const dutyWatchTimer = config.pharmacyHistory ? setInterval(() => void dutyWatchTick(), 6 * 3_600_000) : undefined;
+// La primera, una hora después de arrancar: antes, las tareas tienen que haber corrido al menos una vez.
+if (config.pharmacyHistory) setTimeout(() => void dutyWatchTick(), 3_600_000);
 setTimeout(() => void hazardTick(), 30_000);
 setTimeout(() => void spaceTick(), 45_000);
 setTimeout(() => void floodTick(), 90_000);
@@ -790,6 +825,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(gardenTimer);
     clearInterval(dutyHistoryTimer);
     clearInterval(dutyMonthTimer);
+    clearInterval(dutyWatchTimer);
     clearInterval(outingTimer);
     await app.close();
     db.close();
