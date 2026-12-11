@@ -2,10 +2,9 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-10, 0.165.1)
+## RELEVO (2026-12-10, 0.166.0)
 
-- **Última publicada: 0.165.1** (`ec668c33`, APK en el Motorola, servidor desplegado y healthy): farmacias de turno del oeste ubicadas con Georef (124 de 134), Bahía Blanca sin conexión e histórico diario «solo hoy» (`server/src/pharmacy/history.ts`; Moreno da HTTP 500). En local, sin subir: PENDIENTES, pedido a Merlo y `tools/mail/read.mjs` (baja en solo lectura los correos de un remitente; lo corre el dueño, como `drafts.mjs`).
-- **Sin publicar:** Tucumán sin conexión y farmacias «solo hoy» (punto 22, etapas 3 y 4; **al publicar, desplegar el servidor**); geología fina de Chile (punto 5; **al publicar, copiar `cl-detail.json.gz` a producción**, ver `SERVIDOR.md`). Detalle en el histórico, «RELEVO del 2026-12-10».
+- **Última publicada: 0.166.0** (`408718a3`, 2026-12-10; servidor desplegado y healthy, APK en la release): Tucumán sin conexión, farmacias «solo hoy» (`/api/pharmacy/today`, verificado con las 3 listas) y geología de Chile (base 1:1 M en la app; detalle de las cartas desde `/data/geology/cl-detail.json.gz`, ya copiado al volumen de producción y verificado en Chañaral). La carpeta de trabajo de las cartas quedó en 171 MB (sin las descargas).
 - **Sigue la etapa 5 del punto 22** (capa «Farmacias de turno» en el mapa principal, `MapView`/`MapsPage`; datos: `dutyNow` de todos los calendarios y `loadDutyToday`). Al terminar el lote, correr la e2e completa (las de farmacias ya pasan: `emergency.spec.ts -g "farmacias de turno"`).
 - **Farmacias en espera:** filial Morón, Colegio provincial y filial Merlo (2026-12-10, `pedidos-farmacias.md` §7 a §9); CABA por TAD (EX-2026-118636522- -APN-DNPAIP#AAIP, plazo ~2027-01-04). Rosario vence el **2026-12-31**. Hacia el **2027-01-20**, analizar si los grupos del histórico se repiten.
 - **Otros pedidos:** SOHMA (Uruguay, 2026-12-07) en espera; sin enviar: Marinha de Brasil (`avisos-marinos-brasil.md`).
@@ -39,7 +38,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
-5. **Geología de Chile:** hecho, sin publicar. Base 1:1.000.000 oficial de SERNAGEOMIN en la app; cartas 1:100.000 y 1:250.000 (102, casi todas del norte) servidas como detalle desde `<DATA_DIR>/geology/cl-detail.json.gz` (se arma con `tools/geology-data/build-cl-sheets.mjs`). Falta: verlo en el mapa con una zona del norte bajada. Falta mandar los pedidos de datos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
+5. **Geología de Chile:** publicado en la 0.166.0. Base 1:1.000.000 oficial de SERNAGEOMIN en la app; cartas 1:100.000 y 1:250.000 (102, casi todas del norte) servidas como detalle desde `<DATA_DIR>/geology/cl-detail.json.gz` (se arma con `tools/geology-data/build-cl-sheets.mjs`). Falta: verlo en el mapa con una zona del norte bajada. Falta mandar los pedidos de datos de los otros países (`~/vikarg-fishing-work/geologia/pedidos.md`).
 6. **Huerta:** confirmar con INTA/ProHuerta datos sin fuente (36 plagas, polilla de la papa, calorías de 9 cultivos, norma de la langosta).
 7. **Refugios y Anclajes en nieve:** que un guía argentino revise los números marcados «sin confirmar».
 9. **Datos sueltos:** temperaturas límite de burro, mula, pato, ganso, pavo, llama y alpaca; caza de Mendoza y Formosa; zonas de Tucumán sin ubicar; fotos de frutos comestibles.
