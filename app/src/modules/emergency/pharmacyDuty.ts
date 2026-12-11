@@ -135,6 +135,16 @@ export async function loadDutyToday(country: Country, serverUrl: string | undefi
   }
 }
 
+/**
+ * Los calendarios de la app más las listas «solo hoy» del servidor. Cuando una ciudad tiene las dos (La Plata: el ciclo del PDF mensual
+ * y la lista del día con nombre, teléfono y coordenadas), mientras la lista del día está vigente se usa solo ella; sin conexión o pasado
+ * su turno vuelve el calendario.
+ */
+export function mergeDuty(calendar: DutyScheme[], today: DutyScheme[], now: Date): DutyScheme[] {
+  const live = new Set(today.filter((s) => dutyNow(s, now)).map((s) => s.id.replace(/^today-/, '')));
+  return [...calendar.filter((s) => !live.has(s.id)), ...today];
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 /** «AAAA-MM-DD» → [año, mes (0-11), día]. */

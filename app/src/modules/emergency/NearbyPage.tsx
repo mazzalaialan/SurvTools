@@ -15,7 +15,7 @@ import { fetchOsmNearby } from './osm';
 import { NAUTICAL_IDS, nauticalIdOf, type NauticalId } from './nautical';
 import { formatDistance, KindIcon, MapLink, OsmReportLink, ParkRadioList, PhoneActions } from './parts';
 import { useContacts } from './store';
-import { dutyItems, dutyNow, loadDuty, loadDutyToday, schemesAt, type DutyData, type DutyScheme } from './pharmacyDuty';
+import { dutyItems, dutyNow, loadDuty, loadDutyToday, mergeDuty, schemesAt, type DutyData, type DutyScheme } from './pharmacyDuty';
 import { PharmacyDuty } from './PharmacyDuty';
 
 /** El mapa va aparte: MapLibre se carga recién al tocar "Ver en el mapa". */
@@ -142,7 +142,7 @@ export function NearbyPage() {
   }, [selection, country, serverUrl]);
   const duty = useMemo(() => {
     if (!place) return null;
-    const all: DutyData | null = dutyToday.length ? { country, generatedAt: '', source: '', schemes: [...(dutyData?.schemes ?? []), ...dutyToday] } : dutyData;
+    const all: DutyData | null = dutyToday.length ? { country, generatedAt: '', source: '', schemes: mergeDuty(dutyData?.schemes ?? [], dutyToday, now) } : dutyData;
     const nows = schemesAt(all, place.lat, place.lon).flatMap((s) => dutyNow(s, now) ?? []);
     return nows.length ? { now: nows, items: dutyItems(nows, place.lat, place.lon) } : null;
   }, [dutyData, dutyToday, place?.lat, place?.lon, now]); // eslint-disable-line react-hooks/exhaustive-deps

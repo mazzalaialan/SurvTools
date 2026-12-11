@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dutyDate, dutyItems, dutyLayer, dutyNow, dutyUnplaced, loadDutyToday, nextDutyChange, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
+import { dutyDate, dutyItems, dutyLayer, dutyNow, dutyUnplaced, loadDutyToday, mergeDuty, nextDutyChange, schemeAt, schemesAt, turnOn, type DutyData, type DutyScheme } from './pharmacyDuty';
 
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h);
 
@@ -272,6 +272,28 @@ describe('farmacias de turno', () => {
     expect(schemeAt(data, -45.9239, -67.5574)?.id).toBe('rada-tilly');
     // Comodoro (a 12 km) no cae en Rada Tilly.
     expect(schemeAt(data, -45.8641, -67.4966)).toBeNull();
+  });
+
+  it('La Plata: ciclo de 16 del PDF de diciembre; los días que se apartan van aparte; la lista del día la reemplaza mientras rige', () => {
+    const data = JSON.parse(readFileSync(new URL('../../../public/data/pharmacy-duty-AR.json', import.meta.url), 'utf8')) as DutyData;
+    const s = data.schemes.find((x) => x.id === 'la-plata')!;
+    expect(s.cycle).toEqual({ length: 16, refDate: '2026-12-01', refTurn: 1 });
+    expect(s.changeHour).toBe(8.5);
+    // El 17/12 es el grupo A, como en el PDF: 7 y 86, 26 y 75…, sin el 32 y 142 que tenía el 1/12.
+    const a = dutyNow(s, at(2026, 12, 17))!.pharmacies.map((p) => p.address);
+    expect(a).toContain('7 y 86');
+    expect(a).toContain('26 y 75');
+    expect(a).not.toContain('32 y 142');
+    expect(a).toHaveLength(18);
+    // El 12/12 el PDF se aparta del ciclo: es un turno aparte.
+    expect(turnOn(s, '2026-12-12')).toBeGreaterThan(16);
+    // La mayoría quedan ubicadas con las esquinas de OpenStreetMap.
+    const all = s.turns.flat();
+    expect(all.filter((p) => p.lat != null).length / all.length).toBeGreaterThan(0.7);
+    // La lista «solo hoy» de La Plata reemplaza al calendario durante su turno, y al día siguiente vuelve el calendario.
+    const today: DutyScheme = { ...s, id: 'today-la-plata', today: true, cycle: undefined, exceptions: undefined, days: { '2026-12-17': 1 }, turns: [[{ name: 'Farmacia Uno', address: '7 y 86' }]] };
+    expect(mergeDuty(data.schemes, [today], at(2026, 12, 17)).filter((x) => x.city === 'La Plata').map((x) => x.id)).toEqual(['today-la-plata']);
+    expect(mergeDuty(data.schemes, [today], at(2026, 12, 18)).filter((x) => x.city === 'La Plata').map((x) => x.id)).toEqual(['la-plata', 'today-la-plata']);
   });
 
   describe('listas «solo hoy» del servidor', () => {

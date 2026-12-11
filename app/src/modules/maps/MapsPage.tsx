@@ -51,7 +51,7 @@ import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { loadPopular, popularLayer, resetPopular, type PopularPack, type PopularProps } from './popular';
 import { PopularCard, PopularLegend } from './PopularCard';
 import { PharmacyCard, PharmacyLegend } from './PharmacyCard';
-import { dutyLayer, dutyNow, dutyUnplaced, hasDuty, loadDuty, loadDutyToday, nextDutyChange, type DutyPointProps, type DutyScheme } from '@/modules/emergency/pharmacyDuty';
+import { dutyLayer, dutyNow, dutyUnplaced, hasDuty, loadDuty, loadDutyToday, mergeDuty, nextDutyChange, type DutyPointProps, type DutyScheme } from '@/modules/emergency/pharmacyDuty';
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
 import { TrackTimeline } from '@/modules/tracks/TrackTimeline';
@@ -141,6 +141,7 @@ export function MapsPage() {
   const [pickedPopular, setPickedPopular] = useState<PopularProps | null>(null);
   // Farmacias de turno (pendiente 22, etapa 5): calendarios de la app y listas «solo hoy» del servidor, al prender la capa.
   const [dutySchemes, setDutySchemes] = useState<DutyScheme[]>([]);
+  const [dutyTodaySchemes, setDutyTodaySchemes] = useState<DutyScheme[]>([]);
   const [dutyLoaded, setDutyLoaded] = useState(false);
   const [dutyClock, setDutyClock] = useState(() => new Date());
   const [pickedPharmacy, setPickedPharmacy] = useState<{ props: DutyPointProps; lat: number; lon: number } | null>(null);
@@ -439,7 +440,9 @@ export function MapsPage() {
     let alive = true;
     void Promise.all([...DUTY_COUNTRIES.map((c) => loadDuty(c).then((d) => d?.schemes ?? [])), ...DUTY_COUNTRIES.map((c) => loadDutyToday(c, serverUrl))]).then((lists) => {
       if (!alive) return;
-      setDutySchemes(lists.flat());
+      // Separados: los calendarios y las listas del día (que reemplazan al calendario de su ciudad mientras rigen; mergeDuty).
+      setDutySchemes(lists.slice(0, DUTY_COUNTRIES.length).flat());
+      setDutyTodaySchemes(lists.slice(DUTY_COUNTRIES.length).flat());
       setDutyLoaded(true);
       setDutyClock(new Date());
     });
@@ -447,7 +450,7 @@ export function MapsPage() {
       alive = false;
     };
   }, [layers.pharmacies, serverUrl]);
-  const dutyNows = useMemo(() => dutySchemes.flatMap((s) => dutyNow(s, dutyClock) ?? []), [dutySchemes, dutyClock]);
+  const dutyNows = useMemo(() => mergeDuty(dutySchemes, dutyTodaySchemes, dutyClock).flatMap((s) => dutyNow(s, dutyClock) ?? []), [dutySchemes, dutyTodaySchemes, dutyClock]);
   const pharmacyGeo = useMemo(() => dutyLayer(dutyNows), [dutyNows]);
   // El turno cambia a una hora fija (8 o 8:30): se vuelve a calcular justo ahí y al volver a la app (el teléfono pudo dormir).
   useEffect(() => {
