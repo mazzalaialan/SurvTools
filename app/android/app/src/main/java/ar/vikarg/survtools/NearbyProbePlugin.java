@@ -109,7 +109,10 @@ public class NearbyProbePlugin extends Plugin {
     @PluginMethod
     public void requestAll(PluginCall call) {
         if (allGranted()) {
-            call.resolve();
+            // Mismo formato que permissionsDone: la pantalla lee `granted` (sin datos daba «Cannot read properties of undefined»).
+            JSObject ret = new JSObject();
+            ret.put("granted", true);
+            call.resolve(ret);
             return;
         }
         requestPermissionForAliases(aliases(), call, "permissionsDone");
