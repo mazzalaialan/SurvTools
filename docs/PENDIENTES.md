@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-11, 0.168.0)
 
-- **Última publicada: 0.169.0** (`ad24da25`, 2026-12-12; servidor healthy, APK en la release): propagación de HF en Radio (punto 21), más lo que estaba sin publicar (interior de Formosa, «Traer del reloj», banda con escaneo). La 0.168.0 trajo los calendarios de farmacias con OCR. Aviso de actualización de la 0.168.0 y la 0.169.0 sin mandar (faltan los textos es/en).
+- **Última publicada: 0.169.1** (2026-12-12): arreglo de la APK, que no abría en Android 13 o más viejo desde la 0.154.0 (`1fe4e4f6`, Health Connect en una clase aparte; probado en un Redmi Note 7 con Android 10 y el reloj en el Motorola), y la prueba celular a celular con permisos ya dados (`e7e5da92`). La 0.169.0 trajo la propagación de HF. Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en).
 - **Servidor desplegado el 2026-12-11** (`5735aaf7` y después `bc9b8edc`, sin versión nueva): «Avisos recibidos», avisos cifrados y HF. e2e 235/238 (`maps.spec.ts:1092`, barrios de Chile, intermitente: falla 1 de cada 2). La APK de prueba está instalada en el Motorola; la release lleva la APK vieja hasta la próxima versión.
 - **Punto 30 hecho** (avisos cifrados de la APK; servidor desplegado, falta publicar la APK con la próxima versión): `7fdc8a07` (servidor, clave por teléfono y `pushNotice` compartido) y `abd2d3ad` (`PushCipherService`). Probado en el Motorola (2026-12-11). Detalle en el histórico.
 - **Verificar el 12/12:** que corra la vigilancia de farmacias por correo y la advertencia de pesca de `dgbyf.gob.ar`.
@@ -36,7 +36,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 
 **Con fecha o esperando a alguien:**
 2. **Alertas biológicas:** el **18/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT).
-13. **Celular a celular sin señal:** espera que consigas un segundo teléfono para probar.
+13. **Celular a celular sin señal:** probado con el Redmi Note 7 (2026-12-12: conecta en 1 s, 6/6 mensajes); falta la distancia máxima al aire libre, con GPS en los dos, sin cable y con la pantalla apagada.
 14. **Lo decidís vos o un tercero:** mandar los correos de permiso de datos, probar alguna vez la copia paga (`VITE_COMMERCIAL=1`), consultar al abogado y escribir en español el texto de las versiones en GitHub. «Riesgos que decidir».
 5. **Pedidos de datos de geología:** mandar los borradores de Uruguay, Perú, Brasil y Chile (`~/vikarg-fishing-work/geologia/pedidos.md`, nada enviado).
 
