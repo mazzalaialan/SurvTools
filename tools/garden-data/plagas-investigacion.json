@@ -211,6 +211,13 @@
    "url": "https://www.argentina.gob.ar/node/478437",
    "licencia": "solo el resumen; sin licencia declarada",
    "consulta": "2026-12-12 (leído el resumen)"
+  },
+  {
+   "id": "biodar-anasa",
+   "nombre": "BioDAR UNLP, catálogo de Pentatomomorpha: ficha de Anasa scorbutica",
+   "url": "https://biodar.unlp.edu.ar/pentatomomorpha/en/info/20608.html",
+   "licencia": "CC BY-SA 4.0 (share-alike aceptado por el dueño el 2026-12-12; atribución completa)",
+   "consulta": "2026-12-12"
   }
  ],
  "plagas": {
@@ -1027,7 +1034,8 @@
    "senasa": false,
    "fuentes": [
     "inta-cartilla-2016",
-    "goites-2008"
+    "goites-2008",
+    "biodar-anasa"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -1359,10 +1367,7 @@
    "tipo": "insecto",
    "reconocer": "Mosca de 4 a 5 mm, con el tórax gris con manchas negras, el abdomen con franjas amarillas y las alas manchadas. La fruta tiene un piquete y una mancha descolorida, con larvas blancas de hasta 9 mm adentro, y después se pudre.",
    "cuando": "Con calor: se reactiva por encima de 14 °C y tiene 6 a 8 generaciones en zonas templadas; pasa el invierno enterrada. Prefiere la fruta madura, amarilla o anaranjada.",
-   "cultivos": [
-    "melon",
-    "sandia"
-   ],
+   "cultivos": [],
    "prevencion": [
     "Cosechar a tiempo",
     "Sacar y enterrar profundo la fruta caída",
@@ -1382,7 +1387,6 @@
    ],
    "confianza": "baja",
    "sin_fuente": [
-    "cultivos",
     "prevencion",
     "control"
    ],
@@ -2914,7 +2918,6 @@
    "oidio",
    "pulgon",
    "vaquita",
-   "mosca-mediterraneo",
    "mildiu"
   ],
   "papa": [
@@ -2992,7 +2995,6 @@
    "vaquita",
    "pulgon",
    "chinche-zapallo",
-   "mosca-mediterraneo",
    "marchitez-fusarium"
   ],
   "tomate": [
