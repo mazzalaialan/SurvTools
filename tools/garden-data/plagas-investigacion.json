@@ -288,6 +288,202 @@
    "url": "https://redi.anii.org.uy/jspui/bitstream/20.500.12381/232/1/Mariana%20Arias%20-%20Tesis%20MSc%20version%20final%20Feb2020.pdf",
    "licencia": "CC BY 4.0 (según el repositorio REDI)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "fao-aves-perjudiciales-1998",
+   "nombre": "FAO / MGAP Uruguay / INTA / SENASA, Manual de capacitación sobre manejo integrado de aves perjudiciales a la agricultura (1998)",
+   "url": "https://www.gub.uy/ministerio-ganaderia-agricultura-pesca/sites/ministerio-ganaderia-agricultura-pesca/files/documentos/publicaciones/Manual_de_capacitacion_sobre_manejo_integrado_de_aves_perjudiciales_a_la_agricultura.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "hornero-canavelli-2012",
+   "nombre": "Canavelli, Aramburú y Zaccagnini (INTA), Manejo de conflictos con cotorras y cultivos, El Hornero 27(1):89-101",
+   "url": "https://elhornero.avesargentinas.org.ar/home/article/download/676/658/792",
+   "licencia": "CC BY-NC (política de la revista; NC: vale mientras la app sea gratis)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "fao-quinua-mip-2016",
+   "nombre": "FAO, Quinua: manejo integrado de plagas (2016), cap. IV Aves plaga y 6.4 (P. Delgado, INIA)",
+   "url": "https://openknowledge.fao.org/server/api/core/bitstreams/518339ec-6cb9-4a3c-970f-82ca6d32328d/content",
+   "licencia": "© FAO 2016: copia y uso no comercial con crédito a la FAO (NC: vale mientras la app sea gratis)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "msal-hantavirus",
+   "nombre": "Ministerio de Salud de la Nación, Hantavirus (prevención)",
+   "url": "https://www.argentina.gob.ar/salud/epidemiologia/hantavirus",
+   "licencia": "CC BY 4.0 (pie de argentina.gob.ar)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "msal-leptospirosis",
+   "nombre": "Ministerio de Salud de la Nación, Leptospirosis",
+   "url": "https://www.argentina.gob.ar/salud/leptospirosis",
+   "licencia": "CC BY 4.0 (pie de argentina.gob.ar)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inta-esquel-roedores-2004",
+   "nombre": "INTA EEA Esquel (Bogni y Benedetti), Roedores: medidas de prevención y control (Carpeta Técnica, 2004)",
+   "url": "https://www.produccion-animal.com.ar/fauna/Fauna_Argentina_general/88-roedores.pdf",
+   "licencia": "sin declarar (se trata como CC BY); copia alojada en produccion-animal.com.ar",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inta-poscosecha-roedores",
+   "nombre": "INTA Poscosecha, Control de roedores",
+   "url": "https://produccion-animal.com.ar/produccion_y_manejo_pasturas/pasturas_combate_de_plagas_y_malezas/169-control_roedores.pdf",
+   "licencia": "sin declarar (se trata como CC BY); copia alojada en produccion-animal.com.ar",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "mgap-cotorra",
+   "nombre": "MGAP Uruguay, Cotorra (página, 10/02/2021)",
+   "url": "https://www.gub.uy/ministerio-ganaderia-agricultura-pesca/politicas-y-gestion/cotorra",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "impo-decreto-343-2002",
+   "nombre": "Uruguay, Decreto 343/002, Marco reglamentario de la campaña de control de la cotorra (29/8/2002)",
+   "url": "https://www.impo.com.uy/bases/decretos/343-2002",
+   "licencia": "normativa oficial (dominio público)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "cip-ulluco-plagas-2004",
+   "nombre": "CIP. Alcázar, Aldana y Mayta. «Plagas y su Control» (cap. V), en «El cultivo del ulluco en la sierra central del Perú», 2004 (PDF de 2004)",
+   "url": "https://cipotato.org/wp-content/uploads/2014/06/05_plagas.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leído completo)"
+  },
+  {
+   "id": "proinpa-oca-plagas-2003",
+   "nombre": "Fundación PROINPA. Condori, Almanza, Gonzales y García. «Producción de oca, papalisa e isaño: desarrollo de estrategias de manejo de plagas y enfermedades», Documento de trabajo 21, Cochabamba, 2003",
+   "url": "https://www.proinpa.org/web/pdf/Raices%20y%20Tuberculos%20andinos/Tuberculos%20andinos/Produccion%20de%20oca,%20papalisa%20e%20isano.%20Desarrollo%20de%20estrategias%20de%20manejo%20de%20plagas%20y%20enfermedades.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leídas las secciones 2.1 a 2.3)"
+  },
+  {
+   "id": "proinpa-oca-limitantes-2003",
+   "nombre": "Fundación PROINPA. Gonzales, Terrazas, Almanza y Condori. «Producción de oca, papalisa e isaño: importancia, zonas productoras, manejo y limitantes», Documento de trabajo 20, Cochabamba, 2003",
+   "url": "https://www.proinpa.org/web/pdf/Raices%20y%20Tuberculos%20andinos/Tuberculos%20andinos/Produccion%20de%20oca,%20papalisa%20e%20isano.%20Importancia,%20zonas%20productoras,%20manejo%20y%20limitaciones.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leídos los cuadros 4 a 6)"
+  },
+  {
+   "id": "fao-guia-campo-andinos-2007",
+   "nombre": "FAO y ANPE. Tapia y Fries. «Guía de campo de los cultivos andinos», 2007 (secciones Oca y Qañiwa, «Sanidad»)",
+   "url": "https://www.fao.org/4/ai185s/ai185s.pdf",
+   "licencia": "© FAO/ANPE: reproducción permitida solo para fines educativos o no comerciales con la fuente (NC: se usa mientras la app sea gratis; interruptor)",
+   "consulta": "2026-12-12 (leídas las secciones de oca y qañiwa)"
+  },
+  {
+   "id": "fao-quinua-guia-plagas-2016",
+   "nombre": "FAO (Santiago). Cruces y Callohuari. «Guía de identificación y control de las principales plagas que afectan a la quinua en la zona andina», 2016",
+   "url": "https://bivica.org/files/quinua-plagas.pdf",
+   "licencia": "© FAO 2016: uso no comercial con crédito (NC)",
+   "consulta": "2026-12-12 (leída la ficha de Eurysacca)"
+  },
+  {
+   "id": "luz-canihua-2022",
+   "nombre": "Revista de la Facultad de Agronomía (LUZ), 39(2): e223923, 2022. León, Bravo, Llanos, León y Medina. «Fluctuación de principales insectos-plaga y enfermedades en cañihua del Altiplano andino peruano» (UNA Puno, campaña 2019-2020)",
+   "url": "https://produccioncientifica.luz.edu.ve/index.php/agronomia/article/view/37870",
+   "licencia": "CC BY-NC-SA 4.0 (SA: caso por caso; NC)",
+   "consulta": "2026-12-12 (leído completo)"
+  },
+  {
+   "id": "swisscontact-canahua-2020",
+   "nombre": "Programa EUROCLIMA+ / Swisscontact (ARIA SRL). «Línea base del proyecto y estudio sistémico del complejo productivo de la cañahua. Producto 3: informe final», La Paz, 16 de marzo de 2020 (sección Plagas y enfermedades; cita a Mamani, «La cañahua, grano milenario de los Andes»)",
+   "url": "https://www.swisscontact.org/_Resources/Persistent/6/8/0/0/680018e45b2d612926f814defcfb561568fd0f14/INFORME%20FINAL%20ESTUDIO%20SISTEMICO.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída la sección de plagas y la de problemáticas)"
+  },
+  {
+   "id": "bolivia-par-pmp-2009",
+   "nombre": "Estado Plurinacional de Bolivia, Proyecto Alianzas Rurales. «Plan de manejo de plagas», febrero de 2009 (documento divulgado por el Banco Mundial, E2060 v3; capítulo de quinua: Copitarsia, kcona kcona)",
+   "url": "https://documents1.worldbank.org/curated/en/189671468013838182/pdf/E20600v30LCR1EA1P111863v2.pdf",
+   "licencia": "sin declarar en el PDF (se trata como CC BY; no verifiqué los términos del portal del Banco Mundial)",
+   "consulta": "2026-12-12 (leídas las págs. de quinua)"
+  },
+  {
+   "id": "rce-bravo-2021",
+   "nombre": "Revista Colombiana de Entomología 47(2): e10797, 2021. Bravo-Portocarrero y otros. «Diversidad de gorgojo de los Andes en papa en Puno, Perú» (menciona Microtrypes sp. en oca, cita Bravo 2010)",
+   "url": "https://revistacolombianaentomologia.univalle.edu.co/index.php/SOCOLEN/article/view/10797",
+   "licencia": "CC BY-NC-SA 4.0 (SA: caso por caso; NC)",
+   "consulta": "2026-12-12 (leída la mención de oca)"
+  },
+  {
+   "id": "rlp-franco-1993",
+   "nombre": "Revista Latinoamericana de la Papa 5/6: 30-38, 1993. Franco y Mosquera. «Patogenicidad del nematodo de la oca (Thecavermiculatus andinus) en cuatro cultivos andinos»",
+   "url": "https://dialnet.unirioja.es/descarga/articulo/5512000.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leído el resumen y la introducción)"
+  },
+  {
+   "id": "eppo-oxatu",
+   "nombre": "EPPO Global Database. Oxalis tuberosa (OXATU), lista de plagas hospedantes",
+   "url": "https://gd.eppo.int/taxon/OXATU/pests",
+   "licencia": "sin declarar para los datos (se trata como CC BY; no leí los términos)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "sinavimo-fichas-plagas",
+   "nombre": "SENASA, SINAVIMO: fichas de plagas (campos «Condiciones predisponentes» y «Descripción biológica»): Aphis gossypii, Myzus persicae, Bemisia tabaci, Liriomyza trifolii, Helicoverpa zea, Acanthoscelides obtectus, Conoderus scalaris, Schistocerca cancellata",
+   "url": "https://www.sinavimo.gob.ar/plaga/aphis-gossypii",
+   "licencia": "sin licencia declarada (se trata como CC BY, con crédito); las fichas citan bibliografía de INTA y universidades; otras fichas: /plaga/myzus-persicae, /bemisia-tabaci, /liriomyza-trifolii, /helicoverpa-zea, /acanthoscelides-obtectus, /conoderus-scalaris, /schistocerca-cancellata",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inta-cb-horticultura-2020",
+   "nombre": "Polack, Lecuona y López (comp.). Control biológico de plagas en horticultura: experiencias argentinas de las últimas tres décadas. Ediciones INTA, 2020 (cap. 9, 13, 14, 17 y 21)",
+   "url": "https://posgrado.agro.unlp.edu.ar/pluginfile.php/84428/mod_resource/content/1/INTA_CICVYA_IMYZA_Lecuona_RE_Control_biol%C3%B3gico_de_plagas_en_horticultura.pdf",
+   "licencia": "CC BY-NC-SA 4.0 (carátula; NC: se usa mientras la app sea gratis; SA: usar solo para confirmar, no copiar)",
+   "consulta": "2026-12-12 (capítulos 9, 13, 14, 17, 20 y 21 leídos)"
+  },
+  {
+   "id": "ortego-1991-malargue",
+   "nombre": "Ortego, J. Presencia y actividad de áfidos vectores de PVY en dos localidades productoras de tubérculo-semilla de papa en Malargüe, Mendoza. Revista Latinoamericana de la Papa 4:86-102, 1991",
+   "url": "https://dialnet.unirioja.es/descarga/articulo/5512120.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leído completo, 17 p.)"
+  },
+  {
+   "id": "pozzi-2020-cucurbitaceas",
+   "nombre": "Pozzi, E. A. Identificación, caracterización y epidemiología de virus que afectan a cucurbitáceas en Argentina. Tesis doctoral, Facultad de Ciencias Agropecuarias, UNC, 2020",
+   "url": "https://rdu.unc.edu.ar/handle/11086/27354",
+   "licencia": "CC BY-NC-ND 4.0 (ND se usa; NC se usa mientras la app sea gratis)",
+   "consulta": "2026-12-12 (capítulos 1, 3 y 4 leídos)"
+  },
+  {
+   "id": "trumper-2022-langosta",
+   "nombre": "Trumper, E. V. et al. A Review of the Biology, Ecology, and Management of the South American Locust, Schistocerca cancellata (Serville, 1838), and Future Prospects. Agronomy 12(1):135, 2022",
+   "url": "https://www.mdpi.com/2073-4395/12/1/135",
+   "licencia": "CC BY 4.0",
+   "consulta": "2026-12-12 (leído, 10 p.)"
+  },
+  {
+   "id": "bertolaccini-2019-minador",
+   "nombre": "Bertolaccini, I. et al. Relación entre el daño en hojas causado por Liriomyza huidobrensis, los adultos atrapados en trampas pegajosas y los parasitoides en un cultivo comercial de zapallito. Revista FAVE Ciencias Agrarias 18(1), UNL, 2019",
+   "url": "https://bibliotecavirtual.unl.edu.ar/publicaciones/index.php/FAVEAgrarias/article/download/8387/11861/25115",
+   "licencia": "sin licencia declarada (la página dice «Derechos de autor 2019 FAVE», aviso genérico; se trata como CC BY con crédito)",
+   "consulta": "2026-12-12 (leído, 8 p.)"
+  },
+  {
+   "id": "unlp-domingues-2023",
+   "nombre": "Domingues, G. M. El impacto de las Buenas Prácticas Agrícolas en el cultivo de tomate en invernadero sobre los artrópodos benéficos y la inocuidad del producto. Trabajo Final de Carrera, FCAyF UNLP, 2023",
+   "url": "https://sedici.unlp.edu.ar/handle/10915/165680",
+   "licencia": "CC BY 4.0 (lo declara SEDICI)",
+   "consulta": "2026-12-12 (secciones 1.3.1 y 3.1)"
+  },
+  {
+   "id": "franco-2021-isoca-espiga",
+   "nombre": "Franco, M. R., Tulli, M. C. et al. (INTA Balcarce-UNMdP). Infestación natural y daños ocasionados por la «isoca de la espiga del maíz» (Helicoverpa zea) en híbridos Bt sembrados en fechas tardías. Nota en Engormix, 19/10/2021 (Visión Rural nº 138)",
+   "url": "https://www.engormix.com/agricultura/insectos-maiz/infestacion-natural-danos-ocasionados_a48292/",
+   "licencia": "sin declarar (nota de divulgación; se usa solo el dato y se cita)",
+   "consulta": "2026-12-12"
   }
  ],
  "plagas": {
@@ -299,7 +495,7 @@
    "cientifico": "Aphididae (varias especies: Myzus persicae, Aphis gossypii, Brevicoryne brassicae y otras)",
    "tipo": "insecto",
    "reconocer": "Insectos chiquitos (1 a 3 mm), verdes, negros o grisáceos, en colonias en brotes tiernos y envés; hojas enruladas, deformadas, pegajosas (melaza) y con hormigas yendo y viniendo. Transmiten virus.",
-   "cuando": "Primavera y otoño templados; con exceso de nitrógeno y crecimiento tierno; el calor seco y la falta de benéficos lo favorecen.",
+   "cuando": "Dos picos al año: en primavera (en Mendoza, a principios de diciembre) y en otoño (marzo y abril). Prosperan con temperaturas moderadas a cálidas y humedad; con el calor fuerte del verano bajan. Los favorecen el crecimiento tierno y la falta de enemigos naturales.",
    "cultivos": [
     "acelga",
     "achicoria",
@@ -335,7 +531,8 @@
     "quinua",
     "canihua",
     "maiz-amilaceo",
-    "cebada"
+    "cebada",
+    "oca"
    ],
    "prevencion": [
     "No abusar de abonos nitrogenados",
@@ -367,12 +564,17 @@
     "inta-forlin-2012",
     "prohuerta-folleto",
     "goites-2008",
-    "diaz-huerta-organica"
+    "diaz-huerta-organica",
+    "ortego-1991-malargue",
+    "sinavimo-fichas-plagas",
+    "pozzi-2020-cucurbitaceas",
+    "inta-cb-horticultura-2020",
+    "luz-canihua-2022",
+    "swisscontact-canahua-2020",
+    "fao-guia-campo-andinos-2007"
    ],
    "confianza": "alta",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "acelga",
     "espinaca",
@@ -384,7 +586,14 @@
     "berenjena",
     "papa",
     "rabanito",
-    "achicoria"
+    "achicoria",
+    "albahaca",
+    "pepino",
+    "sandia",
+    "zapallo",
+    "frutilla",
+    "canihua",
+    "oca"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -396,7 +605,7 @@
    "cientifico": "Trialeurodes vaporariorum y Bemisia tabaci",
    "tipo": "insecto",
    "reconocer": "Adultos de 1 a 2 mm con las alas cubiertas de cera blanca, en el envés de las hojas jóvenes; vuelan en nube al sacudir la planta. Ninfas chatas como escamas. Dejan melaza y fumagina (hollín negro); en zapallo, hojas plateadas. Pueden transmitir virus.",
-   "cuando": "Tiempo cálido y seco, invernáculos, fines de primavera y verano; se multiplica rápido.",
+   "cuando": "Con calor: se multiplica entre 25 y 30 °C, con un ciclo de unas 3 semanas. La de los invernáculos (Trialeurodes) es sobre todo plaga de cultivo protegido y puede seguir hasta el otoño; a campo, Bemisia prospera con tiempo cálido y seco, sin lluvias fuertes.",
    "cultivos": [
     "berenjena",
     "pepino",
@@ -431,16 +640,19 @@
     "prohuerta-folleto",
     "goites-2008",
     "unrn-zoologia-agricola",
-    "inta-concordia-plagas-2014"
+    "inta-concordia-plagas-2014",
+    "sinavimo-fichas-plagas",
+    "inta-cb-horticultura-2020",
+    "unlp-domingues-2023"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "tomate",
     "pimiento",
-    "zapallo"
+    "zapallo",
+    "berenjena",
+    "pepino"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -564,7 +776,7 @@
    "cientifico": "Liriomyza spp.",
    "tipo": "insecto",
    "reconocer": "Mosquita negra de 2 mm con manchas amarillas. Las larvas hacen galerías (minas) blancuzcas y serpenteantes entre las dos caras de la hoja, que después se oscurecen y se secan; las picaduras dejan la hoja punteada.",
-   "cuando": "Primavera y verano templados; hojas de acelga, espinaca, apio, tomate, cucurbitáceas.",
+   "cuando": "Más activo a principios de la primavera, con tiempo fresco a templado (14 a 21 °C) y plantas jóvenes; con el calor fuerte y las lluvias del verano baja. Bajo cubierta puede estar todo el año.",
    "cultivos": [
     "acelga",
     "apio",
@@ -592,16 +804,18 @@
    "fuentes": [
     "inta-forlin-2012",
     "unrn-zoologia-agricola",
-    "senasa-unju-papa-andina-2008"
+    "senasa-unju-papa-andina-2008",
+    "bertolaccini-2019-minador",
+    "sinavimo-fichas-plagas"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "cuando",
     "cultivos"
    ],
    "cultivos_con_fuente": [
     "apio",
-    "espinaca"
+    "espinaca",
+    "remolacha"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -628,7 +842,8 @@
     "zanahoria",
     "quinua",
     "canihua",
-    "maiz-amilaceo"
+    "maiz-amilaceo",
+    "oca"
    ],
    "prevencion": [
     "Limpiar malezas antes de plantar",
@@ -657,7 +872,9 @@
     "prohuerta-folleto",
     "inta-cartilla-2016",
     "unrn-zoologia-agricola",
-    "senasa-unju-papa-andina-2008"
+    "senasa-unju-papa-andina-2008",
+    "fao-guia-campo-andinos-2007",
+    "proinpa-oca-plagas-2003"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -665,7 +882,8 @@
    ],
    "cultivos_con_fuente": [
     "choclo",
-    "maiz-amilaceo"
+    "maiz-amilaceo",
+    "oca"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -677,7 +895,7 @@
    "cientifico": "Pieris brassicae y Ascia monuste; Plutella xylostella (polilla de las crucíferas)",
    "tipo": "insecto",
    "reconocer": "Mariposas blancas revoloteando; orugas verdes que comen hojas dejando agujeros y excrementos; cabezas de repollo y brócoli comidas.",
-   "cuando": "Primavera, verano y comienzo del otoño; varias generaciones.",
+   "cuando": "Está todo el año en la zona templada, pero es más fuerte de fines del invierno a la primavera; con el verano caluroso y lluvioso baja, y en otoño e invierno el frío la frena. Tiene de 2 a 5 generaciones por año.",
    "cultivos": [
     "brocoli",
     "coliflor",
@@ -709,12 +927,11 @@
    "fuentes": [
     "inta-cartilla-2016",
     "goites-2008",
-    "unrn-zoologia-agricola"
+    "unrn-zoologia-agricola",
+    "inta-cb-horticultura-2020"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "repollo",
     "coliflor",
@@ -818,7 +1035,7 @@
    "cientifico": "Helicoverpa zea (= Heliothis zea) y H. gelotopoeon",
    "tipo": "insecto",
    "reconocer": "Oruga gruesa que entra en frutos de tomate y pimiento o en la punta de la espiga de choclo; excremento adentro; fruto agujereado.",
-   "cuando": "Verano, con calor.",
+   "cuando": "Verano, con calor y humedad alta; tiene varias generaciones, así que el daño crece a medida que avanza la temporada y es peor en las siembras tardías.",
    "cultivos": [
     "choclo",
     "pimiento",
@@ -845,17 +1062,18 @@
     "goites-2008",
     "inta-cartilla-2016",
     "unrn-zoologia-agricola",
-    "inta-concordia-plagas-2014"
+    "inta-concordia-plagas-2014",
+    "sinavimo-fichas-plagas",
+    "franco-2021-isoca-espiga",
+    "inta-cb-horticultura-2020"
    ],
-   "confianza": "baja",
-   "sin_fuente": [
-    "cuando",
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "choclo",
     "maiz-amilaceo",
-    "tomate"
+    "tomate",
+    "pimiento"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -978,7 +1196,9 @@
    "reconocer": "Escarabajo alargado de 13 a 17 mm, gris verdoso con pelos grises (como un caballo moro); vuela y ataca en grupos que devoran las hojas. Larga una sustancia que ampolla la piel: no lo toques con la mano.",
    "cuando": "Verano, en olas: una generación por año.",
    "cultivos": [
-    "papa"
+    "papa",
+    "oca",
+    "canihua"
    ],
    "prevencion": [
     "Cubrir con malla",
@@ -1002,14 +1222,18 @@
     "prohuerta-folleto",
     "inta-forlin-2012",
     "unrn-zoologia-agricola",
-    "inia-uy-hoja33-1975"
+    "inia-uy-hoja33-1975",
+    "proinpa-oca-plagas-2003",
+    "swisscontact-canahua-2020"
    ],
    "confianza": "alta",
    "sin_fuente": [],
    "cultivos_con_fuente": [
     "acelga",
     "pimiento",
-    "papa"
+    "papa",
+    "oca",
+    "canihua"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1133,7 +1357,9 @@
    "cultivos": [
     "berenjena",
     "rabanito",
-    "rucula"
+    "rucula",
+    "oca",
+    "canihua"
    ],
    "prevencion": [
     "Malla fina",
@@ -1158,14 +1384,19 @@
    "fuentes": [
     "goites-2008",
     "unrn-zoologia-agricola",
-    "senasa-unju-papa-andina-2008"
+    "senasa-unju-papa-andina-2008",
+    "fao-guia-campo-andinos-2007",
+    "proinpa-oca-plagas-2003",
+    "luz-canihua-2022"
    ],
    "confianza": "media",
    "sin_fuente": [
     "cultivos"
    ],
    "cultivos_con_fuente": [
-    "berenjena"
+    "berenjena",
+    "oca",
+    "canihua"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1177,7 +1408,7 @@
    "cientifico": "Acanthoscelides obtectus y Callosobruchus spp.",
    "tipo": "insecto",
    "reconocer": "Escarabajito de 3 a 4 mm, pardo negruzco con pelitos claros; la larva vive dentro del grano. Granos secos de poroto, arveja o haba con agujeritos redondos y polvo.",
-   "cuando": "Almacenaje cálido; empieza a veces en el campo.",
+   "cuando": "Daña sobre todo el grano seco guardado, pero puede empezar en el campo desde que se forman las vainas, sobre todo si las plantas cortadas quedan varios días en el campo antes de trillar.",
    "cultivos": [
     "arveja",
     "haba"
@@ -1201,12 +1432,11 @@
    "senasa": false,
    "fuentes": [
     "goites-2008",
-    "unrn-zoologia-agricola"
+    "unrn-zoologia-agricola",
+    "sinavimo-fichas-plagas"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "arveja",
     "haba"
@@ -1263,7 +1493,7 @@
    "cientifico": "Elateridae (Conoderus spp. y otros)",
    "tipo": "insecto",
    "reconocer": "Larvas delgadas, duras y brillantes, de amarillo ocre a castaño y de hasta 3 o 4 cm, que viven a 5 a 10 cm de profundidad y agujerean papas, batatas y zanahorias. El adulto es un escarabajo que salta y hace «clic».",
-   "cuando": "Suelos con pasto o malezas recién removidos, primavera.",
+   "cuando": "Se nota al sembrar o trasplantar en suelos recién roturados (campo, pasto o monte), con mucha materia orgánica, pesados, húmedos y mal drenados. Las larvas viven varios años en el suelo y comen semillas, raíces y la base de las plántulas.",
    "cultivos": [
     "batata",
     "papa",
@@ -1288,14 +1518,15 @@
     "goites-2008",
     "unrn-zoologia-agricola",
     "inia-uy-hoja33-1975",
-    "senasa-unju-papa-andina-2008"
+    "senasa-unju-papa-andina-2008",
+    "sinavimo-fichas-plagas",
+    "proinpa-oca-plagas-2003"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
-    "papa"
+    "papa",
+    "oca"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1309,8 +1540,7 @@
    "reconocer": "Larvas blancas con cabeza parda que hacen galerías en tubérculos de papa, oca y olluco; adultos pardos que comen hojas.",
    "cuando": "Zona andina (Bolivia, Perú, noroeste argentino). Los adultos salen al campo con la siembra de la papa y ponen los huevos sobre los tubérculos en formación.",
    "cultivos": [
-    "papa",
-    "oca"
+    "papa"
    ],
    "prevencion": [
     "Rotación con cereales y no sembrar papa tras papa",
@@ -1331,12 +1561,11 @@
     "sag-premnotrypes-2005",
     "cip-gorgojo-andes",
     "ippc-listado-senasa-2017",
-    "senasa-unju-papa-andina-2008"
+    "senasa-unju-papa-andina-2008",
+    "cip-ulluco-plagas-2004"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "papa"
    ],
@@ -1362,24 +1591,33 @@
     "Cuidar aves y enemigos naturales"
    ],
    "control": [
-    "MIP: monitoreo, recolección, aves insectívoras",
-    "Extractos vegetales de la zona (consultar PROINPA/INIA)"
+    "Arar y mullir el suelo después de la cosecha para destruir las pupas",
+    "Sacar malezas de la familia de la quinua, plantas guachas y rastrojos",
+    "Rotar cultivos",
+    "Trampas de luz o de melaza y agua para ver cuándo vuelan",
+    "Si hay pocas larvas, recogerlas a mano",
+    "Bacillus thuringiensis cuando hay muchas larvas (dosis según la etiqueta)",
+    "Cuidar a los enemigos naturales: moscas parasitoides, avispitas y carábidos"
    ],
    "remedios": [
     "barreras-y-cultura",
-    "enemigos-naturales"
+    "enemigos-naturales",
+    "bacillus-thuringiensis"
    ],
    "senasa": false,
    "fuentes": [
-    "fao-proinpa-quinua-2011"
+    "fao-proinpa-quinua-2011",
+    "luz-canihua-2022",
+    "swisscontact-canahua-2020",
+    "fao-quinua-mip-2016",
+    "fao-quinua-guia-plagas-2016",
+    "bolivia-par-pmp-2009"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "control",
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
-    "quinua"
+    "quinua",
+    "canihua"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1473,7 +1711,7 @@
    "cientifico": "Schistocerca cancellata y otras tucuras (Acrididae)",
    "tipo": "insecto",
    "reconocer": "Langosta grande (3 a 6,5 cm), castaña, verde oliva o rojiza, con las patas traseras de espinas blancas con punta negra; las ninfas no tienen alas. Para distinguirla de una tucura, mirá el pecho por abajo: en la langosta tiene una punta; en la tucura, es redondeado. En mangas puede arrasar.",
-   "cuando": "Primavera y verano; mangas migratorias en años secos.",
+   "cuando": "Dos generaciones por año: una corta en primavera y una larga desde el verano. Los adultos pasan el invierno quietos y ponen huevos solo si llovió, con las primeras lluvias (octubre o noviembre). Las mangas salen de años con lluvias fuera de estación en las zonas de cría del norte (Catamarca, La Rioja), no de años secos.",
    "cultivos": [
     "choclo",
     "maiz-amilaceo"
@@ -1498,11 +1736,12 @@
     "inta-cartilla-2016",
     "inta-saenzpena-langosta",
     "senasa-res-949-2026",
-    "senasa-res-828-2024"
+    "senasa-res-828-2024",
+    "sinavimo-fichas-plagas",
+    "trumper-2022-langosta"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "cuando",
     "cultivos"
    ],
    "cultivos_con_fuente": [],
@@ -1579,7 +1818,8 @@
     "pepino",
     "puerro",
     "repollo",
-    "quinua"
+    "quinua",
+    "canihua"
    ],
    "prevencion": [
     "Riego a la mañana y al pie, sin mojar hojas",
@@ -1615,7 +1855,9 @@
     "inia-uy-bd88-bernal",
     "inia-uy-bd88-maeso",
     "anii-arias-2024",
-    "fagro-arias-tesis-2020"
+    "fagro-arias-tesis-2020",
+    "luz-canihua-2022",
+    "fao-guia-campo-andinos-2007"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -1634,7 +1876,8 @@
     "repollo",
     "verdeo",
     "zapallito",
-    "zapallo"
+    "zapallo",
+    "canihua"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1704,8 +1947,7 @@
    "cuando": "Fresco y muy húmedo (rocío, lluvia, niebla): en papa le va mejor a 12 a 15 °C; en tomate, cerca de 20 °C. Lo frenan el tiempo seco y más de 30 °C. Sin protección arrasa un cultivo en 10 a 15 días.",
    "cultivos": [
     "papa",
-    "tomate",
-    "oca"
+    "tomate"
    ],
    "prevencion": [
     "Semilla de papa sana",
@@ -1828,7 +2070,7 @@
     "goites-2008",
     "inta-cartilla-2016"
    ],
-   "confianza": "media",
+   "confianza": "alta",
    "cultivos_con_fuente": [
     "haba"
    ],
@@ -1873,7 +2115,7 @@
     "prohuerta-folleto",
     "inta-forlin-2012"
    ],
-   "confianza": "media",
+   "confianza": "alta",
    "cultivos_con_fuente": [
     "ajo"
    ],
@@ -2056,7 +2298,7 @@
    "cientifico": "Cucumber mosaic virus, Potato virus Y y otros",
    "tipo": "virus",
    "reconocer": "Hojas con mosaico de verde claro y oscuro, deformadas o enruladas; frutos pequeños y mal formados.",
-   "cuando": "Presión alta de pulgones y mosca blanca; semilla infectada.",
+   "cuando": "Lo llevan los pulgones al picar (no la mosca blanca): aparece cuando hay muchos pulgones alados, en primavera y otoño, y el del pepino (CMV) aumenta con el calor.",
    "cultivos": [
     "zapallo",
     "zapallito"
@@ -2078,16 +2320,17 @@
    "senasa": false,
    "fuentes": [
     "goites-2008",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "pozzi-2020-cucurbitaceas"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "acelga",
     "frutilla",
-    "melon"
+    "melon",
+    "zapallo",
+    "zapallito"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -2139,10 +2382,10 @@
     "es": "Aves y roedores",
     "en": "Birds and rodents"
    },
-   "cientifico": "Palomas, cotorras, jilgueros, ratas y ratones",
+   "cientifico": "Cotorras, palomas, tordos y otras aves granívoras; ratas y ratones",
    "tipo": "ave/roedor",
-   "reconocer": "Granos, plantines y frutos picoteados o comidos; maíz y quinua en espiga; frutillas mordisqueadas; huecos en el suelo.",
-   "cuando": "Cuando hay grano maduro o fruta madura; a la siembra.",
+   "reconocer": "Aves: brotes, plantines recién nacidos y granos picoteados o arrancados; en quinua, panojas desgranadas y plantas tumbadas por el peso de las bandadas. Roedores: granos y frutos mordidos, bolsas y cajas con agujeros de unos 2,5 cm, bolitas negras brillantes (excremento), huellas, sendas y cuevas con la boca lisa y sin pasto.",
+   "cuando": "Aves: al nacer los plantines y con los brotes tiernos, sobre todo en invierno, cuando les falta alimento; en quinua, desde el grano lechoso hasta la cosecha. Roedores: todo el año donde hay comida y refugio (grano guardado, fruta caída), más activos al amanecer y al atardecer.",
    "cultivos": [
     "choclo",
     "frutilla",
@@ -2152,32 +2395,48 @@
     "cebada"
    ],
    "prevencion": [
-    "Mallas o cubiertas sobre frutillas",
-    "Espantapájaros y cintas reflectantes",
-    "Bolsas de papel sobre panojas",
-    "Limpieza de residuos para no atraer ratas"
+    "Malla o red fina sobre el cantero desde la siembra hasta que la planta crece: es lo que mejor funciona (hasta 99 % en quinua)",
+    "Espantapájaros y CD sirven pocos días; cintas vibradoras o plásticos brillantes sobre la panoja rinden más",
+    "Granos y comida de animales en recipientes con tapa; no dejar fruta ni semillas tiradas",
+    "Leña lejos de la casa (más de 30 m) y levantada del suelo; cortar el pasto y sacar chatarra y cubiertas",
+    "Tapar agujeros de más de medio centímetro",
+    "Hantavirus: antes de entrar a un galpón cerrado, ventilá 30 minutos; no barras en seco (humedecé con lavandina, 1 parte en 10 de agua) y usá guantes y barbijo N95 si hay excremento",
+    "Leptospirosis: guantes y botas de goma al desmalezar, cosechar o limpiar, sobre todo después de una inundación"
    ],
    "control": [
-    "Redes",
-    "Gatos y aves de presa en el entorno",
-    "Cosechar a tiempo"
+    "Cosechar apenas madura y cubrir lo que está por cosechar",
+    "Roedores: trampas de golpe o de balde, muchas y pegadas a la pared",
+    "Sin veneno: el roedor envenenado sigue contaminando varios días, y el Ministerio de Salud no usa cebos tóxicos en la casa",
+    "Los gatos no alcanzan para controlar las ratas",
+    "Cotorra: en algunas provincias (como Santa Fe) y en Uruguay hay obligaciones legales de control; consultá al organismo local"
    ],
    "remedios": [
-    "barreras-y-cultura",
-    "enemigos-naturales"
+    "barreras-y-cultura"
    ],
    "senasa": false,
    "fuentes": [
-    "diaz-huerta-organica"
+    "diaz-huerta-organica",
+    "fao-aves-perjudiciales-1998",
+    "hornero-canavelli-2012",
+    "fao-quinua-mip-2016",
+    "msal-hantavirus",
+    "msal-leptospirosis",
+    "inta-esquel-roedores-2004",
+    "inta-poscosecha-roedores",
+    "mgap-cotorra",
+    "impo-decreto-343-2002"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
     "cultivos"
    ],
-   "cultivos_con_fuente": [],
-   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+   "cultivos_con_fuente": [
+    "quinua",
+    "cebada",
+    "choclo",
+    "canihua"
+   ],
+   "senasa_nota": "Cotorra: plaga por Decreto 13441/47 y Disposición 116/64 (según Canavelli 2012; vigencia no verificada); Santa Fe obliga a controlarla en los nidos. Uruguay: Decreto 343/002. La app no recomienda el método de esas campañas (grasa tóxica en el nido)."
   },
   "escarabajo-papa": {
    "nombre": {
@@ -2210,6 +2469,150 @@
    "sin_fuente": [],
    "cultivos_con_fuente": [],
    "senasa_nota": "Leptinotarsa decemlineata figura como cuarentenaria ausente en el listado SENASA 2017. Avisar a SENASA si se la ve."
+  },
+  "gusano-oca": {
+   "nombre": {
+    "es": "Gusano de la oca",
+    "en": "Oca weevil larva (Systena)"
+   },
+   "cientifico": "Systena sp.",
+   "tipo": "insecto",
+   "reconocer": "Larvas blancas que hacen túneles en los tubérculos de oca y los dejan agujereados y con excremento; los adultos, escarabajitos chicos, agujerean las hojas.",
+   "cuando": "Un solo ciclo por campaña: adultos y huevos desde que empiezan a formarse los tubérculos (en Bolivia, febrero y marzo) y larvas desde la floración. Puede llevarse hasta el 70 u 80 % de la cosecha.",
+   "cultivos": [
+    "oca"
+   ],
+   "prevencion": [
+    "Cosechar a tiempo",
+    "No repetir oca en el mismo lote",
+    "Sembrar variedades de oca oscura, que en ensayos se dañaron menos"
+   ],
+   "control": [
+    "Sacar y quemar los tubérculos agusanados: dejarlos en el campo o tirarlos cerca crea nuevos focos",
+    "Hojas secas o extracto de muña al pie de la planta al sembrar y al aporcar: repele, no mata"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "proinpa-oca-plagas-2003",
+    "proinpa-oca-limitantes-2003"
+   ],
+   "confianza": "media",
+   "sin_fuente": [],
+   "cultivos_con_fuente": [
+    "oca"
+   ],
+   "senasa_nota": "Datos de Bolivia (Cochabamba); no hay registro de Argentina."
+  },
+  "gorgojo-oca": {
+   "nombre": {
+    "es": "Gorgojo de la oca",
+    "en": "Oca weevil"
+   },
+   "cientifico": "Microtrypes sp. (y Aristidius en La Paz, sin confirmar)",
+   "tipo": "insecto",
+   "reconocer": "Larvas dentro de los tubérculos de oca. No es el gorgojo de los Andes de la papa: ese no ataca la oca.",
+   "cuando": "Los adultos aparecen con las primeras lluvias.",
+   "cultivos": [
+    "oca"
+   ],
+   "prevencion": [
+    "No dejar tubérculos ni plantas guachas en el campo",
+    "Rotar cultivos"
+   ],
+   "control": [
+    "Revisar los tubérculos al cosechar y descartar los atacados"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "cip-ulluco-plagas-2004",
+    "rce-bravo-2021"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [
+    "cuando",
+    "prevencion",
+    "control"
+   ],
+   "cultivos_con_fuente": [
+    "oca"
+   ],
+   "senasa_nota": "Solo mencionado por el CIP y Bravo-Portocarrero 2021; el manejo se tomó por analogía con el gorgojo del ulluco."
+  },
+  "nematodo-oca": {
+   "nombre": {
+    "es": "Nematodo de la oca",
+    "en": "Oca cyst nematode"
+   },
+   "cientifico": "Thecavermiculatus andinus",
+   "tipo": "nematodo",
+   "reconocer": "Plantas con poco vigor y menos cosecha; en las raíces, hembras blancas o amarillas, globosas, pegadas.",
+   "cuando": "Vive en el suelo de las zonas de oca de Perú y Bolivia; ataca también al ulluco y al tarwi.",
+   "cultivos": [
+    "oca"
+   ],
+   "prevencion": [
+    "Sacar las plantas de oca, ulluco y tarwi que quedan de la campaña anterior",
+    "Rotar con cereales y otras leguminosas"
+   ],
+   "control": [
+    "Semilla de lotes sanos"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "proinpa-oca-plagas-2003",
+    "rlp-franco-1993"
+   ],
+   "confianza": "media",
+   "sin_fuente": [
+    "control"
+   ],
+   "cultivos_con_fuente": [
+    "oca"
+   ],
+   "senasa_nota": "Pérdidas de 30 % (44 % en otro trabajo) en oca. Sin registro de Argentina."
+  },
+  "gusano-blanco-andino": {
+   "nombre": {
+    "es": "Gusano blanco o laqatu",
+    "en": "White grub (laqatu)"
+   },
+   "cientifico": "Bothynus y Anomala spp.",
+   "tipo": "insecto",
+   "reconocer": "Larvas blancas que comen y agujerean los tubérculos.",
+   "cuando": "Hace más daño cuando la cosecha se atrasa: la oca pierde del 10 al 40 % de calidad.",
+   "cultivos": [
+    "oca"
+   ],
+   "prevencion": [
+    "Cosechar a tiempo",
+    "Rotar cultivos"
+   ],
+   "control": [
+    "Cosechar a tiempo"
+   ],
+   "remedios": [
+    "barreras-y-cultura"
+   ],
+   "senasa": false,
+   "fuentes": [
+    "fao-guia-campo-andinos-2007",
+    "proinpa-oca-limitantes-2003"
+   ],
+   "confianza": "baja",
+   "sin_fuente": [],
+   "cultivos_con_fuente": [
+    "oca"
+   ],
+   "senasa_nota": "Datos de Perú y Bolivia."
   }
  },
  "remedios": {
@@ -2561,7 +2964,8 @@
     "cogollero",
     "polilla-tomate",
     "gusano-fruto",
-    "polilla-papa"
+    "polilla-papa",
+    "polilla-quinua"
    ],
    "ingredientes": [
     "Producto comercial de Bacillus thuringiensis var. kurstaki (hay productos registrados en Argentina; verificar en SENASA)",
@@ -2671,8 +3075,7 @@
     "minador",
     "cogollero",
     "polilla-quinua",
-    "tucura-langosta",
-    "aves-roedores"
+    "tucura-langosta"
    ],
    "ingredientes": [
     "Franjas o «islas de biodiversidad» con gramíneas, leguminosas, flores y aromáticas en el borde de la huerta",
@@ -2721,7 +3124,11 @@
     "damping-off",
     "virus-mosaico",
     "bacteriosis",
-    "aves-roedores"
+    "aves-roedores",
+    "gusano-oca",
+    "gorgojo-oca",
+    "nematodo-oca",
+    "gusano-blanco-andino"
    ],
    "ingredientes": [
     "Malla antiinsectos o tul, cuellos de cartón o botella, mulch, cal apagada o ceniza en franjas, rotación de cultivos, semillas sanas, riego por la mañana y sin mojar hojas"
@@ -3126,13 +3533,22 @@
    "polilla-quinua",
    "aves-roedores",
    "pulgon",
-   "oruga-cortadora"
+   "oruga-cortadora",
+   "pulguilla",
+   "bicho-moro",
+   "mildiu"
   ],
   "oca": [
-   "gorgojo-andes",
    "gusano-alambre",
    "babosas-caracoles",
-   "tizon-tardio"
+   "pulgon",
+   "oruga-cortadora",
+   "pulguilla",
+   "bicho-moro",
+   "gusano-oca",
+   "gorgojo-oca",
+   "nematodo-oca",
+   "gusano-blanco-andino"
   ],
   "maiz-amilaceo": [
    "cogollero",
