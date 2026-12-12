@@ -2,6 +2,9 @@
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
+
+**Huerta: plagas, 3ª vuelta (2026-12-12, sin publicar).** Dos `vikarg-investigador` (insectos y enfermedades) buscaron fuente para los campos «sin confirmar»; informes y `vuelta3.py` en `~/vikarg-fishing-work/huerta/plagas/` (README con el resumen). Datos: `node tools/garden-data/build-pests.mjs ~/vikarg-fishing-work/huerta/plagas`. Resultado: plagas con huecos de 36 a 20, 12 fuentes nuevas (manual BPA tomate INTA/MAGyP/FAO, UNRN Zoología Agrícola CC BY-NC-SA, SENASA-UNJU papa andina, INIA Uruguay, FAUBA, Mantecón 2015, Res. SENASA 949/2026 y 828/2024, EPPO, etc.). Sin usar: guía de cebolla INIA 2013 (derechos reservados), BioDAR Anasa (CC BY-SA: decide el dueño). Falta: lo listado en el README («Siguen sin fuente»); repositorio.inta.gob.ar no respondía y INIA Perú da 403.
+
 ## Geología de Chile: cerrada (sacado de PENDIENTES el 2026-12-11, punto 5)
 
 Publicada en la 0.166.0 (base 1:1 M de SERNAGEOMIN y detalle de 102 cartas desde `<DATA_DIR>/geology/cl-detail.json.gz`, verificado en Chañaral). El dueño la da por terminada. Los pedidos de datos de los otros países pasan a «Esperando a alguien» con el mismo número.

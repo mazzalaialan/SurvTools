@@ -1,6 +1,6 @@
 {
  "_nota": "Plagas y enfermedades de la huerta con control agroecológico (sin agroquímicos de síntesis). Textos propios. 2ª vuelta 2026-12-02: cada plaga lista las fuentes leídas que la respaldan; los campos que siguen sin fuente abierta leída están en 'sin_fuente' (conocimiento general) y llevan confianza baja o media. 'cultivos_con_fuente' = cultivos de 'cultivos' que una fuente leída menciona con esa plaga. 'senasa' solo es true con fuente oficial (ver 'senasa_nota'). Las dosis no coinciden entre fuentes: se empieza por la más diluida.",
- "fecha": "2026-12-02",
+ "fecha": "2026-12-12",
  "fuentes": [
   {
    "id": "inta-cartilla-2016",
@@ -71,6 +71,146 @@
    "url": "https://cipotato.org/wp-content/uploads/publication%20files/fact-sheets-flyer-leaflet/003837.pdf",
    "licencia": "sin declarar en la ficha (se trata como CC BY)",
    "consulta": "2026-12-02 (leída)"
+  },
+  {
+   "id": "senasa-unju-papa-andina-2008",
+   "nombre": "SENASA – Universidad Nacional de Jujuy (Proyecto UE-SENASA). Manejo integrado de plagas en papa andina, cartilla, 2008",
+   "url": "https://www.argentina.gob.ar/sites/default/files/cartilla_atl_papa_andina_1.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída completa, 15 p.)"
+  },
+  {
+   "id": "inia-uy-hoja33-1975",
+   "nombre": "INIA Las Brujas (Carbonell y Briozzo). Hoja de divulgación nº 33, «Plagas de la papa», octubre 1975",
+   "url": "https://www.inia.uy/sites/default/files/publications/2024-10/Hoja-de-divulgacion-33.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída completa, 4 p.; es vieja)"
+  },
+  {
+   "id": "unrn-zoologia-agricola",
+   "nombre": "UNRN (Mongabure, sobre material de Dughetti). Zoología Agrícola, presentaciones teóricas (lepidópteros, coleópteros, dípteros, trips, moscas blancas, himenópteros, ácaros, mosca de los frutos)",
+   "url": "https://rid.unrn.edu.ar/handle/20.500.12049/10855",
+   "licencia": "CC BY-NC-SA 4.0 (NC: se usa mientras la app sea gratis; SA: usar solo para confirmar, no copiar)",
+   "consulta": "2026-12-12 (leídas las unidades 7 a, b, e, f, g, h, i y 8, por palabras clave)"
+  },
+  {
+   "id": "inta-saenzpena-langosta",
+   "nombre": "INTA Centro Regional Chaco-Formosa, EEA Sáenz Peña. «Schistocerca cancellata, langosta voladora» (copia en produccion-animal.com.ar)",
+   "url": "https://produccion-animal.com.ar/produccion_y_manejo_pasturas/pasturas_combate_de_plagas_y_malezas/196-schistocerca_cancellata.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (6 p. leídas; sin fecha)"
+  },
+  {
+   "id": "inta-mendoza-hormigas-2016",
+   "nombre": "INTA Mendoza (Dagatti y Becerra). Presencia de hormigas cortadoras de hojas en el cultivo de la vid, 2016",
+   "url": "https://www.argentina.gob.ar/sites/default/files/hormigaspodadoras.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída completa, 5 p.)"
+  },
+  {
+   "id": "inta-concordia-plagas-2014",
+   "nombre": "INTA EEA Concordia (Mousqués). Control de las principales plagas hortícolas, hoja de 2014 (se usa solo la lista cultivo-plaga, no los productos)",
+   "url": "https://bichosdecampo.com/wp-content/uploads/2020/01/inta_concordia_contraol_de_las_principales_plagas_hor.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída completa, 6 p.; copia alojada en un medio)"
+  },
+  {
+   "id": "senasa-res-949-2026",
+   "nombre": "SENASA. Resolución 949/2026 (B.O. 13/11/2026): Programa Nacional de Langostas y Tucuras y Plan de Contingencia de la langosta sudamericana",
+   "url": "https://www.argentina.gob.ar/normativa/nacional/norma-432189/texto",
+   "licencia": "normativa oficial (dominio público)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "senasa-res-828-2024",
+   "nombre": "SENASA. Resolución 828/2024 (B.O. 26/07/2024): emergencia fitosanitaria por langosta hasta el 31/12/2025",
+   "url": "https://www.argentina.gob.ar/normativa/nacional/norma-402097/texto",
+   "licencia": "normativa oficial (dominio público)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "eppo-leptinotarsa",
+   "nombre": "EPPO Global Database. Ficha de Leptinotarsa decemlineata (LPTNDE)",
+   "url": "https://gd.eppo.int/taxon/LPTNDE/datasheet",
+   "licencia": "«EPPO All Rights Reserved» genérico al pie (se trata como CC BY con crédito; no declara nada sobre los datos)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inta-fao-tomate-2011",
+   "nombre": "INTA, MAGyP y FAO (Argerich, C. y Troilo, L., eds.). Manual de Buenas Prácticas Agrícolas en la cadena de tomate, Argentina, 258 p. (secs. 5.4.2 enfermedades, 5.4.6 nematodos)",
+   "url": "https://www.fao.org/4/i1746s/i1746s.pdf",
+   "licencia": "sin declarar en el PDF (se trata como CC BY)",
+   "consulta": "2026-12-12 (leídas las secciones de enfermedades y nematodos)"
+  },
+  {
+   "id": "fao-tomate-invernadero",
+   "nombre": "FAO. Manual de producción de tomate bajo invernadero, cap. 5 Manejo integrado de enfermedades (cita las BPA de Chile 2003; contexto Colombia, 2007)",
+   "url": "https://fao.org/docrep/pdf/010/a1374s/a1374s05.pdf",
+   "licencia": "sin declarar en el PDF (se trata como CC BY)",
+   "consulta": "2026-12-12 (leído el capítulo)"
+  },
+  {
+   "id": "mantecon-2015",
+   "nombre": "Mantecón, J.D. (INTA Balcarce). Eficiencia de ametoctradin en el control del tizón tardío de la papa en condiciones de Argentina. Revista Latinoamericana de la Papa 19(1): 18-28, 2015",
+   "url": "https://dialnet.unirioja.es/descarga/articulo/5512104.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída la introducción)"
+  },
+  {
+   "id": "uba-herbario",
+   "nombre": "Cátedra de Fitopatología, FAUBA. Herbario Virtual: mancha bacteriana del tomate y pimiento (?p=10017), podredumbre blanca de la lechuga (?p=15333), marchitamiento de la berenjena (?p=22327), oídio de cucurbitáceas (?p=16099)",
+   "url": "https://herbariofitopatologia.agro.uba.ar/",
+   "licencia": "sin licencia de datos declarada; pie «Copyright © 2026 Facultad de Agronomía - UBA» (genérico); se usa el dato con crédito, sin copiar texto",
+   "consulta": "2026-12-12 (leídas 4 fichas)"
+  },
+  {
+   "id": "fagro-imm-lechuga",
+   "nombre": "Gepp, V. et al. (Fac. Agronomía UdelaR / Intendencia de Montevideo). Producción sustentable de hortalizas de hoja en Montevideo",
+   "url": "https://montevideo.gub.uy/sites/default/files/documentos/ruralhortalizas01.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída introducción y resultados)"
+  },
+  {
+   "id": "inia-uy-st245",
+   "nombre": "INIA Uruguay (Arboleya et al.). Solarización: capítulo 5B, efecto de la solarización en la podredumbre blanca en almácigos de cebolla, 2018",
+   "url": "https://inia.uy/sites/default/files/publications/2024-10/st-245-2018p7-79.pdf",
+   "licencia": "sin declarar en el texto extraído (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída la introducción del capítulo)"
+  },
+  {
+   "id": "inia-uy-ciaab-1981",
+   "nombre": "INIA / CIAAB (Uruguay). Miscelánea 32: Damping-off, descripción y control, 1981",
+   "url": "https://www.inia.uy/sites/default/files/publications/2024-10/CIAAB-Miscelanea-32-1981.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída la descripción de la enfermedad y los factores)"
+  },
+  {
+   "id": "inta-ag-sclerotinia",
+   "nombre": "INTA Ángel Gallardo en argentina.gob.ar. Con energía solar, controlan un hongo que afecta a las hortalizas (Sclerotinia, cordón hortícola de Santa Fe)",
+   "url": "https://www.argentina.gob.ar/node/427043",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída la nota)"
+  },
+  {
+   "id": "inta-nematodos-2026",
+   "nombre": "INTA Balcarce en argentina.gob.ar. Agentes biológicos: una alternativa para controlar los nematodos en cultivos hortícolas",
+   "url": "https://www.argentina.gob.ar/node/501294",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída la nota)"
+  },
+  {
+   "id": "agris-basil-2014",
+   "nombre": "Lori, G.A., Malbrán, I. y Mourelos, C.A. First Report of Fusarium Wilt of Basil caused by Fusarium oxysporum f. sp. basilici in Argentina. Plant Disease, 2014 (registro AGRIS de la FAO)",
+   "url": "https://agris.fao.org/search/en/records/67121a84e08599c663a43c25",
+   "licencia": "solo el resumen; el artículo es de la editorial (no copiado)",
+   "consulta": "2026-12-12 (leído el resumen)"
+  },
+  {
+   "id": "inta-zucchini-ztmv",
+   "nombre": "INTA y CONICET en argentina.gob.ar. Identification, sequencing and genetic diversity of Zucchini tigre mosaic virus infecting Cucurbita species in Argentina",
+   "url": "https://www.argentina.gob.ar/node/478437",
+   "licencia": "solo el resumen; sin licencia declarada",
+   "consulta": "2026-12-12 (leído el resumen)"
   }
  ],
  "plagas": {
@@ -178,7 +318,7 @@
    },
    "cientifico": "Trialeurodes vaporariorum y Bemisia tabaci",
    "tipo": "insecto",
-   "reconocer": "Mosquitas blancas de 1 a 2 mm que vuelan en nube al sacudir la planta; ninfas chatas y translúcidas en el envés; hojas amarillas, pegajosas y con fumagina (hollín negro). Puede transmitir virus.",
+   "reconocer": "Adultos de 1 a 2 mm con las alas cubiertas de cera blanca, en el envés de las hojas jóvenes; vuelan en nube al sacudir la planta. Ninfas chatas como escamas. Dejan melaza y fumagina (hollín negro); en zapallo, hojas plateadas. Pueden transmitir virus.",
    "cuando": "Tiempo cálido y seco, invernáculos, fines de primavera y verano; se multiplica rápido.",
    "cultivos": [
     "berenjena",
@@ -212,15 +352,18 @@
     "inta-cartilla-2016",
     "inta-forlin-2012",
     "prohuerta-folleto",
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola",
+    "inta-concordia-plagas-2014"
    ],
    "confianza": "media",
    "sin_fuente": [
-    "reconocer",
     "cuando"
    ],
    "cultivos_con_fuente": [
-    "tomate"
+    "tomate",
+    "pimiento",
+    "zapallo"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -232,7 +375,7 @@
    "cientifico": "Thrips tabaci y Frankliniella occidentalis",
    "tipo": "insecto",
    "reconocer": "Insectos finísimos (1 a 2 mm) amarillentos o negros; manchas plateadas o blanquecinas en hojas y frutos, hojas de cebolla y ajo con rayas plateadas y puntas secas.",
-   "cuando": "Tiempo caluroso y seco; cebolla, ajo y puerro en primavera y verano.",
+   "cuando": "Tiempo seco y cálido, o falta de riego. En cebolla, el pico va de principios de diciembre a principios de enero, cuando se forma el bulbo; con calor el ciclo se acorta (unos 14 días a 31 °C, 21 días a 16 °C).",
    "cultivos": [
     "ajo",
     "cebolla",
@@ -263,18 +406,22 @@
    "fuentes": [
     "goites-2008",
     "inta-cartilla-2016",
-    "inta-forlin-2012"
+    "inta-forlin-2012",
+    "unrn-zoologia-agricola",
+    "senasa-unju-papa-andina-2008",
+    "inta-concordia-plagas-2014"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "ajo",
     "cebolla",
     "haba",
     "lechuga",
-    "tomate"
+    "tomate",
+    "verdeo",
+    "pimiento",
+    "puerro"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -286,7 +433,7 @@
    "cientifico": "Tetranychus urticae y otras",
    "tipo": "ácaro",
    "reconocer": "Puntitos claros en las hojas, después bronceado y telitas finas en el envés; ácaros diminutos rojizos o verdosos vistos con lupa.",
-   "cuando": "Clima caliente y seco, polvo; verano, invernáculo y plantas con estrés hídrico.",
+   "cuando": "Calor, tiempo seco y poca humedad en el aire; verano, invernáculo y plantas con falta de agua. En invierno las hembras se vuelven rojas.",
    "cultivos": [
     "albahaca",
     "berenjena",
@@ -319,12 +466,12 @@
     "prohuerta-folleto",
     "inta-cartilla-2016",
     "inta-forlin-2012",
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola",
+    "inta-concordia-plagas-2014"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "ajo",
     "cebolla",
@@ -339,7 +486,7 @@
    },
    "cientifico": "Liriomyza spp.",
    "tipo": "insecto",
-   "reconocer": "Galerías blancuzcas serpenteantes dentro de la hoja; punteado de picaduras; hojas secas con muchas galerías.",
+   "reconocer": "Mosquita negra de 2 mm con manchas amarillas. Las larvas hacen galerías (minas) blancuzcas y serpenteantes entre las dos caras de la hoja, que después se oscurecen y se secan; las picaduras dejan la hoja punteada.",
    "cuando": "Primavera y verano templados; hojas de acelga, espinaca, apio, tomate, cucurbitáceas.",
    "cultivos": [
     "acelga",
@@ -366,15 +513,19 @@
    ],
    "senasa": false,
    "fuentes": [
-    "inta-forlin-2012"
+    "inta-forlin-2012",
+    "unrn-zoologia-agricola",
+    "senasa-unju-papa-andina-2008"
    ],
    "confianza": "baja",
    "sin_fuente": [
-    "reconocer",
     "cuando",
     "cultivos"
    ],
-   "cultivos_con_fuente": [],
+   "cultivos_con_fuente": [
+    "apio",
+    "espinaca"
+   ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
   "oruga-cortadora": {
@@ -384,8 +535,8 @@
    },
    "cientifico": "Agrotis spp. y otras (Noctuidae)",
    "tipo": "insecto",
-   "reconocer": "Plantines cortados al ras del suelo por la noche; larvas gordas, grises o pardas que se enroscan al tocarlas; se encuentran bajo la tierra cerca del tallo.",
-   "cuando": "Primavera y verano, plantines recién trasplantados; suelos con restos de malezas.",
+   "reconocer": "Plantines cortados al ras del suelo durante la noche. De día, larvas robustas, grises o pardas, enroscadas bajo tierra al pie de la planta.",
+   "cuando": "Primavera: las primeras orugas aparecen de fines de octubre a fines de noviembre y atacan los plantines recién nacidos o trasplantados; 2 a 4 generaciones por año.",
    "cultivos": [
     "acelga",
     "achicoria",
@@ -427,12 +578,12 @@
    "fuentes": [
     "goites-2008",
     "prohuerta-folleto",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "unrn-zoologia-agricola",
+    "senasa-unju-papa-andina-2008"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
     "cultivos"
    ],
    "cultivos_con_fuente": [
@@ -480,7 +631,8 @@
    "senasa": false,
    "fuentes": [
     "inta-cartilla-2016",
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -489,7 +641,8 @@
    "cultivos_con_fuente": [
     "repollo",
     "coliflor",
-    "brocoli"
+    "brocoli",
+    "rabanito"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -500,8 +653,8 @@
    },
    "cientifico": "Spodoptera frugiperda",
    "tipo": "insecto",
-   "reconocer": "Orugas grises o pardas con una Y invertida en la cabeza; hojas del cogollo del maíz agujereadas y llenas de aserrín de excrementos; ataca también hojas de otros cultivos.",
-   "cuando": "Fines de primavera a verano, con calor; ataques fuertes en maíz joven.",
+   "reconocer": "Oruga de hasta 4 cm, castaña con tres líneas amarillas en el lomo y una Y invertida clara en la cabeza; las hojas del cogollo quedan agujereadas y llenas de excremento como aserrín.",
+   "cuando": "Los primeros adultos aparecen en primavera y los ataques fuertes son en verano; 3 a 4 generaciones por año. Ataca el maíz desde que nace.",
    "cultivos": [
     "choclo",
     "maiz-amilaceo"
@@ -527,13 +680,11 @@
    "senasa": false,
    "fuentes": [
     "inta-cartilla-2016",
-    "prohuerta-folleto"
+    "prohuerta-folleto",
+    "unrn-zoologia-agricola"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "maiz-amilaceo",
     "choclo"
@@ -547,8 +698,8 @@
    },
    "cientifico": "Tuta absoluta",
    "tipo": "insecto",
-   "reconocer": "Minas o ampollas blanquecinas en las hojas; frutos con galerías y orificios; larvas chiquitas de 5 a 8 mm.",
-   "cuando": "Primavera a otoño, calor; también en invernáculo.",
+   "reconocer": "Polilla gris de 1 cm con manchas negras. Larva chiquita, crema y después verdosa, que hace minas irregulares en las hojas y galerías en tallos y frutos.",
+   "cuando": "De primavera a otoño y también en invernáculo: 10 a 12 generaciones por año, sin descanso en invierno donde no hace frío. El frío la frena; no prospera en zonas altas o frías.",
    "cultivos": [
     "tomate"
    ],
@@ -572,13 +723,11 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "tomate"
    ],
@@ -617,17 +766,19 @@
    "senasa": false,
    "fuentes": [
     "goites-2008",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "unrn-zoologia-agricola",
+    "inta-concordia-plagas-2014"
    ],
    "confianza": "baja",
    "sin_fuente": [
-    "reconocer",
     "cuando",
     "cultivos"
    ],
    "cultivos_con_fuente": [
     "choclo",
-    "maiz-amilaceo"
+    "maiz-amilaceo",
+    "tomate"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -639,7 +790,7 @@
    "cientifico": "Acromyrmex spp. (y hormiga negra)",
    "tipo": "insecto",
    "reconocer": "Hojas y brotes cortados en pedacitos; senderos de hormigas hasta el hormiguero; las hormigas negras acompañan a pulgones y cochinillas.",
-   "cuando": "Primavera y verano, sobre todo de noche.",
+   "cuando": "Las hormigas aladas salen en primavera. Cortan sobre todo con temperaturas templadas o cálidas: en verano, de noche; en invierno, de día.",
    "cultivos": [
     "batata"
    ],
@@ -665,12 +816,12 @@
     "prohuerta-folleto",
     "inta-cartilla-2016",
     "diaz-huerta-organica",
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola",
+    "inta-mendoza-hormigas-2016"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "albahaca",
     "papa"
@@ -747,8 +898,8 @@
    },
    "cientifico": "Epicauta spp.",
    "tipo": "insecto",
-   "reconocer": "Escarabajos alargados negros o grisáceos que devoran hojas de papa, tomate, acelga; atacan en grupo.",
-   "cuando": "Verano, a veces en olas.",
+   "reconocer": "Escarabajo alargado de 13 a 17 mm, gris verdoso con pelos grises (como un caballo moro); vuela y ataca en grupos que devoran las hojas. Larga una sustancia que ampolla la piel: no lo toques con la mano.",
+   "cuando": "Verano, en olas: una generación por año.",
    "cultivos": [
     "papa"
    ],
@@ -772,13 +923,12 @@
    "fuentes": [
     "goites-2008",
     "prohuerta-folleto",
-    "inta-forlin-2012"
+    "inta-forlin-2012",
+    "unrn-zoologia-agricola",
+    "inia-uy-hoja33-1975"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "acelga",
     "pimiento",
@@ -793,8 +943,8 @@
    },
    "cientifico": "Epilachna paenulata (vaquita de los zapallos y melones) y Diabrotica speciosa (vaquita del poroto, San Antonio)",
    "tipo": "insecto",
-   "reconocer": "Epilachna: escarabajitos redondeados anaranjados con manchas negras, que raspan las hojas dejando un encaje. Diabrotica: verdes con manchas amarillas, que hacen agujeros en hojas y flores (las larvas comen raíces).",
-   "cuando": "Primavera y verano.",
+   "reconocer": "Epilachna: escarabajito redondeado de 9 a 10 mm, amarillo ocre con manchas negras; la larva es amarilla con pelos negros ramificados, y entre los dos dejan las hojas como un tul. Diabrotica: 6 mm, verde con 6 manchas amarillas; hace agujeros en hojas y flores, y las larvas comen raíces.",
+   "cuando": "Primavera y verano: pone huevos en primavera y tiene 2 a 4 generaciones; los adultos pasan el invierno bajo cortezas y malezas.",
    "cultivos": [
     "batata",
     "berenjena",
@@ -825,18 +975,21 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola",
+    "senasa-unju-papa-andina-2008",
+    "inta-concordia-plagas-2014"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
     "cultivos"
    ],
    "cultivos_con_fuente": [
     "melon",
     "zapallo",
-    "zapallito"
+    "zapallito",
+    "pepino",
+    "sandia"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -895,8 +1048,8 @@
    },
    "cientifico": "Epitrix spp. y Phyllotreta spp.",
    "tipo": "insecto",
-   "reconocer": "Escarabajitos negros muy chicos que saltan; hojas con agujeritos «de perdigón», sobre todo en rúcula, rabanito, papa, berenjena.",
-   "cuando": "Primavera y verano secos.",
+   "reconocer": "Escarabajitos de 1,5 mm, marrón oscuro o negros (la de las coles, con bandas amarillas), con patas traseras gruesas con las que saltan; dejan las hojas con agujeritos «de perdigón».",
+   "cuando": "Pasa el invierno como adulto y despierta en primavera; daña desde que la planta brota hasta la floración, y también en verano (en papa, el pico es a mediados de febrero).",
    "cultivos": [
     "berenjena",
     "rabanito",
@@ -923,15 +1076,17 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola",
+    "senasa-unju-papa-andina-2008"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
     "cultivos"
    ],
-   "cultivos_con_fuente": [],
+   "cultivos_con_fuente": [
+    "berenjena"
+   ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
   "gorgojo-legumbres": {
@@ -941,7 +1096,7 @@
    },
    "cientifico": "Acanthoscelides obtectus y Callosobruchus spp.",
    "tipo": "insecto",
-   "reconocer": "Agujeritos redondos en granos secos de poroto, arveja o haba; polvo y adultos chiquitos que salen del grano.",
+   "reconocer": "Escarabajito de 3 a 4 mm, pardo negruzco con pelitos claros; la larva vive dentro del grano. Granos secos de poroto, arveja o haba con agujeritos redondos y polvo.",
    "cuando": "Almacenaje cálido; empieza a veces en el campo.",
    "cultivos": [
     "arveja",
@@ -965,15 +1120,17 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
-    "cultivos"
+    "cuando"
    ],
-   "cultivos_con_fuente": [],
+   "cultivos_con_fuente": [
+    "arveja",
+    "haba"
+   ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
   "polilla-papa": {
@@ -983,37 +1140,40 @@
    },
    "cientifico": "Phthorimaea operculella",
    "tipo": "insecto",
-   "reconocer": "Galerías en hojas y túneles en los tubérculos con excrementos; larvas rosadas o blanquecinas.",
-   "cuando": "Calor y suelo seco; tubérculos expuestos o mal tapados.",
+   "reconocer": "Polilla de 6 a 7 mm con una mancha negra en cada ala, activa de noche. Larvas de hasta 11 mm, rosadas o blancuzcas con la cabeza negra, que hacen galerías con excremento en hojas, tallos y tubérculos.",
+   "cuando": "De noviembre a febrero, en años cálidos y secos, sobre todo en la floración y cuando se forman los tubérculos; con el suelo seco pone más huevos. Sigue atacando las papas guardadas.",
    "cultivos": [
     "papa"
    ],
    "prevencion": [
-    "Aporcar bien para cubrir los tubérculos",
+    "Aporcar alto para cubrir los tubérculos",
+    "Mantener el suelo húmedo",
     "Semilla sana",
-    "Cosechar a tiempo y guardar en lugar fresco"
+    "Cosechar a tiempo y no dejar papas descartadas en la huerta",
+    "Limpiar el lugar donde se guardan y taparlas con plantas repelentes (muña, eucalipto)"
    ],
    "control": [
-    "Descartar tubérculos picados",
-    "Bt en follaje",
-    "Cubrir con tierra"
+    "Revisar el follaje una vez por semana",
+    "Trampa de luz donde se guardan",
+    "Separar y descartar los tubérculos picados",
+    "Cortar y quemar el follaje atacado"
    ],
    "remedios": [
     "bacillus-thuringiensis",
     "barreras-y-cultura"
    ],
    "senasa": false,
-   "fuentes": [],
-   "confianza": "baja",
-   "sin_fuente": [
-    "reconocer",
-    "cuando",
-    "cultivos",
-    "prevencion",
-    "control"
+   "fuentes": [
+    "senasa-unju-papa-andina-2008",
+    "inia-uy-hoja33-1975",
+    "unrn-zoologia-agricola"
    ],
-   "cultivos_con_fuente": [],
-   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+   "confianza": "alta",
+   "sin_fuente": [],
+   "cultivos_con_fuente": [
+    "papa"
+   ],
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó. Una cátedra de la UNRN la menciona como «plaga nacional» por el Decreto-Ley 6704/1963 (sin confirmar en el texto de la norma)."
   },
   "gusano-alambre": {
    "nombre": {
@@ -1022,7 +1182,7 @@
    },
    "cientifico": "Elateridae (Conoderus spp. y otros)",
    "tipo": "insecto",
-   "reconocer": "Larvas amarillentas, duras y alargadas que agujerean papas, batatas y zanahorias bajo tierra.",
+   "reconocer": "Larvas delgadas, duras y brillantes, de amarillo ocre a castaño y de hasta 3 o 4 cm, que viven a 5 a 10 cm de profundidad y agujerean papas, batatas y zanahorias. El adulto es un escarabajo que salta y hace «clic».",
    "cuando": "Suelos con pasto o malezas recién removidos, primavera.",
    "cultivos": [
     "batata",
@@ -1045,11 +1205,13 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "unrn-zoologia-agricola",
+    "inia-uy-hoja33-1975",
+    "senasa-unju-papa-andina-2008"
    ],
    "confianza": "media",
    "sin_fuente": [
-    "reconocer",
     "cuando"
    ],
    "cultivos_con_fuente": [
@@ -1065,8 +1227,9 @@
    "cientifico": "Premnotrypes spp. (y otros gorgojos andinos)",
    "tipo": "insecto",
    "reconocer": "Larvas blancas con cabeza parda que hacen galerías en tubérculos de papa, oca y olluco; adultos pardos que comen hojas.",
-   "cuando": "Zona andina (Bolivia, Perú, noroeste argentino); época de lluvias.",
+   "cuando": "Zona andina (Bolivia, Perú, noroeste argentino). Los adultos salen al campo con la siembra de la papa y ponen los huevos sobre los tubérculos en formación.",
    "cultivos": [
+    "papa",
     "oca"
    ],
    "prevencion": [
@@ -1087,17 +1250,17 @@
    "fuentes": [
     "sag-premnotrypes-2005",
     "cip-gorgojo-andes",
-    "ippc-listado-senasa-2017"
+    "ippc-listado-senasa-2017",
+    "senasa-unju-papa-andina-2008"
    ],
    "confianza": "media",
    "sin_fuente": [
-    "cuando",
     "cultivos"
    ],
    "cultivos_con_fuente": [
     "papa"
    ],
-   "senasa_nota": "Premnotrypes spp. (excepto P. latithorax) figura como plaga cuarentenaria AUSENTE en el listado de SENASA 2017: si aparece en Argentina hay que avisar a SENASA. En Chile (SAG, 2005) también es cuarentenaria ausente (salvo P. latithorax en Iquique y Parinacota). En Perú y Bolivia es plaga presente y común. No leí el texto literal de «denuncia obligatoria»."
+   "senasa_nota": "Premnotrypes spp. (excepto P. latithorax) figura como plaga cuarentenaria AUSENTE en el listado de SENASA 2017: si aparece en Argentina hay que avisar a SENASA. En Chile (SAG, 2005) también es cuarentenaria ausente (salvo P. latithorax en Iquique y Parinacota). En Perú y Bolivia es plaga presente y común. No leí el texto literal de «denuncia obligatoria». P. latithorax sí está presente en Argentina y Chile (SAG 2005). En Jujuy, el gorgojo de la papa andina es otro, Rhigopsidius piercei («chitupa»; cartilla SENASA-UNJU 2008)."
   },
   "polilla-quinua": {
    "nombre": {
@@ -1147,8 +1310,8 @@
    },
    "cientifico": "Delia antiqua / D. platura; mosca de la zanahoria (Psila rosae)",
    "tipo": "insecto",
-   "reconocer": "Larvas blancas dentro de bulbos y raíces; plantas marchitas; galerías en zanahoria.",
-   "cuando": "Primavera, humedad.",
+   "reconocer": "Larvas blancas cremosas de hasta 1 cm, con la punta negra, dentro de bulbos y raíces; las hojas amarillean, se marchitan y la planta muere.",
+   "cuando": "Primavera: los adultos salen de pupas enterradas justo con las siembras de fines de invierno; 2 a 3 generaciones, con picos de fines de septiembre a principios de enero.",
    "cultivos": [
     "cebolla",
     "verdeo",
@@ -1174,15 +1337,17 @@
    ],
    "senasa": false,
    "fuentes": [
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "unrn-zoologia-agricola",
+    "inta-concordia-plagas-2014"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
     "cultivos"
    ],
-   "cultivos_con_fuente": [],
+   "cultivos_con_fuente": [
+    "cebolla"
+   ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
   "mosca-mediterraneo": {
@@ -1192,8 +1357,8 @@
    },
    "cientifico": "Ceratitis capitata",
    "tipo": "insecto",
-   "reconocer": "Frutos con picaduras y larvas blancas adentro; podredumbre blanda.",
-   "cuando": "Verano y otoño, calor; fruta madura.",
+   "reconocer": "Mosca de 4 a 5 mm, con el tórax gris con manchas negras, el abdomen con franjas amarillas y las alas manchadas. La fruta tiene un piquete y una mancha descolorida, con larvas blancas de hasta 9 mm adentro, y después se pudre.",
+   "cuando": "Con calor: se reactiva por encima de 14 °C y tiene 6 a 8 generaciones en zonas templadas; pasa el invierno enterrada. Prefiere la fruta madura, amarilla o anaranjada.",
    "cultivos": [
     "melon",
     "sandia"
@@ -1212,12 +1377,11 @@
    ],
    "senasa": false,
    "fuentes": [
-    "ippc-listado-senasa-2017"
+    "ippc-listado-senasa-2017",
+    "unrn-zoologia-agricola"
    ],
    "confianza": "baja",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
     "cultivos",
     "prevencion",
     "control"
@@ -1232,7 +1396,7 @@
    },
    "cientifico": "Schistocerca cancellata y otras tucuras (Acrididae)",
    "tipo": "insecto",
-   "reconocer": "Saltamontes que devoran hojas y brotes; en mangas la langosta puede arrasar.",
+   "reconocer": "Langosta grande (3 a 6,5 cm), castaña, verde oliva o rojiza, con las patas traseras de espinas blancas con punta negra; las ninfas no tienen alas. Para distinguirla de una tucura, mirá el pecho por abajo: en la langosta tiene una punta; en la tucura, es redondeado. En mangas puede arrasar.",
    "cuando": "Primavera y verano; mangas migratorias en años secos.",
    "cultivos": [
     "choclo",
@@ -1255,16 +1419,18 @@
    "senasa": true,
    "fuentes": [
     "senasa-res-204-2024",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "inta-saenzpena-langosta",
+    "senasa-res-949-2026",
+    "senasa-res-828-2024"
    ],
    "confianza": "baja",
    "sin_fuente": [
-    "reconocer",
     "cuando",
     "cultivos"
    ],
    "cultivos_con_fuente": [],
-   "senasa_nota": "Alerta fitosanitaria y denuncia obligatoria de la langosta sudamericana por Res. SENASA 204/2024 (B.O. 27/02/2024), hasta el 31/12/2025. No pude confirmar prórroga ni vigencia en 2026 (hay un plan de contingencia, Res. 949/2026, que solo vi en un titular). Consultar la oficina local de SENASA."
+   "senasa_nota": "Denuncia obligatoria e inmediata de la langosta sudamericana en cualquier estadio (huevo, ninfa o adulto) ante el SENASA: Res. SENASA 949/2026, art. 7 (B.O. 13/11/2026), sin fecha de vencimiento (leída el 2026-12-12). Antes: Res. 204/2024 (alerta y denuncia) y Res. 828/2024 (emergencia fitosanitaria), las dos hasta el 31/12/2025. Entre el 01/01 y el 12/11/2026 no se encontró norma (el buscador del B.O. no respondió)."
   },
   "nematodo-nudo": {
    "nombre": {
@@ -1273,8 +1439,8 @@
    },
    "cientifico": "Meloidogyne spp.",
    "tipo": "nematodo",
-   "reconocer": "Agallas o nudos en las raíces; plantas raquíticas que se marchitan al calor aunque haya agua; zanahorias deformadas.",
-   "cuando": "Suelos arenosos y calientes; año tras año en el mismo cantero.",
+   "reconocer": "Agallas o nudos en las raíces; plantas amarillas y achaparradas, que se marchitan al calor aunque haya agua y producen menos; zanahorias deformadas.",
+   "cuando": "Suelo cálido (le va mejor entre 25 y 30 °C; por debajo de 15 °C casi no avanza), suelos sueltos o arenosos, invernáculo y el mismo cultivo año tras año en el cantero.",
    "cultivos": [
     "batata",
     "tomate",
@@ -1299,16 +1465,18 @@
     "goites-2008",
     "diaz-huerta-organica",
     "inta-cartilla-2016",
-    "ippc-listado-senasa-2017"
+    "ippc-listado-senasa-2017",
+    "inta-fao-tomate-2011",
+    "inta-nematodos-2026"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "ajo",
-    "cebolla"
+    "cebolla",
+    "batata",
+    "tomate",
+    "zanahoria"
    ],
    "senasa_nota": "Meloidogyne spp. y Nacobbus aberrans figuran como plagas no cuarentenarias reglamentadas (certificación de papa semilla, listado 2017). No es denuncia para la huerta familiar."
   },
@@ -1389,7 +1557,7 @@
    "cientifico": "Erysiphales (Podosphaera xanthii, Erysiphe spp.)",
    "tipo": "hongo",
    "reconocer": "Polvillo blanco o ceniciento sobre hojas y tallos, que va secando la hoja; típico en zapallo, pepino, melón, arveja, cilantro.",
-   "cuando": "Tiempo seco de día y fresco de noche, sin lluvia, plantas muy juntas.",
+   "cuando": "Días templados (20 a 25 °C) con humedad en el aire, aunque no llueva; plantas muy juntas y con poca ventilación.",
    "cultivos": [
     "arveja",
     "cilantro",
@@ -1420,17 +1588,19 @@
    "senasa": false,
    "fuentes": [
     "goites-2008",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "inta-fao-tomate-2011",
+    "uba-herbario"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "frutilla",
     "melon",
     "zapallo",
-    "zapallito"
+    "zapallito",
+    "pepino",
+    "sandia"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1442,7 +1612,7 @@
    "cientifico": "Phytophthora infestans",
    "tipo": "hongo",
    "reconocer": "Manchas grandes pardo-oscuras y aceitosas en hojas y tallos, con moho blanco en el envés con humedad; tomates y papas podridos; puede matar la planta en pocos días.",
-   "cuando": "Frío húmedo, lluvia y rocío (10 a 25 °C); primavera y otoño.",
+   "cuando": "Fresco y muy húmedo (rocío, lluvia, niebla): en papa le va mejor a 12 a 15 °C; en tomate, cerca de 20 °C. Lo frenan el tiempo seco y más de 30 °C. Sin protección arrasa un cultivo en 10 a 15 días.",
    "cultivos": [
     "papa",
     "tomate",
@@ -1469,15 +1639,16 @@
    "senasa": false,
    "fuentes": [
     "goites-2008",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "mantecon-2015",
+    "inta-fao-tomate-2011"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "papa",
-    "berenjena"
+    "berenjena",
+    "tomate"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1488,8 +1659,8 @@
    },
    "cientifico": "Alternaria solani",
    "tipo": "hongo",
-   "reconocer": "Manchas pardas con anillos concéntricos (en blanco de tiro) en hojas bajas de tomate y papa; hojas amarillas que caen.",
-   "cuando": "Calor y humedad; mitad del ciclo en adelante, plantas estresadas.",
+   "reconocer": "Manchas redondas pardo oscuro con anillos concéntricos (en blanco de tiro) y borde amarillo, desde las hojas de abajo; la hoja amarillea y cae. En los tallos, manchas alargadas con anillos.",
+   "cuando": "Calor y humedad; se dispersa con la lluvia y el viento, y pasa de una temporada a otra en restos de plantas, semillas y otras solanáceas.",
    "cultivos": [
     "papa",
     "tomate"
@@ -1515,15 +1686,17 @@
    "senasa": false,
    "fuentes": [
     "goites-2008",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "inta-fao-tomate-2011",
+    "fao-tomate-invernadero"
    ],
-   "confianza": "baja",
+   "confianza": "media",
    "sin_fuente": [
-    "reconocer",
-    "cuando",
     "cultivos"
    ],
-   "cultivos_con_fuente": [],
+   "cultivos_con_fuente": [
+    "tomate"
+   ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
   "botritis": {
@@ -1624,8 +1797,8 @@
    },
    "cientifico": "Sclerotinia sclerotiorum",
    "tipo": "hongo",
-   "reconocer": "Podredumbre blanda blanquecina con moho algodonoso y bolitas negras duras; lechuga marchita desde la base.",
-   "cuando": "Frío y humedad, suelo mojado.",
+   "reconocer": "Podredumbre blanda y húmeda en la base, con moho blanco algodonoso y bolitas negras duras (esclerocios); la lechuga se marchita desde abajo y muere en pocos días.",
+   "cuando": "Fresco (15 a 21 °C) y húmedo, en otoño e invierno; suelos pesados, mojados y con mucha materia orgánica. Los esclerocios duran años en el suelo y se mueven con la labranza y el riego.",
    "cultivos": [
     "achicoria",
     "escarola",
@@ -1649,13 +1822,13 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "inta-fao-tomate-2011",
+    "fagro-imm-lechuga",
+    "inta-ag-sclerotinia"
    ],
-   "confianza": "baja",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "lechuga"
    ],
@@ -1669,7 +1842,7 @@
    "cientifico": "Stromatinia cepivora (Sclerotium cepivorum)",
    "tipo": "hongo",
    "reconocer": "Plantas amarillas que se caen; micelio blanco algodonoso y esclerocios negros en la base del bulbo.",
-   "cuando": "Suelo frío y húmedo; los esclerocios duran años en el suelo.",
+   "cuando": "Fresco (14 a 18 °C) y suelo frío; ataca en el almácigo o poco después del trasplante, en manchones. Los esclerocios duran 5 a 6 años en el suelo y despiertan con las raíces de ajo y cebolla.",
    "cultivos": [
     "ajo",
     "cebolla"
@@ -1688,12 +1861,11 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "inia-uy-st245"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "ajo",
     "cebolla"
@@ -1707,8 +1879,8 @@
    },
    "cientifico": "Fusarium oxysporum",
    "tipo": "hongo",
-   "reconocer": "Amarillamiento de hojas bajas de un solo lado, marchitez y tallo con vasos pardos al cortarlo.",
-   "cuando": "Suelo caliente, ciclos repetidos del mismo cultivo.",
+   "reconocer": "Las hojas de abajo amarillean (a veces de un solo lado) y se secan, y la planta se marchita; al cortar el tallo se ven los vasos pardos.",
+   "cuando": "Temperaturas templadas (le va mejor a 18 a 20 °C) y plantas estresadas por exceso de agua o por frío; suelos mal drenados y el mismo cultivo repetido. Vive años en el suelo y llega con plantines o semilla.",
    "cultivos": [
     "albahaca",
     "esparrago",
@@ -1728,17 +1900,18 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "inta-fao-tomate-2011",
+    "fao-tomate-invernadero",
+    "agris-basil-2014"
    ],
-   "confianza": "baja",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "pimiento",
     "esparrago",
-    "espinaca"
+    "espinaca",
+    "albahaca"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1749,8 +1922,8 @@
    },
    "cientifico": "Pythium, Rhizoctonia y Fusarium spp.",
    "tipo": "hongo",
-   "reconocer": "Plantines que se doblan y se pudren al ras del suelo, con manchas acuosas.",
-   "cuando": "Almácigos con exceso de agua, poca luz y suelo frío o sin sol.",
+   "reconocer": "Plantines que se doblan de golpe, con el cuello oscuro, acuoso o seco, al ras del suelo, en manchones que se agrandan; a veces las semillas se pudren y no nacen.",
+   "cuando": "Almácigos con exceso de riego, poca luz y mala ventilación. Con suelo frío y mojado dominan unos hongos (Pythium); con más calor y suelo más seco, otros (Rhizoctonia).",
    "cultivos": [
     "cilantro",
     "espinaca",
@@ -1775,13 +1948,12 @@
    "senasa": false,
    "fuentes": [
     "goites-2008",
-    "inta-cartilla-2016"
+    "inta-cartilla-2016",
+    "inta-fao-tomate-2011",
+    "inia-uy-ciaab-1981"
    ],
-   "confianza": "baja",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "espinaca"
    ],
@@ -1838,7 +2010,7 @@
    "cientifico": "Xanthomonas spp., Pseudomonas spp., Pectobacterium spp.",
    "tipo": "bacteria",
    "reconocer": "Manchas chicas acuosas y luego oscuras en hojas y frutos; olor feo y pudrición blanda del cuello o fruto.",
-   "cuando": "Calor y humedad, lluvias, heridas.",
+   "cuando": "Calor (24 a 30 °C) con las hojas mojadas mucho tiempo: lluvias fuertes, riego por aspersión o goteo del techo del invernáculo. El viento y las salpicaduras la llevan, y entra por heridas.",
    "cultivos": [
     "pimiento"
    ],
@@ -1859,16 +2031,17 @@
    ],
    "senasa": false,
    "fuentes": [
-    "goites-2008"
+    "goites-2008",
+    "uba-herbario",
+    "inta-fao-tomate-2011"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "frutilla",
     "coliflor",
-    "repollo"
+    "repollo",
+    "pimiento"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1941,12 +2114,11 @@
    "remedios": [],
    "senasa": true,
    "fuentes": [
-    "ippc-listado-senasa-2017"
+    "ippc-listado-senasa-2017",
+    "eppo-leptinotarsa"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "reconocer"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [],
    "senasa_nota": "Leptinotarsa decemlineata figura como cuarentenaria ausente en el listado SENASA 2017. Avisar a SENASA si se la ve."
   }
@@ -2751,7 +2923,8 @@
    "gusano-alambre",
    "pulgon",
    "tizon-temprano",
-   "bicho-moro"
+   "bicho-moro",
+   "gorgojo-andes"
   ],
   "pepino": [
    "oidio",
