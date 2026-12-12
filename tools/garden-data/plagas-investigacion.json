@@ -239,6 +239,55 @@
    "url": "https://www.hort.unlu.edu.ar/sites/www.hort.unlu.edu.ar/files/site/Zapallo%20y%20zapallito.pdf",
    "licencia": "sin licencia declarada (CC BY)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "uncu-linardelli-1999",
+   "nombre": "Linardelli, Soto y Velasco 1999, «Coliflor, repollo y brócoli: nuevo patógeno en Mendoza (Peronospora parasitica)», Rev. Fac. Cs. Agrarias UNCuyo XXXI(1), pp. 33-43",
+   "url": "https://25.bdigital.uncu.edu.ar/objetos_digitales/11466/5-coliflor-repollo-y-br.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "herbario-fauba-bremia",
+   "nombre": "Herbario Virtual de Fitopatología FAUBA, «Mildiu de la lechuga (Bremia lactucae)», C. Smirnoff",
+   "url": "https://herbariofitopatologia.agro.uba.ar/?page_id=24647",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "herbario-fauba-pcubensis",
+   "nombre": "Herbario Virtual de Fitopatología FAUBA, «Mildew de las cucurbitáceas (Pseudoperonospora cubensis)», Felipe y Sautua",
+   "url": "https://herbariofitopatologia.agro.uba.ar/?page_id=19486",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inia-uy-bd88-bernal",
+   "nombre": "INIA Las Brujas, Tecnología para la producción de cebolla, cap. R. Bernal (manejo sanitario, Salto), pp. 180-188",
+   "url": "https://inia.uy/sites/default/files/publications/2024-10/Bd-88-Bernal-p80-188.pdf",
+   "licencia": "sin declarar en el PDF (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inia-uy-bd88-maeso",
+   "nombre": "INIA Las Brujas, Tecnología para la producción de cebolla, cap. D. Maeso (control químico y sistema Downcast)",
+   "url": "https://inia.uy/sites/default/files/publications/2024-10/Bd-88-Maeso-p89-199.pdf",
+   "licencia": "sin declarar en el PDF (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "anii-arias-2024",
+   "nombre": "ANII/INIA, Informe final FMV_3_2022_1_172362: efecto del nitrógeno sobre el mildiú de la cebolla (Arias Pandolfo y otros), 2024",
+   "url": "https://redi.anii.org.uy/jspui/bitstream/20.500.12381/3940/1/Informe_final_publicable_FMV_3_2022_1_172362.pdf",
+   "licencia": "CC BY 4.0",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "fagro-arias-tesis-2020",
+   "nombre": "Arias M. 2020, Relaciones histopatológicas y bases genéticas de la resistencia a Peronospora destructor en cebolla, tesis MSc, Fagro UdelaR",
+   "url": "https://redi.anii.org.uy/jspui/bitstream/20.500.12381/232/1/Mariana%20Arias%20-%20Tesis%20MSc%20version%20final%20Feb2020.pdf",
+   "licencia": "CC BY 4.0 (según el repositorio REDI)",
+   "consulta": "2026-12-12"
   }
  ],
  "plagas": {
@@ -1514,8 +1563,8 @@
    },
    "cientifico": "Peronospora spp. y Pseudoperonospora cubensis",
    "tipo": "hongo",
-   "reconocer": "Manchas amarillas en el haz y moho gris o violáceo en el envés; hojas que se secan, sobre todo en cebolla, lechuga, espinaca, cucurbitáceas y quinua.",
-   "cuando": "Tiempo fresco y húmedo con rocío, niebla y lluvias; otoño-primavera.",
+   "reconocer": "Manchas amarillas o pardas en el haz y moho en el envés: blanquecino en lechuga y coles, gris o violáceo en cebolla (se ve de mañana); hojas que se secan, sobre todo en cebolla, lechuga, espinaca, cucurbitáceas y quinua.",
+   "cuando": "Tiempo fresco y muy húmedo: rocío que dura hasta el mediodía, niebla, llovizna y días nublados importan más que la lluvia fuerte. En coles, noches de 8 a 16 °C, de marzo a julio; en lechuga, 15 a 20 °C con la hoja mojada; en cebolla, desde fines del invierno, con pico en primavera.",
    "cultivos": [
     "acelga",
     "ajo",
@@ -1559,20 +1608,33 @@
     "inta-cartilla-2016",
     "prohuerta-folleto",
     "inta-forlin-2012",
-    "fao-proinpa-quinua-2011"
+    "fao-proinpa-quinua-2011",
+    "uncu-linardelli-1999",
+    "herbario-fauba-bremia",
+    "herbario-fauba-pcubensis",
+    "inia-uy-bd88-bernal",
+    "inia-uy-bd88-maeso",
+    "anii-arias-2024",
+    "fagro-arias-tesis-2020"
    ],
    "confianza": "media",
    "sin_fuente": [
-    "cuando"
+    "cultivos"
    ],
    "cultivos_con_fuente": [
     "berenjena",
+    "brocoli",
     "cebolla",
+    "coliflor",
+    "lechuga",
     "melon",
+    "pepino",
+    "quinua",
     "rabanito",
-    "zapallo",
+    "repollo",
+    "verdeo",
     "zapallito",
-    "quinua"
+    "zapallo"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
