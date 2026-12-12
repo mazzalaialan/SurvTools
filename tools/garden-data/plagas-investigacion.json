@@ -218,6 +218,27 @@
    "url": "https://biodar.unlp.edu.ar/pentatomomorpha/en/info/20608.html",
    "licencia": "CC BY-SA 4.0 (share-alike aceptado por el dueño el 2026-12-12; atribución completa)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "sinavimo-acanonicus",
+   "nombre": "SENASA, SINAVIMO: ficha de Acanonicus hahni (chinches del zapallo)",
+   "url": "https://www.sinavimo.gob.ar/plaga/acanonicus-hahni",
+   "licencia": "sin licencia declarada (se trata como CC BY, con crédito); cita a INTA, FCAyF-UNLP y Hemisferio Sur",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "biodar-acanonicus",
+   "nombre": "BioDAR UNLP: ficha de Acanonicus hahni (Stål 1860)",
+   "url": "https://biodar.unlp.edu.ar/pentatomomorpha/es/info/20592.html",
+   "licencia": "CC BY-SA 4.0 (misma aceptación que biodar-anasa)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "unlu-zapallo-zapallito",
+   "nombre": "UNLu, Horticultura: Zapallo y zapallito de tronco (ficha, mención genérica de chinches)",
+   "url": "https://www.hort.unlu.edu.ar/sites/www.hort.unlu.edu.ar/files/site/Zapallo%20y%20zapallito.pdf",
+   "licencia": "sin licencia declarada (CC BY)",
+   "consulta": "2026-12-12"
   }
  ],
  "plagas": {
@@ -1005,11 +1026,12 @@
     "es": "Chinche del zapallo",
     "en": "Squash bug"
    },
-   "cientifico": "Anasa spp. (y otras chinches)",
+   "cientifico": "Acanonicus hahni (y Anasa spp.)",
    "tipo": "insecto",
-   "reconocer": "Chinches pardas o grisáceas de 1,5 a 2 cm que chupan hojas y tallos de cucurbitáceas, huevos en grupos cobrizos; hojas marchitas.",
-   "cuando": "Verano.",
+   "reconocer": "Chinche gris amarillenta a gris oscura de unos 15 mm, con el borde del tórax dentado; huevos rojizos diminutos en el envés de la hoja; ninfas más claras, amarillentas a verdosas. Chupa la savia y las plantitas jóvenes se secan.",
+   "cuando": "Aparece en primavera, cuando nace el cultivo; el daño serio va de noviembre a enero. Una generación por año; el adulto pasa el invierno bajo tablas y basura.",
    "cultivos": [
+    "melon",
     "sandia",
     "zapallo",
     "zapallito"
@@ -1035,19 +1057,20 @@
    "fuentes": [
     "inta-cartilla-2016",
     "goites-2008",
-    "biodar-anasa"
+    "biodar-anasa",
+    "sinavimo-acanonicus",
+    "biodar-acanonicus",
+    "unlu-zapallo-zapallito"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "reconocer",
-    "cuando"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
-    "zapallo",
+    "melon",
+    "sandia",
     "zapallito",
-    "melon"
+    "zapallo"
    ],
-   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+   "senasa_nota": "Acanonicus hahni es plaga presente y difundida (SINAVIMO); no se revisó si figura en el listado de plagas reglamentadas de SENASA 2017. Zapallito sin fuente específica (solo una mención genérica de «chinches» de la UNLu)."
   },
   "pulguilla": {
    "nombre": {
@@ -2918,7 +2941,8 @@
    "oidio",
    "pulgon",
    "vaquita",
-   "mildiu"
+   "mildiu",
+   "chinche-zapallo"
   ],
   "papa": [
    "tizon-tardio",
