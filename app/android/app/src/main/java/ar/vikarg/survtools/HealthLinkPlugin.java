@@ -1,6 +1,7 @@
 package ar.vikarg.survtools;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.health.connect.AggregateRecordsGroupedByDurationResponse;
 import android.health.connect.AggregateRecordsGroupedByPeriodResponse;
@@ -82,8 +83,9 @@ public class HealthLinkPlugin extends Plugin {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
     }
 
-    private HealthConnectManager manager() {
-        return supported() ? getContext().getSystemService(HealthConnectManager.class) : null;
+    /** Hay Health Connect (Android 14 o más nuevo). */
+    private boolean available() {
+        return supported() && Hc.manager(getContext()) != null;
     }
 
     private String state(String alias) {
@@ -92,7 +94,7 @@ public class HealthLinkPlugin extends Plugin {
 
     private JSObject statusObject() {
         JSObject ret = new JSObject();
-        boolean available = manager() != null;
+        boolean available = available();
         ret.put("available", available);
         if (available) {
             JSObject p = new JSObject();
@@ -118,7 +120,7 @@ public class HealthLinkPlugin extends Plugin {
      */
     @PluginMethod
     public void requestAccess(PluginCall call) {
-        if (manager() == null) {
+        if (!available()) {
             call.resolve(statusObject());
             return;
         }
@@ -137,7 +139,7 @@ public class HealthLinkPlugin extends Plugin {
     /** Abre los permisos de VikArg en Health Connect (para dar o sacar acceso después). */
     @PluginMethod
     public void openSettings(PluginCall call) {
-        if (manager() == null) {
+        if (!available()) {
             call.reject("unavailable");
             return;
         }
@@ -155,36 +157,12 @@ public class HealthLinkPlugin extends Plugin {
     }
 
     /** Lee todas las páginas de un tipo de dato en el rango; `done` recibe la lista o null si falló (y la llamada ya quedó rechazada). */
-    private <T extends Record> void readAll(PluginCall call, Class<T> type, Instant from, Instant to, Consumer<List<T>> done) {
-        HealthConnectManager hc = manager();
-        List<T> out = new ArrayList<>();
-        readPage(call, hc, type, from, to, -1, out, done);
-    }
-
-    private <T extends Record> void readPage(PluginCall call, HealthConnectManager hc, Class<T> type, Instant from, Instant to, long token, List<T> out, Consumer<List<T>> done) {
-        ReadRecordsRequestUsingFilters.Builder<T> b = new ReadRecordsRequestUsingFilters.Builder<>(type)
-            .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(to).build())
-            .setPageSize(PAGE);
-        if (token != -1) b.setPageToken(token);
-        else b.setAscending(true);
-        hc.readRecords(b.build(), executor, new OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>() {
-            @Override
-            public void onResult(ReadRecordsResponse<T> r) {
-                out.addAll(r.getRecords());
-                long next = r.getNextPageToken();
-                if (next != -1) readPage(call, hc, type, from, to, next, out, done);
-                else done.accept(out);
-            }
-
-            @Override
-            public void onError(HealthConnectException e) {
-                call.reject(e.getMessage() != null ? e.getMessage() : "health-connect", String.valueOf(e.getErrorCode()));
-            }
-        });
+    private <T> void readAll(PluginCall call, Class<T> type, Instant from, Instant to, Consumer<List<T>> done) {
+        Hc.readAll(getContext(), executor, call, type, from, to, done);
     }
 
     private boolean checkRange(PluginCall call, Instant from, Instant to) {
-        if (manager() == null) {
+        if (!available()) {
             call.reject("unavailable");
             return false;
         }
@@ -306,7 +284,7 @@ public class HealthLinkPlugin extends Plugin {
         )
             .addAggregationType(StepsRecord.STEPS_COUNT_TOTAL)
             .build();
-        manager().aggregateGroupByDuration(req, Duration.ofHours(1), executor, new OutcomeReceiver<List<AggregateRecordsGroupedByDurationResponse<Long>>, HealthConnectException>() {
+        Hc.manager(getContext()).aggregateGroupByDuration(req, Duration.ofHours(1), executor, new OutcomeReceiver<List<AggregateRecordsGroupedByDurationResponse<Long>>, HealthConnectException>() {
             @Override
             public void onResult(List<AggregateRecordsGroupedByDurationResponse<Long>> list) {
                 JSArray arr = new JSArray();
@@ -334,7 +312,7 @@ public class HealthLinkPlugin extends Plugin {
      */
     @PluginMethod
     public void readStepsByDay(PluginCall call) {
-        if (manager() == null) {
+        if (!available()) {
             call.reject("unavailable");
             return;
         }
@@ -350,7 +328,7 @@ public class HealthLinkPlugin extends Plugin {
         )
             .addAggregationType(StepsRecord.STEPS_COUNT_TOTAL)
             .build();
-        manager().aggregateGroupByPeriod(req, Period.ofDays(1), executor, new OutcomeReceiver<List<AggregateRecordsGroupedByPeriodResponse<Long>>, HealthConnectException>() {
+        Hc.manager(getContext()).aggregateGroupByPeriod(req, Period.ofDays(1), executor, new OutcomeReceiver<List<AggregateRecordsGroupedByPeriodResponse<Long>>, HealthConnectException>() {
             @Override
             public void onResult(List<AggregateRecordsGroupedByPeriodResponse<Long>> list) {
                 JSObject out = new JSObject();
@@ -368,22 +346,6 @@ public class HealthLinkPlugin extends Plugin {
                 call.reject(e.getMessage() != null ? e.getMessage() : "health-connect", String.valueOf(e.getErrorCode()));
             }
         });
-    }
-
-    private static JSObject routeObject(ExerciseRoute route) {
-        JSArray pts = new JSArray();
-        for (ExerciseRoute.Location l : route.getRouteLocations()) {
-            JSArray p = new JSArray();
-            p.put(l.getTime().toEpochMilli());
-            p.put((Object) l.getLatitude()); // put(double) declara JSONException; put(Object) no
-            p.put((Object) l.getLongitude());
-            p.put(l.getAltitude() != null ? (Object) l.getAltitude().getInMeters() : JSObject.NULL);
-            p.put(l.getHorizontalAccuracy() != null ? (Object) l.getHorizontalAccuracy().getInMeters() : JSObject.NULL);
-            pts.put(p);
-        }
-        JSObject ret = new JSObject();
-        ret.put("points", pts);
-        return ret;
     }
 
     /**
@@ -412,11 +374,11 @@ public class HealthLinkPlugin extends Plugin {
                 return;
             }
             if (found.getRoute() != null) {
-                call.resolve(routeObject(found.getRoute()));
+                call.resolve(Hc.routeObject(found.getRoute()));
                 return;
             }
             if (!found.hasRoute()) {
-                call.resolve(routeObject(new ExerciseRoute(new ArrayList<>())));
+                call.resolve(Hc.routeObject(new ExerciseRoute(new ArrayList<>())));
                 return;
             }
             Intent i = new Intent(HealthConnectManager.ACTION_REQUEST_EXERCISE_ROUTE);
@@ -431,8 +393,64 @@ public class HealthLinkPlugin extends Plugin {
         Intent data = result.getData();
         ExerciseRoute route = null;
         if (data != null) route = data.getParcelableExtra(HealthConnectManager.EXTRA_EXERCISE_ROUTE, ExerciseRoute.class);
-        JSObject ret = routeObject(route != null ? route : new ExerciseRoute(new ArrayList<>()));
+        JSObject ret = Hc.routeObject(route != null ? route : new ExerciseRoute(new ArrayList<>()));
         ret.put("declined", route == null);
         call.resolve(ret);
+    }
+
+    /**
+     * Lo que tiene tipos de Health Connect en la firma va acá y no en el plugin: Capacitor lee las firmas de todos los métodos del plugin al
+     * arrancar (Plugin.initializeActivityLaunchers) y en Android 13 o más viejo esos tipos no existen: la app se cerraba al abrir
+     * (Redmi Note 7, Android 10, 0.169.0). Esta clase se carga recién cuando se usa, y eso pasa solo con Health Connect.
+     */
+    @SuppressLint("NewApi")
+    private static final class Hc {
+        static HealthConnectManager manager(Context ctx) {
+            return ctx.getSystemService(HealthConnectManager.class);
+        }
+
+        @SuppressWarnings("unchecked")
+        static <T> void readAll(Context ctx, Executor executor, PluginCall call, Class<T> type, Instant from, Instant to, Consumer<List<T>> done) {
+            List<Record> out = new ArrayList<>();
+            readPage(manager(ctx), executor, call, (Class<Record>) type, from, to, -1, out, (Consumer<List<Record>>) (Consumer<?>) done);
+        }
+
+        private static <T extends Record> void readPage(HealthConnectManager hc, Executor executor, PluginCall call, Class<T> type, Instant from, Instant to, long token, List<T> out, Consumer<List<T>> done) {
+            ReadRecordsRequestUsingFilters.Builder<T> b = new ReadRecordsRequestUsingFilters.Builder<>(type)
+                .setTimeRangeFilter(new TimeInstantRangeFilter.Builder().setStartTime(from).setEndTime(to).build())
+                .setPageSize(PAGE);
+            if (token != -1) b.setPageToken(token);
+            else b.setAscending(true);
+            hc.readRecords(b.build(), executor, new OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException>() {
+                @Override
+                public void onResult(ReadRecordsResponse<T> r) {
+                    out.addAll(r.getRecords());
+                    long next = r.getNextPageToken();
+                    if (next != -1) readPage(hc, executor, call, type, from, to, next, out, done);
+                    else done.accept(out);
+                }
+
+                @Override
+                public void onError(HealthConnectException e) {
+                    call.reject(e.getMessage() != null ? e.getMessage() : "health-connect", String.valueOf(e.getErrorCode()));
+                }
+            });
+        }
+
+        static JSObject routeObject(ExerciseRoute route) {
+            JSArray pts = new JSArray();
+            for (ExerciseRoute.Location l : route.getRouteLocations()) {
+                JSArray p = new JSArray();
+                p.put(l.getTime().toEpochMilli());
+                p.put((Object) l.getLatitude()); // put(double) declara JSONException; put(Object) no
+                p.put((Object) l.getLongitude());
+                p.put(l.getAltitude() != null ? (Object) l.getAltitude().getInMeters() : JSObject.NULL);
+                p.put(l.getHorizontalAccuracy() != null ? (Object) l.getHorizontalAccuracy().getInMeters() : JSObject.NULL);
+                pts.put(p);
+            }
+            JSObject ret = new JSObject();
+            ret.put("points", pts);
+            return ret;
+        }
     }
 }
