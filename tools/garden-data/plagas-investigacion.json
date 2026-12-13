@@ -484,6 +484,83 @@
    "url": "https://www.engormix.com/agricultura/insectos-maiz/infestacion-natural-danos-ocasionados_a48292/",
    "licencia": "sin declarar (nota de divulgación; se usa solo el dato y se cita)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "eppo-gd-hospedantes",
+   "nombre": "EPPO Global Database: listas de hospedantes de Diabrotica speciosa (DIABSC), Liriomyza huidobrensis (LIRIHU), Delia antiqua (HYLEAN) y tabla de distribución de Chamaepsila rosae (PSILRO)",
+   "url": "https://gd.eppo.int/taxon/DIABSC/hosts",
+   "licencia": "«EPPO All Rights Reserved» genérico (se trata como CC BY con crédito; no declara nada sobre los datos)",
+   "consulta": "2026-12-12 (otras: /taxon/LIRIHU/hosts, /taxon/HYLEAN/hosts, /taxon/PSILRO/distribution)"
+  },
+  {
+   "id": "purdue-caps-diabrotica-2021",
+   "nombre": "USDA APHIS PPQ / Purdue CAPS. Hoja de datos de Diabrotica speciosa, versión 3 (2021-09-20), secciones «Preferred hosts» y «Minor hosts»",
+   "url": "https://caps.ceris.purdue.edu/wp-content/uploads/2025/07/Diabrotica-speciosa-CAPS-datasheet-09202021.pdf",
+   "licencia": "sin licencia declarada (documento de organismo de EE. UU.; se trata como CC BY con crédito)",
+   "consulta": "2026-12-12 (leído)"
+  },
+  {
+   "id": "inia-chile-gusanos-cortadores-2021",
+   "nombre": "Vallejos, E. y Vallejos, J. (INIA Remehue, Chile). Manejo agroecológico y control de gusanos cortadores de las chacras. Portal Frutícola, 2021-03-03 (contenido original de inia.cl, reeditado)",
+   "url": "https://www.portalfruticola.com/noticias/2021/03/03/manejo-agroecologico-y-control-de-gusanos-cortadores-de-las-chacras/",
+   "licencia": "sin declarar (se trata como CC BY con crédito; nota de divulgación)",
+   "consulta": "2026-12-12 (leído por WebFetch)"
+  },
+  {
+   "id": "rlp-franco-1993b",
+   "nombre": "Franco, J. y Mosquera, P. Ampliación de la gama de hospedantes del nematodo de la oca (Thecavermiculatus andinus). Revista Latinoamericana de la Papa 5/6: 39-45, 1993",
+   "url": "https://dialnet.unirioja.es/descarga/articulo/5512002.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leído)"
+  },
+  {
+   "id": "taya-maiz-aves-2019",
+   "nombre": "García Mendoza, P. J. y Prieto Rosales, G. P. Análisis preliminar de los daños ocasionados al maíz por vertebrados plagas en Pilcos, Colcabamba, Perú. Revista de Investigación Científica Tayacaja 2(1), 2019",
+   "url": "https://revistas.unat.edu.pe/index.php/RevTaya/article/view/43",
+   "licencia": "CC BY-NC 4.0 (NC: se usa mientras la app sea gratis)",
+   "consulta": "2026-12-12 (leído el PDF)"
+  },
+  {
+   "id": "ronco-2008-albahaca",
+   "nombre": "Ronco, L., Rollán, C., Choi, Y. J. y Shin, H. D. Downy mildew of sweet basil (Ocimum basilicum) caused by Peronospora sp. in Argentina. New Disease Reports 18: 14 (2008); Plant Pathology 58: 395 (2009)",
+   "url": "https://www.ndrs.org.uk/article.php?id=018014",
+   "licencia": "«©2008 The Authors»; sin licencia abierta declarada (se usa solo el dato, con crédito)",
+   "consulta": "2026-12-12 (página leída)"
+  },
+  {
+   "id": "senasa-procem-2018",
+   "nombre": "SENASA. Control de mosca de los frutos (recolección y enterrado de fruta caída, trampeo masivo con botellas), página de la Presidencia de la Nación, 2018-10-01",
+   "url": "https://www.argentina.gob.ar/node/110891",
+   "licencia": "sin declarar (se trata como CC BY con crédito)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "senasa-res-260-2022",
+   "nombre": "SENASA, Resolución 260/2022 (programa nacional de control y erradicación de la mosca de los frutos: obligaciones de los tenedores de hospedantes en el área regulada, arts. 3, 4 y 10), B.O. 34919, 2022-05-12",
+   "url": "https://www.argentina.gob.ar/normativa/nacional/norma-364671/texto",
+   "licencia": "norma oficial (dominio público, sin licencia declarada)",
+   "consulta": "2026-12-12 (vigencia frente a la Res. 137/2026 no verificada)"
+  },
+  {
+   "id": "senasa-res-137-2026",
+   "nombre": "SENASA, Resolución 137/2026 (marco del Programa nacional de mosca de los frutos; abroga la Res. IASCAV 260/1995), B.O. 35850, 2026-02-11",
+   "url": "https://www.argentina.gob.ar/normativa/nacional/norma-423104/texto",
+   "licencia": "norma oficial (dominio público, sin licencia declarada)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "iscamen-poscosecha-2025",
+   "nombre": "ISCAMEN (Mendoza). Medidas preventivas poscosecha para el manejo de la mosca del Mediterráneo (enterrar fruta caída, retirar frutos larvados, frutales ornamentales), nota de prensa del Gobierno de Mendoza, 2025-04-08",
+   "url": "https://www.mendoza.gov.ar/prensa/iscamen-medidas-preventivas-poscosecha-para-el-manejo-de-mosca-del-mediterraneo/",
+   "licencia": "sin declarar (se trata como CC BY con crédito)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "diariodecuyo-trampa-2019",
+   "nombre": "Diario de Cuyo, Suplemento Verde. Trampa casera (recomendación del Ministerio de Producción de San Juan con el PROCEM), 2019-07-05. SIN CONFIRMAR en lo que no repite el SENASA: nota de prensa",
+   "url": "https://diariodecuyo.com.ar/suplementos/Trampa-casera-20190705-0139.html",
+   "licencia": "sin declarar (se usa solo el dato y se cita)",
+   "consulta": "2026-12-12"
   }
  ],
  "plagas": {
@@ -806,7 +883,8 @@
     "unrn-zoologia-agricola",
     "senasa-unju-papa-andina-2008",
     "bertolaccini-2019-minador",
-    "sinavimo-fichas-plagas"
+    "sinavimo-fichas-plagas",
+    "eppo-gd-hospedantes"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -815,7 +893,8 @@
    "cultivos_con_fuente": [
     "apio",
     "espinaca",
-    "remolacha"
+    "remolacha",
+    "acelga"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -874,7 +953,9 @@
     "unrn-zoologia-agricola",
     "senasa-unju-papa-andina-2008",
     "fao-guia-campo-andinos-2007",
-    "proinpa-oca-plagas-2003"
+    "proinpa-oca-plagas-2003",
+    "sinavimo-fichas-plagas",
+    "inia-chile-gusanos-cortadores-2021"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -883,7 +964,12 @@
    "cultivos_con_fuente": [
     "choclo",
     "maiz-amilaceo",
-    "oca"
+    "oca",
+    "lechuga",
+    "repollo",
+    "zanahoria",
+    "acelga",
+    "apio"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1279,7 +1365,9 @@
     "goites-2008",
     "unrn-zoologia-agricola",
     "senasa-unju-papa-andina-2008",
-    "inta-concordia-plagas-2014"
+    "inta-concordia-plagas-2014",
+    "eppo-gd-hospedantes",
+    "purdue-caps-diabrotica-2021"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -1290,7 +1378,9 @@
     "zapallo",
     "zapallito",
     "pepino",
-    "sandia"
+    "sandia",
+    "batata",
+    "chaucha"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1634,8 +1724,7 @@
     "cebolla",
     "verdeo",
     "puerro",
-    "rabanito",
-    "zanahoria"
+    "rabanito"
    ],
    "prevencion": [
     "Rotar cebolla y zanahoria",
@@ -1657,14 +1746,18 @@
    "fuentes": [
     "inta-cartilla-2016",
     "unrn-zoologia-agricola",
-    "inta-concordia-plagas-2014"
+    "inta-concordia-plagas-2014",
+    "sinavimo-fichas-plagas",
+    "eppo-gd-hospedantes"
    ],
    "confianza": "media",
    "sin_fuente": [
     "cultivos"
    ],
    "cultivos_con_fuente": [
-    "cebolla"
+    "cebolla",
+    "puerro",
+    "verdeo"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1679,13 +1772,13 @@
    "cuando": "Con calor: se reactiva por encima de 14 °C y tiene 6 a 8 generaciones en zonas templadas; pasa el invierno enterrada. Prefiere la fruta madura, amarilla o anaranjada.",
    "cultivos": [],
    "prevencion": [
-    "Cosechar a tiempo",
-    "Sacar y enterrar profundo la fruta caída",
-    "Embolsar frutos"
+    "Recoger una vez por semana la fruta caída y la que queda en la planta después de cosechar",
+    "Enterrarla a no menos de 30 cm y cubrirla con cal viva",
+    "En invierno, sacar de los frutales de patio (higueras, cítricos, membrillos) la fruta que pueda tener larvas"
    ],
    "control": [
-    "Trampas caseras con atrayente",
-    "Recolección y destrucción de frutos dañados"
+    "Trampa casera: botella plástica con cuatro agujeros de 1 cm a media altura y 10 cm de agua con un cuarto de vinagre, colgada de una rama del lado noroeste; renovar cada 7 días",
+    "En las zonas reguladas por el SENASA, recoger toda la fruta de patio es obligatorio (Res. SENASA 260/2022)"
    ],
    "remedios": [
     "barreras-y-cultura"
@@ -1693,13 +1786,14 @@
    "senasa": false,
    "fuentes": [
     "ippc-listado-senasa-2017",
-    "unrn-zoologia-agricola"
+    "unrn-zoologia-agricola",
+    "senasa-procem-2018",
+    "senasa-res-260-2022",
+    "iscamen-poscosecha-2025",
+    "diariodecuyo-trampa-2019"
    ],
-   "confianza": "baja",
-   "sin_fuente": [
-    "prevencion",
-    "control"
-   ],
+   "confianza": "media",
+   "sin_fuente": [],
    "cultivos_con_fuente": [],
    "senasa_nota": "Ceratitis capitata figura como cuarentenaria PRESENTE bajo control oficial (listado 2017): hay programa oficial de SENASA, pero no leí que la denuncia sea obligatoria para huerteros."
   },
@@ -1740,11 +1834,12 @@
     "sinavimo-fichas-plagas",
     "trumper-2022-langosta"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cultivos"
+   "confianza": "alta",
+   "sin_fuente": [],
+   "cultivos_con_fuente": [
+    "choclo",
+    "maiz-amilaceo"
    ],
-   "cultivos_con_fuente": [],
    "senasa_nota": "Denuncia obligatoria e inmediata de la langosta sudamericana en cualquier estadio (huevo, ninfa o adulto) ante el SENASA: Res. SENASA 949/2026, art. 7 (B.O. 13/11/2026), sin fecha de vencimiento (leída el 2026-12-12). Antes: Res. 204/2024 (alerta y denuncia) y Res. 828/2024 (emergencia fitosanitaria), las dos hasta el 31/12/2025. Entre el 01/01 y el 12/11/2026 no se encontró norma (el buscador del B.O. no respondió)."
   },
   "nematodo-nudo": {
@@ -1857,7 +1952,9 @@
     "anii-arias-2024",
     "fagro-arias-tesis-2020",
     "luz-canihua-2022",
-    "fao-guia-campo-andinos-2007"
+    "fao-guia-campo-andinos-2007",
+    "sinavimo-fichas-plagas",
+    "ronco-2008-albahaca"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -1877,9 +1974,12 @@
     "verdeo",
     "zapallito",
     "zapallo",
-    "canihua"
+    "canihua",
+    "albahaca",
+    "ajo",
+    "acelga"
    ],
-   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
+   "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó. Espinaca: el SINAVIMO da Peronospora farinosa f. sp. spinaciae como ausente en Argentina; una nota de Diario de Cuyo (2021) la da como la principal enfermedad de la espinaca en San Juan y Mendoza. Queda sin confirmar (decisión del dueño, 2026-12-12)."
   },
   "oidio": {
    "nombre": {
@@ -2019,14 +2119,14 @@
     "goites-2008",
     "inta-cartilla-2016",
     "inta-fao-tomate-2011",
-    "fao-tomate-invernadero"
+    "fao-tomate-invernadero",
+    "sinavimo-fichas-plagas"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
-    "tomate"
+    "tomate",
+    "papa"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -2424,7 +2524,8 @@
     "inta-esquel-roedores-2004",
     "inta-poscosecha-roedores",
     "mgap-cotorra",
-    "impo-decreto-343-2002"
+    "impo-decreto-343-2002",
+    "taya-maiz-aves-2019"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -2434,7 +2535,8 @@
     "quinua",
     "cebada",
     "choclo",
-    "canihua"
+    "canihua",
+    "maiz-amilaceo"
    ],
    "senasa_nota": "Cotorra: plaga por Decreto 13441/47 y Disposición 116/64 (según Canavelli 2012; vigencia no verificada); Santa Fe obliga a controlarla en los nidos. Uruguay: Decreto 343/002. La app no recomienda el método de esas campañas (grasa tóxica en el nido)."
   },
@@ -2558,10 +2660,11 @@
    ],
    "prevencion": [
     "Sacar las plantas de oca, ulluco y tarwi que quedan de la campaña anterior",
-    "Rotar con cereales y otras leguminosas"
+    "Rotar con cereales, zanahoria, lechuga o achicoria, y cebolla o ajo; no con haba, lupino, quinua, papa, tomate ni mashua, que también lo hospedan"
    ],
    "control": [
-    "Semilla de lotes sanos"
+    "Labrar el suelo con anticipación a la siembra",
+    "Bajar la población con la rotación: hace daño con más de 25 juveniles por gramo de suelo"
    ],
    "remedios": [
     "barreras-y-cultura"
@@ -2569,12 +2672,11 @@
    "senasa": false,
    "fuentes": [
     "proinpa-oca-plagas-2003",
-    "rlp-franco-1993"
+    "rlp-franco-1993",
+    "rlp-franco-1993b"
    ],
    "confianza": "media",
-   "sin_fuente": [
-    "control"
-   ],
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "oca"
    ],
@@ -3503,7 +3605,6 @@
    "gusano-alambre",
    "nematodo-nudo",
    "babosas-caracoles",
-   "mosca-raiz",
    "pulgon"
   ],
   "zapallo": [
