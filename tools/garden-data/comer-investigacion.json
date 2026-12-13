@@ -178,6 +178,13 @@
    "url": "https://revistas.unne.edu.ar/index.php/rfce/article/view/2862/2575",
    "licencia": "sin declarar (se trata como CC BY)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "res-297-1983",
+   "nombre": "Secretaría de Agricultura y Ganadería, Resolución 297/1983 (tipificación, empaque y fiscalización de hortalizas frescas), anexo 2.30 Radicheta, punto 2.30.3.1: manojos de 250 g, 500 g o 1 kg",
+   "url": "https://www.argentina.gob.ar/normativa/nacional/norma-96677/texto",
+   "licencia": "CC BY 4.0 (Argentina.gob.ar)",
+   "consulta": "2026-12-12"
   }
  ],
  "cultivos": {
@@ -1603,11 +1610,14 @@
   },
   "radicheta": {
    "rendimiento_kg_m2": {
-    "min": null,
-    "max": null,
-    "tipico": null,
-    "fuente": [],
-    "nota": "INTA: atados y cortes, sin kg/m2. Intentado: no encontré peso por atado (Mercado Central/SENASA/INTA); resolución nacional solo fija 500 g y 1 kg mínimo para manojos grandes, sin decir qué hortaliza."
+    "min": 4.3,
+    "max": 10,
+    "tipico": 6.7,
+    "fuente": [
+     "inta-planifica",
+     "res-297-1983"
+    ],
+    "nota": "Por ciclo completo. INTA: 3 a 4 atados por m de surco y 2 a 3 cortes, a 30-35 cm entre líneas (2,86 a 3,33 m de surco por m2); atado de 250 g (Res. 297/1983, el más chico de los que permite) da 2,1 a 3,3 kg/m2 por corte (como la escarola de INTA, 3 kg/m2); por 2 a 3 cortes, 4,3 a 10. Derivado; el peso del atado que usa INTA es un supuesto."
    },
    "ciclos_por_anio": {
     "valor": 1,

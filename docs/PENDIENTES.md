@@ -43,7 +43,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 2. **Alertas biológicas:** el **18/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT).
 14. **Lo decidís vos o un tercero:** mandar los correos de permiso de datos, probar alguna vez la copia paga (`VITE_COMMERCIAL=1`), consultar al abogado y escribir en español el texto de las versiones en GitHub. «Riesgos que decidir».
 5. **Pedidos de datos de geología:** mandar los borradores de Uruguay, Perú, Brasil y Chile (`~/vikarg-fishing-work/geologia/pedidos.md`, nada enviado).
-6. **Huerta:** plagas con huecos: 8, todos cultivos sueltos sin fuente (marcados «sin confirmar», decisión del dueño) más el gorgojo de la oca (época y manejo); planificador: radicheta y achicoria sin rendimiento (afuera), perejil subestimado (rendimiento por corte con 1 ciclo). «Huerta: plagas, 3ª vuelta».
+6. **Huerta:** plagas con huecos: 8, todos cultivos sueltos sin fuente (marcados «sin confirmar», decisión del dueño) más el gorgojo de la oca (época y manejo); planificador: achicoria sin rendimiento (afuera; INTA no la trae), perejil subestimado (rendimiento por corte con 1 ciclo). «Huerta: plagas, 3ª vuelta».
 7. **Refugios y Anclajes en nieve:** que un guía argentino revise los números marcados «sin confirmar».
 
 **Trabajo por hacer en el código o los datos:**
