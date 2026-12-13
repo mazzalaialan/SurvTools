@@ -185,6 +185,20 @@
    "url": "https://www.argentina.gob.ar/normativa/nacional/norma-96677/texto",
    "licencia": "CC BY 4.0 (Argentina.gob.ar)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "goites-2008",
+   "nombre": "Goites, E. D. Manual de cultivos para la huerta orgánica familiar. INTA ProHuerta, Buenos Aires, 2008 (cap. Perejil p. 79-81, «Cosecha»; Anexo 1 «Rendimientos aproximados en la Huerta Familiar», GOT Salado Norte 2007)",
+   "url": "https://www.argentina.gob.ar/sites/default/files/2023/08/script-tmp-manual_de_cultivos_para_la_huerta_organica_familiar_-.pdf",
+   "licencia": "CC BY 4.0 (según la ficha de Wikimedia Commons del archivo; sin aviso visible en el PDF)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "infoagro-perejil",
+   "nombre": "Infoagro (España): ficha «El cultivo del perejil», sección Recolección (cortes por año y rendimiento; dato de España, orientativo)",
+   "url": "https://www.infoagro.com/aromaticas/perejil2.htm",
+   "licencia": "«© Copyright Infoagro Systems, S.L.» genérico (se trata como CC BY con crédito; solo se usa el dato)",
+   "consulta": "2026-12-12"
   }
  ],
  "cultivos": {
@@ -1422,20 +1436,22 @@
   },
   "perejil": {
    "rendimiento_kg_m2": {
-    "min": 2,
-    "max": 2,
+    "min": 1.5,
+    "max": 2.5,
     "tipico": 2,
     "fuente": [
-     "inta-planifica"
+     "goites-2008",
+     "inta-planifica",
+     "infoagro-perejil"
     ],
-    "nota": "INTA."
+    "nota": "Por ciclo completo, con todos los cortes (primero a los 60-70 días, después cada 10-15 días). Goites (INTA ProHuerta) da 2 a 2,5 kg/m2 sin aclarar; Infoagro (España, solo para contrastar) da 1,5 a 2 con unos 6 cortes al año. «2 kg/m2 por corte» del cuadro INTA no cierra (serían más de 26 kg/m2 por año)."
    },
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
      "inta-planifica"
     ],
-    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. **INTA: 2 kg/m2 «por corte»**: el rendimiento es por corte, no por ciclo El rendimiento de INTA del perejil es por corte: con 1 ciclo el planificador subestima la cosecha."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. **INTA: 2 kg/m2 «por corte»**: el rendimiento es por corte, no por ciclo"
    },
    "fraccion_comestible": {
     "valor": 0.95,
