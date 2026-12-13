@@ -370,9 +370,9 @@ export const TOPICS_2: Topic[] = [
             'Desça imediatamente, acompanhado e o máximo possível: é o tratamento que funciona. Não espere para ver se passa.',
           ),
           sw(
-            'Pedí rescate al {emergency} y pasá las coordenadas de «Mi ubicación». Si hay oxígeno o una cámara portátil de altura, que la use quien sepa.',
-            'Ask for rescue on {emergency} and give the coordinates from “My location”. If oxygen or a portable altitude chamber is available, someone who knows how should use it.',
-            'Peça resgate pelo {emergency} e informe as coordenadas de “Minha localização”. Se houver oxigênio ou uma câmara hiperbárica portátil, que use quem souber.',
+            'Pedí rescate al {emergency} y pasá las coordenadas de «Pedir ayuda». Si hay oxígeno o una cámara portátil de altura, que la use quien sepa.',
+            'Ask for rescue on {emergency} and give the coordinates from “Get help”. If oxygen or a portable altitude chamber is available, someone who knows how should use it.',
+            'Peça resgate pelo {emergency} e informe as coordenadas de “Pedir ajuda”. Se houver oxigênio ou uma câmara hiperbárica portátil, que use quem souber.',
           ),
           sc('Llamá al {medical}.', 'Call {medical}.', 'Ligue para o {medical}.'),
           KEEP_WARM,

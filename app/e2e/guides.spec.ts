@@ -57,7 +57,7 @@ test('guía de primeros auxilios: lo primero, evaluación paso a paso y entorno'
   await expect(node).not.toContainText('evacuación urgente');
   await page.getByRole('button', { name: 'Zona agreste' }).click();
   await expect(node).toContainText('Es una evacuación urgente');
-  await expect(page.getByRole('link', { name: 'Mi ubicación (para el rescate)' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Pedir ayuda: tu ubicación para el rescate' })).toBeVisible();
 
   // Volver deshace el último paso.
   await page.getByRole('button', { name: 'Volver' }).first().click();

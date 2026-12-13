@@ -2,7 +2,7 @@ import { CprMetronome } from './CprMetronome';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useRef, type MouseEvent } from 'react';
-import { Ban, Check, ChevronRight, LocateFixed, Mic, MicOff, SkipForward, Repeat, RotateCcw, Undo2, Volume2, VolumeX, X } from 'lucide-react';
+import { Ban, Check, ChevronRight, Siren, Mic, MicOff, SkipForward, Repeat, RotateCcw, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { speak, stopSpeaking, useSpeechVoice } from '@/core/speech/speech';
 import { useSettings } from '@/core/settings/settings';
 import { useCountry } from '@/modules/emergency/currentCountry';
@@ -219,7 +219,7 @@ export function GuideTopicPage() {
             ))}
             {env === 'wild' && (
               <Link className="btn guide-location" to="/first-aid/location">
-                <LocateFixed size={20} aria-hidden /> {t('guides.myLocation')}
+                <Siren size={20} aria-hidden /> {t('guides.myLocation')}
               </Link>
             )}
           </div>

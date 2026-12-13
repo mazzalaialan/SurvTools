@@ -67,7 +67,7 @@
     "first": {"title": "Primeros pasos", "hint": "Para empezar a usar VikArg, probá estas cuatro cosas. La tarjeta desaparece sola cuando guardes un lugar o un recorrido.", "compass": "Probá la brújula", "waypoint": "Guardá un lugar (por ejemplo tu casa o un refugio)", "record": "Grabá un recorrido o importá uno", "medical": "Cargá tu ficha médica (la ven los socorristas y sirve para las calorías)", "dismiss": "No mostrar más"},
     "quick": {
       "title": "Accesos rápidos",
-      "emergency": "Emergencia",
+      "emergency": "Pedir ayuda",
       "record": "Grabar recorrido",
       "goTo": "Ir a un punto",
       "nearby": "Servicios cercanos"
@@ -109,7 +109,7 @@
     "documents": { "title": "Documentos", "desc": "Copias de documentos personales" },
     "recommendations": { "title": "Recomendaciones", "desc": "Calculadora para tu grupo familiar" },
     "contacts": { "title": "Contactos de emergencia", "desc": "Números nacionales, tus contactos y los más cercanos" },
-    "myLocation": { "title": "Mi ubicación", "desc": "Dirección, ruta y kilómetro, coordenadas y ecorregión para dar a los socorristas" },
+    "myLocation": { "title": "Pedir ayuda", "desc": "Llamar y pasar tu ubicación a los socorristas: dirección, ruta y kilómetro, coordenadas y ecorregión" },
     "radio": { "title": "Radio", "desc": "Radio Nacional más cercana y frecuencias de socorro" },
     "kits": { "title": "Botiquines", "desc": "Trauma, sangrado, anafilaxia: contenido y vencimientos" },
     "medical": { "title": "Ficha médica", "desc": "Grupo sanguíneo, alergias y medicación de cada persona" },
@@ -2747,7 +2747,7 @@
     "dontSpoken": "No hacer:",
     "step": "Paso {{n}}",
     "quick": "Lo más urgente",
-    "myLocation": "Mi ubicación (para el rescate)",
+    "myLocation": "Pedir ayuda: tu ubicación para el rescate",
     "ptPending": "Traducción al portugués pendiente de revisión por una persona.",
     "disclaimer": "Guía basada en las recomendaciones de primeros auxilios del Consejo Europeo de Resucitación, la Cruz Roja y el Ministerio de Salud. No reemplaza un curso: hacé uno de RCP y primeros auxilios. Ante la duda, llamá al {{medical}}. Serpientes y antiveneno de cada país: guía de ofidismo del Ministerio de Salud (Argentina), MSP (Uruguay), Ministério da Saúde (Brasil), MINSA (Perú) y OPS.",
     "env": {
@@ -2789,7 +2789,7 @@
   },
   "share": {
     "quickBefore": "¿Solo querés mandar dónde estás o tu plan de salida? Usá",
-    "quickLink": "Mi ubicación",
+    "quickLink": "Pedir ayuda",
     "quickAfter": "(SMS, WhatsApp o compartir) o el plan de una salida en Entrenamiento. Esta pantalla arma un archivo cifrado con contraseña para pasar tus datos a otro dispositivo.",
     "title": "Compartir con un familiar",
     "link": "Compartir con un familiar",

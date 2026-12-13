@@ -40,7 +40,7 @@ export interface Option {
 export interface GuideNode {
   title: LG;
   steps: Step[];
-  /** Botones para llamar (en zona agreste se suma "Mi ubicación" para dar las coordenadas). */
+  /** Botones para llamar (en zona agreste se suma «Pedir ayuda» (Mi ubicación) para dar las coordenadas). */
   calls?: CallKey[];
   /** Herramienta que se muestra después de los pasos (hoy: el metrónomo de compresiones de la RCP). */
   tool?: 'cprMetronome';

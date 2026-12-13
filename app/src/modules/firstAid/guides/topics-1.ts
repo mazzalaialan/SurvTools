@@ -215,9 +215,9 @@ export const TOPICS_1: Topic[] = [
             'Ligue para o {emergency} e peça resgate (Polícia ou resgate em montanha).',
           ),
           s(
-            'Pasá tu ubicación: las coordenadas del botón «Mi ubicación».',
-            'Give your location: the coordinates from the “My location” button.',
-            'Informe sua localização: as coordenadas do botão “Minha localização”.',
+            'Pasá tu ubicación: las coordenadas del botón «Pedir ayuda».',
+            'Give your location: the coordinates from the “Get help” button.',
+            'Informe sua localização: as coordenadas do botão “Pedir ajuda”.',
           ),
           s('Sin señal: probá desde un punto alto o mandá un SMS.', 'No signal: try from higher ground or send an SMS.', 'Sem sinal: tente de um ponto alto ou mande um SMS.'),
           s(
