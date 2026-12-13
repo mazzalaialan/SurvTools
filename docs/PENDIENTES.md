@@ -48,7 +48,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
-9. **Datos sueltos:** vigencia oficial de la caza de Mendoza (Res. 1307/2019) y Formosa (Disp. 28/2012), sin confirmar; decretos 558 y 559 y Res. 017 de Mendoza (los cita la Ord. 5/2026 de Tupungato) sin ubicar; fotos de fruto de 36 comestibles sin candidata que sirva.
+9. **Datos sueltos:** caza de Formosa (Disp. 28/2012) sin norma nueva ni confirmación (falta el pedido al organismo, `fauna/faltantes-2026-11-29/pedidos.md` §4); fotos de fruto: 29 especies con candidatas nuevas para que elija el dueño (`~/vikarg-fishing-work/plantas/frutos-2026-12-13/revision-frutos.html`); umbrales de Granja: decidir pavo (32 o 29 °C) y pato (aviso genérico de aves) con `granja/umbrales-2026-12-13.md`.
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
