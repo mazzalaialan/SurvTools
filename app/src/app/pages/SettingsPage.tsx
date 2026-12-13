@@ -1088,11 +1088,10 @@ function CardOrderField() {
   return (
     <div className="stack" style={{ gap: 'var(--sp-2)' }} data-testid="card-order">
       <p className="hint" style={{ margin: 0 }}>{t('settings.cardOrderHint')}</p>
-      {hasCustomOrder() && (
-        <button className="btn" type="button" onClick={resetModuleOrder} data-testid="card-order-reset">
-          {t('settings.cardOrderReset')}
-        </button>
-      )}
+      {/* Siempre visible (si no, no se sabía que existía); desactivado mientras no haya un orden propio. */}
+      <button className="btn" type="button" onClick={resetModuleOrder} disabled={!hasCustomOrder()} data-testid="card-order-reset">
+        {t('settings.cardOrderReset')}
+      </button>
     </div>
   );
 }
