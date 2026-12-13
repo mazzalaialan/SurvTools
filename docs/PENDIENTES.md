@@ -4,7 +4,7 @@
 
 ## RELEVO (2026-12-11, 0.168.0)
 
-- **Punto 9 (2026-12-13, sin publicar):** pavo con aviso de calor desde 32 °C (UMN); el resto de la Granja sigue sin umbral con fuente (`8fc25500`). Caza de Mendoza ajustada a la Res. 1307/2019 y al Decreto 1890/05 (`0fc314a5`). Tucumán vuelve a tener departamentos (`2ce22947`). **Fotos de frutos, esperando al dueño:** `~/vikarg-fishing-work/plantas/faltantes-2026-11-29/revision-frutos.html` (56 plantas); con la elección: bajar, confirmar la licencia y sumarlas como `part: fruit`.
+- **Punto 9 (2026-12-13, sin publicar):** pavo con aviso de calor desde 32 °C (UMN); el resto de la Granja sigue sin umbral con fuente (`8fc25500`). Caza de Mendoza ajustada a la Res. 1307/2019 y al Decreto 1890/05 (`0fc314a5`). Tucumán vuelve a tener departamentos (`2ce22947`). Fotos de fruto de 20 comestibles elegidas por el dueño (licencia confirmada por API; berro, hinojo y cerraja muestran más flor que fruto); 36 sin candidata que sirva. Falta la e2e del lote.
 - **Huerta, plagas: punto 6 cerrado (2026-12-12, sin publicar):** gorgojo de la oca con época y manejo (tesis UMSA 2015) y cultivos sueltos con fuente; quedan «sin confirmar» minador (perejil), oruga cortadora (achicoria, radicheta, cañihua) y vaquitas (berenjena, remolacha). Detalle en el histórico.
 - **Última publicada: 0.169.1** (2026-12-12): arreglo de la APK, que no abría en Android 13 o más viejo desde la 0.154.0 (`1fe4e4f6`, Health Connect en una clase aparte; probado en un Redmi Note 7 con Android 10 y el reloj en el Motorola), y la prueba celular a celular con permisos ya dados (`e7e5da92`). La 0.169.0 trajo la propagación de HF. Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en).
 - **Servidor desplegado el 2026-12-11** (`5735aaf7` y después `bc9b8edc`, sin versión nueva): «Avisos recibidos», avisos cifrados y HF. e2e 235/238 (`maps.spec.ts:1092`, barrios de Chile, intermitente: falla 1 de cada 2). La APK de prueba está instalada en el Motorola; la release lleva la APK vieja hasta la próxima versión.
@@ -47,7 +47,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
-9. **Datos sueltos:** vigencia oficial de la caza de Mendoza (Res. 1307/2019) y Formosa (Disp. 28/2012), sin confirmar; decretos 558 y 559 y Res. 017 de Mendoza (los cita la Ord. 5/2026 de Tupungato) sin ubicar; fotos de frutos comestibles.
+9. **Datos sueltos:** vigencia oficial de la caza de Mendoza (Res. 1307/2019) y Formosa (Disp. 28/2012), sin confirmar; decretos 558 y 559 y Res. 017 de Mendoza (los cita la Ord. 5/2026 de Tupungato) sin ubicar; fotos de fruto de 36 comestibles sin candidata que sirva.
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
