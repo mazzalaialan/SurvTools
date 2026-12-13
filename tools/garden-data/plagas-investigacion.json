@@ -561,6 +561,90 @@
    "url": "https://diariodecuyo.com.ar/suplementos/Trampa-casera-20190705-0139.html",
    "licencia": "sin declarar (se usa solo el dato y se cita)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "umsa-escalante-2015",
+   "nombre": "Universidad Mayor de San Andrés (La Paz), Facultad de Agronomía. Escalante Cruz, V. «Diagnóstico de insectos plaga en el cultivo de la oca (Oxalis tuberosa Mol.) en el altiplano norte, provincia Camacho, La Paz». Tesis de grado, 2015 (T-2108)",
+   "url": "http://repositorio.umsa.bo/handle/123456789/5879",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (leída completa desde la copia de Wayback Machine del 2018-07-15; el repositorio no responde desde el servidor)"
+  },
+  {
+   "id": "mapa-gip-hoja-2017",
+   "nombre": "MAPAMA (España). «Guía de gestión integrada de plagas: hortícolas de hoja (espinaca, lechuga, acelga, escarola y borraja)», Madrid, 2017, NIPO 013-17-081-9",
+   "url": "https://www.mapa.gob.es/dam/mapa/contenido/agricultura/temas/medios-de-produccion/productos-fitosanitarios/uso-sostenible-de-productos-fitosanitarios/guias-de-gestion-integrada-de-plagas/guiagiphorticolashojaweb.pdf",
+   "licencia": "© Ministerio, aviso genérico (se trata como CC BY)",
+   "consulta": "2026-12-12 (fichas de Agrotis y de Peronospora farinosa)"
+  },
+  {
+   "id": "mapa-gip-brassicas-2016",
+   "nombre": "MAPAMA (España). «Guía de gestión integrada de plagas: brásicas (brécol, coliflor, col de Bruselas, repollo, col china, berza, colirrábano, grelo y romanesco)», Madrid, 2016",
+   "url": "https://www.mapa.gob.es/dam/mapa/contenido/agricultura/temas/medios-de-produccion/productos-fitosanitarios/uso-sostenible-de-productos-fitosanitarios/guias-de-gestion-integrada-de-plagas/guiagipbrassicasweb.pdf",
+   "licencia": "© Ministerio, aviso genérico (se trata como CC BY)",
+   "consulta": "2026-12-12 (fichas de gusanos grises, mosca de la col y pulguilla)"
+  },
+  {
+   "id": "mapa-gip-liliaceas-2017",
+   "nombre": "MAPAMA (España). «Guía de gestión integrada de plagas: liliáceas (ajo, cebolla y puerro)», Madrid, 2017",
+   "url": "https://www.mapa.gob.es/dam/mapa/contenido/agricultura/temas/medios-de-produccion/productos-fitosanitarios/uso-sostenible-de-productos-fitosanitarios/guias-de-gestion-integrada-de-plagas/guiagip-liliaceasprotegida.pdf",
+   "licencia": "© Ministerio, aviso genérico (se trata como CC BY)",
+   "consulta": "2026-12-12 (fichas de Hylemia antigua y Peronospora destructor)"
+  },
+  {
+   "id": "umass-black-cutworm",
+   "nombre": "UMass Amherst, Center for Agriculture, Food and the Environment. «Black Cutworm» (ficha de plagas de hortalizas; lista de cultivos afectados; última actualización 2013-01-14)",
+   "url": "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/black-cutworm",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (Cloudflare: leída con navegador automatizado)"
+  },
+  {
+   "id": "umass-brassica-flea-beetles",
+   "nombre": "UMass Amherst CAFE. «Brassica Flea Beetles» (última actualización 2024-05-26)",
+   "url": "https://www.umass.edu/agriculture-food-environment/vegetable/fact-sheets/brassica-flea-beetles",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12 (Cloudflare: navegador automatizado)"
+  },
+  {
+   "id": "umn-flea-beetles",
+   "nombre": "University of Minnesota Extension. «Flea beetles» (revisada en 2022)",
+   "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/flea-beetles",
+   "licencia": "© Regents of the University of Minnesota, aviso genérico (se trata como CC BY)",
+   "consulta": "2026-12-12 (navegador automatizado)"
+  },
+  {
+   "id": "ufl-black-cutworm",
+   "nombre": "UF/IFAS Entomology. «Black Cutworm, Agrotis ipsilon», Vegetable Arthropod Pest Photographs CD-ROM III (2005)",
+   "url": "https://entnemdept.ufl.edu/projex/gallery/dl/Vegetable_Pests_III/text/black_cutworm.htm",
+   "licencia": "© 2005 University of Florida, aviso genérico (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "vt-ento-cabbage-seedcorn-maggot",
+   "nombre": "Virginia Cooperative Extension 444-231. «Cabbage and Seedcorn Maggot» (revisada por T. Dellinger, 2022-03-18)",
+   "url": "https://pubs.ext.vt.edu/444/444-231.html",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "uc-ipm-onion-downy-mildew",
+   "nombre": "UC IPM. «Downy Mildew» en Onion and Garlic Pest Management Guidelines (texto de 02/2019)",
+   "url": "https://ipm.ucanr.edu/agriculture/onion-and-garlic/downy-mildew/",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "pnw-spinach-downy-mildew",
+   "nombre": "Pacific Northwest Plant Disease Management Handbook (OSU, WSU, UI). «Spinach (Spinacia oleracea) - Downy Mildew» (revisión de marzo 2026)",
+   "url": "https://pnwhandbooks.org/plantdisease/host-disease/spinach-spinacia-oleracea-downy-mildew",
+   "licencia": "© Oregon State University, aviso genérico (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "wsu-eb1641",
+   "nombre": "Washington State University Extension EB1641. «Protecting Strawberries from Birds» (rev. marzo 1992, reimpresa 1996)",
+   "url": "https://wpcdn.web.wsu.edu/wp-extension/uploads/sites/2056/2023/05/Protecting-Strawberries-from-Birds.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
   }
  ],
  "plagas": {
@@ -955,7 +1039,12 @@
     "fao-guia-campo-andinos-2007",
     "proinpa-oca-plagas-2003",
     "sinavimo-fichas-plagas",
-    "inia-chile-gusanos-cortadores-2021"
+    "inia-chile-gusanos-cortadores-2021",
+    "umass-black-cutworm",
+    "ufl-black-cutworm",
+    "mapa-gip-brassicas-2016",
+    "mapa-gip-hoja-2017",
+    "umsa-escalante-2015"
    ],
    "confianza": "media",
    "sin_fuente": [
@@ -969,7 +1058,11 @@
     "repollo",
     "zanahoria",
     "acelga",
-    "apio"
+    "apio",
+    "brocoli",
+    "coliflor",
+    "escarola",
+    "quinua"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1477,16 +1570,18 @@
     "senasa-unju-papa-andina-2008",
     "fao-guia-campo-andinos-2007",
     "proinpa-oca-plagas-2003",
-    "luz-canihua-2022"
+    "luz-canihua-2022",
+    "umn-flea-beetles",
+    "umass-brassica-flea-beetles"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "berenjena",
     "oca",
-    "canihua"
+    "canihua",
+    "rabanito",
+    "rucula"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1748,16 +1843,18 @@
     "unrn-zoologia-agricola",
     "inta-concordia-plagas-2014",
     "sinavimo-fichas-plagas",
-    "eppo-gd-hospedantes"
+    "eppo-gd-hospedantes",
+    "vt-ento-cabbage-seedcorn-maggot",
+    "mapa-gip-brassicas-2016",
+    "mapa-gip-liliaceas-2017"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "cebolla",
     "puerro",
-    "verdeo"
+    "verdeo",
+    "rabanito"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó."
   },
@@ -1954,12 +2051,14 @@
     "luz-canihua-2022",
     "fao-guia-campo-andinos-2007",
     "sinavimo-fichas-plagas",
-    "ronco-2008-albahaca"
+    "ronco-2008-albahaca",
+    "mapa-gip-hoja-2017",
+    "pnw-spinach-downy-mildew",
+    "uc-ipm-onion-downy-mildew",
+    "mapa-gip-liliaceas-2017"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "berenjena",
     "brocoli",
@@ -1977,7 +2076,9 @@
     "canihua",
     "albahaca",
     "ajo",
-    "acelga"
+    "acelga",
+    "espinaca",
+    "puerro"
    ],
    "senasa_nota": "La especie no figura en el listado de plagas reglamentadas de SENASA 2017 (leído). Otras especies del mismo género sí pueden figurar. Verificar si el listado se actualizó. Espinaca: el SINAVIMO da Peronospora farinosa f. sp. spinaciae como ausente en Argentina; una nota de Diario de Cuyo (2021) la da como la principal enfermedad de la espinaca en San Juan y Mendoza. Queda sin confirmar (decisión del dueño, 2026-12-12)."
   },
@@ -2525,18 +2626,18 @@
     "inta-poscosecha-roedores",
     "mgap-cotorra",
     "impo-decreto-343-2002",
-    "taya-maiz-aves-2019"
+    "taya-maiz-aves-2019",
+    "wsu-eb1641"
    ],
-   "confianza": "media",
-   "sin_fuente": [
-    "cultivos"
-   ],
+   "confianza": "alta",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "quinua",
     "cebada",
     "choclo",
     "canihua",
-    "maiz-amilaceo"
+    "maiz-amilaceo",
+    "frutilla"
    ],
    "senasa_nota": "Cotorra: plaga por Decreto 13441/47 y Disposición 116/64 (según Canavelli 2012; vigencia no verificada); Santa Fe obliga a controlarla en los nidos. Uruguay: Decreto 343/002. La app no recomienda el método de esas campañas (grasa tóxica en el nido)."
   },
@@ -2599,7 +2700,8 @@
    "senasa": false,
    "fuentes": [
     "proinpa-oca-plagas-2003",
-    "proinpa-oca-limitantes-2003"
+    "proinpa-oca-limitantes-2003",
+    "umsa-escalante-2015"
    ],
    "confianza": "media",
    "sin_fuente": [],
@@ -2613,19 +2715,21 @@
     "es": "Gorgojo de la oca",
     "en": "Oca weevil"
    },
-   "cientifico": "Microtrypes sp. (y Aristidius en La Paz, sin confirmar)",
+   "cientifico": "Microtrypes sp. y Aristidius tuberculatus (La Paz)",
    "tipo": "insecto",
    "reconocer": "Larvas dentro de los tubérculos de oca. No es el gorgojo de los Andes de la papa: ese no ataca la oca.",
-   "cuando": "Los adultos aparecen con las primeras lluvias.",
+   "cuando": "Una generación por año. Los adultos, que andan de noche, aparecen en el cultivo desde diciembre (altiplano de La Paz) y abundan en el botón floral y la tuberización; huevos y larvas están en el campo de octubre a junio. De mayo a octubre pasan el invierno en el suelo o dentro de los tubérculos.",
    "cultivos": [
     "oca"
    ],
    "prevencion": [
-    "No dejar tubérculos ni plantas guachas en el campo",
-    "Rotar cultivos"
+    "Cosechar apenas la planta madura, sin esperar que se sequen los tallos: la cosecha tardía aumenta el daño",
+    "Sacar del campo los tubérculos que quedan, los restos de cosecha y las plantas de oca guachas",
+    "No guardar tubérculos dañados"
    ],
    "control": [
-    "Revisar los tubérculos al cosechar y descartar los atacados"
+    "Antes de guardarla, tender la oca al sol unas horas (mejor sobre plástico negro): las larvas salen del tubérculo y se juntan",
+    "Elegir los tubérculos sanos para el almacén"
    ],
    "remedios": [
     "barreras-y-cultura"
@@ -2633,18 +2737,15 @@
    "senasa": false,
    "fuentes": [
     "cip-ulluco-plagas-2004",
-    "rce-bravo-2021"
+    "rce-bravo-2021",
+    "umsa-escalante-2015"
    ],
-   "confianza": "baja",
-   "sin_fuente": [
-    "cuando",
-    "prevencion",
-    "control"
-   ],
+   "confianza": "media",
+   "sin_fuente": [],
    "cultivos_con_fuente": [
     "oca"
    ],
-   "senasa_nota": "Solo mencionado por el CIP y Bravo-Portocarrero 2021; el manejo se tomó por analogía con el gorgojo del ulluco."
+   "senasa_nota": "Época y manejo según una tesis de la UMSA (La Paz, 2015), que cita informes del CIP; no hay control casero validado."
   },
   "nematodo-oca": {
    "nombre": {

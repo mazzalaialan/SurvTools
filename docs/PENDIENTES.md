@@ -4,6 +4,7 @@
 
 ## RELEVO (2026-12-11, 0.168.0)
 
+- **Huerta, plagas: punto 6 cerrado (2026-12-12, sin publicar):** gorgojo de la oca con época y manejo (tesis UMSA 2015) y cultivos sueltos con fuente; quedan «sin confirmar» minador (perejil), oruga cortadora (achicoria, radicheta, cañihua) y vaquitas (berenjena, remolacha). Detalle en el histórico.
 - **Huerta, plagas 3ª vuelta (2026-12-12, sin publicar):** de 36 a 12 plagas con huecos (insectos, enfermedades, mildiu, chinche = Acanonicus hahni, aves y roedores, oca y cañihua con 4 plagas nuevas, épocas); polilla de la papa completa; correcciones de oídio, Fusarium, podredumbre blanca, damping-off y tizón tardío; langosta por Res. SENASA 949/2026.
 
 - **Última publicada: 0.169.1** (2026-12-12): arreglo de la APK, que no abría en Android 13 o más viejo desde la 0.154.0 (`1fe4e4f6`, Health Connect en una clase aparte; probado en un Redmi Note 7 con Android 10 y el reloj en el Motorola), y la prueba celular a celular con permisos ya dados (`e7e5da92`). La 0.169.0 trajo la propagación de HF. Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en).
@@ -43,7 +44,6 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 2. **Alertas biológicas:** el **18/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT).
 14. **Lo decidís vos o un tercero:** mandar los correos de permiso de datos, probar alguna vez la copia paga (`VITE_COMMERCIAL=1`), consultar al abogado y escribir en español el texto de las versiones en GitHub. «Riesgos que decidir».
 5. **Pedidos de datos de geología:** mandar los borradores de Uruguay, Perú, Brasil y Chile (`~/vikarg-fishing-work/geologia/pedidos.md`, nada enviado).
-6. **Huerta:** plagas con huecos: 8, todos cultivos sueltos sin fuente (marcados «sin confirmar», decisión del dueño) más el gorgojo de la oca (época y manejo). «Huerta: plagas, 3ª vuelta».
 7. **Refugios y Anclajes en nieve:** que un guía argentino revise los números marcados «sin confirmar».
 
 **Trabajo por hacer en el código o los datos:**
