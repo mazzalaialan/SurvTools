@@ -194,9 +194,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. planta bianual, escalonada: ocupa el cantero todo el año"
    },
    "fraccion_comestible": {
     "valor": 0.92,
@@ -238,9 +238,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 110+90+10=210 d; otoño llega a octubre"
    },
    "fraccion_comestible": {
     "valor": 0.82,
@@ -287,9 +287,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. un ciclo de ~8-9 meses"
    },
    "fraccion_comestible": {
     "valor": 0.87,
@@ -345,9 +345,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. anual de calor, 100+120 d"
    },
    "fraccion_comestible": {
     "valor": 0.64,
@@ -391,9 +391,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 120+90+10"
    },
    "fraccion_comestible": {
     "valor": 0.89,
@@ -439,9 +439,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 150+45+10"
    },
    "fraccion_comestible": {
     "valor": 0.38,
@@ -487,9 +487,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. un ciclo de verano"
    },
    "fraccion_comestible": {
     "valor": 0.72,
@@ -545,9 +545,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. helada limita"
    },
    "fraccion_comestible": {
     "valor": 0.81,
@@ -593,9 +593,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. INTA da una cosecha nov-ene; con trasplante de abril y otro de noviembre serían 2 pero el segundo cae en calor (dato sin fuente): 1"
    },
    "fraccion_comestible": {
     "valor": 0.61,
@@ -641,9 +641,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. ídem"
    },
    "fraccion_comestible": {
     "valor": 0.39,
@@ -689,9 +689,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. ciclo de 8-9 meses"
    },
    "fraccion_comestible": {
     "valor": 0.9,
@@ -747,9 +747,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 90+90+10=190 d; podría 2 de feb-ago y ago-feb (límite)"
    },
    "fraccion_comestible": {
     "valor": 0.96,
@@ -791,11 +791,11 @@
     "nota": "INTA (vainas verdes)."
    },
    "ciclos_por_anio": {
-    "valor": 1,
+    "valor": 2,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. siembra sep → cosecha dic; siembra ene-feb → abr (antes de helada); 90+60+10=160 d x2 en 180 d de ventana. Confianza media-baja"
    },
    "fraccion_comestible": {
     "valor": 0.88,
@@ -842,9 +842,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 130+30+10=170; el 2º ciclo choca con la helada"
    },
    "fraccion_comestible": {
     "valor": 0.36,
@@ -888,11 +888,11 @@
     "nota": "INTA San Pedro, invernadero con 3 cortes (solo leído el resumen): a cielo abierto rinde menos."
    },
    "ciclos_por_anio": {
-    "valor": 1,
+    "valor": 2,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 60+45+10=115 d: uno otoño, uno primavera"
    },
    "fraccion_comestible": {
     "valor": 0.85,
@@ -934,11 +934,11 @@
     "nota": "INTA «lechuga y escarola»: 3 kg/m2."
    },
    "ciclos_por_anio": {
-    "valor": 1,
+    "valor": 2,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 90+45+10=145 d: otoño-invierno y primavera"
    },
    "fraccion_comestible": {
     "valor": 0.86,
@@ -985,9 +985,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. perenne"
    },
    "fraccion_comestible": {
     "valor": 0.53,
@@ -1033,9 +1033,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. un ciclo fresco; con calor espiga; 2 posible (límite)"
    },
    "fraccion_comestible": {
     "valor": 0.72,
@@ -1081,9 +1081,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. perenne de vida corta"
    },
    "fraccion_comestible": {
     "valor": 0.94,
@@ -1127,9 +1127,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.97,
@@ -1173,9 +1173,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.72,
@@ -1217,11 +1217,11 @@
     "nota": "INTA «lechuga y escarola»."
    },
    "ciclos_por_anio": {
-    "valor": 1,
+    "valor": 3,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 90+30+10=130 d; 365/130=2,8 → 3 (otoño, invierno-primavera y recambio). Confianza media-alta"
    },
    "fraccion_comestible": {
     "valor": 0.64,
@@ -1268,9 +1268,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.49,
@@ -1316,9 +1316,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. hay dos siembras (temprana y tardía) pero en un mismo cantero el 2º ciclo llega al frío; conservador"
    },
    "fraccion_comestible": {
     "valor": 0.75,
@@ -1375,9 +1375,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.97,
@@ -1423,9 +1423,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. **INTA: 2 kg/m2 «por corte»**: el rendimiento es por corte, no por ciclo El rendimiento de INTA del perejil es por corte: con 1 ciclo el planificador subestima la cosecha."
    },
    "fraccion_comestible": {
     "valor": 0.95,
@@ -1469,9 +1469,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.82,
@@ -1518,9 +1518,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 150+120+10"
    },
    "fraccion_comestible": {
     "valor": 0.44,
@@ -1564,11 +1564,11 @@
     "nota": "INTA: «2 kg por m2» (lectura ambigua de la celda; ver README)."
    },
    "ciclos_por_anio": {
-    "valor": 1,
+    "valor": 4,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 40+15+10=65 d; 270 d de ventana /65=4,1 → 4 (cuenta cruda 5, dejo 4 por invierno lento y descanso del suelo). Confianza alta"
    },
    "fraccion_comestible": {
     "valor": 0.9,
@@ -1612,9 +1612,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. cosecha de varios meses"
    },
    "fraccion_comestible": {
     "valor": 0.91,
@@ -1658,11 +1658,11 @@
     "nota": "INTA: «10 raíces por m lineal x 150 g; 2,5 kg/m2»."
    },
    "ciclos_por_anio": {
-    "valor": 1,
+    "valor": 2,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 130+60+10=200 d; sembrada en marzo sale en julio-septiembre y la de septiembre en enero: 2 es ajustado. Confianza media-baja"
    },
    "fraccion_comestible": {
     "valor": 0.67,
@@ -1708,9 +1708,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.8,
@@ -1757,11 +1757,11 @@
     "nota": "UNLP/MAPO: 0,75 a 2,8 kg/m2; atado de 250 a 400 g (UNLu) por 3 a 4 atados/m2 (INTA) da ~1,2; a campo 1,2 a 2 kg/m2 (UNLPam)."
    },
    "ciclos_por_anio": {
-    "valor": 1,
+    "valor": 2,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 80+45+10=135 d; uno otoño-invierno, uno primavera. El rendimiento (3-4 atados por m de surco) no está en kg: lo cargó otra fuente"
    },
    "fraccion_comestible": {
     "valor": 0.6,
@@ -1805,9 +1805,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.52,
@@ -1853,9 +1853,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.91,
@@ -1901,9 +1901,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 180+60+10=250 d; dos ciclos serían 12 meses seguidos"
    },
    "fraccion_comestible": {
     "valor": 0.89,
@@ -1949,9 +1949,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. "
    },
    "fraccion_comestible": {
     "valor": 0.71,
@@ -2007,9 +2007,9 @@
    "ciclos_por_anio": {
     "valor": 1,
     "fuente": [
-     "estimacion"
+     "inta-planifica"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Derivado (ninguna fuente da ciclos por año): días a cosechar, período de cosecha y fechas de siembra del cuadro INTA contra la ventana pampeana. 65+90 d; INTA sugiere sembrar cada mes pero para un mismo cantero queda 1"
    },
    "fraccion_comestible": {
     "valor": 0.95,
@@ -2057,7 +2057,7 @@
     "fuente": [
      "estimacion"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Cultivo anual de ciclo largo: 1. ciclo largo (INIA Perú)"
    },
    "fraccion_comestible": {
     "valor": 1,
@@ -2103,7 +2103,7 @@
     "fuente": [
      "estimacion"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Cultivo anual de ciclo largo: 1. ciclo largo (INIA/DESCO/PROINPA)"
    },
    "fraccion_comestible": {
     "valor": 1,
@@ -2151,7 +2151,7 @@
     "fuente": [
      "estimacion"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Cultivo anual de ciclo largo: 1. ciclo largo"
    },
    "fraccion_comestible": {
     "valor": 0.75,
@@ -2201,7 +2201,7 @@
     "fuente": [
      "estimacion"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Cultivo anual de ciclo largo: 1. ciclo largo (INIA Perú)"
    },
    "fraccion_comestible": {
     "valor": 1,
@@ -2247,7 +2247,7 @@
     "fuente": [
      "estimacion"
     ],
-    "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
+    "nota": "Cultivo anual de ciclo largo: 1. ciclo estimado en la app (sin fuente)"
    },
    "fraccion_comestible": {
     "valor": 1,
