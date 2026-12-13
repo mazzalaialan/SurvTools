@@ -2154,9 +2154,11 @@
     "nota": "Estimación; INTA indica escalonamiento (1 siembra mensual/quincenal) pero no ciclos por año."
    },
    "fraccion_comestible": {
-    "valor": null,
-    "fuente": [],
-    "nota": "Sin dato abierto de desecho; la oca se come con piel (el planificador usa 1)."
+    "valor": 0.75,
+    "fuente": [
+     "usda-sr28-refuse"
+    ],
+    "nota": "Sin dato propio de la oca: se usa el de la papa (USDA, 25 % de desecho), por ser un tubérculo parecido (decisión del dueño, 2026-12-12). Si se come con piel, rinde algo más."
    },
    "kcal_100g": {
     "valor": 58,
