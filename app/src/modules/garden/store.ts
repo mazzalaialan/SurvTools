@@ -15,8 +15,7 @@ const toMap = <T extends { id: Id }>(xs: T[]): ById<T> => new Map(xs.map((x) => 
 
 /**
  * Cuánto dura lo cosechado en casa (para el vencimiento del lote en el inventario): sin heladera si hay dato, si no en
- * la heladera de la casa. Valores de las fuentes de ~/vikarg-fishing-work/huerta/comer (conservación, 2026-12-12);
- * hinojo y oca sin dato (7).
+ * la heladera de la casa. Valores de las fuentes de ~/vikarg-fishing-work/huerta/comer (conservación, 2026-12-12).
  */
 export function keepsDays(crop: Crop): number {
   const special: Record<string, number> = {
@@ -29,6 +28,7 @@ export function keepsDays(crop: Crop): number {
     zapallo: 120,
     batata: 90,
     papa: 90,
+    oca: 30,
     zanahoria: 21,
     apio: 14,
     cilantro: 14,
@@ -40,6 +40,7 @@ export function keepsDays(crop: Crop): number {
     pimiento: 10,
     rabanito: 10,
     berenjena: 7,
+    hinojo: 7,
     verdeo: 7,
     lechuga: 7,
     melon: 7,

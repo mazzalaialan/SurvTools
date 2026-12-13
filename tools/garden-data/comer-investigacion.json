@@ -262,6 +262,62 @@
    "url": "https://mercadocentral.gob.ar/sites/default/files/docs/parametrosdeconservacion.pdf",
    "licencia": "sin declarar (se trata como CC BY)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "fao-guia-andinos-2007",
+   "nombre": "Tapia y Fries (FAO y ANPE, Lima 2007), «Guía de campo de los cultivos andinos»: almacenamiento de tubérculos (pp. 123-129), soleado de la oca (p. 138), khaya, umakhaya y cahui (pp. 138-139), glucosa +40 % con el soleado (p. 167)",
+   "url": "https://www.fao.org/4/ai185s/ai185s.pdf",
+   "licencia": "FAO: reproducción y difusión para fines educativos u otros no comerciales con crédito a la fuente (NC; se usa mientras la app sea gratuita y sin publicidad, con interruptor)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "suquilanda-andinos-2011",
+   "nombre": "Suquilanda (ed.), UNOCANC y FAO Mountain Partnership, «Producción orgánica de cultivos andinos» (manual técnico, Cotopaxi, Ecuador, PDF de enero 2011): oca fresca 15 días (chaucha) a más de 2 meses (blanca), asoleo sin número fijo, soberado, hasta 6 meses en lugares fríos y ventilados",
+   "url": "https://www.fao.org/fileadmin/user_upload/mountain_partnership/docs/produccion_organica_de_cultivos_andinos.pdf",
+   "licencia": "sin licencia declarada (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "bioagro-oca-2025",
+   "nombre": "Paredez y Velásquez-Barreto, «Sprouting and bioactive compounds of three oca (Oxalis tuberosa) varieties during postharvest storage», Bioagro 37(2): 233-244 (2025): a 19 °C y 85 % HR brotan a los 15-30 días y pierden 14-23 % del peso a los 90 días",
+   "url": "https://revistas.uclave.org/index.php/bioagro/article/download/5305/3424/5543",
+   "licencia": "sin licencia declarada en el PDF (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "umsa-oca-solar-2022",
+   "nombre": "Castañeta, Castañeta y Peñarrieta (UMSA), «Cambios fisicoquímicos por exposición a la radiación solar en tubérculos de Oxalis tuberosa, oca, cultivados en Bolivia», Revista Boliviana de Química 39(2): 44-55 (2022): asoleo óptimo 5-10 días (frescas) y 3-6 días (de mercado), 5 h por día",
+   "url": "https://www.redalyc.org/journal/4263/426372588003/426372588003.pdf",
+   "licencia": "sin licencia declarada en el PDF (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "usda-ah66-2016",
+   "nombre": "USDA ARS, Agriculture Handbook 66, «The Commercial Storage of Fruits, Vegetables, and Florist and Nursery Stocks» (rev. febrero 2016), capítulo Hinojo (Mencarelli), pp. 327-328: 2 semanas a 0 °C y 90-95 % HR (cámara comercial, no casa)",
+   "url": "https://www.ars.usda.gov/ARSUserFiles/oc/np/CommercialStorage/CommercialStorage.pdf",
+   "licencia": "obra del gobierno de EE.UU.; sin licencia declarada (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "liebherr-hinojo",
+   "nombre": "Liebherr, FreshMag «Alimentos A-Z: hinojo»: 3 días en el compartimento común, 7 en EasyFresh, 14 en BioFresh (valores de fabricante de heladeras)",
+   "url": "https://www.liebherr.com/es-es/refrigeradores-congeladores/freshmag/alimentos-a-z/hinojo-7810568",
+   "licencia": "sin licencia declarada (se trata como CC BY; es contenido comercial)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "directoalpaladar-hinojo-2022",
+   "nombre": "Directo al Paladar, «Hinojo de temporada, una verdura mediterránea saludable y deliciosa» (5 ene 2022): a temperatura ambiente, lejos del calor y en zona fresca, «un par de días»; aguanta mejor en la nevera",
+   "url": "https://www.directoalpaladar.com/ingredientes-y-alimentos/hinojo-temporada-verdura-mediterranea-saludable-deliciosa-que-como-usarlo-cocina-cinco-recetas",
+   "licencia": "sin licencia declarada para los datos (el copyright de la página no cuenta; se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "nestle-oca-2026",
+   "nombre": "Recetas Nestlé Ecuador, «Oca, un tubérculo andino realmente único» (8 jul 2026): en lugar fresco, seco y oscuro hasta dos semanas",
+   "url": "https://www.recetasnestle.com.ec/escuela-de-sabor/cocciony-tecnica/oca",
+   "licencia": "sin licencia declarada (se trata como CC BY; contenido comercial)",
+   "consulta": "2026-12-12"
   }
  ],
  "cultivos": {
@@ -1594,11 +1650,22 @@
     "como": "",
     "fuente": [],
     "casa_texto": {
-     "sin_heladera": "no enc.",
-     "heladera": "no enc.",
-     "como": "—",
-     "fuente": "no encontrado en FK, AEH, LI ni INIA UY",
-     "confianza": "—"
+     "sin_heladera": "1-3 (nota de cocina)",
+     "heladera": "3-7 en heladera común (Liebherr); 14 a 0 °C (USDA Handbook 66, cámara)",
+     "como": "Bulbo entero, sin lavar, envuelto, en el cajón de verduras",
+     "fuente": "investigacion-hinojo-oca-2026-12-12.md",
+     "confianza": "sin confirmar"
+    },
+    "casa": {
+     "min": 3,
+     "max": 14,
+     "dias": 7,
+     "base": "heladera",
+     "fuente": [
+      "liebherr-hinojo",
+      "usda-ah66-2016",
+      "directoalpaladar-hinojo-2022"
+     ]
     }
    },
    "confianza": "media",
@@ -2885,11 +2952,24 @@
     "como": "",
     "fuente": [],
     "casa_texto": {
-     "sin_heladera": "no enc. (ver «No encontrado»)",
-     "heladera": "no enc.",
-     "como": "Asolear 5-10 días (UMSA 2022, solo snippet)",
-     "fuente": "sin fuente abierta",
-     "confianza": "sin conf"
+     "sin_heladera": "15 días (oca chaucha) a más de 2 meses (blanca), hasta 6 meses en lugar frío y ventilado (Suquilanda); a 19 °C brota a los 15-30 días (Bioagro 2025)",
+     "heladera": "no encontrado",
+     "como": "Entera, sin lavar, en lugar fresco, oscuro y ventilado. Para endulzarla se asolea 5 a 10 días, unas 5 horas por día, y se entra de noche (UMSA 2022, FAO 2007). Seca como khaya o cahui dura un año o más.",
+     "fuente": "investigacion-hinojo-oca-2026-12-12.md",
+     "confianza": "media"
+    },
+    "casa": {
+     "min": 15,
+     "max": 90,
+     "dias": 30,
+     "base": "sin heladera",
+     "fuente": [
+      "suquilanda-andinos-2011",
+      "bioagro-oca-2025",
+      "nestle-oca-2026",
+      "fao-guia-andinos-2007",
+      "umsa-oca-solar-2022"
+     ]
     }
    },
    "confianza": "baja",

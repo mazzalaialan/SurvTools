@@ -30,7 +30,7 @@ const keepDefault = Number(/special\[crop\.id\] \?\? (\d+)/.exec(store)?.[1] ?? 
 const CONF = { alta: 'high', media: 'medium', baja: 'low' };
 const ACT = { sedentaria: 'low', moderada: 'mid', intensa: 'high' };
 // Fuentes de licencia no comercial (se apagan en una copia paga; CLAUDE.md, política de datos).
-const NON_COMMERCIAL = new Set(['who-2007', 'inia-opsudelar-2008', 'fao-silos-2014', 'fao-papa-2008']);
+const NON_COMMERCIAL = new Set(['who-2007', 'inia-opsudelar-2008', 'fao-silos-2014', 'fao-papa-2008', 'fao-guia-andinos-2007']);
 // La copia que leyó la investigación es de un tercero: en la app va el enlace oficial.
 const OFFICIAL_URL = { 'who-2007': 'https://iris.who.int/handle/10665/43411' };
 
