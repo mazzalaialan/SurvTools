@@ -199,6 +199,69 @@
    "url": "https://www.infoagro.com/aromaticas/perejil2.htm",
    "licencia": "«© Copyright Infoagro Systems, S.L.» genérico (se trata como CC BY con crédito; solo se usa el dato)",
    "consulta": "2026-12-12"
+  },
+  {
+   "id": "usda-foodkeeper",
+   "nombre": "USDA FSIS, FoodKeeper (datos v128, modificado 2018-09-06): días en despensa y en heladera por producto; copia de fsis.usda.gov/shared/data/EN/foodkeeper.json en Wayback (snapshot 2023)",
+   "url": "https://web.archive.org/web/2023id_/https://www.fsis.usda.gov/shared/data/EN/foodkeeper.json",
+   "licencia": "sin declarar en data.gov (obra del gobierno de EE.UU.; se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inia-opsudelar-2008",
+   "nombre": "INIA-OPS-UDELAR (Zoppolo, Faroppa, Bellenda, García, eds.), «Alimentos en la huerta. Guía para la producción y consumo saludable» (2008, Uruguay): conservación de ajo, cebolla, papa, boniato y zapallo en galpón; refrigeración «no más de 10 días»",
+   "url": "https://www.gub.uy/ministerio-educacion-cultura/sites/ministerio-educacion-cultura/files/documentos/publicaciones/alimentos-en-la-huerta.pdf",
+   "licencia": "se reservan los derechos; permite reproducir en parte o total sin venta ni fines comerciales (NC: se usa mientras la app sea gratuita y sin publicidad, con interruptor)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "mgap-lista-inteligente",
+   "nombre": "MGAP, Dirección General de la Granja (con MEF y UAM, Uruguay), «Lista Inteligente»: ficha por producto con conservación y duración en heladera o fuera de heladera (ediciones 2021-2023); ejemplo con ajo 6 meses fuera de la heladera",
+   "url": "https://www.gub.uy/ministerio-ganaderia-agricultura-pesca/sites/ministerio-ganaderia-agricultura-pesca/files/documentos/noticias/MGAP%20-%20DIGEGRA%20-%20LISTA%2021%20MAR%20%20al%2003%20ABR.pdf",
+   "licencia": "sin declarar (se trata como CC BY: citar organismo, enlace y fecha)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "inia-uy-hd111",
+   "nombre": "INIA Uruguay, Hoja de Divulgación 111: boniato INIA Rubí 63 (2020), conservación probada 6 meses sin control de temperatura",
+   "url": "https://inia.uy/sites/default/files/publications/2024-10/Hoja-de-Divulgacion-N111-Boniato-29-5.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "fao-silos-2014",
+   "nombre": "FAO (2014), Manual técnico para la construcción y el uso de los silos metálicos familiares para almacenar cereales y leguminosas de grano: humedad máx. 14 % cereales y <10 % leguminosas; un año de consumo familiar",
+   "url": "https://openknowledge.fao.org/3/i3632s/i3632s.pdf",
+   "licencia": "FAO: uso no comercial con crédito a la FAO (NC); reventa y adaptación piden permiso",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "senasa-pe-quinua",
+   "nombre": "SENASA Perú, Guía de Buenas Prácticas Agrícolas para el cultivo de quinua (2014): humedad del grano 10-11,5 %, almacén fresco y seco, T máx. 18-21 °C, HR máx. 70 %",
+   "url": "https://www.senasa.gob.pe/senasa/descargasarchivos/2014/12/GUIA-BPA-QUINUA.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "fao-proinpa-quinua-2011",
+   "nombre": "PROINPA/FAO (2011), «La quinua: cultivo milenario para contribuir a la seguridad alimentaria mundial», cap. 5 Almacenamiento (cuartos limpios, secos y ventilados; sacos sobre tarima)",
+   "url": "https://fao.org/4/aq287s/aq287s.pdf",
+   "licencia": "sin aviso de licencia en el PDF (se trata como CC BY; FAO suele ser NC: revisar si se copia texto)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "fao-papa-2008",
+   "nombre": "FAO, Año Internacional de la Papa 2008, «La papa», sección Almacenamiento: 6-8 °C, oscuro, ventilado, HR 85-90 %",
+   "url": "https://fao.org/docrep/pdf/011/i0500s/i0500s02.pdf",
+   "licencia": "no verificada en el PDF; tratar como NC (FAO)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "mercadocentral-parametros",
+   "nombre": "Corporación del Mercado Central de Buenos Aires, Gerencia de Calidad y Tecnología, «Parámetros para una adecuada conservación frío de frutas y hortalizas frescas» (grupos de compatibilidad; productos con daño por frío a 10 °C o menos)",
+   "url": "https://mercadocentral.gob.ar/sites/default/files/docs/parametrosdeconservacion.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
   }
  ],
  "cultivos": {
@@ -243,7 +306,25 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 3,
+     "max": 7,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper",
+      "inia-uy"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-20 (5 en LI; 1-4 FK «greens»; hasta 20 lavada, escurrida y en capas en recipiente cerrado, INIA UY)",
+     "como": "Lavar, escurrir muy bien, capas en recipiente cerrado",
+     "fuente": "LI ed. 04-17 abr 2023 (ficha acelga); FK 287; inia-uy p. 62",
+     "confianza": "conf2 (rango amplio: usar 5-7)"
+    }
    },
    "confianza": "alta",
    "nota": "Sin dato de conservación en la tabla UNLu; hoja fresca: pocos días."
@@ -292,7 +373,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 7,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-7 (proxy lechuga de hoja, FK 291)",
+     "como": "Como lechuga",
+     "fuente": "FK 291",
+     "confianza": "sin conf (proxy)"
+    }
    },
    "confianza": "baja",
    "nota": "Sin rendimiento propio. Conservación tomada de escarola (UNLu)."
@@ -342,15 +439,22 @@
     "fuente": [
      "unlu-postcosecha"
     ],
-    "casa_estimado": {
-     "min": 90,
-     "max": 180,
-     "como": "lugar oscuro, fresco, seco y ventilado",
+    "casa": {
+     "min": 180,
+     "max": 210,
+     "dias": 180,
+     "base": "sin heladera",
      "fuente": [
-      "estimacion",
-      "inia-uy"
-     ],
-     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+      "inia-opsudelar-2008",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "180-210 (6 meses LI; hasta 7 meses AEH). FK da 30 para ajo comprado",
+     "heladera": "dientes sueltos 3-14 (FK 285); no va a la heladera si es cabeza entera",
+     "como": "Curar (atados al sol 2-3 días, colgar en galpón hasta secar), cortar hojas 3 cm sobre el bulbo, lugar fresco, seco, ventilado y oscuro",
+     "fuente": "AEH p. 64 (ficha ajo, «¿Cómo se cosecha?»); LI ed. 04-17 abr y 21 mar-3 abr (ajo: «Fuera de heladera, 6 meses»); inia-uy p. 62; FK 285",
+     "confianza": "conf2"
     }
    },
    "confianza": "baja",
@@ -397,7 +501,23 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 1,
+     "max": 5,
+     "dias": 5,
+     "base": "sin heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "1-5 (FK 509: 5 días con tallos en agua)",
+     "heladera": "3-10 (LI 3; FK 10)",
+     "como": "Tallos en vaso con agua, no apretada",
+     "fuente": "LI ed. 21 feb-6 mar (albahaca); FK 509",
+     "confianza": "conf2 (valores distintos: 3 vs 10)"
+    }
    },
    "confianza": "media",
    "nota": "Hierba; aporte calórico/proteico irrelevante."
@@ -445,7 +565,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 7,
+     "max": 14,
+     "dias": 14,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "7-14 (FK 1-2 semanas)",
+     "como": "Envuelto, en heladera",
+     "fuente": "FK 281",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -493,7 +629,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 7,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-7 (FK 3-5; LI 7)",
+     "como": "Con vaina, bolsa perforada",
+     "fuente": "FK 273; LI ed. 14-27 nov (arveja)",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": "Si se cosecha en vaina, kg/m2 incluye vaina (fracción 0,38)."
@@ -542,15 +695,23 @@
     "fuente": [
      "unlu-postcosecha"
     ],
-    "casa_estimado": {
-     "min": 30,
-     "max": 90,
-     "como": "lugar oscuro, fresco, seco y ventilado",
+    "casa": {
+     "min": 14,
+     "max": 180,
+     "dias": 90,
+     "base": "sin heladera",
      "fuente": [
-      "estimacion",
-      "inia-uy"
-     ],
-     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+      "inia-opsudelar-2008",
+      "inia-uy-hd111",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "14-180. Con curado y 13-15 °C: «muchos meses» (AEH); INIA Rubí 63 se probó 6 meses sin control de temperatura (HD 111); FK 14-21 (comprada, sin curar)",
+     "heladera": "7 (LI boniato criollo); no recomendada (daño por frío; AEH exige ≥13 °C)",
+     "como": "Curar 6-8 días a 28-30 °C y ~90 % HR, después 13-15 °C, ~80 % HR; piso de tierra o paja; pilas ≤1,5 m; sin golpes; no junto a cebolla",
+     "fuente": "AEH p. 71 (ficha boniato, «¿Cómo se almacena?»); inia-uy-hd111 fig. 5; FK 422; LI ed. 16-29 abr; inia-uy p. 62",
+     "confianza": "conf2 (el máximo en días es solo de una variedad)"
     }
    },
    "confianza": "media",
@@ -599,7 +760,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 4,
+     "max": 7,
+     "dias": 7,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "1 (FK)",
+     "heladera": "4-7 (FK 284; LI 5)",
+     "como": "Entera, sin lavar; frío por debajo de 10 °C la daña (mercadocentral-parametros)",
+     "fuente": "FK 284; LI ed. 14-27 nov; mercadocentral-parametros p. 1",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -647,7 +825,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 5,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-5 (FK 276; LI 3)",
+     "como": "Sin lavar, bolsa perforada",
+     "fuente": "FK 276; LI ed. 15-28 nov",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": "Fracción USDA 0,61 sobre brócoli con hojas y tallo; la cabeza ya cosechada rinde más."
@@ -695,7 +890,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 5,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-5 (FK 280)",
+     "como": "Cabeza entera, bolsa perforada",
+     "fuente": "FK 280",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "media",
    "nota": "USDA incluye hojas y tallos como desecho (0,61); la cabeza cosechada limpia ~0,9 sin hojas (sin fuente)."
@@ -744,15 +955,22 @@
     "fuente": [
      "unlu-postcosecha"
     ],
-    "casa_estimado": {
-     "min": 90,
+    "casa": {
+     "min": 30,
      "max": 150,
-     "como": "lugar oscuro, fresco, seco y ventilado",
+     "dias": 120,
+     "base": "sin heladera",
      "fuente": [
-      "estimacion",
-      "inia-uy"
-     ],
-     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+      "usda-foodkeeper",
+      "inia-opsudelar-2008"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "30-150. Mínimo 30 (FK 294, comprada); «varios meses» si se cura bien (AEH); 3-5 meses de variedades de guarda (EEA La Consulta, solo snippet de buscador, PDF no abierto)",
+     "heladera": "5-60 (LI 5-7; FK 60 entera). INIA UY: mejor fuera de la heladera",
+     "como": "Curar: sol 2-3 días con hojas tapando bulbos, luego bajo techo ~1 mes hasta cuello seco y hojas crujientes; colgar en malla o trenza; no junto a papa ni boniato",
+     "fuente": "AEH p. 76 (ficha cebolla, «¿Cómo se cosecha?»); inia-uy p. 62; FK 294; LI ed. 14-27 nov",
+     "confianza": "sin conf el máximo; conf2 el cualitativo"
     }
    },
    "confianza": "alta",
@@ -799,7 +1017,24 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 7,
+     "max": 7,
+     "dias": 7,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc. (FK da 30 pero es dudoso, se descarta)",
+     "heladera": "7 (LI; FK 295: 1 semana)",
+     "como": "Atado, en recipiente cerrado",
+     "fuente": "LI ed. 15-28 nov; FK 295",
+     "confianza": "conf2"
+    }
    },
    "confianza": "baja",
    "nota": "Dato propio faltante."
@@ -847,7 +1082,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 5,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-5 (FK 273; LI 5)",
+     "como": "Bolsa perforada",
+     "fuente": "FK 273; LI ed. 28 nov-11 dic",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -896,7 +1148,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 1,
+     "max": 5,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "1-5 (FK 282: 1-2; LI 3-5)",
+     "como": "Con chala, cuanto antes",
+     "fuente": "FK 282; LI ed. 10-23 ene",
+     "confianza": "conf2"
+    }
    },
    "confianza": "baja",
    "nota": "USDA refuse 64% = chala y marlo; sobre espiga entera con chala."
@@ -942,7 +1211,23 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 7,
+     "max": 14,
+     "dias": 14,
+     "base": "sin heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "7-14 (FK 506, tallos en agua)",
+     "heladera": "14-21 (FK 506)",
+     "como": "Tallos en vaso con agua o envuelto en papel",
+     "fuente": "FK 506",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "baja",
    "nota": "Hierba; irrelevante calóricamente. Proxy perejil: 2 kg/m2."
@@ -990,7 +1275,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 7,
+     "max": 14,
+     "dias": 10,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "7-14 (proxy lechuga entera FK 290)",
+     "como": "Como lechuga",
+     "fuente": "FK 290",
+     "confianza": "sin conf (proxy)"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -1039,7 +1340,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 4,
+     "dias": 4,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-4 (FK 271)",
+     "como": "Tallos en agua, tapado",
+     "fuente": "FK 271",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "baja",
    "nota": "Perenne; sin dato de rendimiento por m2."
@@ -1087,7 +1404,25 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 7,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper",
+      "inia-opsudelar-2008"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "«pocos días» (AEH, sin cifra)",
+     "heladera": "3-7 (LI 3; FK 291)",
+     "como": "Lavar y escurrir, recipiente cerrado",
+     "fuente": "AEH p. 77 (ficha espinaca); LI ed. 28 nov-11 dic; FK 291; inia-uy p. 62",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -1133,7 +1468,23 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 2,
+     "max": 3,
+     "dias": 3,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "2-3 (FK 481)",
+     "como": "Sin lavar hasta usar, sin apretar; INIA UY: mejor en frío",
+     "fuente": "FK 481; inia-uy p. 62",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "media",
    "nota": "Fruta fresca: 2-4 días sin heladera (sin fuente)."
@@ -1179,7 +1530,23 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 3,
+     "max": 5,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-5 (FK 273, «fava»)",
+     "como": "Con vaina",
+     "fuente": "FK 273",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "media",
    "nota": "Fracción 0,97 es del grano desvainado (USDA 11088). Si el kg/m2 INTA es en vaina, la fracción baja a ~0,4 (sin fuente)."
@@ -1225,7 +1592,14 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "no enc.",
+     "como": "—",
+     "fuente": "no encontrado en FK, AEH, LI ni INIA UY",
+     "confianza": "—"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -1273,7 +1647,25 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 14,
+     "dias": 7,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper",
+      "inia-uy"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-14 (LI 3; FK 290: 7-14 entera, 291: 3-7 hoja; INIA UY: hasta 20 preparada)",
+     "como": "Lavada, escurrida, capas con papel absorbente en recipiente cerrado",
+     "fuente": "LI ed. 16-29 abr; FK 290-291; inia-uy p. 62",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": "Ciclo corto: varios por año."
@@ -1322,7 +1714,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 2,
+     "max": 7,
+     "dias": 7,
+     "base": "sin heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "2-7 (FK 496-497: 2-4 cantaloupe, 2-7 honeydew; maduración)",
+     "heladera": "3-15 (LI 5; FK 5-15 / 3-4)",
+     "como": "Entero hasta que madure; después heladera; cortado en recipiente cerrado",
+     "fuente": "FK 264, 496-497; LI ed. 14-27 nov",
+     "confianza": "conf2"
+    }
    },
    "confianza": "baja",
    "nota": "USDA cantaloupe (melón rugoso); refuse SR28 09181."
@@ -1371,15 +1779,23 @@
     "fuente": [
      "unlu-postcosecha"
     ],
-    "casa_estimado": {
-     "min": 60,
-     "max": 120,
-     "como": "lugar oscuro, fresco, seco y ventilado",
+    "casa": {
+     "min": 30,
+     "max": 150,
+     "dias": 90,
+     "base": "sin heladera",
      "fuente": [
-      "estimacion",
-      "inia-uy"
-     ],
-     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+      "inia-opsudelar-2008",
+      "fao-papa-2008",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "30-150 (AEH 2-5 meses «hasta que brotan»; FK 1-2 meses)",
+     "heladera": "7-14 (FK 1-2 semanas); no recomendada (se endulza, daño por frío bajo 10 °C)",
+     "como": "Oscuro y ventilado, 6-8 °C y 85-90 % HR ideal (FAO); sin lavar; no junto a cebolla; elevada del piso",
+     "fuente": "AEH p. 97 (ficha papa) y p. 185-186; fao-papa-2008 (Almacenamiento); FK 297; inia-uy p. 62; mercadocentral-parametros",
+     "confianza": "conf2"
     }
    },
    "confianza": "alta",
@@ -1429,7 +1845,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 4,
+     "max": 7,
+     "dias": 7,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "4-7 (FK 283: 4-6; LI 7)",
+     "como": "Entero; el frío por debajo de 10 °C lo daña",
+     "fuente": "FK 283; LI ed. 16-29 abr; mercadocentral-parametros",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -1477,7 +1910,24 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 7,
+     "max": 10,
+     "dias": 10,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "7-10 (LI 7; FK 288: 7-10)",
+     "como": "Atado en frasco con agua que cubra los tallos, hojas protegidas",
+     "fuente": "LI ed. 14-27 nov; FK 288; inia-uy p. 62",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": "Hierba."
@@ -1525,7 +1975,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 4,
+     "max": 14,
+     "dias": 10,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "4-14 (FK 296)",
+     "como": "Entero; sensible al frío fuerte",
+     "fuente": "FK 296; mercadocentral-parametros",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "media",
    "nota": "USDA pimiento verde; rojo: 26 kcal/0,99 g (170108)."
@@ -1574,7 +2040,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 7,
+     "max": 14,
+     "dias": 14,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "7-14 (FK 289)",
+     "como": "Sin lavar, envuelto",
+     "fuente": "FK 289",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "baja",
    "nota": ""
@@ -1622,7 +2104,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 10,
+     "max": 14,
+     "dias": 10,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "10-14 (FK 299)",
+     "como": "Sin hojas, recipiente cerrado",
+     "fuente": "FK 299",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "baja",
    "nota": "Ciclo 30-40 días: muchos por año; aporte nutricional bajo."
@@ -1671,7 +2169,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 3,
+     "max": 7,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-7 (proxy lechuga de hoja FK 291)",
+     "como": "Como lechuga",
+     "fuente": "FK 291",
+     "confianza": "sin conf (proxy)"
+    }
    },
    "confianza": "baja",
    "nota": "USDA «Radicchio»; conservación proxy escarola."
@@ -1719,7 +2233,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 7,
+     "max": 14,
+     "dias": 14,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "7-14 (LI 7; FK 274: 1-2 semanas)",
+     "como": "Sin hojas (se usan aparte), recipiente cerrado",
+     "fuente": "LI ed. 14-27 nov; FK 274",
+     "confianza": "conf2"
+    }
    },
    "confianza": "alta",
    "nota": "UNLu: raíces sin hojas 5-6 meses en cámara."
@@ -1767,7 +2298,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 7,
+     "max": 14,
+     "dias": 14,
+     "base": "heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "7-14 (FK 278)",
+     "como": "Entero",
+     "fuente": "FK 278",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "media",
    "nota": "Repollos tempranos 3/4 a 1,5 meses."
@@ -1816,7 +2363,24 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 3,
+     "max": 7,
+     "dias": 5,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "3-7 (LI 3-4 en 3 ediciones; otras ediciones 5-7; FK «greens» 1-4); hasta 20 si se lava y escurre bien (INIA UY)",
+     "como": "Recipiente cerrado, capas con papel",
+     "fuente": "LI ed. 16-29 abr y 04-17 abr; FK 287; inia-uy p. 62",
+     "confianza": "conf2 (valores de LI cambian entre ediciones)"
+    }
    },
    "confianza": "media",
    "nota": "Hoja fresca. Aporte irrelevante."
@@ -1864,7 +2428,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 1,
+     "max": 7,
+     "dias": 7,
+     "base": "sin heladera",
+     "fuente": [
+      "usda-foodkeeper",
+      "mgap-lista-inteligente"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "1-7 (FK 495: 1-2; LI: «fuera de heladera 7 días sin cortar»)",
+     "heladera": "3-7 (FK 3-4; LI 3 cortada)",
+     "como": "Entera fuera; cortada, tapada en heladera",
+     "fuente": "FK 495; LI ed. 10-23 ene",
+     "confianza": "conf2 (contradicen entre sí)"
+    }
    },
    "confianza": "media",
    "nota": ""
@@ -1912,7 +2493,24 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 5,
+     "max": 7,
+     "dias": 7,
+     "base": "sin heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "5-7 (LI 5; FK «hasta que madure, después 7»)",
+     "heladera": "no recomendada (FK no da plazo en heladera)",
+     "como": "Fuera de la heladera, lejos de manzana y banana",
+     "fuente": "LI ed. 10-23 ene; FK 306; inia-uy p. 62",
+     "confianza": "conf2"
+    }
    },
    "confianza": "alta",
    "nota": "Maduro rojo: 1/4-1/3 mes en cámara."
@@ -1960,7 +2558,25 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 7,
+     "max": 21,
+     "dias": 21,
+     "base": "heladera",
+     "fuente": [
+      "mgap-lista-inteligente",
+      "usda-foodkeeper",
+      "inia-opsudelar-2008"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "7-21 (LI 7; AEH «hasta 10 días» en general; FK 279: 2-3 semanas)",
+     "como": "Sin hojas, recipiente cerrado; INIA UY: mejor en frío",
+     "fuente": "LI ed. 10-23 ene y 14-27 nov; AEH p. 186; FK 279",
+     "confianza": "conf2"
+    }
    },
    "confianza": "alta",
    "nota": "UNLu: sin hojas 4-5 meses en cámara."
@@ -2009,15 +2625,22 @@
     "fuente": [
      "unlu-postcosecha"
     ],
-    "casa_estimado": {
-     "min": 90,
-     "max": 180,
-     "como": "lugar oscuro, fresco, seco y ventilado",
+    "casa": {
+     "min": 14,
+     "max": 210,
+     "dias": 120,
+     "base": "sin heladera",
      "fuente": [
-      "estimacion",
-      "inia-uy"
-     ],
-     "nota": "solo cualitativo en INIA UY; días estimados, sin fuente"
+      "inia-opsudelar-2008",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "14-210. Zapallo criollo curado: 5-7 meses (AEH); FK 14-42 (squash de invierno) o 60-90 (pumpkin); LI moranga comprada: 7",
+     "heladera": "7 (LI kabutiá y moranga, entero 7 / cortado 3); FK 30-150 (1-3 meses squash, 3-5 meses pumpkin, pero INIA UY dice fuera)",
+     "como": "Cosechar con cáscara dura y pedúnculo seco (unión «seca y dura»), curar unos días al aire libre, lugar seco, fresco y protegido de sol y ratas; apoyado con la parte clara hacia abajo; no se tocan; la calabaza dura menos que el criollo",
+     "fuente": "AEH p. 118 (ficha zapallo, «¿Cómo se cosecha?»); FK 298, 303; LI ed. 04-17 abr (moranga); inia-uy p. 62",
+     "confianza": "conf2"
     }
    },
    "confianza": "alta",
@@ -2066,7 +2689,23 @@
     "como": "almacenaje en frío con temperatura recomendada (NO es en casa)",
     "fuente": [
      "unlu-postcosecha"
-    ]
+    ],
+    "casa": {
+     "min": 1,
+     "max": 5,
+     "dias": 5,
+     "base": "sin heladera",
+     "fuente": [
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "1-5 (FK 302: 1-5)",
+     "heladera": "4-7 (LI 5; FK 4-5; 547: 7)",
+     "como": "Entero, poco tiempo; en frío largo sufre daño por frío (LI)",
+     "fuente": "LI ed. 10-23 ene y 04-17 abr; FK 302, 547",
+     "confianza": "conf2"
+    }
    },
    "confianza": "media",
    "nota": "UNLu «zapallo de verano» 3-6 meses (se refiere a zapallo, no a zapallito tierno)."
@@ -2112,7 +2751,25 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 365,
+     "max": 1095,
+     "dias": 365,
+     "base": "sin heladera",
+     "fuente": [
+      "fao-silos-2014",
+      "senasa-pe-quinua",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "ver bloque de granos",
+     "heladera": "no aplica",
+     "como": "Grano limpio, humedad 10-11,5 %, sacos nuevos sobre tarima de madera, cuarto limpio, seco y ventilado; T máx. 18-21 °C; HR máx. 70 %",
+     "fuente": "senasa-pe-quinua tabla 1.3 y 3.3; fao-proinpa-quinua-2011 cap. 5 d); FK 425",
+     "confianza": "ofi (humedad); sin conf (plazo)"
+    }
    },
    "confianza": "baja",
    "nota": "Grano seco; sin lavar saponina. Conservación: meses a años en seco (sin fuente)."
@@ -2160,7 +2817,24 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 365,
+     "max": 1095,
+     "dias": 365,
+     "base": "sin heladera",
+     "fuente": [
+      "fao-silos-2014",
+      "senasa-pe-quinua"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "no enc.",
+     "heladera": "no aplica",
+     "como": "Sin fuente propia; usar criterio de quinua",
+     "fuente": "sin fuente",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "baja",
    "nota": "Sin dato en USDA SR."
@@ -2209,7 +2883,14 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa_texto": {
+     "sin_heladera": "no enc. (ver «No encontrado»)",
+     "heladera": "no enc.",
+     "como": "Asolear 5-10 días (UMSA 2022, solo snippet)",
+     "fuente": "sin fuente abierta",
+     "confianza": "sin conf"
+    }
    },
    "confianza": "baja",
    "nota": "No está en USDA SR. Buscar tabla peruana CENAN o INCAP."
@@ -2256,7 +2937,23 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 365,
+     "max": 730,
+     "dias": 365,
+     "base": "sin heladera",
+     "fuente": [
+      "fao-silos-2014"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "ver granos",
+     "heladera": "no aplica",
+     "como": "Desgranado y seco ≤14 %",
+     "fuente": "fao-silos-2014 7.3",
+     "confianza": "ofi (humedad)"
+    }
    },
    "confianza": "baja",
    "nota": "Proxy: USDA «Corn grain, yellow» (170288); el amiláceo andino difiere algo."
@@ -2302,7 +2999,24 @@
     "min": null,
     "max": null,
     "como": "",
-    "fuente": []
+    "fuente": [],
+    "casa": {
+     "min": 180,
+     "max": 365,
+     "dias": 180,
+     "base": "sin heladera",
+     "fuente": [
+      "fao-silos-2014",
+      "usda-foodkeeper"
+     ]
+    },
+    "casa_texto": {
+     "sin_heladera": "ver granos",
+     "heladera": "no aplica",
+     "como": "Seca ≤14 %",
+     "fuente": "fao-silos-2014 7.3; FK 577",
+     "confianza": "ofi (humedad)"
+    }
    },
    "confianza": "baja",
    "nota": "USDA «Barley, hulled»; pearled 352/9,91 (170284)."

@@ -13,27 +13,54 @@ import { addDays } from './logic';
 type ById<T> = Map<Id, T>;
 const toMap = <T extends { id: Id }>(xs: T[]): ById<T> => new Map(xs.map((x) => [x.id, x]));
 
-/** Cuánto dura lo cosechado sin conservar (para el vencimiento del lote en el inventario). */
+/**
+ * Cuánto dura lo cosechado en casa (para el vencimiento del lote en el inventario): sin heladera si hay dato, si no en
+ * la heladera de la casa. Valores de las fuentes de ~/vikarg-fishing-work/huerta/comer (conservación, 2026-12-12);
+ * hinojo y oca sin dato (7).
+ */
 export function keepsDays(crop: Crop): number {
   const special: Record<string, number> = {
+    quinua: 365,
+    canihua: 365,
+    'maiz-amilaceo': 365,
     ajo: 180,
+    cebada: 180,
     cebolla: 120,
     zapallo: 120,
-    papa: 90,
     batata: 90,
-    zanahoria: 30,
-    remolacha: 30,
-    repollo: 30,
-    melon: 14,
-    sandia: 14,
-    tomate: 10,
-    pepino: 10,
+    papa: 90,
+    zanahoria: 21,
+    apio: 14,
+    cilantro: 14,
+    puerro: 14,
+    remolacha: 14,
+    repollo: 14,
+    escarola: 10,
+    perejil: 10,
     pimiento: 10,
-    berenjena: 10,
     rabanito: 10,
-    zapallito: 10,
-    frutilla: 4,
+    berenjena: 7,
+    verdeo: 7,
+    lechuga: 7,
+    melon: 7,
+    pepino: 7,
+    sandia: 7,
+    tomate: 7,
+    acelga: 5,
+    achicoria: 5,
+    albahaca: 5,
+    arveja: 5,
+    brocoli: 5,
+    coliflor: 5,
+    chaucha: 5,
     choclo: 5,
+    espinaca: 5,
+    haba: 5,
+    radicheta: 5,
+    rucula: 5,
+    zapallito: 5,
+    esparrago: 4,
+    frutilla: 3,
   };
   return special[crop.id] ?? 7;
 }

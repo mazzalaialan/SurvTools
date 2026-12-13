@@ -24,13 +24,13 @@ const d = JSON.parse(readFileSync(src, 'utf8'));
 
 // Días que se guarda en casa, del mismo lugar que usa el inventario.
 const store = readFileSync(join(root, 'app/src/modules/garden/store.ts'), 'utf8');
-const special = Object.fromEntries([...store.matchAll(/^\s{4}([a-z-]+): (\d+),$/gm)].map((m) => [m[1], Number(m[2])]));
+const special = Object.fromEntries([...store.matchAll(/^\s{4}'?([a-z-]+)'?: (\d+),$/gm)].map((m) => [m[1], Number(m[2])]));
 const keepDefault = Number(/special\[crop\.id\] \?\? (\d+)/.exec(store)?.[1] ?? 7);
 
 const CONF = { alta: 'high', media: 'medium', baja: 'low' };
 const ACT = { sedentaria: 'low', moderada: 'mid', intensa: 'high' };
 // Fuentes de licencia no comercial (se apagan en una copia paga; CLAUDE.md, política de datos).
-const NON_COMMERCIAL = new Set(['who-2007']);
+const NON_COMMERCIAL = new Set(['who-2007', 'inia-opsudelar-2008', 'fao-silos-2014', 'fao-papa-2008']);
 // La copia que leyó la investigación es de un tercero: en la app va el enlace oficial.
 const OFFICIAL_URL = { 'who-2007': 'https://iris.who.int/handle/10665/43411' };
 
@@ -40,7 +40,7 @@ const sources = d.fuentes
     id: f.id,
     name: f.nombre,
     url: OFFICIAL_URL[f.id] ?? f.url.split(' ')[0],
-    license: NON_COMMERCIAL.has(f.id) ? 'CC BY-NC-SA 3.0 IGO' : f.licencia,
+    license: f.id === 'who-2007' ? 'CC BY-NC-SA 3.0 IGO' : f.licencia,
     date: f.consulta,
     ...(NON_COMMERCIAL.has(f.id) ? { nc: true } : {}),
   }));
@@ -55,7 +55,7 @@ for (const [id, c] of Object.entries(d.cultivos)) {
     skipped.push(id);
     continue;
   }
-  const home = c.conserva_dias?.casa_estimado;
+  const home = c.conserva_dias?.casa ?? c.conserva_dias?.casa_estimado;
   const k = special[id] ?? keepDefault;
   crops[id] = {
     yield: { min: y.min, max: y.max, typ: y.tipico },
@@ -65,7 +65,7 @@ for (const [id, c] of Object.entries(d.cultivos)) {
     protein: c.proteina_100g?.valor ?? 0,
     keeps: home ? { min: home.min, max: home.max } : { min: k, max: k },
     confidence: CONF[c.confianza] ?? 'low',
-    src: ids(y.fuente ?? [], c.kcal_100g.fuente ?? [], c.fraccion_comestible?.fuente ?? []),
+    src: ids(y.fuente ?? [], c.kcal_100g.fuente ?? [], c.fraccion_comestible?.fuente ?? [], home?.fuente ?? []),
   };
 }
 
