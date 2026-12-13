@@ -124,9 +124,9 @@ export function WeatherMapPage() {
   const gibsFires = layers.fires && (!serverUrl?.trim() || (fires.failed && !fires.data));
   const firesShown = useMemo(() => (layers.fires && fires.data ? (fireHighOnly ? onlyHigh(fires.data.cells) : fires.data.cells) : null), [layers.fires, fires.data, fireHighOnly]);
   const nav = useNavLayers({ rivers: layers.rivers, tides: layers.tides, waves: layers.waves && sourceEnabled('open-meteo') }, serverUrl, online, base);
-  // Alertas biológicas: con su capa o con Ríos o Mareas, cada subcapa por separado. Cianobacterias: los puntos amarillos, naranjas o
+  // Alertas biológicas: solo con su capa (no con Ríos ni Mareas), cada subcapa por separado. Cianobacterias: los puntos amarillos, naranjas o
   // rojos con el dato al día. Bacterias fecales en playas: aptas y no aptas con el dato al día (y la bandera de Montevideo sin vencer).
-  const showBio = layers.bio || layers.rivers || layers.tides;
+  const showBio = layers.bio;
   const showCyano = showBio && bioLayers.cyano;
   const showFecal = showBio && bioLayers.fecal;
   // Enfermedades por mosquitos (InfoDengue): municipios con dengue, chikungunya o zika en nivel 2 a 4, con la semana vigente.

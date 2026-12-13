@@ -299,8 +299,8 @@ export interface WeatherMapLayers {
   waves: boolean;
   /**
    * Alertas biológicas, desde el servidor propio: cianobacterias en amarillo, naranja o rojo y bacterias fecales en playas (apta o
-   * no apta) y enfermedades por mosquitos (InfoDengue), cada una con su subcapa (`bioLayers`). Prendida por defecto porque solo dibuja algo cuando hay dato al día; también se
-   * ve con Ríos o Mareas prendidas. Pensada para sumar otras (marea roja).
+   * no apta) y enfermedades por mosquitos (InfoDengue), cada una con su subcapa (`bioLayers`). Prendida por defecto porque solo dibuja algo cuando hay dato al día.
+   * Pensada para sumar otras (marea roja).
    */
   bio: boolean;
   /** Ozono total e índice UV del pronóstico de CAMS (Copernicus), desde el servidor propio; apagada por defecto. */
