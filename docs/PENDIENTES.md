@@ -5,6 +5,7 @@
 ## RELEVO (2026-12-11, 0.168.0)
 
 - **Punto 9, parte 1 (2026-12-13, sin publicar):** temperaturas límite de la Granja: el pavo avisa con calor desde 32 °C (UMN Extension); burro, mula, pato, ganso, frío del pavo y calor de llama y alpaca siguen sin aviso (solo hay zonas de confort o conducta, anotado en `buscado_en` y en `FUENTES-DE-DATOS.md`).
+- **Punto 9, parte 2 (2026-12-13):** caza de Mendoza corregida según el texto de la Res. 1307/2019 y el Decreto 1890/05 (sin temporada fijada; prohibidos luz artificial, vehículos y distancias a poblados); no hay norma más nueva en Mendoza ni en Formosa, y la vigencia sigue sin confirmar. Las zonas de Formosa ya estaban por departamento.
 - **Huerta, plagas: punto 6 cerrado (2026-12-12, sin publicar):** gorgojo de la oca con época y manejo (tesis UMSA 2015) y cultivos sueltos con fuente; quedan «sin confirmar» minador (perejil), oruga cortadora (achicoria, radicheta, cañihua) y vaquitas (berenjena, remolacha). Detalle en el histórico.
 - **Última publicada: 0.169.1** (2026-12-12): arreglo de la APK, que no abría en Android 13 o más viejo desde la 0.154.0 (`1fe4e4f6`, Health Connect en una clase aparte; probado en un Redmi Note 7 con Android 10 y el reloj en el Motorola), y la prueba celular a celular con permisos ya dados (`e7e5da92`). La 0.169.0 trajo la propagación de HF. Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en).
 - **Servidor desplegado el 2026-12-11** (`5735aaf7` y después `bc9b8edc`, sin versión nueva): «Avisos recibidos», avisos cifrados y HF. e2e 235/238 (`maps.spec.ts:1092`, barrios de Chile, intermitente: falla 1 de cada 2). La APK de prueba está instalada en el Motorola; la release lleva la APK vieja hasta la próxima versión.
@@ -47,7 +48,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
-9. **Datos sueltos:** caza de Mendoza y Formosa; zonas de Tucumán sin ubicar; fotos de frutos comestibles.
+9. **Datos sueltos:** vigencia oficial de la caza de Mendoza (Res. 1307/2019) y Formosa (Disp. 28/2012), sin confirmar; decretos 558 y 559 y Res. 017 de Mendoza (los cita la Ord. 5/2026 de Tupungato) sin ubicar; zonas de Tucumán sin ubicar; fotos de frutos comestibles.
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
