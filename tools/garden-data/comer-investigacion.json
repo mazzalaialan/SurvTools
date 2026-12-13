@@ -236,11 +236,14 @@
   },
   "achicoria": {
    "rendimiento_kg_m2": {
-    "min": null,
-    "max": null,
-    "tipico": null,
-    "fuente": [],
-    "nota": "INTA no la tiene. Posible proxy: radicheta/escarola (sin kg/m2 / 3 kg/m2). Intentado: no hay fuente para achicoria."
+    "min": 2.1,
+    "max": 3.3,
+    "tipico": 2.7,
+    "fuente": [
+     "inta-planifica",
+     "res-297-1983"
+    ],
+    "nota": "Sin dato propio (INTA no trae achicoria): se usa el de la radicheta por un solo corte, por ser la misma especie (decisión del dueño, 2026-12-12)."
    },
    "ciclos_por_anio": {
     "valor": 1,
