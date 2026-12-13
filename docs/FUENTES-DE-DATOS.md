@@ -162,6 +162,12 @@ Planificador de Huerta (`/garden/plan`): m² por cultivo para cubrir calorías y
 - **Ciclos por año:** 1 en todos (INTA da escalonamiento, no ciclos): el área sale por arriba en los de ciclo corto.
 - **Sin datos (fuera del planificador):** sandía, rúcula, radicheta, cilantro, achicoria (sin peso por fruto o atado con fuente), oca y cañihua (kcal: la tabla peruana CENAN no respondió), maíz amiláceo (solo un máximo varietal). Las sugerencias no usan cultivos de confianza baja.
 
+## Granja: calor y frío por especie (avisos por corral, revisado el 2026-12-13)
+
+- **Datos:** bloque `estres` de `~/vikarg-fishing-work/granja/etapa3.json` → `farm-plan-AR.json` (`tools/farm-data/build.mjs`). Cada umbral lleva su fuente, que la app muestra.
+- **Pavo, calor (32 °C):** University of Minnesota Extension, «Preventing heat stress in poultry» (Noll y Florentino, revisado 2025; leído por web.archive.org el 2026-12-13, la página da 403; sin licencia de datos declarada: se usa con crédito). Confirmado en Uemura et al. 2023 (AgriEngineering, CC BY 4.0).
+- **Sin umbral de alarma con fuente** (sin aviso): burro, mula, pato, ganso, frío del pavo y calor de llama y alpaca. Lo que hay son zonas de confort (burros tropicales 22 a 32 °C, Ayo et al. 2014; pato 13 °C en galpón, Cornell; llama hasta ~20 °C supuesto del guanaco, Scientific Reports 2019) o conducta (el burro busca refugio con lluvia y menos de 14 °C, Proops et al. 2019). Informe de la búsqueda en las notas `buscado_en` de cada especie.
+
 ## Radio: qué país se muestra (13 de noviembre de 2026)
 
 Los paquetes por país (`app/public/data/<país>.json`) traen cada uno sus emisoras de radio pública (Argentina: Radio Nacional; Chile: Radio Bío-Bío; Uruguay: Radio Uruguay; Bolivia: Red Patria Nueva; Perú: Radio Nacional del Perú, 70 FM y 4 AM de la planilla del IRTP). La pantalla de Radio carga el paquete del país **del lugar elegido** y, cerca de una frontera (menos de 50 km), también el del país vecino (ver `app/src/modules/emergency/usePlaceCountry.ts`). Los parques ya tenían su propia lista de países vecinos (`PARK_NEIGHBORS` en `data.ts`) y las frecuencias de montaña usan la misma distancia de 50 km.
