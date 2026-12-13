@@ -5288,6 +5288,32 @@ a.module-card:active {
 }
 
 /* Título de Emergencia en el inicio: el mismo color que la sección en el menú de abajo o lateral (misma sección, mismo color). */
+/* Inicio: el título de cada categoría la contrae o la despliega (toda la fila es tocable; la flecha gira al contraer). */
+.section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.section-toggle svg {
+  transition: transform 0.15s;
+}
+.section-toggle[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+.section-title:has(> .section-toggle) {
+  margin-bottom: var(--sp-1);
+}
+
 .section-title-emergency {
   color: var(--danger);
 }

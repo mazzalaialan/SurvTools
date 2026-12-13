@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { BellRing, CircleCheck, CircleDot, Hospital, Navigation, Siren } from 'lucide-react';
+import { BellRing, ChevronDown, CircleCheck, CircleDot, Hospital, Navigation, Siren } from 'lucide-react';
 import { AndroidAppHint } from '@/ui/AndroidAppHint';
 import { BackupReminderCard } from './BackupReminderCard';
 import { AlertList, ShortageList } from '@/modules/inventory/components/AlertList';
@@ -17,6 +17,7 @@ import { useSettings } from '@/core/settings/settings';
 import { useTracks } from '@/modules/tracks/store';
 import { useWaypoints } from '@/modules/waypoints/store';
 import { ModuleGrid } from '@/ui/ModuleGrid';
+import { toggleCollapsed, useCollapsed } from '@/ui/homeCollapsed';
 import { StreakLine } from '@/modules/training/daily/StreakLine';
 
 const HOME_ALERT_LIMIT = 5;
@@ -133,6 +134,7 @@ function FirstSteps() {
 
 export function HomePage() {
   const { t } = useTranslation();
+  const collapsed = useCollapsed();
   return (
     <>
       <QuickActions />
@@ -143,8 +145,15 @@ export function HomePage() {
       {SECTIONS.map((section) => (
         <Fragment key={section}>
           {/* Plantas va sin título en el inicio (pedido del dueño, 2026-11-29): sus tarjetas ya dicen qué son. */}
-          {section !== 'garden' && <h2 className={`section-title${section === 'firstAid' ? ' section-title-emergency' : ''}`}>{t(`sections.${section}`)}</h2>}
-          <ModuleGrid section={section} />
+          {section !== 'garden' && (
+            <h2 className={`section-title${section === 'firstAid' ? ' section-title-emergency' : ''}`}>
+              <button type="button" className="section-toggle" aria-expanded={!collapsed.includes(section)} onClick={() => toggleCollapsed(section)} data-testid={`home-section-${section}`}>
+                {t(`sections.${section}`)}
+                <ChevronDown size={16} aria-hidden />
+              </button>
+            </h2>
+          )}
+          {!collapsed.includes(section) && <ModuleGrid section={section} collapsible />}
         </Fragment>
       ))}
       <footer className="home-footer">

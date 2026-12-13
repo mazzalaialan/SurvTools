@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
+import { toggleCollapsed, useCollapsed } from './homeCollapsed';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { useSettings } from '@/core/settings/settings';
 import { MODULES, moduleStatus, type ModuleStatus, type Section } from '@/modules/registry';
@@ -10,7 +12,9 @@ import { applyOrder, moveId, saveModuleOrder, useModuleOrders } from './moduleOr
 const HOLD_MS = 450;
 const SLOP_PX = 10;
 
-export function ModuleGrid({ section }: { section: Section }) {
+/** `collapsible` (solo en el inicio): el título de cada grupo lo contrae o lo despliega, como las secciones. */
+export function ModuleGrid({ section, collapsible = false }: { section: Section; collapsible?: boolean }) {
+  const collapsed = useCollapsed();
   const { t } = useTranslation();
   const caps = useCapabilities((s) => s.caps);
   const settings = useSettings((s) => s.settings);
@@ -38,8 +42,19 @@ export function ModuleGrid({ section }: { section: Section }) {
       <>
         {groups.map((g) => (
           <section key={g} className="stack" style={{ gap: 'var(--sp-2)' }}>
-            {g && <h2 className="section-title">{t(`moduleGroups.${g}`)}</h2>}
-            {grid(list.filter((m) => (m.group ?? '') === g), `${section}/${g}`)}
+            {g && (
+              <h2 className="section-title">
+                {collapsible ? (
+                  <button type="button" className="section-toggle" aria-expanded={!collapsed.includes(`${section}/${g}`)} onClick={() => toggleCollapsed(`${section}/${g}`)} data-testid={`home-section-${section}-${g}`}>
+                    {t(`moduleGroups.${g}`)}
+                    <ChevronDown size={16} aria-hidden />
+                  </button>
+                ) : (
+                  t(`moduleGroups.${g}`)
+                )}
+              </h2>
+            )}
+            {!(collapsible && collapsed.includes(`${section}/${g}`)) && grid(list.filter((m) => (m.group ?? '') === g), `${section}/${g}`)}
           </section>
         ))}
       </>
