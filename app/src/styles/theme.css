@@ -5,6 +5,9 @@
 
 :root,
 :root[data-theme='dark'] {
+  /* Accesos de emergencia (rojo puro, no el óxido de --danger) y título de la sección Emergencia en el inicio (naranja): ≥4,5:1 sobre el fondo. */
+  --emergency: #ff5a4f;
+  --emergency-title: #f08a24;
   /* Radios: 2 valores (controles y tarjetas). Espaciado en escala de 4 px. */
   --radius-ctl: 8px;
   --radius-card: 10px;
@@ -70,6 +73,9 @@
 }
 
 :root[data-theme='light'] {
+  /* Accesos de emergencia (rojo puro, no el óxido de --danger) y título de la sección Emergencia en el inicio (naranja): ≥4,5:1 sobre el fondo. */
+  --emergency: #c62828;
+  --emergency-title: #c2410c;
   --kd-bg: #ffffff;
   --kd-edge: #5f5a52;
   --kd-arrow: #d42a2a;
@@ -120,6 +126,9 @@
  * colores apagados para no encender subpíxeles de más.
  */
 :root[data-theme='saver'] {
+  /* Accesos de emergencia (rojo puro, no el óxido de --danger) y título de la sección Emergencia en el inicio (naranja): ≥4,5:1 sobre el fondo. */
+  --emergency: #ff5a4f;
+  --emergency-title: #f08a24;
   --kd-bg: #000000;
   --kd-edge: #3a3a3a;
   --kd-arrow: #c0392b;
@@ -165,6 +174,9 @@
 
 /* Rojo nocturno: solo tonos rojos y poco brillo para preservar la visión nocturna. */
 :root[data-theme='red'] {
+  /* Accesos de emergencia (rojo puro, no el óxido de --danger) y título de la sección Emergencia en el inicio (naranja): ≥4,5:1 sobre el fondo. */
+  --emergency: var(--danger);
+  --emergency-title: var(--accent);
   --kd-bg: #120202;
   --kd-edge: #000000;
   --kd-arrow: #ff2a2a;

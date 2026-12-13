@@ -5272,9 +5272,23 @@ a.module-card:active {
   text-decoration: none;
 }
 
-.quick-danger {
-  border-color: var(--danger);
-  color: var(--danger);
+.quick-danger,
+.module-card[data-mod='contacts'],
+.module-card[data-mod='myLocation'] {
+  border-color: var(--emergency);
+  color: var(--emergency);
+}
+
+/* Contactos y Mi ubicación comparten el estilo de los accesos rápidos de emergencia (pedido del dueño, 2026-12-13). */
+.module-grid[data-section] .module-card[data-mod='contacts'] .icon,
+.module-grid[data-section] .module-card[data-mod='myLocation'] .icon,
+.module-card[data-mod='contacts'] h3,
+.module-card[data-mod='myLocation'] h3 {
+  color: var(--emergency);
+}
+
+.section-title-emergency {
+  color: var(--emergency-title);
 }
 
 /* Aviso de la hora límite de una salida. */
@@ -8334,6 +8348,10 @@ li.small .muted {
 :root[data-theme='light'] .card,
 :root[data-theme='light'] .module-card {
   border-color: #9c8e76;
+}
+:root[data-theme] .module-card[data-mod='contacts'],
+:root[data-theme] .module-card[data-mod='myLocation'] {
+  border-color: var(--emergency);
 }
 /* Rojo nocturno: las fotos de especies (plantas, hongos, fauna, peces, granja) quedaban casi negras con el filtro general de
    brightness 0.6 y costaba identificarlas. Siguen en rojo (visión nocturna), pero más claras y con más contraste. */

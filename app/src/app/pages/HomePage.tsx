@@ -143,7 +143,7 @@ export function HomePage() {
       {SECTIONS.map((section) => (
         <Fragment key={section}>
           {/* Plantas va sin título en el inicio (pedido del dueño, 2026-11-29): sus tarjetas ya dicen qué son. */}
-          {section !== 'garden' && <h2 className="section-title">{t(`sections.${section}`)}</h2>}
+          {section !== 'garden' && <h2 className={`section-title${section === 'firstAid' ? ' section-title-emergency' : ''}`}>{t(`sections.${section}`)}</h2>}
           <ModuleGrid section={section} />
         </Fragment>
       ))}
