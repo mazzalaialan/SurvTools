@@ -5287,8 +5287,9 @@ a.module-card:active {
   color: var(--emergency);
 }
 
+/* Título de Emergencia en el inicio: el mismo color que la sección en el menú de abajo o lateral (misma sección, mismo color). */
 .section-title-emergency {
-  color: var(--emergency-title);
+  color: var(--danger);
 }
 
 /* Aviso de la hora límite de una salida. */
