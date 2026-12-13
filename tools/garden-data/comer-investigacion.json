@@ -98,6 +98,86 @@
    "licencia": "sin declarar",
    "consulta": "2026-12-02",
    "nota": "cifras leídas del resumen del buscador; no abrí los PDF."
+  },
+  {
+   "id": "catalogo-biodiversidad-pe",
+   "nombre": "Proyecto GEF Agrobiodiversidad SIPAM II (MINAM/FAO), Catálogo de productos de la biodiversidad nativa (Perú), fichas «Cañihua» y «Oca»: composición por 100 g (cañihua 343 kcal y 13,8 g de proteína; oca sin cáscara 53 kcal y 0,70 g), tomada de Reyes García et al. 2017 (Tablas peruanas, INS) y de Bartolo Estrella 2013",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/4402346/Cat%C3%A1logo%20Biodiversidad.pdf",
+   "licencia": "sin declarar (se trata como CC BY); pie «© Proyecto GEF Agrobiodiversidad SIPAM II» genérico",
+   "consulta": "2026-12-12",
+   "nota": "fichas leídas del PDF; las Tablas peruanas originales no abrieron desde este servidor"
+  },
+  {
+   "id": "blanco-canihua-2008",
+   "nombre": "Blanco Blasco T., Alvarado-Ortiz C., Muñoz Jáuregui A.M., Evaluación de la composición nutricional de la maca y cañihua, procedente de diversos departamentos del Perú (Univ. Nac. Mayor de San Marcos): cañihua 13 a 14 g de proteína por 100 g",
+   "url": "https://dialnet.unirioja.es/descarga/articulo/8614060.pdf",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "agroind-oca-2026",
+   "nombre": "Dionicio-Varas E. et al., Oca (Oxalis tuberosa): propiedades nutritivas y funcionales, Agroind. Sci. 16(1): 165-174 (2026), Tabla 1: composición de la oca por 100 g (Collazos 2014, Oré 2015, Reyes 2017)",
+   "url": "https://revistas.unitru.edu.pe/index.php/agroindscience/article/download/7152/7148/28960",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "jimenez-samman-2014",
+   "nombre": "Jiménez M.E., Sammán N., Caracterización química de tubérculos y raíces andinos cultivados en el noroeste de Argentina, Arch. Latinoam. Nutr. 64(2), 2014, Tabla 1 (ocas amarilla, overa, rosada, morada, blanca, colorada: 83-97 kcal, 0,79-2,10 g de proteína por 100 g de pulpa)",
+   "url": "https://biblat.unam.mx/hevila/Archivoslatinoamericanosdenutricion/2014/Vol64/no2/8.pdf",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "portalfruticola-rucula",
+   "nombre": "M. del Pino (MAPO) para Sabe la Tierra / Contacto Rural, Ed. UNLP, «Curso básico para el cultivo de la rúcula»: rendimiento de 750 g a 2,8 kg por m2",
+   "url": "https://www.portalfruticola.com/noticias/2018/01/19/curso-basico-para-el-cultivo-de-la-rucula/",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "unlu-rucula",
+   "nombre": "Universidad Nacional de Luján, Producción Vegetal III, ficha «Cultivo de rúcula»: venta en atados de 250 a 400 g; 4 a 5 cortes cada 10 a 20 días",
+   "url": "https://www.hort.unlu.edu.ar/sites/www.hort.unlu.edu.ar/files/site/R%C3%BAcula.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "unlpam-rucula",
+   "nombre": "Carassay L.R. et al., Efecto de la salinidad en rúcula, resumen en Jornadas de Ciencia y Técnica, Fac. de Agronomía UNLPam (Semiárida), 2016: a campo 12000-20000 kg/ha",
+   "url": "https://cerac.unlpam.edu.ar/index.php/semiarida/article/download/2549/2435",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "paunero-2021",
+   "nombre": "Paunero I.E. (INTA EEA San Pedro), Cultivo de coriandro en invernadero para su consumo en fresco en San Pedro, Buenos Aires, Argentina, Horticultura Argentina (ASAHo), 2021: 3 cortes, 1,86 a 2,96 kg/m2",
+   "url": "http://hdl.handle.net/20.500.12123/10462",
+   "licencia": "sin declarar",
+   "consulta": "2026-12-12",
+   "nota": "leído el resumen en buscador.una.edu.ni/Record/INTA10462; el repositorio INTA no respondió"
+  },
+  {
+   "id": "inia-sandia-2016",
+   "nombre": "INIA Uruguay (Boschi F., Zaccari F.), Evaluación agronómica de cultivares de sandía (Validación en Tecnologías Sustentables para productores familiares de sandía, abril 2016), Cuadro 2: 8010-21187 kg/ha, fruto de 6,6 a 13,4 kg, 4000 plantas/ha",
+   "url": "https://inia.uy/sites/default/files/publications/2024-10/SAD-762p11-14.pdf",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
+  },
+  {
+   "id": "midagri-maiz-amilaceo-2013",
+   "nombre": "MINAG-DGCA (Perú), Cadena agroproductiva del maíz amiláceo (2013): rendimiento promedio 1308 kg/ha (2012), Cusco 2231-2377, Cajamarca 742-776; Cusco con manejo 3500 kg/ha",
+   "url": "https://es.slideshare.net/slideshow/maz-amilceo/30260609",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12",
+   "nota": "leído en un espejo; el original oficial no se abrió"
+  },
+  {
+   "id": "soler-bernal-2017",
+   "nombre": "Soler P.E., Bernal R.C., El maíz en la provincia de Jujuy, Argentina: potencialidad para el desarrollo de cadenas de valor, Rev. Fac. Cs. Económicas UNNE n.º 19 (2017), p. 153-167: en Quebrada y Puna el rendimiento alcanza la tonelada por hectárea",
+   "url": "https://revistas.unne.edu.ar/index.php/rfce/article/view/2862/2575",
+   "licencia": "sin declarar (se trata como CC BY)",
+   "consulta": "2026-12-12"
   }
  ],
  "cultivos": {
@@ -799,11 +879,13 @@
   },
   "cilantro": {
    "rendimiento_kg_m2": {
-    "min": null,
-    "max": null,
-    "tipico": null,
-    "fuente": [],
-    "nota": "INTA no lo tiene. Intentado: no encontré peso por atado (Mercado Central/SENASA/INTA); resolución nacional solo fija 500 g y 1 kg mínimo para manojos grandes, sin decir qué hortaliza."
+    "min": 1.86,
+    "max": 2.96,
+    "tipico": 2.4,
+    "fuente": [
+     "paunero-2021"
+    ],
+    "nota": "INTA San Pedro, invernadero con 3 cortes (solo leído el resumen): a cielo abierto rinde menos."
    },
    "ciclos_por_anio": {
     "valor": 1,
@@ -1663,11 +1745,16 @@
   },
   "rucula": {
    "rendimiento_kg_m2": {
-    "min": null,
-    "max": null,
-    "tipico": null,
-    "fuente": [],
-    "nota": "INTA: atados por m de surco. Intentado: no encontré peso por atado (Mercado Central/SENASA/INTA); resolución nacional solo fija 500 g y 1 kg mínimo para manojos grandes, sin decir qué hortaliza."
+    "min": 0.75,
+    "max": 2.8,
+    "tipico": 1.2,
+    "fuente": [
+     "portalfruticola-rucula",
+     "unlu-rucula",
+     "inta-planifica",
+     "unlpam-rucula"
+    ],
+    "nota": "UNLP/MAPO: 0,75 a 2,8 kg/m2; atado de 250 a 400 g (UNLu) por 3 a 4 atados/m2 (INTA) da ~1,2; a campo 1,2 a 2 kg/m2 (UNLPam)."
    },
    "ciclos_por_anio": {
     "valor": 1,
@@ -1702,19 +1789,18 @@
     "como": "",
     "fuente": []
    },
-   "confianza": "baja",
+   "confianza": "media",
    "nota": "Hoja fresca. Aporte irrelevante."
   },
   "sandia": {
    "rendimiento_kg_m2": {
-    "min": null,
-    "max": null,
-    "tipico": null,
+    "min": 0.8,
+    "max": 2.1,
+    "tipico": 1.5,
     "fuente": [
-     "inta-planifica",
-     "usda-sr"
+     "inia-sandia-2016"
     ],
-    "nota": "NO COMPLETADO a propósito. INTA: 2 a 3 frutos/m2 sin peso. Con USDA SR 167765 (sandía entera ~4,5 kg de pulpa, 8,7 kg con cáscara) daría 17-26 kg/m2, imposible en huerta (campo comercial: 3-6). No hay peso por calibre de fuente argentina."
+    "nota": "INIA Uruguay, 8 cultivares a 4000 plantas/ha: 8010 a 21187 kg/ha; fruto de 6,6 a 13,4 kg. Los «2 a 3 frutos/m2» de INTA serían por planta."
    },
    "ciclos_por_anio": {
     "valor": 1,
@@ -1751,7 +1837,7 @@
      "unlu-postcosecha"
     ]
    },
-   "confianza": "baja",
+   "confianza": "media",
    "nota": ""
   },
   "tomate": {
@@ -2027,14 +2113,19 @@
     "nota": ""
    },
    "kcal_100g": {
-    "valor": null,
-    "fuente": [],
+    "valor": 343,
+    "fuente": [
+     "catalogo-biodiversidad-pe"
+    ],
     "codigo": null,
-    "nota": "no encontrado: las Tablas peruanas (CENAN/INS 2017, lamejorreceta.ins.gob.pe y repositorio.ins.gob.pe) no responden desde este servidor (2 intentos con curl y WebFetch). No usé cifras del buscador. No están en USDA SR."
+    "nota": "Ficha del catálogo GEF Agrobiodiversidad (cita a Bartolo Estrella 2013); otros valores de 318 a 356 kcal."
    },
    "proteina_100g": {
-    "valor": null,
-    "fuente": []
+    "valor": 13.8,
+    "fuente": [
+     "catalogo-biodiversidad-pe",
+     "blanco-canihua-2008"
+    ]
    },
    "conserva_dias": {
     "min": null,
@@ -2065,17 +2156,23 @@
    "fraccion_comestible": {
     "valor": null,
     "fuente": [],
-    "nota": "no encontrado"
+    "nota": "Sin dato abierto de desecho; la oca se come con piel (el planificador usa 1)."
    },
    "kcal_100g": {
-    "valor": null,
-    "fuente": [],
+    "valor": 58,
+    "fuente": [
+     "agroind-oca-2026",
+     "catalogo-biodiversidad-pe"
+    ],
     "codigo": null,
-    "nota": "no encontrado: las Tablas peruanas (CENAN/INS 2017, lamejorreceta.ins.gob.pe y repositorio.ins.gob.pe) no responden desde este servidor (2 intentos con curl y WebFetch). No usé cifras del buscador. No están en USDA SR."
+    "nota": "Promedio de las tablas peruanas (Reyes 2017: 53), Collazos 2014 y Oré 2015. Ocas del NOA (Jiménez y Sammán 2014, pulpa): 83 a 97 kcal."
    },
    "proteina_100g": {
-    "valor": null,
-    "fuente": []
+    "valor": 1.08,
+    "fuente": [
+     "agroind-oca-2026"
+    ],
+    "nota": "NOA: 0,79 a 2,1 g (Jiménez y Sammán 2014)."
    },
    "conserva_dias": {
     "min": null,
@@ -2088,13 +2185,14 @@
   },
   "maiz-amilaceo": {
    "rendimiento_kg_m2": {
-    "min": null,
-    "max": 0.86,
-    "tipico": null,
+    "min": 0.08,
+    "max": 0.35,
+    "tipico": 0.13,
     "fuente": [
-     "inia-pe-maiz"
+     "midagri-maiz-amilaceo-2013",
+     "soler-bernal-2017"
     ],
-    "nota": "Solo máximo varietal INIA 625 (8,6 t/ha); sin promedio. Intentado de nuevo: MIDAGRI publica solo superficie/producción del amiláceo (no separa grano seco); sin promedio nacional."
+    "nota": "Grano seco, secano andino: Perú 1308 kg/ha promedio (2012), Cajamarca ~0,08, Cusco con manejo 0,35; Quebrada de Jujuy ~1 t/ha. Una huerta regada puede rendir más (INIA 625 llega a 0,86)."
    },
    "ciclos_por_anio": {
     "valor": 1,
