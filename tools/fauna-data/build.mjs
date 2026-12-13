@@ -298,6 +298,9 @@ const deptZones = opt(join(work, 'departamentos-zonas.json')) ?? {};
 const vedasMunicipales = opt(join(work, 'vedas-municipales.json'));
 /** Fuera del mapa de la provincia: la Antártida y las islas del Atlántico Sur estiran el de Tierra del Fuego hasta hacerlo ilegible. */
 const SKIP_DEPT = /antártida|atlántico sur/i;
+// Al renovar la norma cambia el id de la zona: el mapeo viejo queda huérfano y la zona sale sin departamentos (Tucumán, 2026).
+const zoneIds = new Set(provinces.flatMap((p) => p.zones.map((z) => z.id)));
+for (const id of Object.keys(deptZones)) if (!zoneIds.has(id)) console.warn(`departamentos-zonas.json: «${id}» no es ninguna zona`);
 if (depts)
   for (const p of provinces) {
     const list = (depts.provinces[p.name] ?? []).filter((d) => !SKIP_DEPT.test(d.name));
