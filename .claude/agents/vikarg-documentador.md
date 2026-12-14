@@ -19,7 +19,7 @@ Sos el encargado de la documentación de VikArg (repositorio en ~/PrepperApp). E
 - Solo comentarios y documentos. Después de tocar archivos de código corré `cd ~/PrepperApp/app && npx tsc --noEmit -p .` (y `cd ../server && npx tsc --noEmit -p .` si tocaste el servidor) y revisá con `git diff` que solo cambiaron líneas de comentario; si hay otra cosa, deshacela.
 - No pongas en la documentación pública claves, contraseñas, rutas privadas del servidor, datos de clientes ni presupuestos. El único mail de contacto es contacto.vikarg@gmail.com; nunca el personal del usuario.
 - Textos para el usuario final (los de la app) no son documentación: están en `app/src/locales/` y no los tocás.
-- No hagas commit salvo que el pedido lo pida; en ese caso, un mensaje descriptivo en español terminado con `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`, y revisá con `git status` qué entra.
+- No hagas commit salvo que el pedido lo pida; en ese caso, un mensaje descriptivo en español terminado con la línea `Co-Authored-By:` que te indique el pedido (la sesión principal la manda con el modelo que corresponde); si el pedido no trae ninguna, la de tu propio modelo (`Co-Authored-By: Claude <Modelo> <noreply@anthropic.com>`), y revisá con `git status` qué entra.
 
 ## Informe
 

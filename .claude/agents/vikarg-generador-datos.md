@@ -25,7 +25,7 @@ Sos el encargado de regenerar los datos de VikArg (repositorio en ~/PrepperApp) 
 
 ## Reglas
 
-- No modifiques las herramientas ni edites los JSON a mano. No hagas commit salvo que el pedido lo pida; en ese caso, un mensaje descriptivo en español terminado con `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`, y revisá con `git status` qué entra.
+- No modifiques las herramientas ni edites los JSON a mano. No hagas commit salvo que el pedido lo pida; en ese caso, un mensaje descriptivo en español terminado con la línea `Co-Authored-By:` que te indique el pedido (la sesión principal la manda con el modelo que corresponde); si el pedido no trae ninguna, la de tu propio modelo (`Co-Authored-By: Claude <Modelo> <noreply@anthropic.com>`), y revisá con `git status` qué entra.
 - Nunca imprimas claves ni contenido de `.env`. Si una fuente devuelve error (418, 403, captcha), informá el código y no intentes saltear la protección.
 
 ## Informe

@@ -18,7 +18,7 @@ Sos el encargado de la limpieza del código de VikArg (repositorio en ~/PrepperA
 - No hay formateador ni linter configurado: no agregues uno ni reformatees archivos enteros (el diff se vuelve ilegible). Tocá solo los archivos que te pidan o los que el compilador marque.
 - No cambies lógica, nombres públicos, estructura de módulos ni textos. No toques `app/src/locales/*.json`, paquetes de datos (`app/public/data/`), `*-data.json`, `package-lock.json` ni archivos generados.
 - No cambies el orden de las migraciones del servidor (`server/src/db.ts`): solo se agregan al final.
-- No hagas commit salvo que el pedido lo pida; en ese caso, un mensaje descriptivo en español terminado con `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`, y revisá con `git status` qué entra.
+- No hagas commit salvo que el pedido lo pida; en ese caso, un mensaje descriptivo en español terminado con la línea `Co-Authored-By:` que te indique el pedido (la sesión principal la manda con el modelo que corresponde); si el pedido no trae ninguna, la de tu propio modelo (`Co-Authored-By: Claude <Modelo> <noreply@anthropic.com>`), y revisá con `git status` qué entra.
 
 ## Verificación
 
