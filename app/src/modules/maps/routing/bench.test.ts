@@ -74,9 +74,6 @@ describe.skipIf(!BIN)('medición con un grafo real', () => {
         const plain = findRoute(g, snap(a), snap(b))!;
         const plainNear = findRoute(g, snap(a), snap(b), { penalty: zonePenalty(g, rings, DEFAULT_AVOID_MARGIN, 1.0001) })!;
         const av = findRoute(g, snap(a), snap(b), { penalty: pen })!;
-        const penFree = pen.map((x, e) => ((g.flags[e]! & 15) <= 1 ? 1 : x));
-        const avFree = findRoute(g, snap(a), snap(b), { penalty: penFree })!;
-        console.log(`${a} → ${b} esquivando sin contar autopistas ni autovías: ${(avFree.seconds / 60).toFixed(0)} min, ${(avFree.meters / 1000).toFixed(1)} km, ${avFree.penalizedMeters.toFixed(0)} m cerca`);
         console.log(`${a} → ${b} esquivando: ${(av.seconds / 60).toFixed(0)} min, ${(av.meters / 1000).toFixed(1)} km, ${av.penalizedMeters.toFixed(0)} m cerca (sin esquivar: ${(plain.seconds / 60).toFixed(0)} min, ${(plain.meters / 1000).toFixed(1)} km, ${plainNear.penalizedMeters.toFixed(0)} m cerca)`);
       }
     }

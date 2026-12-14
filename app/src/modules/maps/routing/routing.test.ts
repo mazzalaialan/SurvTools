@@ -187,6 +187,12 @@ describe('esquivar zonas', () => {
     expect(all.penalizedMeters).toBeGreaterThan(0);
   });
 
+  it('las autopistas y autovías no se penalizan aunque pasen al lado', () => {
+    const hw = grid(5, () => ({ cls: 0 }));
+    const gh = parseRouteGraph(encode(hw.nodes, hw.edges));
+    expect([...zonePenalty(gh, [zone], 50)].every((x) => x === 1)).toBe(true);
+  });
+
   it('el margen cuenta: lejos de la zona no se penaliza', () => {
     const pen = zonePenalty(g, [zone], 50);
     const e04 = edges.findIndex((e) => e.a === 0 && e.b === 1);

@@ -55,7 +55,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
 23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
-24. **Rutas para auto sin internet:** plan en 5 etapas (prueba con AMBA, A* bidireccional, esquivar barrios populares a 200 m elegibles); etapas 1 y 2 hechas (generador; motor con A* bidireccional en `maps/routing/`); falta decidir si las autopistas cuentan al esquivar; sigue la 3 (paquete). «Rutas en auto sin conexión: plan».
+24. **Rutas para auto sin internet:** plan en 5 etapas (prueba con AMBA, A* bidireccional, esquivar barrios populares a 200 m elegibles); etapas 1 y 2 hechas (generador; motor con A* bidireccional en `maps/routing/`); al esquivar no cuentan las autopistas; sigue la 3 (paquete). «Rutas en auto sin conexión: plan».
 
 ## Cómo mantener este archivo
 

@@ -4,6 +4,9 @@ import { edgePoints, edgesInBox, type RouteGraph } from './graph';
  * Esquivar zonas (punto 24, decisión del dueño del 2026-12-13: los barrios populares, a 100, 200 o 500 m, 200 por defecto). Cada arista
  * que pasa a menos de `marginM` de un polígono (o lo cruza) cuesta AVOID_FACTOR veces su tiempo: no se prohíbe, así que si el destino está
  * adentro o no hay otro camino la ruta sale igual (y `penalizedMeters` dice cuánto pasa cerca).
+ *
+ * Las autopistas y autovías (clases 0 y 1) no se penalizan nunca (decisión del dueño del 2026-12-13): suele haber barrios al costado,
+ * pero en ellas no se para, y esquivarlas por calles comunes es más riesgoso. Medido con AMBA: Obelisco → Ezeiza pasaba de 26 a 54 min.
  */
 
 export const AVOID_FACTOR = 20;
@@ -28,7 +31,7 @@ export function zonePenalty(g: RouteGraph, rings: Ring[], marginM: number, facto
     const xy = (la: number, lo: number): [number, number] => [lo * M_PER_DEG * k, la * M_PER_DEG];
     const poly = ring.map(([lo, la]) => xy(la, lo));
     edgesInBox(g, la0 - dLat, la1 + dLat, lo0 - dLon, lo1 + dLon, (e) => {
-      if (pen[e] !== 1) return;
+      if (pen[e] !== 1 || (g.flags[e]! & 15) <= 1) return;
       const pts = edgePoints(g, e).map(([la, lo]) => xy(la, lo));
       for (let i = 0; i < pts.length; i++) {
         if (inside(pts[i]!, poly) || (i > 0 && nearPoly(pts[i - 1]!, pts[i]!, poly, marginM))) {
