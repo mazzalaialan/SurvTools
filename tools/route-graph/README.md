@@ -1,14 +1,31 @@
-# Medición de un grafo de rutas por calles (experimento, 2026-11-15)
+# Grafo de calles para rutas en auto sin conexión (punto 24)
 
-Scripts para medir si es factible rutear por calles sin conexión en el teléfono. **No son parte de la app ni del servidor.**
+Arma, por zona, el grafo que baja el teléfono para calcular rutas en auto sin red. Plan y decisiones: `docs/PENDIENTES-HISTORICO.md`, «Rutas en auto sin conexión: plan».
 
-```bash
-mkdir -p /tmp/ruta && cd /tmp/ruta
-curl -LO https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf   # © OpenStreetMap contributors, ODbL
-npm init -y && npm i osm-pbf-parser through2
-cp <repo>/tools/route-graph/*.mjs .
-PBF=./uruguay-latest.osm.pbf node --max-old-space-size=8000 graph.mjs vehicle   # o: all (con senderos)
-node bench.mjs vehicle
+```sh
+sh tools/route-graph/routes.sh <extracto.osm.pbf> <carpeta-de-salida> [AMBA]
+node --test tools/route-graph/build.test.mjs
 ```
 
-`graph.mjs` arma el grafo (cruces y extremos como nodos, tramos con largo, clase y sentido único) y mide su peso comprimido; `bench.mjs` mide A* sobre pares de puntos al azar por rango de distancia. Resultados y conclusiones: `docs/PENDIENTES.md`, «Rutas por calles sin conexión».
+- Necesita solo Docker (la imagen `vikarg-osmium` de `tools/osm-index` y `node:26-alpine`), como `streets.sh`.
+- `zone.mjs` arma el contorno de la zona con los límites de OSM. **AMBA** es la Ciudad de Buenos Aires (AR-C) más los 24 partidos del conurbano del INDEC.
+- `build.mjs` lee el OPL de la zona y escribe el binario (formato al principio del archivo):
+  - Nodos: cruces y extremos de calle.
+  - Aristas: tramos con largo, velocidad promedio por clase (la `maxspeed` solo la baja), mano única y forma.
+  - Giros prohibidos u obligatorios por un nodo. Los que pasan por una calle (`via` = camino) se descartan por ahora.
+  - Queda solo la componente conexa más grande.
+- Salida: `routes/routes-AR-<ZONA>.bin` y `routes/routes-AR.json` (la lista, como `streets-AR.json`).
+
+Corrida del 2026-12-13 (OSM del 2026-12-05), 28 s:
+
+| Zona | Nodos | Tramos | Km | Giros | Peso | gzip | brotli |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AMBA | 221.253 | 351.723 | 34.667 | 5.004 | 10,1 MB | 4,8 MB | 3,5 MB |
+
+Giros descartados: 204 por calle, 60 con miembros raros y 67 fuera de la zona. Las rutas de prueba (con Dijkstra, sin ajustar el punto a la calle) dan tiempos razonables: Obelisco → Ezeiza 26 min y 32 km; Quilmes → Moreno 49 min y 60 km.
+
+**Para la etapa 2:** ajustar el punto a una calle a la que se pueda llegar, no al nodo más cercano. Por ejemplo, Aeroparque cae en la mano sur de la costanera y la ruta pasa de largo hasta el retorno.
+
+En noviembre (experimento ya borrado), Argentina entera daba 58 MB con brotli: por eso se baja por zona.
+
+Datos © colaboradores de OpenStreetMap, ODbL.

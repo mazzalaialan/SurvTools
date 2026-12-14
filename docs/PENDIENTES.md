@@ -19,6 +19,8 @@
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` (no tiene que haber archivos sin seguimiento).
 
+- **Rutas en auto (punto 24), etapa 1 (2026-12-13):** generador en `tools/route-graph/` (AMBA: 10 MB, gzip 4,8 MB). Sigue la etapa 2.
+
 ## Abiertos (lista numerada para elegir)
 
 Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el detalle en `docs/PENDIENTES-HISTORICO.md` con `grep -n` (leé solo esas líneas).
@@ -53,7 +55,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
 23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
-24. **Rutas para auto sin internet:** plan en 5 etapas, prueba con AMBA, A* bidireccional, esquivar barrios populares; nada empezado. «Rutas en auto sin conexión: plan».
+24. **Rutas para auto sin internet:** plan en 5 etapas (prueba con AMBA, A* bidireccional, esquivar barrios populares a 200 m elegibles); etapa 1 hecha (generador, AMBA 3,5-4,8 MB comprimido); sigue la 2 (motor en el teléfono). «Rutas en auto sin conexión: plan».
 
 ## Cómo mantener este archivo
 
