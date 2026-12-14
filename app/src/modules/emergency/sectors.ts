@@ -1,4 +1,5 @@
 import { SERVICE_CATEGORIES } from './services';
+import sizes from './data-sizes.json';
 import type { BrSector } from '@/core/settings/settings';
 
 /**
@@ -18,7 +19,9 @@ export const BR_SECTOR_IDS: BrSector[] = BR_SECTORS.map((s) => s.id);
 
 /** Los archivos de `public/data/` de un sector. */
 export function sectorFiles(id: BrSector): string[] {
-  return [`BR-${id}.json`, ...SERVICE_CATEGORIES.map((c) => `${c}-BR-${id}.json`), `parks-BR-${id}.json`, `popular-BR-${id}.json`];
+  // Una categoría nueva (caza y pesca, 2026-12-14) llega a Brasil con el armado mensual del servidor (brazil.sh): hasta entonces no se pide.
+  const services = SERVICE_CATEGORIES.map((c) => `${c}-BR-${id}.json`).filter((f) => (sizes as Record<string, number>)[f]);
+  return [`BR-${id}.json`, ...services, `parks-BR-${id}.json`, `popular-BR-${id}.json`];
 }
 
 /** Sector al que pertenece un estado (`PR`, `BR-PR` o `BR-PR` de Natural Earth), o null. */

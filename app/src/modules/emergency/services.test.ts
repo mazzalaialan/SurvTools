@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { mergeNearby, nearestPerKind } from './data';
-import { is24h, osmFuels, osmKind, parseNearby } from './osm';
+import { is24h, osmFuels, osmKind, parseNearby, serviceDetail } from './osm';
 import { osmNoteUrl } from './parts';
 import { SERVICE_CATEGORIES, serviceNearby, type ServiceData } from './services';
 
@@ -46,6 +46,9 @@ describe('servicios (estaciones, farmacias, agua, refugios…)', () => {
     expect(osmKind({ natural: 'spring' })).toBe('water');
     expect(osmKind({ tourism: 'alpine_hut' })).toBe('shelter');
     expect(osmKind({ amenity: 'atm' })).toBe('atm');
+    expect(osmKind({ shop: 'weapons' })).toBe('hunting');
+    expect(osmKind({ shop: 'fishing' })).toBe('hunting');
+    expect([{ shop: 'weapons' }, { shop: 'hunting' }, { shop: 'fishing' }].map((t) => serviceDetail('hunting', t))).toEqual(['Armería', 'Caza y pesca', 'Pesca']);
     expect(osmFuels({ 'fuel:octane_95': 'yes', 'fuel:diesel': 'yes', 'fuel:cng': 'no', 'fuel:lpg': 'yes' })).toEqual(['gasoline', 'diesel', 'lpg']);
     const [p] = parseNearby([{ type: 'node', id: 1, lat: -41.13, lon: -71.3, tags: { amenity: 'fuel', brand: 'YPF', 'fuel:diesel': 'yes' } }], -41.13, -71.31);
     expect(p).toMatchObject({ kind: 'fuel', name: 'YPF', detail: 'YPF', fuels: ['diesel'], source: 'osm' });

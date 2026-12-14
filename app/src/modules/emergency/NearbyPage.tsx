@@ -27,8 +27,8 @@ const RADII = [5, 15, 30, 50, 100, 200, 0];
 const OSM_MAX_KM = 200;
 /** Sin límite: cuántos de cada tipo. */
 const NEAREST_PER_KIND = 3;
-type Filter = 'all' | 'police' | 'fire' | 'health' | 'civilDefense' | 'vehicle' | 'water' | 'shelter' | 'atm' | 'nautical';
-const FILTERS: Filter[] = ['all', 'police', 'fire', 'health', 'civilDefense', 'vehicle', 'water', 'shelter', 'atm', 'nautical'];
+type Filter = 'all' | 'police' | 'fire' | 'health' | 'civilDefense' | 'vehicle' | 'water' | 'shelter' | 'atm' | 'nautical' | 'hunting';
+const FILTERS: Filter[] = ['all', 'police', 'fire', 'health', 'civilDefense', 'vehicle', 'water', 'shelter', 'atm', 'nautical', 'hunting'];
 /** Lo que se está mirando: un filtro sin opciones o la opción elegida de Salud o Vehículos. */
 type Selection = Exclude<Filter, 'health' | 'vehicle'> | 'care' | 'pharmacy' | 'aed' | 'vet' | 'fuel' | 'tyres' | 'repair';
 /** Opciones de Salud y de Vehículos; la primera es la que viene elegida. */
@@ -57,6 +57,7 @@ const SELECTION_KINDS: Record<Selection, ContactKind[]> = {
   shelter: ['shelter'],
   atm: ['atm'],
   nautical: ['nautical'],
+  hunting: ['hunting'],
 };
 /** Categoría de los archivos de servicios de una selección (null: servicios de emergencia). */
 const serviceOf = (sel: Selection): ServiceCategory | null => (sel in CATEGORY_KIND ? (sel as ServiceCategory) : null);

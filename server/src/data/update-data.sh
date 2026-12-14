@@ -171,6 +171,6 @@ fi
 
 # Servicios de "Buscar cercanos": un archivo por categoría y país (Brasil, por sector y solo con su recorte).
 for cc in AR CL UY BO PE PY $(for sector in $BR_SECTORS; do printf 'BR-%s ' "$sector"; done); do
-  for cat in fuel tyres repair pharmacy aed vet water shelter atm nautical; do step "$cat-$cc.json" /repo/tools/services-data/build.mjs "$cc" "$cat"; done
+  for cat in fuel tyres repair pharmacy aed vet water shelter atm nautical hunting; do step "$cat-$cc.json" /repo/tools/services-data/build.mjs "$cc" "$cat"; done
 done
 echo "== $(date '+%F %T') terminado"

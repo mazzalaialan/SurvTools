@@ -11,6 +11,7 @@
  * - Salud: pharmacy (farmacias), aed (desfibriladores, DEA), vet (veterinarias).
  * - water (agua potable: bebederos, canillas, puntos de agua y vertientes),
  *   shelter (refugios de montaña, no atendidos y vivacs), atm (cajeros automáticos).
+ * - hunting (caza y pesca): armerías (`shop=weapons`) y casas de caza y de pesca (`shop=hunting`, `shop=fishing`).
  *
  * Fuentes: OpenStreetMap (ODbL), vía Overpass. Estaciones de servicio de
  * Argentina: la base es el listado oficial de la Secretaría de Energía (precios
@@ -204,6 +205,10 @@ export const CATEGORIES = {
     note: (t) => (t.man_made === 'pier' ? 'Confirmá que sea de uso público' : ''),
     // Un muelle sin nombre o privado no entra aunque tenga `mooring=*` (esa etiqueta lo traería por la otra puerta).
     keep: (t) => t.man_made !== 'pier' || (!!t.name && t.access !== 'private' && t.access !== 'no'),
+  },
+  hunting: {
+    selectors: ['nwr["shop"="weapons"]', 'nwr["shop"="hunting"]', 'nwr["shop"="fishing"]'],
+    type: (t) => (t.shop === 'weapons' ? 'Armería' : t.shop === 'fishing' ? 'Pesca' : 'Caza y pesca'),
   },
   atm: {
     selectors: ['nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]'],

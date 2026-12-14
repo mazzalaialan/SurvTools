@@ -14,8 +14,8 @@ import type { NearbyPlace, Place } from './data';
  * Van aparte de los datos de emergencia para no agrandar la descarga inicial.
  */
 
-export type ServiceCategory = 'fuel' | 'tyres' | 'repair' | 'pharmacy' | 'aed' | 'vet' | 'water' | 'shelter' | 'atm' | 'nautical';
-export const SERVICE_CATEGORIES: ServiceCategory[] = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet', 'water', 'shelter', 'atm', 'nautical'];
+export type ServiceCategory = 'fuel' | 'tyres' | 'repair' | 'pharmacy' | 'aed' | 'vet' | 'water' | 'shelter' | 'atm' | 'nautical' | 'hunting';
+export const SERVICE_CATEGORIES: ServiceCategory[] = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet', 'water', 'shelter', 'atm', 'nautical', 'hunting'];
 
 /** Tipo de contacto de cada categoría (con el que se guarda y se dibuja). */
 export const CATEGORY_KIND: Record<ServiceCategory, ContactKind> = {
@@ -29,6 +29,7 @@ export const CATEGORY_KIND: Record<ServiceCategory, ContactKind> = {
   shelter: 'shelter',
   atm: 'atm',
   nautical: 'nautical',
+  hunting: 'hunting',
 };
 
 /** Tipos de contacto que vienen de estos archivos (no son servicios de emergencia). */
