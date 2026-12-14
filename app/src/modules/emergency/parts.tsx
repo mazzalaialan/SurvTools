@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Dialog } from '@/ui/Dialog';
 import { useCapabilities } from '@/core/capabilities/capabilities';
-import { Anchor, Check, Banknote, Copy, Disc3, Droplet, ExternalLink, Flag, Flame, Fuel, Pill, Tent, Wrench, Zap, HeartPulse, Hospital, LifeBuoy, Map as MapIcon, MapPinned, Navigation, PawPrint, Phone, Radio, Shield, ShieldPlus, Stethoscope, type LucideIcon } from 'lucide-react';
+import { Anchor, Car, Check, Banknote, Copy, Disc3, Droplet, ExternalLink, Flag, Flame, Fuel, Pill, Tent, Wrench, Zap, HeartPulse, Hospital, LifeBuoy, Map as MapIcon, MapPinned, Navigation, PawPrint, Phone, Radio, Shield, ShieldPlus, Stethoscope, type LucideIcon } from 'lucide-react';
 import type { ContactKind } from '@/core/model/types';
 import { dialable, mapsUrl } from './national';
 import type { ParkRadio } from './data';
+import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
 
 const KIND_ICON: Record<ContactKind, LucideIcon> = {
   police: Shield,
@@ -98,6 +99,7 @@ export function MapLink({ address, lat, lon }: { address: string; lat: number | 
   const { t } = useTranslation();
   const caps = useCapabilities((c) => c.caps);
   const [open, setOpen] = useState(false);
+  const hasZone = useHasRouteZone();
   const url = mapsUrl(address, lat, lon);
   if (!url) return null;
   const label = address || t('emergency.seeOnMap');
@@ -128,6 +130,17 @@ export function MapLink({ address, lat, lon }: { address: string; lat: number | 
                 </span>
               </Link>
             </li>
+            {hasZone && (
+              <li>
+                <Link className="list-row" to={carRouteUrl(lat, lon, address)} onClick={close} data-testid="open-car-route">
+                  <Car size={22} aria-hidden style={{ color: 'var(--accent)' }} />
+                  <span className="list-main">
+                    <span className="list-title">{t('emergency.goByCar')}</span>
+                    <span className="list-sub">{t('emergency.goByCarTitle')}</span>
+                  </span>
+                </Link>
+              </li>
+            )}
             {caps?.orientation && (
               <li>
                 <Link className="list-row" to={`${goTo}&view=3d`} onClick={close} data-testid="open-in-app-3d">

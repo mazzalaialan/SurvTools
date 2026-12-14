@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import type { Country } from '@/core/settings/settings';
 import { downloadServerBinary, forgetDataFile, hasDataFile, hasServer, loadDataFile, readStoredBinary, storedBinaryDate } from '@/modules/emergency/dataFile';
@@ -101,6 +102,20 @@ export const useRouteStore = create<RoutesState>((set, get) => ({
     }
   },
 }));
+
+/** Hay alguna zona de «Rutas en auto» bajada (aunque haya una más nueva): se puede ofrecer «Ir en auto». Mira las zonas la primera vez. */
+export function useHasRouteZone(): boolean {
+  const regions = useRouteStore((s) => s.regions);
+  const empty = Object.keys(regions).length === 0;
+  useEffect(() => {
+    if (empty) void useRouteStore.getState().check();
+  }, [empty]);
+  return Object.values(regions).some((z) => z !== 'missing');
+}
+
+/** El mapa con la herramienta «En auto» y ese destino (`?auto=lat,lon&nombre=…`). */
+export const carRouteUrl = (lat: number, lon: number, name: string) =>
+  `/orientation/maps?auto=${lat.toFixed(6)},${lon.toFixed(6)}&nombre=${encodeURIComponent(name.trim().slice(0, 80))}`;
 
 const loaded = new Map<string, Promise<RouteGraph | null>>();
 

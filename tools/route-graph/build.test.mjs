@@ -24,6 +24,12 @@ describe('grafo de rutas en auto', () => {
   const g = buildGraph(opl);
   const at = (i) => [g.lat[i], g.lon[i]];
 
+  it('guarda los semáforos al final de los nombres, una vez cada uno', () => {
+    assert.deepEqual(g.lights, [[-34.6, -58.39]]);
+    const text = new TextDecoder().decode(encode({ ...g, lights: [...g.lights, ...g.lights] }));
+    assert.equal(text.split('\x02-34600000\t-58390000').length, 2);
+  });
+
   it('corta en los cruces, saca lo privado, lo peatonal y la isla', () => {
     assert.equal(g.lat.length, 6); // A, B, C, D y las dos puntas de la terciaria
     assert.equal(g.edges.length, 5);
@@ -55,8 +61,8 @@ describe('grafo de rutas en auto', () => {
     const [v, N, E, S, R, K, C, B] = new Uint32Array(b.buffer.slice(b.byteOffset + 4, b.byteOffset + 36));
     assert.equal(v, VERSION);
     assert.equal(b.length, 36 + 4 * (2 * N + 3 * E + (E + 1) + 2 * S + 3 * R + E + 2 * C) + 3 * E + R + C + B);
-    assert.equal(K, 1);
-    assert.equal(b.subarray(b.length - B).toString('utf8'), 'Av. Rivadavia');
+    assert.equal(K, 2); // el nombre y el semáforo
+    assert.equal(b.subarray(b.length - B).toString('utf8'), 'Av. Rivadavia\n\x02-34600000\t-58390000');
     assert.equal(C, 1);
     assert.equal(b[b.length - B - 1], 60);
     const nameOf = new Uint32Array(b.buffer.slice(b.byteOffset + 36 + 4 * (2 * N + 3 * E + (E + 1) + 2 * S + 3 * R)), 0, E);

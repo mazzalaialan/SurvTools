@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Navigation, X } from 'lucide-react';
+import { Car, Navigation, X } from 'lucide-react';
+import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
 import type { ContactKind } from '@/core/model/types';
 import { useSettings } from '@/core/settings/settings';
 import { MapView, type MapPoint, type ViewState } from '@/modules/maps/MapView';
@@ -59,6 +60,7 @@ export function NearbyMap({ places, here }: { places: NearbyPlace[]; here: { lat
     };
   });
   const [here0] = useState({ ...here, accuracy: 0 });
+  const hasZone = useHasRouteZone();
 
   const goTo = (p: NearbyPlace) =>
     `/orientation/go?lat=${p.lat.toFixed(6)}&lon=${p.lon.toFixed(6)}&name=${encodeURIComponent((p.name || t(`emergency.kind.${p.kind}`)).slice(0, 80))}&view=map`;
@@ -95,6 +97,11 @@ export function NearbyMap({ places, here }: { places: NearbyPlace[]; here: { lat
             <Link className="map-link" to={goTo(selected)}>
               <Navigation size={14} aria-hidden /> {t('emergency.howToGetThere')}
             </Link>
+            {hasZone && (
+              <Link className="map-link" to={carRouteUrl(selected.lat, selected.lon, selected.name || t(`emergency.kind.${selected.kind}`))} data-testid="nearby-car-route">
+                <Car size={14} aria-hidden /> {t('emergency.goByCar')}
+              </Link>
+            )}
           </span>
           <span className="contact-actions">
             <PhoneActions phone={selected.phone} />

@@ -54,6 +54,9 @@ export interface RouteGraph {
   camLat: Int32Array;
   camLon: Int32Array;
   camSpeed: Uint8Array;
+  /** Semáforos (millonésimas de grado), de las entradas '\x02' del texto de los nombres; vacíos en paquetes viejos. */
+  lightLat: Int32Array;
+  lightLon: Int32Array;
   /** Giros por arista de llegada. */
   turns: Map<number, Turn[]>;
   /** Carriles y cartel por estado (2e o 2e+1), de las entradas '\x01' del texto de los nombres (build.mjs). */
@@ -137,7 +140,9 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
   const rKind = take(Uint8Array, r), camSpeed = take(Uint8Array, h.c);
   const names = h.k ? new TextDecoder().decode(new Uint8Array(buf, off, h.b)).split('\n') : [];
   const lanes = new Map<number, LaneInfo>();
+  const lights: number[] = [];
   for (const x of names) {
+    if (x[0] === '\x02') lights.push(...x.slice(1).split('\t').map(Number));
     if (x[0] !== '\x01') continue;
     const [d, turn = '', dest = '', sign = ''] = x.slice(1).split('\t');
     lanes.set(Number(d), { turn, dest, sign });
@@ -150,7 +155,7 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
     if (l) l.push(t);
     else turns.set(rFrom[i]!, [t]);
   }
-  return indexGraph({ n, e, lat, lon, from, to, len, shapeStart, shapeLat, shapeLon, speed, flags, nameOf, names, maxSpeed, camLat, camLon, camSpeed, turns, lanes });
+  return indexGraph({ n, e, lat, lon, from, to, len, shapeStart, shapeLat, shapeLon, speed, flags, nameOf, names, maxSpeed, camLat, camLon, camSpeed, lightLat: Int32Array.from(lights.filter((_, i) => i % 2 === 0)), lightLon: Int32Array.from(lights.filter((_, i) => i % 2 === 1)), turns, lanes });
 }
 
 /** Velocidad en ruta por clase (autopista, autovía, primaria, secundaria), para tramos largos sin máxima cargada. */
@@ -172,7 +177,7 @@ export function roadSpeeds(len: Uint32Array, flags: Uint8Array, speed: Uint8Arra
 }
 
 /** Lo que trae el binario; el resto (listas por nodo, grilla) lo arma indexGraph. */
-type RawGraph = Pick<RouteGraph, 'n' | 'e' | 'lat' | 'lon' | 'from' | 'to' | 'len' | 'shapeStart' | 'shapeLat' | 'shapeLon' | 'speed' | 'flags' | 'nameOf' | 'names' | 'maxSpeed' | 'camLat' | 'camLon' | 'camSpeed' | 'turns' | 'lanes'>;
+type RawGraph = Pick<RouteGraph, 'n' | 'e' | 'lat' | 'lon' | 'from' | 'to' | 'len' | 'shapeStart' | 'shapeLat' | 'shapeLon' | 'speed' | 'flags' | 'nameOf' | 'names' | 'maxSpeed' | 'camLat' | 'camLon' | 'camSpeed' | 'lightLat' | 'lightLon' | 'turns' | 'lanes'>;
 
 function indexGraph(raw: RawGraph): RouteGraph {
   const { n, e, from, to, flags, speed } = raw;
@@ -219,6 +224,7 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
   const speed: number[] = [], flags: number[] = [], nameOf: number[] = [], maxSpeed: number[] = [];
   const names: string[] = [], nameIdx = new Map<string, number>();
   const camLat: number[] = [], camLon: number[] = [], camSpeed: number[] = [];
+  const lightLat: number[] = [], lightLon: number[] = [];
   const turns = new Map<number, Turn[]>();
   const lanes = new Map<number, LaneInfo>();
   const seen = new Set<string>();
@@ -262,13 +268,14 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
       }
     }
     for (let c = 0; c < g.camLat.length; c++) camLat.push(g.camLat[c]!), camLon.push(g.camLon[c]!), camSpeed.push(g.camSpeed[c]!);
+    for (let c = 0; c < g.lightLat.length; c++) lightLat.push(g.lightLat[c]!), lightLon.push(g.lightLon[c]!);
   }
   shapeStart.push(shapeLat.length);
   return indexGraph({
     n: lat.length, e: from.length, lat: Int32Array.from(lat), lon: Int32Array.from(lon), from: Uint32Array.from(from), to: Uint32Array.from(to),
     len: Uint32Array.from(len), shapeStart: Uint32Array.from(shapeStart), shapeLat: Int32Array.from(shapeLat), shapeLon: Int32Array.from(shapeLon),
     speed: Uint8Array.from(speed), flags: Uint8Array.from(flags), nameOf: Uint32Array.from(nameOf), names, maxSpeed: Uint8Array.from(maxSpeed),
-    camLat: Int32Array.from(camLat), camLon: Int32Array.from(camLon), camSpeed: Uint8Array.from(camSpeed), turns, lanes,
+    camLat: Int32Array.from(camLat), camLon: Int32Array.from(camLon), camSpeed: Uint8Array.from(camSpeed), lightLat: Int32Array.from(lightLat), lightLon: Int32Array.from(lightLon), turns, lanes,
   });
 }
 

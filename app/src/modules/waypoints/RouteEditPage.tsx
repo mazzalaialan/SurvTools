@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Navigation, Plus, Printer, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Car, Navigation, Plus, Printer, Trash2, X } from 'lucide-react';
+import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
 import { distanceMeters } from '@/core/geo/geo';
 import { newEntity } from '@/core/model/entity';
 import type { Id, Route } from '@/core/model/types';
@@ -71,6 +72,8 @@ function RouteForm({ stored }: { stored: Route | undefined }) {
 
   // Se recorre la ruta guardada: si los puntos cambiaron, primero hay que guardar.
   const canStart = stored !== undefined && ids.length > 0 && stored.waypointIds.join() === ids.join();
+  const hasZone = useHasRouteZone();
+  const first = points[0];
 
   return (
     <div className="stack">
@@ -81,6 +84,12 @@ function RouteForm({ stored }: { stored: Route | undefined }) {
       {canStart && (
         <Link className="btn btn-primary btn-block" to={`/orientation/routes/${stored!.id}/go/1`}>
           <Navigation size={20} /> {t('routes.start')}
+        </Link>
+      )}
+      {canStart && hasZone && first && (
+        // «En auto» va de un punto a otro (sin paradas): lleva hasta el comienzo de la ruta.
+        <Link className="btn btn-block" to={carRouteUrl(first.lat, first.lon, first.name)} data-testid="route-car">
+          <Car size={20} /> {t('routes.carToStart')}
         </Link>
       )}
       {canStart && (

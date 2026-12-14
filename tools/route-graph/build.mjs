@@ -30,6 +30,9 @@
 // revés). Los carriles (giro y destino de cada uno, separados por '|') van en la arista con que la calle llega a su fin, donde está el
 // cruce; el destino del cartel (`destination`, o `destination:street` o `destination:ref`), en la primera arista de la calle: es el
 // cartel de esa rama (una bajada «La Plata; Mar del Plata»).
+//
+// Semáforos (2026-12-14, también sin cambiar la versión): al final, entradas «\x02lat\tlon» en millonésimas de grado (`highway=traffic_signals`),
+// para mostrarlos al manejar.
 import { createInterface } from 'node:readline';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 
@@ -122,11 +125,14 @@ export function buildGraph(lines) {
   const skipped = {};
   const uses = new Map();
   const cameras = [];
+  const lights = [];
   for (const line of lines) {
     if (line[0] === 'n') {
       const f = fields(line);
-      const c = cameraFromTags(tagsOf(f.T), +f.y, +f.x);
+      const t = tagsOf(f.T);
+      const c = cameraFromTags(t, +f.y, +f.x);
       if (c) cameras.push(c);
+      if (t.highway === 'traffic_signals' && Number.isFinite(+f.y) && Number.isFinite(+f.x)) lights.push([+f.y, +f.x]);
     } else if (line[0] === 'w') {
       const f = fields(line);
       const w = wayFromTags(tagsOf(f.T));
@@ -253,6 +259,7 @@ export function buildGraph(lines) {
     edges: order.map((i) => ({ ...edges[i], a: newIdx[edges[i].a], b: newIdx[edges[i].b] })),
     turns: turns.filter((t) => newEdge[t.from] >= 0 && newEdge[t.to] >= 0).map((t) => ({ ...t, from: newEdge[t.from], to: newEdge[t.to], via: newIdx[t.via] })),
     cameras,
+    lights,
     skipped,
     dropped: { nodes: n0 - keep.length, edges: edges.length - order.length },
   };
@@ -296,6 +303,8 @@ export function encode(g) {
     return i;
   });
   g.edges.forEach((e, i) => e.info?.forEach((x, d) => x && names.push(`\x01${2 * i + d}\t${x.turn}\t${x.dest}\t${x.sign}`.replace(/\n/g, ' '))));
+  // Un semáforo cargado dos veces (o en el mismo nodo de dos caminos) va una sola vez.
+  for (const k of new Set((g.lights ?? []).map(([la, lo]) => `${deg(la)}\t${deg(lo)}`))) names.push(`\x02${k}`);
   const text = Buffer.from(names.join('\n'), 'utf8');
   const cams = g.cameras ?? [];
   const parts = [
@@ -333,7 +342,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   process.stdout.write(bin);
   const km = g.edges.reduce((s, e) => s + e.len, 0) / 1000;
   const mb = (n) => (n / 1e6).toFixed(1) + ' MB';
-  console.error(`nodos ${g.lat.length}, aristas ${g.edges.length} (${km.toFixed(0)} km), puntos de forma ${g.edges.reduce((s, e) => s + e.mid.length, 0)}, giros ${g.turns.length}, radares ${g.cameras.length}`);
+  console.error(`nodos ${g.lat.length}, aristas ${g.edges.length} (${km.toFixed(0)} km), puntos de forma ${g.edges.reduce((s, e) => s + e.mid.length, 0)}, giros ${g.turns.length}, radares ${g.cameras.length}, semáforos ${g.lights.length}`);
   console.error(`fuera de la componente grande: ${g.dropped.nodes} nodos y ${g.dropped.edges} aristas; giros descartados: ${JSON.stringify(g.skipped)}`);
   console.error(`peso ${mb(bin.length)} · gzip ${mb(gzipSync(bin, { level: 9 }).length)} · brotli ${mb(brotliCompressSync(bin, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }).length)}`);
 }

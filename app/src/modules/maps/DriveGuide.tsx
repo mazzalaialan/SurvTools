@@ -7,7 +7,7 @@ import { useSettings } from '@/core/settings/settings';
 import { formatDistance } from '@/core/units/units';
 import { alongLine, type CarRoute } from './routing/search';
 import { laneHint, maxAt, roundForSpeech, stageFor, stagesFrom, stepsOf, type Step } from './routing/guide';
-import { LaneStrip, ManeuverIcon } from './LaneArrows';
+import { CamSign, LaneStrip, LightSign, ManeuverIcon } from './LaneArrows';
 import { segLen } from './routing/graph';
 
 /**
@@ -28,6 +28,8 @@ const OFF_M = 40;
 const OFF_FIXES = 3;
 /** Un radar se muestra y se avisa desde esta distancia. */
 const CAM_AHEAD_M = 500;
+/** El próximo semáforo se muestra desde esta distancia (en la ciudad hay uno cada cuadra o dos: más lejos sería ruido). */
+const LIGHT_AHEAD_M = 250;
 const ARRIVE_M = 25;
 /** Entre dos recálculos (si estás en una calle que el paquete no tiene, no se repite «Recalculando» a cada rato). */
 const REROUTE_GAP_MS = 20_000;
@@ -41,6 +43,7 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
   const units = useSettings((s) => s.settings.units);
   const voiceOn = useSettings((s) => s.settings.carVoice);
   const radarOn = useSettings((s) => s.settings.carRadar);
+  const lightsOn = useSettings((s) => s.settings.carLights);
   const update = useSettings((s) => s.update);
   const voice = useSpeechVoice(i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('pt') ? 'pt' : 'es');
 
@@ -84,6 +87,7 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
     return t(`mapTools.car.say.lanes${h.where === 'left' ? 'Left' : h.where === 'right' ? 'Right' : 'Middle'}`, { count: h.count });
   };
   const [flash, setFlash] = useState(0);
+  const [camAt, setCamAt] = useState(0);
   /** Lo último avisado, para el lector de pantalla (la distancia cambia a cada lectura: no se anuncia). */
   const [announce, setAnnounce] = useState('');
   useEffect(() => {
@@ -139,6 +143,7 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
     const cam = route.cams[ci];
     if (radarOn && cam && cam.at - along <= CAM_AHEAD_M && !said.current.has(`cam:${ci}`)) {
       said.current.add(`cam:${ci}`);
+      setCamAt(Date.now());
       lines.push(cam.speed ? t('mapTools.car.say.camMax', { dist: distText(Math.max(0, cam.at - along)), max: cam.speed }) : t('mapTools.car.say.cam', { dist: distText(Math.max(0, cam.at - along)) }));
     }
     if (lines.length && voice) speak(lines, voice);
@@ -153,6 +158,9 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
   const kmh = state?.speed != null ? Math.round(state.speed * 3.6) : null;
   const cam = radarOn ? route.cams.find((c) => c.at > along - 10 && c.at - along <= CAM_AHEAD_M) : undefined;
   const left = Math.max(0, cum.at(-1)! - along);
+  const light = !lightsOn ? undefined : route.lights?.find((at) => at > along - 5 && at - along <= LIGHT_AHEAD_M);
+  // El radar se resalta los primeros segundos después del aviso (como la maniobra).
+  const camFlash = !!cam && Date.now() - camAt < FLASH_MS;
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   const over = kmh !== null && !!max && kmh > max;
   return {
@@ -178,8 +186,24 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
         {/* Pasado de la máxima: en rojo y con cuánto, para que no dependa solo del color. */}
         <strong style={over ? { color: 'var(--danger)' } : undefined}>{kmh ?? '–'} km/h{over && ` ▲ +${kmh! - max!}`}</strong>
         {max ? ` · ${t('mapTools.car.max', { max })}` : ''}
-        {cam && <> · <strong style={{ color: 'var(--danger)' }} data-testid="drive-cam">{t('mapTools.car.camAhead', { dist: dist(cam.at - along), max: cam.speed || '?' })}</strong></>}
       </span>
+      {(cam || light !== undefined) && (
+        // Radar y semáforo también se ven, como los carriles y la maniobra: el cartel y cuánto falta.
+        <span className="drive-alerts">
+          {cam && (
+            <span className={camFlash ? 'drive-alert flash' : 'drive-alert'} role="img" aria-label={t('mapTools.car.camAhead', { dist: dist(cam.at - along), max: cam.speed || '?' })} data-testid="drive-cam">
+              <CamSign max={cam.speed} />
+              <span>{dist(Math.max(0, cam.at - along))}</span>
+            </span>
+          )}
+          {light !== undefined && (
+            <span className="drive-alert" role="img" aria-label={t('mapTools.car.lightAhead', { dist: dist(light - along) })} data-testid="drive-light">
+              <LightSign />
+              <span>{dist(Math.max(0, light - along))}</span>
+            </span>
+          )}
+        </span>
+      )}
       <span className="sr-only" aria-live="polite">{announce}</span>
     </>
     ),
@@ -191,6 +215,9 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
         </button>
         <button className="btn btn-small" type="button" aria-pressed={radarOn} onClick={() => void update({ carRadar: !radarOn })} data-testid="drive-radar">
           {t('mapTools.car.radars')}
+        </button>
+        <button className="btn btn-small" type="button" aria-pressed={lightsOn} onClick={() => void update({ carLights: !lightsOn })} data-testid="drive-lights">
+          {t('mapTools.car.lights')}
         </button>
       </div>
     ),

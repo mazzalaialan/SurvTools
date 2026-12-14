@@ -113,7 +113,12 @@ export function MapsPage() {
     const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(params.get('bajar') ?? '');
     return m ? { lat: Number(m[1]), lon: Number(m[2]) } : null;
   });
-  const [initial] = useState<ViewState>(() => (focusTrack ? trackView(focusTrack) : null) ?? (bajar ? { ...bajar, zoom: 10 } : null) ?? lastView ?? (zones[0] ? { lat: zones[0].lat, lon: zones[0].lon, zoom: 11 } : DEFAULT_VIEW));
+  // ?auto=lat,lon&nombre=… («Ir en auto» de Cercanos): el mapa abre ahí con la herramienta «En auto» y ese destino.
+  const [auto] = useState(() => {
+    const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(params.get('auto') ?? '');
+    return m ? { lat: Number(m[1]), lon: Number(m[2]), name: params.get('nombre') ?? '' } : null;
+  });
+  const [initial] = useState<ViewState>(() => (focusTrack ? trackView(focusTrack) : null) ?? (bajar ? { ...bajar, zoom: 10 } : null) ?? (auto ? { lat: auto.lat, lon: auto.lon, zoom: 14 } : null) ?? lastView ?? (zones[0] ? { lat: zones[0].lat, lon: zones[0].lon, zoom: 11 } : DEFAULT_VIEW));
   const [view, setView] = useState<ViewState>(initial);
   const [flyTo, setFlyTo] = useState<(ViewState & { key: number }) | null>(null);
   const [outline, setOutline] = useState<FeatureCollection | null>(null);
@@ -385,6 +390,15 @@ export function MapsPage() {
       document.querySelector('.maps-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   });
+  // El destino de «Ir en auto» (la ruta sale de tu ubicación cuando la haya); también si cambia con el mapa ya abierto.
+  const autoParam = `${params.get('auto') ?? ''}|${params.get('nombre') ?? ''}`;
+  useEffect(() => {
+    const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(params.get('auto') ?? '');
+    if (!m) return;
+    const p = { lat: Number(m[1]), lon: Number(m[2]) };
+    tools.carTo(p, params.get('nombre') ?? '');
+    if (auto?.lat !== p.lat || auto?.lon !== p.lon) setFlyTo({ ...p, zoom: 14, key: Date.now() });
+  }, [autoParam]);
   useEffect(() => {
     if (!layers.ecoregions || eco) return;
     let cancelled = false;

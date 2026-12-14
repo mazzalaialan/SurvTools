@@ -711,6 +711,8 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     toolbar,
     panel,
     floating,
+    /** Herramienta «En auto» con ese destino (desde «Ir en auto» de Cercanos). */
+    carTo: (p: LatLon, name: string) => (directionTo(p, 'car'), setTargetName(name)),
     overlay,
     driveBar: drive?.bar ?? null,
     menu: menuNode,

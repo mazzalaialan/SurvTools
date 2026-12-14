@@ -27,6 +27,8 @@ export interface CarRoute {
   legs: Leg[];
   /** Radares sobre la ruta: a cuántos metros de la partida y su máxima (0 sin dato). */
   cams: { at: number; speed: number }[];
+  /** Semáforos sobre la ruta: metros desde la partida. */
+  lights: number[];
 }
 
 export interface Leg {
@@ -240,7 +242,7 @@ function describe(g: RouteGraph, route: number[], s: Snap, t: Snap, pen: Float32
   });
   push([t.lat, t.lon]);
   const line = dedupe(points);
-  return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), legs, cams: camsAlong(g, line) };
+  return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), legs, cams: camsAlong(g, line), lights: lightsAlong(g, line) };
 }
 
 const nodeAtEnd = (g: RouteGraph, d: number) => (d & 1 ? g.from[edgeOf(d)]! : g.to[edgeOf(d)]!);
@@ -311,20 +313,31 @@ const CAM_NEAR_M = 20;
 
 /** Radares a menos de CAM_NEAR_M de la línea, con los metros desde la partida, en orden. */
 export function camsAlong(g: RouteGraph, line: [number, number][]): { at: number; speed: number }[] {
-  if (!g.camLat.length || line.length < 2) return [];
-  const pad = CAM_NEAR_M / M_PER_DEG;
+  return pointsAlong(g.camLat, g.camLon, line, CAM_NEAR_M).map(({ i, at }) => ({ at, speed: g.camSpeed[i]! }));
+}
+
+/** Semáforos sobre la línea (metros desde la partida). Más cerca que los radares: los de la calle que cruza quedan en la esquina igual. */
+export function lightsAlong(g: RouteGraph, line: [number, number][]): number[] {
+  return pointsAlong(g.lightLat, g.lightLon, line, LIGHT_NEAR_M).map((p) => p.at);
+}
+
+const LIGHT_NEAR_M = 12;
+
+/** Puntos (millonésimas de grado) a menos de `nearM` de la línea, en orden; dos casi en el mismo lugar (uno por mano, o cargados dos veces) van una vez. */
+function pointsAlong(lat: Int32Array, lon: Int32Array, line: [number, number][], nearM: number): { i: number; at: number }[] {
+  if (!lat.length || line.length < 2) return [];
+  const pad = nearM / M_PER_DEG;
   let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
   for (const [la, lo] of line) (la0 = Math.min(la0, la)), (la1 = Math.max(la1, la)), (lo0 = Math.min(lo0, lo)), (lo1 = Math.max(lo1, lo));
   const cum = [0];
   for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + segLen(line[i - 1]!, line[i]!));
-  const out: { at: number; speed: number }[] = [];
-  for (let c = 0; c < g.camLat.length; c++) {
-    const p: [number, number] = [g.camLat[c]! / 1e6, g.camLon[c]! / 1e6];
+  const out: { i: number; at: number }[] = [];
+  for (let c = 0; c < lat.length; c++) {
+    const p: [number, number] = [lat[c]! / 1e6, lon[c]! / 1e6];
     if (p[0] < la0 - pad || p[0] > la1 + pad || p[1] < lo0 - 2 * pad || p[1] > lo1 + 2 * pad) continue;
     const near = alongLine(line, cum, p);
-    if (near.off <= CAM_NEAR_M) out.push({ at: near.along, speed: g.camSpeed[c]! });
+    if (near.off <= nearM) out.push({ i: c, at: near.along });
   }
-  // Dos radares casi en el mismo lugar (uno por mano, o cargado dos veces en OSM) se avisan una vez.
   return out.sort((a, b) => a.at - b.at).filter((c, i, l) => i === 0 || c.at - l[i - 1]!.at > 30);
 }
 

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gpsErrorText } from '@/core/geo/gpsText';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, MapPinPlus, Navigation, Plus } from 'lucide-react';
+import { Car, MapPin, MapPinPlus, Navigation, Plus } from 'lucide-react';
+import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
 import { useCapability } from '@/core/capabilities/capabilities';
 import { distanceMeters } from '@/core/geo/geo';
 import { currentPosition, GeoPositionError, useGeolocation } from '@/core/geo/useGeolocation';
@@ -16,6 +17,7 @@ import { useWaypoints } from './store';
 const FRESH_FIX_MS = 10_000;
 
 export function WaypointsPage() {
+  const hasZone = useHasRouteZone();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const waypoints = useWaypoints((s) => s.waypoints);
@@ -113,6 +115,11 @@ export function WaypointsPage() {
               {hasGps && (
                 <Link className="btn go-btn" to={`/orientation/waypoints/${wp.id}/go`} aria-label={t('goto.title', { name: wp.name })}>
                   <Navigation size={20} /> {t('goto.short')}
+                </Link>
+              )}
+              {hasZone && (
+                <Link className="btn go-btn" to={carRouteUrl(wp.lat, wp.lon, wp.name)} aria-label={t('emergency.goByCar') + ': ' + wp.name} title={t('emergency.goByCar')} data-testid="wp-car">
+                  <Car size={20} />
                 </Link>
               )}
             </li>

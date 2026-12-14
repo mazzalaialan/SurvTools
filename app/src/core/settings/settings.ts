@@ -167,6 +167,8 @@ export interface Settings {
   /** En auto, al manejar: decir las maniobras en voz alta y avisar los radares (interruptores separados). */
   carVoice: boolean;
   carRadar: boolean;
+  /** Manejando, muestra el próximo semáforo (se apaga aparte de los radares). */
+  carLights: boolean;
   /** País donde se detectó que estás (por la última ubicación) y los vecinos a menos de 50 km de su frontera; `null` = todavía no se detectó. */
   detectedCountry: Country | null;
   detectedNear: Country[];
@@ -423,6 +425,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mapImportedShow: true,
   carVoice: true,
   carRadar: true,
+  carLights: true,
   detectedCountry: null,
   detectedNear: [],
   countryOfferDismissed: [],

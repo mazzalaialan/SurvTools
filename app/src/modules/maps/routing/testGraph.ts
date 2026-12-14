@@ -22,6 +22,8 @@ export interface V2 {
   cams: [number, number, number][];
   /** Carriles y cartel: [estado (2e o 2e+1), turn:lanes, destination:lanes, cartel]. */
   lanes?: [number, string, string, string][];
+  /** Semáforos [lat, lon]. */
+  lights?: [number, number][];
 }
 
 /** Arma el binario como tools/route-graph/build.mjs (formato VKRG v1). */
@@ -30,7 +32,7 @@ export function encode(nodes: [number, number][], edges: TEdge[], turns: { from:
   const mids = edges.flatMap((e) => e.mid ?? []);
   const S = mids.length;
   const names = [...new Set(edges.map((e) => e.name).filter((x): x is string => !!x))];
-  const extra = (v2?.lanes ?? []).map(([d, t, de, s]) => `\x01${d}\t${t}\t${de}\t${s}`);
+  const extra = [...(v2?.lanes ?? []).map(([d, t, de, s]) => `\x01${d}\t${t}\t${de}\t${s}`), ...(v2?.lights ?? []).map(([la, lo]) => `\x02${Math.round(la * 1e6)}\t${Math.round(lo * 1e6)}`)];
   const text = new TextEncoder().encode([...names, ...extra].join('\n'));
   const C = v2?.cams.length ?? 0;
   const bytes = v2

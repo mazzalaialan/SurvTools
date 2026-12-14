@@ -51,3 +51,29 @@ export function LaneStrip({ lanes, label }: { lanes: Lane[]; label: string }) {
     </span>
   );
 }
+
+/** Cartel de radar: el de velocidad máxima (anillo rojo con el número) o, si no se sabe la máxima, una cámara. */
+export function CamSign({ max, size = 44 }: { max: number; size?: number }) {
+  return (
+    <svg className="drive-sign" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle className="drive-sign-plate" cx="12" cy="12" r="10" strokeWidth="3" />
+      {max ? (
+        <text x="12" y="15.6" textAnchor="middle" fontSize={max >= 100 ? 8.5 : 10} fontWeight="800">{max}</text>
+      ) : (
+        <path className="drive-sign-cam" d="M6.5 9.5 h8 v6 h-8 z M14.5 11.5 l3 -1.8 v5.6 l-3 -1.8" />
+      )}
+    </svg>
+  );
+}
+
+/** Semáforo de tres luces, con la roja y la verde marcadas. */
+export function LightSign({ size = 44 }: { size?: number }) {
+  return (
+    <svg className="drive-light" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="7" y="1.5" width="10" height="21" rx="3" fill="#111" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="12" cy="6.5" r="2.3" fill="#e5483a" />
+      <circle cx="12" cy="12" r="2.3" fill="#e8b630" opacity="0.45" />
+      <circle cx="12" cy="17.5" r="2.3" fill="#3fbf6a" />
+    </svg>
+  );
+}

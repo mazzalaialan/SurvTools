@@ -1129,7 +1129,7 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await fakeSpeech(page);
   // Zona de juguete desde el centro del mapa (el Obelisco): 1,4 km al este por Corrientes (máx. 60), a la izquierda por Callao (máx. 40)
   // 1,4 km al norte con un radar de 40 a los 600 m, y una calle al sur para salirse de la ruta. Corrientes tiene 3 carriles al llegar a
-  // Callao: el de la izquierda para doblar y dos derecho.
+  // Callao: el de la izquierda para doblar y dos derecho. Un semáforo sobre Corrientes, 1,1 km después del Obelisco.
   const [lat0, lon0] = [-34.6037, -58.3816];
   const nodes: [number, number][] = [[lat0, lon0], [lat0, -58.3666], [-34.5907, -58.3666], [-34.6137, lon0]];
   const bin = Buffer.from(
@@ -1142,7 +1142,7 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
         { a: 3, b: 1, speed: 22, name: 'Diagonal' },
       ],
       [],
-      { cams: [[-34.5983, -58.3666, 40]], lanes: [[0, 'left|through|through', '', '']] },
+      { cams: [[-34.5983, -58.3666, 40]], lanes: [[0, 'left|through|through', '', '']], lights: [[lat0, -58.37]] },
     ),
   );
   await context.route(`${SERVER}/api/data/routes-AR.json`, (route) =>
@@ -1189,6 +1189,7 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await expect(next.locator('.drive-name')).toHaveText('Avenida Callao');
   await expect(page.getByTestId('drive-speed')).toContainText('máx. 60');
   await expect(page.getByTestId('drive-lanes')).toHaveCount(0); // a más de 1 km todavía no
+  await expect(page.getByTestId('drive-light')).toHaveCount(0); // a 860 m todavía no
   await go(lat0, -58.3721);
   await said('En 500 metros, doblá a la izquierda en Avenida Callao, por el carril de la izquierda');
   // El aviso también se ve: el recuadro se resalta y aparecen los carriles, con el de la izquierda marcado.
@@ -1197,12 +1198,22 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await expect(lanes).toHaveCount(3);
   await expect(lanes.nth(0)).toHaveAttribute('data-good', 'true');
   await expect(lanes.nth(1)).toHaveAttribute('data-good', 'false');
+  // El semáforo, a unos 190 m, también se ve.
+  await expect(page.getByTestId('drive-light')).toHaveAttribute('aria-label', /Semáforo a 1\d\d m/);
+  // Los semáforos se apagan aparte de los radares (queda guardado).
+  await page.getByTestId('drive-lights').click();
+  await expect(page.getByTestId('drive-lights')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('drive-light')).toHaveCount(0);
+  await expect(page.getByTestId('drive-radar')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.fs-overlay').screenshot({ path: 'e2e-results/screens/drive-lanes.png' });
   await go(lat0, -58.3668);
   await said('Doblá a la izquierda en Avenida Callao');
   await go(-34.6019, -58.3666);
   await said('Radar de velocidad en 400 metros, máxima 40');
   await expect(page.getByTestId('drive-cam')).toBeVisible();
+  await expect(page.getByTestId('drive-cam').locator('text')).toHaveText('40'); // el cartel de máxima
+  await expect(page.getByTestId('drive-cam')).toHaveClass(/flash/);
+  await page.getByTestId('drive-cam').screenshot({ path: 'e2e-results/screens/drive-cam.png' });
   await expect(page.getByTestId('drive-speed')).toContainText('máx. 40');
 
   // Con los radares apagados (queda guardado) ya no se muestra el aviso.
@@ -1217,4 +1228,10 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   // El destino es el toque en el mapa, sobre Callao pero no justo en la punta: se avanza de a 17 m hasta llegar.
   for (let lat = -34.6003; lat < -34.5895 && !(await spokenLines(page)).includes('Llegaste a destino.'); lat += 0.00015) await go(lat, -58.3666);
   await said('Llegaste a destino.');
+
+  // «Ir en auto» de Cercanos: el mapa abre con la herramienta «En auto», ese destino escrito y la ruta desde tu ubicación.
+  await go(lat0, -58.3794);
+  await page.goto(`/#/orientation/maps?auto=-34.5950,-58.3666&nombre=${encodeURIComponent('Farmacia Callao')}`);
+  await expect(page.getByTestId('car-to').locator('.chosen-pick')).toContainText('Farmacia Callao');
+  await expect(page.getByTestId('car-result')).toContainText(/\d,\d+ km/, { timeout: 15_000 });
 });

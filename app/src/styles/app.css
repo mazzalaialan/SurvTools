@@ -1568,6 +1568,63 @@ a.module-card:active {
   color: var(--surface);
 }
 
+/* Radar y semáforo: el cartel y cuánto falta, en fichas como los carriles. */
+.drive-alerts {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.drive-alert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  outline: 2px solid transparent;
+}
+
+.drive-alert.flash {
+  outline-color: var(--danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drive-alert.flash {
+    animation: drive-flash 1s ease-in-out 3;
+  }
+}
+
+.drive-sign-plate {
+  fill: #fff;
+  stroke: #d32f2f;
+}
+
+.drive-sign text {
+  fill: #111;
+}
+
+.drive-sign-cam {
+  fill: #111;
+}
+
+/* Rojo nocturno: sin blanco ni verde que encandilen. */
+[data-theme='red'] .drive-sign-plate {
+  fill: #000;
+  stroke: currentColor;
+}
+
+[data-theme='red'] .drive-sign text,
+[data-theme='red'] .drive-sign-cam {
+  fill: currentColor;
+}
+
+[data-theme='red'] .drive-light circle {
+  fill: currentColor;
+}
+
 .drive-lanes {
   display: flex;
   gap: 2px;
