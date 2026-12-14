@@ -18,7 +18,7 @@ Este archivo se carga solo al abrir el proyecto. Lo largo está en `docs/COLABOR
 ## Cómo se trabaja
 
 - La carpeta `app/` es la app (React + TypeScript + Vite, PWA); `server/` es el servidor opcional (Fastify + SQLite); `tools/` genera paquetes de datos y diagramas; `docs/` es la documentación.
-- Pruebas: `npx vitest run` y `npx tsc --noEmit -p .` por cada cambio (baratas); la e2e (`npm run e2e:full` en `app/`) se corre **una vez al final de un lote** y antes de publicar, no por cada cambio.
+- Pruebas: `npx vitest run` y `npx tsc --noEmit -p .` por cada cambio (baratas); la e2e (`npm run e2e:full` en `app/`) se corre **una vez al final de un lote** y antes de publicar, no por cada cambio. Con **un solo proceso de Playwright por vez** (`--workers=1`, nunca dos corridas juntas): con varios se cuelga el escritorio remoto.
 - Lo pendiente y lo hecho está en `docs/PENDIENTES.md`: actualizalo al terminar algo (el RELEVO arriba, corto; lo viejo pasa a `docs/PENDIENTES-HISTORICO.md`).
 - **Una sesión por tema** (por ejemplo, una para terminar una sección y otra para publicar): las sesiones largas de varios temas son las que más tokens gastan. Cuando la sesión deje de rendir, avisale al dueño y dale un prompt corto para una sesión nueva.
 - Subagentes en `.claude/agents/`: ver tabla y regla de costo en `docs/COLABORAR.md` §6.
