@@ -2056,24 +2056,19 @@
   "name": "Embalse La Angostura"
  },
  "tucuman-tafi-rio": {
-  "name": "Río Tafi",
-  "validUntil": "2026-09-20"
+  "name": "Río Tafi"
  },
  "tucuman-sali-rio": {
-  "name": "Río Salí",
-  "validUntil": "2026-09-20"
+  "name": "Río Salí"
  },
  "tucuman-marapa-rio": {
-  "name": "Río Marapa",
-  "validUntil": "2026-09-20"
+  "name": "Río Marapa"
  },
  "tucuman-los-sosa-rio": {
-  "name": "Río Los Sosa",
-  "validUntil": "2026-09-20"
+  "name": "Río Los Sosa"
  },
  "tucuman-chavarria-rio": {
-  "name": "Río Chavarría",
-  "validUntil": "2026-09-20"
+  "name": "Río Chavarría"
  },
  "tucuman-termas-del-rio-hondo-embalse": {
   "name": "Embalse Río Hondo",
