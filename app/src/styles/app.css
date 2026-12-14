@@ -1475,6 +1475,59 @@ a.module-card:active {
   font-weight: 700;
 }
 
+/* Guiado en auto: flecha de la maniobra, carriles (los que sirven, enteros; los otros, apagados) y resaltado al avisar. */
+.drive-maneuver {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-ctl);
+  outline: 2px solid transparent;
+}
+
+.drive-maneuver-icon {
+  flex: none;
+}
+
+.drive-maneuver.flash {
+  outline-color: currentColor;
+  background: rgb(255 255 255 / 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drive-maneuver.flash {
+    animation: drive-flash 1s ease-in-out 3;
+  }
+}
+
+@keyframes drive-flash {
+  50% {
+    background: rgb(255 255 255 / 0.32);
+  }
+}
+
+.drive-lanes {
+  display: flex;
+  gap: 2px;
+  align-self: flex-start;
+  margin: 2px 0;
+  padding: 2px;
+  border-radius: var(--radius-ctl);
+  background: rgb(0 0 0 / 0.35);
+}
+
+.drive-lane {
+  padding: 1px;
+  border-radius: 4px;
+  opacity: 0.35;
+}
+
+.drive-lane.good {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
 [data-theme='red'] .fs-overlay,
 [data-theme='red'] .fs-toggle,
 [data-theme='red'] .sky-zoom .icon-btn {

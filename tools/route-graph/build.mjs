@@ -19,11 +19,17 @@
 //   u32 nameOf[E]                          índice del nombre de la calle (`name` o, si falta, `ref`); NO_NAME si no tiene
 //   i32 camLat[C], i32 camLon[C]           radares de velocidad (highway=speed_camera), millonésimas de grado
 //   u8 speed[E]                            km/h
-//   u8 flags[E]                            bits 0-3 clase (CLASS), bit 4 mano única
+//   u8 flags[E]                            bits 0-3 clase (CLASS), bit 4 mano única, bit 5 rotonda, bit 6 ramal (`*_link`)
 //   u8 maxSpeed[E]                         velocidad máxima cargada en OSM (km/h), 0 si no tiene: se muestra al manejar
 //   u8 rKind[R]                            0 prohibido (no_*), 1 obligatorio (only_*: desde rFrom solo se puede seguir por rTo)
 //   u8 camSpeed[C]                         máxima del radar en km/h (su `maxspeed`), 0 si no la tiene
 //   u8 names[B]                            los K nombres en UTF-8, separados por '\n'
+//
+// Carriles y carteles (2026-12-14, sin cambiar la versión: las apps anteriores los ignoran): después de los nombres de calle, entre los K,
+// van entradas que empiezan con '\x01': «\x01estado\tturn:lanes\tdestination:lanes\tdestino». `estado` es 2e (de from a to) o 2e+1 (al
+// revés). Los carriles (giro y destino de cada uno, separados por '|') van en la arista con que la calle llega a su fin, donde está el
+// cruce; el destino del cartel (`destination`, o `destination:street` o `destination:ref`), en la primera arista de la calle: es el
+// cartel de esa rama (una bajada «La Plata; Mar del Plata»).
 import { createInterface } from 'node:readline';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 
@@ -33,6 +39,8 @@ export const CLASS = { motorway: 0, trunk: 1, primary: 2, secondary: 3, tertiary
 // shortcut: los mismos valores en ciudad y en ruta; con el resto del país hay que distinguir zona urbana (por ejemplo, con `place`).
 export const SPEED = { motorway: 90, trunk: 70, primary: 45, secondary: 35, tertiary: 30, unclassified: 25, residential: 22, living_street: 10, service: 12, track: 12 };
 export const ONEWAY = 16;
+export const ROUNDABOUT = 32;
+export const LINK = 64;
 const NO_SERVICE = new Set(['parking_aisle', 'driveway', 'drive-through', 'emergency_access']);
 const DENIED = new Set(['no', 'private', 'agricultural', 'forestry', 'emergency', 'military', 'delivery']);
 
@@ -74,7 +82,15 @@ export function wayFromTags(t) {
   const maxKmh = /^\d+$/.test(max ?? '') && +max > 0 && +max < 256 ? +max : 0;
   if (max === 'walk') speed = 5;
   else if (maxKmh && maxKmh < speed) speed = maxKmh;
-  return { cls: CLASS[base], speed, oneway, name: t.name || t.ref || '', maxSpeed: maxKmh };
+  const round = t.junction === 'roundabout' || t.junction === 'circular';
+  // Carriles y cartel por sentido de marcha: en una de mano única, las etiquetas sin sufijo; en una de doble mano, :forward y :backward.
+  const dir = (sfx) => {
+    const g = (k) => (oneway ? t[k] : t[`${k}:${sfx}`]) ?? '';
+    const sign = g('destination') || g('destination:street') || g('destination:ref');
+    const x = { turn: g('turn:lanes'), dest: g('destination:lanes'), sign: sign.split(';').map((v) => v.trim()).filter(Boolean).join(', ') };
+    return x.turn || x.dest || x.sign ? x : null;
+  };
+  return { cls: CLASS[base], speed, oneway, name: t.name || t.ref || '', maxSpeed: maxKmh, round, link: h !== base, fwd: dir('forward'), bwd: oneway ? null : dir('backward') };
 }
 
 /** Un radar de velocidad: { lat, lon, speed } (speed 0 si no tiene la máxima cargada) o null. */
@@ -156,6 +172,7 @@ export function buildGraph(lines) {
   };
   for (const w of ways) {
     let start = 0;
+    const segs = [];
     for (let i = 1; i < w.pts.length; i++) {
       if (i < w.pts.length - 1 && uses.get(w.pts[i][0]) < 2) continue;
       const seg = w.pts.slice(start, i + 1);
@@ -170,10 +187,23 @@ export function buildGraph(lines) {
         mid = mid.reverse();
       }
       const e = edges.length;
-      edges.push({ a, b, len, speed: w.speed, flags: w.cls | (w.oneway ? ONEWAY : 0), mid, name: w.name, maxSpeed: w.maxSpeed });
+      edges.push({ a, b, len, speed: w.speed, flags: w.cls | (w.oneway ? ONEWAY : 0) | (w.round ? ROUNDABOUT : 0) | (w.link ? LINK : 0), mid, name: w.name, maxSpeed: w.maxSpeed, info: [null, null] });
+      segs.push(e);
       touch(w.id, a, e);
       touch(w.id, b, e);
     }
+    if (!segs.length) continue;
+    // Sentido de marcha a favor del camino de OSM: entra por el primer tramo y llega al fin por el último (al revés en mano -1, que se
+    // guardó dado vuelta, y en el sentido contrario de una de doble mano, que es el estado 2e+1).
+    const put = (e, d, x) => (edges[e].info[d] = { ...(edges[e].info[d] ?? { turn: '', dest: '', sign: '' }), ...x });
+    const mark = (x, first, last, d) => {
+      if (!x) return;
+      if (x.turn || x.dest) put(last, d, { turn: x.turn, dest: x.dest });
+      if (x.sign) put(first, d, { sign: x.sign });
+    };
+    if (w.oneway === -1) mark(w.fwd, segs.at(-1), segs[0], 0);
+    else mark(w.fwd, segs[0], segs.at(-1), 0);
+    mark(w.bwd, segs.at(-1), segs[0], 1);
   }
 
   // Giros: la arista de cada calle que llega al nodo de la vía; si hay dos (la calle sigue de largo), no se sabe cuál y se descarta.
@@ -265,6 +295,7 @@ export function encode(g) {
     if (i === undefined) (i = names.length), nameIdx.set(e.name, i), names.push(e.name.replace(/\n/g, ' '));
     return i;
   });
+  g.edges.forEach((e, i) => e.info?.forEach((x, d) => x && names.push(`\x01${2 * i + d}\t${x.turn}\t${x.dest}\t${x.sign}`.replace(/\n/g, ' '))));
   const text = Buffer.from(names.join('\n'), 'utf8');
   const cams = g.cameras ?? [];
   const parts = [

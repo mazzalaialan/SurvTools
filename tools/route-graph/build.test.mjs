@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildGraph, cameraFromTags, encode, MAGIC, NO_NAME, ONEWAY, SPEED, VERSION, wayFromTags } from './build.mjs';
+import { buildGraph, cameraFromTags, encode, LINK, MAGIC, NO_NAME, ONEWAY, ROUNDABOUT, SPEED, VERSION, wayFromTags } from './build.mjs';
 
 // Una T: la avenida (de doble mano) de A a B y de B a C, cortada en el cruce como pide OSM; una calle de mano única «al revés»
 // (oneway=-1) de D a B con un punto en el medio; una terciaria que cruza por B sin cortarse; un garaje privado y una isla suelta.
@@ -89,5 +89,26 @@ describe('grafo de rutas en auto', () => {
     assert.equal(wayFromTags({ highway: 'residential', oneway: 'reversible' }), null);
     assert.equal(wayFromTags({ highway: 'residential', access: 'no', motorcar: 'yes' }).cls, 6);
     assert.equal(wayFromTags({ highway: 'service', service: 'parking_aisle' }), null);
+  });
+
+  it('rotondas, ramales y carriles: los carriles donde la calle llega al cruce, el cartel donde empieza la rama', () => {
+    // Autopista de 3 nodos (A-B-C, cortada en B por la bajada) con carriles, y la bajada de B a D con su cartel.
+    const lines = [
+      'w1 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=motorway,name=AU1,turn:lanes=none|none|slight_right Nn1x-58.40y-34.60,n2x-58.39y-34.60,n3x-58.38y-34.60',
+      'w2 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=motorway_link,destination=La%20%Plata;Quilmes Nn2x-58.39y-34.60,n4x-58.38y-34.61',
+      'w3 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=residential,junction=roundabout Nn4x-58.38y-34.61,n5x-58.37y-34.61',
+    ];
+    const h = buildGraph(lines);
+    const ab = h.edges.findIndex((e) => e.mid.length === 0 && h.lon[e.b] === -58.39 && h.lat[e.b] === -34.6);
+    const bc = h.edges.findIndex((e) => h.lon[e.a] === -58.39 && h.lon[e.b] === -58.38 && h.lat[e.b] === -34.6);
+    const bd = h.edges.findIndex((e) => e.flags & LINK);
+    assert.deepEqual(h.edges[ab].info, [null, null]);
+    assert.deepEqual(h.edges[bc].info[0], { turn: 'none|none|slight_right', dest: '', sign: '' });
+    assert.deepEqual(h.edges[bd].info[0], { turn: '', dest: '', sign: 'La Plata, Quilmes' });
+    assert.ok(h.edges.some((e) => e.flags & ROUNDABOUT));
+    const names = new TextDecoder().decode(encode(h)).split('\n').filter((x) => x.startsWith('\x01'));
+    assert.deepEqual(names.sort(), [`\x01${2 * bc}\tnone|none|slight_right\t\t`, `\x01${2 * bd}\t\t\tLa Plata, Quilmes`].sort());
+    assert.equal(wayFromTags({ highway: 'primary', 'turn:lanes:forward': 'left|through' }).fwd.turn, 'left|through');
+    assert.equal(wayFromTags({ highway: 'primary', 'turn:lanes:backward': 'left|through' }).bwd.turn, 'left|through');
   });
 });

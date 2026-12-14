@@ -1,4 +1,4 @@
-import { edgeName, edgePoints, ONEWAY, segLen, type RouteGraph, type Snap } from './graph';
+import { edgeName, edgePoints, LINK, ONEWAY, ROUNDABOUT, segLen, type LaneInfo, type RouteGraph, type Snap } from './graph';
 
 /**
  * Ruta en auto más rápida (punto 24, etapa 2): A* bidireccional sobre los estados «arista recorrida en un sentido», para poder respetar los
@@ -35,7 +35,26 @@ export interface Leg {
   max: number;
   /** Grados que gira al entrar en el tramo: positivo a la derecha, negativo a la izquierda. */
   turn: number;
+  /** El tramo es parte de una rotonda. */
+  round?: boolean;
+  /** Al entrar en una rotonda: por qué salida se sale (1 la primera). */
+  exit?: number;
+  /** Ramal de autopista o de ruta (una bajada o una subida). */
+  link?: boolean;
+  /** En una bifurcación (otra rama que sale casi para el mismo lado): -1 se toma la de la izquierda, 1 la de la derecha. */
+  fork?: -1 | 1;
+  /** La otra rama de la bifurcación también es un camino (no una bajada): se avisa aunque el camino siga con el mismo nombre. */
+  forkMajor?: boolean;
+  /** Carriles al llegar al cruce donde empieza el tramo (los de la calle de antes, si termina a menos de FORK_LANES_M). */
+  lanes?: LaneInfo;
+  /** Cartel de la rama (destino). */
+  sign?: string;
 }
+
+/** Hasta dónde atrás de un cruce se buscan los carriles: la etiqueta suele estar en un tramo que termina un poco antes. */
+const FORK_LANES_M = 200;
+/** Dos ramas que se separan menos que esto son una bifurcación («mantenete a la derecha»), no un giro. */
+const FORK_DEG = 50;
 
 export interface RouteOptions {
   penalty?: Float32Array;
@@ -208,7 +227,13 @@ function describe(g: RouteGraph, route: number[], s: Snap, t: Snap, pen: Float32
     const m = (Math.max(0, f1 - f0) * g.len[e]!) / 10;
     const turn = lastBearing === null ? 0 : ((bearingOf(pts[0]!, pts[1]!) - lastBearing + 540) % 360) - 180;
     lastBearing = bearingOf(pts.at(-2)!, pts.at(-1)!);
-    legs.push({ at, name: edgeName(g, e), max: g.maxSpeed?.[e] ?? 0, turn: Math.round(turn) });
+    const leg: Leg = { at, name: edgeName(g, e), max: g.maxSpeed?.[e] ?? 0, turn: Math.round(turn) };
+    if (g.flags[e]! & ROUNDABOUT) leg.round = true;
+    if (g.flags[e]! & LINK) leg.link = true;
+    const sign = g.lanes.get(d)?.sign;
+    if (sign) leg.sign = sign;
+    if (i > 0) junction(g, route, i, turn, leg, at, legs);
+    legs.push(leg);
     meters += m;
     seconds += (m * 3.6) / g.speed[e]!;
     if (pen && pen[e]! > 1) penalizedMeters += m;
@@ -216,6 +241,63 @@ function describe(g: RouteGraph, route: number[], s: Snap, t: Snap, pen: Float32
   push([t.lat, t.lon]);
   const line = dedupe(points);
   return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), legs, cams: camsAlong(g, line) };
+}
+
+const nodeAtEnd = (g: RouteGraph, d: number) => (d & 1 ? g.from[edgeOf(d)]! : g.to[edgeOf(d)]!);
+/** Rumbo con que sale el estado d de su nodo de partida. */
+function startBearing(g: RouteGraph, d: number): number {
+  const p = edgePoints(g, edgeOf(d));
+  return d & 1 ? bearingOf(p.at(-1)!, p.at(-2)!) : bearingOf(p[0]!, p[1]!);
+}
+
+/** Lo que pasa en el cruce donde empieza el tramo i de la ruta: rotonda (salida), bifurcación (lado) y carriles. */
+function junction(g: RouteGraph, route: number[], i: number, turn: number, leg: Leg, at: number, legs: Leg[]) {
+  const d = route[i]!, prev = route[i - 1]!, v = nodeAtEnd(g, prev);
+  const inBearing = startBearing(g, d) - turn;
+  const others = [];
+  for (let k = g.outStart[v]!; k < g.outStart[v + 1]!; k++) {
+    const o = g.outD[k]!;
+    if (o === d || o === (prev ^ 1)) continue;
+    others.push(o);
+  }
+  // Rotonda: al entrar, se cuentan los cruces con alguna salida hasta la que toma la ruta.
+  if (leg.round && !(g.flags[edgeOf(prev)]! & ROUNDABOUT)) {
+    let exit = 1;
+    for (let j = i; j < route.length - 1 && g.flags[edgeOf(route[j]!)]! & ROUNDABOUT; j++) {
+      const w = nodeAtEnd(g, route[j]!), next = route[j + 1]!;
+      if (!(g.flags[edgeOf(next)]! & ROUNDABOUT)) break;
+      for (let k = g.outStart[w]!; k < g.outStart[w + 1]!; k++) {
+        const o = g.outD[k]!;
+        if (o !== next && o !== (route[j]! ^ 1) && !(g.flags[edgeOf(o)]! & ROUNDABOUT)) {
+          exit++;
+          break;
+        }
+      }
+    }
+    leg.exit = exit;
+  }
+  // Bifurcación: una sola rama más que sale para el mismo lado (las dos a menos de FORK_DEG del rumbo de llegada y entre sí).
+  const cls = g.flags[edgeOf(prev)]! & 15;
+  if (!leg.round && cls <= 3 && Math.abs(turn) < FORK_DEG) {
+    const near = others.filter((o) => {
+      const t = ((startBearing(g, o) - inBearing + 540) % 360) - 180;
+      return Math.abs(t) < FORK_DEG && Math.abs(t - turn) < FORK_DEG;
+    });
+    if (near.length === 1) {
+      const t = ((startBearing(g, near[0]!) - inBearing + 540) % 360) - 180;
+      leg.fork = turn > t ? 1 : -1;
+      // Solo en autopistas y autovías: en las avenidas las ramas parejas suelen ser la colectora y la central.
+      if (cls <= 1 && !(g.flags[edgeOf(near[0]!)]! & LINK) && !leg.link) leg.forkMajor = true;
+    }
+  }
+  // Carriles: los de la calle que llega al cruce, o de una un poco antes (si la etiqueta termina antes del cruce).
+  for (let j = i - 1; j >= 0 && at - (legs[j + 1]?.at ?? at) <= FORK_LANES_M; j--) {
+    const x = g.lanes.get(route[j]!);
+    if (x?.turn || x?.dest) {
+      leg.lanes = x;
+      break;
+    }
+  }
 }
 
 /** Rumbo de a a b en grados (plano, alcanza para comparar dos tramos seguidos). */

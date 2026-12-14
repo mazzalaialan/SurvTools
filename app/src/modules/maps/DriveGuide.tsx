@@ -6,7 +6,8 @@ import { speak, useSpeechVoice } from '@/core/speech/speech';
 import { useSettings } from '@/core/settings/settings';
 import { formatDistance } from '@/core/units/units';
 import { alongLine, type CarRoute } from './routing/search';
-import { maxAt, roundForSpeech, stageFor, stagesFrom, stepsOf, type Step } from './routing/guide';
+import { laneHint, maxAt, roundForSpeech, stageFor, stagesFrom, stepsOf, type Step } from './routing/guide';
+import { LaneStrip, ManeuverIcon } from './LaneArrows';
 import { segLen } from './routing/graph';
 
 /**
@@ -30,6 +31,10 @@ const CAM_AHEAD_M = 500;
 const ARRIVE_M = 25;
 /** Entre dos recálculos (si estás en una calle que el paquete no tiene, no se repite «Recalculando» a cada rato). */
 const REROUTE_GAP_MS = 20_000;
+/** Los carriles se muestran desde esta distancia a la maniobra. */
+const LANES_AHEAD_M = 1000;
+/** Lo que dura el resaltado del recuadro al avisar una maniobra. */
+const FLASH_MS = 4000;
 
 export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: boolean, onReroute: () => void) {
   const { t, i18n } = useTranslation();
@@ -64,9 +69,23 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
   const say = (text: string) => voice && speak([text], voice);
   const distText = (m: number) => (m < 1000 ? t('mapTools.car.say.meters', { n: roundForSpeech(m) }) : t('mapTools.car.say.km', { n: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(roundForSpeech(m) / 1000) }));
   const action = (s: Step) => {
-    const what = t(`mapTools.car.turn.${s.kind}`);
-    return s.name ? t(s.kind === 'straight' ? 'mapTools.car.say.continueOnto' : 'mapTools.car.say.onto', { what, name: s.name }) : what;
+    const nth = s.exit && s.exit <= 8 ? t(`mapTools.car.say.nth.${s.exit}`) : t('mapTools.car.say.nthN', { n: s.exit });
+    const what = s.kind === 'roundabout' ? t('mapTools.car.say.roundabout', { nth }) : t(`mapTools.car.turn.${s.kind}`);
+    if (!s.name) return what;
+    if (s.kind === 'roundabout' || s.kind.startsWith('keep')) return t('mapTools.car.say.toward', { what, name: s.name });
+    return t(s.kind === 'straight' ? 'mapTools.car.say.continueOnto' : 'mapTools.car.say.onto', { what, name: s.name });
   };
+  const lanesText = (s: Step) => {
+    if (!s.lanes) return '';
+    const h = laneHint(s.lanes);
+    return t(`mapTools.car.say.lanes${h.where === 'left' ? 'Left' : h.where === 'right' ? 'Right' : 'Middle'}`, { count: h.count });
+  };
+  const [flash, setFlash] = useState(0);
+  useEffect(() => {
+    if (!flash) return;
+    const id = setTimeout(() => setFlash(0), FLASH_MS);
+    return () => clearTimeout(id);
+  }, [flash]);
 
   useEffect(() => {
     if (!on || !route || !line || !fix) return;
@@ -103,10 +122,12 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
     const lines: string[] = [];
     const si = steps.findIndex((s) => s.at > along);
     const stage = si >= 0 ? stageFor(steps[si]!.at - along) : null;
-    if (voiceOn && stage && !said.current.has(`${si}:${stage}`)) {
+    // El aviso también se ve (el recuadro se resalta), aunque la voz esté apagada.
+    if (stage && !said.current.has(`${si}:${stage}`)) {
       for (const s of stagesFrom(stage)) said.current.add(`${si}:${s}`);
-      const what = action(steps[si]!);
-      lines.push(stage === 'now' ? what.charAt(0).toUpperCase() + what.slice(1) : t('mapTools.car.say.in', { dist: distText(steps[si]!.at - along), what }));
+      setFlash(Date.now());
+      const st = steps[si]!, what = action(st), lanes = stage === 'now' ? '' : lanesText(st);
+      if (voiceOn) lines.push((stage === 'now' ? what.charAt(0).toUpperCase() + what.slice(1) : t('mapTools.car.say.in', { dist: distText(st.at - along), what })) + (lanes ? `, ${lanes}` : ''));
     }
     const ci = route.cams.findIndex((c) => c.at > along - 10);
     const cam = route.cams[ci];
@@ -128,9 +149,13 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
   const left = Math.max(0, cum.at(-1)! - along);
   return (
     <>
-      <span className="fs-big" data-testid="drive-next">
-        {next ? `${dist(next.at - along)} · ${action(next).charAt(0).toUpperCase()}${action(next).slice(1)}` : t('mapTools.car.toArrive', { dist: dist(left) })}
+      <span className={flash ? 'drive-maneuver flash' : 'drive-maneuver'} data-testid="drive-maneuver">
+        {next && <ManeuverIcon kind={next.kind} exit={next.exit} />}
+        <span className="fs-big" data-testid="drive-next">
+          {next ? `${dist(next.at - along)} · ${action(next).charAt(0).toUpperCase()}${action(next).slice(1)}` : t('mapTools.car.toArrive', { dist: dist(left) })}
+        </span>
       </span>
+      {next?.lanes && next.at - along <= LANES_AHEAD_M && <LaneStrip lanes={next.lanes} label={t('mapTools.car.lanes')} />}
       <span data-testid="drive-speed">
         <strong style={kmh !== null && max && kmh > max ? { color: 'var(--danger)' } : undefined}>{kmh ?? '–'} km/h</strong>
         {max ? ` · ${t('mapTools.car.max', { max })}` : ''}

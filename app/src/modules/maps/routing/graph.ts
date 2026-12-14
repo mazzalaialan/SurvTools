@@ -10,6 +10,9 @@ export const ROUTE_MAGIC = 'VKRG';
 export const ROUTE_VERSION = 2;
 export const NO_NAME = 0xffffffff;
 export const ONEWAY = 16;
+export const ROUNDABOUT = 32;
+/** Ramal de autopista o de ruta (`*_link`): una bajada o una subida. */
+export const LINK = 64;
 const CELL_DEG = 0.002; // celdas de ~200 m para buscar la calle más cercana
 /**
  * Al ajustar un punto, una autopista (clase 0, con sus accesos) cuenta como si estuviera esto más lejos: desde una mano de autopista solo
@@ -53,6 +56,8 @@ export interface RouteGraph {
   camSpeed: Uint8Array;
   /** Giros por arista de llegada. */
   turns: Map<number, Turn[]>;
+  /** Carriles y cartel por estado (2e o 2e+1), de las entradas '\x01' del texto de los nombres (build.mjs). */
+  lanes: Map<number, LaneInfo>;
   /** Estados que salen de cada nodo (`outD[outStart[v]..outStart[v+1]]`) y que llegan a él. */
   outStart: Uint32Array;
   outD: Uint32Array;
@@ -64,6 +69,13 @@ export interface RouteGraph {
   vmax: number;
   /** Celdas con alguna calle (dispersa: la red de todo el país en celdas de 200 m llenaría cientos de MB), ordenadas, y sus aristas. */
   grid: { lat0: number; lon0: number; w: number; h: number; cells: Uint32Array; start: Uint32Array; edges: Uint32Array };
+}
+
+/** `turn` y `dest`: giro y destino de cada carril de izquierda a derecha, separados por '|' ('' si no están); `sign`: el cartel de la rama. */
+export interface LaneInfo {
+  turn: string;
+  dest: string;
+  sign: string;
 }
 
 interface Header {
@@ -124,6 +136,12 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
   roadSpeeds(len, flags, speed, maxSpeed);
   const rKind = take(Uint8Array, r), camSpeed = take(Uint8Array, h.c);
   const names = h.k ? new TextDecoder().decode(new Uint8Array(buf, off, h.b)).split('\n') : [];
+  const lanes = new Map<number, LaneInfo>();
+  for (const x of names) {
+    if (x[0] !== '\x01') continue;
+    const [d, turn = '', dest = '', sign = ''] = x.slice(1).split('\t');
+    lanes.set(Number(d), { turn, dest, sign });
+  }
 
   const turns = new Map<number, Turn[]>();
   for (let i = 0; i < r; i++) {
@@ -132,7 +150,7 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
     if (l) l.push(t);
     else turns.set(rFrom[i]!, [t]);
   }
-  return indexGraph({ n, e, lat, lon, from, to, len, shapeStart, shapeLat, shapeLon, speed, flags, nameOf, names, maxSpeed, camLat, camLon, camSpeed, turns });
+  return indexGraph({ n, e, lat, lon, from, to, len, shapeStart, shapeLat, shapeLon, speed, flags, nameOf, names, maxSpeed, camLat, camLon, camSpeed, turns, lanes });
 }
 
 /** Velocidad en ruta por clase (autopista, autovía, primaria, secundaria), para tramos largos sin máxima cargada. */
@@ -154,7 +172,7 @@ export function roadSpeeds(len: Uint32Array, flags: Uint8Array, speed: Uint8Arra
 }
 
 /** Lo que trae el binario; el resto (listas por nodo, grilla) lo arma indexGraph. */
-type RawGraph = Pick<RouteGraph, 'n' | 'e' | 'lat' | 'lon' | 'from' | 'to' | 'len' | 'shapeStart' | 'shapeLat' | 'shapeLon' | 'speed' | 'flags' | 'nameOf' | 'names' | 'maxSpeed' | 'camLat' | 'camLon' | 'camSpeed' | 'turns'>;
+type RawGraph = Pick<RouteGraph, 'n' | 'e' | 'lat' | 'lon' | 'from' | 'to' | 'len' | 'shapeStart' | 'shapeLat' | 'shapeLon' | 'speed' | 'flags' | 'nameOf' | 'names' | 'maxSpeed' | 'camLat' | 'camLon' | 'camSpeed' | 'turns' | 'lanes'>;
 
 function indexGraph(raw: RawGraph): RouteGraph {
   const { n, e, from, to, flags, speed } = raw;
@@ -202,6 +220,7 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
   const names: string[] = [], nameIdx = new Map<string, number>();
   const camLat: number[] = [], camLon: number[] = [], camSpeed: number[] = [];
   const turns = new Map<number, Turn[]>();
+  const lanes = new Map<number, LaneInfo>();
   const seen = new Set<string>();
   let detailed = 0;
   for (const { g, base } of ordered) {
@@ -230,6 +249,7 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
       if (ni === undefined) (nameIdx.set(nm, (ni = names.length)), names.push(nm));
       nameOf.push(ni);
     }
+    for (const [d, x] of g.lanes) if (edgeMap[d >> 1]! >= 0) lanes.set(2 * edgeMap[d >> 1]! + (d & 1), x);
     for (const [fe, list] of g.turns) {
       const nf = edgeMap[fe]!;
       if (nf < 0) continue;
@@ -248,7 +268,7 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
     n: lat.length, e: from.length, lat: Int32Array.from(lat), lon: Int32Array.from(lon), from: Uint32Array.from(from), to: Uint32Array.from(to),
     len: Uint32Array.from(len), shapeStart: Uint32Array.from(shapeStart), shapeLat: Int32Array.from(shapeLat), shapeLon: Int32Array.from(shapeLon),
     speed: Uint8Array.from(speed), flags: Uint8Array.from(flags), nameOf: Uint32Array.from(nameOf), names, maxSpeed: Uint8Array.from(maxSpeed),
-    camLat: Int32Array.from(camLat), camLon: Int32Array.from(camLon), camSpeed: Uint8Array.from(camSpeed), turns,
+    camLat: Int32Array.from(camLat), camLon: Int32Array.from(camLon), camSpeed: Uint8Array.from(camSpeed), turns, lanes,
   });
 }
 

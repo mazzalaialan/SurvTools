@@ -1128,7 +1128,8 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await mockMaps(page);
   await fakeSpeech(page);
   // Zona de juguete desde el centro del mapa (el Obelisco): 1,4 km al este por Corrientes (máx. 60), a la izquierda por Callao (máx. 40)
-  // 1,4 km al norte con un radar de 40 a los 600 m, y una calle al sur para salirse de la ruta.
+  // 1,4 km al norte con un radar de 40 a los 600 m, y una calle al sur para salirse de la ruta. Corrientes tiene 3 carriles al llegar a
+  // Callao: el de la izquierda para doblar y dos derecho.
   const [lat0, lon0] = [-34.6037, -58.3816];
   const nodes: [number, number][] = [[lat0, lon0], [lat0, -58.3666], [-34.5907, -58.3666], [-34.6137, lon0]];
   const bin = Buffer.from(
@@ -1141,7 +1142,7 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
         { a: 3, b: 1, speed: 22, name: 'Diagonal' },
       ],
       [],
-      { cams: [[-34.5983, -58.3666, 40]] },
+      { cams: [[-34.5983, -58.3666, 40]], lanes: [[0, 'left|through|through', '', '']] },
     ),
   );
   await context.route(`${SERVER}/api/data/routes-AR.json`, (route) =>
@@ -1186,8 +1187,16 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await go(lat0, -58.3794);
   await expect(next).toContainText('Doblá a la izquierda en Avenida Callao');
   await expect(page.getByTestId('drive-speed')).toContainText('máx. 60');
+  await expect(page.getByTestId('drive-lanes')).toHaveCount(0); // a más de 1 km todavía no
   await go(lat0, -58.3721);
-  await said('En 500 metros, doblá a la izquierda en Avenida Callao');
+  await said('En 500 metros, doblá a la izquierda en Avenida Callao, por el carril de la izquierda');
+  // El aviso también se ve: el recuadro se resalta y aparecen los carriles, con el de la izquierda marcado.
+  await expect(page.getByTestId('drive-maneuver')).toHaveClass(/flash/);
+  const lanes = page.getByTestId('drive-lanes').locator('svg');
+  await expect(lanes).toHaveCount(3);
+  await expect(lanes.nth(0)).toHaveAttribute('data-good', 'true');
+  await expect(lanes.nth(1)).toHaveAttribute('data-good', 'false');
+  await page.locator('.fs-overlay').screenshot({ path: 'e2e-results/screens/drive-lanes.png' });
   await go(lat0, -58.3668);
   await said('Doblá a la izquierda en Avenida Callao');
   await go(-34.6019, -58.3666);
