@@ -81,7 +81,7 @@ ROUTES_LIST="$MAPS/../osm/routes/routes-AR.json"
 if [ -f "$OSM_ROUTES" ]; then
   if [ "${ROUTES_FORCE:-0}" = 1 ] || [ ! -f "$ROUTES_LIST" ] || [ -n "$(find "$ROUTES_LIST" -mtime +90 2>/dev/null)" ]; then
     echo "armando las rutas en auto"
-    sh "$OSM_ROUTES" "$SRC/south_america.osm.pbf" "$MAPS/../osm" AMBA || echo "no se pudieron armar las rutas en auto (quedan las anteriores)"
+    sh "$OSM_ROUTES" "$SRC/south_america.osm.pbf" "$MAPS/../osm" ALL || echo "no se pudieron armar las rutas en auto (quedan las anteriores)"
   else
     echo "rutas en auto: tienen menos de 90 días, no se rearman"
   fi

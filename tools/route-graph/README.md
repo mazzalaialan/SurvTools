@@ -15,6 +15,7 @@ node --test tools/route-graph/build.test.mjs
   - Giros prohibidos u obligatorios por un nodo. Los que pasan por una calle (`via` = camino) se descartan por ahora.
   - Queda solo la componente conexa más grande.
   - Versión 2 del formato (2026-12-14): el nombre de cada calle (`name`, o `ref` si falta; cada nombre una sola vez), la máxima cargada en OSM (para mostrarla al manejar) y los radares de velocidad (`highway=speed_camera`, con su `maxspeed`). La app sigue leyendo la versión 1.
+- **Zonas (2026-12-14):** `AMBA`, cada provincia por su código ISO sin «AR-» (Buenos Aires, `B`, lleva la Ciudad adentro) y `RED`, la red vial del país (autopistas, rutas y avenidas principales y secundarias con sus accesos). `ALL` las arma todas en una corrida. La app une en el worker todo lo bajado (`mergeRouteGraphs` en `graph.ts`, por los cruces con las mismas coordenadas) y de la red toma solo lo que queda fuera de las zonas detalladas: con AMBA y la red se puede ir de Hurlingham a Mendoza por la ruta 7. **Todas las zonas tienen que salir del mismo extracto** (si no, los cruces no coinciden).
 - Salida: `routes/routes-AR-<ZONA>.bin` y `routes/routes-AR.json` (la lista, como `streets-AR.json`).
 
 Corrida del 2026-12-13 (OSM del 2026-12-05), 28 s:
@@ -26,6 +27,8 @@ Corrida del 2026-12-13 (OSM del 2026-12-05), 28 s:
 Giros descartados: 204 por calle, 60 con miembros raros y 67 fuera de la zona. Las rutas de prueba (con Dijkstra, sin ajustar el punto a la calle) dan tiempos razonables: Obelisco → Ezeiza 26 min y 32 km; Quilmes → Moreno 49 min y 60 km.
 
 **Para la etapa 2:** ajustar el punto a una calle a la que se pueda llegar, no al nodo más cercano. Por ejemplo, Aeroparque cae en la mano sur de la costanera y la ruta pasa de largo hasta el retorno.
+
+Corrida del 2026-12-14 (Argentina de Geofabrik del 2026-12-06, `ALL`): red 13,2 MB (110 mil km, 1.182 radares; gzip 8,5), AMBA 12,1, Buenos Aires con la Ciudad 33,4, Córdoba 16,7, Chubut 13,2, Misiones 11,5 y el resto de 1,1 (Tierra del Fuego) a 9,8 MB. Hurlingham → Mendoza capital con AMBA y la red: 1.043 km por Acceso Oeste, ruta 6 y ruta nacional 7, en 1 s en la PC (unión de los dos grafos 1,3 s). **A revisar:** las velocidades por clase son las de ciudad (una primaria a 45 km/h): ese viaje da 14,9 h.
 
 En noviembre (experimento ya borrado), Argentina entera daba 58 MB con brotli: por eso se baja por zona.
 

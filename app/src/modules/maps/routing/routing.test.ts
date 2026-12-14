@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { edgeName, parseRouteGraph, segLen, snapToGraph, type RouteGraph } from './graph';
+import { edgeName, mergeRouteGraphs, parseRouteGraph, segLen, snapToGraph, type RouteGraph } from './graph';
 import { encode, type TEdge } from './testGraph';
 import { findRoute, findRoutes } from './search';
 import { zonePenalty, type Ring } from './avoid';
@@ -190,5 +190,30 @@ describe('esquivar zonas', () => {
     const e04 = edges.findIndex((e) => e.a === 0 && e.b === 1);
     expect(pen[e04]).toBe(1);
     expect([...pen].filter((x) => x > 1).length).toBeGreaterThan(0);
+  });
+});
+
+describe('viajes entre zonas', () => {
+  // Zona oeste (0→1) y zona este (1→2) comparten el cruce 1; la red del país repite 0→1 y llega a 3, fuera de las dos.
+  const P: [number, number][] = [[-34.6, -58.42], [-34.6, -58.41], [-34.6, -58.4], [-34.6, -58.39]];
+  const west = parseRouteGraph(encode([P[0]!, P[1]!], [{ a: 0, b: 1, speed: 30, name: 'Oeste' }], [], { cams: [] }));
+  const east = parseRouteGraph(encode([P[1]!, P[2]!], [{ a: 0, b: 1, speed: 30, name: 'Este' }], [], { cams: [[-34.6, -58.405, 60]] }));
+  const red = parseRouteGraph(encode([P[0]!, P[1]!, P[2]!, P[3]!], [{ a: 0, b: 1, speed: 80, name: 'Ruta 7' }, { a: 1, b: 2, speed: 80, name: 'Ruta 7' }, { a: 2, b: 3, speed: 80, name: 'Ruta 7' }], [], { cams: [] }));
+
+  it('une las zonas por el cruce común y de la red toma solo lo que queda afuera', () => {
+    const g = mergeRouteGraphs([{ g: red, base: true }, { g: west }, { g: east }]);
+    expect([g.n, g.e]).toEqual([4, 3]);
+    expect([0, 1, 2].map((e) => edgeName(g, e))).toEqual(['Oeste', 'Este', 'Ruta 7']);
+    expect(g.camLat.length).toBe(1);
+    const snap = (p: [number, number]) => snapToGraph(g, p[0], p[1])!;
+    const r = findRoute(g, snap(P[0]!), snap(P[3]!))!;
+    expect(r.meters).toBeGreaterThan(2700);
+    expect(r.legs.map((l) => l.name)).toEqual(['Oeste', 'Este', 'Ruta 7']);
+    expect(r.cams).toHaveLength(1);
+  });
+
+  it('la misma calle de borde en dos zonas entra una vez', () => {
+    const g = mergeRouteGraphs([{ g: west }, { g: west }]);
+    expect([g.n, g.e]).toEqual([2, 1]);
   });
 });

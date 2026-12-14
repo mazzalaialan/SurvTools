@@ -31,9 +31,9 @@ export const STREET_REGIONS: Record<string, string[]> = {
 };
 /**
  * Rutas en auto sin conexión (tools/route-graph/routes.sh, descarga opcional por zona): `routes-<PAÍS>.json` con la lista y
- * `routes-<PAÍS>-<ZONA>.bin`, el grafo binario de cada zona. Por ahora solo la prueba de AMBA (Ciudad de Buenos Aires y conurbano).
+ * `routes-<PAÍS>-<ZONA>.bin`, el grafo binario de cada zona. AMBA (Ciudad de Buenos Aires y conurbano) y cada provincia por su código ISO sin «AR-» (zone.mjs).
  */
-export const ROUTE_ZONES: Record<string, string[]> = { AR: ['AMBA'] };
+export const ROUTE_ZONES: Record<string, string[]> = { AR: ['RED', 'AMBA', ...'B K H U X W E P Y L F M N Q R A J D Z S G V T'.split(' ')] };
 export const DATA_FILES = new Set([
   // Datos de emergencia de Argentina (la app trae una copia y usa esta si es más nueva) y repetidoras de Chile (SUBTEL).
   'emergency-AR.json',

@@ -8,12 +8,31 @@ import { createInterface } from 'node:readline';
 // AMBA = Ciudad de Buenos Aires y los 24 partidos del conurbano según el INDEC («Partido de X» en OSM, nivel 5).
 const ZONES = {
   AMBA: {
+    name: 'Ciudad de Buenos Aires y conurbano',
     iso: ['AR-C'],
     partidos: ['Almirante Brown', 'Avellaneda', 'Berazategui', 'Esteban Echeverría', 'Ezeiza', 'Florencio Varela', 'General San Martín',
       'Hurlingham', 'Ituzaingó', 'José C. Paz', 'La Matanza', 'Lanús', 'Lomas de Zamora', 'Malvinas Argentinas', 'Merlo', 'Moreno',
       'Morón', 'Quilmes', 'San Fernando', 'San Isidro', 'San Miguel', 'Tigre', 'Tres de Febrero', 'Vicente López'],
   },
 };
+// El resto del país, por provincia (código ISO 3166-2 sin «AR-»). Buenos Aires lleva la Ciudad adentro: queda en el medio de la provincia y
+// la ruta tiene que poder entrar y salir.
+const PROVINCES = {
+  B: 'Provincia de Buenos Aires y la Ciudad', K: 'Catamarca', H: 'Chaco', U: 'Chubut', X: 'Córdoba', W: 'Corrientes', E: 'Entre Ríos',
+  P: 'Formosa', Y: 'Jujuy', L: 'La Pampa', F: 'La Rioja', M: 'Mendoza', N: 'Misiones', Q: 'Neuquén', R: 'Río Negro', A: 'Salta',
+  J: 'San Juan', D: 'San Luis', Z: 'Santa Cruz', S: 'Santa Fe', G: 'Santiago del Estero', V: 'Tierra del Fuego', T: 'Tucumán',
+};
+// La red vial del país (routes.sh deja solo las calles principales): todas las provincias y la Ciudad.
+ZONES.RED = { name: 'Red vial del país (rutas y avenidas principales)', iso: ['AR-C', ...Object.keys(PROVINCES).map((k) => `AR-${k}`)], partidos: [] };
+for (const [k, name] of Object.entries(PROVINCES)) ZONES[k] = { name, iso: k === 'B' ? ['AR-B', 'AR-C'] : [`AR-${k}`], partidos: [] };
+
+// `node zone.mjs --name ZONA`: el nombre para la lista de la app (lo usa routes.sh).
+if (process.argv[2] === '--name') {
+  const z = ZONES[process.argv[3]];
+  if (!z) throw new Error(`zona desconocida: ${process.argv[3]}`);
+  process.stdout.write(z.name);
+  process.exit(0);
+}
 
 const zone = ZONES[process.argv[2]];
 if (!zone) throw new Error(`zona desconocida: ${process.argv[2]} (hay ${Object.keys(ZONES).join(', ')})`);
