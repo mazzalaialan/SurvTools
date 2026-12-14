@@ -804,8 +804,10 @@ export function MapsPage() {
 
       <FullscreenStage
         className="maps-stage"
+        // Manejando, el recuadro del guiado (maniobra, velocidad, radar) va siempre sobre el mapa, también fuera de pantalla completa.
+        overlayAlways={tools.tool === 'car' && follow && !!fix}
         overlay={
-          <>
+          tools.tool === 'car' && follow && !!fix ? tools.overlay : <>
             {mapSearch('fs-map-search')}
             {tools.overlay}
             {pickedTrail && (

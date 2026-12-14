@@ -293,6 +293,33 @@ a {
 }
 
 /* Avisos: barra de 4 px a la izquierda + texto que dice qué pasa (el color solo refuerza). */
+/* Dirección elegida (origen o destino en auto): neutra con barra gruesa; no usa los colores de éxito ni de aviso. */
+.chosen-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text);
+  border-radius: var(--radius-ctl);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.chosen-pick > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chosen-pick-clear {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  flex: none;
+}
+
 .warning-box {
   border-left: 4px solid var(--warn);
   background: var(--surface-2);

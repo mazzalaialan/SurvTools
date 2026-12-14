@@ -390,7 +390,16 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
   } else if (tool === 'car') {
     const r = car?.routes[active];
     const named = (x: SearchResult) => (x.detail ? `${x.name}, ${x.detail}` : x.name);
-    const chosen = (p: LatLon | null, name: string) => p && <p className="hint" style={{ margin: 0 }}>{name || t('mapTools.car.mapPoint', { coords: formatDecimal(p) })}</p>;
+    const chosen = (p: LatLon | null, name: string, clear: () => void) =>
+      p && (
+        <div className="chosen-pick">
+          <MapPin size={18} aria-hidden="true" />
+          <span>{name || t('mapTools.car.mapPoint', { coords: formatDecimal(p) })}</span>
+          <button className="btn chosen-pick-clear" type="button" onClick={clear} aria-label={t('mapTools.car.clearPick')} title={t('mapTools.car.clearPick')}>
+            <Trash2 size={18} aria-hidden="true" />
+          </button>
+        </div>
+      );
     panel = (
       <section className="card stack" data-testid="car-panel" aria-live="polite">
         {fix && (
@@ -408,13 +417,13 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
           <div className="field" data-testid="car-from">
             {!fix && <label>{t('mapTools.from')}</label>}
             {opts.search?.('car-from-search', (x) => (setOrigin({ lat: x.lat, lon: x.lon }), setOriginName(named(x))))}
-            {chosen(origin, originName)}
+            {chosen(origin, originName, () => (setOrigin(null), setOriginName('')))}
           </div>
         )}
         <div className="field" data-testid="car-to">
           <label>{t('mapTools.car.to')}</label>
           {opts.search?.('car-to-search', (x) => (setTarget({ lat: x.lat, lon: x.lon }), setTargetName(named(x))))}
-          {chosen(target, targetName)}
+          {chosen(target, targetName, () => (setTarget(null), setTargetName('')))}
         </div>
         <Segmented<string>
           label={t('mapTools.car.avoid')}

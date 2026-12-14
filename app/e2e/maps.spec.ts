@@ -2,6 +2,8 @@ import sharp from 'sharp';
 import { expect, test, type Page } from '@playwright/test';
 import { waitForServiceWorker } from './serviceWorker';
 import { openContinent } from './countryPicker';
+import { fakeSpeech, spokenLines } from './fakeSpeech';
+import { encode } from '../src/modules/maps/routing/testGraph';
 
 // La copia propia de Open-Meteo del servidor no entra en las pruebas: 404 = «no está ahí», y la app pasa al servicio simulado de abajo.
 test.beforeEach(async ({ context }) => {
@@ -1119,4 +1121,90 @@ test('mapas offline: barrios populares del país que se mira (Chile con el país
     return false;
   });
   expect(stored).toBe(false);
+});
+
+test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recálculo y llegada', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await fakeSpeech(page);
+  // Zona de juguete desde el centro del mapa (el Obelisco): 1,4 km al este por Corrientes (máx. 60), a la izquierda por Callao (máx. 40)
+  // 1,4 km al norte con un radar de 40 a los 600 m, y una calle al sur para salirse de la ruta.
+  const [lat0, lon0] = [-34.6037, -58.3816];
+  const nodes: [number, number][] = [[lat0, lon0], [lat0, -58.3666], [-34.5907, -58.3666], [-34.6137, lon0]];
+  const bin = Buffer.from(
+    encode(
+      nodes,
+      [
+        { a: 0, b: 1, speed: 45, cls: 2, name: 'Avenida Corrientes', max: 60 },
+        { a: 1, b: 2, speed: 45, cls: 2, name: 'Avenida Callao', max: 40 },
+        { a: 0, b: 3, speed: 22, name: 'Sur' },
+        { a: 3, b: 1, speed: 22, name: 'Diagonal' },
+      ],
+      [],
+      { cams: [[-34.5983, -58.3666, 40]] },
+    ),
+  );
+  await context.route(`${SERVER}/api/data/routes-AR.json`, (route) =>
+    route.fulfill({
+      json: { country: 'AR', osmDate: '2026-12-06', generatedAt: '2026-12-07', license: 'ODbL', regions: [{ region: 'AMBA', name: 'AMBA', file: 'routes-AR-AMBA.bin', bytes: bin.length }] },
+    }),
+  );
+  await context.route(`${SERVER}/api/data/routes-AR-AMBA.bin`, (route) => route.fulfill({ body: bin, contentType: 'application/octet-stream' }));
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+
+  await page.goto('/#/settings');
+  await openContinent(page);
+  await page.getByTestId('country-extras-toggle-AR').click();
+  await page.getByTestId('country-routes-toggle-AR').click();
+  await page.getByTestId('country-part-get-AMBA').click();
+  await expect(page.getByTestId('country-part-AMBA')).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
+
+  // Destino: un toque en el mapa cerca del final de Callao (zoom 12: ~31 m por píxel).
+  await page.goto('/#/orientation/maps');
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  await expect(page.getByTestId('map-center')).toContainText('zoom 12', { timeout: 15_000 });
+  const box = (await canvas.boundingBox())!;
+  await page.getByTestId('tool-car').click();
+  await canvas.click({ position: { x: box.width / 2 + 44, y: box.height / 2 - 46 } });
+  await expect(page.getByTestId('car-result')).toContainText(/2,\d km/, { timeout: 15_000 });
+  await expect(page.getByTestId('car-to').locator('.chosen-pick')).toBeVisible();
+  await page.getByTestId('car-panel').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-car-panel.png` });
+  await page.getByTestId('car-drive').click();
+
+  const go = async (lat: number, lon: number) => {
+    await context.setGeolocation({ latitude: lat, longitude: lon });
+    await page.waitForTimeout(400);
+  };
+  const said = async (text: string) => expect.poll(async () => (await spokenLines(page)).join(' | '), { timeout: 10_000 }).toContain(text);
+  const next = page.getByTestId('drive-next');
+  await go(lat0, -58.3794);
+  await expect(next).toContainText('Doblá a la izquierda en Avenida Callao');
+  await expect(page.getByTestId('drive-speed')).toContainText('máx. 60');
+  await go(lat0, -58.3721);
+  await said('En 500 metros, doblá a la izquierda en Avenida Callao');
+  await go(lat0, -58.3668);
+  await said('Doblá a la izquierda en Avenida Callao');
+  await go(-34.6019, -58.3666);
+  await said('Radar de velocidad en 400 metros, máxima 40');
+  await expect(page.getByTestId('drive-cam')).toBeVisible();
+  await expect(page.getByTestId('drive-speed')).toContainText('máx. 40');
+
+  // Con los radares apagados (queda guardado) ya no se muestra el aviso.
+  await page.getByTestId('drive-radar').click();
+  await expect(page.getByTestId('drive-radar')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('drive-cam')).toHaveCount(0);
+
+  // Tres lecturas a 100 m de la ruta: recalcula desde ahí.
+  for (const lat of [-34.6015, -34.6012, -34.6009]) await go(lat, -58.3655);
+  await said('Te saliste de la ruta. Recalculando.');
+  await go(-34.6005, -58.3666);
+  // El destino es el toque en el mapa, sobre Callao pero no justo en la punta: se avanza de a 17 m hasta llegar.
+  for (let lat = -34.6003; lat < -34.5895 && !(await spokenLines(page)).includes('Llegaste a destino.'); lat += 0.00015) await go(lat, -58.3666);
+  await said('Llegaste a destino.');
 });
