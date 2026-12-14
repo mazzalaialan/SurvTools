@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseRouteGraph, snapToGraph } from './graph';
 import { encode } from './testGraph';
 import { findRoute } from './search';
-import { kindOf, maxAt, roundForSpeech, stageFor, stagesFrom, stepsOf } from './guide';
+import { kindOf, maxAt, roundForSpeech, sameRoad, stageFor, stagesFrom, stepsOf } from './guide';
 
 // Hacia el este por Rivadavia (0→1→2, ~900 m cada una) y al norte por Acoyte (2→3).
 const nodes: [number, number][] = [[-34.6, -58.42], [-34.6, -58.41], [-34.6, -58.4], [-34.59, -58.4]];
@@ -37,6 +37,19 @@ describe('guiado en auto', () => {
       { at: 140, kind: 'straight', name: 'A' },
     ]);
     expect(['straight', 'slightRight', 'right', 'sharpLeft', 'uturn']).toEqual([5, 30, 90, -150, 178].map(kindOf));
+  });
+
+  it('no repite «seguí por» cuando cambia solo la forma de escribir el camino', () => {
+    expect(sameRoad('RN8;RN93', 'Autopista Ruta Nacional 8')).toBe(true);
+    expect(sameRoad('Ruta Nacional 7', 'Ruta Nacional 7 Libertador General San Martín')).toBe(true);
+    expect(sameRoad('Avenida J. J. Urquiza', 'Avenida Justo José de Urquiza')).toBe(true);
+    expect(sameRoad('Ruta Nacional 7', 'Ruta Nacional 8')).toBe(false);
+    expect(sameRoad('Acceso Norte', 'Acceso Norte Ramal Pilar')).toBe(false);
+    const L = (at: number, name: string, turn = 0) => ({ at, name, max: 0, turn });
+    // RN 7 con dos nombres, un pueblo de 100 m que vuelve a la ruta y un desvío de verdad.
+    expect(stepsOf([L(0, 'Ruta Nacional 7'), L(1000, 'Ruta Nacional 7 Libertador'), L(2000, 'RN7'), L(3000, 'Pedro Molina'), L(3100, 'Ruta Nacional 7'), L(5000, 'Ruta Provincial 60', 80)])).toEqual([
+      { at: 5000, kind: 'right', name: 'Ruta Provincial 60' },
+    ]);
   });
 
   it('cuándo se dice y qué máxima rige', () => {

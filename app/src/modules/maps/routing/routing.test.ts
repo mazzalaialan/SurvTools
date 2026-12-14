@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { edgeName, mergeRouteGraphs, parseRouteGraph, segLen, snapToGraph, type RouteGraph } from './graph';
+import { edgeName, mergeRouteGraphs, parseRouteGraph, roadSpeeds, segLen, snapToGraph, type RouteGraph } from './graph';
 import { encode, type TEdge } from './testGraph';
 import { findRoute, findRoutes } from './search';
 import { zonePenalty, type Ring } from './avoid';
@@ -215,5 +215,16 @@ describe('viajes entre zonas', () => {
   it('la misma calle de borde en dos zonas entra una vez', () => {
     const g = mergeRouteGraphs([{ g: west }, { g: west }]);
     expect([g.n, g.e]).toEqual([2, 1]);
+  });
+});
+
+describe('velocidad en ruta', () => {
+  it('sube primarias y autopistas fuera de la ciudad, nunca baja', () => {
+    // primaria corta sin máxima, primaria larga sin máxima, primaria con 110, residencial larga, autopista con máxima urbana de 60
+    const len = Uint32Array.from([5_000, 30_000, 5_000, 30_000, 30_000]);
+    const flags = Uint8Array.from([2, 2, 2, 6, 0]);
+    const speed = Uint8Array.from([45, 45, 45, 22, 60]);
+    roadSpeeds(len, flags, speed, Uint8Array.from([0, 0, 110, 0, 60]));
+    expect([...speed]).toEqual([45, 80, 99, 22, 60]);
   });
 });

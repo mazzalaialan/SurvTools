@@ -119,8 +119,9 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
   const rFrom = take(Uint32Array, r), rVia = take(Uint32Array, r), rTo = take(Uint32Array, r);
   const nameOf = v2 ? take(Uint32Array, e) : null;
   const camLat = take(Int32Array, h.c), camLon = take(Int32Array, h.c);
-  const speed = take(Uint8Array, e), flags = take(Uint8Array, e);
+  const speed = Uint8Array.from(take(Uint8Array, e)), flags = take(Uint8Array, e);
   const maxSpeed = v2 ? take(Uint8Array, e) : null;
+  roadSpeeds(len, flags, speed, maxSpeed);
   const rKind = take(Uint8Array, r), camSpeed = take(Uint8Array, h.c);
   const names = h.k ? new TextDecoder().decode(new Uint8Array(buf, off, h.b)).split('\n') : [];
 
@@ -132,6 +133,24 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
     else turns.set(rFrom[i]!, [t]);
   }
   return indexGraph({ n, e, lat, lon, from, to, len, shapeStart, shapeLat, shapeLon, speed, flags, nameOf, names, maxSpeed, camLat, camLon, camSpeed, turns });
+}
+
+/** Velocidad en ruta por clase (autopista, autovía, primaria, secundaria), para tramos largos sin máxima cargada. */
+const RURAL_KMH = [110, 90, 80, 70];
+const RURAL_LEN_DM = 15_000; // 1,5 km sin cruces: fuera de la ciudad
+/**
+ * Las velocidades del paquete son promedios de ciudad (una primaria a 45 km/h) y en la ruta daban viajes un tercio más largos
+ * (Hurlingham → Mendoza 14,9 h). En autopistas, autovías, primarias y secundarias: si la máxima cargada es de ruta (70 o más) se toma el
+ * 90 % de ella, y si no tiene máxima y el tramo es largo, la de ruta de su clase. Nunca la baja.
+ */
+export function roadSpeeds(len: Uint32Array, flags: Uint8Array, speed: Uint8Array, maxSpeed: Uint8Array | null): void {
+  for (let i = 0; i < speed.length; i++) {
+    const cls = flags[i]! & 15;
+    if (cls > 3) continue;
+    const max = maxSpeed?.[i] ?? 0;
+    const road = max >= 70 ? Math.round(max * 0.9) : !max && len[i]! >= RURAL_LEN_DM ? RURAL_KMH[cls]! : 0;
+    if (road > speed[i]!) speed[i] = road;
+  }
 }
 
 /** Lo que trae el binario; el resto (listas por nodo, grilla) lo arma indexGraph. */

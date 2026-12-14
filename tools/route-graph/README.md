@@ -28,7 +28,7 @@ Giros descartados: 204 por calle, 60 con miembros raros y 67 fuera de la zona. L
 
 **Para la etapa 2:** ajustar el punto a una calle a la que se pueda llegar, no al nodo más cercano. Por ejemplo, Aeroparque cae en la mano sur de la costanera y la ruta pasa de largo hasta el retorno.
 
-Corrida del 2026-12-14 (Argentina de Geofabrik del 2026-12-06, `ALL`): red 13,2 MB (110 mil km, 1.182 radares; gzip 8,5), AMBA 12,1, Buenos Aires con la Ciudad 33,4, Córdoba 16,7, Chubut 13,2, Misiones 11,5 y el resto de 1,1 (Tierra del Fuego) a 9,8 MB. Hurlingham → Mendoza capital con AMBA y la red: 1.043 km por Acceso Oeste, ruta 6 y ruta nacional 7, en 1 s en la PC (unión de los dos grafos 1,3 s). **A revisar:** las velocidades por clase son las de ciudad (una primaria a 45 km/h): ese viaje da 14,9 h.
+Corrida del 2026-12-14 (Argentina de Geofabrik del 2026-12-06, `ALL`): red 13,2 MB (110 mil km, 1.182 radares; gzip 8,5), AMBA 12,1, Buenos Aires con la Ciudad 33,4, Córdoba 16,7, Chubut 13,2, Misiones 11,5 y el resto de 1,1 (Tierra del Fuego) a 9,8 MB. Hurlingham → Mendoza capital con AMBA y la red: 1.043 km por Acceso Oeste, ruta 6 y ruta nacional 7, en 1 s en la PC (unión de los dos grafos 1,3 s). Las velocidades por clase son de ciudad (una primaria a 45 km/h); la app las sube en ruta al leer el paquete (`roadSpeeds` en `app/src/modules/maps/routing/graph.ts`, según la máxima cargada o el largo del tramo): ese viaje pasó de 14,9 h a 11,1 h.
 
 En noviembre (experimento ya borrado), Argentina entera daba 58 MB con brotli: por eso se baja por zona.
 
