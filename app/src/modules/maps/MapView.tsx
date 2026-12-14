@@ -8,6 +8,7 @@ import { TRACK_PALETTE } from './trackSelect';
 import { useTimelineCursor, type TimelineCursor, type TimelineMode } from '@/modules/tracks/timelineStore';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { angleDiff } from '@/core/sensors/heading';
+import { bearingDeg, distanceMeters, type LatLon } from '@/core/geo/geo';
 import { useEffectiveTheme } from '@/core/settings/theme';
 import { setupProtocols } from './protocols';
 import { buildStyle, MAX_PITCH_3D, PITCH_3D, slopeTiles, TERRAIN, themeColors, type MapColors, type MapLayersOn } from './style';
@@ -65,6 +66,11 @@ interface Props {
   follow?: boolean;
   /** Rumbo geográfico hacia donde mirás, para girar el mapa al seguirte. */
   heading?: number | null;
+  /**
+   * Seguimiento en auto (como el GPS de un auto): con `follow`, el mapa gira según hacia dónde avanzás (el rumbo sale de las lecturas del GPS,
+   * no de la brújula, que en un soporte del auto apunta a cualquier lado), se inclina y te deja en el tercio de abajo para ver lo que viene.
+   */
+  drive?: boolean;
   /** Moviste el mapa con la mano: se deja de seguir. */
   onFollowBreak?: () => void;
   /** Parte ya recorrida del track que se está siguiendo, en [lon, lat]. */
@@ -81,8 +87,10 @@ interface Props {
   measure?: [number, number][];
   /** Línea desde el origen hasta el punto marcado, en [lon, lat]. */
   target?: { from: [number, number]; to: [number, number] | null } | null;
-  /** Cómo llegar en auto: los dos extremos y la ruta calculada, en [lon, lat]. */
-  car?: { from: [number, number] | null; to: [number, number] | null; line: [number, number][] } | null;
+  /** Cómo llegar en auto: los dos extremos y las rutas calculadas, en [lon, lat]; `active` es la elegida (las otras van en gris). */
+  car?: { from: [number, number] | null; to: [number, number] | null; routes: [number, number][][]; active: number } | null;
+  /** Se tocó una ruta en auto alternativa (su índice en `car.routes`). */
+  onCarPick?: (i: number) => void;
   onMapClick?: (p: { lat: number; lon: number }) => void;
   /** Toque en el mapa sin herramienta activa (por ejemplo para ver la ecorregión de ese punto). */
   onPick?: (p: { lat: number; lon: number }) => void;
@@ -132,6 +140,10 @@ const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 /** Vista desde atrás de la línea de tiempo: inclinación, zoom mínimo y qué parte del alto queda arriba de la marca (para ver lo que viene). */
 const CHASE_PITCH = 60;
+/** Seguimiento en auto: inclinación, acercamiento y cuánto hay que avanzar para tomar el rumbo nuevo. */
+const DRIVE_PITCH = 55;
+const DRIVE_ZOOM = 17;
+const DRIVE_MIN_STEP_M = 8;
 const CHASE_ZOOM = 16.5;
 const CHASE_LOW = 0.35;
 /** Panorámica: inclinación y cuántos grados por segundo gira la cámara en la vuelta lenta (una vuelta en 2 minutos). */
@@ -231,7 +243,10 @@ function data(p: Props) {
     'car-line': {
       type: 'FeatureCollection',
       features: [
-        ...(p.car && p.car.line.length > 1 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p.car.line } }] : []),
+        // Las alternativas primero (quedan debajo) y la elegida al final.
+        ...(p.car?.routes ?? [])
+          .map((line, i) => ({ type: 'Feature', properties: { i, active: i === p.car!.active }, geometry: { type: 'LineString', coordinates: line } }))
+          .sort((a, b) => Number(a.properties.active) - Number(b.properties.active)),
         ...(['from', 'to'] as const).flatMap((end) => (p.car?.[end] ? [{ type: 'Feature', properties: { end }, geometry: { type: 'Point', coordinates: p.car[end] } }] : [])),
       ],
     } as FeatureCollection,
@@ -534,7 +549,15 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     paint: { 'circle-radius': 7, 'circle-color': c.danger, 'circle-stroke-color': c.bg, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' },
   });
   // Cómo llegar en auto: línea llena sobre un borde del color del fondo, para que se lea sobre las calles.
-  const isCarLine = ['==', ['geometry-type'], 'LineString'] as ['==', ['geometry-type'], string];
+  const isCarLine = ['==', ['get', 'active'], true] as ['==', ['get', string], boolean];
+  map.addLayer({
+    id: 'car-alt',
+    type: 'line',
+    source: 'car-line',
+    filter: ['==', ['get', 'active'], false],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': c.muted, 'line-width': 5, 'line-opacity': 0.85 },
+  });
   map.addLayer({ id: 'car-casing', type: 'line', source: 'car-line', filter: isCarLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.bg, 'line-width': 8 } });
   map.addLayer({ id: 'car-line', type: 'line', source: 'car-line', filter: isCarLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.accent, 'line-width': 5 } });
   map.addLayer({
@@ -634,6 +657,7 @@ export function MapView(props: Props) {
     m.on('moveend', () => {
       // Inclinación y relieve a la vista (para las pruebas y para depurar en el celular).
       container.current?.setAttribute('data-pitch', String(Math.round(m.getPitch())));
+      container.current?.setAttribute('data-bearing', String(Math.round(m.getBearing())));
       container.current?.setAttribute('data-terrain', m.getTerrain() ? 'on' : 'off');
       const c = m.getCenter();
       latest.current.onMove({ lat: c.lat, lon: c.lng, zoom: m.getZoom() });
@@ -646,6 +670,12 @@ export function MapView(props: Props) {
     m.on('movestart', () => latest.current.onMoveStart?.());
     // Con una herramienta activa, el toque marca un punto.
     m.on('click', (e) => {
+      // En auto, tocar una alternativa (gris) la elige en vez de marcar un punto.
+      if (latest.current.tool === 'car' && latest.current.onCarPick && m.getLayer('car-alt')) {
+        const r = 12;
+        const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['car-alt'] })[0];
+        if (hit?.properties) return latest.current.onCarPick(Number(hit.properties.i));
+      }
       if (latest.current.tool) return latest.current.onMapClick?.({ lat: e.lngLat.lat, lon: e.lngLat.lng });
       if (latest.current.onFishingPick) {
         // Un dedo tapa unos 44 px: se devuelven todos los tramos que hay debajo (donde se cruzan ríos, más de uno).
@@ -769,7 +799,8 @@ export function MapView(props: Props) {
     // Puntos grabados a la vista (para las pruebas).
     container.current?.setAttribute('data-recorded', String(props.recorded?.flat().length ?? 0));
     container.current?.setAttribute('data-measure', String(props.measure?.length ?? 0));
-    container.current?.setAttribute('data-car', String(props.car?.line.length ?? 0));
+    container.current?.setAttribute('data-car', String(props.car?.routes[props.car.active]?.length ?? 0));
+    container.current?.setAttribute('data-car-routes', String(props.car?.routes.length ?? 0));
     container.current?.setAttribute('data-found', props.found ? props.found.name : '');
     // Rectas de corte y recorridos guardados a la vista (para las pruebas).
     container.current?.setAttribute('data-gap-lines', String(props.gapLines?.length ?? 0));
@@ -804,12 +835,38 @@ export function MapView(props: Props) {
 
   // Seguimiento: el mapa va con tu posición y, si hay brújula, gira para que adelante quede arriba.
   const followed = useRef<{ lat: number; lon: number; bearing: number | null } | null>(null);
+  const driveFrom = useRef<LatLon | null>(null);
   useEffect(() => {
     const m = map.current;
     if (!props.follow) followed.current = null;
     if (!m || !props.follow || !props.here) return;
     const last = followed.current;
     let bearing = last?.bearing ?? null;
+    if (props.drive) {
+      // Rumbo del movimiento: entre la última posición usada y esta, recién después de avanzar unos metros (parado, el GPS salta para
+      // cualquier lado y giraría el mapa).
+      const from = driveFrom.current;
+      if (!from) driveFrom.current = props.here;
+      else if (distanceMeters(from, props.here) >= Math.max(DRIVE_MIN_STEP_M, props.here.accuracy / 2)) {
+        bearing = bearingDeg(from, props.here);
+        driveFrom.current = props.here;
+      }
+      if (last && last.lat === props.here.lat && last.lon === props.here.lon && last.bearing === bearing) return;
+      followed.current = { lat: props.here.lat, lon: props.here.lon, bearing };
+      const h = m.getContainer().clientHeight;
+      // Movimiento parejo hasta la próxima lectura (llegan una por segundo): el mapa no salta ni frena en cada una.
+      m.easeTo({
+        center: [props.here.lon, props.here.lat],
+        bearing: bearing ?? m.getBearing(),
+        pitch: DRIVE_PITCH,
+        zoom: last ? m.getZoom() : Math.max(m.getZoom(), DRIVE_ZOOM),
+        padding: { top: Math.round(h * 0.45), bottom: 0, left: 0, right: 0 },
+        duration: last ? 1000 : 700,
+        easing: (t) => t,
+        essential: true,
+      });
+      return;
+    }
     // Pequeños temblores de la brújula no giran el mapa.
     if (props.heading != null && (bearing === null || Math.abs(angleDiff(bearing, props.heading)) > 4)) bearing = props.heading;
     if (last && last.lat === props.here.lat && last.lon === props.here.lon && last.bearing === bearing) return;
@@ -823,7 +880,17 @@ export function MapView(props: Props) {
       duration: 500,
       essential: true,
     });
-  }, [props.follow, props.here, props.heading]);
+  }, [props.follow, props.here, props.heading, props.drive]);
+  // Al dejar el modo auto, el mapa vuelve a estar derecho, plano (o en 3D si estaba) y sin el corrimiento.
+  const wasDriving = useRef(false);
+  useEffect(() => {
+    const m = map.current;
+    const on = !!(props.drive && props.follow);
+    if (!on) driveFrom.current = null;
+    if (m && wasDriving.current && !on)
+      m.easeTo({ bearing: 0, pitch: latest.current.layers.terrain3d ? PITCH_3D : 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 700, essential: true });
+    wasDriving.current = on;
+  }, [props.drive, props.follow]);
 
   // Línea de tiempo: la marca se mueve sin volver a dibujar la pantalla. En el modo completo, si sale de la vista el mapa la sigue; desde atrás,
   // la cámara va detrás de la marca (inclinada, girada hacia donde se iba y con la marca abajo, para ver lo que viene). Al salir, vuelve al norte

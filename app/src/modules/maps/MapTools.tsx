@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Car, Copy, Crosshair, LocateFixed, MapPin, MapPinPlus, Plus, Ruler, Trash2, Undo2 } from 'lucide-react';
+import { Car, Copy, Crosshair, Navigation, LocateFixed, MapPin, MapPinPlus, Plus, Ruler, Trash2, Undo2 } from 'lucide-react';
 import { Segmented } from '@/ui/Segmented';
 import { cardinalOf, formatDecimal, type LatLon } from '@/core/geo/geo';
 import { declinationAt } from '@/core/sensors/heading';
@@ -13,6 +13,7 @@ import { legsOf } from '@/modules/waypoints/plan';
 import { newEntity } from '@/core/model/entity';
 import type { Route } from '@/core/model/types';
 import { summarizePath, targetInfo, type PathSummary, type TargetInfo } from './measure';
+import { boxOf, type Box, type SearchResult } from './search';
 import { AVOID_MARGINS, DEFAULT_AVOID_MARGIN } from './routing/avoid';
 import { planCarRoute, type WorkerOut } from './routing/client';
 
@@ -45,7 +46,16 @@ export function Profile({ profile }: { profile: [number, number][] }) {
  * Herramientas del mapa: medir (distancia en línea recta o un recorrido, con
  * desnivel) y dirección a un punto (desde tu ubicación o desde un primer punto).
  */
-export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
+interface ToolOptions {
+  /** El buscador del mapa (MapSearch) con otra acción al elegir: lo usa «En auto» para escribir el origen y el destino. */
+  search?: (testId: string, onPick: (r: SearchResult) => void) => ReactNode;
+  /** Encuadrar el mapa (las rutas en auto calculadas). */
+  fit?: (box: Box) => void;
+  /** Seguir la posición como el GPS de un auto (el mapa gira según el avance). */
+  onDrive?: () => void;
+}
+
+export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts: ToolOptions = {}) {
   const { t, i18n } = useTranslation();
   const units = useSettings((s) => s.settings.units);
   const [tool, setToolState] = useState<MapTool | null>(null);
@@ -61,6 +71,10 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
   // Cómo llegar en auto (punto 24): margen para esquivar barrios populares (null: no se esquivan) y el resultado del worker.
   const [margin, setMargin] = useState<number | null>(DEFAULT_AVOID_MARGIN);
   const [car, setCar] = useState<WorkerOut | null>(null);
+  // Ruta elegida entre la mejor y las alternativas, y los nombres de lo que se eligió en el buscador (vacío: tocado en el mapa).
+  const [active, setActive] = useState(0);
+  const [originName, setOriginName] = useState('');
+  const [targetName, setTargetName] = useState('');
 
   // Desde dónde: tu ubicación (si hay) o el primer punto que se toca.
   const usePoint = fromMode === 'point' || !fix;
@@ -68,6 +82,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
 
   function chooseFrom(mode: FromMode) {
     setFromMode(mode);
+    setOriginName('');
     setOrigin(null);
     setTarget(null);
     setInfo(null);
@@ -81,6 +96,8 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     setTarget(null);
     setInfo(null);
     setCar(null);
+    setOriginName('');
+    setTargetName('');
   }
 
   // Acciones del menú del clic derecho (o mantener apretado en el celular).
@@ -114,8 +131,8 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     setMenu(null);
     if (tool === 'measure') setPoints((list) => [...list, p]);
     else if (tool === 'target' || tool === 'car') {
-      if (usePoint && !origin) setOrigin(p);
-      else setTarget(p);
+      if (usePoint && !origin) (setOrigin(p), setOriginName(''));
+      else (setTarget(p), setTargetName(''));
     }
   }
 
@@ -166,7 +183,10 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     void planCarRoute(from, target, margin).then((r) => {
       if (!cancelled) {
         setCar(r);
+        setActive(0);
         setBusy(false);
+        const box = boxOf([[from.lon, from.lat], [target.lon, target.lat], ...r.routes.flatMap((x) => x.points.map(([la, lo]) => [lo, la]))]);
+        if (box) opts.fit?.(box);
       }
     });
     return () => {
@@ -190,10 +210,11 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
         ? {
             from: from ? ([from.lon, from.lat] as [number, number]) : null,
             to: target ? ([target.lon, target.lat] as [number, number]) : null,
-            line: car?.route?.points.map(([la, lo]) => [lo, la] as [number, number]) ?? [],
+            routes: (car?.routes ?? []).map((r) => r.points.map(([la, lo]) => [lo, la] as [number, number])),
+            active,
           }
         : null,
-    [tool, fromKey, target, car],
+    [tool, fromKey, target, car, active],
   );
   const duration = (sec: number) => {
     const m = Math.max(1, Math.round(sec / 60));
@@ -358,7 +379,9 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
       </section>
     );
   } else if (tool === 'car') {
-    const r = car?.route;
+    const r = car?.routes[active];
+    const named = (x: SearchResult) => (x.detail ? `${x.name}, ${x.detail}` : x.name);
+    const chosen = (p: LatLon | null, name: string) => p && <p className="hint" style={{ margin: 0 }}>{name || t('mapTools.car.mapPoint', { coords: formatDecimal(p) })}</p>;
     panel = (
       <section className="card stack" data-testid="car-panel" aria-live="polite">
         {fix && (
@@ -367,11 +390,23 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
             value={fromMode}
             options={[
               { value: 'here', label: t('mapTools.fromHere') },
-              { value: 'point', label: t('mapTools.fromMapPoint') },
+              { value: 'point', label: t('mapTools.car.otherPlace') },
             ]}
             onChange={chooseFrom}
           />
         )}
+        {usePoint && (
+          <div className="field" data-testid="car-from">
+            {!fix && <label>{t('mapTools.from')}</label>}
+            {opts.search?.('car-from-search', (x) => (setOrigin({ lat: x.lat, lon: x.lon }), setOriginName(named(x))))}
+            {chosen(origin, originName)}
+          </div>
+        )}
+        <div className="field" data-testid="car-to">
+          <label>{t('mapTools.car.to')}</label>
+          {opts.search?.('car-to-search', (x) => (setTarget({ lat: x.lat, lon: x.lon }), setTargetName(named(x))))}
+          {chosen(target, targetName)}
+        </div>
         <Segmented<string>
           label={t('mapTools.car.avoid')}
           value={String(margin ?? 0)}
@@ -400,10 +435,29 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
             <p className="measure-big" data-testid="car-result">
               {dist(r.meters)} · {duration(r.seconds)}
             </p>
+            {car!.routes.length > 1 && (
+              <>
+                <div className="chips" role="group" aria-label={t('mapTools.car.routes')} data-testid="car-routes">
+                  {car!.routes.map((x, i) => (
+                    <button key={i} type="button" className="chip" aria-pressed={i === active} onClick={() => setActive(i)}>
+                      {t('mapTools.car.routeN', { n: i + 1 })}: {dist(x.meters)} · {duration(x.seconds)}
+                    </button>
+                  ))}
+                </div>
+                <p className="hint" style={{ margin: 0 }}>
+                  {t('mapTools.car.altHint')}
+                </p>
+              </>
+            )}
             {margin && r.penalizedMeters > 0 && (
               <p className="warning-box" style={{ margin: 0 }} data-testid="car-near">
                 {t('mapTools.car.near', { dist: dist(r.penalizedMeters) })}
               </p>
+            )}
+            {!usePoint && opts.onDrive && (
+              <button className="btn btn-primary" type="button" onClick={opts.onDrive} data-testid="car-drive">
+                <Navigation size={18} /> {t('mapTools.car.drive')}
+              </button>
             )}
             <p className="hint" style={{ margin: 0 }}>
               {t('mapTools.car.note')}
@@ -541,9 +595,9 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
   if (tool === 'car') {
     overlay = (
       <div className="maps-tools-overlay" data-testid="tools-overlay">
-        {car?.route ? (
+        {car?.routes[active] ? (
           <span className="fs-big">
-            {dist(car.route.meters)} · {duration(car.route.seconds)}
+            {dist(car.routes[active].meters)} · {duration(car.routes[active].seconds)}
           </span>
         ) : (
           <span>{car?.error ? t(`mapTools.car.${car.error}`) : from && target ? t('mapTools.car.busy') : carHint}</span>
@@ -631,6 +685,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     measure: measureLine,
     target: targetLine,
     car: carLine,
+    onCarPick: setActive,
     toolbar,
     panel,
     floating,

@@ -198,7 +198,9 @@ export function MapsPage() {
   const searchCenter = useMemo(() => ({ lat: view.lat, lon: view.lon }), [view.lat, view.lon]);
   const searchWaypoints = useMemo(() => [...waypointMap.values()].map((w) => ({ id: w.id, name: w.name, lat: w.lat, lon: w.lon })), [waypointMap]);
   const searchTracks = useMemo(() => [...trackMap.values()].map((tr) => ({ id: tr.id, name: tr.name, segments: tr.segments })), [trackMap]);
-  const mapSearch = (testId: string) => <MapSearch center={searchCenter} waypoints={searchWaypoints} tracks={searchTracks} onPick={pickSearch} testId={testId} />;
+  const mapSearch = (testId: string, onPick: (r: SearchResult) => void = pickSearch) => (
+    <MapSearch center={searchCenter} waypoints={searchWaypoints} tracks={searchTracks} onPick={onPick} testId={testId} />
+  );
   const [panel, setPanel] = useState<{ name: string; radiusKm: number; detail: DetailId; editId?: string } | null>(null);
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   // Zona que se está bajando desde la lista (detalle o «Volver a bajar»): ahí no está el panel con su barra.
@@ -373,7 +375,15 @@ export function MapsPage() {
   const gapLinesAll = useMemo(() => [...gapLines(recGaps), ...shownTracks.flatMap((tr) => gapLines(tr.gaps))], [recGaps, shownTracks]);
   const recorded = useRecordedLines();
   const here = useMemo(() => (fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy } : null), [fix]);
-  const tools = useMapTools(fix ? { lat: fix.lat, lon: fix.lon, alt: fix.alt } : null);
+  const tools = useMapTools(fix ? { lat: fix.lat, lon: fix.lon, alt: fix.alt } : null, {
+    search: mapSearch,
+    fit: (box) => setFlyTo({ ...boxView(box), key: Date.now() }),
+    onDrive: () => {
+      setFollow(true);
+      // El botón está debajo del mapa: se sube hasta el mapa para verlo.
+      document.querySelector('.maps-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+  });
   useEffect(() => {
     if (!layers.ecoregions || eco) return;
     let cancelled = false;
@@ -860,6 +870,7 @@ export function MapsPage() {
           flyTo={flyTo}
           tilesVersion={tilesVersion}
           follow={follow && !!fix}
+          drive={tools.tool === 'car'}
           heading={heading?.trueHeading ?? null}
           onFollowBreak={() => setFollow(false)}
           recorded={recorded}
@@ -873,6 +884,7 @@ export function MapsPage() {
           measure={tools.measure}
           target={tools.target}
           car={tools.car}
+          onCarPick={tools.onCarPick}
           onMapClick={tools.onMapClick}
           onPick={(p) => (layers.ecoregions || layers.geology) && setPicked(p)}
           onContextMenu={tools.onContextMenu}

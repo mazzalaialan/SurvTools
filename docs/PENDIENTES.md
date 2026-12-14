@@ -20,7 +20,7 @@
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` (no tiene que haber archivos sin seguimiento).
 
-- **Rutas en auto (punto 24), etapas 1 a 4 (2026-12-13, publicadas en la 0.170.0 con el servidor y el paquete AMBA copiado a `deploy/data-packs` y `deploy/osm/routes`):** generador en `tools/route-graph/`, motor en `app/src/modules/maps/routing/`, paquete en las descargas del país y herramienta «En auto» en el mapa (worker; probada en el navegador con AMBA real: 1 s la primera ruta, 0,3 s las siguientes). Sigue la 5 (Motorola y e2e).
+- **Rutas en auto (punto 24), etapas 1 a 4 (2026-12-13, publicadas en la 0.170.0 con el servidor y el paquete AMBA copiado a `deploy/data-packs` y `deploy/osm/routes`):** generador en `tools/route-graph/`, motor en `app/src/modules/maps/routing/`, paquete en las descargas del país y herramienta «En auto» en el mapa (worker; probada en el navegador con AMBA real: 1 s la primera ruta, 0,3 s las siguientes). Después (2026-12-14, sin publicar): rutas alternativas en gris, origen y destino escritos y seguimiento en auto que gira el mapa. Sigue la 5 (Motorola y e2e).
 
 ## Abiertos (lista numerada para elegir)
 

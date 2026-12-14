@@ -8738,6 +8738,11 @@ li.small .muted {
   pointer-events: auto;
 }
 
+/* Con dos buscadores seguidos («En auto»: desde y hasta), la lista del que se está usando queda encima del otro. */
+.map-search:focus-within {
+  z-index: 5;
+}
+
 .map-search .search .input {
   padding-right: 40px;
 }

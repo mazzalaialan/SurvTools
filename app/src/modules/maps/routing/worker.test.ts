@@ -21,8 +21,9 @@ describe('worker de rutas en auto', () => {
     send({ type: 'route', id: 4, from, to, margin: 200 });
 
     expect(posted.map((p) => [p.id, p.error])).toEqual([[1, 'noPack'], [2, 'noPack'], [3, 'outside'], [4, null]]);
-    expect(posted[3]!.route!.meters).toBeGreaterThan(900);
-    expect(posted[3]!.route!.penalizedMeters).toBe(posted[3]!.route!.meters);
+    expect(posted[3]!.routes).toHaveLength(1);
+    expect(posted[3]!.routes[0]!.meters).toBeGreaterThan(900);
+    expect(posted[3]!.routes[0]!.penalizedMeters).toBe(posted[3]!.routes[0]!.meters);
     vi.unstubAllGlobals();
   });
 });

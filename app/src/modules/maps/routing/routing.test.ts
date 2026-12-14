@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseRouteGraph, segLen, snapToGraph, type RouteGraph } from './graph';
 import { encode, type TEdge } from './testGraph';
-import { findRoute } from './search';
+import { findRoute, findRoutes } from './search';
 import { zonePenalty, type Ring } from './avoid';
 
 const STEP = 0.001; // ~111 m de latitud
@@ -120,6 +120,27 @@ describe('ruta más rápida', () => {
       compared++;
     }
     expect(compared).toBeGreaterThan(60);
+  });
+});
+
+describe('rutas alternativas', () => {
+  it('dos caminos parecidos dan una alternativa distinta; la mejor va primero', () => {
+    // Un rectángulo: por arriba o por abajo, casi lo mismo; el medio cortado.
+    const g = parseRouteGraph(encode([[-34.6, -58.4], [-34.599, -58.4], [-34.599, -58.39], [-34.6, -58.39], [-34.601, -58.4], [-34.601, -58.39]], [
+      { a: 0, b: 1, speed: 30 }, { a: 1, b: 2, speed: 30 }, { a: 2, b: 3, speed: 30 },
+      { a: 0, b: 4, speed: 30 }, { a: 4, b: 5, speed: 28 }, { a: 5, b: 3, speed: 30 },
+    ]));
+    const rs = findRoutes(g, at(g, 0), at(g, 3));
+    expect(rs).toHaveLength(2);
+    expect(rs[0]!.seconds).toBeLessThanOrEqual(rs[1]!.seconds);
+    expect(new Set(rs[0]!.edges)).not.toEqual(new Set(rs[1]!.edges));
+  });
+
+  it('sin otro camino razonable, sola la mejor', () => {
+    const g = parseRouteGraph(encode([[-34.6, -58.4], [-34.6, -58.39], [-34.59, -58.4], [-34.59, -58.39]], [
+      { a: 0, b: 1, speed: 30 }, { a: 0, b: 2, speed: 30 }, { a: 2, b: 3, speed: 30 }, { a: 3, b: 1, speed: 30 },
+    ]));
+    expect(findRoutes(g, at(g, 0), at(g, 1))).toHaveLength(1);
   });
 });
 

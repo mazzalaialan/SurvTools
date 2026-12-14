@@ -1,5 +1,5 @@
 import { parseRouteGraph, snapToGraph, type RouteGraph } from './graph';
-import { findRoute } from './search';
+import { findRoutes } from './search';
 import { zonePenalty, type Ring } from './avoid';
 import type { WorkerIn, WorkerOut } from './client';
 
@@ -25,15 +25,15 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
     rings = m.rings;
     for (const z of graphs.values()) z.pen.clear();
   } else {
-    const out: WorkerOut = { id: m.id, route: null, error: graphs.size ? 'outside' : 'noPack' };
+    const out: WorkerOut = { id: m.id, routes: [], error: graphs.size ? 'outside' : 'noPack' };
     // La primera zona que tenga calle cerca de los dos puntos.
     for (const z of graphs.values()) {
       const s = snapToGraph(z.g, m.from.lat, m.from.lon), t = snapToGraph(z.g, m.to.lat, m.to.lon);
       if (!s || !t) continue;
       let pen = m.margin ? z.pen.get(m.margin) : undefined;
       if (m.margin && !pen) z.pen.set(m.margin, (pen = zonePenalty(z.g, rings, m.margin)));
-      out.route = findRoute(z.g, s, t, { penalty: pen });
-      out.error = out.route ? null : 'noRoute';
+      out.routes = findRoutes(z.g, s, t, { penalty: pen });
+      out.error = out.routes.length ? null : 'noRoute';
       break;
     }
     self.postMessage(out);

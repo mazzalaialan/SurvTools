@@ -15,7 +15,8 @@ export type WorkerIn =
 export type RouteError = 'noPack' | 'outside' | 'noRoute';
 export interface WorkerOut {
   id: number;
-  route: CarRoute | null;
+  /** La mejor primero y después las alternativas (vacía si hubo error). */
+  routes: CarRoute[];
   error: RouteError | null;
 }
 
@@ -35,7 +36,7 @@ function getWorker(): Worker {
     };
     // Si el worker se cae (por ejemplo, sin memoria), nadie queda esperando y el próximo cálculo arranca uno nuevo.
     worker.onerror = () => {
-      for (const [id, done] of waiting) done({ id, route: null, error: 'noRoute' });
+      for (const [id, done] of waiting) done({ id, routes: [], error: 'noRoute' });
       waiting.clear();
       worker?.terminate();
       worker = null;
