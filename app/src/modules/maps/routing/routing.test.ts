@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRouteGraph, segLen, snapToGraph, type RouteGraph } from './graph';
+import { edgeName, parseRouteGraph, segLen, snapToGraph, type RouteGraph } from './graph';
 import { encode, type TEdge } from './testGraph';
 import { findRoute, findRoutes } from './search';
 import { zonePenalty, type Ring } from './avoid';
@@ -26,6 +26,22 @@ describe('grafo de rutas en auto', () => {
   it('rechaza lo que no es un grafo o está cortado', () => {
     expect(() => parseRouteGraph(new ArrayBuffer(30))).toThrow('no es un grafo');
     const ok = encode([[0, 0], [0, 0.001]], [{ a: 0, b: 1, speed: 30 }]);
+    expect(() => parseRouteGraph(ok.slice(0, ok.byteLength - 1))).toThrow('cortado');
+  });
+
+  it('versión 2: nombres, máximas y radares; la 1 sigue andando sin ellos', () => {
+    const nodes: [number, number][] = [[-34.6, -58.4], [-34.6, -58.39], [-34.59, -58.39]];
+    const edges = [{ a: 0, b: 1, speed: 30, name: 'Av. Rivadavia', max: 60 }, { a: 1, b: 2, speed: 30, name: 'Av. Rivadavia' }, { a: 2, b: 0, speed: 20 }];
+    const g = parseRouteGraph(encode(nodes, edges, [], { cams: [[-34.6, -58.395, 60]] }));
+    expect([0, 1, 2].map((e) => edgeName(g, e))).toEqual(['Av. Rivadavia', 'Av. Rivadavia', '']);
+    expect(g.names).toEqual(['Av. Rivadavia']);
+    expect([...g.maxSpeed!]).toEqual([60, 0, 0]);
+    expect([g.camLat[0], g.camLon[0], g.camSpeed[0]]).toEqual([-34_600_000, -58_395_000, 60]);
+    const v1 = parseRouteGraph(encode(nodes, edges));
+    expect(edgeName(v1, 0)).toBe('');
+    expect(v1.maxSpeed).toBeNull();
+    expect(v1.camLat.length).toBe(0);
+    const ok = encode(nodes, edges, [], { cams: [] });
     expect(() => parseRouteGraph(ok.slice(0, ok.byteLength - 1))).toThrow('cortado');
   });
 

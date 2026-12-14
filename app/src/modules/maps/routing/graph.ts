@@ -6,7 +6,9 @@
  */
 
 export const ROUTE_MAGIC = 'VKRG';
-export const ROUTE_VERSION = 1;
+/** Versión que arma el generador; la 1 (sin nombres, máximas ni radares) se sigue leyendo. */
+export const ROUTE_VERSION = 2;
+export const NO_NAME = 0xffffffff;
 export const ONEWAY = 16;
 const CELL_DEG = 0.002; // celdas de ~200 m para buscar la calle más cercana
 /**
@@ -40,6 +42,15 @@ export interface RouteGraph {
   /** km/h. */
   speed: Uint8Array;
   flags: Uint8Array;
+  /** Nombre de cada arista (índice en `names`, NO_NAME si no tiene); null en un paquete de la versión 1. */
+  nameOf: Uint32Array | null;
+  names: string[];
+  /** Máxima cargada en OSM (km/h, 0 si no tiene); null en la versión 1. */
+  maxSpeed: Uint8Array | null;
+  /** Radares de velocidad: millonésimas de grado y máxima (0 si no se sabe). Vacíos en la versión 1. */
+  camLat: Int32Array;
+  camLon: Int32Array;
+  camSpeed: Uint8Array;
   /** Giros por arista de llegada. */
   turns: Map<number, Turn[]>;
   /** Estados que salen de cada nodo (`outD[outStart[v]..outStart[v+1]]`) y que llegan a él. */
@@ -54,13 +65,30 @@ export interface RouteGraph {
   grid: { lat0: number; lon0: number; w: number; h: number; start: Uint32Array; edges: Uint32Array };
 }
 
-/** La cabecera [n, e, s, r]; tira un error si no es un grafo de rutas, es de otra versión o está cortado. */
-function header(buf: ArrayBuffer): [number, number, number, number] {
+interface Header {
+  version: number;
+  n: number;
+  e: number;
+  s: number;
+  r: number;
+  /** Nombres, radares y bytes del texto (0 en la versión 1). */
+  k: number;
+  c: number;
+  b: number;
+  size: number;
+}
+
+/** La cabecera; tira un error si no es un grafo de rutas, es de otra versión o está cortado. */
+function header(buf: ArrayBuffer): Header {
   if (buf.byteLength < 24 || new TextDecoder('latin1').decode(new Uint8Array(buf, 0, 4)) !== ROUTE_MAGIC) throw new Error('no es un grafo de rutas');
-  const [version, n, e, s, r] = new Uint32Array(buf, 4, 5) as unknown as [number, number, number, number, number];
-  if (version !== ROUTE_VERSION) throw new Error(`versión de grafo ${version} no soportada`);
-  if (buf.byteLength !== 24 + 4 * (2 * n + 3 * e + (e + 1) + 2 * s + 3 * r) + 2 * e + r) throw new Error('grafo de rutas cortado');
-  return [n, e, s, r];
+  const version = new Uint32Array(buf, 4, 1)[0]!;
+  if (version !== 1 && version !== 2) throw new Error(`versión de grafo ${version} no soportada`);
+  const v2 = version === 2;
+  if (v2 && buf.byteLength < 36) throw new Error('grafo de rutas cortado');
+  const [n, e, s, r, k, c, b] = [...new Uint32Array(buf, 8, v2 ? 7 : 4), 0, 0, 0] as number[] as [number, number, number, number, number, number, number];
+  const size = v2 ? 36 + 4 * (2 * n + 3 * e + (e + 1) + 2 * s + 3 * r + e + 2 * c) + 3 * e + r + c + b : 24 + 4 * (2 * n + 3 * e + (e + 1) + 2 * s + 3 * r) + 2 * e + r;
+  if (buf.byteLength !== size) throw new Error('grafo de rutas cortado');
+  return { version, n, e, s, r, k, c, b, size };
 }
 
 /** ¿Es un grafo de rutas completo y de esta versión? (para no guardar una descarga cortada). */
@@ -75,8 +103,10 @@ export function isRouteGraph(buf: ArrayBuffer): boolean {
 
 /** Lee el binario. Tira un error si no es un grafo de rutas o está cortado. */
 export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
-  const [n, e, s, r] = header(buf);
-  let off = 24;
+  const h = header(buf);
+  const { n, e, s, r } = h;
+  const v2 = h.version === 2;
+  let off = v2 ? 36 : 24;
   const take = <T extends Int32Array | Uint32Array | Uint8Array>(C: { new (b: ArrayBuffer, o: number, l: number): T; BYTES_PER_ELEMENT: number }, count: number): T => {
     const a = new C(buf, off, count);
     off += count * C.BYTES_PER_ELEMENT;
@@ -86,7 +116,12 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
   const from = take(Uint32Array, e), to = take(Uint32Array, e), len = take(Uint32Array, e), shapeStart = take(Uint32Array, e + 1);
   const shapeLat = take(Int32Array, s), shapeLon = take(Int32Array, s);
   const rFrom = take(Uint32Array, r), rVia = take(Uint32Array, r), rTo = take(Uint32Array, r);
-  const speed = take(Uint8Array, e), flags = take(Uint8Array, e), rKind = take(Uint8Array, r);
+  const nameOf = v2 ? take(Uint32Array, e) : null;
+  const camLat = take(Int32Array, h.c), camLon = take(Int32Array, h.c);
+  const speed = take(Uint8Array, e), flags = take(Uint8Array, e);
+  const maxSpeed = v2 ? take(Uint8Array, e) : null;
+  const rKind = take(Uint8Array, r), camSpeed = take(Uint8Array, h.c);
+  const names = h.k ? new TextDecoder().decode(new Uint8Array(buf, off, h.b)).split('\n') : [];
 
   const turns = new Map<number, Turn[]>();
   for (let i = 0; i < r; i++) {
@@ -118,12 +153,18 @@ export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
     if (!(flags[i]! & ONEWAY)) (outD[of[b]!++] = 2 * i + 1, inD[inf[a]!++] = 2 * i + 1);
   }
 
-  const g = { n, e, lat, lon, from, to, len, shapeStart, shapeLat, shapeLon, speed, flags, turns, outStart, outD, inStart, inD, deg, vmax } as RouteGraph;
+  const g = { n, e, lat, lon, from, to, len, shapeStart, shapeLat, shapeLon, speed, flags, nameOf, names, maxSpeed, camLat, camLon, camSpeed, turns, outStart, outD, inStart, inD, deg, vmax } as RouteGraph;
   g.grid = buildGrid(g);
   return g;
 }
 
 /** Los puntos de la arista de from a to, en grados [lat, lon]. */
+/** Nombre de la calle de una arista ('' si no tiene o el paquete es de la versión 1). */
+export function edgeName(g: RouteGraph, e: number): string {
+  const i = g.nameOf?.[e];
+  return i === undefined || i === NO_NAME ? '' : (g.names[i] ?? '');
+}
+
 export function edgePoints(g: RouteGraph, e: number): [number, number][] {
   const pts: [number, number][] = [[g.lat[g.from[e]!]! / 1e6, g.lon[g.from[e]!]! / 1e6]];
   for (let k = g.shapeStart[e]!; k < g.shapeStart[e + 1]!; k++) pts.push([g.shapeLat[k]! / 1e6, g.shapeLon[k]! / 1e6]);

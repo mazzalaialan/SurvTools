@@ -6,17 +6,24 @@
 // Una arista de doble mano se guarda una sola vez (el teléfono arma las dos direcciones); una de mano única, en el sentido permitido.
 // Solo queda la componente conexa más grande (sin barrios cerrados ni calles sueltas a las que no se llega).
 //
-// Formato (little endian; los u8 al final para que todo lo demás quede alineado a 4 bytes):
-//   cabecera   'VKRG', u32 versión (1), u32 N (nodos), u32 E (aristas), u32 S (puntos de forma), u32 R (giros prohibidos)
+// Formato, versión 2 (little endian; los u8 y el texto al final para que todo lo demás quede alineado a 4 bytes). La versión 1 no tenía K,
+// C, B, nameOf, maxSpeed, los radares ni los nombres (la app lee las dos):
+//   cabecera   'VKRG', u32 versión (2), u32 N (nodos), u32 E (aristas), u32 S (puntos de forma), u32 R (giros prohibidos),
+//              u32 K (nombres de calle), u32 C (radares), u32 B (bytes del texto de los nombres)
 //   i32 lat[N], i32 lon[N]                 millonésimas de grado; los nodos ordenados por cercanía (curva Z)
 //   u32 from[E], u32 to[E]                 ordenadas por from
 //   u32 len[E]                             decímetros
 //   u32 shapeStart[E+1]                    puntos de forma de la arista e: shapeStart[e] .. shapeStart[e+1]-1, de from a to
 //   i32 shapeLat[S], i32 shapeLon[S]
 //   u32 rFrom[R], u32 rVia[R], u32 rTo[R]  giro de la arista rFrom a la rTo por el nodo rVia
+//   u32 nameOf[E]                          índice del nombre de la calle (`name` o, si falta, `ref`); NO_NAME si no tiene
+//   i32 camLat[C], i32 camLon[C]           radares de velocidad (highway=speed_camera), millonésimas de grado
 //   u8 speed[E]                            km/h
 //   u8 flags[E]                            bits 0-3 clase (CLASS), bit 4 mano única
+//   u8 maxSpeed[E]                         velocidad máxima cargada en OSM (km/h), 0 si no tiene: se muestra al manejar
 //   u8 rKind[R]                            0 prohibido (no_*), 1 obligatorio (only_*: desde rFrom solo se puede seguir por rTo)
+//   u8 camSpeed[C]                         máxima del radar en km/h (su `maxspeed`), 0 si no la tiene
+//   u8 names[B]                            los K nombres en UTF-8, separados por '\n'
 import { createInterface } from 'node:readline';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 
@@ -64,9 +71,18 @@ export function wayFromTags(t) {
   const oneway = ow === 'yes' || ow === 'true' || ow === '1' ? 1 : ow === '-1' || ow === 'reverse' ? -1 : ow === 'no' ? 0 : implied ? 1 : 0;
   let speed = SPEED[base];
   const max = t['maxspeed:motorcar'] ?? t.maxspeed;
+  const maxKmh = /^\d+$/.test(max ?? '') && +max > 0 && +max < 256 ? +max : 0;
   if (max === 'walk') speed = 5;
-  else if (/^\d+$/.test(max ?? '') && +max > 0 && +max < speed) speed = +max;
-  return { cls: CLASS[base], speed, oneway };
+  else if (maxKmh && maxKmh < speed) speed = maxKmh;
+  return { cls: CLASS[base], speed, oneway, name: t.name || t.ref || '', maxSpeed: maxKmh };
+}
+
+/** Un radar de velocidad: { lat, lon, speed } (speed 0 si no tiene la máxima cargada) o null. */
+export function cameraFromTags(t, lat, lon) {
+  if (t.highway !== 'speed_camera' || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const m = /^(\d+)/.exec(t.maxspeed ?? '');
+  const speed = m && +m[1] > 0 && +m[1] < 256 ? +m[1] : 0;
+  return { lat, lon, speed };
 }
 
 /** Restricción de giro para autos: { kind, from, via, to } (ids de OSM) o { skip: motivo } o null si no es una. */
@@ -89,8 +105,13 @@ export function buildGraph(lines) {
   const rels = [];
   const skipped = {};
   const uses = new Map();
+  const cameras = [];
   for (const line of lines) {
-    if (line[0] === 'w') {
+    if (line[0] === 'n') {
+      const f = fields(line);
+      const c = cameraFromTags(tagsOf(f.T), +f.y, +f.x);
+      if (c) cameras.push(c);
+    } else if (line[0] === 'w') {
       const f = fields(line);
       const w = wayFromTags(tagsOf(f.T));
       if (!w || !f.N) continue;
@@ -149,7 +170,7 @@ export function buildGraph(lines) {
         mid = mid.reverse();
       }
       const e = edges.length;
-      edges.push({ a, b, len, speed: w.speed, flags: w.cls | (w.oneway ? ONEWAY : 0), mid });
+      edges.push({ a, b, len, speed: w.speed, flags: w.cls | (w.oneway ? ONEWAY : 0), mid, name: w.name, maxSpeed: w.maxSpeed });
       touch(w.id, a, e);
       touch(w.id, b, e);
     }
@@ -201,6 +222,7 @@ export function buildGraph(lines) {
     lon: keep.map((i) => lon[i]),
     edges: order.map((i) => ({ ...edges[i], a: newIdx[edges[i].a], b: newIdx[edges[i].b] })),
     turns: turns.filter((t) => newEdge[t.from] >= 0 && newEdge[t.to] >= 0).map((t) => ({ ...t, from: newEdge[t.from], to: newEdge[t.to], via: newIdx[t.via] })),
+    cameras,
     skipped,
     dropped: { nodes: n0 - keep.length, edges: edges.length - order.length },
   };
@@ -220,7 +242,8 @@ function morton(a, b) {
 }
 
 export const MAGIC = 'VKRG';
-export const VERSION = 1;
+export const VERSION = 2;
+export const NO_NAME = 0xffffffff;
 
 /** El binario del grafo (formato arriba). */
 export function encode(g) {
@@ -234,9 +257,19 @@ export function encode(g) {
     for (const [a, b] of e.mid) (sLat[k] = deg(a)), (sLon[k] = deg(b)), k++;
   });
   shapeStart[E] = k;
+  // Cada nombre una sola vez (una avenida larga son cientos de aristas).
+  const names = [], nameIdx = new Map();
+  const nameOf = Uint32Array.from(g.edges, (e) => {
+    if (!e.name) return NO_NAME;
+    let i = nameIdx.get(e.name);
+    if (i === undefined) (i = names.length), nameIdx.set(e.name, i), names.push(e.name.replace(/\n/g, ' '));
+    return i;
+  });
+  const text = Buffer.from(names.join('\n'), 'utf8');
+  const cams = g.cameras ?? [];
   const parts = [
     Buffer.from(MAGIC, 'latin1'),
-    new Uint32Array([VERSION, N, E, S, Rn]),
+    new Uint32Array([VERSION, N, E, S, Rn, names.length, cams.length, text.length]),
     Int32Array.from(g.lat, deg),
     Int32Array.from(g.lon, deg),
     Uint32Array.from(g.edges, (e) => e.a),
@@ -248,9 +281,15 @@ export function encode(g) {
     Uint32Array.from(g.turns, (t) => t.from),
     Uint32Array.from(g.turns, (t) => t.via),
     Uint32Array.from(g.turns, (t) => t.to),
+    nameOf,
+    Int32Array.from(cams, (c) => deg(c.lat)),
+    Int32Array.from(cams, (c) => deg(c.lon)),
     Uint8Array.from(g.edges, (e) => e.speed),
     Uint8Array.from(g.edges, (e) => e.flags),
+    Uint8Array.from(g.edges, (e) => e.maxSpeed ?? 0),
     Uint8Array.from(g.turns, (t) => t.kind),
+    Uint8Array.from(cams, (c) => c.speed),
+    text,
   ];
   return Buffer.concat(parts.map((p) => (Buffer.isBuffer(p) ? p : Buffer.from(p.buffer, p.byteOffset, p.byteLength))));
 }
@@ -263,7 +302,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   process.stdout.write(bin);
   const km = g.edges.reduce((s, e) => s + e.len, 0) / 1000;
   const mb = (n) => (n / 1e6).toFixed(1) + ' MB';
-  console.error(`nodos ${g.lat.length}, aristas ${g.edges.length} (${km.toFixed(0)} km), puntos de forma ${g.edges.reduce((s, e) => s + e.mid.length, 0)}, giros ${g.turns.length}`);
+  console.error(`nodos ${g.lat.length}, aristas ${g.edges.length} (${km.toFixed(0)} km), puntos de forma ${g.edges.reduce((s, e) => s + e.mid.length, 0)}, giros ${g.turns.length}, radares ${g.cameras.length}`);
   console.error(`fuera de la componente grande: ${g.dropped.nodes} nodos y ${g.dropped.edges} aristas; giros descartados: ${JSON.stringify(g.skipped)}`);
   console.error(`peso ${mb(bin.length)} · gzip ${mb(gzipSync(bin, { level: 9 }).length)} · brotli ${mb(brotliCompressSync(bin, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }).length)}`);
 }

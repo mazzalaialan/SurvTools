@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildGraph, encode, MAGIC, ONEWAY, SPEED, wayFromTags } from './build.mjs';
+import { buildGraph, cameraFromTags, encode, MAGIC, NO_NAME, ONEWAY, SPEED, VERSION, wayFromTags } from './build.mjs';
 
 // Una T: la avenida (de doble mano) de A a B y de B a C, cortada en el cruce como pide OSM; una calle de mano única «al revés»
 // (oneway=-1) de D a B con un punto en el medio; una terciaria que cruza por B sin cortarse; un garaje privado y una isla suelta.
 // Prohibido doblar de la calle a la avenida hacia C (r1) y a la terciaria (r3, ambigua: no se sabe hacia qué lado).
 const opl = [
-  'w1 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=primary,maxspeed=60 Nn1x-58.40y-34.60,n2x-58.39y-34.60',
-  'w5 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=primary Nn2x-58.39y-34.60,n3x-58.38y-34.60',
+  'w1 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=primary,maxspeed=60,name=Av.%20%Rivadavia Nn1x-58.40y-34.60,n2x-58.39y-34.60',
+  'w5 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=primary,name=Av.%20%Rivadavia Nn2x-58.39y-34.60,n3x-58.38y-34.60',
+  'n50 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=speed_camera,maxspeed=60 x-58.385 y-34.6',
+  'n51 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=traffic_signals x-58.39 y-34.6',
   'w2 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=residential,oneway=-1,maxspeed=20 Nn4x-58.39y-34.62,n5x-58.391y-34.61,n2x-58.39y-34.60',
   'w3 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=service,access=private Nn2x-58.39y-34.60,n6x-58.39y-34.59',
   'w4 v1 dV c1 t2026-01-01T00:00:00Z i1 uX Thighway=residential Nn7x-58.30y-34.50,n8x-58.29y-34.50',
@@ -47,11 +49,37 @@ describe('grafo de rutas en auto', () => {
     assert.deepEqual(g.skipped, { 'vía por calle': 1, 'calle que sigue de largo': 1 });
   });
 
-  it('el binario tiene el largo que dice la cabecera', () => {
+  it('el binario tiene el largo que dice la cabecera, con los nombres una sola vez y los radares', () => {
     const b = encode(g);
     assert.equal(b.subarray(0, 4).toString('latin1'), MAGIC);
-    const [, N, E, S, R] = new Uint32Array(b.buffer.slice(b.byteOffset + 4, b.byteOffset + 24));
-    assert.equal(b.length, 24 + 4 * (2 * N + 3 * E + (E + 1) + 2 * S + 3 * R) + 2 * E + R);
+    const [v, N, E, S, R, K, C, B] = new Uint32Array(b.buffer.slice(b.byteOffset + 4, b.byteOffset + 36));
+    assert.equal(v, VERSION);
+    assert.equal(b.length, 36 + 4 * (2 * N + 3 * E + (E + 1) + 2 * S + 3 * R + E + 2 * C) + 3 * E + R + C + B);
+    assert.equal(K, 1);
+    assert.equal(b.subarray(b.length - B).toString('utf8'), 'Av. Rivadavia');
+    assert.equal(C, 1);
+    assert.equal(b[b.length - B - 1], 60);
+    const nameOf = new Uint32Array(b.buffer.slice(b.byteOffset + 36 + 4 * (2 * N + 3 * E + (E + 1) + 2 * S + 3 * R)), 0, E);
+    assert.equal([...nameOf].filter((x) => x === 0).length, 2);
+    assert.equal([...nameOf].filter((x) => x === NO_NAME).length, E - 2);
+  });
+
+  it('radares: solo highway=speed_camera, con la máxima si está', () => {
+    assert.deepEqual(g.cameras, [{ lat: -34.6, lon: -58.385, speed: 60 }]);
+    assert.equal(cameraFromTags({ highway: 'speed_camera', maxspeed: '60 km/h' }, 1, 2).speed, 60);
+    assert.equal(cameraFromTags({ highway: 'speed_camera', maxspeed: 'signals' }, 1, 2).speed, 0);
+    assert.equal(cameraFromTags({ highway: 'stop' }, 1, 2), null);
+  });
+
+  it('el nombre de la calle, o su ref si no tiene', () => {
+    assert.equal(wayFromTags({ highway: 'motorway', ref: 'AU 1' }).name, 'AU 1');
+    assert.equal(wayFromTags({ highway: 'primary', name: 'Av. Mitre', ref: 'RP 2' }).name, 'Av. Mitre');
+  });
+
+  it('la máxima cargada queda aparte, aunque sea más alta que la velocidad típica', () => {
+    assert.equal(wayFromTags({ highway: 'primary', maxspeed: '60' }).maxSpeed, 60);
+    assert.equal(wayFromTags({ highway: 'primary', maxspeed: '60' }).speed, SPEED.primary);
+    assert.equal(wayFromTags({ highway: 'primary', maxspeed: 'AR:urban' }).maxSpeed, 0);
   });
 
   it('mano implícita en autopistas y rotondas; reversibles afuera', () => {

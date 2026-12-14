@@ -19,11 +19,12 @@ docker build -q -t vikarg-osmium "$HERE/../osm-index" >/dev/null
 osm() { docker run --rm -v "$SRC_DIR:/in:ro" -v "$WORK:/w" -w /w vikarg-osmium "$@"; }
 jsnode() { docker run --rm -i -v "$HERE:/t:ro" -v "$WORK:/w" node:26-alpine node "$@"; }
 
-echo "filtrando calles, giros prohibidos y límites"
-# Todas las clases que puede usar un auto (el filtro fino, acceso y mano, lo hace build.mjs) y las relaciones de giro.
+echo "filtrando calles, giros prohibidos, radares y límites"
+# Todas las clases que puede usar un auto (el filtro fino, acceso y mano, lo hace build.mjs), las relaciones de giro y los radares de
+# velocidad (para avisar al manejar).
 osm tags-filter "/in/$SRC_NAME" \
   w/highway=motorway,motorway_link,trunk,trunk_link,primary,primary_link,secondary,secondary_link,tertiary,tertiary_link,unclassified,residential,living_street,service,track \
-  r/type=restriction -o hw.pbf --overwrite
+  r/type=restriction n/highway=speed_camera -o hw.pbf --overwrite
 osm tags-filter "/in/$SRC_NAME" r/admin_level=4,5 -o adm.pbf --overwrite
 osm export adm.pbf -f geojsonseq --add-unique-id=type_id --geometry-types=polygon -o adm.geojsonseq --overwrite
 OSM_DATE=$(osm fileinfo -g header.option.osmosis_replication_timestamp "/in/$SRC_NAME" | cut -c1-10)
@@ -35,8 +36,9 @@ for zone in $ZONES; do
   jsnode /t/zone.mjs "$zone" < "$WORK/adm.geojsonseq" > "$WORK/zone-$zone.geojson"
   osm extract -p "zone-$zone.geojson" -s complete_ways hw.pbf -o "zone-$zone.pbf" --overwrite
   osm add-locations-to-ways "zone-$zone.pbf" -o "zone-loc-$zone.pbf" --overwrite
+  osm tags-filter "zone-$zone.pbf" n/highway=speed_camera -o "cams-$zone.pbf" --overwrite
   echo "$zone: grafo"
-  osm cat "zone-loc-$zone.pbf" -t way -t relation -f opl,locations_on_ways=true -o - \
+  { osm cat "zone-loc-$zone.pbf" -t way -t relation -f opl,locations_on_ways=true -o -; osm cat "cams-$zone.pbf" -t node -f opl -o -; } \
     | jsnode --max-old-space-size=6000 /t/build.mjs > "$OUT/routes-AR-$zone.bin.new"
   mv "$OUT/routes-AR-$zone.bin.new" "$OUT/routes-AR-$zone.bin"
   size=$(wc -c < "$OUT/routes-AR-$zone.bin")

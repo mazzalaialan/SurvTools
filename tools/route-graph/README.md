@@ -14,6 +14,7 @@ node --test tools/route-graph/build.test.mjs
   - Aristas: tramos con largo, velocidad promedio por clase (la `maxspeed` solo la baja), mano única y forma.
   - Giros prohibidos u obligatorios por un nodo. Los que pasan por una calle (`via` = camino) se descartan por ahora.
   - Queda solo la componente conexa más grande.
+  - Versión 2 del formato (2026-12-14): el nombre de cada calle (`name`, o `ref` si falta; cada nombre una sola vez), la máxima cargada en OSM (para mostrarla al manejar) y los radares de velocidad (`highway=speed_camera`, con su `maxspeed`). La app sigue leyendo la versión 1.
 - Salida: `routes/routes-AR-<ZONA>.bin` y `routes/routes-AR.json` (la lista, como `streets-AR.json`).
 
 Corrida del 2026-12-13 (OSM del 2026-12-05), 28 s:
