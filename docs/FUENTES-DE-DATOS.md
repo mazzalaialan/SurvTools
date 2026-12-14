@@ -165,8 +165,8 @@ Planificador de Huerta (`/garden/plan`): m² por cultivo para cubrir calorías y
 ## Granja: calor y frío por especie (avisos por corral, revisado el 2026-12-13)
 
 - **Datos:** bloque `estres` de `~/vikarg-fishing-work/granja/etapa3.json` → `farm-plan-AR.json` (`tools/farm-data/build.mjs`). Cada umbral lleva su fuente, que la app muestra.
-- **Pavo, calor (32 °C):** University of Minnesota Extension, «Preventing heat stress in poultry» (Noll y Florentino, revisado 2025; leído por web.archive.org el 2026-12-13, la página da 403; sin licencia de datos declarada: se usa con crédito). Confirmado en Uemura et al. 2023 (AgriEngineering, CC BY 4.0).
-- **Sin umbral de alarma con fuente** (sin aviso): burro, mula, pato, ganso, frío del pavo y calor de llama y alpaca. Lo que hay son zonas de confort (burros tropicales 22 a 32 °C, Ayo et al. 2014; pato 13 °C en galpón, Cornell; llama hasta ~20 °C supuesto del guanaco, Scientific Reports 2019) o conducta (el burro busca refugio con lluvia y menos de 14 °C, Proops et al. 2019). Informe de la búsqueda en las notas `buscado_en` de cada especie.
+- **Pavo y pato, calor (29 °C, comienzo de la «zona de peligro» con humedad mayor a 50 %; decisión del dueño, 2026-12-13; en el pato es el umbral de aves en general, sin confirmar para la especie):** University of Minnesota Extension, «Preventing heat stress in poultry» (Noll y Florentino, revisado 2025; leído por web.archive.org el 2026-12-13, la página da 403; sin licencia de datos declarada: se usa con crédito). Confirmado en Uemura et al. 2023 (AgriEngineering, CC BY 4.0).
+- **Sin umbral de alarma con fuente** (sin aviso): burro, mula, ganso, frío del pato y del pavo y calor de llama y alpaca. Lo que hay son zonas de confort (burros tropicales 22 a 32 °C, Ayo et al. 2014; pato 13 °C en galpón, Cornell; llama hasta ~20 °C supuesto del guanaco, Scientific Reports 2019) o conducta (el burro busca refugio con lluvia y menos de 14 °C, Proops et al. 2019). Informe de la búsqueda en las notas `buscado_en` de cada especie.
 
 ## Radio: qué país se muestra (13 de noviembre de 2026)
 
