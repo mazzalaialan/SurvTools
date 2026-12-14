@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Car, Copy, Crosshair, Navigation, LocateFixed, MapPin, MapPinPlus, Plus, Ruler, Trash2, Undo2 } from 'lucide-react';
 import { Segmented } from '@/ui/Segmented';
-import { cardinalOf, formatDecimal, type LatLon } from '@/core/geo/geo';
+import { cardinalOf, distanceMeters, formatDecimal, type LatLon } from '@/core/geo/geo';
 import { declinationAt } from '@/core/sensors/heading';
 import { useSettings } from '@/core/settings/settings';
 import { formatAltitude, formatDistance } from '@/core/units/units';
@@ -57,6 +57,9 @@ interface ToolOptions {
   /** El seguimiento en auto está prendido: guía por voz, radares y velocidad (DriveGuide.tsx). */
   driving?: boolean;
 }
+
+/** Más lejos que esto de la calle, se avisa que el último tramo es a pie. */
+const ON_FOOT_M = 150;
 
 export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opts: ToolOptions = {}) {
   const { t, i18n } = useTranslation();
@@ -466,6 +469,12 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
                   {t('mapTools.car.altHint')}
                 </p>
               </>
+            )}
+            {/* El destino lejos de las calles (el comienzo de una caminata): el auto llega a la calle más cercana y el resto es a pie. */}
+            {target && r.points.length > 0 && distanceMeters(target, { lat: r.points.at(-1)![0], lon: r.points.at(-1)![1] }) > ON_FOOT_M && (
+              <p className="warning-box" style={{ margin: 0 }} data-testid="car-on-foot">
+                {t('mapTools.car.onFoot', { dist: dist(distanceMeters(target, { lat: r.points.at(-1)![0], lon: r.points.at(-1)![1] })) })}
+              </p>
             )}
             {margin && r.penalizedMeters > 0 && (
               <p className="warning-box" style={{ margin: 0 }} data-testid="car-near">

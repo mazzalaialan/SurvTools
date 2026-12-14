@@ -24,6 +24,9 @@ function current() {
   return joined;
 }
 
+/** Radios con que se vuelve a buscar la calle del destino si no hay ninguna a 1 km. */
+const DEST_SNAP_M = [5_000, 20_000];
+
 self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
   // Un binario roto no se carga: esa zona queda como si no estuviera.
   if (m.type === 'load') {
@@ -40,7 +43,10 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
   } else {
     const out: WorkerOut = { id: m.id, routes: [], error: graphs.size ? 'outside' : 'noPack' };
     const z = current();
-    const s = z && snapToGraph(z.g, m.from.lat, m.from.lon), t = z && snapToGraph(z.g, m.to.lat, m.to.lon);
+    // El destino puede estar lejos de las calles (el comienzo de una caminata): se va hasta la calle más cercana, buscando cada vez más lejos.
+    const s = z && snapToGraph(z.g, m.from.lat, m.from.lon);
+    let t = z && snapToGraph(z.g, m.to.lat, m.to.lon);
+    for (const far of DEST_SNAP_M) if (z && !t) t = snapToGraph(z.g, m.to.lat, m.to.lon, far);
     if (z && s && t) {
       let pen = m.margin ? z.pen.get(m.margin) : undefined;
       if (m.margin && !pen) z.pen.set(m.margin, (pen = zonePenalty(z.g, rings, m.margin)));
