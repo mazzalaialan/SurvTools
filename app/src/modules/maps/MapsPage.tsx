@@ -872,6 +872,7 @@ export function MapsPage() {
           tool={tools.tool}
           measure={tools.measure}
           target={tools.target}
+          car={tools.car}
           onMapClick={tools.onMapClick}
           onPick={(p) => (layers.ecoregions || layers.geology) && setPicked(p)}
           onContextMenu={tools.onContextMenu}

@@ -76,11 +76,13 @@ interface Props {
   onMove: (view: ViewState) => void;
   onWaypoint: (id: string) => void;
   /** Herramienta activa: el toque en el mapa marca un punto (y no abre waypoints). */
-  tool?: 'measure' | 'target' | null;
+  tool?: 'measure' | 'target' | 'car' | null;
   /** Puntos de la medición, en [lon, lat]. */
   measure?: [number, number][];
   /** Línea desde el origen hasta el punto marcado, en [lon, lat]. */
   target?: { from: [number, number]; to: [number, number] | null } | null;
+  /** Cómo llegar en auto: los dos extremos y la ruta calculada, en [lon, lat]. */
+  car?: { from: [number, number] | null; to: [number, number] | null; line: [number, number][] } | null;
   onMapClick?: (p: { lat: number; lon: number }) => void;
   /** Toque en el mapa sin herramienta activa (por ejemplo para ver la ecorregión de ese punto). */
   onPick?: (p: { lat: number; lon: number }) => void;
@@ -226,6 +228,13 @@ function data(p: Props) {
           ],
         }
       : EMPTY) as FeatureCollection,
+    'car-line': {
+      type: 'FeatureCollection',
+      features: [
+        ...(p.car && p.car.line.length > 1 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p.car.line } }] : []),
+        ...(['from', 'to'] as const).flatMap((end) => (p.car?.[end] ? [{ type: 'Feature', properties: { end }, geometry: { type: 'Point', coordinates: p.car[end] } }] : [])),
+      ],
+    } as FeatureCollection,
   };
 }
 
@@ -524,6 +533,17 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     filter: ['==', ['get', 'end'], 'to'],
     paint: { 'circle-radius': 7, 'circle-color': c.danger, 'circle-stroke-color': c.bg, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' },
   });
+  // Cómo llegar en auto: línea llena sobre un borde del color del fondo, para que se lea sobre las calles.
+  const isCarLine = ['==', ['geometry-type'], 'LineString'] as ['==', ['geometry-type'], string];
+  map.addLayer({ id: 'car-casing', type: 'line', source: 'car-line', filter: isCarLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.bg, 'line-width': 8 } });
+  map.addLayer({ id: 'car-line', type: 'line', source: 'car-line', filter: isCarLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.accent, 'line-width': 5 } });
+  map.addLayer({
+    id: 'car-ends',
+    type: 'circle',
+    source: 'car-line',
+    filter: ['==', ['geometry-type'], 'Point'],
+    paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'end'], 'from', c.bg, c.accent], 'circle-stroke-color': c.accent, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' },
+  });
   // Lo elegido en el buscador: anillo y nombre, en el color de acento.
   map.addLayer({
     id: 'found',
@@ -749,12 +769,13 @@ export function MapView(props: Props) {
     // Puntos grabados a la vista (para las pruebas).
     container.current?.setAttribute('data-recorded', String(props.recorded?.flat().length ?? 0));
     container.current?.setAttribute('data-measure', String(props.measure?.length ?? 0));
+    container.current?.setAttribute('data-car', String(props.car?.line.length ?? 0));
     container.current?.setAttribute('data-found', props.found ? props.found.name : '');
     // Rectas de corte y recorridos guardados a la vista (para las pruebas).
     container.current?.setAttribute('data-gap-lines', String(props.gapLines?.length ?? 0));
     container.current?.setAttribute('data-tracks-shown', String(props.tracks.length));
     container.current?.setAttribute('data-fishing', String(props.fishing?.features.filter((f) => f.geometry.type !== 'Point' && !f.properties?.nameLine).length ?? 0));
-  }, [props.waypoints, props.routes, props.tracks, props.done, props.recorded, props.gapLines, props.here, props.zones, props.preview, props.outline, props.ecoregions, props.geology, props.measure, props.target, props.fishing, props.found]);
+  }, [props.waypoints, props.routes, props.tracks, props.done, props.recorded, props.gapLines, props.here, props.zones, props.preview, props.outline, props.ecoregions, props.geology, props.measure, props.target, props.car, props.fishing, props.found]);
 
   useEffect(() => {
     const m = map.current;

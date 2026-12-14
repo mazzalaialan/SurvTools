@@ -893,6 +893,7 @@
     "securityNote": "Las frecuencias de guardaparques, CONAF y el Radio Club de Carabineros están solo para pedir auxilio con la vida en peligro: ante un peligro de vida se puede pedir ayuda por cualquier medio. No se incluyen las de Gendarmería ni policía: no son públicas y muchas están cifradas. Escuchar comunicaciones de fuerzas o servicios sin autorización puede ser delito (en Argentina, Código Penal, art. 153)."
   },
   "mapTools": {
+    "car": {"tool": "En auto", "hintGps": "Tocá en el mapa adónde querés ir: la ruta sale desde tu ubicación, por calles y sin conexión.", "hintPoint": "Tocá primero desde dónde salís y después adónde vas.", "hintTarget": "Ahora tocá adónde vas.", "hintOrigin": "Sin GPS: tocá primero desde dónde salís.", "avoid": "Esquivar barrios populares", "avoidOff": "No", "busy": "Calculando la ruta…", "noPack": "Para calcular rutas sin conexión, bajá «Rutas en auto» en las descargas opcionales del país (por ahora, la Ciudad de Buenos Aires y el conurbano).", "goDownload": "Ir a Ajustes", "outside": "Algún punto queda fuera de las zonas de rutas bajadas o a más de 1 km de una calle.", "noRoute": "No hay un camino en auto entre los dos puntos.", "near": "Pasa {{dist}} cerca de barrios populares: no hay otro camino razonable o el punto está adentro.", "note": "Tiempo estimado sin tránsito, con la velocidad típica de cada calle. Respeta manos únicas y giros prohibidos; las autopistas no se esquivan aunque pasen cerca de un barrio.", "credit": "Calles: © colaboradores de OpenStreetMap (ODbL).", "routeName": "Ruta en auto", "m": "{{m}} min", "hm": "{{h}} h {{m}} min"},
     "legBearing": "Rumbo geográfico {{true}}° · magnético {{magnetic}}° ({{cardinal}})",
     "title": "Herramientas",
     "measure": "Medir y planificar",
@@ -929,7 +930,7 @@
     "newOrigin": "Elegir otro origen",
     "climbShort": "+{{up}} / −{{down}}",
     "magneticShort": "Brújula: {{value}}",
-    "menu": {"measureFrom": "Medir o planificar desde aquí", "addPoint": "Agregar punto", "directionTo": "Dirección hasta aquí (desde mi ubicación)", "directionToFromOrigin": "Dirección hasta aquí (desde el origen marcado)", "directionFrom": "Dirección desde aquí", "copy": "Copiar coordenadas"},
+    "menu": {"measureFrom": "Medir o planificar desde aquí", "addPoint": "Agregar punto", "directionTo": "Dirección hasta aquí (desde mi ubicación)", "directionToFromOrigin": "Dirección hasta aquí (desde el origen marcado)", "carTo": "Cómo llegar en auto hasta aquí", "directionFrom": "Dirección desde aquí", "copy": "Copiar coordenadas"},
     "saveWaypoint": "Guardar como waypoint"
   },
   "maps": {

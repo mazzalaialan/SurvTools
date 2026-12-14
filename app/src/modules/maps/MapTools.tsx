@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Copy, Crosshair, LocateFixed, MapPin, MapPinPlus, Plus, Ruler, Trash2, Undo2 } from 'lucide-react';
+import { Car, Copy, Crosshair, LocateFixed, MapPin, MapPinPlus, Plus, Ruler, Trash2, Undo2 } from 'lucide-react';
 import { Segmented } from '@/ui/Segmented';
 import { cardinalOf, formatDecimal, type LatLon } from '@/core/geo/geo';
 import { declinationAt } from '@/core/sensors/heading';
@@ -13,8 +13,10 @@ import { legsOf } from '@/modules/waypoints/plan';
 import { newEntity } from '@/core/model/entity';
 import type { Route } from '@/core/model/types';
 import { summarizePath, targetInfo, type PathSummary, type TargetInfo } from './measure';
+import { AVOID_MARGINS, DEFAULT_AVOID_MARGIN } from './routing/avoid';
+import { planCarRoute, type WorkerOut } from './routing/client';
 
-export type MapTool = 'measure' | 'target';
+export type MapTool = 'measure' | 'target' | 'car';
 /** Desde dónde se mide la dirección: tu ubicación o un punto que marcás en el mapa. */
 type FromMode = 'here' | 'point';
 
@@ -56,6 +58,9 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
   const [fromMode, setFromMode] = useState<FromMode>('here');
   const [routeName, setRouteName] = useState('');
   const saveRoute = useWaypoints((s) => s.saveRoute);
+  // Cómo llegar en auto (punto 24): margen para esquivar barrios populares (null: no se esquivan) y el resultado del worker.
+  const [margin, setMargin] = useState<number | null>(DEFAULT_AVOID_MARGIN);
+  const [car, setCar] = useState<WorkerOut | null>(null);
 
   // Desde dónde: tu ubicación (si hay) o el primer punto que se toca.
   const usePoint = fromMode === 'point' || !fix;
@@ -75,6 +80,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     setOrigin(null);
     setTarget(null);
     setInfo(null);
+    setCar(null);
   }
 
   // Acciones del menú del clic derecho (o mantener apretado en el celular).
@@ -86,11 +92,11 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     setTarget(null);
     setOrigin(null);
   }
-  function directionTo(p: LatLon) {
-    setToolState('target');
+  function directionTo(p: LatLon, next: 'target' | 'car' = 'target') {
+    setToolState(next);
     setPoints([]);
     // Con un origen marcado en el mapa se sigue desde ahí; si no, desde tu ubicación.
-    if (!(tool === 'target' && fromMode === 'point' && origin)) {
+    if (!((tool === 'target' || tool === 'car') && fromMode === 'point' && origin)) {
       setFromMode('here');
       setOrigin(null);
     }
@@ -107,7 +113,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
   function onMapClick(p: LatLon) {
     setMenu(null);
     if (tool === 'measure') setPoints((list) => [...list, p]);
-    else if (tool === 'target') {
+    else if (tool === 'target' || tool === 'car') {
       if (usePoint && !origin) setOrigin(p);
       else setTarget(p);
     }
@@ -133,7 +139,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
 
   const fromKey = from ? `${from.lat.toFixed(5)},${from.lon.toFixed(5)}` : '';
   useEffect(() => {
-    if (!from || !target) {
+    if (tool !== 'target' || !from || !target) {
       setInfo(null);
       return;
     }
@@ -148,7 +154,25 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     return () => {
       cancelled = true;
     };
-  }, [fromKey, target]);
+  }, [fromKey, target, tool]);
+
+  // En auto, con tu ubicación se calcula desde donde estabas al tocar el destino: no se recalcula con cada lectura del GPS.
+  const carFromKey = usePoint ? fromKey : fix ? 'here' : '';
+  useEffect(() => {
+    setCar(null);
+    if (tool !== 'car' || !from || !target) return;
+    let cancelled = false;
+    setBusy(true);
+    void planCarRoute(from, target, margin).then((r) => {
+      if (!cancelled) {
+        setCar(r);
+        setBusy(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [carFromKey, target, tool, margin]);
 
   const dist = (m: number) => formatDistance(m, units, i18n.language);
   const alt = (m: number) => formatAltitude(Math.round(m), units, i18n.language);
@@ -157,9 +181,25 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
 
   const measureLine = useMemo(() => points.map((p) => [p.lon, p.lat] as [number, number]), [points]);
   const targetLine = useMemo(
-    () => (from && (target || usePoint) ? { from: [from.lon, from.lat] as [number, number], to: target ? ([target.lon, target.lat] as [number, number]) : null } : null),
-    [fromKey, target],
+    () => (tool === 'target' && from && (target || usePoint) ? { from: [from.lon, from.lat] as [number, number], to: target ? ([target.lon, target.lat] as [number, number]) : null } : null),
+    [fromKey, target, tool],
   );
+  const carLine = useMemo(
+    () =>
+      tool === 'car'
+        ? {
+            from: from ? ([from.lon, from.lat] as [number, number]) : null,
+            to: target ? ([target.lon, target.lat] as [number, number]) : null,
+            line: car?.route?.points.map(([la, lo]) => [lo, la] as [number, number]) ?? [],
+          }
+        : null,
+    [tool, fromKey, target, car],
+  );
+  const duration = (sec: number) => {
+    const m = Math.max(1, Math.round(sec / 60));
+    return m < 60 ? t('mapTools.car.m', { m }) : t('mapTools.car.hm', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') });
+  };
+  const carHint = !usePoint ? t('mapTools.car.hintGps') : origin ? t('mapTools.car.hintTarget') : fix ? t('mapTools.car.hintPoint') : t('mapTools.car.hintOrigin');
 
   const toolbar = (
     <div className="chips map-tools" role="group" aria-label={t('mapTools.title')}>
@@ -168,6 +208,9 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
       </button>
       <button type="button" className="chip" aria-pressed={tool === 'target'} onClick={() => setTool(tool === 'target' ? null : 'target')}>
         <Crosshair size={16} aria-hidden /> {t('mapTools.target')}
+      </button>
+      <button type="button" className="chip" aria-pressed={tool === 'car'} onClick={() => setTool(tool === 'car' ? null : 'car')} data-testid="tool-car">
+        <Car size={16} aria-hidden /> {t('mapTools.car.tool')}
       </button>
     </div>
   );
@@ -314,6 +357,91 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
         )}
       </section>
     );
+  } else if (tool === 'car') {
+    const r = car?.route;
+    panel = (
+      <section className="card stack" data-testid="car-panel" aria-live="polite">
+        {fix && (
+          <Segmented<FromMode>
+            label={t('mapTools.from')}
+            value={fromMode}
+            options={[
+              { value: 'here', label: t('mapTools.fromHere') },
+              { value: 'point', label: t('mapTools.fromMapPoint') },
+            ]}
+            onChange={chooseFrom}
+          />
+        )}
+        <Segmented<string>
+          label={t('mapTools.car.avoid')}
+          value={String(margin ?? 0)}
+          options={[{ value: '0', label: t('mapTools.car.avoidOff') }, ...AVOID_MARGINS.map((m) => ({ value: String(m), label: dist(m) }))]}
+          onChange={(v) => setMargin(Number(v) || null)}
+        />
+        {!(from && target) && (
+          <p className="hint" style={{ margin: 0 }}>
+            {carHint}
+          </p>
+        )}
+        {from && target && busy && !car && <p className="hint" style={{ margin: 0 }}>{t('mapTools.car.busy')}</p>}
+        {car?.error && (
+          <p style={{ margin: 0 }} data-testid="car-error">
+            {t(`mapTools.car.${car.error}`)}
+            {car.error === 'noPack' && (
+              <>
+                {' '}
+                <Link to="/settings">{t('mapTools.car.goDownload')}</Link>
+              </>
+            )}
+          </p>
+        )}
+        {r && (
+          <>
+            <p className="measure-big" data-testid="car-result">
+              {dist(r.meters)} · {duration(r.seconds)}
+            </p>
+            {margin && r.penalizedMeters > 0 && (
+              <p className="warning-box" style={{ margin: 0 }} data-testid="car-near">
+                {t('mapTools.car.near', { dist: dist(r.penalizedMeters) })}
+              </p>
+            )}
+            <p className="hint" style={{ margin: 0 }}>
+              {t('mapTools.car.note')}
+            </p>
+            <form
+              className="input-group"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const route = newEntity<Route>({ name: routeName.trim() || t('mapTools.car.routeName'), waypointIds: [], notes: '', line: r.points.map(([lat, lon]) => ({ lat, lon })) });
+                await saveRoute(route);
+                setRouteName('');
+                navigate(`/orientation/routes/${route.id}`);
+              }}
+            >
+              <input className="input" value={routeName} onChange={(e) => setRouteName(e.target.value)} placeholder={t('mapTools.car.routeName')} aria-label={t('routes.name')} />
+              <button className="btn btn-primary" type="submit" data-testid="car-save">
+                {t('routes.saveAsRoute')}
+              </button>
+            </form>
+          </>
+        )}
+        {target && (
+          <div className="row-end">
+            {usePoint && (
+              <button className="btn" type="button" onClick={() => chooseFrom(fromMode)}>
+                <Undo2 size={18} /> {t('mapTools.newOrigin')}
+              </button>
+            )}
+            <button className="btn" type="button" onClick={() => setTool('car')}>
+              <Trash2 size={18} /> {t('mapTools.clear')}
+            </button>
+          </div>
+        )}
+        <p className="hint" style={{ margin: 0 }}>
+          {t('mapTools.car.credit')}
+        </p>
+      </section>
+    );
   }
 
   // Botones sobre el mapa (se ven en pantalla completa).
@@ -338,6 +466,16 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
         title={t('mapTools.target')}
       >
         <Crosshair size={20} />
+      </button>
+      <button
+        className="icon-btn maps-camera-btn"
+        type="button"
+        aria-pressed={tool === 'car'}
+        onClick={() => setTool(tool === 'car' ? null : 'car')}
+        aria-label={t('mapTools.car.tool')}
+        title={t('mapTools.car.tool')}
+      >
+        <Car size={20} />
       </button>
     </div>
   );
@@ -400,6 +538,27 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     );
   }
 
+  if (tool === 'car') {
+    overlay = (
+      <div className="maps-tools-overlay" data-testid="tools-overlay">
+        {car?.route ? (
+          <span className="fs-big">
+            {dist(car.route.meters)} · {duration(car.route.seconds)}
+          </span>
+        ) : (
+          <span>{car?.error ? t(`mapTools.car.${car.error}`) : from && target ? t('mapTools.car.busy') : carHint}</span>
+        )}
+        {usePoint && origin && (
+          <span className="maps-tools-actions">
+            <button className="btn btn-small" type="button" onClick={() => chooseFrom(fromMode)}>
+              <Undo2 size={16} /> {t('mapTools.newOrigin')}
+            </button>
+          </span>
+        )}
+      </div>
+    );
+  }
+
   // Menú contextual: se cierra con Escape o con un clic afuera.
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -441,6 +600,11 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
           <Crosshair size={16} aria-hidden /> {tool === 'target' && fromMode === 'point' && origin ? t('mapTools.menu.directionToFromOrigin') : t('mapTools.menu.directionTo')}
         </button>
       )}
+      {(fix || (tool === 'car' && fromMode === 'point' && origin)) && (
+        <button type="button" role="menuitem" onClick={act(() => directionTo(menu.p, 'car'))}>
+          <Car size={16} aria-hidden /> {t('mapTools.menu.carTo')}
+        </button>
+      )}
       <button type="button" role="menuitem" onClick={act(() => directionFrom(menu.p))}>
         <MapPin size={16} aria-hidden /> {t('mapTools.menu.directionFrom')}
       </button>
@@ -466,6 +630,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null) {
     closeMenu: () => setMenu(null),
     measure: measureLine,
     target: targetLine,
+    car: carLine,
     toolbar,
     panel,
     floating,

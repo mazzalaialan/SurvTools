@@ -1,0 +1,87 @@
+import type { LatLon } from '@/core/geo/geo';
+import { readStoredBinary, storedBinaryDate } from '@/modules/emergency/dataFile';
+import { loadPopular } from '../popular';
+import type { Ring } from './avoid';
+import { useRouteStore } from './pack';
+import type { CarRoute } from './search';
+
+/** Mensajes al worker de rutas (worker.ts) y su respuesta. */
+export type WorkerIn =
+  | { type: 'load'; file: string; buf: ArrayBuffer }
+  | { type: 'drop'; file: string }
+  | { type: 'zones'; rings: Ring[] }
+  | { type: 'route'; id: number; from: LatLon; to: LatLon; margin: number | null };
+
+export type RouteError = 'noPack' | 'outside' | 'noRoute';
+export interface WorkerOut {
+  id: number;
+  route: CarRoute | null;
+  error: RouteError | null;
+}
+
+let worker: Worker | null = null;
+/** Zonas que tiene el worker, con la fecha con que estaban guardadas (si se bajan de nuevo, se le mandan otra vez). */
+const sent = new Map<string, string>();
+let zonesSent = false;
+let nextId = 1;
+const waiting = new Map<number, (r: WorkerOut) => void>();
+
+function getWorker(): Worker {
+  if (!worker) {
+    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }: MessageEvent<WorkerOut>) => {
+      waiting.get(data.id)?.(data);
+      waiting.delete(data.id);
+    };
+    // Si el worker se cae (por ejemplo, sin memoria), nadie queda esperando y el próximo cálculo arranca uno nuevo.
+    worker.onerror = () => {
+      for (const [id, done] of waiting) done({ id, route: null, error: 'noRoute' });
+      waiting.clear();
+      worker?.terminate();
+      worker = null;
+      sent.clear();
+      zonesSent = false;
+    };
+  }
+  return worker;
+}
+
+/** Pone al día las zonas bajadas en el worker. */
+async function syncZones(w: Worker) {
+  const st = useRouteStore.getState();
+  await st.check();
+  const ready = Object.entries(useRouteStore.getState().regions).filter(([, s]) => s !== 'missing').map(([f]) => f);
+  for (const f of [...sent.keys()]) if (!ready.includes(f)) (w.postMessage({ type: 'drop', file: f } satisfies WorkerIn), sent.delete(f));
+  for (const f of ready) {
+    const date = (await storedBinaryDate(f)) ?? '';
+    if (sent.get(f) === date) continue;
+    const buf = await readStoredBinary(f);
+    if (!buf) continue;
+    w.postMessage({ type: 'load', file: f, buf } satisfies WorkerIn, [buf]);
+    sent.set(f, date);
+  }
+}
+
+/** Anillos exteriores de los barrios populares (avoid.ts no usa los agujeros). */
+async function sendPopular(w: Worker, near: LatLon) {
+  const packs = await loadPopular(near);
+  const rings: Ring[] = packs.flatMap((p) =>
+    p.features.flatMap((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map((poly) => poly[0])) as Ring[]),
+  );
+  // Sin ningún paquete de barrios todavía, se vuelve a probar en el próximo cálculo.
+  if (!rings.length) return;
+  w.postMessage({ type: 'zones', rings } satisfies WorkerIn);
+  zonesSent = true;
+}
+
+/** Ruta en auto sin conexión entre dos puntos; `margin` (m) esquiva los barrios populares, null no esquiva. */
+export async function planCarRoute(from: LatLon, to: LatLon, margin: number | null): Promise<WorkerOut> {
+  const w = getWorker();
+  await syncZones(w);
+  if (margin && !zonesSent) await sendPopular(w, from);
+  const id = nextId++;
+  return new Promise((resolve) => {
+    waiting.set(id, resolve);
+    w.postMessage({ type: 'route', id, from: { lat: from.lat, lon: from.lon }, to: { lat: to.lat, lon: to.lon }, margin } satisfies WorkerIn);
+  });
+}

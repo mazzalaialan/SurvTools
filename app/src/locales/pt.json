@@ -1522,6 +1522,7 @@
   "securityNote": "As frequências de guarda-parques, CONAF e do Radio Club de Carabineros são somente para pedir socorro com a vida em perigo: diante de um perigo de vida, pode-se pedir ajuda por qualquer meio. Não são incluídas as da Gendarmería nem da polícia: não são públicas e muitas são criptografadas. Escutar comunicações de forças ou serviços sem autorização pode ser crime (na Argentina, Código Penal, art. 153)."
  },
  "mapTools": {
+  "car": {"tool": "De carro", "hintGps": "Toque no mapa aonde você quer ir: a rota sai da sua localização, pelas ruas e sem conexão.", "hintPoint": "Toque primeiro de onde você sai e depois aonde vai.", "hintTarget": "Agora toque aonde você vai.", "hintOrigin": "Sem GPS: toque primeiro de onde você sai.", "avoid": "Evitar comunidades", "avoidOff": "Não", "busy": "Calculando a rota…", "noPack": "Para calcular rotas sem conexão, baixe «Rotas de carro» nos downloads opcionais do país (por enquanto, a Cidade de Buenos Aires e a região metropolitana).", "goDownload": "Ir para Configurações", "outside": "Algum ponto fica fora das zonas de rotas baixadas ou a mais de 1 km de uma rua.", "noRoute": "Não há um caminho de carro entre os dois pontos.", "near": "Passa {{dist}} perto de comunidades: não há outro caminho razoável ou o ponto fica dentro.", "note": "Tempo estimado sem trânsito, com a velocidade típica de cada rua. Respeita mãos únicas e conversões proibidas; as autoestradas não são evitadas mesmo passando perto de uma comunidade.", "credit": "Ruas: © colaboradores do OpenStreetMap (ODbL).", "routeName": "Rota de carro", "m": "{{m}} min", "hm": "{{h}} h {{m}} min"},
   "legBearing": "Rumo geográfico {{true}}° · magnético {{magnetic}}° ({{cardinal}})",
   "title": "Ferramentas",
   "measure": "Medir e planejar",
@@ -1564,6 +1565,7 @@
    "directionTo": "Direção até aqui (desde a minha localização)",
    "directionToFromOrigin": "Direção até aqui (desde a origem marcada)",
    "directionFrom": "Direção a partir daqui",
+   "carTo": "Como chegar de carro até aqui",
    "copy": "Copiar coordenadas"
   },
   "saveWaypoint": "Salvar como waypoint"

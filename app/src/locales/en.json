@@ -893,6 +893,7 @@
     "securityNote": "The park ranger, CONAF and Radio Club de Carabineros frequencies are only for calling for help when a life is in danger: with a life at risk you may ask for help by any means. Gendarmerie and police frequencies aren't included: they aren't public and many are encrypted. Listening to forces or services without authorization may be a crime (in Argentina, Penal Code, art. 153)."
   },
   "mapTools": {
+    "car": {"tool": "By car", "hintGps": "Tap where you want to go: the route starts at your location, along streets and offline.", "hintPoint": "First tap where you leave from, then where you are going.", "hintTarget": "Now tap where you are going.", "hintOrigin": "No GPS: first tap where you leave from.", "avoid": "Avoid informal settlements", "avoidOff": "No", "busy": "Calculating the route…", "noPack": "To calculate routes offline, download \"Car routes\" in the country's optional downloads (for now, Buenos Aires City and its metropolitan area).", "goDownload": "Go to Settings", "outside": "A point is outside the downloaded route zones or more than 1 km from a street.", "noRoute": "There is no car route between the two points.", "near": "It runs {{dist}} near informal settlements: there is no reasonable alternative or the point is inside one.", "note": "Estimated time without traffic, using the typical speed of each street. It follows one-way streets and turn restrictions; motorways are not avoided even if they pass near a settlement.", "credit": "Streets: © OpenStreetMap contributors (ODbL).", "routeName": "Car route", "m": "{{m}} min", "hm": "{{h}} h {{m}} min"},
     "legBearing": "True bearing {{true}}° · magnetic {{magnetic}}° ({{cardinal}})",
     "title": "Tools",
     "measure": "Measure and plan",
@@ -929,7 +930,7 @@
     "newOrigin": "Choose another origin",
     "climbShort": "+{{up}} / −{{down}}",
     "magneticShort": "Compass: {{value}}",
-    "menu": {"measureFrom": "Measure or plan from here", "addPoint": "Add point", "directionTo": "Direction to here (from my location)", "directionToFromOrigin": "Direction to here (from the marked origin)", "directionFrom": "Direction from here", "copy": "Copy coordinates"},
+    "menu": {"measureFrom": "Measure or plan from here", "addPoint": "Add point", "directionTo": "Direction to here (from my location)", "directionToFromOrigin": "Direction to here (from the marked origin)", "carTo": "Directions by car to here", "directionFrom": "Direction from here", "copy": "Copy coordinates"},
     "saveWaypoint": "Save as waypoint"
   },
   "maps": {
