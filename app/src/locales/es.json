@@ -483,6 +483,8 @@
     "openGoogle": "Google Maps",
     "goByCar": "Ir en auto",
     "goByCarTitle": "Ruta sin conexión con las zonas de calles bajadas",
+    "otherApps": "Abrir en otra app",
+    "googleRoute": "Recorrido hasta el punto",
     "viewHereMap": "Ver aquí, mapa",
     "viewHereMapTitle": "Abrir el mapa de VikArg con el camino hasta este lugar",
     "viewHereCompass": "Ver aquí, brújula",

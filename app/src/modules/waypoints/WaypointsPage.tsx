@@ -4,6 +4,7 @@ import { gpsErrorText } from '@/core/geo/gpsText';
 import { Link, useNavigate } from 'react-router-dom';
 import { Car, MapPin, MapPinPlus, Navigation, Plus } from 'lucide-react';
 import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
+import { OtherAppButton } from '@/modules/emergency/parts';
 import { useCapability } from '@/core/capabilities/capabilities';
 import { distanceMeters } from '@/core/geo/geo';
 import { currentPosition, GeoPositionError, useGeolocation } from '@/core/geo/useGeolocation';
@@ -122,6 +123,7 @@ export function WaypointsPage() {
                   <Car size={20} />
                 </Link>
               )}
+              <OtherAppButton lat={wp.lat} lon={wp.lon} name={wp.name} compact />
             </li>
           ))}
         </ul>

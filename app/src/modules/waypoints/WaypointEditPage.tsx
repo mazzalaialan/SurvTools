@@ -4,6 +4,7 @@ import { gpsErrorText } from '@/core/geo/gpsText';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Car, Copy, Crosshair, Navigation, Trash2 } from 'lucide-react';
 import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
+import { OtherAppButton } from '@/modules/emergency/parts';
 import { useCapability } from '@/core/capabilities/capabilities';
 import { bearingDeg, distanceMeters, formatDecimal, formatDms, parseCoordinates } from '@/core/geo/geo';
 import { MapPickButton } from '@/modules/maps/MapPickButton';
@@ -142,6 +143,7 @@ function WaypointForm({ stored }: { stored: Waypoint | undefined }) {
           <Car size={20} /> {t('emergency.goByCar')}
         </Link>
       )}
+      {stored && <OtherAppButton lat={stored.lat} lon={stored.lon} name={stored.name} />}
 
       {stored && <NearestRiver lat={stored.lat} lon={stored.lon} />}
 

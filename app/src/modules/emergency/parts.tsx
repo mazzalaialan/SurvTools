@@ -178,6 +178,48 @@ export function MapLink({ address, lat, lon }: { address: string; lat: number | 
   );
 }
 
+/**
+ * «Abrir en otra app»: el recorrido hasta el punto en Google Maps o en la app de rutas que elija el teléfono (`geo:`, Waze, OsmAnd…).
+ * `compact`: solo el ícono (en una fila de lista).
+ */
+export function OtherAppButton({ lat, lon, name, compact = false }: { lat: number; lon: number; name: string; compact?: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const coords = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+  const close = () => setOpen(false);
+  return (
+    <>
+      <button className={compact ? 'btn go-btn' : 'btn btn-block'} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={compact ? `${t('emergency.otherApps')}: ${name}` : undefined} title={t('emergency.otherApps')} data-testid="other-app">
+        <ExternalLink size={20} aria-hidden /> {!compact && t('emergency.otherApps')}
+      </button>
+      {open && (
+        <Dialog title={name || t('emergency.otherApps')} onClose={close}>
+          <ul className="list">
+            <li>
+              <a className="list-row" href={`https://www.google.com/maps/dir/?api=1&destination=${coords}`} target="_blank" rel="noreferrer" onClick={close} data-testid="other-app-google">
+                <ExternalLink size={22} aria-hidden style={{ color: 'var(--accent)' }} />
+                <span className="list-main">
+                  <span className="list-title">{t('emergency.openGoogle')}</span>
+                  <span className="list-sub">{t('emergency.googleRoute')}</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a className="list-row" href={`geo:${coords}?q=${coords}(${encodeURIComponent(name.slice(0, 60))})`} onClick={close} data-testid="other-app-geo">
+                <ExternalLink size={22} aria-hidden style={{ color: 'var(--accent)' }} />
+                <span className="list-main">
+                  <span className="list-title">{t('emergency.openOther')}</span>
+                  <span className="list-sub">{t('emergency.openOtherTitle')}</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 export function formatDistance(m: number, locale: string): string {
   return m < 1000
     ? `${Math.round(m / 10) * 10} m`

@@ -483,6 +483,8 @@
     "openGoogle": "Google Maps",
     "goByCar": "Drive there",
     "goByCarTitle": "Offline route with the downloaded street zones",
+    "otherApps": "Open in another app",
+    "googleRoute": "Route to the point",
     "viewHereMap": "View here, map",
     "viewHereMapTitle": "Open the VikArg map with the way to this place",
     "viewHereCompass": "View here, compass",

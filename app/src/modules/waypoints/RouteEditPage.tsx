@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Car, Navigation, Plus, Printer, Trash2, X } from 'lucide-react';
 import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
+import { OtherAppButton } from '@/modules/emergency/parts';
 import { distanceMeters } from '@/core/geo/geo';
 import { newEntity } from '@/core/model/entity';
 import type { Id, Route } from '@/core/model/types';
@@ -92,6 +93,7 @@ function RouteForm({ stored }: { stored: Route | undefined }) {
           <Car size={20} /> {t('routes.carToStart')}
         </Link>
       )}
+      {canStart && first && <OtherAppButton lat={first.lat} lon={first.lon} name={first.name} />}
       {canStart && (
         <button className="btn btn-block" type="button" data-testid="route-print-map" onClick={() => setPrinting(true)}>
           <Printer size={20} /> {t('topoPrint.button')}

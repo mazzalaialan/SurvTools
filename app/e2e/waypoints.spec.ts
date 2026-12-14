@@ -43,6 +43,11 @@ test('waypoints: marcar acá, cargar por coordenadas y cómo llegar', async ({ p
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByTestId('wp-distance')).toHaveText(/^64\d,\d\d km$/);
   await expect(page.getByTestId('wp-bearing')).toHaveText(/^30\d° NO$/);
+  // «Abrir en otra app»: el recorrido en Google Maps o la app de rutas del teléfono (geo:).
+  await page.getByTestId('other-app').click();
+  await expect(page.getByTestId('other-app-google')).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=-31.420083,-64.188778');
+  await expect(page.getByTestId('other-app-geo')).toHaveAttribute('href', /^geo:-31\.420083,-64\.188778\?q=/);
+  await page.keyboard.press('Escape');
   await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-10-waypoint.png`, fullPage: true });
 
   // Listado ordenado por cercanía; al moverse, se recalcula.
