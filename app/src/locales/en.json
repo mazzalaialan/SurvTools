@@ -481,7 +481,7 @@
   "emergency": {
     "placeOptions": "View this place: options",
     "openGoogle": "Google Maps",
-    "goByCar": "Drive there",
+    "goByCar": "Go here, car",
     "goByCarTitle": "Offline route with the downloaded street zones",
     "otherApps": "Open in another app",
     "googleRoute": "Route to the point",
@@ -1956,6 +1956,8 @@
     "pointCount_other": "{{count}} points",
     "start": "Follow the route",
     "carToStart": "Drive to the start",
+    "stepByStep": "Point by point",
+    "stepByStepSub": "With the compass and map, from one point to the next",
     "stepOf": "{{route}} · point {{step}} of {{total}}",
     "previous": "Previous",
     "nextPoint": "Next: {{name}}",

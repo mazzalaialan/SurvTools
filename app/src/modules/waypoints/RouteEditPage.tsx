@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Car, Navigation, Plus, Printer, Trash2, X } from 'lucide-react';
-import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
-import { OtherAppButton } from '@/modules/emergency/parts';
+import { ArrowDown, ArrowUp, Navigation, Plus, Printer, Trash2, X } from 'lucide-react';
+import { GoButton } from '@/modules/emergency/parts';
 import { distanceMeters } from '@/core/geo/geo';
 import { newEntity } from '@/core/model/entity';
 import type { Id, Route } from '@/core/model/types';
@@ -73,7 +72,6 @@ function RouteForm({ stored }: { stored: Route | undefined }) {
 
   // Se recorre la ruta guardada: si los puntos cambiaron, primero hay que guardar.
   const canStart = stored !== undefined && ids.length > 0 && stored.waypointIds.join() === ids.join();
-  const hasZone = useHasRouteZone();
   const first = points[0];
 
   return (
@@ -82,18 +80,19 @@ function RouteForm({ stored }: { stored: Route | undefined }) {
         <h1 className="page-title" style={{ flex: 1 }}>{stored ? stored.name : t('routes.new')}</h1>
       </div>
 
-      {canStart && (
-        <Link className="btn btn-primary btn-block" to={`/orientation/routes/${stored!.id}/go/1`}>
-          <Navigation size={20} /> {t('routes.start')}
-        </Link>
+      {canStart && first && (
+        // Un solo botón: recorrerla punto por punto o llegar al comienzo en auto, con Google Maps u otra app («En auto» va de un punto a otro).
+        <GoButton
+          className="btn btn-primary btn-block"
+          lat={first.lat}
+          lon={first.lon}
+          name={first.name}
+          links={[{ to: `/orientation/routes/${stored!.id}/go/1`, icon: Navigation, title: t('routes.stepByStep'), sub: t('routes.stepByStepSub'), testId: 'route-go' }]}
+          carTitle={t('routes.carToStart')}
+          label={<><Navigation size={20} /> {t('routes.start')}</>}
+          testId="route-options"
+        />
       )}
-      {canStart && hasZone && first && (
-        // «En auto» va de un punto a otro (sin paradas): lleva hasta el comienzo de la ruta.
-        <Link className="btn btn-block" to={carRouteUrl(first.lat, first.lon, first.name)} data-testid="route-car">
-          <Car size={20} /> {t('routes.carToStart')}
-        </Link>
-      )}
-      {canStart && first && <OtherAppButton lat={first.lat} lon={first.lon} name={first.name} />}
       {canStart && (
         <button className="btn btn-block" type="button" data-testid="route-print-map" onClick={() => setPrinting(true)}>
           <Printer size={20} /> {t('topoPrint.button')}

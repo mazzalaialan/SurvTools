@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Dialog } from '@/ui/Dialog';
@@ -96,11 +96,103 @@ export function OsmReportLink({ lat, lon }: { lat: number; lon: number }) {
   );
 }
 
-export function MapLink({ address, lat, lon }: { address: string; lat: number | null; lon: number | null }) {
+/** Una opción propia de la app en la ventana de «cómo llegar» (ver el punto en el mapa, la brújula, recorrer una ruta). */
+export interface GoLink {
+  to: string;
+  icon: LucideIcon;
+  title: string;
+  sub?: string;
+  testId?: string;
+}
+
+/**
+ * Las opciones para llegar a un punto, en una lista: verlo en el mapa de la app, las propias de cada pantalla (`links`), «Ir en auto» si hay una zona de rutas bajada, Google
+ * Maps y la app de rutas que elija el teléfono (`geo:`, Waze, OsmAnd…). Las usan Cercanos, Waypoints y Rutas.
+ */
+function GoOptions({ lat, lon, name, links, googleUrl, carTitle, goBase, onClose }: { lat: number; lon: number; name: string; links: GoLink[]; googleUrl?: string; carTitle?: string; goBase?: string; onClose: () => void }) {
   const { t } = useTranslation();
   const caps = useCapabilities((c) => c.caps);
-  const [open, setOpen] = useState(false);
   const hasZone = useHasRouteZone();
+  const coords = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+  const row = (icon: LucideIcon, title: string, sub?: string) => {
+    const Icon = icon;
+    return (
+      <>
+        <Icon size={22} aria-hidden style={{ color: 'var(--accent)' }} />
+        <span className="list-main">
+          <span className="list-title">{title}</span>
+          {sub && <span className="list-sub">{sub}</span>}
+        </span>
+      </>
+    );
+  };
+  // Primero, el punto en el mapa y en la brújula de la app (como en Buscar cercanos): la pantalla «Ir a…» del waypoint guardado (`goBase`) o la
+  // de unas coordenadas sueltas.
+  const base = goBase ?? `/orientation/go?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&name=${encodeURIComponent(name.trim().slice(0, 80))}`;
+  const viewTo = (v: string) => `${base}${base.includes('?') ? '&' : '?'}view=${v}`;
+  return (
+    <ul className="list" data-testid="place-options-list">
+      <li>
+        <Link className="list-row" to={viewTo('map')} onClick={onClose} data-testid="open-in-app-map">
+          {row(MapIcon, t('emergency.viewHereMap'), t('emergency.viewHereMapTitle'))}
+        </Link>
+      </li>
+      {caps?.orientation && (
+        <li>
+          <Link className="list-row" to={viewTo('3d')} onClick={onClose} data-testid="open-in-app-3d">
+            {row(Navigation, t('emergency.viewHereCompass'), t('emergency.viewHereCompassTitle'))}
+          </Link>
+        </li>
+      )}
+      {links.map((l) => (
+        <li key={l.to}>
+          <Link className="list-row" to={l.to} onClick={onClose} data-testid={l.testId}>
+            {row(l.icon, l.title, l.sub)}
+          </Link>
+        </li>
+      ))}
+      {hasZone && (
+        <li>
+          <Link className="list-row" to={carRouteUrl(lat, lon, name)} onClick={onClose} data-testid="open-car-route">
+            {row(Car, carTitle ?? t('emergency.goByCar'), t('emergency.goByCarTitle'))}
+          </Link>
+        </li>
+      )}
+      <li>
+        <a className="list-row" href={googleUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${coords}`} target="_blank" rel="noreferrer" onClick={onClose} data-testid="open-google-maps">
+          {row(ExternalLink, t('emergency.openGoogle'), googleUrl ? t('emergency.openMaps') : t('emergency.googleRoute'))}
+        </a>
+      </li>
+      <li>
+        <a className="list-row" href={`geo:${coords}?q=${coords}(${encodeURIComponent(name.trim().slice(0, 60))})`} onClick={onClose} data-testid="open-other-app">
+          {row(ExternalLink, t('emergency.openOther'), t('emergency.openOtherTitle'))}
+        </a>
+      </li>
+    </ul>
+  );
+}
+
+/** Un solo botón con todas las formas de llegar a un punto (como el de Buscar cercanos). */
+export function GoButton({ lat, lon, name, links = [], carTitle, goBase, className, label, ariaLabel, testId }: { lat: number; lon: number; name: string; links?: GoLink[]; carTitle?: string; goBase?: string; className: string; label: ReactNode; ariaLabel?: string; testId?: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className={className} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={ariaLabel} title={t('emergency.placeOptions')} data-testid={testId}>
+        {label}
+      </button>
+      {open && (
+        <Dialog title={name} onClose={() => setOpen(false)}>
+          <GoOptions lat={lat} lon={lon} name={name} links={links} carTitle={carTitle} goBase={goBase} onClose={() => setOpen(false)} />
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+export function MapLink({ address, lat, lon }: { address: string; lat: number | null; lon: number | null }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
   const url = mapsUrl(address, lat, lon);
   if (!url) return null;
   const label = address || t('emergency.seeOnMap');
@@ -111,109 +203,14 @@ export function MapLink({ address, lat, lon }: { address: string; lat: number | 
       </a>
     );
   }
-  const coords = `${lat.toFixed(6)},${lon.toFixed(6)}`;
-  const goTo = `/orientation/go?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&name=${encodeURIComponent(address.trim().slice(0, 80))}`;
-  const close = () => setOpen(false);
   return (
     <>
       <button className="map-link map-link-btn" type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" title={t('emergency.placeOptions')} data-testid="place-options">
         <MapPinned size={14} aria-hidden /> {label}
       </button>
       {open && (
-        <Dialog title={label} onClose={close}>
-          <ul className="list" data-testid="place-options-list">
-            <li>
-              <Link className="list-row" to={`${goTo}&view=map`} onClick={close} data-testid="open-in-app-map">
-                <MapIcon size={22} aria-hidden style={{ color: 'var(--accent)' }} />
-                <span className="list-main">
-                  <span className="list-title">{t('emergency.viewHereMap')}</span>
-                  <span className="list-sub">{t('emergency.viewHereMapTitle')}</span>
-                </span>
-              </Link>
-            </li>
-            {hasZone && (
-              <li>
-                <Link className="list-row" to={carRouteUrl(lat, lon, address)} onClick={close} data-testid="open-car-route">
-                  <Car size={22} aria-hidden style={{ color: 'var(--accent)' }} />
-                  <span className="list-main">
-                    <span className="list-title">{t('emergency.goByCar')}</span>
-                    <span className="list-sub">{t('emergency.goByCarTitle')}</span>
-                  </span>
-                </Link>
-              </li>
-            )}
-            {caps?.orientation && (
-              <li>
-                <Link className="list-row" to={`${goTo}&view=3d`} onClick={close} data-testid="open-in-app-3d">
-                  <Navigation size={22} aria-hidden style={{ color: 'var(--accent)' }} />
-                  <span className="list-main">
-                    <span className="list-title">{t('emergency.viewHereCompass')}</span>
-                    <span className="list-sub">{t('emergency.viewHereCompassTitle')}</span>
-                  </span>
-                </Link>
-              </li>
-            )}
-            <li>
-              <a className="list-row" href={url} target="_blank" rel="noreferrer" onClick={close} data-testid="open-google-maps">
-                <ExternalLink size={22} aria-hidden style={{ color: 'var(--accent)' }} />
-                <span className="list-main">
-                  <span className="list-title">{t('emergency.openGoogle')}</span>
-                  <span className="list-sub">{t('emergency.openMaps')}</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a className="list-row" href={`geo:${coords}?q=${coords}`} onClick={close} data-testid="open-other-app">
-                <ExternalLink size={22} aria-hidden style={{ color: 'var(--accent)' }} />
-                <span className="list-main">
-                  <span className="list-title">{t('emergency.openOther')}</span>
-                  <span className="list-sub">{t('emergency.openOtherTitle')}</span>
-                </span>
-              </a>
-            </li>
-          </ul>
-        </Dialog>
-      )}
-    </>
-  );
-}
-
-/**
- * «Abrir en otra app»: el recorrido hasta el punto en Google Maps o en la app de rutas que elija el teléfono (`geo:`, Waze, OsmAnd…).
- * `compact`: solo el ícono (en una fila de lista).
- */
-export function OtherAppButton({ lat, lon, name, compact = false }: { lat: number; lon: number; name: string; compact?: boolean }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const coords = `${lat.toFixed(6)},${lon.toFixed(6)}`;
-  const close = () => setOpen(false);
-  return (
-    <>
-      <button className={compact ? 'btn go-btn' : 'btn btn-block'} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={compact ? `${t('emergency.otherApps')}: ${name}` : undefined} title={t('emergency.otherApps')} data-testid="other-app">
-        <ExternalLink size={20} aria-hidden /> {!compact && t('emergency.otherApps')}
-      </button>
-      {open && (
-        <Dialog title={name || t('emergency.otherApps')} onClose={close}>
-          <ul className="list">
-            <li>
-              <a className="list-row" href={`https://www.google.com/maps/dir/?api=1&destination=${coords}`} target="_blank" rel="noreferrer" onClick={close} data-testid="other-app-google">
-                <ExternalLink size={22} aria-hidden style={{ color: 'var(--accent)' }} />
-                <span className="list-main">
-                  <span className="list-title">{t('emergency.openGoogle')}</span>
-                  <span className="list-sub">{t('emergency.googleRoute')}</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a className="list-row" href={`geo:${coords}?q=${coords}(${encodeURIComponent(name.slice(0, 60))})`} onClick={close} data-testid="other-app-geo">
-                <ExternalLink size={22} aria-hidden style={{ color: 'var(--accent)' }} />
-                <span className="list-main">
-                  <span className="list-title">{t('emergency.openOther')}</span>
-                  <span className="list-sub">{t('emergency.openOtherTitle')}</span>
-                </span>
-              </a>
-            </li>
-          </ul>
+        <Dialog title={label} onClose={() => setOpen(false)}>
+          <GoOptions lat={lat} lon={lon} name={address} links={[]} googleUrl={url} onClose={() => setOpen(false)} />
         </Dialog>
       )}
     </>

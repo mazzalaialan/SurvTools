@@ -857,7 +857,7 @@
  "emergency": {
   "placeOptions": "Ver este lugar: opções",
   "openGoogle": "Google Maps",
-  "goByCar": "Ir de carro",
+  "goByCar": "Ir aqui, carro",
   "goByCarTitle": "Rota sem conexão com as zonas de ruas baixadas",
   "otherApps": "Abrir em outro app",
   "googleRoute": "Rota até o ponto",
@@ -2907,6 +2907,8 @@
   "pointCount_other": "{{count}} pontos",
   "start": "Percorrer a rota",
   "carToStart": "Ir de carro ao início",
+  "stepByStep": "Ponto a ponto",
+  "stepByStepSub": "Com a bússola e o mapa, de um ponto ao seguinte",
   "stepOf": "{{route}} · ponto {{step}} de {{total}}",
   "previous": "Anterior",
   "nextPoint": "Próximo: {{name}}",

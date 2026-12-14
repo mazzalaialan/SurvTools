@@ -67,7 +67,9 @@ test('ir al punto: dos opciones (mapa o vista 3D sin cámara), flecha acostado y
   await page.getByLabel('Nombre').fill('Refugio');
   await page.getByLabel('Coordenadas').fill(`${TARGET.lat}, ${TARGET.lon}`);
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await page.getByRole('link', { name: 'Ir a este punto' }).click();
+  // Sin vista elegida (entrando directo a la pantalla del punto), primero pregunta cómo guiarse.
+  await expect(page).toHaveURL(/#\/orientation\/waypoints\/(?!new)[^/]+$/);
+  await page.goto(`${page.url()}/go`);
   await expect(page.getByRole('heading', { name: 'Ir a Refugio' })).toBeVisible();
   await expect(page.getByTestId('goto-distance')).toHaveText(/^1,\d+ km$/);
 
@@ -128,7 +130,9 @@ test('ahorro de batería: negro puro, sin animaciones y ir al punto no prende la
   await page.getByLabel('Nombre').fill('Refugio');
   await page.getByLabel('Coordenadas').fill(`${TARGET.lat}, ${TARGET.lon}`);
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await page.getByRole('link', { name: 'Ir a este punto' }).click();
+  // Sin vista elegida (entrando directo a la pantalla del punto), primero pregunta cómo guiarse.
+  await expect(page).toHaveURL(/#\/orientation\/waypoints\/(?!new)[^/]+$/);
+  await page.goto(`${page.url()}/go`);
   await expect(page.getByTestId('goto-distance')).toHaveText(/^1,\d+ km$/);
   // Ofrece mapa o vista 3D y no prende la cámara.
   await expect(page.getByTestId('goto-choose')).toBeVisible();

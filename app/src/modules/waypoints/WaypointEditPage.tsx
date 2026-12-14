@@ -2,9 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gpsErrorText } from '@/core/geo/gpsText';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Car, Copy, Crosshair, Navigation, Trash2 } from 'lucide-react';
-import { carRouteUrl, useHasRouteZone } from '@/modules/maps/routing/pack';
-import { OtherAppButton } from '@/modules/emergency/parts';
+import { Copy, Crosshair, Navigation, Trash2 } from 'lucide-react';
+import { GoButton } from '@/modules/emergency/parts';
 import { useCapability } from '@/core/capabilities/capabilities';
 import { bearingDeg, distanceMeters, formatDecimal, formatDms, parseCoordinates } from '@/core/geo/geo';
 import { MapPickButton } from '@/modules/maps/MapPickButton';
@@ -58,7 +57,6 @@ function WaypointForm({ stored }: { stored: Waypoint | undefined }) {
   const units = useSettings((s) => s.settings.units);
   const { saveWaypoint, deleteWaypoint } = useWaypoints();
   const hasGps = useCapability('geolocation');
-  const hasZone = useHasRouteZone();
 
   const [name, setName] = useState(initial.name);
   const [coords, setCoords] = useState(stored || draft ? formatDecimal(initial) : '');
@@ -132,18 +130,17 @@ function WaypointForm({ stored }: { stored: Waypoint | undefined }) {
 
       {stored && hasGps && (
         <>
-          <Link className="btn btn-primary btn-block" to={`/orientation/waypoints/${stored.id}/go`}>
-            <Navigation size={20} /> {t('goto.button')}
-          </Link>
+          <GoButton
+            className="btn btn-primary btn-block"
+            lat={stored.lat}
+            lon={stored.lon}
+            name={stored.name}
+            goBase={`/orientation/waypoints/${stored.id}/go`}
+            label={<><Navigation size={20} /> {t('goto.button')}</>}
+          />
           <NavigationCard target={stored} />
         </>
       )}
-      {stored && hasZone && (
-        <Link className="btn btn-block" to={carRouteUrl(stored.lat, stored.lon, stored.name)} data-testid="wp-car">
-          <Car size={20} /> {t('emergency.goByCar')}
-        </Link>
-      )}
-      {stored && <OtherAppButton lat={stored.lat} lon={stored.lon} name={stored.name} />}
 
       {stored && <NearestRiver lat={stored.lat} lon={stored.lon} />}
 

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUp, Box, ChevronLeft, ChevronRight, CircleCheck, Map as MapIcon } from 'lucide-react';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { bearingDeg, distanceMeters, normalizeDeg } from '@/core/geo/geo';
@@ -29,6 +29,9 @@ export function GoToPage() {
   const { t } = useTranslation();
   const target = useWaypoints((s) => (id ? s.waypoints.get(id) : undefined));
   const loaded = useWaypoints((s) => s.loaded);
+  // ?view=map o ?view=3d: con «Ver aquí, mapa» o «Ver aquí, brújula» abre en esa vista.
+  const [params] = useSearchParams();
+  const view = params.get('view') === 'map' ? 'map' : params.get('view') === '3d' ? '3d' : undefined;
   if (!loaded) return null;
   if (!target) {
     return (
@@ -37,7 +40,7 @@ export function GoToPage() {
       </p>
     );
   }
-  return <GoTo target={target} backTo={`/orientation/waypoints/${target.id}`} />;
+  return <GoTo target={target} backTo={`/orientation/waypoints/${target.id}`} initialView={view} />;
 }
 
 /** Recorrido de una ruta: en qué punto va y cómo pasar al siguiente. */
@@ -150,8 +153,8 @@ export function GoTo({ target, backTo, route, initialView }: { target: Waypoint;
         </div>
         )
       ) : choice === 'map' ? (
-        fix ? (
-          <Suspense fallback={null}>
+        // También sin ubicación (una PC): el mapa abre en el punto y la línea aparece cuando llega la posición.
+        <Suspense fallback={null}>
             <GuideMap
               target={target}
               fix={fix}
@@ -166,7 +169,6 @@ export function GoTo({ target, backTo, route, initialView }: { target: Waypoint;
               }
             />
           </Suspense>
-        ) : null
       ) : !caps?.orientation ? (
         <p className="hint">{t('goto.noCompass')}</p>
       ) : !fix ? null : !heading ? (

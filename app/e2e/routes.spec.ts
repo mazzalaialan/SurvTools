@@ -30,7 +30,7 @@ test('rutas: lista de puntos con nombre, recorrido en orden y llegada', async ({
 
   // Cada punto del listado tiene su botón "Ir".
   await page.goto('/#/orientation/waypoints');
-  await expect(page.getByRole('link', { name: 'Ir a Puente' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ir a Puente' })).toBeVisible();
 
   // Las rutas están abajo, en la misma pantalla.
   await expect(page.getByRole('heading', { name: 'Waypoints y Rutas' })).toBeVisible();
@@ -54,7 +54,8 @@ test('rutas: lista de puntos con nombre, recorrido en orden y llegada', async ({
   await page.getByRole('link', { name: /Evacuación al refugio/ }).click();
 
   // Recorrido: arranca en el punto 1, que es donde estoy.
-  await page.getByRole('link', { name: 'Recorrer la ruta' }).click();
+  await page.getByRole('button', { name: 'Recorrer la ruta' }).click();
+  await page.getByTestId('route-go').click();
   await expect(page.getByTestId('route-step')).toHaveText('Evacuación al refugio · punto 1 de 3');
   await expect(page.getByText('Llegaste', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Siguiente: Puente' }).click();
