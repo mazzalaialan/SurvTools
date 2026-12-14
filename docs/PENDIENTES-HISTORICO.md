@@ -7,6 +7,18 @@ Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesi�
 
 **Huerta: plagas, 3ª vuelta (2026-12-12, sin publicar).** Dos `vikarg-investigador` (insectos y enfermedades) buscaron fuente para los campos «sin confirmar»; informes y `vuelta3.py` en `~/vikarg-fishing-work/huerta/plagas/` (README con el resumen). Datos: `node tools/garden-data/build-pests.mjs ~/vikarg-fishing-work/huerta/plagas`. Resultado: plagas con huecos de 36 a 20, 12 fuentes nuevas (manual BPA tomate INTA/MAGyP/FAO, UNRN Zoología Agrícola CC BY-NC-SA, SENASA-UNJU papa andina, INIA Uruguay, FAUBA, Mantecón 2015, Res. SENASA 949/2026 y 828/2024, EPPO, etc.). Sin usar: guía de cebolla INIA 2013 (derechos reservados), BioDAR Anasa (CC BY-SA: decide el dueño). Falta: lo listado en el README («Siguen sin fuente»); repositorio.inta.gob.ar no respondía y INIA Perú da 403.
 
+## Rutas en auto sin conexión: plan (decisiones del dueño, 2026-12-13)
+
+Primera versión de prueba: **AMBA** (CABA y los 24 partidos del conurbano del INDEC, recortados con los límites de OSM); después, el resto del país por provincia. Las descargas pesadas van en un paquete nuevo «Rutas en auto» (ícono de auto), al lado de «Calles y cruces».
+
+- **Etapa 1, generador:** pasar `tools/route-graph/` a un script con Docker como `tools/osm-index/streets.sh`. Costo = tiempo (velocidad máxima de OSM o una típica por clase de calle), sentido único, sin calles privadas o cerradas, giros prohibidos. Salida `routes-AR-AMBA.bin` y `routes-AR.json` (lista con la fecha de OSM). Medir el peso.
+- **Etapa 2, motor en el teléfono:** lector, ajuste a la calle más cercana y **A* bidireccional** (pedido del dueño) con la regla de corte de Goldberg (potenciales promedio): cortar en el primer encuentro no da la ruta óptima. Necesita la lista de calles al revés para la búsqueda desde el destino. Comparar con A* de un solo lado en la medición. Descartadas las jerarquías de contracción (costos fijos: no dejan esquivar zonas en el momento). En un worker.
+- **Esquivar zonas (decisión del dueño):** se esquivan los **barrios populares** (`popular-<país>.json`). Cada tramo que pase dentro del margen se encarece mucho (por ejemplo, ×20) pero no se prohíbe: si no hay otro camino o el destino está adentro, sale igual, con un aviso. Margen propuesto: elegible, 200 m por defecto (sin confirmar). Se calcula en el momento, sin tocar el paquete.
+- **Etapa 3, paquete «Rutas en auto»:** descarga opcional por zona, servida en `/api/data`, regenerada cada 3-6 meses o a pedido.
+- **Etapa 4, pantalla:** «Cómo llegar en auto» en el mapa (desde mi ubicación o un punto), línea, km y tiempo; «Guardar como ruta» → ruta planificada (GPX, imprimir, seguir). Sin conexión.
+- **Etapa 5:** prueba en el Motorola con recorridos conocidos de AMBA y e2e.
+- **Después:** resto del país, recargo de hora pico, indicaciones con voz, Valhalla opcional en el servidor. Tránsito de Google descartado (API paga y condiciones que prohíben guardar sus rutas).
+
 ## Geología de Chile: cerrada (sacado de PENDIENTES el 2026-12-11, punto 5)
 
 Publicada en la 0.166.0 (base 1:1 M de SERNAGEOMIN y detalle de 102 cartas desde `<DATA_DIR>/geology/cl-detail.json.gz`, verificado en Chañaral). El dueño la da por terminada. Los pedidos de datos de los otros países pasan a «Esperando a alguien» con el mismo número.
