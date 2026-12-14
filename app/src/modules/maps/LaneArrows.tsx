@@ -27,9 +27,11 @@ export function ManeuverIcon({ kind, exit, size = 40 }: { kind: TurnKind; exit?:
     <svg className="drive-maneuver-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {kind === 'roundabout' ? (
         <>
-          <circle cx="12" cy="12" r="5" />
-          <path d="M12 22 V17" />
-          <text x="12" y="14.5" textAnchor="middle" fontSize="7" fill="currentColor" stroke="none" fontWeight="700">{exit}</text>
+          {/* La flecha entra por abajo, rodea el anillo por la derecha (se circula al revés de las agujas del reloj) y sale; el anillo
+              entero, tenue, y el número de salida adentro. Un anillo con un palito parecía un alfiler o un símbolo. */}
+          <circle cx="12" cy="12" r="6" opacity="0.35" />
+          <path d="M12 23 V18 A6 6 0 0 0 12 6 V1.5 M8.5 5 L12 1.5 L15.5 5" />
+          <text x="11" y="15" textAnchor="middle" fontSize="8" fill="currentColor" stroke="none" fontWeight="700">{exit}</text>
         </>
       ) : (
         <Arrow deg={KIND_DEG[kind]} />

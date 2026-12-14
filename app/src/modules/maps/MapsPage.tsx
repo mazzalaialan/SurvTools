@@ -806,6 +806,7 @@ export function MapsPage() {
         className="maps-stage"
         // Manejando, el recuadro del guiado (maniobra, velocidad, radar) va siempre sobre el mapa, también fuera de pantalla completa.
         overlayAlways={tools.tool === 'car' && follow && !!fix}
+        data-driving={tools.tool === 'car' && follow && !!fix}
         overlay={
           tools.tool === 'car' && follow && !!fix ? tools.overlay : <>
             {mapSearch('fs-map-search')}
@@ -922,6 +923,7 @@ export function MapsPage() {
           )}
         </div>
         {tools.menu}
+        {tools.driveBar}
         <CameraButtons threeD={layers.terrain3d} onThreeD={(on) => setLayer('terrain3d', on)} follow={follow && !!fix} onFollow={setFollow} canFollow={!!fix}>
           <RecordButton />
         </CameraButtons>

@@ -1490,6 +1490,28 @@ a.module-card:active {
   flex: none;
 }
 
+.drive-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.drive-what {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+/* El cartel de una bifurcación puede ser largo: hasta dos líneas, más chico. */
+.drive-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--fs-sm);
+  opacity: 0.85;
+}
+
 .drive-maneuver.flash {
   outline-color: currentColor;
   background: rgb(255 255 255 / 0.16);
@@ -1505,6 +1527,45 @@ a.module-card:active {
   50% {
     background: rgb(255 255 255 / 0.32);
   }
+}
+
+/* Manejando: el recuadro de punta a punta (sin zoom ni herramientas, que no se usan con el auto en marcha) y oscuro también en el tema
+   claro, donde el gris semitransparente sobre el mapa claro dejaba el texto blanco sin contraste. */
+.maps-stage[data-driving='true'] .maplibregl-ctrl-top-right,
+.maps-stage[data-driving='true'] .maps-tools-float,
+.maps-stage[data-driving='true'] .maps-layers-fs {
+  display: none;
+}
+
+.maps-stage[data-driving='true'] .fs-overlay {
+  right: 8px;
+  max-width: none;
+  background: rgb(12 16 22 / 0.9);
+}
+
+.drive-speed {
+  margin-top: 6px;
+  font-size: var(--fs-lg);
+}
+
+.drive-bar {
+  position: absolute;
+  left: 10px;
+  right: 64px;
+  bottom: 40px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+
+.drive-bar .btn {
+  box-shadow: var(--shadow);
+}
+
+/* Prendido, relleno: de un vistazo se ve qué está activo. */
+.drive-bar .btn[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--surface);
 }
 
 .drive-lanes {

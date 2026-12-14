@@ -68,9 +68,12 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
 
   const say = (text: string) => voice && speak([text], voice);
   const distText = (m: number) => (m < 1000 ? t('mapTools.car.say.meters', { n: roundForSpeech(m) }) : t('mapTools.car.say.km', { n: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(roundForSpeech(m) / 1000) }));
-  const action = (s: Step) => {
+  const turnText = (s: Step) => {
     const nth = s.exit && s.exit <= 8 ? t(`mapTools.car.say.nth.${s.exit}`) : t('mapTools.car.say.nthN', { n: s.exit });
-    const what = s.kind === 'roundabout' ? t('mapTools.car.say.roundabout', { nth }) : t(`mapTools.car.turn.${s.kind}`);
+    return s.kind === 'roundabout' ? t('mapTools.car.say.roundabout', { nth }) : t(`mapTools.car.turn.${s.kind}`);
+  };
+  const action = (s: Step) => {
+    const what = turnText(s);
     if (!s.name) return what;
     if (s.kind === 'roundabout' || s.kind.startsWith('keep')) return t('mapTools.car.say.toward', { what, name: s.name });
     return t(s.kind === 'straight' ? 'mapTools.car.say.continueOnto' : 'mapTools.car.say.onto', { what, name: s.name });
@@ -81,6 +84,8 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
     return t(`mapTools.car.say.lanes${h.where === 'left' ? 'Left' : h.where === 'right' ? 'Right' : 'Middle'}`, { count: h.count });
   };
   const [flash, setFlash] = useState(0);
+  /** Lo último avisado, para el lector de pantalla (la distancia cambia a cada lectura: no se anuncia). */
+  const [announce, setAnnounce] = useState('');
   useEffect(() => {
     if (!flash) return;
     const id = setTimeout(() => setFlash(0), FLASH_MS);
@@ -127,6 +132,7 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
       for (const s of stagesFrom(stage)) said.current.add(`${si}:${s}`);
       setFlash(Date.now());
       const st = steps[si]!, what = action(st), lanes = stage === 'now' ? '' : lanesText(st);
+      setAnnounce(what);
       if (voiceOn) lines.push((stage === 'now' ? what.charAt(0).toUpperCase() + what.slice(1) : t('mapTools.car.say.in', { dist: distText(st.at - along), what })) + (lanes ? `, ${lanes}` : ''));
     }
     const ci = route.cams.findIndex((c) => c.at > along - 10);
@@ -147,28 +153,46 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
   const kmh = state?.speed != null ? Math.round(state.speed * 3.6) : null;
   const cam = radarOn ? route.cams.find((c) => c.at > along - 10 && c.at - along <= CAM_AHEAD_M) : undefined;
   const left = Math.max(0, cum.at(-1)! - along);
-  return (
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const over = kmh !== null && !!max && kmh > max;
+  return {
+    top: (
     <>
       <span className={flash ? 'drive-maneuver flash' : 'drive-maneuver'} data-testid="drive-maneuver">
-        {next && <ManeuverIcon kind={next.kind} exit={next.exit} />}
-        <span className="fs-big" data-testid="drive-next">
-          {next ? `${dist(next.at - along)} · ${action(next).charAt(0).toUpperCase()}${action(next).slice(1)}` : t('mapTools.car.toArrive', { dist: dist(left) })}
+        {next && <ManeuverIcon kind={next.kind} exit={next.exit} size={64} />}
+        {/* Distancia grande, la maniobra corta y la calle o el cartel abajo, más chico (la frase entera la dice la voz). */}
+        <span className="drive-text" data-testid="drive-next">
+          {next ? (
+            <>
+              <span className="fs-big">{dist(next.at - along)}</span>
+              <span className="drive-what">{cap(turnText(next))}</span>
+              {next.name && <span className="drive-name">{next.name}</span>}
+            </>
+          ) : (
+            <span className="fs-big">{t('mapTools.car.toArrive', { dist: dist(left) })}</span>
+          )}
         </span>
       </span>
       {next?.lanes && next.at - along <= LANES_AHEAD_M && <LaneStrip lanes={next.lanes} label={t('mapTools.car.lanes')} />}
-      <span data-testid="drive-speed">
-        <strong style={kmh !== null && max && kmh > max ? { color: 'var(--danger)' } : undefined}>{kmh ?? '–'} km/h</strong>
+      <span className="drive-speed" data-testid="drive-speed">
+        {/* Pasado de la máxima: en rojo y con cuánto, para que no dependa solo del color. */}
+        <strong style={over ? { color: 'var(--danger)' } : undefined}>{kmh ?? '–'} km/h{over && ` ▲ +${kmh! - max!}`}</strong>
         {max ? ` · ${t('mapTools.car.max', { max })}` : ''}
         {cam && <> · <strong style={{ color: 'var(--danger)' }} data-testid="drive-cam">{t('mapTools.car.camAhead', { dist: dist(cam.at - along), max: cam.speed || '?' })}</strong></>}
       </span>
-      <span className="maps-tools-actions">
+      <span className="sr-only" aria-live="polite">{announce}</span>
+    </>
+    ),
+    // Voz y radares abajo, al alcance del pulgar (propuesta de UX).
+    bar: (
+      <div className="drive-bar">
         <button className="btn btn-small" type="button" aria-pressed={voiceOn} onClick={() => void update({ carVoice: !voiceOn })} data-testid="drive-voice">
           {voiceOn ? <Volume2 size={16} /> : <VolumeX size={16} />} {t('mapTools.car.voice')}
         </button>
         <button className="btn btn-small" type="button" aria-pressed={radarOn} onClick={() => void update({ carRadar: !radarOn })} data-testid="drive-radar">
           {t('mapTools.car.radars')}
         </button>
-      </span>
-    </>
-  );
+      </div>
+    ),
+  };
 }

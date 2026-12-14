@@ -338,6 +338,30 @@ function crossImage(): { width: number; height: number; data: Uint8Array } {
     }
   return { width: size, height: size, data };
 }
+/** Tu posición al manejar: un auto visto desde arriba, con la trompa hacia arriba (el mapa gira con el rumbo, así que apunta hacia donde vas). */
+function carImage(fill: string, stroke: string): ImageData | null {
+  const w = 56, h = 84, cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const g = cv.getContext('2d');
+  if (!g) return null;
+  g.lineWidth = 4;
+  g.strokeStyle = stroke;
+  g.fillStyle = fill;
+  g.beginPath();
+  g.roundRect(4, 4, w - 8, h - 8, [20, 20, 12, 12]);
+  g.fill();
+  g.stroke();
+  // Parabrisas y luneta, para que se note de qué lado está la trompa.
+  g.fillStyle = stroke;
+  g.beginPath();
+  g.roundRect(11, 22, w - 22, 16, [8, 8, 2, 2]);
+  g.fill();
+  g.globalAlpha = 0.6;
+  g.fillRect(12, h - 24, w - 24, 9);
+  return g.getImageData(0, 0, w, h);
+}
+const driving = (p: Props) => !!(p.drive && p.follow);
 export const PHARMACY_LAYERS = ['pharmacy-points', 'pharmacy-cross', 'pharmacy-names'];
 function ensurePharmacyLayers(map: MlMap, c: MapColors, p: Props) {
   if (!p.layers.pharmacies || !p.pharmacies || map.getLayer('pharmacy-points')) return;
@@ -586,8 +610,19 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     id: 'here',
     type: 'circle',
     source: 'here',
+    layout: { visibility: driving(p) ? 'none' : 'visible' },
     paint: { 'circle-radius': 7, 'circle-color': c.info, 'circle-stroke-color': c.text, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' },
   });
+  const car = carImage(c.info, c.text);
+  // Con otro tema (claro, oscuro o rojo) se redibuja en sus colores.
+  if (car) map[map.hasImage('here-car') ? 'updateImage' : 'addImage']('here-car', car, { pixelRatio: 2 });
+  if (car)
+    map.addLayer({
+      id: 'here-car',
+      type: 'symbol',
+      source: 'here',
+      layout: { visibility: driving(p) ? 'visible' : 'none', 'icon-image': 'here-car', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'viewport', 'icon-pitch-alignment': 'viewport' },
+    });
   // Línea de tiempo: lo recorrido hasta la marca, más fuerte que el resto del recorrido, y la marca con un aro, encima de todo.
   map.addLayer({ id: 'timeline-played', type: 'line', source: 'timeline-played', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.accent, 'line-width': 5.5, 'line-opacity': 0.95 } });
   map.addLayer({ id: 'timeline-halo', type: 'circle', source: 'timeline-cursor', paint: { 'circle-radius': 15, 'circle-color': c.accent, 'circle-opacity': 0.25, 'circle-pitch-alignment': 'viewport' } });
@@ -881,6 +916,15 @@ export function MapView(props: Props) {
       essential: true,
     });
   }, [props.follow, props.here, props.heading, props.drive]);
+  // Manejando, tu posición es un auto en vez del punto (pedido del dueño).
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styleReady.current) return;
+    if (m.getLayer('here-car')) {
+      m.setLayoutProperty('here-car', 'visibility', driving(props) ? 'visible' : 'none');
+      m.setLayoutProperty('here', 'visibility', driving(props) ? 'none' : 'visible');
+    }
+  }, [props.drive, props.follow]);
   // Al dejar el modo auto, el mapa vuelve a estar derecho, plano (o en 3D si estaba) y sin el corrimiento.
   const wasDriving = useRef(false);
   useEffect(() => {

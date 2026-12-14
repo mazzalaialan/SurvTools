@@ -1185,7 +1185,8 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   const said = async (text: string) => expect.poll(async () => (await spokenLines(page)).join(' | '), { timeout: 10_000 }).toContain(text);
   const next = page.getByTestId('drive-next');
   await go(lat0, -58.3794);
-  await expect(next).toContainText('Doblá a la izquierda en Avenida Callao');
+  await expect(next.locator('.drive-what')).toHaveText('Doblá a la izquierda');
+  await expect(next.locator('.drive-name')).toHaveText('Avenida Callao');
   await expect(page.getByTestId('drive-speed')).toContainText('máx. 60');
   await expect(page.getByTestId('drive-lanes')).toHaveCount(0); // a más de 1 km todavía no
   await go(lat0, -58.3721);

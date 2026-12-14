@@ -613,7 +613,7 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
   if (tool === 'car') {
     overlay = drive ? (
       <div className="maps-tools-overlay" data-testid="tools-overlay">
-        {drive}
+        {drive.top}
       </div>
     ) : (
       <div className="maps-tools-overlay" data-testid="tools-overlay">
@@ -712,6 +712,7 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     panel,
     floating,
     overlay,
+    driveBar: drive?.bar ?? null,
     menu: menuNode,
   };
 }
