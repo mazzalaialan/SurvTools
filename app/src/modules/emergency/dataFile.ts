@@ -232,6 +232,43 @@ export async function downloadServerFile(file: string, timeoutMs = 10 * 60_000):
   return true;
 }
 
+const DATE_HEADER = 'x-vikarg-date';
+
+/**
+ * Baja del servidor propio un archivo binario (el grafo de rutas en auto, maps/routing) y lo guarda con `date` (la fecha de su lista) en
+ * un encabezado, porque no tiene un `generatedAt` adentro. El servidor lo manda comprimido y el navegador lo descomprime solo. Si `valid`
+ * lo rechaza, no se guarda.
+ */
+export async function downloadServerBinary(file: string, date: string, valid: (b: ArrayBuffer) => boolean, timeoutMs = 10 * 60_000): Promise<boolean> {
+  const server = serverBase();
+  if (!server || !('caches' in globalThis)) return false;
+  let body: ArrayBuffer;
+  try {
+    const res = await fetch(`${server}/api/data/${file}`, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return false;
+    body = await res.arrayBuffer();
+    if (!valid(body)) return false;
+  } catch {
+    return false;
+  }
+  await (await caches.open(DATA_CACHE)).put(keyUrl(file), new Response(body, { headers: { 'content-type': 'application/octet-stream', [DATE_HEADER]: date } }));
+  return true;
+}
+
+/** Un binario guardado con downloadServerBinary, o null. */
+export async function readStoredBinary(file: string): Promise<ArrayBuffer | null> {
+  if (!('caches' in globalThis)) return null;
+  const res = await (await caches.open(DATA_CACHE)).match(keyUrl(file));
+  return res ? res.arrayBuffer() : null;
+}
+
+/** Fecha con la que se guardó un binario: null si no está guardado. */
+export async function storedBinaryDate(file: string): Promise<string | null> {
+  if (!('caches' in globalThis)) return null;
+  const res = await (await caches.open(DATA_CACHE)).match(keyUrl(file));
+  return res ? (res.headers.get(DATE_HEADER) ?? '') : null;
+}
+
 /**
  * Un archivo guardado, sin revisar si hay uno más nuevo (`loadDataFile` lo actualiza solo en segundo plano: con las calles de una provincia
  * serían megas sin que nadie los pida; esas se actualizan a mano). `null` si no está guardado.

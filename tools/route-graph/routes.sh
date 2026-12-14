@@ -40,7 +40,9 @@ for zone in $ZONES; do
     | jsnode --max-old-space-size=6000 /t/build.mjs > "$OUT/routes-AR-$zone.bin.new"
   mv "$OUT/routes-AR-$zone.bin.new" "$OUT/routes-AR-$zone.bin"
   size=$(wc -c < "$OUT/routes-AR-$zone.bin")
-  list="$list{\"region\":\"AR-$zone\",\"name\":\"$zone\",\"file\":\"routes-AR-$zone.bin\",\"bytes\":$size},"
+  name=$zone
+  [ "$zone" = AMBA ] && name="Ciudad de Buenos Aires y conurbano"
+  list="$list{\"region\":\"AR-$zone\",\"name\":\"$name\",\"file\":\"routes-AR-$zone.bin\",\"bytes\":$size},"
 done
 # Lista del país: la usa la app para ofrecer la descarga (nombre y peso de cada zona).
 printf '{"country":"AR","osmDate":"%s","generatedAt":"%s","license":"ODbL","regions":[%s]}' "$OSM_DATE" "$(date +%F)" "${list%,}" > "$OUT/routes-AR.json"

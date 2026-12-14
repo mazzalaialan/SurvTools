@@ -73,6 +73,19 @@ if [ -f "$OSM_STREETS" ]; then
   echo "armando las calles y cruces por provincia"
   sh "$OSM_STREETS" "$SRC/south_america.osm.pbf" "$MAPS/../osm" AR CL UY PY BO PE BR || echo "no se pudieron armar las calles y cruces (quedan los anteriores)"
 fi
+# Rutas en auto sin conexión por zona (punto 24, descarga opcional): la red vial cambia poco, así que se rearman cada 90 días (decisión del
+# dueño: cada 3 a 6 meses) o con ROUTES_FORCE=1. Quedan en $MAPS/../osm/routes y las copia server/src/data/update-data.sh. Si falla, quedan
+# las anteriores.
+OSM_ROUTES="$HERE/../../../tools/route-graph/routes.sh"
+ROUTES_LIST="$MAPS/../osm/routes/routes-AR.json"
+if [ -f "$OSM_ROUTES" ]; then
+  if [ "${ROUTES_FORCE:-0}" = 1 ] || [ ! -f "$ROUTES_LIST" ] || [ -n "$(find "$ROUTES_LIST" -mtime +90 2>/dev/null)" ]; then
+    echo "armando las rutas en auto"
+    sh "$OSM_ROUTES" "$SRC/south_america.osm.pbf" "$MAPS/../osm" AMBA || echo "no se pudieron armar las rutas en auto (quedan las anteriores)"
+  else
+    echo "rutas en auto: tienen menos de 90 días, no se rearman"
+  fi
+fi
 # Brasil va por sectores (macrorregiones del IBGE) y no se consulta a Overpass: se recorta del mismo extracto de Sudamérica, que trae las
 # fronteras completas de todos los estados (con los extractos de Geofabrik por región, los bordes entre regiones quedaban cortados).
 # Lo usa server/src/data/update-data.sh para los paquetes BR-<sector> y los servicios. Si un sector falla, queda el de la corrida anterior.

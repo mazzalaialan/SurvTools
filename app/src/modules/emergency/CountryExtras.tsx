@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Fish, Leaf, Loader2, PawPrint, RefreshCw, Signpost, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Car, Check, ChevronDown, ChevronUp, Fish, Leaf, Loader2, PawPrint, RefreshCw, Signpost, Trash2 } from 'lucide-react';
 import type { Country } from '@/core/settings/settings';
 import { confirmAction } from '@/ui/confirm';
 import { STREET_COUNTRIES, useStreetStore } from '@/modules/maps/streets';
+import { ROUTE_COUNTRIES, useRouteStore } from '@/modules/maps/routing/pack';
 import { formatBytes } from './countryDownload';
 import { useCountryPacks, type SectorPack } from './useCountryPacks';
 
-/** Una provincia o región de una descarga que va por partes (las calles y cruces). */
+/** Una provincia, región o zona de una descarga que va por partes (calles y cruces, rutas en auto). */
 export interface CountryExtraPart {
   id: string;
   name: string;
@@ -19,7 +20,7 @@ export interface CountryExtraPart {
 }
 
 export interface CountryExtra {
-  id: 'fish' | 'fauna' | 'plants' | 'streets';
+  id: 'fish' | 'fauna' | 'plants' | 'streets' | 'routes';
   icon: typeof Fish;
   entry: SectorPack;
   busy: boolean;
@@ -31,40 +32,65 @@ export interface CountryExtra {
   downloadAll?: () => Promise<void>;
 }
 
-/** Calles y cruces de OpenStreetMap por provincia (buscador del mapa, maps/streets.ts): solo si el servidor tiene la lista del país. */
+/** Lo que necesita una descarga por partes (provincias o zonas): el store de calles (maps/streets.ts) o el de rutas (maps/routing/pack.ts). */
+interface PartsStore {
+  index: Partial<Record<Country, { regions: { region: string; name: string; file: string; bytes: number }[] } | null>>;
+  regions: Record<string, SectorPack['state']>;
+  busy: string | null;
+  download: (file: string) => Promise<void>;
+  downloadAll: (files: string[]) => Promise<void>;
+  remove: (file: string) => Promise<void>;
+}
+
+/** Una descarga por partes de OpenStreetMap: solo si el servidor tiene la lista del país. */
+function partsExtra(id: 'streets' | 'routes', icon: typeof Fish, countries: Country[], st: PartsStore, c: Country): CountryExtra | null {
+  const { index, regions, busy, download, downloadAll, remove } = st;
+  const idx = countries.includes(c) ? index[c] : null;
+  if (!idx?.regions.length) return null;
+  const parts: CountryExtraPart[] = idx.regions.map((r) => ({
+    id: r.region,
+    name: r.name,
+    state: regions[r.file] ?? 'missing',
+    bytes: r.bytes,
+    busy: busy === r.file,
+    download: () => download(r.file),
+    remove: () => remove(r.file),
+  }));
+  const have = parts.filter((p) => p.state !== 'missing');
+  const state = !have.length ? 'missing' : have.some((p) => p.state === 'outdated') ? 'outdated' : 'ready';
+  const bytes = have.reduce((a, p) => a + p.bytes, 0);
+  const none = async () => undefined;
+  const pending = idx.regions.filter((r) => (regions[r.file] ?? 'missing') !== 'ready').map((r) => r.file);
+  return {
+    id,
+    icon,
+    entry: { state, bytes, total: bytes },
+    busy: busy !== null && idx.regions.some((r) => r.file === busy),
+    download: none,
+    remove: none,
+    parts,
+    downloadAll: pending.length ? () => downloadAll(pending) : undefined,
+  };
+}
+
+/** Calles y cruces de OpenStreetMap por provincia (buscador del mapa, maps/streets.ts). */
 function useStreetExtras(): (c: Country) => CountryExtra | null {
-  const { index, regions, busy, check, download, downloadAll, remove } = useStreetStore();
+  const st = useStreetStore();
+  const { check } = st;
   useEffect(() => {
     void check();
   }, [check]);
-  return (c) => {
-    const idx = STREET_COUNTRIES.includes(c) ? index[c] : null;
-    if (!idx?.regions.length) return null;
-    const parts: CountryExtraPart[] = idx.regions.map((r) => ({
-      id: r.region,
-      name: r.name,
-      state: regions[r.file] ?? 'missing',
-      bytes: r.bytes,
-      busy: busy === r.file,
-      download: () => download(r.file),
-      remove: () => remove(r.file),
-    }));
-    const have = parts.filter((p) => p.state !== 'missing');
-    const state = !have.length ? 'missing' : have.some((p) => p.state === 'outdated') ? 'outdated' : 'ready';
-    const bytes = have.reduce((a, p) => a + p.bytes, 0);
-    const none = async () => undefined;
-    const pending = idx.regions.filter((r) => (regions[r.file] ?? 'missing') !== 'ready').map((r) => r.file);
-    return {
-      id: 'streets',
-      icon: Signpost,
-      entry: { state, bytes, total: bytes },
-      busy: busy !== null && idx.regions.some((r) => r.file === busy),
-      download: none,
-      remove: none,
-      parts,
-      downloadAll: pending.length ? () => downloadAll(pending) : undefined,
-    };
-  };
+  return (c) => partsExtra('streets', Signpost, STREET_COUNTRIES, st, c);
+}
+
+/** Rutas en auto sin conexión por zona (maps/routing/pack.ts). */
+function useRouteExtras(): (c: Country) => CountryExtra | null {
+  const st = useRouteStore();
+  const { check } = st;
+  useEffect(() => {
+    void check();
+  }, [check]);
+  return (c) => partsExtra('routes', Car, ROUTE_COUNTRIES, st, c);
 }
 
 /**
@@ -75,12 +101,14 @@ function useStreetExtras(): (c: Country) => CountryExtra | null {
 export function useCountryExtras(): (c: Country) => CountryExtra[] {
   const { fish, busyFish, fauna, busyFauna, plants, busyPlants, downloadFish, downloadFauna, downloadPlants, removeFish, removeFauna, removePlants } = useCountryPacks();
   const streetsOf = useStreetExtras();
+  const routesOf = useRouteExtras();
   return (c) =>
     [
       fish[c] && { id: 'fish' as const, icon: Fish, entry: fish[c]!, busy: busyFish === c, download: () => downloadFish(c), remove: () => removeFish(c) },
       fauna[c] && { id: 'fauna' as const, icon: PawPrint, entry: fauna[c]!, busy: busyFauna === c, download: () => downloadFauna(c), remove: () => removeFauna(c) },
       plants[c] && { id: 'plants' as const, icon: Leaf, entry: plants[c]!, busy: busyPlants === c, download: () => downloadPlants(c), remove: () => removePlants(c) },
       streetsOf(c),
+      routesOf(c),
     ].filter((x): x is CountryExtra => !!x);
 }
 

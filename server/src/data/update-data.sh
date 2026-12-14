@@ -109,6 +109,27 @@ for cc in AR CL UY PY BO PE BR; do
   if [ "$bad" -eq 0 ] && accept "$f"; then mv -f "$TMP/$f" "$PACKS/$f"; echo "-- $f listo ($ok provincias)"; else echo "-- $f: $bad provincias descartadas, queda la lista anterior"; rm -f "$TMP/$f"; fi
 done
 
+# Rutas en auto por zona (OpenStreetMap, ODbL): las arma tools/route-graph/routes.sh en update-maps.sh (cada 90 días). Cada zona se acepta
+# si empieza con la firma del grafo (VKRG) y no es mucho más chica que la anterior; la lista se copia al final, si pasaron todas.
+dir="$REPO/deploy/osm/routes"
+if [ -s "$dir/routes-AR.json" ]; then
+  bad=0
+  for src in "$dir"/routes-AR-*.bin; do
+    [ -s "$src" ] || continue
+    f=$(basename "$src")
+    old="$PACKS/$f"
+    if [ "$(head -c 4 "$src")" != VKRG ]; then echo "   $f: no es un grafo de rutas"; bad=$((bad + 1)); continue; fi
+    if [ -s "$old" ] && [ "$(wc -c <"$src")" -lt "$(python3 -c "print(int($MIN_RATIO * $(wc -c <"$old")))")" ]; then
+      echo "   $f: mucho más chico que el anterior, queda el anterior"; bad=$((bad + 1)); continue
+    fi
+    cp "$src" "$TMP/$f" && mv -f "$TMP/$f" "$PACKS/$f"
+  done
+  cp "$dir/routes-AR.json" "$TMP/routes-AR.json"
+  if [ "$bad" -eq 0 ] && accept routes-AR.json; then mv -f "$TMP/routes-AR.json" "$PACKS/routes-AR.json"; echo "-- routes-AR.json listo"; else echo "-- routes-AR.json: quedan los anteriores"; rm -f "$TMP/routes-AR.json"; fi
+else
+  echo "-- routes-AR.json: sin grafo de rutas, quedan los anteriores"
+fi
+
 # Repetidoras de Chile (SUBTEL): corre en el equipo, no en Docker (necesita pdftotext).
 echo "-- repeaters-CL.json"
 if VIKARG_DATA_OUT="$TMP" sh "$REPO/tools/country-data/repeaters-cl.sh"; then

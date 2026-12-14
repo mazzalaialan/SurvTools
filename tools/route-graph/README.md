@@ -29,3 +29,7 @@ Giros descartados: 204 por calle, 60 con miembros raros y 67 fuera de la zona. L
 En noviembre (experimento ya borrado), Argentina entera daba 58 MB con brotli: por eso se baja por zona.
 
 Datos © colaboradores de OpenStreetMap, ODbL.
+
+## En el servidor
+
+`server/src/maps/update-maps.sh` corre `routes.sh` con el extracto de Sudamérica si `deploy/osm/routes/routes-AR.json` tiene más de 90 días (o con `ROUTES_FORCE=1`). `server/src/data/update-data.sh` copia los `.bin` (si empiezan con `VKRG` y no son mucho más chicos que los anteriores) y la lista a los paquetes. `GET /api/data/routes-AR-AMBA.bin` los manda comprimidos con gzip.

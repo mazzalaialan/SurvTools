@@ -54,12 +54,28 @@ export interface RouteGraph {
   grid: { lat0: number; lon0: number; w: number; h: number; start: Uint32Array; edges: Uint32Array };
 }
 
-/** Lee el binario. Tira un error si no es un grafo de rutas o está cortado. */
-export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
+/** La cabecera [n, e, s, r]; tira un error si no es un grafo de rutas, es de otra versión o está cortado. */
+function header(buf: ArrayBuffer): [number, number, number, number] {
   if (buf.byteLength < 24 || new TextDecoder('latin1').decode(new Uint8Array(buf, 0, 4)) !== ROUTE_MAGIC) throw new Error('no es un grafo de rutas');
   const [version, n, e, s, r] = new Uint32Array(buf, 4, 5) as unknown as [number, number, number, number, number];
   if (version !== ROUTE_VERSION) throw new Error(`versión de grafo ${version} no soportada`);
   if (buf.byteLength !== 24 + 4 * (2 * n + 3 * e + (e + 1) + 2 * s + 3 * r) + 2 * e + r) throw new Error('grafo de rutas cortado');
+  return [n, e, s, r];
+}
+
+/** ¿Es un grafo de rutas completo y de esta versión? (para no guardar una descarga cortada). */
+export function isRouteGraph(buf: ArrayBuffer): boolean {
+  try {
+    header(buf);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Lee el binario. Tira un error si no es un grafo de rutas o está cortado. */
+export function parseRouteGraph(buf: ArrayBuffer): RouteGraph {
+  const [n, e, s, r] = header(buf);
   let off = 24;
   const take = <T extends Int32Array | Uint32Array | Uint8Array>(C: { new (b: ArrayBuffer, o: number, l: number): T; BYTES_PER_ELEMENT: number }, count: number): T => {
     const a = new C(buf, off, count);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { after, describe, it } from 'node:test';
 import { buildApp } from '../src/app.ts';
 import { loadConfig } from '../src/config.ts';
@@ -12,6 +13,7 @@ const dir = mkdtempSync(join(tmpdir(), 'packs-'));
 writeFileSync(join(dir, 'UY.json'), JSON.stringify({ country: 'UY', generatedAt: '2026-12-01' }));
 writeFileSync(join(dir, 'secreto.json'), '{"x":1}');
 writeFileSync(join(dir, 'BO.json'), JSON.stringify({ country: 'BO' })); // sin fecha
+writeFileSync(join(dir, 'routes-AR-AMBA.bin'), Buffer.from('VKRG\u0001\u0000\u0000\u0000resto del grafo', 'latin1'));
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 const app = () => buildApp({ ...loadConfig({}), dataPacksDir: dir }, openDb(':memory:'), { publicKey: 'k', send: async () => true }, false);
@@ -39,6 +41,17 @@ describe('paquetes de datos regenerados (GET /api/data/:file)', () => {
     for (const f of ['streets-UY-MO.json', 'streets-PY-ASU.json', 'streets-BO-L.json', 'streets-PE-LIM.json', 'streets-BR.json', 'streets-BR-SP.json']) assert.ok(DATA_FILES.has(f), f);
     assert.equal([...DATA_FILES].filter((f) => /^streets-BR-/.test(f)).length, 27);
   });
+  it('las rutas en auto: la lista del país y el grafo binario de AMBA, comprimido y sin fecha en el índice', async () => {
+    assert.ok(DATA_FILES.has('routes-AR.json') && DATA_FILES.has('routes-AR-AMBA.bin'));
+    const a = await app();
+    const res = await a.inject({ method: 'GET', url: '/api/data/routes-AR-AMBA.bin' });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.headers['content-type'], 'application/octet-stream');
+    assert.equal(res.headers['content-encoding'], 'gzip');
+    assert.equal(gunzipSync(res.rawPayload).toString('latin1'), 'VKRG\u0001\u0000\u0000\u0000resto del grafo');
+    const idx = await a.inject({ method: 'GET', url: '/api/data/index.json' });
+    assert.deepEqual(idx.json().files['routes-AR-AMBA.bin'], { date: '', bytes: 23 });
+  });
   it('404 si todavía no se generó o si no está en la lista (nada de rutas arbitrarias)', async () => {
     const a = await app();
     assert.equal((await a.inject({ method: 'GET', url: '/api/data/CL.json' })).statusCode, 404);
@@ -52,7 +65,7 @@ describe('paquetes de datos regenerados (GET /api/data/:file)', () => {
     assert.equal(res.statusCode, 200);
     assert.equal(res.headers['cache-control'], 'no-cache');
     const { files } = res.json() as { files: Record<string, { date: string; bytes: number }> };
-    assert.deepEqual(Object.keys(files).sort(), ['BO.json', 'UY.json']);
+    assert.deepEqual(Object.keys(files).sort(), ['BO.json', 'UY.json', 'routes-AR-AMBA.bin']);
     assert.equal(files['UY.json']!.date, '2026-12-01');
     assert.equal(files['UY.json']!.bytes, JSON.stringify({ country: 'UY', generatedAt: '2026-12-01' }).length);
     assert.equal(files['BO.json']!.date, ''); // sin fecha

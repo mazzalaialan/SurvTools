@@ -19,7 +19,7 @@
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` y `app/e2e-results/` (no tiene que haber archivos sin seguimiento).
 
-- **Rutas en auto (punto 24), etapas 1 y 2 (2026-12-13):** generador en `tools/route-graph/` (AMBA: 10 MB, gzip 4,8 MB) y motor en `app/src/modules/maps/routing/` (AMBA: 2 a 32 ms por ruta en la PC). Sigue la 3.
+- **Rutas en auto (punto 24), etapas 1 y 2 (2026-12-13):** generador en `tools/route-graph/` (AMBA: 10 MB, gzip 4,8 MB) motor en `app/src/modules/maps/routing/` (AMBA: 2 a 32 ms por ruta en la PC) y paquete en las descargas del país (servidor sin desplegar). Sigue la 4.
 
 ## Abiertos (lista numerada para elegir)
 
@@ -55,7 +55,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
 23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
-24. **Rutas para auto sin internet:** plan en 5 etapas (prueba con AMBA, A* bidireccional, esquivar barrios populares a 200 m elegibles); etapas 1 y 2 hechas (generador; motor con A* bidireccional en `maps/routing/`); al esquivar no cuentan las autopistas; sigue la 3 (paquete). «Rutas en auto sin conexión: plan».
+24. **Rutas para auto sin internet:** plan en 5 etapas (prueba con AMBA, A* bidireccional, esquivar barrios populares a 200 m elegibles); etapas 1 a 3 hechas (generador, motor con A* bidireccional, paquete «Rutas en auto»; servidor sin desplegar); al esquivar no cuentan las autopistas; sigue la 4 (pantalla). «Rutas en auto sin conexión: plan».
 
 ## Cómo mantener este archivo
 

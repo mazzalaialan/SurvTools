@@ -1,0 +1,117 @@
+import { create } from 'zustand';
+import type { Country } from '@/core/settings/settings';
+import { downloadServerBinary, forgetDataFile, hasDataFile, hasServer, loadDataFile, readStoredBinary, storedBinaryDate } from '@/modules/emergency/dataFile';
+import { isRouteGraph, parseRouteGraph, type RouteGraph } from './graph';
+
+/**
+ * Paquete «Rutas en auto» (punto 24, etapa 3): el grafo de calles de cada zona como descarga opcional del país, igual que las calles y
+ * cruces (maps/streets.ts). Lo arma el servidor cada 3 a 6 meses (tools/route-graph/routes.sh, update-maps.sh) y lo sirve en /api/data:
+ * no viene con la app. `routes-<PAÍS>.json` es la lista (nombre, peso y fecha de cada zona) y queda guardada para mostrarla sin conexión;
+ * `routes-<PAÍS>-<ZONA>.bin` es cada zona, binaria (formato en tools/route-graph/build.mjs), guardada con la fecha de la lista.
+ */
+
+export const ROUTE_COUNTRIES: Country[] = ['AR'];
+export const ROUTES_CREDIT = '© colaboradores de OpenStreetMap (ODbL)';
+
+export interface RouteZoneInfo {
+  region: string;
+  name: string;
+  file: string;
+  bytes: number;
+}
+
+export interface RouteIndex {
+  country: string;
+  osmDate: string;
+  generatedAt: string;
+  license: string;
+  regions: RouteZoneInfo[];
+}
+
+export const routeIndexFile = (c: Country) => `routes-${c}.json`;
+const isZoneFile = (f: string) => /^routes-[A-Z]{2}-[A-Z0-9]{1,8}\.bin$/.test(f);
+
+export type ZoneState = 'ready' | 'outdated' | 'missing';
+
+interface RoutesState {
+  index: Partial<Record<Country, RouteIndex | null>>;
+  regions: Record<string, ZoneState>;
+  busy: string | null;
+  check: () => Promise<void>;
+  download: (file: string) => Promise<void>;
+  downloadAll: (files: string[]) => Promise<void>;
+  remove: (file: string) => Promise<void>;
+}
+
+async function loadIndex(c: Country): Promise<RouteIndex | null> {
+  const file = routeIndexFile(c);
+  if (!(await hasDataFile(file).catch(() => false)) && (!hasServer() || !navigator.onLine)) return null;
+  const d = await loadDataFile<RouteIndex>(file).catch(() => null);
+  return d && Array.isArray(d.regions) ? d : null;
+}
+
+/** Fecha de la lista del país de una zona (con la que se guarda el binario). */
+function dateFor(index: RoutesState['index'], file: string): string {
+  return Object.values(index).find((i) => i?.regions.some((r) => r.file === file))?.generatedAt ?? '';
+}
+
+export const useRouteStore = create<RoutesState>((set, get) => ({
+  index: {},
+  regions: {},
+  busy: null,
+  async check() {
+    for (const c of ROUTE_COUNTRIES) {
+      const idx = await loadIndex(c);
+      const regions: Record<string, ZoneState> = {};
+      for (const r of idx?.regions ?? []) {
+        const date = await storedBinaryDate(r.file).catch(() => null);
+        regions[r.file] = date === null ? 'missing' : date < idx!.generatedAt ? 'outdated' : 'ready';
+      }
+      set((prev) => ({ index: { ...prev.index, [c]: idx }, regions: { ...prev.regions, ...regions } }));
+    }
+  },
+  async download(file) {
+    await get().downloadAll([file]);
+  },
+  async downloadAll(files) {
+    const valid = files.filter(isZoneFile);
+    if (!valid.length) return;
+    for (const file of valid) {
+      set({ busy: file });
+      try {
+        await downloadServerBinary(file, dateFor(get().index, file), isRouteGraph);
+      } catch {
+        // Una zona que falla no corta las demás: queda sin bajar y se puede reintentar.
+      } finally {
+        loaded.delete(file);
+      }
+    }
+    set({ busy: null });
+    await get().check();
+  },
+  async remove(file) {
+    if (!isZoneFile(file)) return;
+    set({ busy: file });
+    try {
+      await forgetDataFile(file);
+    } finally {
+      loaded.delete(file);
+      set({ busy: null });
+      await get().check();
+    }
+  },
+}));
+
+const loaded = new Map<string, Promise<RouteGraph | null>>();
+
+/** El grafo de una zona guardada, leído una sola vez (queda en memoria hasta que se baja de nuevo o se borra). */
+export function loadRouteGraph(file: string): Promise<RouteGraph | null> {
+  let p = loaded.get(file);
+  if (!p) {
+    p = readStoredBinary(file)
+      .then((b) => (b ? parseRouteGraph(b) : null))
+      .catch(() => null);
+    loaded.set(file, p);
+  }
+  return p;
+}

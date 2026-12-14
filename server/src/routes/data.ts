@@ -1,4 +1,5 @@
 import { readFile, stat } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config.ts';
@@ -28,6 +29,11 @@ export const STREET_REGIONS: Record<string, string[]> = {
   // Brasil por estado (no por sector: São Paulo solo pesa 45 MB).
   BR: 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' '),
 };
+/**
+ * Rutas en auto sin conexión (tools/route-graph/routes.sh, descarga opcional por zona): `routes-<PAÍS>.json` con la lista y
+ * `routes-<PAÍS>-<ZONA>.bin`, el grafo binario de cada zona. Por ahora solo la prueba de AMBA (Ciudad de Buenos Aires y conurbano).
+ */
+export const ROUTE_ZONES: Record<string, string[]> = { AR: ['AMBA'] };
 export const DATA_FILES = new Set([
   // Datos de emergencia de Argentina (la app trae una copia y usa esta si es más nueva) y repetidoras de Chile (SUBTEL).
   'emergency-AR.json',
@@ -51,7 +57,10 @@ export const DATA_FILES = new Set([
   // Pasos internacionales oficiales de Argentina (Ministerio de Seguridad Nacional, CC BY 4.0): tools/emergency-data/passes-ar.mjs.
   'passes-AR.json',
   ...Object.entries(STREET_REGIONS).flatMap(([cc, regions]) => [`streets-${cc}.json`, ...regions.map((r) => `streets-${cc}-${r}.json`)]),
+  ...Object.entries(ROUTE_ZONES).flatMap(([cc, zones]) => [`routes-${cc}.json`, ...zones.map((z) => `routes-${cc}-${z}.bin`)]),
 ]);
+
+const isBinary = (file: string) => file.endsWith('.bin');
 
 /** Fecha de generación (`generatedAt`, AAAA-MM-DD) de un paquete; vacía si no la tiene. */
 export function generatedAtOf(json: string): string {
@@ -80,7 +89,8 @@ export function dataRoutes(app: FastifyInstance, config: Config): void {
         const st = await stat(path);
         let hit = seen.get(file);
         if (!hit || hit.mtimeMs !== st.mtimeMs || hit.bytes !== st.size) {
-          hit = { mtimeMs: st.mtimeMs, bytes: st.size, date: generatedAtOf(await readFile(path, 'utf8')) };
+          // Los binarios no traen fecha adentro: la app la toma de su lista (routes-<PAÍS>.json).
+          hit = { mtimeMs: st.mtimeMs, bytes: st.size, date: isBinary(file) ? '' : generatedAtOf(await readFile(path, 'utf8')) };
           seen.set(file, hit);
         }
         files[file] = { date: hit.date, bytes: hit.bytes };
@@ -91,9 +101,26 @@ export function dataRoutes(app: FastifyInstance, config: Config): void {
     return reply.header('cache-control', 'no-cache').send({ files });
   });
 
+  // Binarios comprimidos una vez por versión del archivo: Caddy solo comprime texto y el grafo de AMBA pesa 10 MB (4,8 MB con gzip).
+  const gzipped = new Map<string, { mtimeMs: number; body: Buffer }>();
+
   app.get<{ Params: { file: string } }>('/api/data/:file', async (req, reply) => {
     const { file } = req.params;
     if (!config.dataPacksDir || !DATA_FILES.has(file)) return reply.code(404).send({ error: 'not-found' });
+    if (isBinary(file)) {
+      const path = join(config.dataPacksDir, file);
+      let hit = gzipped.get(file);
+      try {
+        const st = await stat(path);
+        if (!hit || hit.mtimeMs !== st.mtimeMs) {
+          hit = { mtimeMs: st.mtimeMs, body: gzipSync(await readFile(path)) };
+          gzipped.set(file, hit);
+        }
+      } catch {
+        return reply.code(404).send({ error: 'not-found' });
+      }
+      return reply.header('content-type', 'application/octet-stream').header('content-encoding', 'gzip').header('cache-control', 'no-cache').send(hit.body);
+    }
     let body: Buffer;
     try {
       body = await readFile(join(config.dataPacksDir, file));
