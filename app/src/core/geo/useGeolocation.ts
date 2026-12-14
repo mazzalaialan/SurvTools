@@ -10,6 +10,8 @@ export interface GeoFix extends LatLon {
   altAccuracy: number | null;
   /** Radio de incertidumbre, en metros. */
   accuracy: number;
+  /** m/s, si el GPS la informa. */
+  speed?: number | null;
   timestamp: number;
 }
 
@@ -22,6 +24,7 @@ function toFix(p: GeolocationPosition): GeoFix {
     alt: p.coords.altitude,
     altAccuracy: p.coords.altitudeAccuracy,
     accuracy: p.coords.accuracy,
+    speed: p.coords.speed,
     timestamp: p.timestamp,
   };
 }

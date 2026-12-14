@@ -375,8 +375,9 @@ export function MapsPage() {
   const gapLinesAll = useMemo(() => [...gapLines(recGaps), ...shownTracks.flatMap((tr) => gapLines(tr.gaps))], [recGaps, shownTracks]);
   const recorded = useRecordedLines();
   const here = useMemo(() => (fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy } : null), [fix]);
-  const tools = useMapTools(fix ? { lat: fix.lat, lon: fix.lon, alt: fix.alt } : null, {
+  const tools = useMapTools(fix, {
     search: mapSearch,
+    driving: follow && !!fix,
     fit: (box) => setFlyTo({ ...boxView(box), key: Date.now() }),
     onDrive: () => {
       setFollow(true);

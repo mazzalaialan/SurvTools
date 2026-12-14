@@ -16,6 +16,7 @@ import { summarizePath, targetInfo, type PathSummary, type TargetInfo } from './
 import { boxOf, type Box, type SearchResult } from './search';
 import { AVOID_MARGINS, DEFAULT_AVOID_MARGIN } from './routing/avoid';
 import { planCarRoute, type WorkerOut } from './routing/client';
+import { useDriveGuide, type DriveFix } from './DriveGuide';
 
 export type MapTool = 'measure' | 'target' | 'car';
 /** Desde dónde se mide la dirección: tu ubicación o un punto que marcás en el mapa. */
@@ -53,9 +54,11 @@ interface ToolOptions {
   fit?: (box: Box) => void;
   /** Seguir la posición como el GPS de un auto (el mapa gira según el avance). */
   onDrive?: () => void;
+  /** El seguimiento en auto está prendido: guía por voz, radares y velocidad (DriveGuide.tsx). */
+  driving?: boolean;
 }
 
-export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts: ToolOptions = {}) {
+export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opts: ToolOptions = {}) {
   const { t, i18n } = useTranslation();
   const units = useSettings((s) => s.settings.units);
   const [tool, setToolState] = useState<MapTool | null>(null);
@@ -75,6 +78,8 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts:
   const [active, setActive] = useState(0);
   const [originName, setOriginName] = useState('');
   const [targetName, setTargetName] = useState('');
+  // Al salirte de la ruta manejando se pide otra desde donde estás (sube este contador).
+  const [reroute, setReroute] = useState(0);
 
   // Desde dónde: tu ubicación (si hay) o el primer punto que se toca.
   const usePoint = fromMode === 'point' || !fix;
@@ -176,7 +181,9 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts:
   // En auto, con tu ubicación se calcula desde donde estabas al tocar el destino: no se recalcula con cada lectura del GPS.
   const carFromKey = usePoint ? fromKey : fix ? 'here' : '';
   useEffect(() => {
-    setCar(null);
+    // Al recalcular manejando no se borra la ruta vieja ni se encuadra el mapa (lo mueve el seguimiento).
+    const rerouting = reroute > 0 && !!opts.driving;
+    if (!rerouting) setCar(null);
     if (tool !== 'car' || !from || !target) return;
     let cancelled = false;
     setBusy(true);
@@ -185,6 +192,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts:
         setCar(r);
         setActive(0);
         setBusy(false);
+        if (rerouting) return;
         const box = boxOf([[from.lon, from.lat], [target.lon, target.lat], ...r.routes.flatMap((x) => x.points.map(([la, lo]) => [lo, la]))]);
         if (box) opts.fit?.(box);
       }
@@ -192,7 +200,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts:
     return () => {
       cancelled = true;
     };
-  }, [carFromKey, target, tool, margin]);
+  }, [carFromKey, target, tool, margin, reroute]);
 
   const dist = (m: number) => formatDistance(m, units, i18n.language);
   const alt = (m: number) => formatAltitude(Math.round(m), units, i18n.language);
@@ -220,6 +228,7 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts:
     const m = Math.max(1, Math.round(sec / 60));
     return m < 60 ? t('mapTools.car.m', { m }) : t('mapTools.car.hm', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') });
   };
+  const drive = useDriveGuide(tool === 'car' && !usePoint ? (car?.routes[active] ?? null) : null, fix, !!opts.driving, () => setReroute((n) => n + 1));
   const carHint = !usePoint ? t('mapTools.car.hintGps') : origin ? t('mapTools.car.hintTarget') : fix ? t('mapTools.car.hintPoint') : t('mapTools.car.hintOrigin');
 
   const toolbar = (
@@ -593,7 +602,11 @@ export function useMapTools(fix: (LatLon & { alt: number | null }) | null, opts:
   }
 
   if (tool === 'car') {
-    overlay = (
+    overlay = drive ? (
+      <div className="maps-tools-overlay" data-testid="tools-overlay">
+        {drive}
+      </div>
+    ) : (
       <div className="maps-tools-overlay" data-testid="tools-overlay">
         {car?.routes[active] ? (
           <span className="fs-big">

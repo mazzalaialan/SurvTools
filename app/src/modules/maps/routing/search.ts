@@ -1,4 +1,4 @@
-import { edgePoints, ONEWAY, segLen, type RouteGraph, type Snap } from './graph';
+import { edgeName, edgePoints, ONEWAY, segLen, type RouteGraph, type Snap } from './graph';
 
 /**
  * Ruta en auto más rápida (punto 24, etapa 2): A* bidireccional sobre los estados «arista recorrida en un sentido», para poder respetar los
@@ -23,6 +23,18 @@ export interface CarRoute {
   settled: number;
   /** Aristas que recorre, en orden (para las alternativas). */
   edges: number[];
+  /** Un tramo por arista, para el guiado (guide.ts): dónde empieza (m desde la partida), calle, máxima (0 sin dato) y giro al entrar. */
+  legs: Leg[];
+  /** Radares sobre la ruta: a cuántos metros de la partida y su máxima (0 sin dato). */
+  cams: { at: number; speed: number }[];
+}
+
+export interface Leg {
+  at: number;
+  name: string;
+  max: number;
+  /** Grados que gira al entrar en el tramo: positivo a la derecha, negativo a la izquierda. */
+  turn: number;
 }
 
 export interface RouteOptions {
@@ -177,6 +189,11 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
 function describe(g: RouteGraph, route: number[], s: Snap, t: Snap, pen: Float32Array | undefined, settled: number): CarRoute {
   const points: [number, number][] = [[s.lat, s.lon]];
   let meters = 0, seconds = 0, penalizedMeters = 0;
+  const legs: Leg[] = [];
+  let lastBearing: number | null = null;
+  // Largo de la línea dibujada hasta acá: el guiado mide el avance sobre ella (no con el largo de las aristas, que difiere un poco).
+  let drawn = 0;
+  const push = (p: [number, number]) => ((drawn += segLen(points.at(-1)!, p)), points.push(p));
   route.forEach((d, i) => {
     const e = edgeOf(d), fwd = !(d & 1);
     const all = edgePoints(g, e);
@@ -186,14 +203,62 @@ function describe(g: RouteGraph, route: number[], s: Snap, t: Snap, pen: Float32
     let f0 = 0, f1 = 1, i0 = 0, i1 = nSeg;
     if (i === 0) (f0 = fwd ? s.t : 1 - s.t), (i0 = fwd ? s.seg + 1 : nSeg - s.seg);
     if (i === route.length - 1) (f1 = fwd ? t.t : 1 - t.t), (i1 = fwd ? t.seg : nSeg - 1 - t.seg);
-    for (let k = i0; k <= i1; k++) points.push(pts[k]!);
+    const at = drawn;
+    for (let k = i0; k <= i1; k++) push(pts[k]!);
     const m = (Math.max(0, f1 - f0) * g.len[e]!) / 10;
+    const turn = lastBearing === null ? 0 : ((bearingOf(pts[0]!, pts[1]!) - lastBearing + 540) % 360) - 180;
+    lastBearing = bearingOf(pts.at(-2)!, pts.at(-1)!);
+    legs.push({ at, name: edgeName(g, e), max: g.maxSpeed?.[e] ?? 0, turn: Math.round(turn) });
     meters += m;
     seconds += (m * 3.6) / g.speed[e]!;
     if (pen && pen[e]! > 1) penalizedMeters += m;
   });
-  points.push([t.lat, t.lon]);
-  return { points: dedupe(points), meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf) };
+  push([t.lat, t.lon]);
+  const line = dedupe(points);
+  return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), legs, cams: camsAlong(g, line) };
+}
+
+/** Rumbo de a a b en grados (plano, alcanza para comparar dos tramos seguidos). */
+function bearingOf(a: [number, number], b: [number, number]): number {
+  const k = Math.cos((a[0] * Math.PI) / 180);
+  return ((Math.atan2((b[1] - a[1]) * k, b[0] - a[0]) * 180) / Math.PI + 360) % 360;
+}
+
+/** Un radar cuenta si está a menos de esto de la línea: menos que el ancho de una avenida doble mano, para no tomar el de la otra mano. */
+const CAM_NEAR_M = 20;
+
+/** Radares a menos de CAM_NEAR_M de la línea, con los metros desde la partida, en orden. */
+export function camsAlong(g: RouteGraph, line: [number, number][]): { at: number; speed: number }[] {
+  if (!g.camLat.length || line.length < 2) return [];
+  const pad = CAM_NEAR_M / M_PER_DEG;
+  let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
+  for (const [la, lo] of line) (la0 = Math.min(la0, la)), (la1 = Math.max(la1, la)), (lo0 = Math.min(lo0, lo)), (lo1 = Math.max(lo1, lo));
+  const cum = [0];
+  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + segLen(line[i - 1]!, line[i]!));
+  const out: { at: number; speed: number }[] = [];
+  for (let c = 0; c < g.camLat.length; c++) {
+    const p: [number, number] = [g.camLat[c]! / 1e6, g.camLon[c]! / 1e6];
+    if (p[0] < la0 - pad || p[0] > la1 + pad || p[1] < lo0 - 2 * pad || p[1] > lo1 + 2 * pad) continue;
+    const near = alongLine(line, cum, p);
+    if (near.off <= CAM_NEAR_M) out.push({ at: near.along, speed: g.camSpeed[c]! });
+  }
+  // Dos radares casi en el mismo lugar (uno por mano, o cargado dos veces en OSM) se avisan una vez.
+  return out.sort((a, b) => a.at - b.at).filter((c, i, l) => i === 0 || c.at - l[i - 1]!.at > 30);
+}
+
+/** El punto de la línea más cercano a p: metros desde el principio (`along`) y distancia a la línea (`off`). `cum`: largo acumulado. */
+export function alongLine(line: [number, number][], cum: number[], p: [number, number], from = 0, to = line.length - 1): { along: number; off: number; seg: number } {
+  const k = Math.cos((p[0] * Math.PI) / 180);
+  let best = { along: 0, off: Infinity, seg: from };
+  for (let i = Math.max(1, from + 1); i <= to; i++) {
+    const a = line[i - 1]!, b = line[i]!;
+    const dx = (b[1] - a[1]) * k, dy = b[0] - a[0], px = (p[1] - a[1]) * k, py = p[0] - a[0];
+    const l2 = dx * dx + dy * dy;
+    const u = l2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / l2)) : 0;
+    const off = Math.hypot(px - u * dx, py - u * dy) * M_PER_DEG;
+    if (off < best.off) best = { along: cum[i - 1]! + u * (cum[i]! - cum[i - 1]!), off, seg: i - 1 };
+  }
+  return best;
 }
 
 /** Cada vuelta, las aristas de la última ruta encontrada cuestan esto veces más (método de penalidad). */
