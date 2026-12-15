@@ -752,6 +752,10 @@ export function FarmHerdPage() {
       >
         <Trash2 size={18} aria-hidden /> {t('farm.herd.deleteHerd')}
       </button>
+      {/* Volver abajo, para no subir toda la ficha: al corral si tiene, si no a Mis animales. */}
+      <Link className="btn btn-block" to={pen ? `/farm/pen/${pen.id}` : '/farm/herd'} data-testid="herd-back">
+        {pen ? t('farm.herd.backToPen', { name: pen.name }) : t('farm.herd.backToList')}
+      </Link>
     </div>
   );
 }

@@ -171,4 +171,8 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   expect(csv).toContain('Fecha;Evento;Colmena');
   expect(csv).toMatch(/;Revisión;;;6;300;2;/);
   expect(csv).toContain('Tiras de otoño');
+  // Volver, abajo de todo: al corral del apiario.
+  await page.getByTestId('herd-back').click();
+  await expect(page).toHaveURL(/#\/farm\/pen\//);
+  await expect(page.getByTestId('farm-pen')).toContainText('Colmenar del fondo');
 });
