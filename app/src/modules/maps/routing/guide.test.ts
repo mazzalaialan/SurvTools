@@ -30,6 +30,16 @@ describe('guiado en auto', () => {
     expect(r.cams[0]!.at).toBeCloseTo(r.legs[1]!.at + (r.legs[2]!.at - r.legs[1]!.at) / 2, -1);
   });
 
+  it('en una avenida doble mano no toma el radar de la otra mano (ni el suelto al costado de ella)', () => {
+    // Dos manos de una sola dirección a 15 m: se va por la de arriba, de oeste a este.
+    const n: [number, number][] = [[-34.6, -58.42], [-34.6, -58.41], [-34.60013, -58.41], [-34.60013, -58.42]];
+    const e = [{ a: 0, b: 1, speed: 40, oneway: true, name: 'Este' }, { a: 2, b: 3, speed: 40, oneway: true, name: 'Oeste' }];
+    // Suelto a 4 m de la mano propia (va), sobre la otra mano (no va) y suelto a 4 m de la otra (no va).
+    const h = parseRouteGraph(encode(n, e, [], { cams: [[-34.59996, -58.418, 40], [-34.60013, -58.416, 50], [-34.60009, -58.414, 60]] }));
+    const q = findRoute(h, snapToGraph(h, n[0]![0], n[0]![1])!, snapToGraph(h, n[1]![0], n[1]![1])!)!;
+    expect(q.cams.map((c) => c.speed)).toEqual([40]);
+  });
+
   it('una maniobra donde cambia la calle, del lado correcto', () => {
     expect(stepsOf(r.legs)).toEqual([{ at: r.legs[2]!.at, kind: 'left', name: 'Acoyte' }]);
     expect(stepsOf([{ at: 0, name: 'A', max: 0, turn: 0 }, { at: 50, name: '', max: 0, turn: 10 }, { at: 90, name: '', max: 0, turn: 95 }, { at: 140, name: 'A', max: 0, turn: 0 }])).toEqual([

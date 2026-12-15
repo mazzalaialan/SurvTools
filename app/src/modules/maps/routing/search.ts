@@ -1,4 +1,4 @@
-import { edgeName, edgePoints, LINK, ONEWAY, ROUNDABOUT, segLen, type LaneInfo, type RouteGraph, type Snap } from './graph';
+import { edgeName, edgePoints, LINK, ONEWAY, ROUNDABOUT, segLen, snapToGraph, type LaneInfo, type RouteGraph, type Snap } from './graph';
 
 /**
  * Ruta en auto más rápida (punto 24, etapa 2): A* bidireccional sobre los estados «arista recorrida en un sentido», para poder respetar los
@@ -242,7 +242,7 @@ function describe(g: RouteGraph, route: number[], s: Snap, t: Snap, pen: Float32
   });
   push([t.lat, t.lon]);
   const line = dedupe(points);
-  return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), legs, cams: camsAlong(g, line), lights: lightsAlong(g, line) };
+  return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), legs, cams: camsAlong(g, line, new Set(route.map(edgeOf))), lights: lightsAlong(g, line) };
 }
 
 const nodeAtEnd = (g: RouteGraph, d: number) => (d & 1 ? g.from[edgeOf(d)]! : g.to[edgeOf(d)]!);
@@ -308,12 +308,16 @@ function bearingOf(a: [number, number], b: [number, number]): number {
   return ((Math.atan2((b[1] - a[1]) * k, b[0] - a[0]) * 180) / Math.PI + 360) % 360;
 }
 
-/** Un radar cuenta si está a menos de esto de la línea: menos que el ancho de una avenida doble mano, para no tomar el de la otra mano. */
+/** Hasta esta distancia de la línea se mira un radar suelto (al costado de la calle, no un punto de ella). */
 const CAM_NEAR_M = 20;
 
-/** Radares a menos de CAM_NEAR_M de la línea, con los metros desde la partida, en orden. */
-export function camsAlong(g: RouteGraph, line: [number, number][]): CarRoute['cams'] {
-  return pointsAlong(g.camLat, g.camLon, line, CAM_NEAR_M).map(({ i, at }) => ({ at, speed: g.camSpeed[i]!, lat: g.camLat[i]! / 1e6, lon: g.camLon[i]! / 1e6 }));
+/**
+ * Radares de la ruta, con los metros desde la partida, en orden. En AMBA 9 de cada 10 son un punto de la calle y caen sobre la línea;
+ * uno suelto al costado (hasta CAM_NEAR_M) cuenta si la calle más cercana es de la ruta: así no entra el de la otra mano (2026-12-14).
+ */
+export function camsAlong(g: RouteGraph, line: [number, number][], edges: Set<number>): CarRoute['cams'] {
+  const ours = (i: number, off: number) => off <= ON_LINE_M || edges.has(snapToGraph(g, g.camLat[i]! / 1e6, g.camLon[i]! / 1e6, CAM_NEAR_M)?.e ?? -1);
+  return pointsAlong(g.camLat, g.camLon, line, CAM_NEAR_M, ours).map(({ i, at }) => ({ at, speed: g.camSpeed[i]!, lat: g.camLat[i]! / 1e6, lon: g.camLon[i]! / 1e6 }));
 }
 
 /**
@@ -321,13 +325,14 @@ export function camsAlong(g: RouteGraph, line: [number, number][]): CarRoute['ca
  * de la ruta cae sobre la línea; con 12 m entraban los de la otra mano, las colectoras y la calle que cruza (9 de Julio, 2026-12-14).
  */
 export function lightsAlong(g: RouteGraph, line: [number, number][]): CarRoute['lights'] {
-  return pointsAlong(g.lightLat, g.lightLon, line, LIGHT_NEAR_M).map(({ i, at }) => ({ at, lat: g.lightLat[i]! / 1e6, lon: g.lightLon[i]! / 1e6 }));
+  return pointsAlong(g.lightLat, g.lightLon, line, ON_LINE_M).map(({ i, at }) => ({ at, lat: g.lightLat[i]! / 1e6, lon: g.lightLon[i]! / 1e6 }));
 }
 
-const LIGHT_NEAR_M = 1;
+/** Un punto de la calle de la ruta cae sobre la línea (el paquete guarda todos los puntos de cada calle); 1 m por el redondeo. */
+const ON_LINE_M = 1;
 
 /** Puntos (millonésimas de grado) a menos de `nearM` de la línea, en orden; dos casi en el mismo lugar (uno por mano, o cargados dos veces) van una vez. */
-function pointsAlong(lat: Int32Array, lon: Int32Array, line: [number, number][], nearM: number): { i: number; at: number }[] {
+function pointsAlong(lat: Int32Array, lon: Int32Array, line: [number, number][], nearM: number, keep = (_i: number, _off: number) => true): { i: number; at: number }[] {
   if (!lat.length || line.length < 2) return [];
   const pad = nearM / M_PER_DEG;
   let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
@@ -339,7 +344,7 @@ function pointsAlong(lat: Int32Array, lon: Int32Array, line: [number, number][],
     const p: [number, number] = [lat[c]! / 1e6, lon[c]! / 1e6];
     if (p[0] < la0 - pad || p[0] > la1 + pad || p[1] < lo0 - 2 * pad || p[1] > lo1 + 2 * pad) continue;
     const near = alongLine(line, cum, p);
-    if (near.off <= nearM) out.push({ i: c, at: near.along });
+    if (near.off <= nearM && keep(c, near.off)) out.push({ i: c, at: near.along });
   }
   return out.sort((a, b) => a.at - b.at).filter((c, i, l) => i === 0 || c.at - l[i - 1]!.at > 30);
 }
