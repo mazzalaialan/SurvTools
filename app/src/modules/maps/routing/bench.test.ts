@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseRouteGraph, snapToGraph } from './graph';
-import { findRoute } from './search';
-import { DEFAULT_AVOID_MARGIN, zonePenalty, type Ring } from './avoid';
+import { mergeRouteGraphs, parseRouteGraph, snapToGraph } from './graph';
+import { findRoute, type RouteOptions } from './search';
+import { DEFAULT_AVOID_MARGIN, nearZones, ZONE_MINOR_M, zonePenalty, type Ring } from './avoid';
 
 /**
  * Medición con un grafo real (no corre sola): ROUTE_BIN=/ruta/routes-AR-AMBA.bin npx vitest run src/modules/maps/routing/bench.test.ts
@@ -76,6 +76,42 @@ describe.skipIf(!BIN)('medición con un grafo real', () => {
         const av = findRoute(g, snap(a), snap(b), { penalty: pen })!;
         console.log(`${a} → ${b} esquivando: ${(av.seconds / 60).toFixed(0)} min, ${(av.meters / 1000).toFixed(1)} km, ${av.penalizedMeters.toFixed(0)} m cerca (sin esquivar: ${(plain.seconds / 60).toFixed(0)} min, ${(plain.meters / 1000).toFixed(1)} km, ${plainNear.penalizedMeters.toFixed(0)} m cerca)`);
       }
+    }
+  }, 600_000);
+});
+
+/**
+ * Viaje largo entre zonas unidas, como en el worker: ROUTE_JOIN=/ruta/routes-AR-AMBA.bin,/ruta/routes-AR-RED.bin (las -RED.bin son la red
+ * del país) npx vitest run src/modules/maps/routing/bench.test.ts. Con POPULAR, también esquivando los barrios.
+ */
+const JOIN = process.env.ROUTE_JOIN;
+
+describe.skipIf(!JOIN)('medición Hurlingham → Mendoza con zonas unidas', () => {
+  it('con y sin jerarquía de calles', () => {
+    const parts = JOIN!.split(',').map((f) => {
+      const b = readFileSync(f);
+      return { g: parseRouteGraph(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer), base: /-RED\.bin$/.test(f) };
+    });
+    const g = mergeRouteGraphs(parts);
+    const s = snapToGraph(g, -34.5886, -58.6389)!;
+    const t = snapToGraph(g, -32.8895, -68.8458) ?? snapToGraph(g, -32.8895, -68.8458, 20_000)!;
+    let rings: Ring[] = [];
+    if (process.env.POPULAR) {
+      const fc = JSON.parse(readFileSync(process.env.POPULAR, 'utf8')) as { features: { geometry: { type: string; coordinates: unknown } }[] };
+      rings = fc.features.flatMap((f) => ((f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) as Ring[][]).map((p) => p[0]!));
+    }
+    const pen = rings.length ? zonePenalty(g, rings, DEFAULT_AVOID_MARGIN) : undefined;
+    let t0 = performance.now();
+    const near = rings.length ? nearZones(g, rings, ZONE_MINOR_M) : undefined;
+    console.log(`${g.n} nodos, ${g.e} aristas; cerca de barrios ${(performance.now() - t0).toFixed(0)} ms`);
+    for (const [name, opts] of ([
+      ['todas', {}],
+      ['jerarquía', { hierarchy: {} }],
+      ...(pen ? [['todas esquivando', { penalty: pen }], ['jerarquía esquivando', { penalty: pen, hierarchy: { near } }]] : []),
+    ] as [string, RouteOptions][]).flatMap((x) => [x, x, x])) {
+      t0 = performance.now();
+      const r = findRoute(g, s, t, opts)!;
+      console.log(`${name}: ${(performance.now() - t0).toFixed(0)} ms, ${r.settled} estados, ${(r.seconds / 60).toFixed(0)} min, ${(r.meters / 1000).toFixed(1)} km, ${r.cams.length} radares, ${r.lights.length} semáforos`);
     }
   }, 600_000);
 });

@@ -290,3 +290,21 @@ describe('velocidad en ruta', () => {
     expect([...speed]).toEqual([45, 80, 99, 22, 60]);
   });
 });
+
+describe('búsqueda por jerarquía de calles', () => {
+  // A ─ P ─ Q ─ B en línea recta (~12 km, calles comunes; P y Q a más de 3 km de las puntas) y A ─ X ─ B por arriba, una avenida más lenta.
+  const nodes: [number, number][] = [[-34.6, -58.5], [-34.6, -58.452], [-34.6, -58.418], [-34.6, -58.37], [-34.57, -58.435]];
+  const line: TEdge[] = [{ a: 0, b: 1, speed: 60 }, { a: 1, b: 2, speed: 60 }, { a: 2, b: 3, speed: 60 }];
+  const avenue: TEdge[] = [{ a: 0, b: 4, speed: 30, cls: 4 }, { a: 4, b: 3, speed: 30, cls: 4 }];
+  const g = parseRouteGraph(encode(nodes, [...line, ...avenue]));
+
+  it('las calles comunes solo cerca de la salida, la llegada o un barrio', () => {
+    expect(route(g, 0, 3)!.edges).toContain(1);
+    expect(route(g, 0, 3, { hierarchy: {} })!.edges).not.toContain(1);
+    const near = new Uint8Array(g.e);
+    near[1] = 1;
+    expect(route(g, 0, 3, { hierarchy: { near } })!.edges).toContain(1);
+    // Sin avenida no hay ruta por jerarquía (el worker vuelve a buscar con todas).
+    expect(route(parseRouteGraph(encode(nodes, line)), 0, 3, { hierarchy: {} })).toBeNull();
+  });
+});

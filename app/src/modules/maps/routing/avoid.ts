@@ -44,6 +44,25 @@ export function zonePenalty(g: RouteGraph, rings: Ring[], marginM: number, facto
   return pen;
 }
 
+/** En la búsqueda por jerarquía, las calles comunes a menos de esto de un barrio se pueden usar para rodearlo. */
+export const ZONE_MINOR_M = 1000;
+
+/**
+ * 1 en las aristas a menos de `marginM` de alguna zona. shortcut: mide contra el rectángulo de cada polígono (agranda un poco la zona,
+ * solo suma calles); si hiciera falta exacto, usar inside/nearPoly como zonePenalty, que en el teléfono tarda varias veces más.
+ */
+export function nearZones(g: RouteGraph, rings: Ring[], marginM: number): Uint8Array {
+  const near = new Uint8Array(g.e);
+  for (const ring of rings) {
+    if (ring.length < 3) continue;
+    let la0 = Infinity, la1 = -Infinity, lo0 = Infinity, lo1 = -Infinity;
+    for (const [lo, la] of ring) (la0 = Math.min(la0, la)), (la1 = Math.max(la1, la)), (lo0 = Math.min(lo0, lo)), (lo1 = Math.max(lo1, lo));
+    const dLat = marginM / M_PER_DEG, dLon = marginM / (M_PER_DEG * Math.cos((((la0 + la1) / 2) * Math.PI) / 180));
+    edgesInBox(g, la0 - dLat, la1 + dLat, lo0 - dLon, lo1 + dLon, (e) => void (near[e] = 1));
+  }
+  return near;
+}
+
 type P = [number, number];
 
 function inside(p: P, poly: P[]): boolean {

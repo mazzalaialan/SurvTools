@@ -69,7 +69,16 @@ export interface RouteOptions {
   /** Sale de la partida o llega a la llegada solo en ese estado (arista y sentido): un punto de paso sin vuelta en U (spliceRoute). */
   startState?: number;
   endState?: number;
+  /**
+   * Búsqueda por jerarquía de calles (2026-12-15): las principales (clase 0 a 4) en todo el recorrido; las comunes (5 o más) solo a menos
+   * de MINOR_NEAR_M de la salida o de la llegada, o marcadas en `near` (cerca de un barrio a esquivar, para poder rodearlo). Si no hay ruta
+   * así, quien llama busca con todas.
+   */
+  hierarchy?: { near?: Uint8Array };
 }
+
+/** Hasta dónde de la salida y de la llegada se usan calles comunes en la búsqueda por jerarquía. */
+export const MINOR_NEAR_M = 3000;
 
 class Heap {
   private k: number[] = [];
@@ -148,10 +157,18 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
   const tail = (d: number) => (d & 1 ? g.to[d >> 1]! : g.from[d >> 1]!);
   const twoWay = (e: number) => !(g.flags[e]! & ONEWAY);
   const turnOk = (dIn: number, dOut: number, v: number) => turnAllowed(g, dIn, dOut, v);
+  const hier = opts.hierarchy;
 
   // Potenciales (s). El 0,99 cubre la diferencia entre la distancia plana y la de las aristas (haversine).
   const k = Math.cos((((s.lat + t.lat) / 2) * Math.PI) / 180);
   const h = (v: number, la: number, lo: number) => (0.99 * Math.hypot((g.lat[v]! / 1e6 - la) * M_PER_DEG, (g.lon[v]! / 1e6 - lo) * M_PER_DEG * k)) / g.vmax;
+  // Una calle común entra si alguna punta está cerca de la salida o de la llegada (distancia plana al cuadrado, en grados de latitud).
+  const r2 = (MINOR_NEAR_M / M_PER_DEG) ** 2;
+  const nearEnd = (v: number) => {
+    const la = g.lat[v]! / 1e6, lo = g.lon[v]! / 1e6;
+    return (la - s.lat) ** 2 + ((lo - s.lon) * k) ** 2 < r2 || (la - t.lat) ** 2 + ((lo - t.lon) * k) ** 2 < r2;
+  };
+  const usable = (e: number) => !hier || (g.flags[e]! & 15) < 5 || hier.near?.[e] === 1 || nearEnd(g.from[e]!) || nearEnd(g.to[e]!);
   const pf = bidi ? (v: number) => (h(v, t.lat, t.lon) - h(v, s.lat, s.lon)) / 2 : (v: number) => h(v, t.lat, t.lon);
 
   const df = new Float64Array(D).fill(Infinity), db = new Float64Array(D).fill(Infinity);
@@ -191,7 +208,7 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
       const v = head(d);
       for (let i = g.outStart[v]!; i < g.outStart[v + 1]!; i++) {
         const d2 = g.outD[i]!;
-        if (!turnOk(d, d2, v)) continue;
+        if (!turnOk(d, d2, v) || !usable(d2 >> 1)) continue;
         if (df[d]! + db[d2]! < mu) (mu = df[d]! + db[d2]!), (meetF = d), (meetB = d2);
         const nd = df[d]! + cost(d2);
         if (nd < df[d2]!) (df[d2] = nd), (parF[d2] = d), qf.push(nd + pf(head(d2)), d2);
@@ -204,7 +221,7 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
       const v = tail(d);
       for (let i = g.inStart[v]!; i < g.inStart[v + 1]!; i++) {
         const d0 = g.inD[i]!;
-        if (!turnOk(d0, d, v)) continue;
+        if (!turnOk(d0, d, v) || !usable(d0 >> 1)) continue;
         if (df[d0]! + db[d]! < mu) (mu = df[d0]! + db[d]!), (meetF = d0), (meetB = d);
         const nb = db[d]! + cost(d0);
         if (nb < db[d0]!) (db[d0] = nb), (parB[d0] = d), qb.push(nb - pf(tail(d0)), d0);
@@ -343,6 +360,8 @@ export function lightsAlong(g: RouteGraph, line: [number, number][]): CarRoute['
 
 /** Un punto de la calle de la ruta cae sobre la línea (el paquete guarda todos los puntos de cada calle); 1 m por el redondeo. */
 const ON_LINE_M = 1;
+/** Celda de la grilla con que pointsAlong descarta los puntos lejos de la línea (grados, ~200 m). */
+const LINE_CELL_DEG = 0.002;
 
 /** Puntos (millonésimas de grado) a menos de `nearM` de la línea, en orden; dos casi en el mismo lugar (uno por mano, o cargados dos veces) van una vez. */
 function pointsAlong(lat: Int32Array, lon: Int32Array, line: [number, number][], nearM: number, keep = (_i: number, _off: number) => true): { i: number; at: number }[] {
@@ -352,10 +371,22 @@ function pointsAlong(lat: Int32Array, lon: Int32Array, line: [number, number][],
   for (const [la, lo] of line) (la0 = Math.min(la0, la)), (la1 = Math.max(la1, la)), (lo0 = Math.min(lo0, lo)), (lo1 = Math.max(lo1, lo));
   const cum = [0];
   for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + segLen(line[i - 1]!, line[i]!));
+  // Celdas que toca la línea, con las vecinas: un viaje largo tiene todo AMBA en su rectángulo, y medir cada semáforo contra toda la línea
+  // tardaba ~0,9 s en la PC (Hurlingham → Mendoza, 2026-12-15). La celda (~200 m) es mucho más grande que nearM.
+  const cell = (la: number, lo: number) => Math.floor(la / LINE_CELL_DEG) * 1e6 + Math.floor(lo / LINE_CELL_DEG);
+  const cells = new Set<number>();
+  for (let i = 1; i < line.length; i++) {
+    const [aLa, aLo] = line[i - 1]!, [bLa, bLo] = line[i]!;
+    const n = Math.ceil(Math.max(Math.abs(bLa - aLa), Math.abs(bLo - aLo)) / LINE_CELL_DEG);
+    for (let j = 0; j <= n; j++) {
+      const la = aLa + ((bLa - aLa) * j) / (n || 1), lo = aLo + ((bLo - aLo) * j) / (n || 1);
+      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) cells.add(cell(la + y * LINE_CELL_DEG, lo + x * LINE_CELL_DEG));
+    }
+  }
   const out: { i: number; at: number }[] = [];
   for (let c = 0; c < lat.length; c++) {
     const p: [number, number] = [lat[c]! / 1e6, lon[c]! / 1e6];
-    if (p[0] < la0 - pad || p[0] > la1 + pad || p[1] < lo0 - 2 * pad || p[1] > lo1 + 2 * pad) continue;
+    if (p[0] < la0 - pad || p[0] > la1 + pad || p[1] < lo0 - 2 * pad || p[1] > lo1 + 2 * pad || !cells.has(cell(p[0], p[1]))) continue;
     const near = alongLine(line, cum, p);
     if (near.off <= nearM && keep(c, near.off)) out.push({ i: c, at: near.along });
   }
