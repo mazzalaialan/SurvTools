@@ -10,6 +10,7 @@ export type WorkerIn =
   | { type: 'load'; file: string; buf: ArrayBuffer }
   | { type: 'drop'; file: string }
   | { type: 'zones'; rings: Ring[] }
+  | { type: 'warm'; margin: number | null }
   | { type: 'splice'; id: number; a: CarRoute; b: CarRoute; tap: LatLon; margin: number | null }
   | { type: 'route'; id: number; from: LatLon; to: LatLon; margin: number | null; alts: boolean };
 
@@ -81,6 +82,23 @@ async function sendPopular(w: Worker, near: LatLon) {
   zonesSent = true;
 }
 
+let syncing: Promise<void> | null = null, popular: Promise<void> | null = null;
+/** Zonas y barrios al día en el worker; si ya se está haciendo (precalentar y pedir la ruta a la vez), se espera ese mismo. */
+async function prepare(w: Worker, near: LatLon | null, margin: number | null) {
+  await (syncing ??= syncZones(w).finally(() => (syncing = null)));
+  if (margin && near && !zonesSent) await (popular ??= sendPopular(w, near).finally(() => (popular = null)));
+}
+
+/**
+ * Al abrir «En auto», antes de elegir el destino: lee, abre y une las zonas y arma la grilla y la penalidad de los barrios, así la primera ruta
+ * no espera eso (en el Motorola, ~18 s con AMBA y la red del país, 2026-12-15).
+ */
+export async function warmCarRoutes(near: LatLon | null, margin: number | null) {
+  const w = getWorker();
+  await prepare(w, near, margin);
+  w.postMessage({ type: 'warm', margin } satisfies WorkerIn);
+}
+
 /**
  * Ruta en auto sin conexión entre dos puntos; `margin` (m) esquiva los barrios populares, null no esquiva. Con `alts`, `onBest` recibe la mejor
  * apenas está y la promesa se cumple con las alternativas (la mejor es el mismo objeto, para que el guiado no arranque de nuevo).
@@ -88,8 +106,7 @@ async function sendPopular(w: Worker, near: LatLon) {
 export async function planCarRoute(from: LatLon, to: LatLon, margin: number | null, alts = true, onBest?: (r: WorkerOut) => void): Promise<WorkerOut> {
   const w = getWorker();
   const t0 = performance.now();
-  await syncZones(w);
-  if (margin && !zonesSent) await sendPopular(w, from);
+  await prepare(w, from, margin);
   const read = Math.round(performance.now() - t0);
   const id = nextId++;
   return new Promise((resolve) => {

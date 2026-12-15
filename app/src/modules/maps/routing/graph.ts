@@ -205,7 +205,9 @@ function indexGraph(raw: RawGraph): RouteGraph {
   }
 
   const g = { ...raw, outStart, outD, inStart, inD, deg, vmax } as RouteGraph;
-  g.grid = buildGrid(g);
+  // La grilla se arma recién al usarla: de las zonas que se unen solo se usa la del grafo unido (en la PC era la mitad de unir).
+  let grid: RouteGraph['grid'] | undefined;
+  Object.defineProperty(g, 'grid', { get: () => (grid ??= buildGrid(g)), enumerable: true });
   return g;
 }
 
@@ -214,11 +216,13 @@ function indexGraph(raw: RawGraph): RouteGraph {
  * las zonas salen del mismo extracto de OSM). Una arista repetida (una calle del borde, que entra entera en las dos zonas) queda una vez.
  * De un grafo `base` (la red vial del país) solo entran las aristas con algún extremo fuera de las zonas detalladas: adentro ya está esa
  * calle, con todos sus cruces.
- * shortcut: los nodos se buscan por texto («lat,lon») en un Map; con todas las provincias juntas pesa, si el teléfono no da, usar un hash numérico.
+ * Los cruces se buscan en una tabla de números (NodeTable) y las aristas por el par de nodos: con texto, unir AMBA y la red tardaba ~7 s en
+ * el Motorola (2026-12-15).
  */
 export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): RouteGraph {
   const ordered = [...parts.filter((p) => !p.base), ...parts.filter((p) => p.base)];
-  const nodeOf = new Map<string, number>();
+  const total = parts.reduce((sum, p) => sum + p.g.n, 0);
+  const nodeOf = new NodeTable(total);
   const lat: number[] = [], lon: number[] = [];
   const from: number[] = [], to: number[] = [], len: number[] = [], shapeStart: number[] = [], shapeLat: number[] = [], shapeLon: number[] = [];
   const speed: number[] = [], flags: number[] = [], nameOf: number[] = [], maxSpeed: number[] = [];
@@ -227,25 +231,33 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
   const lightLat: number[] = [], lightLon: number[] = [];
   const turns = new Map<number, Turn[]>();
   const lanes = new Map<number, LaneInfo>();
-  const seen = new Set<string>();
+  // Arista ya cargada: par de nodos → largo; si el par se repite con otro largo (dos calles entre los mismos cruces), van a `seenMore`.
+  const seen = new Map<number, number>(), seenMore = new Set<string>();
   let detailed = 0;
   for (const { g, base } of ordered) {
     if (!base) detailed = Infinity;
     else if (detailed === Infinity) detailed = lat.length;
     const node = (v: number) => {
-      const k = `${g.lat[v]},${g.lon[v]}`;
-      let i = nodeOf.get(k);
-      if (i === undefined) (nodeOf.set(k, (i = lat.length)), lat.push(g.lat[v]!), lon.push(g.lon[v]!));
+      let i = nodeOf.get(g.lat[v]!, g.lon[v]!);
+      if (i < 0) (nodeOf.set(g.lat[v]!, g.lon[v]!, (i = lat.length)), lat.push(g.lat[v]!), lon.push(g.lon[v]!));
       return i;
     };
-    const inDetailed = (v: number) => (nodeOf.get(`${g.lat[v]},${g.lon[v]}`) ?? Infinity) < detailed;
+    const inDetailed = (v: number) => {
+      const i = nodeOf.get(g.lat[v]!, g.lon[v]!);
+      return i >= 0 && i < detailed;
+    };
     const edgeMap = new Int32Array(g.e).fill(-1);
     for (let e = 0; e < g.e; e++) {
       if (base && inDetailed(g.from[e]!) && inDetailed(g.to[e]!)) continue;
       const a = node(g.from[e]!), b = node(g.to[e]!);
-      const key = `${a},${b},${g.len[e]}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
+      const pair = a * total + b, prev = seen.get(pair);
+      if (prev === g.len[e]) continue;
+      if (prev === undefined) seen.set(pair, g.len[e]!);
+      else {
+        const more = `${pair},${g.len[e]}`;
+        if (seenMore.has(more)) continue;
+        seenMore.add(more);
+      }
       edgeMap[e] = from.length;
       from.push(a), to.push(b), len.push(g.len[e]!), shapeStart.push(shapeLat.length);
       for (let k = g.shapeStart[e]!; k < g.shapeStart[e + 1]!; k++) shapeLat.push(g.shapeLat[k]!), shapeLon.push(g.shapeLon[k]!);
@@ -260,8 +272,8 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
       const nf = edgeMap[fe]!;
       if (nf < 0) continue;
       for (const t of list) {
-        const nt = edgeMap[t.to]!, via = nodeOf.get(`${g.lat[t.via]},${g.lon[t.via]}`);
-        if (nt < 0 || via === undefined) continue;
+        const nt = edgeMap[t.to]!, via = nodeOf.get(g.lat[t.via]!, g.lon[t.via]!);
+        if (nt < 0 || via < 0) continue;
         const l = turns.get(nf);
         if (l) l.push({ via, to: nt, kind: t.kind });
         else turns.set(nf, [{ via, to: nt, kind: t.kind }]);
@@ -277,6 +289,35 @@ export function mergeRouteGraphs(parts: { g: RouteGraph; base?: boolean }[]): Ro
     speed: Uint8Array.from(speed), flags: Uint8Array.from(flags), nameOf: Uint32Array.from(nameOf), names, maxSpeed: Uint8Array.from(maxSpeed),
     camLat: Int32Array.from(camLat), camLon: Int32Array.from(camLon), camSpeed: Uint8Array.from(camSpeed), lightLat: Int32Array.from(lightLat), lightLon: Int32Array.from(lightLon), turns, lanes,
   });
+}
+
+/** Tabla de cruces por coordenadas (millonésimas de grado) → índice, con direccionamiento abierto; -1 si no está. */
+export class NodeTable {
+  private la: Int32Array;
+  private lo: Int32Array;
+  private val: Int32Array;
+  private mask: number;
+  constructor(max: number) {
+    let cap = 16;
+    while (cap < 2 * max) cap *= 2;
+    this.la = new Int32Array(cap);
+    this.lo = new Int32Array(cap);
+    this.val = new Int32Array(cap).fill(-1);
+    this.mask = cap - 1;
+  }
+  private slot(lat: number, lon: number): number {
+    let h = (Math.imul(lat, 0x9e3779b1) ^ Math.imul(lon ^ (lon >>> 16), 0x85ebca6b)) >>> 0;
+    h = (h ^ (h >>> 13)) & this.mask;
+    while (this.val[h] !== -1 && (this.la[h] !== lat || this.lo[h] !== lon)) h = (h + 1) & this.mask;
+    return h;
+  }
+  get(lat: number, lon: number): number {
+    return this.val[this.slot(lat, lon)]!;
+  }
+  set(lat: number, lon: number, i: number) {
+    const h = this.slot(lat, lon);
+    (this.la[h] = lat), (this.lo[h] = lon), (this.val[h] = i);
+  }
 }
 
 /** Nombre de la calle de una arista ('' si no tiene o el paquete es de la versión 1). */
@@ -308,34 +349,44 @@ function buildGrid(g: RouteGraph): RouteGraph['grid'] {
     lo1 = Math.max(lo1, g.shapeLon[k]!);
   }
   const lat0 = la0 / 1e6, lon0 = lo0 / 1e6;
-  const w = Math.max(1, Math.floor((lo1 / 1e6 - lon0) / CELL_DEG) + 1), h = Math.max(1, Math.floor((la1 / 1e6 - lat0) / CELL_DEG) + 1);
+  const w = Math.max(1, Math.floor((lo1 - lo0) / (CELL_DEG * 1e6)) + 1), h = Math.max(1, Math.floor((la1 - la0) / (CELL_DEG * 1e6)) + 1);
   // Pares (celda, arista) en un solo número, ordenados: celda·2^24 + arista entra en 53 bits con celdas < 2^29 (Argentina entera ~1,8·10^8).
   if (w * h >= 2 ** 29 || g.e >= 2 ** 24) throw new Error('grafo de rutas demasiado grande');
-  const keys: number[] = [];
+  // En millonésimas de grado y en un arreglo que crece, sin copiar los puntos de cada arista (era la mitad del tiempo de unir).
+  const C = CELL_DEG * 1e6;
+  let keys = new Float64Array(1 << 16), nk = 0;
   for (let e = 0; e < g.e; e++) {
-    const pts = edgePoints(g, e);
-    let last = -1;
-    for (let i = 1; i < pts.length; i++) {
-      const [a, b] = [pts[i - 1]!, pts[i]!];
-      const y0 = Math.floor((Math.min(a[0], b[0]) - lat0) / CELL_DEG), y1 = Math.floor((Math.max(a[0], b[0]) - lat0) / CELL_DEG);
-      const x0 = Math.floor((Math.min(a[1], b[1]) - lon0) / CELL_DEG), x1 = Math.floor((Math.max(a[1], b[1]) - lon0) / CELL_DEG);
+    const k1 = g.shapeStart[e + 1]!;
+    let pla = g.lat[g.from[e]!]!, plo = g.lon[g.from[e]!]!, last = -1;
+    for (let k = g.shapeStart[e]!; k <= k1; k++) {
+      const la = k < k1 ? g.shapeLat[k]! : g.lat[g.to[e]!]!, lo = k < k1 ? g.shapeLon[k]! : g.lon[g.to[e]!]!;
+      const y0 = Math.floor((Math.min(pla, la) - la0) / C), y1 = Math.floor((Math.max(pla, la) - la0) / C);
+      const x0 = Math.floor((Math.min(plo, lo) - lo0) / C), x1 = Math.floor((Math.max(plo, lo) - lo0) / C);
       for (let y = y0; y <= y1; y++)
         for (let x = x0; x <= x1; x++) {
           const c = y * w + x;
-          if (c !== last) keys.push(c * 2 ** 24 + e);
+          if (c === last) continue;
+          if (nk === keys.length) {
+            const bigger = new Float64Array(nk * 2);
+            bigger.set(keys);
+            keys = bigger;
+          }
+          keys[nk++] = c * 2 ** 24 + e;
           last = c;
         }
+      (pla = la), (plo = lo);
     }
   }
-  const sorted = Float64Array.from(keys).sort();
+  const sorted = keys.subarray(0, nk).sort();
   const cellList: number[] = [], start: number[] = [];
-  const edges = new Uint32Array(sorted.length);
-  sorted.forEach((k, i) => {
-    const c = Math.floor(k / 2 ** 24);
-    if (c !== cellList.at(-1)) (cellList.push(c), start.push(i));
-    edges[i] = k - c * 2 ** 24;
-  });
-  start.push(sorted.length);
+  const edges = new Uint32Array(nk);
+  let lastCell = -1;
+  for (let i = 0; i < nk; i++) {
+    const c = Math.floor(sorted[i]! / 2 ** 24);
+    if (c !== lastCell) (cellList.push(c), start.push(i), (lastCell = c));
+    edges[i] = sorted[i]! - c * 2 ** 24;
+  }
+  start.push(nk);
   return { lat0, lon0, w, h, cells: Uint32Array.from(cellList), start: Uint32Array.from(start), edges };
 }
 

@@ -29,6 +29,18 @@ function current() {
   return joined;
 }
 
+/** Penalidad de los barrios con ese margen (se arma una vez por grafo unido y margen). */
+function penaltyFor(z: NonNullable<typeof joined>, margin: number | null) {
+  if (!margin) return undefined;
+  let pen = z.pen.get(margin);
+  if (!pen) {
+    const t0 = performance.now();
+    z.pen.set(margin, (pen = zonePenalty(z.g, rings, margin)));
+    since('barrios', t0);
+  }
+  return pen;
+}
+
 /** El nodo más cercano a un punto, recorriendo todos (unos 10 ms con 350.000 en la PC; solo cuando no hay calle a 20 km). */
 function nearestNode(g: RouteGraph, lat: number, lon: number) {
   const k = Math.cos((lat * Math.PI) / 180);
@@ -62,6 +74,14 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
     const z = current();
     const r = z && spliceRoute(z.g, m.a, m.b, [m.tap.lat, m.tap.lon], m.margin ? z.pen.get(m.margin) : undefined);
     self.postMessage({ id: m.id, routes: r && r !== 'shared' ? [r] : [], error: r === 'shared' ? 'shared' : r ? null : 'noRoute' } satisfies WorkerOut);
+  } else if (m.type === 'warm') {
+    const z = current();
+    if (z) {
+      const t0 = performance.now();
+      void z.g.grid;
+      since('grilla', t0);
+      penaltyFor(z, m.margin);
+    }
   } else if (m.type === 'zones') {
     rings = m.rings;
     joined?.pen.clear();
@@ -81,10 +101,7 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
     }
     since('calle', t0);
     if (z && s && t) {
-      t0 = performance.now();
-      let pen = m.margin ? z.pen.get(m.margin) : undefined;
-      if (m.margin && !pen) z.pen.set(m.margin, (pen = zonePenalty(z.g, rings, m.margin)));
-      since('barrios', t0);
+      const pen = penaltyFor(z, m.margin);
       t0 = performance.now();
       // Primero por jerarquía de calles (search.ts, `hierarchy`); si así no llega, con todas.
       let opts: RouteOptions = { penalty: pen, hierarchy: true };

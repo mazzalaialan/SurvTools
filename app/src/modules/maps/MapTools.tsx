@@ -15,7 +15,7 @@ import type { Route } from '@/core/model/types';
 import { summarizePath, targetInfo, type PathSummary, type TargetInfo } from './measure';
 import { boxOf, type Box, type SearchResult } from './search';
 import { AVOID_MARGINS, DEFAULT_AVOID_MARGIN } from './routing/avoid';
-import { planCarRoute, spliceCarRoute, type WorkerOut } from './routing/client';
+import { planCarRoute, spliceCarRoute, warmCarRoutes, type WorkerOut } from './routing/client';
 import type { CarRoute } from './routing/search';
 import { useDriveGuide, type DriveFix } from './DriveGuide';
 
@@ -230,6 +230,13 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
       cancelled = true;
     };
   }, [carFromKey, target, tool, margin, reroute]);
+
+  // Al abrir «En auto» se preparan las zonas (leer, unir, barrios): así la primera ruta no espera eso. Otra vez cuando aparece la ubicación,
+  // para los barrios cercanos.
+  const hasFrom = !!from;
+  useEffect(() => {
+    if (tool === 'car') void warmCarRoutes(from, margin);
+  }, [tool, margin, hasFrom]);
 
   const dist = (m: number) => formatDistance(m, units, i18n.language);
   const alt = (m: number) => formatAltitude(Math.round(m), units, i18n.language);
