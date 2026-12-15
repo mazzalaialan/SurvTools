@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { create } from 'zustand';
 import type { VehicleKind, WorkoutKind } from '@/core/model/types';
 import { useSettings } from '@/core/settings/settings';
+import { carPickUrl } from '@/modules/maps/routing/pack';
 import { ACTIVITIES, GROUPS, kindsOf } from '@/modules/training/activities';
 import { Dialog } from '@/ui/Dialog';
 import { VEHICLES, isVehicle } from './drive';
@@ -39,6 +40,8 @@ export function StartRecordingDialog() {
   const update = useSettings((s) => s.update);
   const [choice, setChoice] = useState<RecordChoice>(() => validChoice(last));
   const [pack, setPack] = useState('');
+  // En vehículo: conducción libre o con ruta (al empezar abre el mapa con «En auto» para elegir el destino; se graba igual).
+  const [withRoute, setWithRoute] = useState(false);
   if (!open || status !== 'idle') return null;
   const vehicle = choice.startsWith('v:') ? (choice.slice(2) as VehicleKind) : null;
   const kind = choice && !vehicle ? (choice as WorkoutKind) : null;
@@ -54,6 +57,7 @@ export function StartRecordingDialog() {
     const name = vehicle ? t('drive.defaultName', stamp) : kind ? t(`training.kind.${kind}`) : t('tracks.rec.defaultName', stamp);
     const packKg = Number(pack.replace(',', '.'));
     await start(name, { ...(kind ? { kind, packKg: kind === 'trek' && packKg > 0 ? packKg : null } : {}), ...(vehicle ? { vehicle } : {}) });
+    if (vehicle && withRoute) return navigate(carPickUrl);
     // Desde la lista de Tracks se sigue en la pantalla en vivo; desde el mapa o un seguimiento se queda donde estaba.
     if (choice && pathname === '/orientation/tracks') navigate('/training/live');
   }
@@ -103,6 +107,19 @@ export function StartRecordingDialog() {
             </optgroup>
           </select>
         </div>
+        {vehicle && (
+          <div className="field" role="radiogroup" aria-label={t('recStart.routeLabel')}>
+            <span>{t('recStart.routeLabel')}</span>
+            <label className="check">
+              <input type="radio" name="rec-route" checked={!withRoute} onChange={() => setWithRoute(false)} />
+              {t('recStart.freeDrive')}
+            </label>
+            <label className="check">
+              <input type="radio" name="rec-route" checked={withRoute} onChange={() => setWithRoute(true)} data-testid="rec-with-route" />
+              {t('recStart.withRoute')}
+            </label>
+          </div>
+        )}
         {kind === 'trek' && (
           <div className="field">
             <label htmlFor="rec-start-pack">{t('training.pack')}</label>

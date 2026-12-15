@@ -815,6 +815,8 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     floating,
     /** Herramienta «En auto» con ese destino (desde «Ir en auto» de Cercanos). */
     carTo: (p: LatLon, name: string) => (directionTo(p, 'car'), setTargetName(name)),
+    /** Herramienta «En auto» sin destino, para elegirlo (al empezar a grabar en vehículo «con ruta»). */
+    openCar: () => setTool('car'),
     overlay,
     driveBar: drive?.bar ?? null,
     menu: menuNode,

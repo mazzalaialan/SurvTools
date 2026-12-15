@@ -771,3 +771,27 @@ test('línea de tiempo: en el mapa, deslizar o reproducir mueve la marca sobre e
   await page.getByTestId('timeline-open').click();
   await expect(bar).toBeVisible();
 });
+
+// Grabar en vehículo «con ruta» (pedido del dueño, 2026-12-15): empieza a grabar y abre el mapa con «En auto» para elegir el destino.
+test('grabar en auto con ruta abre el mapa con «En auto» y sigue grabando', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -34.6, longitude: -58.4, accuracy: 5 });
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+
+  await page.goto('/#/orientation/tracks');
+  await page.getByRole('button', { name: 'Grabar mi recorrido' }).click();
+  await page.locator('#rec-choice').selectOption('v:car');
+  await expect(page.getByLabel('Conducción libre')).toBeChecked();
+  await page.getByTestId('rec-with-route').check();
+  await page.getByTestId('rec-begin').click();
+  await page.getByTestId('rec-warn').getByRole('button', { name: 'Entendido' }).click();
+  await expect(page).toHaveURL(/orientation\/maps\?auto=elegir/);
+  await expect(page.getByTestId('tool-car')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('rec-bar')).toBeVisible();
+});

@@ -115,6 +115,11 @@ export function useHasRouteZone(): boolean {
   return Object.values(regions).some((z) => z !== 'missing');
 }
 
+/** `?auto=` con esto: el mapa abre «En auto» sin destino, para elegirlo. */
+export const CAR_PICK = 'elegir';
+/** El mapa con «En auto» esperando el destino. */
+export const carPickUrl = `/orientation/maps?auto=${CAR_PICK}`;
+
 /** El mapa con la herramienta «En auto» y ese destino (`?auto=lat,lon&nombre=…`). */
 export const carRouteUrl = (lat: number, lon: number, name: string) =>
   `/orientation/maps?auto=${lat.toFixed(6)},${lon.toFixed(6)}&nombre=${encodeURIComponent(name.trim().slice(0, 80))}`;

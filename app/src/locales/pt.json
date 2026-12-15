@@ -3197,7 +3197,7 @@
   "begin": "Começar",
   "hintPlain": "Grava a rota com seu mapa. Se quiser, você escolhe a atividade ao terminar.",
   "hintActivity": "Além da rota, fica como sessão de Treino, com suas calorias e seu ritmo ou velocidade.",
-  "hintVehicle": "É salvo somente como rota, com seu mapa: sem calorias, ritmo nem metas. Mostramos a velocidade atual, a máxima, as paradas e a direção."
+  "hintVehicle": "É salvo somente como rota, com seu mapa: sem calorias, ritmo nem metas. Mostramos a velocidade atual, a máxima, as paradas e a direção.", "routeLabel": "Com rota?", "freeDrive": "Condução livre", "withRoute": "Buscar uma rota: escolha o destino no mapa e veja-a enquanto grava"
  },
  "liveShare": {
   "title": "Compartilhar minha localização ao vivo",

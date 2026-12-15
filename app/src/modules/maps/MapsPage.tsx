@@ -1,3 +1,4 @@
+import { CAR_PICK } from './routing/pack';
 import { requestPersistence } from '@/core/storage/persist';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
@@ -393,6 +394,8 @@ export function MapsPage() {
   // El destino de «Ir en auto» (la ruta sale de tu ubicación cuando la haya); también si cambia con el mapa ya abierto.
   const autoParam = `${params.get('auto') ?? ''}|${params.get('nombre') ?? ''}`;
   useEffect(() => {
+    // ?auto=elegir: la herramienta abierta, esperando el destino (grabar en vehículo «con ruta»).
+    if (params.get('auto') === CAR_PICK) return tools.openCar();
     const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(params.get('auto') ?? '');
     if (!m) return;
     const p = { lat: Number(m[1]), lon: Number(m[2]) };
