@@ -179,6 +179,11 @@ export function FarmCalendarPage() {
           </label>
         )}
       </div>
+      {(!species || species.includes('abeja')) && !farmPlan.tasks.some((x) => x.species.includes('abeja') && x.regions?.includes(region)) && (
+        <p className="fauna-warning" data-status="sin-norma" data-testid="farm-no-bee-calendar">
+          {t('farm.calendar.noBeeCalendar')}
+        </p>
+      )}
       {tasks.length ? (
         <ul className="stack" data-testid="farm-tasks">
           {tasks.map((x, i) => (
@@ -202,11 +207,6 @@ export function FarmCalendarPage() {
         </ul>
       ) : (
         <p className="muted">{t('farm.calendar.none')}</p>
-      )}
-      {(!species || species.includes('abeja')) && !farmPlan.tasks.some((x) => x.species.includes('abeja') && x.regions?.includes(region)) && (
-        <p className="muted small" data-testid="farm-no-bee-calendar">
-          {t('farm.calendar.noBeeCalendar')}
-        </p>
       )}
       <p className="muted small">{t('farm.calendar.note', { date: farmPlan.date })}</p>
     </div>

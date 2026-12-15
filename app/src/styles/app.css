@@ -8336,6 +8336,13 @@ figure.fauna-map {
 .farm-total-l { font-size: var(--fs-sm, 0.8rem); color: var(--text-muted); margin-top: 2px; }
 .farm-varroa { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .farm-varroa-high { color: var(--danger); font-weight: 700; }
+.farm-pending { color: var(--text); font-weight: 600; }
+.farm-danger-gap { margin-top: var(--sp-5, 24px); }
+/* «Otro…» con un evento elegido: se marca como un chip apretado. */
+.farm-other-active { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); font-weight: 700; }
+/* Avisos del apiario: «atender» (varroa alta) en el color de peligro; «pendiente» (una tarea), en el de advertencia. */
+.fauna-warning[data-status='atender'] { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.fauna-warning[data-status='pendiente'] { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .farm-todo summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 
 /* Waypoint propio: alternativa a la ubicación del Inventario (cantero, corral). */

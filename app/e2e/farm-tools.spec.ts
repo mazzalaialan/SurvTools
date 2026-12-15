@@ -135,6 +135,12 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   await page.getByTestId('hive-bees').fill('300');
   await expect(page.getByTestId('hive-varroa')).toContainText('2 %');
   await expect(page.getByTestId('hive-varroa')).toHaveClass(/farm-varroa-high/);
+  // El borrador sobrevive a ir a «Qué hago ya» y volver.
+  await page.getByRole('link', { name: /Qué hago ya/ }).click();
+  await expect(page.getByTestId('farm-senasa')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('hive-mites')).toHaveValue('6');
+  await expect(page.getByTestId('hive-varroa')).toContainText('2 %');
   await page.setViewportSize({ width: 412, height: 915 });
   await page.screenshot({ path: 'test-results/farm-hive.png', fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -144,7 +150,18 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   await page.goto('/#/farm/herd');
   await expect(page.getByTestId('hive-alerts-short')).toContainText('2 %');
   await page.goBack();
-  await page.getByTestId('herd-event-treatment').click();
+  // El botón del aviso pasa al tratamiento, con el foco en el producto.
+  await page.getByTestId('hive-alert-do-high').click();
+  await expect(page.getByTestId('herd-event-treatment')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Producto y cómo (según el prospecto)')).toBeFocused();
+  await page.setViewportSize({ width: 412, height: 915 });
+  for (const theme of ['dark', 'light', 'red']) {
+    await page.evaluate((x) => (document.documentElement.dataset.theme = x), theme);
+    await page.waitForTimeout(600); // que terminen las transiciones de color
+    await page.screenshot({ path: `test-results/farm-hive-alert-${theme}.png`, fullPage: true });
+  }
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByLabel('Producto y cómo (según el prospecto)').fill('Tiras de otoño');
   await page.getByTestId('herd-add-event').click();
   await expect(page.getByTestId('hive-alerts')).toHaveCount(0);
@@ -166,7 +183,7 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   await page.goBack();
   // Cuaderno sanitario: planilla con la revisión (2 %) y el tratamiento.
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('hive-log').click()]);
-  expect(download.suggestedFilename()).toMatch(/^cuaderno-.*\.csv$/);
+  expect(download.suggestedFilename()).toMatch(/^registro-.*\.csv$/);
   const csv = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
   expect(csv).toContain('Fecha;Evento;Colmena');
   expect(csv).toMatch(/;Revisión;;;6;300;2;/);
