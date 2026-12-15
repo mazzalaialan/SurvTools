@@ -58,7 +58,7 @@ function getWorker(): Worker {
 /** Pone al día las zonas bajadas en el worker. */
 async function syncZones(w: Worker) {
   // Sin preguntar al servidor y una vez por sesión (bajar o borrar una zona la vuelve a mirar): en cada ruta tardaba 1,5 a 6 s al abrir la app.
-  // La lista se renueva en País y donde se ofrece «Ir en auto» (useHasRouteZone).
+  // La lista se renueva en País, donde se ofrece «Ir en auto» (useHasRouteZone) y sola cada 12 horas con Wi-Fi (updateRouteZones).
   if (!Object.keys(useRouteStore.getState().regions).length) await useRouteStore.getState().check(false);
   const ready = Object.entries(useRouteStore.getState().regions).filter(([, s]) => s !== 'missing').map(([f]) => f);
   for (const f of [...sent.keys()]) if (!ready.includes(f)) (w.postMessage({ type: 'drop', file: f } satisfies WorkerIn), sent.delete(f));

@@ -75,6 +75,23 @@ describe('rutas en auto por zona (descarga opcional)', () => {
     expect(useRouteStore.getState().regions['routes-AR-AMBA.bin']).toBe('missing');
   });
 
+  it('sola, como mucho cada 12 horas, vuelve a bajar las zonas guardadas que cambiaron', async () => {
+    const store = fakeCaches();
+    const asked = fakeNet({ 'https://srv.test/api/data/routes-AR.json': INDEX_AR, 'https://srv.test/api/data/routes-AR-AMBA.bin': GRAPH, 'https://srv.test/api/data/index.json': { files: {} } });
+    const { useRouteStore, updateRouteZones } = await import('./pack');
+    await useRouteStore.getState().download('routes-AR-AMBA.bin');
+    store.get(key('routes-AR-AMBA.bin'))!.headers.set('x-vikarg-date', '2026-09-01');
+    asked.length = 0;
+    expect(await updateRouteZones()).toBe(1);
+    expect(asked).toContain('https://srv.test/api/data/routes-AR-AMBA.bin');
+    expect(useRouteStore.getState().regions['routes-AR-AMBA.bin']).toBe('ready');
+    // Otra vez enseguida: no pregunta nada.
+    store.get(key('routes-AR-AMBA.bin'))!.headers.set('x-vikarg-date', '2026-09-01');
+    asked.length = 0;
+    expect(await updateRouteZones()).toBe(0);
+    expect(asked).toEqual([]);
+  });
+
   it('no baja nada que no sea un archivo de zona', async () => {
     fakeCaches();
     const asked = fakeNet({});

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import type { Country } from '@/core/settings/settings';
-import { downloadServerBinary, forgetDataFile, hasDataFile, hasServer, loadDataFile, readStoredBinary, storedBinaryDate, refreshDataFile } from '@/modules/emergency/dataFile';
+import { downloadServerBinary, forgetDataFile, hasDataFile, hasServer, loadDataFile, readStoredBinary, REFRESH_EVERY_MS, storedBinaryDate, refreshDataFile } from '@/modules/emergency/dataFile';
 import { isRouteGraph, parseRouteGraph, type RouteGraph } from './graph';
 
 /**
@@ -105,6 +105,26 @@ export const useRouteStore = create<RoutesState>((set, get) => ({
     }
   },
 }));
+
+const ROUTES_REFRESHED = 'vikarg.routes.refreshedAt';
+
+/**
+ * Renueva la lista de zonas y vuelve a bajar las zonas guardadas que cambiaron, como mucho cada 12 horas (pedido del dueño, 2026-12-15:
+ * antes solo a mano desde País). La llama `updateStored`, solo con Wi-Fi: una zona pesa hasta ~35 MB. Devuelve cuántas bajó.
+ */
+export async function updateRouteZones(): Promise<number> {
+  try {
+    if (Date.now() - Number(localStorage.getItem(ROUTES_REFRESHED) ?? 0) < REFRESH_EVERY_MS) return 0;
+    localStorage.setItem(ROUTES_REFRESHED, String(Date.now()));
+  } catch {
+    /* sin almacenamiento: se revisa igual */
+  }
+  const st = useRouteStore.getState();
+  await st.check();
+  const old = Object.entries(useRouteStore.getState().regions).filter(([, z]) => z === 'outdated').map(([f]) => f);
+  if (old.length) await st.downloadAll(old);
+  return old.length;
+}
 
 /** Hay alguna zona de «Rutas en auto» bajada (aunque haya una más nueva): se puede ofrecer «Ir en auto». Mira las zonas la primera vez. */
 export function useHasRouteZone(): boolean {

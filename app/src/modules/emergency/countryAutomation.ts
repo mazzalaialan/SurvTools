@@ -10,6 +10,7 @@ import type { PackPhotoDir } from '@/core/storage/packPhotos';
 import { downloadSector } from './countryDelete';
 import { sectorAt } from './sectors';
 import { hasDataFile, loadDataFile, refreshStored } from './dataFile';
+import { updateRouteZones } from '@/modules/maps/routing/pack';
 import { forgetWantedPhotos } from '@/modules/species/photos';
 import { createCountryDetector, type DetectedCountries } from './countryDetector';
 
@@ -118,7 +119,8 @@ export async function updateStored(countries: Country[]): Promise<number> {
   // Los paquetes pudieron cambiar: las fotos que piden se vuelven a calcular.
   if (n) forgetWantedPhotos();
   await downloadPhotosOf(mine).catch(() => 0);
-  return n;
+  // Las zonas de «Rutas en auto» guardadas (binarios aparte, con su propia lista y su propio plazo de 12 horas).
+  return n + (await updateRouteZones().catch(() => 0));
 }
 
 /** «Ahora no» al aviso de fotos nuevas: no se vuelve a preguntar por las mismas en esta sesión. */
