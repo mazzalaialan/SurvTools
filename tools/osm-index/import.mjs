@@ -59,7 +59,7 @@ function placeCats(t) {
   if (a === 'drinking_water' || a === 'water_point' || (t.man_made === 'water_tap' && t.drinking_water === 'yes') || t.natural === 'spring') cats.push('water');
   if (t.tourism === 'alpine_hut' || t.tourism === 'wilderness_hut' || (a === 'shelter' && /^(basic_hut|lean_to|rock_shelter|weather_shelter)$/.test(t.shelter_type ?? ''))) cats.push('shelter');
   if (a === 'atm' || (a === 'bank' && t.atm === 'yes')) cats.push('atm');
-  if (/^(weapons|hunting|fishing)$/.test(t.shop ?? '')) cats.push('hunting');
+  if (/^(weapons|hunting|fishing)$/.test(t.shop ?? '') || t.leisure === 'shooting_ground' || t.sport === 'shooting') cats.push('hunting');
   if (
     t.waterway === 'fuel' || (a === 'fuel' && (t.boat === 'yes' || t.marine === 'yes')) || t.leisure === 'marina' || t.leisure === 'slipway' ||
     a === 'boat_storage' || a === 'boat_rental' || /^(boat|boat_repair|ship_chandler)$/.test(t.shop ?? '') || t.craft === 'boatbuilder' ||

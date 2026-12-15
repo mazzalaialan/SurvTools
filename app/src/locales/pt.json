@@ -1120,7 +1120,7 @@
    "shelter": "Abrigo",
    "atm": "Caixa eletrônico",
    "nautical": "Náutica",
-   "hunting": "Armaria, caça e pesca",
+   "hunting": "Armaria, caça, pesca e tiro",
    "doctor": "Médico",
    "vet": "Veterinário",
    "insurance": "Plano de saúde",
@@ -1150,7 +1150,7 @@
    "shelter": "Abrigos",
    "atm": "Caixas eletrônicos",
    "nautical": "Náutica",
-   "hunting": "Caça e pesca"
+   "hunting": "Caça, pesca e tiro"
   },
   "nauticalTypesLabel": "Tipos de Náutica",
   "nauticalTypes": {

@@ -244,6 +244,8 @@ export function NearbyPage() {
 
   /** El tipo según la fuente: el de los datos oficiales y el de los servicios (bandera, red del cajero, clase de refugio). */
   const showDetail = (p: NearbyPlace) => !!p.detail && (p.source === 'official' || SERVICE_KINDS.has(p.kind));
+  // Sin nombre, el tipo si lo hay («Polígono de tiro», «Armería») dice más que la categoría entera.
+  const titleOf = (p: NearbyPlace) => p.name || (showDetail(p) ? p.detail! : t(`emergency.kind.${p.kind}`));
   /** Salud del CNES (Brasil): 24 h, atención SUS y código del establecimiento. */
   const cnesTags = (p: NearbyPlace) => (p.cnes ? [p.h24 && t('emergency.cnesH24'), p.sus && t('emergency.cnesSus'), t('emergency.cnesCode', { code: p.cnes })].filter(Boolean).join(' · ') : '');
   const fuelList = (p: NearbyPlace) => (p.fuels ?? []).map((f) => t(`emergency.fuels.${f}`)).join(', ');
@@ -251,7 +253,7 @@ export function NearbyPage() {
   async function handleSave(p: NearbyPlace) {
     await save({
       ...emptyContact(p.kind),
-      name: p.name || t(`emergency.kind.${p.kind}`),
+      name: titleOf(p),
       phone: p.phone,
       address: p.address,
       lat: p.lat,
@@ -372,7 +374,7 @@ export function NearbyPage() {
             <li key={p.key} className="contact-row">
               <KindIcon kind={p.kind} />
               <span className="list-main">
-                <span className="list-title">{p.name || t(`emergency.kind.${p.kind}`)}</span>
+                <span className="list-title">{titleOf(p)}</span>
                 <span className="list-sub">
                   {formatDistance(p.distance, i18n.language)} · {showDetail(p) ? p.detail : t(`emergency.kind.${p.kind}`)} ·{' '}
                   <span className={`source-badge source-${p.source}`}>{t(`emergency.source.${p.source}`)}</span>

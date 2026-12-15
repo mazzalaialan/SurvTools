@@ -108,7 +108,7 @@ export function osmKind(tags: Record<string, string>): ContactKind | null {
   if (['drinking_water', 'water_point'].includes(tags.amenity ?? '') || tags.man_made === 'water_tap' || tags.natural === 'spring') return 'water';
   if (tags.tourism === 'alpine_hut' || tags.tourism === 'wilderness_hut' || tags.amenity === 'shelter') return 'shelter';
   if (tags.amenity === 'atm' || tags.amenity === 'bank') return 'atm';
-  if (/^(weapons|hunting|fishing)$/.test(tags.shop ?? '')) return 'hunting';
+  if (/^(weapons|hunting|fishing)$/.test(tags.shop ?? '') || tags.leisure === 'shooting_ground' || tags.sport === 'shooting') return 'hunting';
   if (tags.amenity === 'hospital') return 'hospital';
   if (tags.amenity === 'clinic' || tags.amenity === 'doctors' || tags.emergency === 'ambulance_station') return 'medical';
   if (/defensa civil|protecci[oó]n civil/i.test(tags.name ?? '')) return 'civilDefense';
@@ -159,7 +159,7 @@ export const SERVICE_SELECTORS: Record<ServiceCategory, string[]> = {
   shelter: ['nwr["tourism"="alpine_hut"]', 'nwr["tourism"="wilderness_hut"]', `nwr["amenity"="shelter"]["shelter_type"~"^(${SHELTER_TYPES})$"]`],
   atm: ['nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]'],
   nautical: NAUTICAL_SELECTORS,
-  hunting: ['nwr["shop"="weapons"]', 'nwr["shop"="hunting"]', 'nwr["shop"="fishing"]'],
+  hunting: ['nwr["shop"="weapons"]', 'nwr["shop"="hunting"]', 'nwr["shop"="fishing"]', 'nwr["leisure"="shooting_ground"]', 'nwr["sport"="shooting"]'],
 };
 
 /** Tipo que se muestra de un servicio (como en los archivos sin conexión): bandera, red del cajero, clase de refugio o de agua. */
@@ -171,7 +171,7 @@ export function serviceDetail(kind: ContactKind, tags: Record<string, string>): 
   if (kind === 'shelter') return tags.tourism === 'alpine_hut' ? 'Refugio de montaña' : tags.tourism === 'wilderness_hut' ? 'Refugio no atendido' : 'Vivac o reparo';
   if (kind === 'atm') return tags.network ?? tags.brand ?? tags.operator ?? '';
   if (kind === 'nautical') return nauticalType(tags);
-  if (kind === 'hunting') return tags.shop === 'weapons' ? 'Armería' : tags.shop === 'fishing' ? 'Pesca' : 'Caza y pesca';
+  if (kind === 'hunting') return tags.leisure === 'shooting_ground' || tags.sport === 'shooting' ? 'Polígono de tiro' : tags.shop === 'weapons' ? 'Armería' : tags.shop === 'fishing' ? 'Pesca' : 'Caza y pesca';
   return tags.brand ?? tags.operator ?? '';
 }
 

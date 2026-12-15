@@ -11,7 +11,8 @@
  * - Salud: pharmacy (farmacias), aed (desfibriladores, DEA), vet (veterinarias).
  * - water (agua potable: bebederos, canillas, puntos de agua y vertientes),
  *   shelter (refugios de montaña, no atendidos y vivacs), atm (cajeros automáticos).
- * - hunting (caza y pesca): armerías (`shop=weapons`) y casas de caza y de pesca (`shop=hunting`, `shop=fishing`).
+ * - hunting (caza, pesca y tiro): armerías (`shop=weapons`), casas de caza y de pesca (`shop=hunting`, `shop=fishing`) y polígonos de tiro
+ *   (`leisure=shooting_ground`, `sport=shooting`).
  *
  * Fuentes: OpenStreetMap (ODbL), vía Overpass. Estaciones de servicio de
  * Argentina: la base es el listado oficial de la Secretaría de Energía (precios
@@ -207,8 +208,8 @@ export const CATEGORIES = {
     keep: (t) => t.man_made !== 'pier' || (!!t.name && t.access !== 'private' && t.access !== 'no'),
   },
   hunting: {
-    selectors: ['nwr["shop"="weapons"]', 'nwr["shop"="hunting"]', 'nwr["shop"="fishing"]'],
-    type: (t) => (t.shop === 'weapons' ? 'Armería' : t.shop === 'fishing' ? 'Pesca' : 'Caza y pesca'),
+    selectors: ['nwr["shop"="weapons"]', 'nwr["shop"="hunting"]', 'nwr["shop"="fishing"]', 'nwr["leisure"="shooting_ground"]', 'nwr["sport"="shooting"]'],
+    type: (t) => (t.leisure === 'shooting_ground' || t.sport === 'shooting' ? 'Polígono de tiro' : t.shop === 'weapons' ? 'Armería' : t.shop === 'fishing' ? 'Pesca' : 'Caza y pesca'),
   },
   atm: {
     selectors: ['nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]'],
