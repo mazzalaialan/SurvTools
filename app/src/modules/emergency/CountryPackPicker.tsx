@@ -94,9 +94,9 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
               <span className="country-continent-count">{t('country.continent.count', { count: continent.countries.length })}</span>
               {openContinents.has(continent.id) ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
             </button>
+            {/* En la misma barra, solo íconos y a la vista aunque el continente esté cerrado (pedido del dueño, 2026-12-15). */}
+            {manage && <ContinentActions id={continent.id} countries={continent.countries} />}
           </legend>
-          {/* A la vista aunque el continente esté cerrado (pedido del dueño, 2026-12-15). */}
-          {manage && <ContinentActions id={continent.id} countries={continent.countries} />}
           {openContinents.has(continent.id) && (
           <div className="country-pack" id={`country-continent-list-${continent.id}`} role="group" aria-label={`${t('country.label')} · ${t(`country.continent.${continent.id}`)}`}>
             {[...continent.countries]
@@ -300,45 +300,49 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
   }
 
   if (!getCountries.length && !getSectors.length && !delCountries.length && !delSectors.length) return null;
+  const getLabel = t('country.continent.downloadAllLabel', { continent, size: fmt(getBytes) });
+  const delLabel = t('country.continent.deleteAllLabel', { continent });
+  if (progress) {
+    const text = t('country.continent.progress', { n: progress.n, total: progress.total });
+    return (
+      <span className="country-continent-act" role="status" aria-label={text} title={text} data-testid={`country-continent-progress-${id}`}>
+        <Loader2 size={18} className="spin" aria-hidden />
+      </span>
+    );
+  }
   return (
-    <div className="country-continent-actions" data-testid={`country-continent-actions-${id}`}>
-      {progress ? (
-        <span className="hint" role="status">
-          <Loader2 size={16} className="spin" aria-hidden /> {t('country.continent.progress', { n: progress.n, total: progress.total })}
-        </span>
-      ) : (
-        <>
-          {(getCountries.length > 0 || getSectors.length > 0) && (
-            <button
-              type="button"
-              className="btn btn-small"
-              disabled={working}
-              data-testid={`country-continent-get-${id}`}
-              aria-label={t('country.continent.downloadAllLabel', { continent, size: fmt(getBytes) })}
-              onClick={() => void run([...getCountries.map((c) => () => download(c)), ...getSectors.map((s) => () => downloadSector(s))])}
-            >
-              <ArrowDownToLine size={16} aria-hidden /> {t('country.continent.downloadAll', { size: fmt(getBytes) })}
-            </button>
-          )}
-          {(delCountries.length > 0 || delSectors.length > 0) && (
-            <button
-              type="button"
-              className="btn btn-small btn-danger-outline"
-              disabled={working}
-              data-testid={`country-continent-del-${id}`}
-              aria-label={t('country.continent.deleteAllLabel', { continent })}
-              onClick={async () => {
-                const count = delCountries.length + (delSectors.length ? 1 : 0);
-                const size = delBytes ? ` (${fmt(delBytes)})` : '';
-                if (!(await confirmAction(t('country.continent.confirmDeleteAll', { count, continent, size, country: t(`country.${country}`) })))) return;
-                await run([...delCountries.map((c) => () => remove(c)), ...delSectors.map((s) => () => removeSector(s))]);
-              }}
-            >
-              <Trash2 size={16} aria-hidden /> {t('country.continent.deleteAll')}
-            </button>
-          )}
-        </>
+    <>
+      {(getCountries.length > 0 || getSectors.length > 0) && (
+        <button
+          type="button"
+          className="country-continent-act"
+          disabled={working}
+          data-testid={`country-continent-get-${id}`}
+          aria-label={getLabel}
+          title={t('country.continent.downloadAll', { size: fmt(getBytes) })}
+          onClick={() => void run([...getCountries.map((c) => () => download(c)), ...getSectors.map((s) => () => downloadSector(s))])}
+        >
+          <ArrowDownToLine size={18} aria-hidden />
+        </button>
       )}
-    </div>
+      {(delCountries.length > 0 || delSectors.length > 0) && (
+        <button
+          type="button"
+          className="country-continent-act country-continent-del"
+          disabled={working}
+          data-testid={`country-continent-del-${id}`}
+          aria-label={delLabel}
+          title={t('country.continent.deleteAll')}
+          onClick={async () => {
+            const count = delCountries.length + (delSectors.length ? 1 : 0);
+            const size = delBytes ? ` (${fmt(delBytes)})` : '';
+            if (!(await confirmAction(t('country.continent.confirmDeleteAll', { count, continent, size, country: t(`country.${country}`) })))) return;
+            await run([...delCountries.map((c) => () => remove(c)), ...delSectors.map((s) => () => removeSector(s))]);
+          }}
+        >
+          <Trash2 size={18} aria-hidden />
+        </button>
+      )}
+    </>
   );
 }

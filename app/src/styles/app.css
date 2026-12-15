@@ -9280,11 +9280,32 @@ li.small .muted {
   justify-content: space-between;
 }
 
-/* Bajar o borrar todos los países de un continente: una fila de botones arriba de la lista. */
-[data-area='country-picker'] .country-continent-actions {
+/* Bajar o eliminar todos los países de un continente: íconos solos en la barra del continente, al lado del desplegable. */
+[data-area='country-picker'] .country-continent > legend {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
+  width: 100%;
+}
+[data-area='country-picker'] .country-continent-toggle {
+  flex: 1;
+  min-width: 0;
+}
+[data-area='country-picker'] .country-continent-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+[data-area='country-picker'] .country-continent-act:active {
+  background: var(--border);
+}
+[data-area='country-picker'] .country-continent-del {
+  color: var(--danger);
 }

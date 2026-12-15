@@ -3951,7 +3951,7 @@
    "count": "{{count}} países",
    "downloadAll": "Baixar todos ({{size}})",
    "downloadAllLabel": "Baixar os dados offline de todos os países de {{continent}} ({{size}})",
-   "deleteAll": "Apagar todos",
+   "deleteAll": "Apagar",
    "deleteAllLabel": "Apagar os dados offline dos países de {{continent}}, menos o atual",
    "confirmDeleteAll": "Apagar os dados offline de {{count}} países de {{continent}}{{size}}? O país atual ({{country}}) fica, e os downloads opcionais não são tocados. Você pode baixá-los de novo quando quiser.",
    "progress": "Baixando {{n}} de {{total}}…",
