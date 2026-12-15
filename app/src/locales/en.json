@@ -3063,7 +3063,7 @@
     "general": "General",
     "language": "Language",
     "theme": "Theme",
-    "saverHint": "Pure black background: on OLED/AMOLED screens black pixels are off and the screen uses much less power (no change on LCD; lower the brightness there). Also: no animations, rain is checked every 60 min, GPS and sensors stop while the app isn't visible, and augmented reality starts with the camera off.",
+    "saverHint": "Pure black background: on OLED/AMOLED screens black pixels are off and the screen uses much less power (no change on LCD; lower the brightness there). Also: no animations, rain is checked every 60 min, GPS and sensors stop while the app isn't visible, and augmented reality starts with the camera off. In the Android app, while recording a track the GPS gives a position every 5 s (every 1 s in a vehicle), the chest strap uses low-power Bluetooth and stores the heart rate every 10 s, and phone-to-phone connections use Bluetooth LE only.",
     "redSchedule": "Automatic red night mode",
     "redScheduleOptions": { "off": "Off", "custom": "Schedule", "dusk": "At dusk" },
     "redFrom": "From",

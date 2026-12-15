@@ -18,6 +18,7 @@ import { trackStats, type TrackPoint } from './gpx';
 import { bridgeAlongTracks, isSignalJump, withBridge, type CandidateLine } from './bridge';
 import { driveSummary } from './drive';
 import { addLocked, clearLocked, newRecKey, prepareLocked, readLocked } from './lockedBuffer';
+import { SAVER_GPS_INTERVAL_MS, SAVER_HEART_EVERY_S } from '@/core/power/saver';
 import { addPoint, closeGap, dropOpenGap, finishedTrack, MAX_ACCURACY_M, openGap, SAVER_STEP_M, shouldAdd } from './record';
 import { useSettings } from '@/core/settings/settings';
 import { useTracks } from './store';
@@ -115,7 +116,7 @@ function watchBattery() {
     b.addEventListener('chargingchange', update);
   }).catch(() => undefined);
 }
-function lowPower(): boolean {
+export function lowPower(): boolean {
   return batteryLow || useSettings.getState().settings.theme === 'saver';
 }
 let lastSaved = 0;
@@ -178,10 +179,14 @@ function startWatch() {
   stopWatch();
   watchBattery();
   // La implementación es la del navegador (se corta con la pantalla apagada) o, en la app nativa, el servicio en primer plano.
-  void recordingLocation().start(onPosition, (code) => useRecorder.setState({ error: code }), {
-    title: i18n.t('recorder.bgTitle'),
-    message: i18n.t('recorder.bgMessage'),
-  });
+  // shortcut: el intervalo se elige al arrancar o seguir; si se cambia el tema o baja la batería en medio, rige desde la próxima pausa.
+  const minIntervalMs = lowPower() && !useRecorder.getState().track?.vehicle ? SAVER_GPS_INTERVAL_MS : 0;
+  void recordingLocation().start(
+    onPosition,
+    (code) => useRecorder.setState({ error: code }),
+    { title: i18n.t('recorder.bgTitle'), message: i18n.t('recorder.bgMessage') },
+    { minIntervalMs },
+  );
 }
 
 /** Deja de grabar y espera a que lo último pendiente (el registro nativo) llegue a la grabación. */
@@ -319,7 +324,7 @@ export const useRecorder = create<RecorderState>((set, get) => ({
   heart(bpm, atMs = Date.now()) {
     const s = get();
     if (s.status !== 'recording' || !s.track || s.track.vehicle) return;
-    const next = appendSample(s.track.heart, atMs / 1000, bpm);
+    const next = appendSample(s.track.heart, atMs / 1000, bpm, lowPower() ? SAVER_HEART_EVERY_S : undefined);
     if (next !== s.track.heart) set({ track: { ...s.track, heart: next } });
   },
 

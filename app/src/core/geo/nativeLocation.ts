@@ -103,7 +103,7 @@ function serial<T>(job: () => Promise<T>): Promise<T> {
 export const nativeLocation: RecordingLocationBackend = {
   background: true,
   supported: () => Capacitor.isNativePlatform(),
-  start: (onFix, onError, text) => serial(() => startNow(onFix, onError, text)),
+  start: (onFix, onError, text, opts) => serial(() => startNow(onFix, onError, text, opts?.minIntervalMs ?? 0)),
   stop: () => serial(stopNow),
   async flush() {
     if (sink) await drainOnce(sink).catch(() => undefined);
@@ -113,7 +113,7 @@ export const nativeLocation: RecordingLocationBackend = {
   },
 };
 
-async function startNow(onFix: (fix: Fix) => void, onError: (code: LocationErrorCode) => void, text: { title: string; message: string }): Promise<void> {
+async function startNow(onFix: (fix: Fix) => void, onError: (code: LocationErrorCode) => void, text: { title: string; message: string }, minIntervalMs: number): Promise<void> {
   sink = onFix;
   active = true;
   lastId = 0;
@@ -128,6 +128,8 @@ async function startNow(onFix: (fix: Fix) => void, onError: (code: LocationError
         requestPermissions: true,
         stale: false,
         distanceFilter: 0,
+        // Con ahorro, Android pide la posición cada tantos ms en vez de cada 1 s (no `distanceFilter`: parado dejaría de dar puntos).
+        minIntervalMs,
         // Solo Android: en iPhone la `url` del plugin es de las geovallas y no hace falta para que siga con la app cerrada.
         ...(Capacitor.getPlatform?.() === 'ios' ? {} : { url: NO_DELIVERY_URL }),
         locationLog: true,

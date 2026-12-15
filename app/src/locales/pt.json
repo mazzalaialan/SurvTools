@@ -4502,7 +4502,7 @@
   "general": "Geral",
   "language": "Idioma",
   "theme": "Tema",
-  "saverHint": "Fundo preto puro: em telas OLED/AMOLED os pixels pretos se apagam e a tela gasta bem menos (em LCD não muda; nesse caso convém diminuir o brilho). Além disso: sem animações, a chuva é verificada a cada 60 min, o GPS e os sensores são desligados quando o app não está visível e a realidade aumentada inicia com a câmera desligada.",
+  "saverHint": "Fundo preto puro: em telas OLED/AMOLED os pixels pretos se apagam e a tela gasta bem menos (em LCD não muda; nesse caso convém diminuir o brilho). Além disso: sem animações, a chuva é verificada a cada 60 min, o GPS e os sensores são desligados quando o app não está visível e a realidade aumentada inicia com a câmera desligada. No app de Android, ao gravar um percurso o GPS dá uma posição a cada 5 s (em veículo, a cada 1 s), a cinta peitoral usa Bluetooth de baixo consumo e guarda o pulso a cada 10 s, e a conexão de celular a celular usa só Bluetooth LE.",
   "redSchedule": "Vermelho noturno automático",
   "redScheduleOptions": {
    "off": "Desativado",

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Play, RefreshCw, Share2, Square, Trash2 } from 'lucide-react';
+import { useBatterySaver } from '@/core/power/saver';
 import { shareNative } from '@/ui/nativeFiles';
 import { nearbyProbe, type ProbeStatus, type SettingsTarget } from './nativeProbe';
 import { summarize, type ProbeSummary } from './summary';
@@ -19,6 +20,8 @@ export function ProbePage() {
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
   const [discoverAlways, setDiscoverAlways] = useState(true);
   const [lowPower, setLowPower] = useState(false);
+  // Con el tema de ahorro de batería, siempre bajo consumo (solo Bluetooth LE; pedido del dueño, 2026-12-15).
+  const saver = useBatterySaver();
   const [wakeLock, setWakeLock] = useState(false);
   const [summary, setSummary] = useState<ProbeSummary | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -71,7 +74,7 @@ export function ProbePage() {
       const r = await probe.requestAll();
       if (r.granted === false) throw new Error('Faltan permisos: sin «Dispositivos cercanos» y ubicación la prueba no puede andar.');
       localStorage.setItem(NAME_KEY, name.trim());
-      await probe.start({ name: name.trim(), discoverAlways, lowPower, wakeLock });
+      await probe.start({ name: name.trim(), discoverAlways, lowPower: lowPower || saver, wakeLock });
     });
 
   const analyze = () =>
@@ -142,8 +145,8 @@ export function ProbePage() {
           Buscar siempre (si no, busca 30 s cada 3 min cuando ya hay alguien conectado)
         </label>
         <label className="check">
-          <input type="checkbox" checked={lowPower} onChange={(e) => setLowPower(e.target.checked)} disabled={running} />
-          Bajo consumo (solo Bluetooth LE: gasta menos, alcanza menos)
+          <input type="checkbox" checked={lowPower || saver} onChange={(e) => setLowPower(e.target.checked)} disabled={running || saver} />
+          Bajo consumo (solo Bluetooth LE: gasta menos, alcanza menos){saver && ' — siempre, con el tema de ahorro de batería'}
         </label>
         <label className="check">
           <input type="checkbox" checked={wakeLock} onChange={(e) => setWakeLock(e.target.checked)} disabled={running} />

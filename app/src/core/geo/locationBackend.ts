@@ -32,8 +32,9 @@ export interface RecordingLocationBackend {
   /** ¿Sigue grabando con la pantalla apagada? Si no, la grabación marca un corte al apagarla (ver `recorder.ts`). */
   readonly background: boolean;
   supported(): boolean;
-  /** Empieza a entregar posiciones, en orden y sin repetir. */
-  start(onFix: (fix: Fix) => void, onError: (code: LocationErrorCode) => void, text: ForegroundText): Promise<void>;
+  /** Empieza a entregar posiciones, en orden y sin repetir. `minIntervalMs`: cada cuánto pedirle una posición al GPS (ahorro de batería;
+   * la del navegador no lo permite y lo ignora). */
+  start(onFix: (fix: Fix) => void, onError: (code: LocationErrorCode) => void, text: ForegroundText, opts?: { minIntervalMs?: number }): Promise<void>;
   /** Entrega lo que quedaba pendiente y deja de grabar. */
   stop(): Promise<void>;
   /** Entrega ahora lo que se grabó mientras la app no lo recibía (al volver a la app). */

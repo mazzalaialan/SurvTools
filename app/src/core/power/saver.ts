@@ -15,6 +15,13 @@ export function useBatterySaver(): boolean {
 /** Cada cuánto se revisa la lluvia con la app abierta. */
 export const RAIN_CHECK_MS = { normal: 15 * 60_000, saver: 60 * 60_000 } as const;
 
+/** GPS al grabar con ahorro (o con poca batería): una posición cada 5 s en vez de cada 1 s (el GPS es lo que más gasta). En vehículo
+ * no, que la guía de manejo necesita la posición al segundo. Solo en la app nativa: en el navegador no se puede elegir. */
+export const SAVER_GPS_INTERVAL_MS = 5000;
+
+/** Pulso de la banda de pecho con ahorro: una muestra guardada cada 10 s (sin ahorro, cada 5 s), y la conexión Bluetooth en bajo consumo. */
+export const SAVER_HEART_EVERY_S = 10;
+
 /** Redibujo máximo de brújula y realidad aumentada: con ahorro, la mitad. */
 export function sensorFrameMs(normalMs: number, saver: boolean): number {
   return saver ? normalMs * 2 : normalMs;

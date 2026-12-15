@@ -114,3 +114,21 @@ describe('al reabrir la app con una grabación abierta', () => {
     expect(useRecorder.getState().track?.recPaused).toBe(false);
   });
 });
+
+const { useSettings } = await import('@/core/settings/settings');
+describe('ahorro de batería al grabar', () => {
+  const intervalOf = () => (backend.start.mock.calls.at(-1) as unknown[] | undefined)?.[3];
+  it('con el tema de ahorro el GPS da una posición cada 5 s; sin ahorro, o en vehículo, al segundo', async () => {
+    const theme = useSettings.getState().settings.theme;
+    for (const [saver, vehicle, ms] of [[true, false, 5000], [false, false, 0], [true, true, 0]] as const) {
+      useSettings.setState((s) => ({ settings: { ...s.settings, theme: saver ? 'saver' : 'dark' } }));
+      useRecorder.setState({ status: 'idle', track: null, elapsedMs: 0, since: null });
+      backend.start.mockClear();
+      await useRecorder.getState().start('Prueba', vehicle ? { vehicle: 'car' } : undefined);
+      await vi.waitFor(() => expect(backend.start).toHaveBeenCalled());
+      expect(intervalOf()).toEqual({ minIntervalMs: ms });
+    }
+    useSettings.setState((s) => ({ settings: { ...s.settings, theme } }));
+    useRecorder.setState({ status: 'idle', track: null, elapsedMs: 0, since: null });
+  });
+});

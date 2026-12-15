@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { Capacitor } from '@capacitor/core';
 import { useSettings } from '@/core/settings/settings';
-import { useRecorder } from '@/modules/tracks/recorder';
+import { lowPower, useRecorder } from '@/modules/tracks/recorder';
 import { nativeHeart } from './nativeLog';
 import { BATTERY_LEVEL, BATTERY_SERVICE, HR_MEASUREMENT, HR_SERVICE, parseHeartRate, scanFor, usable } from './hr';
 
@@ -33,6 +33,8 @@ interface BandState {
 
 /** Sin pulso por más de esto, lo que se muestra ya es viejo. */
 export const STALE_MS = 10_000;
+/** `ConnectionPriority.CONNECTION_PRIORITY_LOW_POWER` del plugin (el plugin se carga recién al usar la banda). */
+const LOW_POWER = 2;
 const RETRY_MS = [3_000, 5_000, 10_000, 20_000, 30_000];
 
 export const bandSupported = (): boolean => Capacitor.isNativePlatform() || (typeof navigator !== 'undefined' && 'bluetooth' in navigator);
@@ -84,6 +86,8 @@ async function attach(id: string): Promise<void> {
   const c = await client();
   await c.connect(id, () => onLost(id), { timeout: 15_000 });
   await c.startNotifications(id, HR_SERVICE, HR_MEASUREMENT, onValue);
+  // Ahorro de batería (solo Android): la radio se despierta menos veces; el pulso llega igual, una vez por segundo.
+  if (lowPower() && Capacitor.getPlatform() === 'android') await c.requestConnectionPriority(id, LOW_POWER).catch(() => undefined);
   deviceId = id;
   retry = 0;
   useBand.setState({ status: 'connected', error: null });
@@ -206,7 +210,7 @@ useRecorder.subscribe((s, prev) => {
   if (s.status === 'recording' && s.track && !s.track.vehicle) {
     const band = useBand.getState();
     const id = savedBandId();
-    if (band.status === 'connected' && id) void nativeHeart.start(id);
+    if (band.status === 'connected' && id) void nativeHeart.start(id, lowPower());
     else if (band.status === 'off' && id && !autoTried.has(s.track.id)) {
       autoTried.add(s.track.id);
       void band.reconnect();
@@ -220,5 +224,5 @@ useBand.subscribe((b, prev) => {
   if (b.status !== 'connected' || prev.status === 'connected') return;
   const r = useRecorder.getState();
   const id = savedBandId();
-  if (r.status === 'recording' && r.track && !r.track.vehicle && id) void nativeHeart.start(id);
+  if (r.status === 'recording' && r.track && !r.track.vehicle && id) void nativeHeart.start(id, lowPower());
 });

@@ -36,8 +36,9 @@ public class HeartLogPlugin extends Plugin {
     private static final UUID HR_SERVICE = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb");
     private static final UUID HR_MEASUREMENT = UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb");
     private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
-    /** Una muestra cada 5 s, como la web (src/modules/training/heart/hr.ts). */
+    /** Una muestra cada 5 s, como la web (src/modules/training/heart/hr.ts); con ahorro de batería, cada 10 s (SAVER_HEART_EVERY_S). */
     private static final long EVERY_MS = 5000;
+    private static final long SAVER_EVERY_MS = 10000;
     /** Tope de muestras guardadas (5 s cada una: unas 14 horas). */
     private static final int MAX_SAMPLES = 10000;
 
@@ -47,17 +48,21 @@ public class HeartLogPlugin extends Plugin {
     private static String deviceId;
     private static boolean running;
     private static long lastAt;
+    /** Ahorro de batería: conexión de bajo consumo y menos muestras. */
+    private static boolean lowPower;
     private static final ArrayList<long[]> samples = new ArrayList<>();
 
     @SuppressLint("MissingPermission")
     @PluginMethod
     public void start(PluginCall call) {
         String id = call.getString("deviceId");
+        boolean saver = Boolean.TRUE.equals(call.getBoolean("lowPower", false));
         if (id == null || id.isEmpty()) {
             call.reject("Falta la banda");
             return;
         }
         synchronized (LOCK) {
+            lowPower = saver;
             if (running && id.equals(deviceId)) {
                 call.resolve();
                 return;
@@ -146,7 +151,7 @@ public class HeartLogPlugin extends Plugin {
         if (bpm < 0) return;
         long now = System.currentTimeMillis();
         synchronized (LOCK) {
-            if (!running || now - lastAt < EVERY_MS) return;
+            if (!running || now - lastAt < (lowPower ? SAVER_EVERY_MS : EVERY_MS)) return;
             lastAt = now;
             if (samples.size() >= MAX_SAMPLES) samples.remove(0);
             samples.add(new long[] { now, bpm });
@@ -158,6 +163,8 @@ public class HeartLogPlugin extends Plugin {
         @Override
         public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
+                // Con ahorro: la radio se despierta menos veces (el pulso llega igual, una vez por segundo).
+                if (lowPower) g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_LOW_POWER);
                 g.discoverServices();
             }
             // Desconectada: con autoConnect, Android la reconecta sola cuando vuelve.

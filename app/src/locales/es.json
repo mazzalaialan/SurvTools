@@ -3062,7 +3062,7 @@
     "general": "General",
     "language": "Idioma",
     "theme": "Tema",
-    "saverHint": "Fondo negro puro: en pantallas OLED/AMOLED los píxeles negros se apagan y la pantalla gasta mucho menos (en LCD no cambia; ahí conviene bajar el brillo). Además: sin animaciones, la lluvia se revisa cada 60 min, el GPS y los sensores se cortan cuando la app no se ve y la realidad aumentada arranca con la cámara apagada.",
+    "saverHint": "Fondo negro puro: en pantallas OLED/AMOLED los píxeles negros se apagan y la pantalla gasta mucho menos (en LCD no cambia; ahí conviene bajar el brillo). Además: sin animaciones, la lluvia se revisa cada 60 min, el GPS y los sensores se cortan cuando la app no se ve y la realidad aumentada arranca con la cámara apagada. En la app de Android, al grabar un recorrido el GPS da una posición cada 5 s (en vehículo, cada 1 s), la banda de pecho va con Bluetooth de bajo consumo y guarda el pulso cada 10 s, y la conexión de celular a celular usa solo Bluetooth LE.",
     "redSchedule": "Rojo nocturno automático",
     "redScheduleOptions": { "off": "Desactivado", "custom": "Horario", "dusk": "Al anochecer" },
     "redFrom": "Desde",
