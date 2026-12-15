@@ -770,6 +770,13 @@ export function MapView(props: Props) {
     // Los créditos arrancan plegados (botón "i"): abiertos tapan la escala y el botón de ubicación en el celular.
     // MapLibre los vuelve a abrir al cambiar de tamaño (pantalla completa): se pliegan de nuevo.
     const foldAttribution = () => container.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    // Se abren solos la primera vez que llegan créditos (antes del 'load', que con muchas teselas tarda): se pliegan en ese momento.
+    const foldFirst = () => {
+      if (!container.current?.querySelector('.maplibregl-compact')) return;
+      foldAttribution();
+      m.off('styledata', foldFirst);
+    };
+    m.on('styledata', foldFirst);
     m.once('load', foldAttribution);
     m.on('resize', foldAttribution);
     // Cartel de máxima de un radar de la ruta: se dibuja con su número la primera vez que hace falta.

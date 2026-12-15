@@ -54,15 +54,16 @@ export function ModuleGrid({ section, collapsible = false }: { section: Section;
                 )}
               </h2>
             )}
-            {!(collapsible && collapsed.includes(`${section}/${g}`)) && grid(list.filter((m) => (m.group ?? '') === g), `${section}/${g}`)}
+            {!(collapsible && collapsed.includes(`${section}/${g}`)) && grid(list.filter((m) => (m.group ?? '') === g), `${section}/${g}`, 'h3')}
           </section>
         ))}
       </>
     );
   }
-  return grid(list, `${section}/`);
+  return grid(list, `${section}/`, 'h2');
 
-  function grid(mods: typeof list, key: string) {
+  // El título de la tarjeta sigue al de arriba: h3 bajo el h2 de un grupo, h2 si va directo bajo el h1 de la página (lector de pantalla).
+  function grid(mods: typeof list, key: string, Title: 'h2' | 'h3') {
   return (
     <SortableGrid section={section} gridKey={key} ids={applyOrder(mods, orders[key]).map((m) => m.id)}>
       {(id) => {
@@ -81,7 +82,7 @@ export function ModuleGrid({ section, collapsible = false }: { section: Section;
             <div className="module-head">
               <Icon className="icon" size={24} aria-hidden />
               {/* Con variante por país si la hay (p. ej. «Caza por región» en Chile: `title_CL`). */}
-              <h3>{t(`modules.${m.id}.title`, { context: settings.country })}</h3>
+              <Title>{t(`modules.${m.id}.title`, { context: settings.country })}</Title>
             </div>
             <p>{t(`modules.${m.id}.desc`)}</p>
             {label && <span className="badge">{label}</span>}

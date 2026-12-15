@@ -48,7 +48,7 @@
   --stage-awake: #eaa23a;
   --on-accent: #1a1006;
   --ok: #6f9e4c; /* verde */
-  --info: #5f85ad; /* azul acero */
+  --info: #7a9ec4; /* azul acero; antes #5f85ad, 3,4:1 sobre --surface-2 (lluvia por hora): ahora 4,7:1 */
   --warn: #d0a03c;
   --danger: #e0664a; /* rojo óxido */
   /* Pendiente (inclinómetro y capa de avalanchas): 30–45° rojo puro, 45–55° naranja, más de 55° gris. */

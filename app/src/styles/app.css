@@ -52,7 +52,7 @@ a {
   justify-content: center;
   gap: var(--sp-2);
   min-height: 48px; /* usable con guantes */
-  padding: 0 20px;
+  padding: 6px 20px; /* si el texto ocupa dos líneas no queda pegado al borde (con 0 quedaban 3 px, Ajustes) */
   border: 1px solid var(--control-border);
   border-radius: var(--radius-ctl);
   background: var(--surface-2);
@@ -343,6 +343,12 @@ a {
   min-height: 48px;
   padding: var(--sp-2) 0;
   cursor: pointer;
+}
+
+/* El texto de ayuda de los campos («Buscar: …») con el color secundario del tema: el gris del navegador daba 3,3:1 en el oscuro. */
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 /* Controles del navegador (deslizantes, casillas, botones de opción y barras de avance) con el color del tema: sin esto salen del celeste del
@@ -643,7 +649,7 @@ input[type='range'] {
   margin-top: 1px;
 }
 
-.module-card h3 {
+.module-card :is(h2, h3) {
   min-width: 0; /* en la fila con el ícono, una palabra larga («Recomendaciones») se parte en vez de salirse de la tarjeta */
   font-size: var(--fs-md);
   line-height: 1.25;
@@ -2539,6 +2545,8 @@ a.module-card:active {
 .lvl[data-scale='4'] { color: var(--scale-4); }
 .lvl[data-scale='5'] { color: var(--scale-5); }
 .lvl[data-scale='6'] { color: var(--scale-6); }
+/* En el oscuro, el rojo de la escala da 3,8:1 sobre --surface-2 como texto; las muestras de color del mapa siguen con --scale-6. */
+:root[data-theme='dark'] .lvl[data-scale='6'] { color: #f2765b; }
 /* Solo lo que tiene color se destaca; la flecha del viento toma el color de su valor. */
 .lvl[data-scale] { font-weight: 600; }
 /* Contiene su texto oculto (.sr-only es absoluto): si no, dentro de la tira por hora se escapa del scroll y ensancha la página. */
@@ -2840,7 +2848,9 @@ a.module-card:active {
   --map-ctrl-filter: invert(0.9);
 }
 
+/* MapLibre la trae en 10 px: se lee mal en el celular y a pleno sol. */
 .maplibregl-ctrl-scale {
+  font-size: 12px !important;
   background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
   color: var(--text) !important;
   border-color: var(--text) !important;
@@ -5480,8 +5490,8 @@ a.module-card:active {
 /* Contactos y Mi ubicación comparten el estilo de los accesos rápidos de emergencia (pedido del dueño, 2026-12-13). */
 .module-grid[data-section] .module-card[data-mod='contacts'] .icon,
 .module-grid[data-section] .module-card[data-mod='myLocation'] .icon,
-.module-card[data-mod='contacts'] h3,
-.module-card[data-mod='myLocation'] h3 {
+.module-card[data-mod='contacts'] :is(h2, h3),
+.module-card[data-mod='myLocation'] :is(h2, h3) {
   color: var(--emergency);
 }
 
@@ -7909,6 +7919,10 @@ button.country-pack-del {
 .fauna-warning[data-status='prohibida'] {
   border-left-color: var(--danger);
   background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+/* Un enlace de texto sobre el fondo teñido: el color de acento daba 3,9:1 en el claro (Fuego); va con el del texto, subrayado. */
+.fauna-warning a:not(.btn) {
+  color: var(--text);
 }
 .fauna-warning[data-status='sin-norma'] {
   border-left-color: var(--text-muted);
