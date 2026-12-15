@@ -19,6 +19,7 @@ export const PRINT_COLORS: MapColors = {
   extreme: '#8a1c1c',
   country: '#555555',
   province: '#8a8a8a',
+  carRoute: '#6a35c8',
 };
 
 type Paint = Record<string, unknown>;

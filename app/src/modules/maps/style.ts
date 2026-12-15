@@ -26,6 +26,8 @@ export interface MapColors {
   /** Límites: países de un color y provincias de otro. */
   country: string;
   province: string;
+  /** La ruta en auto. */
+  carRoute: string;
 }
 
 export function themeColors(): MapColors {
@@ -48,6 +50,7 @@ export function themeColors(): MapColors {
     extreme: v('--slope-extreme'),
     country: v('--map-country'),
     province: v('--map-province'),
+    carRoute: v('--map-car-route'),
   };
 }
 

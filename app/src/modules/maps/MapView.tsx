@@ -651,13 +651,13 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     paint: { 'line-color': c.muted, 'line-width': 5, 'line-opacity': 0.85 },
   });
   map.addLayer({ id: 'car-casing', type: 'line', source: 'car-line', filter: isCarLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.bg, 'line-width': 8 } });
-  map.addLayer({ id: 'car-line', type: 'line', source: 'car-line', filter: isCarLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.accent, 'line-width': 5 } });
+  map.addLayer({ id: 'car-line', type: 'line', source: 'car-line', filter: isCarLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.carRoute, 'line-width': 6 } });
   map.addLayer({
     id: 'car-ends',
     type: 'circle',
     source: 'car-line',
     filter: ['==', ['geometry-type'], 'Point'],
-    paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'end'], 'from', c.bg, c.accent], 'circle-stroke-color': c.accent, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' },
+    paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'end'], 'from', c.bg, c.carRoute], 'circle-stroke-color': c.carRoute, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' },
   });
   // Radares y semáforos de la ruta: los mismos carteles que el aviso en pantalla (la máxima, car-max-N, se dibuja al pedirla el mapa).
   for (const [id, img] of Object.entries(markImages())) if (img) map[map.hasImage(id) ? 'updateImage' : 'addImage'](id, img, { pixelRatio: 2 });

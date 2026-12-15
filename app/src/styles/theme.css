@@ -60,6 +60,7 @@
   /* Límites en los mapas: países de un color y provincias de otro, para distinguirlos. */
   --map-country: #e070d0;
   --map-province: #7d8a99;
+  --map-car-route: #a77bf3; /* ruta en auto: violeta, distinto de autopistas (naranja), agua y tu posición (azul) */
   --focus: #e0a46f;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   /* Escala de valores (clima): hielo, frío, normal, atención, alto, extremo. */
@@ -108,6 +109,7 @@
   /* Límites en los mapas: países de un color y provincias de otro, para distinguirlos. */
   --map-country: #a02890;
   --map-province: #8a929c;
+  --map-car-route: #7440d0;
   --focus: #9b5629;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.12);
   --scale-1: #1b7aa3;
@@ -159,6 +161,7 @@
   /* Límites en los mapas: países de un color y provincias de otro, para distinguirlos. */
   --map-country: #c866c0;
   --map-province: #7a7a7a;
+  --map-car-route: #9d70e8;
   --focus: #cf8b52;
   --shadow: none;
   --scale-1: #7cb9d6;
@@ -208,6 +211,7 @@
   /* Límites en los mapas: países de un color y provincias de otro, para distinguirlos. */
   --map-country: #ff5a45;
   --map-province: #6e1a10;
+  --map-car-route: #ff3b24; /* el rojo nocturno no suma otros colores */
   --focus: #ff5a45;
   --shadow: none;
   /* En rojo nocturno la escala va por brillo: más intenso = más extremo. */
