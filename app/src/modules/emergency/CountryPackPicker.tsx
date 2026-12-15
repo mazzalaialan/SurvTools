@@ -7,7 +7,7 @@ import { formatBytes, fileBytes } from './countryDownload';
 import { CountryExtrasList, DeleteButton, useCountryExtras } from './CountryExtras';
 import { CountryPackMap } from './CountryPackMap';
 import { BR_SECTORS } from './sectors';
-import { useCountryPacks } from './useCountryPacks';
+import { storedBytes, useCountryPacks } from './useCountryPacks';
 
 /**
  * Selector de país compartido (docs/DISENO.md, «Selector de país»). Dos modos con el mismo diseño y el mismo orden (continentes y, dentro de cada
@@ -150,7 +150,8 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
                     ) : state === 'ready' ? (
                       <span className="country-pack-icon country-pack-ready" role="img" aria-label={t('country.pack.ready', { country: name })} title={t('country.pack.ready', { country: name })}>
                         <Check size={16} aria-hidden />
-                        {sizeText && <span className="country-pack-size">{sizeText}</span>}
+                        {/* Lo que ocupa, el mismo número que suma Ajustes → Almacenamiento (`storedBytes`). */}
+                        {!!pack?.total && <span className="country-pack-size" data-testid={`country-pack-stored-${c}`}>{formatBytes(storedBytes(pack), i18n.language)}</span>}
                       </span>
                     ) : state ? (
                       <button
