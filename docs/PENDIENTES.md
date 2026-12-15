@@ -61,7 +61,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
 23. **Apicultura en Granja:** colmenas, revisiones, cosecha de miel y enfermedades (sin analizar). «Granja: apicultura».
-24. **Rutas para auto sin internet:** plan en 5 etapas (prueba con AMBA, A* bidireccional, esquivar barrios populares a 200 m elegibles); etapas 1 a 4 hechas (generador, motor con A* bidireccional, paquete «Rutas en auto», herramienta «En auto» del mapa); al esquivar no cuentan las autopistas; sigue la 5 (Motorola y e2e). «Rutas en auto sin conexión: plan».
+24. **Rutas en auto:** etapas 1 a 5 hechas (e2e del guiado en `maps.spec.ts`; las autopistas no cuentan al esquivar barrios por decisión del dueño). Falta probar manejando de verdad en el Motorola (pantalla completa en dos pasos, «Ir al inicio, auto» en montaña) y medir memoria al unir varias provincias; Hurlingham → Mendoza tardó ~15 s en el Motorola (2026-12-15, medido por el dueño). «Rutas en auto: RELEVO hasta el 2026-12-14».
 
 ## Cómo mantener este archivo
 
