@@ -6,7 +6,7 @@ import type { FarmEvent, FarmHerd, FarmPen, FarmProduction, Id, IsoDay, Item, Lo
 import { isUnlocked, onSessionChange } from '@/core/security/session';
 import { systemCategoryId } from '@/modules/inventory/domain/categories';
 import { onLinkedLotsRemoved, useInventory } from '@/modules/inventory/store';
-import { addDays } from '@/modules/garden/logic';
+import { addDays, daysBetween } from '@/modules/garden/logic';
 
 /**
  * Granja: mis lotes de animales, con sus eventos (vacunas, nacimientos, bajas…) y su producción (huevos, leche, miel…), cifrados como
@@ -29,6 +29,28 @@ export const VARROA_LIMIT_PCT = 1;
 export function varroaPct(hive: FarmEvent['hive']): number | null {
   if (!hive?.bees || hive.bees <= 0 || hive.mites == null || hive.mites < 0) return null;
   return Math.round((hive.mites / hive.bees) * 1000) / 10;
+}
+
+export type HiveAlert = { kind: 'high'; pct: number; date: IsoDay } | { kind: 'monitor'; days: number | null } | { kind: 'postHarvest' };
+
+/**
+ * Avisos de un apiario, solo dentro de la app: el último conteo pasó del 1 % y no hubo tratamiento después; más de 30 días sin contar
+ * varroa (SENASA lo recomienda cada 30 días en la temporada; de junio a agosto no, que en invierno no se abren las colmenas); y de marzo a
+ * mayo sin tratamiento desde febrero («la cura de poscosecha nunca se omite», SENASA 2010; en Patagonia va en febrero y cuenta igual).
+ */
+export function hiveAlerts(h: FarmHerd, today: IsoDay): HiveAlert[] {
+  if (h.speciesId !== 'abeja' || h.count <= 0) return [];
+  const out: HiveAlert[] = [];
+  // Los eventos están ordenados del más nuevo al más viejo.
+  const last = h.events.find((e) => e.kind === 'inspection' && varroaPct(e.hive) !== null);
+  const treated = h.events.find((e) => e.kind === 'treatment');
+  const pct = last ? varroaPct(last.hive)! : null;
+  if (last && pct! > VARROA_LIMIT_PCT && !(treated && treated.date >= last.date)) out.push({ kind: 'high', pct: pct!, date: last.date });
+  const month = Number(today.slice(5, 7));
+  const days = daysBetween(last?.date ?? h.startedOn, today);
+  if ((month < 6 || month > 8) && days > 30) out.push({ kind: 'monitor', days: last ? days : null });
+  if (month >= 3 && month <= 5 && !(treated && treated.date >= `${today.slice(0, 4)}-02-01`)) out.push({ kind: 'postHarvest' });
+  return out;
 }
 
 /** Eventos que suman o restan animales al lote. */

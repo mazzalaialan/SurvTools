@@ -16,7 +16,7 @@ import { parseNum } from '@/ui/numbers';
 import { Segmented } from '@/ui/Segmented';
 import { UndoToastHost, useUndoToast } from '@/ui/UndoToast';
 import { PenAlerts, SPECIES, speciesName, useLoadHerds } from './FarmToolsPages';
-import { PRODUCT_UNIT, SPECIES_PRODUCTS, VARROA_LIMIT_PCT, newHerd, newPen, recentProduction, useHerds, varroaPct } from './herd';
+import { PRODUCT_UNIT, SPECIES_PRODUCTS, VARROA_LIMIT_PCT, hiveAlerts, newHerd, newPen, recentProduction, useHerds, varroaPct } from './herd';
 
 /**
  * «Mis animales» (rediseño del 2026-11-28, propuesta del agente de UX): resumen arriba, altas en diálogos como los canteros, cada corral
@@ -69,6 +69,7 @@ function HerdList({ list }: { list: FarmHerd[] }) {
                   <span className="farm-herd-name">{h.name}</span>
                   {sub && <span className="list-sub">{sub}</span>}
                   <WeekChips week={recentProduction(h, today)} />
+                  <HiveAlerts herd={h} compact />
                 </span>
                 <span className="farm-total" role="img" aria-label={t(countKey(h.speciesId), { count: h.count })}>
                   <span className="farm-total-n">{h.count}</span>
@@ -461,6 +462,7 @@ export function FarmHerdPage() {
         </span>
       </div>
       {pen && <PenAlerts penId={pen.id} />}
+      <HiveAlerts herd={h} />
 
       {products.length > 0 && (
         <section className="card stack" data-testid="herd-production">
@@ -725,5 +727,27 @@ function HiveLine({ hive }: { hive: NonNullable<FarmEvent['hive']> }) {
       {pct !== null && parts.length ? ' · ' : ''}
       {parts.join(' · ')}
     </span>
+  );
+}
+
+/** Avisos del apiario (varroa alta, conteo atrasado, cura de poscosecha), solo dentro de la app; informativos. */
+function HiveAlerts({ herd, compact }: { herd: FarmHerd; compact?: boolean }) {
+  const { t, i18n } = useTranslation();
+  const alerts = hiveAlerts(herd, todayIso());
+  if (!alerts.length) return null;
+  const text = (a: (typeof alerts)[number]) =>
+    a.kind === 'high' ? t('farm.hive.alertHigh', { pct: a.pct.toLocaleString(i18n.language), limit: VARROA_LIMIT_PCT }) : a.kind === 'monitor' ? (a.days === null ? t('farm.hive.alertNeverCounted') : t('farm.hive.alertMonitor', { count: a.days })) : t('farm.hive.alertPostHarvest');
+  if (compact) return <span className="list-sub farm-varroa-high" data-testid="hive-alerts-short">{alerts.map(text).join(' · ')}</span>;
+  return (
+    <div className="stack" data-testid="hive-alerts">
+      {alerts.map((a) => (
+        <div key={a.kind} className="fauna-warning" data-status={a.kind === 'monitor' ? undefined : 'prohibida'} data-kind={a.kind}>
+          <strong>{text(a)}</strong>
+          <span className="muted small">
+            {t(a.kind === 'high' ? 'farm.hive.alertHighDo' : a.kind === 'monitor' ? 'farm.hive.alertMonitorDo' : 'farm.hive.alertPostHarvestDo')} · {t('farm.alerts.informative')}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }

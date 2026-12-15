@@ -133,9 +133,15 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   await page.screenshot({ path: 'test-results/farm-hive.png', fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByTestId('herd-add-event').click();
+  // Aviso del apiario: el conteo pasó del 1 % y todavía no hay tratamiento (también en la lista); con el tratamiento se va.
+  await expect(page.getByTestId('hive-alerts').locator('[data-kind="high"]')).toContainText('2 %');
+  await page.goto('/#/farm/herd');
+  await expect(page.getByTestId('hive-alerts-short')).toContainText('2 %');
+  await page.goBack();
   await page.getByTestId('herd-event-treatment').click();
   await page.getByLabel('Producto y cómo (según el prospecto)').fill('Tiras de otoño');
   await page.getByTestId('herd-add-event').click();
+  await expect(page.getByTestId('hive-alerts')).toHaveCount(0);
   // Colmena nueva (núcleo) suma al apiario.
   await page.getByTestId('herd-event-birth').click();
   await page.getByTestId('herd-event-count').fill('2');
