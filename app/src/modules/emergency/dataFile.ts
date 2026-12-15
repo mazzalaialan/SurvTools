@@ -157,7 +157,16 @@ export async function refreshDataFile(file: string): Promise<boolean> {
   const cache = await caches.open(DATA_CACHE);
   const stored = await cache.match(keyUrl(file));
   const data = stored && (await stored.json().catch(() => null));
-  return data ? refresh(file, data, cache) : false;
+  if (!data) return false;
+  // La fecha es solo el día: una lista regenerada el mismo día (la de AMBA sola y la de 25 zonas, ambas del 2026-12-14) no se veía
+  // como más nueva. Como son listas chicas, se baja la del servidor y se cambia si es del mismo día o posterior y dice otra cosa.
+  const server = serverBase();
+  const fresh = server ? await fetchJson(`${server}/api/data/${file}`) : null;
+  if (fresh && dateOf(fresh) >= dateOf(data) && JSON.stringify(fresh) !== JSON.stringify(data)) {
+    await cache.put(keyUrl(file), new Response(JSON.stringify(fresh), { headers: { 'content-type': 'application/json' } }));
+    return true;
+  }
+  return refresh(file, data, cache);
 }
 
 const REFRESHED = 'vikarg.data.refreshedAt';
