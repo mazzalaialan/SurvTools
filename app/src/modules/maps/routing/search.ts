@@ -316,12 +316,15 @@ export function camsAlong(g: RouteGraph, line: [number, number][]): CarRoute['ca
   return pointsAlong(g.camLat, g.camLon, line, CAM_NEAR_M).map(({ i, at }) => ({ at, speed: g.camSpeed[i]!, lat: g.camLat[i]! / 1e6, lon: g.camLon[i]! / 1e6 }));
 }
 
-/** Semáforos sobre la línea (metros desde la partida). Más cerca que los radares: los de la calle que cruza quedan en la esquina igual. */
+/**
+ * Semáforos sobre la línea (metros desde la partida). El paquete guarda todos los puntos de cada calle, así que un semáforo de la calle
+ * de la ruta cae sobre la línea; con 12 m entraban los de la otra mano, las colectoras y la calle que cruza (9 de Julio, 2026-12-14).
+ */
 export function lightsAlong(g: RouteGraph, line: [number, number][]): CarRoute['lights'] {
   return pointsAlong(g.lightLat, g.lightLon, line, LIGHT_NEAR_M).map(({ i, at }) => ({ at, lat: g.lightLat[i]! / 1e6, lon: g.lightLon[i]! / 1e6 }));
 }
 
-const LIGHT_NEAR_M = 12;
+const LIGHT_NEAR_M = 1;
 
 /** Puntos (millonésimas de grado) a menos de `nearM` de la línea, en orden; dos casi en el mismo lugar (uno por mano, o cargados dos veces) van una vez. */
 function pointsAlong(lat: Int32Array, lon: Int32Array, line: [number, number][], nearM: number): { i: number; at: number }[] {

@@ -197,7 +197,7 @@ describe('viajes entre zonas', () => {
   // Zona oeste (0→1) y zona este (1→2) comparten el cruce 1; la red del país repite 0→1 y llega a 3, fuera de las dos.
   const P: [number, number][] = [[-34.6, -58.42], [-34.6, -58.41], [-34.6, -58.4], [-34.6, -58.39]];
   const west = parseRouteGraph(encode([P[0]!, P[1]!], [{ a: 0, b: 1, speed: 30, name: 'Oeste' }], [], { cams: [] }));
-  // Semáforos en el este: uno sobre la calle (dos veces, uno por mano) y otro a 50 m, en una paralela (no va).
+  // Semáforos en el este: uno sobre la calle y dos que no van: a 6 m (la otra mano o la calle que cruza) y a 50 m, en una paralela.
   const east = parseRouteGraph(encode([P[1]!, P[2]!], [{ a: 0, b: 1, speed: 30, name: 'Este' }], [], { cams: [[-34.6, -58.405, 60]], lights: [[-34.6, -58.403], [-34.60005, -58.403], [-34.6005, -58.402]] }));
   const red = parseRouteGraph(encode([P[0]!, P[1]!, P[2]!, P[3]!], [{ a: 0, b: 1, speed: 80, name: 'Ruta 7' }, { a: 1, b: 2, speed: 80, name: 'Ruta 7' }, { a: 2, b: 3, speed: 80, name: 'Ruta 7' }], [], { cams: [] }));
 
