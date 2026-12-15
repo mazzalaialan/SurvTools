@@ -355,6 +355,9 @@ export function FarmPenPage() {
       >
         <Trash2 size={18} aria-hidden /> {t('farm.pen.delete')}
       </button>
+      <Link className="btn btn-block" to="/farm/herd" data-testid="pen-back">
+        {t('farm.herd.backToList')}
+      </Link>
       {editing && (
         <PenDialog
           pen={pen}

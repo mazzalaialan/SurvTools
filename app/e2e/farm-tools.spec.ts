@@ -175,4 +175,6 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   await page.getByTestId('herd-back').click();
   await expect(page).toHaveURL(/#\/farm\/pen\//);
   await expect(page.getByTestId('farm-pen')).toContainText('Colmenar del fondo');
+  await page.getByTestId('pen-back').click();
+  await expect(page).toHaveURL(/#\/farm\/herd$/);
 });
