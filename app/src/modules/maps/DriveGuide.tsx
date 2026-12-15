@@ -158,7 +158,7 @@ export function useDriveGuide(route: CarRoute | null, fix: DriveFix | null, on: 
   const kmh = state?.speed != null ? Math.round(state.speed * 3.6) : null;
   const cam = radarOn ? route.cams.find((c) => c.at > along - 10 && c.at - along <= CAM_AHEAD_M) : undefined;
   const left = Math.max(0, cum.at(-1)! - along);
-  const light = !lightsOn ? undefined : route.lights?.find((at) => at > along - 5 && at - along <= LIGHT_AHEAD_M);
+  const light = !lightsOn ? undefined : route.lights?.find((l) => l.at > along - 5 && l.at - along <= LIGHT_AHEAD_M)?.at;
   // El radar se resalta los primeros segundos después del aviso (como la maniobra).
   const camFlash = !!cam && Date.now() - camAt < FLASH_MS;
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);

@@ -64,6 +64,8 @@ const ON_FOOT_M = 150;
 export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opts: ToolOptions = {}) {
   const { t, i18n } = useTranslation();
   const units = useSettings((s) => s.settings.units);
+  const carRadar = useSettings((s) => s.settings.carRadar);
+  const carLights = useSettings((s) => s.settings.carLights);
   const [tool, setToolState] = useState<MapTool | null>(null);
   const [points, setPoints] = useState<LatLon[]>([]);
   const [summary, setSummary] = useState<PathSummary | null>(null);
@@ -223,9 +225,12 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
             to: target ? ([target.lon, target.lat] as [number, number]) : null,
             routes: (car?.routes ?? []).map((r) => r.points.map(([la, lo]) => [lo, la] as [number, number])),
             active,
+            // Radares y semáforos de la ruta elegida, con los mismos interruptores que el aviso en pantalla.
+            cams: carRadar ? (car?.routes[active]?.cams ?? []) : [],
+            lights: carLights ? (car?.routes[active]?.lights ?? []) : [],
           }
         : null,
-    [tool, fromKey, target, car, active],
+    [tool, fromKey, target, car, active, carRadar, carLights],
   );
   const duration = (sec: number) => {
     const m = Math.max(1, Math.round(sec / 60));

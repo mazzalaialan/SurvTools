@@ -213,7 +213,8 @@ describe('viajes entre zonas', () => {
     expect(r.cams).toHaveLength(1);
     expect(g.lightLat.length).toBe(3);
     expect(r.lights).toHaveLength(1);
-    expect(r.lights[0]).toBeCloseTo(1558, -1); // 0,017° de longitud a 34,6° S
+    expect(r.lights[0]!.at).toBeCloseTo(1558, -1);
+    expect(r.lights[0]!.lon).toBeCloseTo(-58.403, 5); // 0,017° de longitud a 34,6° S
   });
 
   it('la misma calle de borde en dos zonas entra una vez', () => {

@@ -1176,6 +1176,8 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await expect(page.getByTestId('car-result')).toContainText(/2,\d km/, { timeout: 15_000 });
   await expect(page.getByTestId('car-to').locator('.chosen-pick')).toBeVisible();
   await page.getByTestId('car-panel').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-car-panel.png` });
+  // Radar y semáforo también marcados en el mapa, sobre la ruta.
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-car-marks', /^[1-9]\d*,[1-9]\d*$/);
   await page.getByTestId('car-drive').click();
 
   const go = async (lat: number, lon: number) => {
@@ -1200,10 +1202,12 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await expect(lanes.nth(1)).toHaveAttribute('data-good', 'false');
   // El semáforo, a unos 190 m, también se ve.
   await expect(page.getByTestId('drive-light')).toHaveAttribute('aria-label', /Semáforo a 1\d\d m/);
+  await page.screenshot({ path: '/tmp/claude-1000/s/895561751332/scratchpad/drive-map.png' });
   // Los semáforos se apagan aparte de los radares (queda guardado).
   await page.getByTestId('drive-lights').click();
   await expect(page.getByTestId('drive-lights')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('drive-light')).toHaveCount(0);
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-car-marks', /^[1-9]\d*,0$/);
   await expect(page.getByTestId('drive-radar')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.fs-overlay').screenshot({ path: 'e2e-results/screens/drive-lanes.png' });
   await go(lat0, -58.3668);
@@ -1220,6 +1224,7 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await page.getByTestId('drive-radar').click();
   await expect(page.getByTestId('drive-radar')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('drive-cam')).toHaveCount(0);
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-car-marks', '0,0');
 
   // Tres lecturas a 100 m de la ruta: recalcula desde ahí.
   for (const lat of [-34.6015, -34.6012, -34.6009]) await go(lat, -58.3655);

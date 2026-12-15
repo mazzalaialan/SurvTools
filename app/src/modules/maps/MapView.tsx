@@ -88,7 +88,7 @@ interface Props {
   /** Línea desde el origen hasta el punto marcado, en [lon, lat]. */
   target?: { from: [number, number]; to: [number, number] | null } | null;
   /** Cómo llegar en auto: los dos extremos y las rutas calculadas, en [lon, lat]; `active` es la elegida (las otras van en gris). */
-  car?: { from: [number, number] | null; to: [number, number] | null; routes: [number, number][][]; active: number } | null;
+  car?: { from: [number, number] | null; to: [number, number] | null; routes: [number, number][][]; active: number; cams?: { lat: number; lon: number; speed: number }[]; lights?: { lat: number; lon: number }[] } | null;
   /** Se tocó una ruta en auto alternativa (su índice en `car.routes`). */
   onCarPick?: (i: number) => void;
   onMapClick?: (p: { lat: number; lon: number }) => void;
@@ -250,6 +250,13 @@ function data(p: Props) {
         ...(['from', 'to'] as const).flatMap((end) => (p.car?.[end] ? [{ type: 'Feature', properties: { end }, geometry: { type: 'Point', coordinates: p.car[end] } }] : [])),
       ],
     } as FeatureCollection,
+    'car-marks': {
+      type: 'FeatureCollection',
+      features: [
+        ...(p.car?.lights ?? []).map((l) => ({ type: 'Feature', properties: { k: 'car-light', max: '' }, geometry: { type: 'Point', coordinates: [l.lon, l.lat] } })),
+        ...(p.car?.cams ?? []).map((c) => ({ type: 'Feature', properties: { k: c.speed ? 'car-max' : 'car-cam', max: c.speed ? String(c.speed) : '' }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } })),
+      ],
+    } as FeatureCollection,
   };
 }
 
@@ -360,6 +367,57 @@ function carImage(fill: string, stroke: string): ImageData | null {
   g.globalAlpha = 0.6;
   g.fillRect(12, h - 24, w - 24, 9);
   return g.getImageData(0, 0, w, h);
+}
+/** Carteles de la ruta en auto, como en el recuadro (LaneArrows: CamSign y LightSign): máxima (círculo blanco con borde rojo; el número va
+ * como texto), radar sin máxima (con una cámara) y semáforo. 22 px en pantalla; colores fijos, como las señales de verdad. */
+function markImages(): Record<string, ImageData | null> {
+  const make = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const g = cv.getContext('2d');
+    if (!g) return null;
+    draw(g);
+    return g.getImageData(0, 0, w, h);
+  };
+  const plate = (g: CanvasRenderingContext2D) => {
+    g.fillStyle = '#fff';
+    g.strokeStyle = '#d32f2f';
+    g.lineWidth = 7;
+    g.beginPath();
+    g.arc(22, 22, 18, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  };
+  return {
+    'car-max': make(44, 44, plate),
+    'car-cam': make(44, 44, (g) => {
+      plate(g);
+      g.fillStyle = '#111';
+      g.beginPath();
+      g.roundRect(12, 16, 16, 12, 2);
+      g.moveTo(28, 20);
+      g.lineTo(33, 17);
+      g.lineTo(33, 27);
+      g.lineTo(28, 24);
+      g.fill();
+    }),
+    'car-light': make(26, 50, (g) => {
+      g.fillStyle = '#111';
+      g.strokeStyle = '#fff';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.roundRect(2, 2, 22, 46, 7);
+      g.fill();
+      g.stroke();
+      ['#e53935', '#fdd835', '#43a047'].forEach((col, i) => {
+        g.fillStyle = col;
+        g.beginPath();
+        g.arc(13, 11 + i * 14, 5, 0, Math.PI * 2);
+        g.fill();
+      });
+    }),
+  };
 }
 const driving = (p: Props) => !!(p.drive && p.follow);
 export const PHARMACY_LAYERS = ['pharmacy-points', 'pharmacy-cross', 'pharmacy-names'];
@@ -590,6 +648,25 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     source: 'car-line',
     filter: ['==', ['geometry-type'], 'Point'],
     paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'end'], 'from', c.bg, c.accent], 'circle-stroke-color': c.accent, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' },
+  });
+  // Radares y semáforos de la ruta: los mismos carteles que el aviso en pantalla (la máxima va escrita en el cartel, con su número).
+  for (const [id, img] of Object.entries(markImages())) if (img) map[map.hasImage(id) ? 'updateImage' : 'addImage'](id, img, { pixelRatio: 2 });
+  map.addLayer({
+    id: 'car-marks',
+    type: 'symbol',
+    source: 'car-marks',
+    minzoom: 13,
+    layout: {
+      'icon-image': ['get', 'k'],
+      'icon-allow-overlap': true,
+      'icon-pitch-alignment': 'viewport',
+      'text-field': ['get', 'max'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': 12,
+      'text-allow-overlap': true,
+      'text-pitch-alignment': 'viewport',
+    },
+    paint: { 'text-color': '#111' },
   });
   // Lo elegido en el buscador: anillo y nombre, en el color de acento.
   map.addLayer({
@@ -836,6 +913,7 @@ export function MapView(props: Props) {
     container.current?.setAttribute('data-measure', String(props.measure?.length ?? 0));
     container.current?.setAttribute('data-car', String(props.car?.routes[props.car.active]?.length ?? 0));
     container.current?.setAttribute('data-car-routes', String(props.car?.routes.length ?? 0));
+    container.current?.setAttribute('data-car-marks', `${props.car?.cams?.length ?? 0},${props.car?.lights?.length ?? 0}`);
     container.current?.setAttribute('data-found', props.found ? props.found.name : '');
     // Rectas de corte y recorridos guardados a la vista (para las pruebas).
     container.current?.setAttribute('data-gap-lines', String(props.gapLines?.length ?? 0));

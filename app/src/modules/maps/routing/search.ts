@@ -25,10 +25,10 @@ export interface CarRoute {
   edges: number[];
   /** Un tramo por arista, para el guiado (guide.ts): dónde empieza (m desde la partida), calle, máxima (0 sin dato) y giro al entrar. */
   legs: Leg[];
-  /** Radares sobre la ruta: a cuántos metros de la partida y su máxima (0 sin dato). */
-  cams: { at: number; speed: number }[];
-  /** Semáforos sobre la ruta: metros desde la partida. */
-  lights: number[];
+  /** Radares sobre la ruta: a cuántos metros de la partida, su máxima (0 sin dato) y dónde está (para el mapa). */
+  cams: { at: number; speed: number; lat: number; lon: number }[];
+  /** Semáforos sobre la ruta: metros desde la partida y dónde está. */
+  lights: { at: number; lat: number; lon: number }[];
 }
 
 export interface Leg {
@@ -312,13 +312,13 @@ function bearingOf(a: [number, number], b: [number, number]): number {
 const CAM_NEAR_M = 20;
 
 /** Radares a menos de CAM_NEAR_M de la línea, con los metros desde la partida, en orden. */
-export function camsAlong(g: RouteGraph, line: [number, number][]): { at: number; speed: number }[] {
-  return pointsAlong(g.camLat, g.camLon, line, CAM_NEAR_M).map(({ i, at }) => ({ at, speed: g.camSpeed[i]! }));
+export function camsAlong(g: RouteGraph, line: [number, number][]): CarRoute['cams'] {
+  return pointsAlong(g.camLat, g.camLon, line, CAM_NEAR_M).map(({ i, at }) => ({ at, speed: g.camSpeed[i]!, lat: g.camLat[i]! / 1e6, lon: g.camLon[i]! / 1e6 }));
 }
 
 /** Semáforos sobre la línea (metros desde la partida). Más cerca que los radares: los de la calle que cruza quedan en la esquina igual. */
-export function lightsAlong(g: RouteGraph, line: [number, number][]): number[] {
-  return pointsAlong(g.lightLat, g.lightLon, line, LIGHT_NEAR_M).map((p) => p.at);
+export function lightsAlong(g: RouteGraph, line: [number, number][]): CarRoute['lights'] {
+  return pointsAlong(g.lightLat, g.lightLon, line, LIGHT_NEAR_M).map(({ i, at }) => ({ at, lat: g.lightLat[i]! / 1e6, lon: g.lightLon[i]! / 1e6 }));
 }
 
 const LIGHT_NEAR_M = 12;
