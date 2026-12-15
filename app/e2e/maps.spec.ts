@@ -1202,7 +1202,6 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await expect(lanes.nth(1)).toHaveAttribute('data-good', 'false');
   // El semáforo, a unos 190 m, también se ve.
   await expect(page.getByTestId('drive-light')).toHaveAttribute('aria-label', /Semáforo a 1\d\d m/);
-  await page.screenshot({ path: '/tmp/claude-1000/s/895561751332/scratchpad/drive-map.png' });
   // Los semáforos se apagan aparte de los radares (queda guardado).
   await page.getByTestId('drive-lights').click();
   await expect(page.getByTestId('drive-lights')).toHaveAttribute('aria-pressed', 'false');

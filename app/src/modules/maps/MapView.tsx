@@ -253,8 +253,8 @@ function data(p: Props) {
     'car-marks': {
       type: 'FeatureCollection',
       features: [
-        ...(p.car?.lights ?? []).map((l) => ({ type: 'Feature', properties: { k: 'car-light', max: '' }, geometry: { type: 'Point', coordinates: [l.lon, l.lat] } })),
-        ...(p.car?.cams ?? []).map((c) => ({ type: 'Feature', properties: { k: c.speed ? 'car-max' : 'car-cam', max: c.speed ? String(c.speed) : '' }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } })),
+        ...(p.car?.lights ?? []).map((l) => ({ type: 'Feature', properties: { k: 'car-light' }, geometry: { type: 'Point', coordinates: [l.lon, l.lat] } })),
+        ...(p.car?.cams ?? []).map((c) => ({ type: 'Feature', properties: { k: c.speed ? `car-max-${c.speed}` : 'car-cam' }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } })),
       ],
     } as FeatureCollection,
   };
@@ -370,7 +370,7 @@ function carImage(fill: string, stroke: string): ImageData | null {
 }
 /** Carteles de la ruta en auto, como en el recuadro (LaneArrows: CamSign y LightSign): máxima (círculo blanco con borde rojo; el número va
  * como texto), radar sin máxima (con una cámara) y semáforo. 22 px en pantalla; colores fijos, como las señales de verdad. */
-function markImages(): Record<string, ImageData | null> {
+function markImages(max?: number): Record<string, ImageData | null> {
   const make = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
     const cv = document.createElement('canvas');
     cv.width = w;
@@ -389,8 +389,18 @@ function markImages(): Record<string, ImageData | null> {
     g.fill();
     g.stroke();
   };
+  if (max)
+    return {
+      [`car-max-${max}`]: make(44, 44, (g) => {
+        plate(g);
+        g.fillStyle = '#111';
+        g.font = `bold ${max >= 100 ? 15 : 19}px sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(String(max), 22, 23);
+      }),
+    };
   return {
-    'car-max': make(44, 44, plate),
     'car-cam': make(44, 44, (g) => {
       plate(g);
       g.fillStyle = '#111';
@@ -649,7 +659,7 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     filter: ['==', ['geometry-type'], 'Point'],
     paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'end'], 'from', c.bg, c.accent], 'circle-stroke-color': c.accent, 'circle-stroke-width': 3, 'circle-pitch-alignment': 'viewport' },
   });
-  // Radares y semáforos de la ruta: los mismos carteles que el aviso en pantalla (la máxima va escrita en el cartel, con su número).
+  // Radares y semáforos de la ruta: los mismos carteles que el aviso en pantalla (la máxima, car-max-N, se dibuja al pedirla el mapa).
   for (const [id, img] of Object.entries(markImages())) if (img) map[map.hasImage(id) ? 'updateImage' : 'addImage'](id, img, { pixelRatio: 2 });
   map.addLayer({
     id: 'car-marks',
@@ -658,15 +668,11 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     minzoom: 13,
     layout: {
       'icon-image': ['get', 'k'],
+      // 30 px de alto el radar y 34 el semáforo: que se lean de un vistazo, sin tapar la calle.
+      'icon-size': 1.4,
       'icon-allow-overlap': true,
       'icon-pitch-alignment': 'viewport',
-      'text-field': ['get', 'max'],
-      'text-font': ['Noto Sans Bold'],
-      'text-size': 12,
-      'text-allow-overlap': true,
-      'text-pitch-alignment': 'viewport',
     },
-    paint: { 'text-color': '#111' },
   });
   // Lo elegido en el buscador: anillo y nombre, en el color de acento.
   map.addLayer({
@@ -766,6 +772,12 @@ export function MapView(props: Props) {
     const foldAttribution = () => container.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
     m.once('load', foldAttribution);
     m.on('resize', foldAttribution);
+    // Cartel de máxima de un radar de la ruta: se dibuja con su número la primera vez que hace falta.
+    m.on('styleimagemissing', (e: { id: string }) => {
+      const max = /^car-max-(\d+)$/.exec(e.id)?.[1];
+      const img = max ? markImages(Number(max))[e.id] : null;
+      if (img && !m.hasImage(e.id)) m.addImage(e.id, img, { pixelRatio: 2 });
+    });
     m.on('moveend', () => {
       // Inclinación y relieve a la vista (para las pruebas y para depurar en el celular).
       container.current?.setAttribute('data-pitch', String(Math.round(m.getPitch())));
