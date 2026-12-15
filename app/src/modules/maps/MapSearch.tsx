@@ -8,6 +8,9 @@ import { searchStreets } from './streetSearch';
 import { loadStreetPack, storedStreetFiles, STREETS_UPDATED, type StreetPack } from './streets';
 import { loadPassStatus, type PassStatus } from './passStatus';
 
+/** Pausa al escribir antes de buscar. */
+const SEARCH_PAUSE_MS = 250;
+
 interface Props {
   /** Desde dónde se ordena por distancia: el centro del mapa. */
   center: { lat: number; lon: number };
@@ -26,6 +29,14 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
   const { t, i18n } = useTranslation();
   const units = useSettings((s) => s.settings.units);
   const [q, setQ] = useState('');
+  // Se busca cuando se deja de escribir un momento (SEARCH_PAUSE_MS), no con cada letra: con las calles de Buenos Aires cada búsqueda tarda y
+  // el campo se trababa mientras se seguía escribiendo. Borrar es inmediato.
+  const [dq, setDq] = useState('');
+  useEffect(() => {
+    if (!q.trim()) return setDq('');
+    const id = setTimeout(() => setDq(q), SEARCH_PAUSE_MS);
+    return () => clearTimeout(id);
+  }, [q]);
   const [stored, setStored] = useState<SearchItem[] | null>(null);
   // Calles y cruces de las provincias bajadas (etapa a2): se leen de a una (Buenos Aires pesa 13 MB) la primera vez que se escribe y se suman
   // a los resultados a medida que están. `gen` sube cuando se baja o se borra una provincia: se vuelven a leer.
@@ -89,10 +100,10 @@ export function MapSearch({ center, waypoints, tracks, onPick, testId = 'map-sea
 
   const and = t('mapSearch.and');
   const results = useMemo(
-    () => (index ? groupResults([...scoreIndex(index, q, center), ...(streets.length ? searchStreets(streets, q, center, and) : [])]) : []),
-    [index, streets, q, center, and],
+    () => (index ? groupResults([...scoreIndex(index, dq, center), ...(streets.length ? searchStreets(streets, dq, center, and) : [])]) : []),
+    [index, streets, dq, center, and],
   );
-  const typing = q.trim().length >= 2;
+  const typing = dq.trim().length >= 2;
   const hasPass = results.some((r) => r.kind === 'pass');
   useEffect(() => {
     if (!hasPass) return;

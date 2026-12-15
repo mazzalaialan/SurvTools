@@ -126,7 +126,7 @@ export function scoreIndex(index: SearchIndex, query: string, center: { lat: num
   return out;
 }
 
-/** Agrupa por tipo, hasta `perKind` de cada uno, sin repetir el mismo nombre a menos de 3 km; los grupos, por su mejor resultado. */
+/** Agrupa por tipo, hasta `perKind` de cada uno, sin repetir el mismo nombre a menos de 3 km; primero lo propio y después los grupos, por su mejor resultado. */
 export function groupResults(results: SearchResult[], perKind = 5): SearchResult[] {
   const byKind = new Map<SearchKind, SearchResult[]>();
   for (const r of results) {
@@ -146,7 +146,8 @@ export function groupResults(results: SearchResult[], perKind = 5): SearchResult
     groups.push(kept);
   }
   // Los grupos, por su mejor resultado; a menos de 1 km de diferencia (una localidad y su comisaría), por tipo.
-  const lead = (g: SearchResult[]) => (g[0]!.score === 0 ? -1 : Math.round(g[0]!.rank / 1000));
+  // Lo propio (waypoints y tracks) va siempre primero: es lo que más se busca y si no, queda tapado por refugios y localidades del mismo nombre.
+  const lead = (g: SearchResult[]) => (g[0]!.kind === 'waypoint' || g[0]!.kind === 'track' ? -2 : g[0]!.score === 0 ? -1 : Math.round(g[0]!.rank / 1000));
   groups.sort((a, b) => lead(a) - lead(b) || SEARCH_KINDS.indexOf(a[0]!.kind) - SEARCH_KINDS.indexOf(b[0]!.kind));
   return groups.flat();
 }

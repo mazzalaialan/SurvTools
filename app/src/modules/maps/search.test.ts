@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { FeatureCollection, MultiLineString } from 'geojson';
-import { boxOf, boxView, buildIndex, fromPlaces, fromTrails, searchIndex, type SearchItem } from './search';
+import { boxOf, boxView, buildIndex, fromPlaces, fromTrails, groupResults, scoreIndex, searchIndex, type SearchItem } from './search';
 import type { TrailProps } from './trails';
 
 const bariloche = { lat: -41.13, lon: -71.3 };
@@ -117,5 +117,13 @@ describe('los ejemplos del dueño con los datos reales', () => {
     expect(searchIndex(index, 'El Chaltén', bariloche)[0]).toMatchObject({ kind: 'place', name: 'El Chaltén' });
     expect(searchIndex(index, 'Torres del Paine', bariloche).some((r) => r.kind === 'park' && r.name === 'Parque Nacional Torres del Paine')).toBe(true);
     expect(searchIndex(index, 'Circuito O', bariloche)[0]).toMatchObject({ kind: 'trail', name: 'Circuito O', score: 0 });
+  });
+  it('los waypoints propios van primero aunque haya lugares más parecidos', () => {
+    const idx = buildIndex([
+      { kind: 'shelter', name: 'Casa abandonada', lat: -41.2, lon: -71.4 },
+      { kind: 'locality', name: 'Casa de Piedra', lat: -38.2, lon: -67.2 },
+      { kind: 'waypoint', name: 'Mi casa de Juan', lat: -34.6, lon: -58.4, ref: 'w9' },
+    ] as SearchItem[]);
+    expect(groupResults(scoreIndex(idx, 'casa', { lat: -41.1, lon: -71.4 }))[0]!.kind).toBe('waypoint');
   });
 });
