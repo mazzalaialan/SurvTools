@@ -10,9 +10,11 @@ export type WorkerIn =
   | { type: 'load'; file: string; buf: ArrayBuffer }
   | { type: 'drop'; file: string }
   | { type: 'zones'; rings: Ring[] }
+  | { type: 'splice'; id: number; a: CarRoute; b: CarRoute; tap: LatLon; margin: number | null }
   | { type: 'route'; id: number; from: LatLon; to: LatLon; margin: number | null; alts: boolean };
 
-export type RouteError = 'noPack' | 'outside' | 'noRoute';
+/** 'shared': el tramo tocado ya es de la ruta (al combinar tramos). */
+export type RouteError = 'noPack' | 'outside' | 'noRoute' | 'shared';
 export interface WorkerOut {
   id: number;
   /** La mejor primero y después las alternativas (vacía si hubo error). */
@@ -99,5 +101,15 @@ export async function planCarRoute(from: LatLon, to: LatLon, margin: number | nu
       resolve(r);
     });
     w.postMessage({ type: 'route', id, from: { lat: from.lat, lon: from.lon }, to: { lat: to.lat, lon: to.lon }, margin, alts } satisfies WorkerIn);
+  });
+}
+
+/** La ruta `a` con el tramo de `b` que pasa por `tap` (sin búsqueda); `routes` vacío si no se puede empalmar ahí. */
+export function spliceCarRoute(a: CarRoute, b: CarRoute, tap: LatLon, margin: number | null): Promise<WorkerOut> {
+  const w = getWorker();
+  const id = nextId++;
+  return new Promise((resolve) => {
+    waiting.set(id, resolve);
+    w.postMessage({ type: 'splice', id, a, b, tap: { lat: tap.lat, lon: tap.lon }, margin } satisfies WorkerIn);
   });
 }

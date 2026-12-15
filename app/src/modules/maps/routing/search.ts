@@ -1,4 +1,4 @@
-import { edgeName, edgePoints, LINK, ONEWAY, ROUNDABOUT, segLen, snapToGraph, type LaneInfo, type RouteGraph, type Snap } from './graph';
+import { edgeName, edgePoints, LINK, ONEWAY, project, ROUNDABOUT, segLen, snapToGraph, type LaneInfo, type RouteGraph, type Snap } from './graph';
 
 /**
  * Ruta en auto más rápida (punto 24, etapa 2): A* bidireccional sobre los estados «arista recorrida en un sentido», para poder respetar los
@@ -23,6 +23,10 @@ export interface CarRoute {
   settled: number;
   /** Aristas que recorre, en orden (para las alternativas). */
   edges: number[];
+  /** Las mismas con su sentido (estado 2e hacia `to`, 2e+1 hacia `from`) y los puntos de partida y llegada: para combinar tramos (spliceRoute). */
+  states: number[];
+  start: Snap;
+  end: Snap;
   /** Un tramo por arista, para el guiado (guide.ts): dónde empieza (m desde la partida), calle, máxima (0 sin dato) y giro al entrar. */
   legs: Leg[];
   /** Radares sobre la ruta: a cuántos metros de la partida, su máxima (0 sin dato) y dónde está (para el mapa). */
@@ -62,6 +66,9 @@ export interface RouteOptions {
   penalty?: Float32Array;
   /** false: A* de un solo lado (para comparar en la medición). */
   bidirectional?: boolean;
+  /** Sale de la partida o llega a la llegada solo en ese estado (arista y sentido): un punto de paso sin vuelta en U (spliceRoute). */
+  startState?: number;
+  endState?: number;
 }
 
 class Heap {
@@ -115,6 +122,20 @@ class Heap {
 const M_PER_DEG = 111_320;
 const edgeOf = (d: number) => d >> 1;
 
+/** Si se puede pasar del estado dIn al dOut en el nodo v: giros prohibidos u obligatorios de OSM y vuelta en U solo en calle sin salida. */
+function turnAllowed(g: RouteGraph, dIn: number, dOut: number, v: number) {
+  if (dOut === (dIn ^ 1)) return g.deg[v] === 1;
+  const rs = g.turns.get(dIn >> 1);
+  if (!rs) return true;
+  let only = false;
+  for (const r of rs) {
+    if (r.via !== v) continue;
+    if (r.to === dOut >> 1) return r.kind === 1;
+    if (r.kind === 1) only = true;
+  }
+  return !only;
+}
+
 export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = {}): CarRoute | null {
   const bidi = opts.bidirectional ?? true;
   const pen = opts.penalty;
@@ -126,18 +147,7 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
   const head = (d: number) => (d & 1 ? g.from[d >> 1]! : g.to[d >> 1]!);
   const tail = (d: number) => (d & 1 ? g.to[d >> 1]! : g.from[d >> 1]!);
   const twoWay = (e: number) => !(g.flags[e]! & ONEWAY);
-  const turnOk = (dIn: number, dOut: number, v: number) => {
-    if (dOut === (dIn ^ 1)) return g.deg[v] === 1;
-    const rs = g.turns.get(dIn >> 1);
-    if (!rs) return true;
-    let only = false;
-    for (const r of rs) {
-      if (r.via !== v) continue;
-      if (r.to === dOut >> 1) return r.kind === 1;
-      if (r.kind === 1) only = true;
-    }
-    return !only;
-  };
+  const turnOk = (dIn: number, dOut: number, v: number) => turnAllowed(g, dIn, dOut, v);
 
   // Potenciales (s). El 0,99 cubre la diferencia entre la distancia plana y la de las aristas (haversine).
   const k = Math.cos((((s.lat + t.lat) / 2) * Math.PI) / 180);
@@ -153,16 +163,19 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
   const cS = cost(2 * s.e), cT = cost(2 * t.e);
   const startF = (d: number, c: number) => ((df[d] = c), qf.push(c + pf(head(d)), d));
   const startB = (d: number, c: number) => ((db[d] = c), bidi && qb.push(c - pf(tail(d)), d));
-  startF(2 * s.e, (1 - s.t) * cS);
-  if (twoWay(s.e)) startF(2 * s.e + 1, s.t * cS);
-  startB(2 * t.e, t.t * cT);
-  if (twoWay(t.e)) startB(2 * t.e + 1, (1 - t.t) * cT);
+  const okS = (d: number) => opts.startState === undefined || opts.startState === d;
+  const okT = (d: number) => opts.endState === undefined || opts.endState === d;
+  if (okS(2 * s.e)) startF(2 * s.e, (1 - s.t) * cS);
+  if (twoWay(s.e) && okS(2 * s.e + 1)) startF(2 * s.e + 1, s.t * cS);
+  if (okT(2 * t.e)) startB(2 * t.e, t.t * cT);
+  if (twoWay(t.e) && okT(2 * t.e + 1)) startB(2 * t.e + 1, (1 - t.t) * cT);
 
   let mu = Infinity, meetF = -1, meetB = -1;
   // La misma calle, sin pasar por ningún nodo.
   if (s.e === t.e) {
-    if (t.t >= s.t) (mu = (t.t - s.t) * cS), (meetF = meetB = 2 * s.e);
-    else if (twoWay(s.e)) (mu = (s.t - t.t) * cS), (meetF = meetB = 2 * s.e + 1);
+    const fw = 2 * s.e, bw = fw + 1;
+    if (t.t >= s.t && okS(fw) && okT(fw)) (mu = (t.t - s.t) * cS), (meetF = meetB = fw);
+    else if (t.t < s.t && twoWay(s.e) && okS(bw) && okT(bw)) (mu = (s.t - t.t) * cS), (meetF = meetB = bw);
   }
 
   let settled = 0;
@@ -242,7 +255,7 @@ function describe(g: RouteGraph, route: number[], s: Snap, t: Snap, pen: Float32
   });
   push([t.lat, t.lon]);
   const line = dedupe(points);
-  return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), legs, cams: camsAlong(g, line, new Set(route.map(edgeOf))), lights: lightsAlong(g, line) };
+  return { points: line, meters, seconds, penalizedMeters, settled, edges: route.map(edgeOf), states: route, start: s, end: t, legs, cams: camsAlong(g, line, new Set(route.map(edgeOf))), lights: lightsAlong(g, line) };
 }
 
 const nodeAtEnd = (g: RouteGraph, d: number) => (d & 1 ? g.from[edgeOf(d)]! : g.to[edgeOf(d)]!);
@@ -414,6 +427,42 @@ export function* alternativeRoutes(g: RouteGraph, s: Snap, t: Snap, best: CarRou
       yield { ...r, penalizedMeters: base ? r.edges.reduce((m, e) => m + (base[e]! > 1 ? g.len[e]! / 10 : 0), 0) : 0 };
     } else yield null;
   }
+}
+
+/** Cuánto más cuesta, al pasar por un tramo tocado, una calle que no es de ninguna de las dos rutas: se usan solo para conectarlas. */
+const DETOUR = 3;
+
+/**
+ * La ruta `a` pasando por el tramo de `b` que se tocó en `tap` (pedido del dueño, 2026-12-15): dos búsquedas, de la partida al punto tocado
+ * y de ahí a la llegada, en el sentido de `b`, con las calles de `a` y `b` a precio normal y las demás DETOUR veces más caras. Así sigue la
+ * violeta y la gris y usa otra calle solo para unirlas (la bajada entre el Acceso Oeste y la General Paz, que no es de ninguna de las dos).
+ * 'shared' si el tramo tocado ya es de `a`; null si no hay camino.
+ */
+export function spliceRoute(g: RouteGraph, a: CarRoute, b: CarRoute, tap: [number, number], pen?: Float32Array): CarRoute | 'shared' | null {
+  // El estado de b más cercano al toque y el punto de su calle.
+  let best: { d: number; seg: number; u: number; q: [number, number]; dist: number } | null = null;
+  for (const d of b.states) {
+    const pts = edgePoints(g, edgeOf(d));
+    for (let j = 1; j < pts.length; j++) {
+      const pr = project(tap, pts[j - 1]!, pts[j]!);
+      if (!best || pr.d < best.dist) best = { d, seg: j - 1, u: pr.u, q: pr.q, dist: pr.d };
+    }
+  }
+  if (!best) return null;
+  const e = edgeOf(best.d);
+  if (a.edges.includes(e)) return 'shared';
+  const pts = edgePoints(g, e);
+  const cum = [0];
+  for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1]! + segLen(pts[j - 1]!, pts[j]!));
+  const total = cum.at(-1)!;
+  const x: Snap = { e, seg: best.seg, t: total ? (cum[best.seg]! + (cum[best.seg + 1]! - cum[best.seg]!) * best.u) / total : 0, lat: best.q[0], lon: best.q[1], distM: best.dist };
+  const cost = new Float32Array(g.e).fill(DETOUR);
+  for (const r of [a, b]) for (const f of r.edges) cost[f] = 1;
+  if (pen) for (let i = 0; i < g.e; i++) cost[i]! *= pen[i]!;
+  const first = findRoute(g, a.start, x, { penalty: cost, endState: best.d });
+  const second = first && findRoute(g, x, a.end, { penalty: cost, startState: best.d });
+  if (!first || !second) return null;
+  return describe(g, [...first.states, ...second.states.slice(1)], a.start, a.end, pen, first.settled + second.settled);
 }
 
 function dedupe(pts: [number, number][]): [number, number][] {

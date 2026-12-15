@@ -1,5 +1,5 @@
 import { mergeRouteGraphs, parseRouteGraph, snapToGraph, type RouteGraph } from './graph';
-import { alternativeRoutes, findRoute } from './search';
+import { alternativeRoutes, findRoute, spliceRoute } from './search';
 import { zonePenalty, type Ring } from './avoid';
 import type { WorkerIn, WorkerOut } from './client';
 
@@ -58,7 +58,11 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
     }
     joined = null;
   } else if (m.type === 'drop') (graphs.delete(m.file), (joined = null));
-  else if (m.type === 'zones') {
+  else if (m.type === 'splice') {
+    const z = current();
+    const r = z && spliceRoute(z.g, m.a, m.b, [m.tap.lat, m.tap.lon], m.margin ? z.pen.get(m.margin) : undefined);
+    self.postMessage({ id: m.id, routes: r && r !== 'shared' ? [r] : [], error: r === 'shared' ? 'shared' : r ? null : 'noRoute' } satisfies WorkerOut);
+  } else if (m.type === 'zones') {
     rings = m.rings;
     joined?.pen.clear();
   } else {

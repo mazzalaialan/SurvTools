@@ -90,7 +90,7 @@ interface Props {
   /** Cómo llegar en auto: los dos extremos y las rutas calculadas, en [lon, lat]; `active` es la elegida (las otras van en gris). */
   car?: { from: [number, number] | null; to: [number, number] | null; routes: [number, number][][]; active: number; cams?: { lat: number; lon: number; speed: number }[]; lights?: { lat: number; lon: number }[] } | null;
   /** Se tocó una ruta en auto alternativa (su índice en `car.routes`). */
-  onCarPick?: (i: number) => void;
+  onCarPick?: (i: number, at: LatLon) => void;
   onMapClick?: (p: { lat: number; lon: number }) => void;
   /** Toque en el mapa sin herramienta activa (por ejemplo para ver la ecorregión de ese punto). */
   onPick?: (p: { lat: number; lon: number }) => void;
@@ -801,11 +801,11 @@ export function MapView(props: Props) {
     m.on('movestart', () => latest.current.onMoveStart?.());
     // Con una herramienta activa, el toque marca un punto.
     m.on('click', (e) => {
-      // En auto, tocar una alternativa (gris) la elige en vez de marcar un punto.
+      // En auto, tocar una alternativa (gris) usa ese tramo en vez de marcar un punto.
       if (latest.current.tool === 'car' && latest.current.onCarPick && m.getLayer('car-alt')) {
         const r = 12;
         const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['car-alt'] })[0];
-        if (hit?.properties) return latest.current.onCarPick(Number(hit.properties.i));
+        if (hit?.properties) return latest.current.onCarPick(Number(hit.properties.i), { lat: e.lngLat.lat, lon: e.lngLat.lng });
       }
       if (latest.current.tool) return latest.current.onMapClick?.({ lat: e.lngLat.lat, lon: e.lngLat.lng });
       if (latest.current.onFishingPick) {

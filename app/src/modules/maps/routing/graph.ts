@@ -373,7 +373,7 @@ export interface Snap {
 }
 
 /** Proyección en metros (plana, con el coseno de la latitud de `p`): punto más cercano del segmento a-b y su parámetro. */
-function project(p: [number, number], a: [number, number], b: [number, number]) {
+export function project(p: [number, number], a: [number, number], b: [number, number]) {
   const k = Math.cos((p[0] * Math.PI) / 180);
   const ax = a[1] * k, bx = b[1] * k, px = p[1] * k;
   const dx = bx - ax, dy = b[0] - a[0];

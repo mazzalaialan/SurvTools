@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { edgeName, mergeRouteGraphs, parseRouteGraph, roadSpeeds, segLen, snapToGraph, type RouteGraph } from './graph';
 import { encode, type TEdge } from './testGraph';
-import { findRoute, findRoutes } from './search';
+import { findRoute, findRoutes, spliceRoute, type CarRoute } from './search';
 import { zonePenalty, type Ring } from './avoid';
 
 const STEP = 0.001; // ~111 m de latitud
@@ -157,6 +157,63 @@ describe('rutas alternativas', () => {
       { a: 0, b: 1, speed: 30 }, { a: 0, b: 2, speed: 30 }, { a: 2, b: 3, speed: 30 }, { a: 3, b: 1, speed: 30 },
     ]));
     expect(findRoutes(g, at(g, 0), at(g, 1))).toHaveLength(1);
+  });
+});
+
+describe('combinar tramos de dos rutas', () => {
+  // Grilla de 4×4: la ruta A va por la fila de arriba (0-1-2-3); la B se desvía por abajo dos veces (0-4-5-1-2-6-7-3).
+  const { nodes, edges } = grid(4);
+  const id = (a: number, b: number) => edges.findIndex((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a));
+  const mid = (g: RouteGraph, a: number, b: number): [number, number] => [(g.lat[a]! + g.lat[b]!) / 2e6, (g.lon[a]! + g.lon[b]!) / 2e6];
+  /** La ruta que pasa por esos nodos: todo lo demás cuesta 100 veces más. */
+  const via = (g: RouteGraph, path: number[]) => {
+    const pen = new Float32Array(g.e).fill(100);
+    for (let i = 1; i < path.length; i++) pen[id(path[i - 1]!, path[i]!)] = 1;
+    return findRoute(g, at(g, path[0]!), at(g, path.at(-1)!), { penalty: pen })!;
+  };
+
+  it('pasa por el tramo tocado siguiendo las dos rutas', () => {
+    const g = parseRouteGraph(encode(nodes, edges));
+    const a = via(g, [0, 1, 2, 3]), b = via(g, [0, 4, 5, 1, 2, 6, 7, 3]);
+    const first = spliceRoute(g, a, b, mid(g, 4, 5)) as CarRoute;
+    // (La partida cae en el extremo de una calle: puede sumar un tramo de 0 m; por eso se compara el largo y las calles que importan.)
+    expect(first.meters).toBeCloseTo(via(g, [0, 4, 5, 1, 2, 3]).meters, 3);
+    expect(first.edges).toEqual(expect.arrayContaining([id(4, 5), id(5, 1), id(2, 3)]));
+    expect(first.points[0]).toEqual(a.points[0]);
+    expect(first.points.at(-1)).toEqual(a.points.at(-1));
+    const second = spliceRoute(g, first, b, mid(g, 6, 7)) as CarRoute;
+    expect(second.edges).toContain(id(6, 7));
+    // Un tramo que ya es de A no cambia nada.
+    expect(spliceRoute(g, a, b, mid(g, 1, 2))).toBe('shared');
+  });
+
+  it('une las rutas por otra calle si no comparten un nodo (la bajada de un distribuidor)', () => {
+    // A va derecho al este (0-1-2-3); B da una vuelta por el sur (0-4-5-6-3) y pasa a 111 m de 1, unida por una bajada corta (1-5).
+    const g = parseRouteGraph(encode([[-34.6, -58.4], [-34.6, -58.39], [-34.6, -58.38], [-34.6, -58.37], [-34.63, -58.4], [-34.601, -58.39], [-34.601, -58.38]], [
+      { a: 0, b: 1, speed: 30 }, { a: 1, b: 2, speed: 30 }, { a: 2, b: 3, speed: 30 },
+      { a: 0, b: 4, speed: 30 }, { a: 4, b: 5, speed: 30 }, { a: 5, b: 6, speed: 30 }, { a: 6, b: 3, speed: 30 }, { a: 1, b: 5, speed: 30 },
+    ]));
+    const a = findRoute(g, at(g, 0), at(g, 3))!;
+    const pen = new Float32Array(g.e).fill(1);
+    for (const e of [0, 1, 2, 7]) pen[e] = 100;
+    const b = findRoute(g, at(g, 0), at(g, 3), { penalty: pen })!;
+    expect(b.edges).toEqual(expect.arrayContaining([3, 4, 5, 6]));
+    // Tocando B entre 5 y 6: sale por A, baja por 1-5 y sigue por B, sin la vuelta larga por el sur.
+    const r = spliceRoute(g, a, b, [-34.601, -58.385]) as CarRoute;
+    expect(r.edges).toEqual(expect.arrayContaining([0, 7, 5, 6]));
+    // (El 0-4 puede aparecer con 0 m: la partida cae en el extremo de esa calle.)
+    expect(r.meters).toBeLessThan(b.meters / 2);
+  });
+
+  it('respeta un giro prohibido al unirlas', () => {
+    const free = parseRouteGraph(encode(nodes, edges));
+    const a = via(free, [0, 1, 2, 3]), b = via(free, [0, 4, 5, 1, 2, 3]);
+    // El mismo grafo con el giro de 5-1 a 1-2 prohibido: no puede volver a A por ahí.
+    const banned = parseRouteGraph(encode(nodes, edges, [{ from: id(5, 1), via: 1, to: id(1, 2), kind: 0 }]));
+    const r = spliceRoute(banned, a, b, mid(banned, 4, 5)) as CarRoute;
+    expect(r.edges).toContain(id(4, 5));
+    const i = r.edges.indexOf(id(5, 1));
+    expect(i < 0 || r.edges[i + 1] !== id(1, 2)).toBe(true);
   });
 });
 

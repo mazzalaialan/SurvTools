@@ -15,7 +15,8 @@ import type { Route } from '@/core/model/types';
 import { summarizePath, targetInfo, type PathSummary, type TargetInfo } from './measure';
 import { boxOf, type Box, type SearchResult } from './search';
 import { AVOID_MARGINS, DEFAULT_AVOID_MARGIN } from './routing/avoid';
-import { planCarRoute, type WorkerOut } from './routing/client';
+import { planCarRoute, spliceCarRoute, type WorkerOut } from './routing/client';
+import type { CarRoute } from './routing/search';
 import { useDriveGuide, type DriveFix } from './DriveGuide';
 
 export type MapTool = 'measure' | 'target' | 'car';
@@ -81,6 +82,8 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
   // Cómo llegar en auto (punto 24): margen para esquivar barrios populares (null: no se esquivan) y el resultado del worker.
   const [margin, setMargin] = useState<number | null>(DEFAULT_AVOID_MARGIN);
   const [car, setCar] = useState<WorkerOut | null>(null);
+  // La ruta armada tocando tramos grises (null: la elegida es una de las calculadas, que siguen todas en gris para poder volver a tocarlas).
+  const [custom, setCustom] = useState<CarRoute | null>(null);
   // Ruta elegida entre la mejor y las alternativas, y los nombres de lo que se eligió en el buscador (vacío: tocado en el mapa).
   const [active, setActive] = useState(0);
   const [originName, setOriginName] = useState('');
@@ -115,6 +118,7 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     setTarget(null);
     setInfo(null);
     setCar(null);
+    setCustom(null);
     setOriginName('');
     setTargetName('');
   }
@@ -211,6 +215,7 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     const show = (r: WorkerOut) => {
       if (cancelled) return;
       setCar(r);
+      setCustom(null);
       if (shown) return;
       shown = true;
       setActive(0);
@@ -236,26 +241,30 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     () => (tool === 'target' && from && (target || usePoint) ? { from: [from.lon, from.lat] as [number, number], to: target ? ([target.lon, target.lat] as [number, number]) : null } : null),
     [fromKey, target, tool],
   );
+  // Lo que se dibuja: la armada (violeta) delante de todas las calculadas; si no hay, las calculadas con la elegida.
+  const shownRoutes = car ? (custom ? [custom, ...car.routes] : car.routes) : [];
+  const shownActive = custom ? 0 : active;
+  const carChosen: CarRoute | null = shownRoutes[shownActive] ?? null;
   const carLine = useMemo(
     () =>
       tool === 'car'
         ? {
             from: from ? ([from.lon, from.lat] as [number, number]) : null,
             to: target ? ([target.lon, target.lat] as [number, number]) : null,
-            routes: (car?.routes ?? []).map((r) => r.points.map(([la, lo]) => [lo, la] as [number, number])),
-            active,
+            routes: shownRoutes.map((r) => r.points.map(([la, lo]) => [lo, la] as [number, number])),
+            active: shownActive,
             // Radares y semáforos de la ruta elegida, con los mismos interruptores que el aviso en pantalla.
-            cams: carRadar ? (car?.routes[active]?.cams ?? []) : [],
-            lights: carLights ? (car?.routes[active]?.lights ?? []) : [],
+            cams: carRadar ? (carChosen?.cams ?? []) : [],
+            lights: carLights ? (carChosen?.lights ?? []) : [],
           }
         : null,
-    [tool, fromKey, target, car, active, carRadar, carLights],
+    [tool, fromKey, target, car, custom, active, carRadar, carLights],
   );
   const duration = (sec: number) => {
     const m = Math.max(1, Math.round(sec / 60));
     return m < 60 ? t('mapTools.car.m', { m }) : t('mapTools.car.hm', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') });
   };
-  const drive = useDriveGuide(tool === 'car' && !usePoint ? (car?.routes[active] ?? null) : null, fix, !!opts.driving, () => setReroute((n) => n + 1));
+  const drive = useDriveGuide(tool === 'car' && !usePoint ? carChosen : null, fix, !!opts.driving, () => setReroute((n) => n + 1));
   useEffect(() => {
     if (drive) setDrove(true);
   }, [!!drive]);
@@ -422,7 +431,7 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
       </section>
     );
   } else if (tool === 'car') {
-    const r = car?.routes[active];
+    const r = carChosen;
     const chosen = (p: LatLon | null, name: string, clear: () => void) =>
       p && (
         <div className="chosen-pick">
@@ -490,7 +499,7 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
               <>
                 <div className="chips" role="group" aria-label={t('mapTools.car.routes')} data-testid="car-routes">
                   {car!.routes.map((x, i) => (
-                    <button key={i} type="button" className="chip" aria-pressed={i === active} onClick={() => setActive(i)}>
+                    <button key={i} type="button" className="chip" aria-pressed={!custom && i === active} onClick={() => (setCustom(null), setActive(i))}>
                       {t('mapTools.car.routeN', { n: i + 1 })}: {dist(x.meters)} · {duration(x.seconds)}
                     </button>
                   ))}
@@ -508,6 +517,11 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
                   return t(gap > BEYOND_M ? 'mapTools.car.beyond' : 'mapTools.car.onFoot', { dist: dist(gap) });
                 })()}
               </p>
+            )}
+            {custom && (
+              <button className="btn" type="button" onClick={() => setCustom(null)} data-testid="car-unsplice">
+                {t('mapTools.car.unsplice')}
+              </button>
             )}
             {margin && r.penalizedMeters > 0 && (
               <p className="warning-box" style={{ margin: 0 }} data-testid="car-near">
@@ -688,9 +702,9 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
               )}
             </span>
           </>
-        ) : car?.routes[active] ? (
+        ) : carChosen ? (
           <span className="fs-big">
-            {dist(car.routes[active].meters)} · {duration(car.routes[active].seconds)}
+            {dist(carChosen.meters)} · {duration(carChosen.seconds)}
           </span>
         ) : (
           <span>{car?.error ? t(`mapTools.car.${car.error}`) : from && target ? t('mapTools.car.busy') : carHint}</span>
@@ -779,7 +793,23 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     target: targetLine,
     car: carLine,
     // Manejando, tocar una ruta gris sin querer tampoco la cambia.
-    onCarPick: (i: number) => !drove && setActive(i),
+    // Tocar una gris hace pasar la ruta por ese tramo (spliceRoute); si no hay camino, se elige la ruta entera.
+    onCarPick: (i: number, at: LatLon) => {
+      const base = carChosen, other = shownRoutes[i];
+      if (drove || !base || !other) return;
+      // i cuenta lo dibujado: con una ruta armada, la 0 es ella y las calculadas van corridas en uno.
+      const calc = custom ? i - 1 : i;
+      setBusy(true);
+      void spliceCarRoute(base, other, at, margin).then((r) => {
+        setBusy(false);
+        const joined = r.routes[0];
+        if (joined) return setCustom(joined);
+        // Tocado donde la gris pasa por debajo de la elegida: nada cambia.
+        if (r.error === 'shared') return;
+        setCustom(null);
+        setActive(calc);
+      });
+    },
     toolbar,
     panel,
     floating,
