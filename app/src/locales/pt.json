@@ -3949,12 +3949,11 @@
  "country": {
   "continent": {
    "count": "{{count}} países",
-   "downloadAll": "Baixar todos ({{size}})",
-   "downloadAllLabel": "Baixar os dados offline de todos os países de {{continent}} ({{size}})",
+   "downloadAllLabel": "Baixar todos os dados dos países de {{continent}}, com seus downloads opcionais ({{size}})",
    "deleteAll": "Apagar",
    "deleteAllLabel": "Apagar os dados offline dos países de {{continent}}, com seus downloads opcionais",
    "confirmDeleteAll": "Apagar os dados offline de {{count}} países de {{continent}}{{size}}? Os pacotes e todos os downloads opcionais são apagados; do país atual ({{country}}) fica só o pacote. Você pode baixá-los de novo quando quiser.",
-   "progress": "Baixando {{n}} de {{total}}…", "extrasAllLabel": "Baixar todos os downloads opcionais de {{continent}} ({{size}})",
+   "progress": "Baixando {{n}} de {{total}}…",
    "southAmerica": "América do Sul"
   },
   "label": "País",

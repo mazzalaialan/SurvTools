@@ -5,7 +5,7 @@ import { confirmAction } from '@/ui/confirm';
 import { CONTINENTS, useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { filesToDelete } from './countryDelete';
 import { formatBytes, fileBytes } from './countryDownload';
-import { CountryExtrasList, DeleteButton, GetAllExtras, removeExtra, useCountryExtras } from './CountryExtras';
+import { CountryExtrasList, DeleteButton, getExtra, pendingBytes, removeExtra, useCountryExtras } from './CountryExtras';
 import { CountryPackMap } from './CountryPackMap';
 import { BR_SECTORS } from './sectors';
 import { storedBytes, useCountryPacks } from './useCountryPacks';
@@ -265,8 +265,8 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
 
 /**
  * Bajar o borrar de una vez los paquetes de todos los países de un continente (pedido del dueño, 2026-12-15). Solo el paquete de cada país
- * (de Brasil, todos sus sectores). Eliminar también borra las descargas opcionales de todos (pesca, calles, rutas…); el paquete del país
- * actual no se borra (se volvería a bajar solo). Las opcionales se bajan con su propio ícono (`GetAllExtras`), porque pesan mucho más.
+ * (de Brasil, todos sus sectores) y sus descargas opcionales (pesca, calles, rutas…). El paquete del país actual no se borra (se volvería
+ * a bajar solo); sus opcionales, sí. Las opcionales de un solo país se bajan con el ícono de su lista (`GetAllExtras`).
  */
 function ContinentActions({ id, countries }: { id: string; countries: Country[] }) {
   const { t, i18n } = useTranslation();
@@ -280,7 +280,10 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
   // Lo que falta bajar: los países que no están al día y, de Brasil, los sectores que no lo están.
   const getCountries = countries.filter((c) => c !== 'BR' && packs[c] && packs[c]!.state !== 'ready');
   const getSectors = hasBR ? BR_SECTORS.map((x) => x.id).filter((s) => sectors[s] && sectors[s]!.state !== 'ready') : [];
-  const getBytes = getCountries.reduce((n, c) => n + packs[c]!.bytes, 0) + getSectors.reduce((n, s) => n + sectors[s]!.bytes, 0);
+  // Y las descargas opcionales que faltan de todos: «Bajar todos» baja todos los datos de los países del continente (pedido del dueño, 2026-12-15).
+  const getExtras = countries.flatMap((c) => extrasOf(c)).filter((x) => pendingBytes(x) > 0);
+  const getBytes = getCountries.reduce((n, c) => n + packs[c]!.bytes, 0) + getSectors.reduce((n, s) => n + sectors[s]!.bytes, 0) + getExtras.reduce((n, x) => n + pendingBytes(x), 0);
+  const canGet = getCountries.length > 0 || getSectors.length > 0 || getExtras.length > 0;
   // Lo que se puede borrar: lo bajado, menos el país actual.
   const delCountries = countries.filter((c) => c !== 'BR' && c !== country && packs[c] && packs[c]!.state !== 'missing');
   const delSectors = hasBR && country !== 'BR' ? BR_SECTORS.map((x) => x.id).filter((s) => sectors[s] && sectors[s]!.state !== 'missing') : [];
@@ -304,9 +307,7 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
     }
   }
 
-  // Las descargas opcionales de todo el continente: su propio ícono, aparte del de los paquetes (pesan mucho más).
-  const extras = <GetAllExtras list={countries.flatMap((c) => extrasOf(c))} label={(size) => t('country.continent.extrasAllLabel', { continent, size })} testId={`country-continent-extras-${id}`} />;
-  if (!getCountries.length && !getSectors.length && !canDel) return extras;
+  if (!canGet && !canDel) return null;
   const getLabel = t('country.continent.downloadAllLabel', { continent, size: fmt(getBytes) });
   const delLabel = t('country.continent.deleteAllLabel', { continent });
   if (progress) {
@@ -319,15 +320,15 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
   }
   return (
     <>
-      {(getCountries.length > 0 || getSectors.length > 0) && (
+      {canGet && (
         <button
           type="button"
           className="country-continent-act"
           disabled={working}
           data-testid={`country-continent-get-${id}`}
           aria-label={getLabel}
-          title={t('country.continent.downloadAll', { size: fmt(getBytes) })}
-          onClick={() => void run([...getCountries.map((c) => () => download(c)), ...getSectors.map((s) => () => downloadSector(s))])}
+          title={getLabel}
+          onClick={() => void run([...getCountries.map((c) => () => download(c)), ...getSectors.map((s) => () => downloadSector(s)), ...getExtras.map((x) => () => getExtra(x))])}
         >
           <ArrowDownToLine size={18} aria-hidden />
         </button>
@@ -350,7 +351,6 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
           <Trash2 size={18} aria-hidden />
         </button>
       )}
-      {extras}
     </>
   );
 }
