@@ -9309,16 +9309,6 @@ li.small .muted {
 [data-area='country-picker'] .country-continent-del {
   color: var(--danger);
 }
-
-/* Arriba de la lista de opcionales de un país: la explicación y, a la derecha, el ícono para bajarlas todas. */
-[data-area='country-picker'] .country-extras-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-}
-[data-area='country-picker'] .country-extras-head > .hint {
-  flex: 1;
-}
 /* Con los íconos en la barra: el nombre del continente en una línea y sin «7 países», que no entraba en el celular. */
 [data-area='country-picker'] .country-continent-toggle > span:first-child {
   white-space: nowrap;
@@ -9328,4 +9318,73 @@ li.small .muted {
 }
 [data-area='country-picker'] .country-continent > legend:has(.country-continent-act) .country-continent-count {
   display: none;
+}
+
+/* ---- Descargas opcionales desplegadas (revisión de UX, 2026-12-15). Solo la lista de opcionales: los sectores de Brasil comparten
+   .country-sectors y quedan como estaban. ---- */
+/* Una sola guía fina por nivel, en vez de líneas gruesas y tres sangrías. */
+[data-area='country-picker'] .country-pack > .country-sectors.country-extras {
+  margin-left: var(--sp-2);
+  padding-left: var(--sp-2);
+  border-left: 1px solid var(--border);
+}
+[data-area='country-picker'] .country-extra-parts > .country-sectors.country-parts {
+  margin: var(--sp-1) 0 0;
+  padding-left: var(--sp-2);
+  border-left: 1px solid var(--border);
+}
+/* La línea de cada fila cruza toda la fila, no solo el nombre. */
+[data-area='country-picker'] .country-extras .country-pack-item {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--sp-1);
+}
+[data-area='country-picker'] .country-extras .country-pack-select.country-sector-name {
+  border-bottom: 0;
+}
+/* Nombre de la fila por partes (calles, rutas): nombre arriba y «2 de 24 bajadas · 13 MB» abajo, sin partirse. */
+[data-area='country-picker'] .country-extra-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+[data-area='country-picker'] .country-extra-label .country-extra-name {
+  flex: none;
+  min-height: 0;
+  border-bottom: 0;
+}
+[data-area='country-picker'] .country-extra-sub {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+[data-area='country-picker'] .country-extra-parts .country-pack-toggle {
+  flex: none;
+  min-width: 48px;
+}
+/* Bajada: borde sólido y texto normal (con el punteado gris parecía un botón desactivado). */
+[data-area='country-picker'] .country-extras .country-pack-ready {
+  border-style: solid;
+  color: var(--text);
+}
+/* Arriba de la lista de opcionales de un país: la explicación y, debajo, el botón con texto para bajarlas todas. */
+[data-area='country-picker'] .country-extras-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+[data-area='country-picker'] .country-extras-get {
+  gap: var(--sp-2);
+}
+/* La explicación larga de las partes, plegada; el crédito chico al pie. */
+[data-area='country-picker'] .country-parts-help > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--accent);
+  cursor: pointer;
+}
+[data-area='country-picker'] .country-parts-credit {
+  font-size: var(--fs-xs);
 }

@@ -166,7 +166,10 @@ function ExtraActions({ full, state, bytes, busy, download, remove, getId, delId
       ) : state === 'ready' ? (
         <span className="country-pack-icon country-pack-ready" role="img" aria-label={t('country.pack.ready', { country: full })} title={t('country.pack.ready', { country: full })}>
           <Check size={16} aria-hidden />
-          <span className="country-pack-size">{sizeText}</span>
+          {/* La palabra a la vista: con solo el tilde parecía un botón desactivado (revisión de UX, 2026-12-15). */}
+          <span className="country-pack-size">
+            {t('country.extras.readyWord')} · {sizeText}
+          </span>
         </span>
       ) : (
         <button
@@ -199,7 +202,7 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
     <div className="country-sectors country-extras" id={id} data-testid={`${prefix}-extras-${country}`}>
       <div className="country-extras-head">
         <p className="hint">{t('country.extras.hint')}</p>
-        <GetAllExtras list={list} label={(size) => t('country.extras.getAllLabel', { country: name, size })} testId={`${prefix}-extras-get-${country}`} />
+        <GetAllExtras list={list} label={(size) => t('country.extras.getAllLabel', { country: name, size })} text={(size) => t('country.extras.getAllText', { size })} testId={`${prefix}-extras-get-${country}`} />
       </div>
       {EXTRA_GROUPS.map(({ key, ids }) => {
         const items = list.filter((x) => ids.includes(x.id));
@@ -236,8 +239,15 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
       return (
         <div key={x.id} className="country-extra-parts">
           <div className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
-            {label}
-            {x.downloadAll && !x.busy && (
+            {/* Nombre arriba y, abajo, cuántas partes hay bajadas y cuánto ocupan: así cada número dice qué es (revisión de UX, 2026-12-15). */}
+            <span className="country-extra-label">
+              {label}
+              <small className="country-extra-sub" data-testid={`${prefix}-${x.id}-have-${country}`}>
+                {t('country.extras.partsHave', { n: have, total: parts.length })}
+                {have > 0 && ` · ${formatBytes(x.entry.bytes, i18n.language)}`}
+              </small>
+            </span>
+            {x.downloadAll && !x.busy && missingBytes > 0 && (
               <button
                 type="button"
                 className="country-pack-icon country-pack-get"
@@ -247,7 +257,7 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
                 onClick={() => void x.downloadAll?.()}
               >
                 <ArrowDownToLine size={16} aria-hidden />
-                <span className="country-pack-size">{t('country.extras.partsAll', { size: formatBytes(missingBytes, i18n.language) })}</span>
+                <span className="country-pack-size">{formatBytes(missingBytes, i18n.language)}</span>
               </button>
             )}
             <button
@@ -261,19 +271,26 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
               onClick={() => setOpen(isOpen ? null : x.id)}
             >
               {x.busy ? <Loader2 size={16} className="spin" aria-hidden /> : isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
-              <span className="country-pack-size">{have ? `${have}/${parts.length} · ${formatBytes(x.entry.bytes, i18n.language)}` : `0/${parts.length}`}</span>
             </button>
           </div>
           {isOpen && (
-            <div className="country-sectors" id={listId} data-testid={listId}>
-              <p className="hint">{t(`country.extras.${x.id}Hint`)}</p>
+            <div className="country-sectors country-parts" id={listId} data-testid={listId}>
+              {/* La explicación larga, plegada: empujaba la primera provincia seis líneas abajo (revisión de UX, 2026-12-15). */}
+              <details className="country-parts-help">
+                <summary>{t('country.extras.partsWhat')}</summary>
+                <p className="hint">{t(`country.extras.${x.id}Hint`)}</p>
+              </details>
               {parts.map((p) => (
                 <div key={p.id} className="country-pack-item" data-testid={`${prefix}-part-${p.id}`} data-state={p.state}>
                   <span className="country-pack-select country-sector-name">{p.name}</span>
                   <ExtraActions full={t('country.extras.partName', { what: full, part: p.name })} state={p.state} bytes={p.bytes} busy={p.busy} download={p.download} remove={p.remove} getId={`${prefix}-part-get-${p.id}`} delId={`${prefix}-part-del-${p.id}`} />
                 </div>
               ))}
-              <p className="hint">{t(`country.extras.${x.id}Credit`)}</p>
+              <p className="hint country-parts-credit">{t(`country.extras.${x.id}Credit`)}</p>
+              {/* Con 24 provincias la lista mide varias pantallas: se cierra también desde abajo. */}
+              <button type="button" className="btn btn-block" aria-controls={listId} onClick={() => setOpen(null)} data-testid={`${listId}-close`}>
+                <ChevronUp size={18} aria-hidden /> {t('country.extras.partsClose')}
+              </button>
             </div>
           )}
         </div>
@@ -308,7 +325,7 @@ const EXTRA_GROUPS: { key: 'groupData' | 'groupMaps'; ids: CountryExtra['id'][] 
  * Ícono para bajar de una vez todas las descargas opcionales de una lista (de un país o de todo un continente), con lo que pesa al pasar el
  * mouse y el avance mientras baja (pedido del dueño, 2026-12-15).
  */
-export function GetAllExtras({ list, label, testId }: { list: CountryExtra[]; label: (size: string) => string; testId: string }) {
+export function GetAllExtras({ list, label, text: shown, testId }: { list: CountryExtra[]; label: (size: string) => string; /** Con texto a la vista (en la lista de un país); sin él, solo el ícono (barra del continente). */ text?: (size: string) => string; testId: string }) {
   const { t, i18n } = useTranslation();
   const [progress, setProgress] = useState<{ n: number; total: number } | null>(null);
   const pending = list.filter((x) => pendingBytes(x) > 0);
@@ -316,8 +333,9 @@ export function GetAllExtras({ list, label, testId }: { list: CountryExtra[]; la
   if (progress) {
     const text = t('country.continent.progress', progress);
     return (
-      <span className="country-continent-act" role="status" aria-label={text} title={text} data-testid={`${testId}-progress`}>
+      <span className={shown ? 'btn btn-block country-extras-get' : 'country-continent-act'} role="status" aria-label={text} title={text} data-testid={`${testId}-progress`}>
         <Loader2 size={18} className="spin" aria-hidden />
+        {shown && text}
       </span>
     );
   }
@@ -326,7 +344,7 @@ export function GetAllExtras({ list, label, testId }: { list: CountryExtra[]; la
   return (
     <button
       type="button"
-      className="country-continent-act"
+      className={shown ? 'btn btn-block country-extras-get' : 'country-continent-act'}
       data-testid={testId}
       aria-label={text}
       title={text}
@@ -344,6 +362,8 @@ export function GetAllExtras({ list, label, testId }: { list: CountryExtra[]; la
       }}
     >
       <FolderDown size={18} aria-hidden />
+      {/* El peso no se parte («274,9 / MB»). */}
+      {shown?.(formatBytes(bytes, i18n.language).replace(' ', '\u00a0'))}
     </button>
   );
 }

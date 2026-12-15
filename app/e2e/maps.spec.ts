@@ -904,7 +904,7 @@ test('calles y cruces: se baja una provincia en Ajustes → País y se busca sin
   await page.getByTestId('country-part-get-AR-M').click();
   await expect(page.getByTestId('country-part-AR-M')).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
   await expect(page.getByTestId('country-part-AR-C')).toHaveAttribute('data-state', 'missing');
-  await expect(page.getByTestId('country-streets-toggle-AR')).toContainText('1/2');
+  await expect(page.getByTestId('country-streets-have-AR')).toContainText('1 de 2 bajadas');
   await page.getByTestId('country-extras-AR').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-country-streets.png` });
   // «Bajar todo» (pedido del dueño, 2026-12-07): sin desplegar la lista, baja las que faltan (acá, la Ciudad) y el botón desaparece.
   await context.route(`${SERVER}/api/data/streets-AR-C.json`, (route) =>
@@ -917,9 +917,9 @@ test('calles y cruces: se baja una provincia en Ajustes → País y se busca sin
   );
   await page.getByTestId('country-streets-toggle-AR').click();
   await expect(page.getByTestId('country-part-AR-C')).toHaveCount(0);
-  await expect(page.getByTestId('country-streets-all-AR')).toContainText(/todo \(\d[\d,.]* (B|KB|MB)\)/);
+  await expect(page.getByTestId('country-streets-all-AR')).toContainText(/^\d[\d,.]* (B|KB|MB)$/);
   await page.getByTestId('country-streets-all-AR').click();
-  await expect(page.getByTestId('country-streets-toggle-AR')).toContainText('2/2', { timeout: 15_000 });
+  await expect(page.getByTestId('country-streets-have-AR')).toContainText('2 de 2 bajadas', { timeout: 15_000 });
   await expect(page.getByTestId('country-extra-streets-AR')).toHaveAttribute('data-state', 'ready');
   await expect(page.getByTestId('country-streets-all-AR')).toHaveCount(0);
 
