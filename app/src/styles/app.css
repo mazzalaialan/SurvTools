@@ -9295,7 +9295,7 @@ li.small .muted {
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 48px;
+  width: 44px; /* mínimo táctil; con cuatro íconos en 48 px el nombre del continente se partía en el celular */
   height: 48px;
   border: 0;
   border-radius: var(--radius-ctl);
@@ -9318,4 +9318,14 @@ li.small .muted {
 }
 [data-area='country-picker'] .country-extras-head > .hint {
   flex: 1;
+}
+/* Con los íconos en la barra: el nombre del continente en una línea y sin «7 países», que no entraba en el celular. */
+[data-area='country-picker'] .country-continent-toggle > span:first-child {
+  white-space: nowrap;
+}
+[data-area='country-picker'] .country-continent-toggle > svg {
+  flex: none;
+}
+[data-area='country-picker'] .country-continent > legend:has(.country-continent-act) .country-continent-count {
+  display: none;
 }

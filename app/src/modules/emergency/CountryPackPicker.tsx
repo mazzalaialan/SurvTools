@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Loader2, Map as MapIcon, MapPin, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Check, ChevronDown, ChevronUp, FolderX, Loader2, Map as MapIcon, MapPin, RefreshCw, Trash2 } from 'lucide-react';
 import { confirmAction } from '@/ui/confirm';
 import { CONTINENTS, useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { filesToDelete } from './countryDelete';
@@ -264,9 +264,9 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
 }
 
 /**
- * Bajar o borrar de una vez los paquetes de todos los países de un continente (pedido del dueño, 2026-12-15). Solo el paquete de cada país
- * (de Brasil, todos sus sectores). Eliminar también borra las descargas opcionales de todos (pesca, calles, rutas…); el paquete del país
- * actual no se borra (se volvería a bajar solo). Las opcionales se bajan con su propio ícono (`GetAllExtras`), porque pesan mucho más.
+ * Bajar o eliminar de una vez los datos de todos los países de un continente (pedido del dueño, 2026-12-15), con íconos aparte para los
+ * paquetes (de Brasil, todos sus sectores) y para las descargas opcionales (pesca, calles, rutas…), que pesan mucho más. El paquete del país
+ * actual no se elimina (se volvería a bajar solo); sus opcionales, sí.
  */
 function ContinentActions({ id, countries }: { id: string; countries: Country[] }) {
   const { t, i18n } = useTranslation();
@@ -286,9 +286,9 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
   const delSectors = hasBR && country !== 'BR' ? BR_SECTORS.map((x) => x.id).filter((s) => sectors[s] && sectors[s]!.state !== 'missing') : [];
   // Y las descargas opcionales bajadas de todos los países, también las del actual (no se vuelven a bajar solas; pedido del dueño, 2026-12-15).
   const delExtras = countries.flatMap((c) => extrasOf(c)).filter((x) => x.entry.state !== 'missing');
-  const delBytes =
-    delCountries.reduce((n, c) => n + storedBytes(packs[c]!), 0) + delSectors.reduce((n, s) => n + storedBytes(sectors[s]!), 0) + delExtras.reduce((n, x) => n + storedBytes(x.entry), 0);
-  const canDel = delCountries.length > 0 || delSectors.length > 0 || delExtras.length > 0;
+  const delBytes = delCountries.reduce((n, c) => n + storedBytes(packs[c]!), 0) + delSectors.reduce((n, s) => n + storedBytes(sectors[s]!), 0);
+  const delExtrasBytes = delExtras.reduce((n, x) => n + storedBytes(x.entry), 0);
+  const canDel = delCountries.length > 0 || delSectors.length > 0;
   const working = progress !== null || busy !== null || busySector !== null;
 
   async function run(jobs: (() => Promise<void>)[]) {
@@ -306,9 +306,10 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
 
   // Las descargas opcionales de todo el continente: su propio ícono, aparte del de los paquetes (pesan mucho más).
   const extras = <GetAllExtras list={countries.flatMap((c) => extrasOf(c))} label={(size) => t('country.continent.extrasAllLabel', { continent, size })} testId={`country-continent-extras-${id}`} />;
-  if (!getCountries.length && !getSectors.length && !canDel) return extras;
+  if (!getCountries.length && !getSectors.length && !canDel && !delExtras.length) return extras;
   const getLabel = t('country.continent.downloadAllLabel', { continent, size: fmt(getBytes) });
   const delLabel = t('country.continent.deleteAllLabel', { continent });
+  const delExtrasLabel = t('country.continent.deleteExtrasLabel', { continent });
   if (progress) {
     const text = t('country.continent.progress', { n: progress.n, total: progress.total });
     return (
@@ -339,18 +340,35 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
           disabled={working}
           data-testid={`country-continent-del-${id}`}
           aria-label={delLabel}
-          title={t('country.continent.deleteAll')}
+          title={delLabel}
           onClick={async () => {
-            const count = new Set([...delCountries, ...(delSectors.length ? ['BR'] : []), ...countries.filter((c) => extrasOf(c).some((x) => x.entry.state !== 'missing'))]).size;
+            const count = delCountries.length + (delSectors.length ? 1 : 0);
             const size = delBytes ? ` (${fmt(delBytes)})` : '';
             if (!(await confirmAction(t('country.continent.confirmDeleteAll', { count, continent, size, country: t(`country.${country}`) })))) return;
-            await run([...delCountries.map((c) => () => remove(c)), ...delSectors.map((s) => () => removeSector(s)), ...delExtras.map((x) => () => removeExtra(x))]);
+            await run([...delCountries.map((c) => () => remove(c)), ...delSectors.map((s) => () => removeSector(s))]);
           }}
         >
           <Trash2 size={18} aria-hidden />
         </button>
       )}
       {extras}
+      {delExtras.length > 0 && (
+        <button
+          type="button"
+          className="country-continent-act country-continent-del"
+          disabled={working || delExtras.some((x) => x.busy)}
+          data-testid={`country-continent-del-extras-${id}`}
+          aria-label={delExtrasLabel}
+          title={delExtrasLabel}
+          onClick={async () => {
+            const size = delExtrasBytes ? ` (${fmt(delExtrasBytes)})` : '';
+            if (!(await confirmAction(t('country.continent.confirmDeleteExtras', { continent, size })))) return;
+            await run(delExtras.map((x) => () => removeExtra(x)));
+          }}
+        >
+          <FolderX size={18} aria-hidden />
+        </button>
+      )}
     </>
   );
 }

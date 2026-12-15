@@ -3950,9 +3950,8 @@
   "continent": {
    "count": "{{count}} países",
    "downloadAllLabel": "Baixar todos os dados dos países de {{continent}} ({{size}})",
-   "deleteAll": "Apagar",
-   "deleteAllLabel": "Apagar os dados offline dos países de {{continent}}, com seus downloads opcionais",
-   "confirmDeleteAll": "Apagar os dados offline de {{count}} países de {{continent}}{{size}}? Os pacotes e todos os downloads opcionais são apagados; do país atual ({{country}}) fica só o pacote. Você pode baixá-los de novo quando quiser.",
+   "deleteAllLabel": "Apagar os dados dos países de {{continent}}, menos o do atual", "deleteExtrasLabel": "Apagar os downloads opcionais dos países de {{continent}}", "confirmDeleteExtras": "Apagar todos os downloads opcionais (pesca, fauna, plantas, ruas e rotas) dos países de {{continent}}{{size}}? Os pacotes dos países não são tocados. Você pode baixá-los de novo quando quiser.",
+   "confirmDeleteAll": "Apagar os dados offline de {{count}} países de {{continent}}{{size}}? O país atual ({{country}}) fica com os seus, e os downloads opcionais não são tocados. Você pode baixá-los de novo quando quiser.",
    "progress": "Baixando {{n}} de {{total}}…", "extrasAllLabel": "Baixar todos os downloads opcionais de {{continent}} ({{size}})",
    "southAmerica": "América do Sul"
   },
