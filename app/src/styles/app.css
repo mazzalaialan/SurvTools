@@ -9309,3 +9309,13 @@ li.small .muted {
 [data-area='country-picker'] .country-continent-del {
   color: var(--danger);
 }
+
+/* Arriba de la lista de opcionales de un país: la explicación y, a la derecha, el ícono para bajarlas todas. */
+[data-area='country-picker'] .country-extras-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+[data-area='country-picker'] .country-extras-head > .hint {
+  flex: 1;
+}

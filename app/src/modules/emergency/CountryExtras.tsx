@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, Car, Check, ChevronDown, ChevronUp, Fish, Leaf, Loader2, PawPrint, RefreshCw, Signpost, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Car, Check, ChevronDown, ChevronUp, Fish, FolderDown, Leaf, Loader2, PawPrint, RefreshCw, Signpost, Trash2 } from 'lucide-react';
 import type { Country } from '@/core/settings/settings';
 import { confirmAction } from '@/ui/confirm';
 import { STREET_COUNTRIES, useStreetStore } from '@/modules/maps/streets';
@@ -112,6 +112,16 @@ export function useCountryExtras(): (c: Country) => CountryExtra[] {
     ].filter((x): x is CountryExtra => !!x);
 }
 
+/** Lo que falta bajar de una descarga opcional (las que van por partes: las partes que no están al día). */
+export function pendingBytes(x: CountryExtra): number {
+  if (x.parts) return x.parts.filter((p) => p.state !== 'ready').reduce((n, p) => n + p.bytes, 0);
+  if (x.entry.state === 'ready') return 0;
+  return x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total;
+}
+
+/** Baja lo que falta de una descarga opcional: entera, o todas sus partes pendientes. */
+export const getExtra = (x: CountryExtra): Promise<void> => (x.parts ? (x.downloadAll?.() ?? Promise.resolve()) : x.download());
+
 /** Botón de borrar con confirmación (dice cuánto se libera y que se puede volver a bajar). Compartido con las filas de países y sectores. */
 export function DeleteButton({ name, bytes, run, testId }: { name: string; bytes: number; run: () => Promise<void>; testId: string }) {
   const { t, i18n } = useTranslation();
@@ -181,7 +191,10 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
   const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="country-sectors country-extras" id={id} data-testid={`${prefix}-extras-${country}`}>
-      <p className="hint">{t('country.extras.hint')}</p>
+      <div className="country-extras-head">
+        <p className="hint">{t('country.extras.hint')}</p>
+        <GetAllExtras list={list} label={(size) => t('country.extras.getAllLabel', { country: name, size })} testId={`${prefix}-extras-get-${country}`} />
+      </div>
       {EXTRA_GROUPS.map(({ key, ids }) => {
         const items = list.filter((x) => ids.includes(x.id));
         if (!items.length) return null;
@@ -284,3 +297,47 @@ const EXTRA_GROUPS: { key: 'groupData' | 'groupMaps'; ids: CountryExtra['id'][] 
   { key: 'groupData', ids: ['fish', 'fauna', 'plants'] },
   { key: 'groupMaps', ids: ['streets', 'routes'] },
 ];
+
+/**
+ * Ícono para bajar de una vez todas las descargas opcionales de una lista (de un país o de todo un continente), con lo que pesa al pasar el
+ * mouse y el avance mientras baja (pedido del dueño, 2026-12-15).
+ */
+export function GetAllExtras({ list, label, testId }: { list: CountryExtra[]; label: (size: string) => string; testId: string }) {
+  const { t, i18n } = useTranslation();
+  const [progress, setProgress] = useState<{ n: number; total: number } | null>(null);
+  const pending = list.filter((x) => pendingBytes(x) > 0);
+  const bytes = pending.reduce((n, x) => n + pendingBytes(x), 0);
+  if (progress) {
+    const text = t('country.continent.progress', progress);
+    return (
+      <span className="country-continent-act" role="status" aria-label={text} title={text} data-testid={`${testId}-progress`}>
+        <Loader2 size={18} className="spin" aria-hidden />
+      </span>
+    );
+  }
+  if (!pending.length) return null;
+  const text = label(formatBytes(bytes, i18n.language));
+  return (
+    <button
+      type="button"
+      className="country-continent-act"
+      data-testid={testId}
+      aria-label={text}
+      title={text}
+      disabled={list.some((x) => x.busy)}
+      onClick={async () => {
+        try {
+          for (const [i, x] of pending.entries()) {
+            setProgress({ n: i + 1, total: pending.length });
+            // Una que falla (sin señal a mitad de camino) no corta las demás: queda sin bajar y se ve en su fila.
+            await getExtra(x).catch(() => undefined);
+          }
+        } finally {
+          setProgress(null);
+        }
+      }}
+    >
+      <FolderDown size={18} aria-hidden />
+    </button>
+  );
+}

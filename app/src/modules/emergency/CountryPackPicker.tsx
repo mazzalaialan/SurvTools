@@ -5,7 +5,7 @@ import { confirmAction } from '@/ui/confirm';
 import { CONTINENTS, useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { filesToDelete } from './countryDelete';
 import { formatBytes, fileBytes } from './countryDownload';
-import { CountryExtrasList, DeleteButton, useCountryExtras } from './CountryExtras';
+import { CountryExtrasList, DeleteButton, GetAllExtras, useCountryExtras } from './CountryExtras';
 import { CountryPackMap } from './CountryPackMap';
 import { BR_SECTORS } from './sectors';
 import { storedBytes, useCountryPacks } from './useCountryPacks';
@@ -272,6 +272,7 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
   const { t, i18n } = useTranslation();
   const country = useSettings((s) => s.settings.country);
   const { packs, sectors, busy, busySector, download, downloadSector, remove, removeSector } = useCountryPacks();
+  const extrasOf = useCountryExtras();
   const [progress, setProgress] = useState<{ n: number; total: number } | null>(null);
   const fmt = (b: number) => formatBytes(b, i18n.language);
   const continent = t(`country.continent.${id}`);
@@ -299,7 +300,9 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
     }
   }
 
-  if (!getCountries.length && !getSectors.length && !delCountries.length && !delSectors.length) return null;
+  // Las descargas opcionales de todo el continente: su propio ícono, aparte del de los paquetes (pesan mucho más).
+  const extras = <GetAllExtras list={countries.flatMap((c) => extrasOf(c))} label={(size) => t('country.continent.extrasAllLabel', { continent, size })} testId={`country-continent-extras-${id}`} />;
+  if (!getCountries.length && !getSectors.length && !delCountries.length && !delSectors.length) return extras;
   const getLabel = t('country.continent.downloadAllLabel', { continent, size: fmt(getBytes) });
   const delLabel = t('country.continent.deleteAllLabel', { continent });
   if (progress) {
@@ -343,6 +346,7 @@ function ContinentActions({ id, countries }: { id: string; countries: Country[] 
           <Trash2 size={18} aria-hidden />
         </button>
       )}
+      {extras}
     </>
   );
 }
