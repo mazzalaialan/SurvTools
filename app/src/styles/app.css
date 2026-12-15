@@ -6978,6 +6978,15 @@ button.country-pack-del {
   text-transform: uppercase;
   color: var(--text-muted);
 }
+/* Título de cada grupo de descargas opcionales («Datos de las secciones», «Mapas y navegación»). */
+[data-area='country-picker'] .country-extras-group {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
 [data-area='country-picker'] .country-continent-here {
   flex: none;
   color: var(--text);

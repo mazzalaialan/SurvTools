@@ -182,85 +182,105 @@ export function CountryExtrasList({ country, list, id, prefix = 'country' }: { c
   return (
     <div className="country-sectors country-extras" id={id} data-testid={`${prefix}-extras-${country}`}>
       <p className="hint">{t('country.extras.hint')}</p>
-      <div className="country-pack" role="group" aria-label={t('country.extras.title', { country: name })}>
-        {list.map((x) => {
-          const full = t(`country.pack.${x.id}Name`, { country: name });
-          const Icon = x.icon;
-          const label = (
-            <span className="country-pack-select country-sector-name country-extra-name">
-              <Icon size={16} aria-hidden /> {t(`country.extras.${x.id}`)}
-            </span>
-          );
-          if (x.parts) {
-            const parts = x.parts;
-            const have = parts.filter((p) => p.state !== 'missing').length;
-            const missingBytes = parts.filter((p) => p.state !== 'ready').reduce((sum, p) => sum + p.bytes, 0);
-            const isOpen = open === x.id;
-            const listId = `${prefix}-extra-${x.id}-${country}-parts`;
-            return (
-              <div key={x.id} className="country-extra-parts">
-                <div className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
-                  {label}
-                  {x.downloadAll && !x.busy && (
-                    <button
-                      type="button"
-                      className="country-pack-icon country-pack-get"
-                      data-testid={`${prefix}-${x.id}-all-${country}`}
-                      aria-label={t('country.extras.partsDownloadAll', { what: full, size: formatBytes(missingBytes, i18n.language) })}
-                      title={t('country.extras.partsDownloadAll', { what: full, size: formatBytes(missingBytes, i18n.language) })}
-                      onClick={() => void x.downloadAll?.()}
-                    >
-                      <ArrowDownToLine size={16} aria-hidden />
-                      <span className="country-pack-size">{t('country.extras.partsAll', { size: formatBytes(missingBytes, i18n.language) })}</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="country-pack-icon country-pack-toggle"
-                    data-testid={`${prefix}-${x.id}-toggle-${country}`}
-                    aria-expanded={isOpen}
-                    aria-controls={listId}
-                    aria-label={t('country.extras.partsToggle', { what: full, n: have, total: parts.length })}
-                    title={t('country.extras.partsToggle', { what: full, n: have, total: parts.length })}
-                    onClick={() => setOpen(isOpen ? null : x.id)}
-                  >
-                    {x.busy ? <Loader2 size={16} className="spin" aria-hidden /> : isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
-                    <span className="country-pack-size">{have ? `${have}/${parts.length} · ${formatBytes(x.entry.bytes, i18n.language)}` : `0/${parts.length}`}</span>
-                  </button>
-                </div>
-                {isOpen && (
-                  <div className="country-sectors" id={listId} data-testid={listId}>
-                    <p className="hint">{t(`country.extras.${x.id}Hint`)}</p>
-                    {parts.map((p) => (
-                      <div key={p.id} className="country-pack-item" data-testid={`${prefix}-part-${p.id}`} data-state={p.state}>
-                        <span className="country-pack-select country-sector-name">{p.name}</span>
-                        <ExtraActions full={t('country.extras.partName', { what: full, part: p.name })} state={p.state} bytes={p.bytes} busy={p.busy} download={p.download} remove={p.remove} getId={`${prefix}-part-get-${p.id}`} delId={`${prefix}-part-del-${p.id}`} />
-                      </div>
-                    ))}
-                    <p className="hint">{t(`country.extras.${x.id}Credit`)}</p>
-                  </div>
-                )}
-              </div>
-            );
-          }
-          return (
-            <div key={x.id} className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
-              {label}
-              <ExtraActions
-                full={full}
-                state={x.entry.state}
-                bytes={x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total}
-                freeBytes={x.entry.total}
-                busy={x.busy}
-                download={x.download}
-                remove={x.remove}
-                getId={`${prefix}-${x.id}-get-${country}`}
-                delId={`${prefix}-${x.id}-del-${country}`}
-              />
+      {EXTRA_GROUPS.map(({ key, ids }) => {
+        const items = list.filter((x) => ids.includes(x.id));
+        if (!items.length) return null;
+        const titleId = `${prefix}-extras-${key}-${country}-title`;
+        return (
+          <div key={key} className="stack" style={{ gap: 'var(--sp-1)' }}>
+            <p className="country-extras-group" id={titleId}>
+              {t(`country.extras.${key}`)}
+            </p>
+            <div className="country-pack" role="group" aria-labelledby={titleId} data-testid={`${prefix}-extras-${key}-${country}`}>
+              {items.map(item)}
             </div>
-          );
-        })}
-      </div>
+          </div>
+        );
+      })}
     </div>
   );
+
+  function item(x: CountryExtra) {
+    const full = t(`country.pack.${x.id}Name`, { country: name });
+    const Icon = x.icon;
+    const label = (
+      <span className="country-pack-select country-sector-name country-extra-name">
+        <Icon size={16} aria-hidden /> {t(`country.extras.${x.id}`)}
+      </span>
+    );
+    if (x.parts) {
+      const parts = x.parts;
+      const have = parts.filter((p) => p.state !== 'missing').length;
+      const missingBytes = parts.filter((p) => p.state !== 'ready').reduce((sum, p) => sum + p.bytes, 0);
+      const isOpen = open === x.id;
+      const listId = `${prefix}-extra-${x.id}-${country}-parts`;
+      return (
+        <div key={x.id} className="country-extra-parts">
+          <div className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
+            {label}
+            {x.downloadAll && !x.busy && (
+              <button
+                type="button"
+                className="country-pack-icon country-pack-get"
+                data-testid={`${prefix}-${x.id}-all-${country}`}
+                aria-label={t('country.extras.partsDownloadAll', { what: full, size: formatBytes(missingBytes, i18n.language) })}
+                title={t('country.extras.partsDownloadAll', { what: full, size: formatBytes(missingBytes, i18n.language) })}
+                onClick={() => void x.downloadAll?.()}
+              >
+                <ArrowDownToLine size={16} aria-hidden />
+                <span className="country-pack-size">{t('country.extras.partsAll', { size: formatBytes(missingBytes, i18n.language) })}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="country-pack-icon country-pack-toggle"
+              data-testid={`${prefix}-${x.id}-toggle-${country}`}
+              aria-expanded={isOpen}
+              aria-controls={listId}
+              aria-label={t('country.extras.partsToggle', { what: full, n: have, total: parts.length })}
+              title={t('country.extras.partsToggle', { what: full, n: have, total: parts.length })}
+              onClick={() => setOpen(isOpen ? null : x.id)}
+            >
+              {x.busy ? <Loader2 size={16} className="spin" aria-hidden /> : isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+              <span className="country-pack-size">{have ? `${have}/${parts.length} · ${formatBytes(x.entry.bytes, i18n.language)}` : `0/${parts.length}`}</span>
+            </button>
+          </div>
+          {isOpen && (
+            <div className="country-sectors" id={listId} data-testid={listId}>
+              <p className="hint">{t(`country.extras.${x.id}Hint`)}</p>
+              {parts.map((p) => (
+                <div key={p.id} className="country-pack-item" data-testid={`${prefix}-part-${p.id}`} data-state={p.state}>
+                  <span className="country-pack-select country-sector-name">{p.name}</span>
+                  <ExtraActions full={t('country.extras.partName', { what: full, part: p.name })} state={p.state} bytes={p.bytes} busy={p.busy} download={p.download} remove={p.remove} getId={`${prefix}-part-get-${p.id}`} delId={`${prefix}-part-del-${p.id}`} />
+                </div>
+              ))}
+              <p className="hint">{t(`country.extras.${x.id}Credit`)}</p>
+            </div>
+          )}
+        </div>
+      );
+    }
+    return (
+      <div key={x.id} className="country-pack-item" data-testid={`${prefix}-extra-${x.id}-${country}`} data-state={x.entry.state}>
+        {label}
+        <ExtraActions
+          full={full}
+          state={x.entry.state}
+          bytes={x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total}
+          freeBytes={x.entry.total}
+          busy={x.busy}
+          download={x.download}
+          remove={x.remove}
+          getId={`${prefix}-${x.id}-get-${country}`}
+          delId={`${prefix}-${x.id}-del-${country}`}
+        />
+      </div>
+    );
+  }
 }
+
+/** Las descargas opcionales en dos grupos con título: los datos de cada sección y lo que usa el mapa (pedido del dueño, 2026-12-15). */
+const EXTRA_GROUPS: { key: 'groupData' | 'groupMaps'; ids: CountryExtra['id'][] }[] = [
+  { key: 'groupData', ids: ['fish', 'fauna', 'plants'] },
+  { key: 'groupMaps', ids: ['streets', 'routes'] },
+];
