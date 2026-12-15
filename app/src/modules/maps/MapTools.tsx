@@ -85,6 +85,11 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
   const [targetName, setTargetName] = useState('');
   // Al salirte de la ruta manejando se pide otra desde donde estás (sube este contador).
   const [reroute, setReroute] = useState(0);
+  // En pantalla completa, «En auto» pregunta primero desde dónde (tu ubicación, un punto tocado o una dirección) y después adónde.
+  const [askOrigin, setAskOrigin] = useState(false);
+  // Ya se empezó a manejar con esta ruta: un toque o un arrastre sin querer en el mapa no cambia el destino (aunque el mapa deje de seguirte).
+  // Se cambia desde el buscador, «Quitar esta dirección» o volviendo a elegir la herramienta.
+  const [drove, setDrove] = useState(false);
 
   // Desde dónde: tu ubicación (si hay) o el primer punto que se toca.
   const usePoint = fromMode === 'point' || !fix;
@@ -100,6 +105,8 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
 
   function setTool(next: MapTool | null) {
     setToolState(next);
+    setAskOrigin(false);
+    setDrove(false);
     setPoints([]);
     setSummary(null);
     setOrigin(null);
@@ -121,6 +128,8 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
   }
   function directionTo(p: LatLon, next: 'target' | 'car' = 'target') {
     setToolState(next);
+    setAskOrigin(false);
+    setDrove(false);
     setPoints([]);
     // Con un origen marcado en el mapa se sigue desde ahí; si no, desde tu ubicación.
     if (!((tool === 'target' || tool === 'car') && fromMode === 'point' && origin)) {
@@ -131,6 +140,7 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
   }
   function directionFrom(p: LatLon) {
     setToolState('target');
+    setAskOrigin(false);
     setPoints([]);
     setFromMode('point');
     setOrigin(p);
@@ -140,6 +150,8 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
   function onMapClick(p: LatLon) {
     setMenu(null);
     if (tool === 'measure') setPoints((list) => [...list, p]);
+    else if (tool === 'car' && drove) return;
+    else if (tool === 'car' && askOrigin) (setFromMode('point'), setOrigin(p), setOriginName(''), setAskOrigin(false));
     else if (tool === 'target' || tool === 'car') {
       if (usePoint && !origin) (setOrigin(p), setOriginName(''));
       else (setTarget(p), setTargetName(''));
@@ -237,6 +249,13 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     return m < 60 ? t('mapTools.car.m', { m }) : t('mapTools.car.hm', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') });
   };
   const drive = useDriveGuide(tool === 'car' && !usePoint ? (car?.routes[active] ?? null) : null, fix, !!opts.driving, () => setReroute((n) => n + 1));
+  useEffect(() => {
+    if (drive) setDrove(true);
+  }, [!!drive]);
+  useEffect(() => {
+    if (!target) setDrove(false);
+  }, [target]);
+  const named = (x: SearchResult) => (x.detail ? `${x.name}, ${x.detail}` : x.name);
   const carHint = !usePoint ? t('mapTools.car.hintGps') : origin ? t('mapTools.car.hintTarget') : fix ? t('mapTools.car.hintPoint') : t('mapTools.car.hintOrigin');
 
   const toolbar = (
@@ -397,7 +416,6 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     );
   } else if (tool === 'car') {
     const r = car?.routes[active];
-    const named = (x: SearchResult) => (x.detail ? `${x.name}, ${x.detail}` : x.name);
     const chosen = (p: LatLon | null, name: string, clear: () => void) =>
       p && (
         <div className="chosen-pick">
@@ -557,9 +575,10 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
         className="icon-btn maps-camera-btn"
         type="button"
         aria-pressed={tool === 'car'}
-        onClick={() => setTool(tool === 'car' ? null : 'car')}
+        onClick={() => (setTool(tool === 'car' ? null : 'car'), setAskOrigin(tool !== 'car'))}
         aria-label={t('mapTools.car.tool')}
         title={t('mapTools.car.tool')}
+        data-testid="fs-tool-car"
       >
         <Car size={20} />
       </button>
@@ -631,14 +650,42 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
       </div>
     ) : (
       <div className="maps-tools-overlay" data-testid="tools-overlay">
-        {car?.routes[active] ? (
+        {askOrigin ? (
+          // Paso 1: desde dónde. Tocar el mapa también sirve (onMapClick).
+          <>
+            <span className="fs-big">{t('mapTools.car.askFrom')}</span>
+            <span>{t('mapTools.car.askFromHint')}</span>
+            <span className="maps-tools-actions" data-testid="fs-car-from">
+              {fix && (
+                <button className="btn btn-small" type="button" onClick={() => (chooseFrom('here'), setAskOrigin(false))} data-testid="fs-car-here">
+                  <LocateFixed size={16} /> {t('mapTools.fromHere')}
+                </button>
+              )}
+              {opts.search?.('fs-car-from-search', (x) => (setFromMode('point'), setOrigin({ lat: x.lat, lon: x.lon }), setOriginName(named(x)), setAskOrigin(false)))}
+            </span>
+          </>
+        ) : !target ? (
+          // Paso 2: adónde (tocado en el mapa o escrito).
+          <>
+            <span className="fs-big">{t('mapTools.car.askTo')}</span>
+            <span>{t('mapTools.car.askToHint')}</span>
+            <span className="maps-tools-actions" data-testid="fs-car-to">
+              {opts.search?.('fs-car-to-search', (x) => (setTarget({ lat: x.lat, lon: x.lon }), setTargetName(named(x))))}
+              {usePoint && origin && (
+                <button className="btn btn-small" type="button" onClick={() => (chooseFrom('point'), setAskOrigin(true))}>
+                  <Undo2 size={16} /> {t('mapTools.newOrigin')}
+                </button>
+              )}
+            </span>
+          </>
+        ) : car?.routes[active] ? (
           <span className="fs-big">
             {dist(car.routes[active].meters)} · {duration(car.routes[active].seconds)}
           </span>
         ) : (
           <span>{car?.error ? t(`mapTools.car.${car.error}`) : from && target ? t('mapTools.car.busy') : carHint}</span>
         )}
-        {usePoint && origin && (
+        {!askOrigin && target && usePoint && origin && (
           <span className="maps-tools-actions">
             <button className="btn btn-small" type="button" onClick={() => chooseFrom(fromMode)}>
               <Undo2 size={16} /> {t('mapTools.newOrigin')}
@@ -721,7 +768,8 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     measure: measureLine,
     target: targetLine,
     car: carLine,
-    onCarPick: setActive,
+    // Manejando, tocar una ruta gris sin querer tampoco la cambia.
+    onCarPick: (i: number) => !drove && setActive(i),
     toolbar,
     panel,
     floating,

@@ -9231,3 +9231,11 @@ li.small .muted {
     display: none;
   }
 }
+
+/* Pantalla completa, «En auto»: el buscador del origen y del destino va dentro del recuadro (que no recibe toques) y sí los recibe. */
+.maps-tools-overlay .map-search {
+  flex: 1 1 220px;
+  pointer-events: auto;
+  font-weight: 400;
+  color: var(--text);
+}

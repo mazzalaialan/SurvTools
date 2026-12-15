@@ -1239,4 +1239,36 @@ test('rutas en auto: se baja la zona, se traza y se maneja con voz, radar, recá
   await page.goto(`/#/orientation/maps?auto=-34.5950,-58.3666&nombre=${encodeURIComponent('Farmacia Callao')}`);
   await expect(page.getByTestId('car-to').locator('.chosen-pick')).toContainText('Farmacia Callao');
   await expect(page.getByTestId('car-result')).toContainText(/\d,\d+ km/, { timeout: 15_000 });
+
+  // Pantalla completa: «En auto» pregunta primero desde dónde y después adónde.
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toContainText('zoom', { timeout: 15_000 });
+  await page.getByRole('button', { name: 'Pantalla completa' }).click();
+  // La herramienta quedó elegida de antes («Ir en auto»): se apaga y se vuelve a prender.
+  if ((await page.getByTestId('fs-tool-car').getAttribute('aria-pressed')) === 'true') await page.getByTestId('fs-tool-car').click();
+  await page.getByTestId('fs-tool-car').click();
+  const fsOverlay = page.getByTestId('tools-overlay');
+  await expect(fsOverlay).toContainText('¿Desde dónde salís?');
+  await expect(page.getByTestId('fs-car-from-search')).toBeVisible();
+  await page.screenshot({ path: '/tmp/claude-1000/s/895561751332/scratchpad/fs-from.png' });
+  await page.getByTestId('fs-car-here').click();
+  await expect(fsOverlay).toContainText('¿Adónde vas?');
+  await expect(page.getByTestId('fs-car-to-search')).toBeVisible();
+  const fsBox = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: fsBox.width / 2 + 44, y: fsBox.height / 2 - 46 } });
+  // Con tu ubicación ya se maneja: el recuadro de guiado.
+  await expect(page.getByTestId('drive-next')).toBeVisible({ timeout: 15_000 });
+  // Un toque sin querer en el mapa, manejando, no cambia el destino.
+  const route0 = await page.getByTestId('offline-map').getAttribute('data-car');
+  await canvas.click({ position: { x: fsBox.width / 2 - 120, y: fsBox.height / 2 + 80 } });
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-car', route0!);
+  await expect(page.getByTestId('drive-next')).toBeVisible();
+  // Con un punto tocado como origen: el primer toque es la salida y el segundo, el destino.
+  await page.getByTestId('fs-tool-car').click();
+  await page.getByTestId('fs-tool-car').click();
+  await expect(fsOverlay).toContainText('¿Desde dónde salís?');
+  await canvas.click({ position: { x: fsBox.width / 2 - 60, y: fsBox.height / 2 } });
+  await expect(fsOverlay).toContainText('¿Adónde vas?');
+  await page.screenshot({ path: '/tmp/claude-1000/s/895561751332/scratchpad/fs-to.png' });
 });
