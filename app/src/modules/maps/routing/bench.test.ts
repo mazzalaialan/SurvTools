@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { mergeRouteGraphs, parseRouteGraph, snapToGraph } from './graph';
 import { findRoute, type RouteOptions } from './search';
-import { DEFAULT_AVOID_MARGIN, nearZones, ZONE_MINOR_M, zonePenalty, type Ring } from './avoid';
+import { DEFAULT_AVOID_MARGIN, zonePenalty, type Ring } from './avoid';
 
 /**
  * Medición con un grafo real (no corre sola): ROUTE_BIN=/ruta/routes-AR-AMBA.bin npx vitest run src/modules/maps/routing/bench.test.ts
@@ -101,13 +101,12 @@ describe.skipIf(!JOIN)('medición Hurlingham → Mendoza con zonas unidas', () =
       rings = fc.features.flatMap((f) => ((f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) as Ring[][]).map((p) => p[0]!));
     }
     const pen = rings.length ? zonePenalty(g, rings, DEFAULT_AVOID_MARGIN) : undefined;
-    let t0 = performance.now();
-    const near = rings.length ? nearZones(g, rings, ZONE_MINOR_M) : undefined;
-    console.log(`${g.n} nodos, ${g.e} aristas; cerca de barrios ${(performance.now() - t0).toFixed(0)} ms`);
+    let t0: number;
+    console.log(`${g.n} nodos, ${g.e} aristas`);
     for (const [name, opts] of ([
       ['todas', {}],
-      ['jerarquía', { hierarchy: {} }],
-      ...(pen ? [['todas esquivando', { penalty: pen }], ['jerarquía esquivando', { penalty: pen, hierarchy: { near } }]] : []),
+      ['jerarquía', { hierarchy: true }],
+      ...(pen ? [['todas esquivando', { penalty: pen }], ['jerarquía esquivando', { penalty: pen, hierarchy: true }]] : []),
     ] as [string, RouteOptions][]).flatMap((x) => [x, x, x])) {
       t0 = performance.now();
       const r = findRoute(g, s, t, opts)!;

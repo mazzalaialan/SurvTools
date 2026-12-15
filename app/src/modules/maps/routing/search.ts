@@ -71,10 +71,10 @@ export interface RouteOptions {
   endState?: number;
   /**
    * Búsqueda por jerarquía de calles (2026-12-15): las principales (clase 0 a 4) en todo el recorrido; las comunes (5 o más) solo a menos
-   * de MINOR_NEAR_M de la salida o de la llegada, o marcadas en `near` (cerca de un barrio a esquivar, para poder rodearlo). Si no hay ruta
-   * así, quien llama busca con todas.
+   * de MINOR_NEAR_M de la salida o de la llegada y, con `penalty`, las penalizadas (cerca de un barrio, para rodearlo) antes de subir a una
+   * autopista o autovía (clase 0 o 1) o después de bajar, no en el medio del viaje. Si no hay ruta así, quien llama busca con todas.
    */
-  hierarchy?: { near?: Uint8Array };
+  hierarchy?: boolean;
 }
 
 /** Hasta dónde de la salida y de la llegada se usan calles comunes en la búsqueda por jerarquía. */
@@ -158,6 +158,10 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
   const twoWay = (e: number) => !(g.flags[e]! & ONEWAY);
   const turnOk = (dIn: number, dOut: number, v: number) => turnAllowed(g, dIn, dOut, v);
   const hier = opts.hierarchy;
+  const highway = (d: number) => +((g.flags[d >> 1]! & 15) <= 1);
+  // El estado ya pasó por una autopista o autovía, contando desde la salida (F) o desde la llegada (B). shortcut: queda la marca del primer
+  // camino que llega al estado, aunque otro un poco más caro sin autopista permitiría seguir por calles comunes; alcanza para rodear barrios.
+  const hwyF = hier && pen ? new Uint8Array(D) : null, hwyB = hier && pen ? new Uint8Array(D) : null;
 
   // Potenciales (s). El 0,99 cubre la diferencia entre la distancia plana y la de las aristas (haversine).
   const k = Math.cos((((s.lat + t.lat) / 2) * Math.PI) / 180);
@@ -168,7 +172,7 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
     const la = g.lat[v]! / 1e6, lo = g.lon[v]! / 1e6;
     return (la - s.lat) ** 2 + ((lo - s.lon) * k) ** 2 < r2 || (la - t.lat) ** 2 + ((lo - t.lon) * k) ** 2 < r2;
   };
-  const usable = (e: number) => !hier || (g.flags[e]! & 15) < 5 || hier.near?.[e] === 1 || nearEnd(g.from[e]!) || nearEnd(g.to[e]!);
+  const usable = (e: number, hwy = 0) => !hier || (g.flags[e]! & 15) < 5 || nearEnd(g.from[e]!) || nearEnd(g.to[e]!) || (!hwy && !!pen && pen[e]! > 1);
   const pf = bidi ? (v: number) => (h(v, t.lat, t.lon) - h(v, s.lat, s.lon)) / 2 : (v: number) => h(v, t.lat, t.lon);
 
   const df = new Float64Array(D).fill(Infinity), db = new Float64Array(D).fill(Infinity);
@@ -178,8 +182,8 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
 
   // Arranque: el origen está a la fracción s.t de su arista; se puede salir hacia to (estado 2e) y, si es de doble mano, hacia from.
   const cS = cost(2 * s.e), cT = cost(2 * t.e);
-  const startF = (d: number, c: number) => ((df[d] = c), qf.push(c + pf(head(d)), d));
-  const startB = (d: number, c: number) => ((db[d] = c), bidi && qb.push(c - pf(tail(d)), d));
+  const startF = (d: number, c: number) => (hwyF && (hwyF[d] = highway(d)), (df[d] = c), qf.push(c + pf(head(d)), d));
+  const startB = (d: number, c: number) => (hwyB && (hwyB[d] = highway(d)), (db[d] = c), bidi && qb.push(c - pf(tail(d)), d));
   const okS = (d: number) => opts.startState === undefined || opts.startState === d;
   const okT = (d: number) => opts.endState === undefined || opts.endState === d;
   if (okS(2 * s.e)) startF(2 * s.e, (1 - s.t) * cS);
@@ -208,10 +212,12 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
       const v = head(d);
       for (let i = g.outStart[v]!; i < g.outStart[v + 1]!; i++) {
         const d2 = g.outD[i]!;
-        if (!turnOk(d, d2, v) || !usable(d2 >> 1)) continue;
+        if (!turnOk(d, d2, v)) continue;
+        // Antes de mirar si se puede usar: d2 ya alcanzado desde la llegada cumple las reglas de ese lado.
         if (df[d]! + db[d2]! < mu) (mu = df[d]! + db[d2]!), (meetF = d), (meetB = d2);
+        if (!usable(d2 >> 1, hwyF?.[d])) continue;
         const nd = df[d]! + cost(d2);
-        if (nd < df[d2]!) (df[d2] = nd), (parF[d2] = d), qf.push(nd + pf(head(d2)), d2);
+        if (nd < df[d2]!) (df[d2] = nd), (parF[d2] = d), hwyF && (hwyF[d2] = hwyF[d]! | highway(d2)), qf.push(nd + pf(head(d2)), d2);
       }
     } else {
       const d = qb.pop();
@@ -221,10 +227,11 @@ export function findRoute(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = 
       const v = tail(d);
       for (let i = g.inStart[v]!; i < g.inStart[v + 1]!; i++) {
         const d0 = g.inD[i]!;
-        if (!turnOk(d0, d, v) || !usable(d0 >> 1)) continue;
+        if (!turnOk(d0, d, v)) continue;
         if (df[d0]! + db[d]! < mu) (mu = df[d0]! + db[d]!), (meetF = d0), (meetB = d);
+        if (!usable(d0 >> 1, hwyB?.[d])) continue;
         const nb = db[d]! + cost(d0);
-        if (nb < db[d0]!) (db[d0] = nb), (parB[d0] = d), qb.push(nb - pf(tail(d0)), d0);
+        if (nb < db[d0]!) (db[d0] = nb), (parB[d0] = d), hwyB && (hwyB[d0] = hwyB[d]! | highway(d0)), qb.push(nb - pf(tail(d0)), d0);
       }
     }
   }

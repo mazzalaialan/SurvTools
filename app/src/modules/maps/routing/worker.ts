@@ -1,6 +1,6 @@
 import { mergeRouteGraphs, parseRouteGraph, snapToGraph, type RouteGraph } from './graph';
 import { alternativeRoutes, findRoute, spliceRoute, type RouteOptions } from './search';
-import { nearZones, ZONE_MINOR_M, zonePenalty, type Ring } from './avoid';
+import { zonePenalty, type Ring } from './avoid';
 import type { WorkerIn, WorkerOut } from './client';
 
 /**
@@ -10,7 +10,7 @@ import type { WorkerIn, WorkerOut } from './client';
 
 const graphs = new Map<string, RouteGraph>();
 /** Todas las zonas bajadas unidas en un grafo (para viajar de una a otra), con la penalidad de los barrios por margen; se rearma al cambiar. */
-let joined: { g: RouteGraph; pen: Map<number, Float32Array>; near?: Uint8Array } | null = null;
+let joined: { g: RouteGraph; pen: Map<number, Float32Array> } | null = null;
 let rings: Ring[] = [];
 /** Milisegundos de cada parte del último cálculo, para medir en el teléfono (se ven en la consola). */
 let ms: Record<string, number> = {};
@@ -65,7 +65,6 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
   } else if (m.type === 'zones') {
     rings = m.rings;
     joined?.pen.clear();
-    if (joined) joined.near = undefined;
   } else {
     latest = m.id;
     const out: WorkerOut = { id: m.id, routes: [], error: graphs.size ? 'outside' : 'noPack' };
@@ -85,11 +84,10 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
       t0 = performance.now();
       let pen = m.margin ? z.pen.get(m.margin) : undefined;
       if (m.margin && !pen) z.pen.set(m.margin, (pen = zonePenalty(z.g, rings, m.margin)));
-      if (m.margin && !z.near) z.near = nearZones(z.g, rings, ZONE_MINOR_M);
       since('barrios', t0);
       t0 = performance.now();
       // Primero por jerarquía de calles (search.ts, `hierarchy`); si así no llega, con todas.
-      let opts: RouteOptions = { penalty: pen, hierarchy: { near: m.margin ? z.near : undefined } };
+      let opts: RouteOptions = { penalty: pen, hierarchy: true };
       let best = findRoute(z.g, s, t, opts);
       if (!best) best = findRoute(z.g, s, t, (opts = { penalty: pen }));
       since('buscar', t0);
