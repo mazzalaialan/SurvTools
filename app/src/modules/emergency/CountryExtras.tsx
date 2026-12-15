@@ -119,6 +119,12 @@ export function pendingBytes(x: CountryExtra): number {
   return x.entry.state === 'missing' ? x.entry.total : x.entry.bytes || x.entry.total;
 }
 
+/** Borra una descarga opcional: entera, o cada parte bajada. */
+export async function removeExtra(x: CountryExtra): Promise<void> {
+  if (!x.parts) return x.remove();
+  for (const p of x.parts) if (p.state !== 'missing') await p.remove();
+}
+
 /** Baja lo que falta de una descarga opcional: entera, o todas sus partes pendientes. */
 export const getExtra = (x: CountryExtra): Promise<void> => (x.parts ? (x.downloadAll?.() ?? Promise.resolve()) : x.download());
 
