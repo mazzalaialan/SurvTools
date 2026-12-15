@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { hasCustomOrder, resetModuleOrder, useModuleOrders } from '@/ui/moduleOrder';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Archive, Check, TriangleAlert, Crosshair, Info, Loader2, Lock, LockOpen, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Archive, Check, ChevronDown, ChevronUp, TriangleAlert, Crosshair, Info, Loader2, Lock, LockOpen, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { lastBackupAt } from '@/core/backup/backup';
 import { backupReminder } from '@/core/backup/reminder';
 import { autoBackupState, hasAutoBackupPassword, runAutoBackup, setAutoBackupPassword, type AutoBackupResult, type AutoBackupState } from '@/core/backup/autoBackup';
@@ -25,10 +25,12 @@ import {
   unlockWithPassword,
 } from '@/core/security/vault';
 import { currentPosition, GeoPositionError } from '@/core/geo/useGeolocation';
-import { AUTO_LOCK_OPTIONS, LANGUAGES, THEMES, useSettings, type RedSchedule, type Settings, type Country } from '@/core/settings/settings';
+import { AUTO_LOCK_OPTIONS, COUNTRIES, LANGUAGES, THEMES, useSettings, type RedSchedule, type Settings, type Country } from '@/core/settings/settings';
 import { roundForDusk } from '@/core/settings/theme';
 import { serverIsDown, serverMaps, type MapSourceMode, type ServerMaps } from '@/modules/maps/sources';
 import { CountryPackPicker } from '@/modules/emergency/CountryPackPicker';
+import { useCountryExtras } from '@/modules/emergency/CountryExtras';
+import { storedBytes, useCountryPacks } from '@/modules/emergency/useCountryPacks';
 import { Segmented } from '@/ui/Segmented';
 import { VoiceModelField } from '@/modules/firstAid/guides/VoiceModelField';
 import { Collapsible } from '@/ui/Collapsible';
@@ -829,10 +831,18 @@ function StorageSection() {
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [imported, setImported] = useState<ImportedMap[]>([]);
   const [busy, setBusy] = useState(false);
+  const [showCountries, setShowCountries] = useState(false);
   const books = useLibrary((s) => s.installed);
   const removeBooks = useLibrary((s) => s.removeMany);
   const zones = useMapZones((s) => s.zones);
   const removeZone = useMapZones((s) => s.remove);
+  const { packs, sectors } = useCountryPacks();
+  const extrasOf = useCountryExtras();
+  // Lo bajado de cada país: su paquete (Brasil, sus sectores) y sus descargas opcionales (pesca, fauna, plantas, calles, rutas).
+  const countries = COUNTRIES.map((c) => {
+    const main = c === 'BR' ? Object.values(sectors).reduce((n, p) => n + (p ? storedBytes(p) : 0), 0) : packs[c] ? storedBytes(packs[c]!) : 0;
+    return { c, bytes: main + extrasOf(c).reduce((n, x) => n + storedBytes(x.entry), 0) };
+  }).filter((x) => x.bytes > 0);
 
   const refresh = () => {
     void navigator.storage?.estimate().then(setEstimate);
@@ -850,7 +860,8 @@ function StorageSection() {
   const booksBytes = [...books.values()].reduce((s, b) => s + b.bytes, 0);
   const zonesBytes = zones.reduce((s, z) => s + z.bytes, 0);
   const importedBytes = imported.reduce((s, m) => s + m.bytes, 0);
-  const rest = Math.max(0, (estimate?.usage ?? 0) - booksBytes - zonesBytes - importedBytes);
+  const countriesBytes = countries.reduce((s, x) => s + x.bytes, 0);
+  const rest = Math.max(0, (estimate?.usage ?? 0) - booksBytes - zonesBytes - importedBytes - countriesBytes);
 
   async function clearAll(kind: 'books' | 'zones') {
     const count = kind === 'books' ? books.size : zones.length;
@@ -901,6 +912,28 @@ function StorageSection() {
             </button>
           )}
         </li>
+        {countries.length > 0 && (
+          <li className="list-row storage-countries" data-testid="storage-countries">
+            <span className="list-main">
+              <span className="list-title">{t('settings.storageCountries', { count: countries.length })}</span>
+              <span className="list-sub">{fmt(countriesBytes)}</span>
+            </span>
+            <button className="btn" type="button" aria-expanded={showCountries} aria-controls="storage-countries-detail" onClick={() => setShowCountries(!showCountries)} data-testid="storage-countries-toggle">
+              {t(showCountries ? 'settings.storageHideDetail' : 'settings.storageDetail')}
+              {showCountries ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+            </button>
+            {showCountries && (
+              <ul className="list storage-countries-detail" id="storage-countries-detail" data-testid="storage-countries-detail">
+                {countries.map((x) => (
+                  <li key={x.c} className="list-row">
+                    <span className="list-title">{t(`country.${x.c}`)}</span>
+                    <span className="list-sub">{fmt(x.bytes)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        )}
         {imported.length > 0 && (
           <li className="list-row">
             <span className="list-main">

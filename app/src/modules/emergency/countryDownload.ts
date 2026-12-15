@@ -236,12 +236,13 @@ export type PackState = 'ready' | 'outdated' | 'missing';
  * Cómo está el paquete de un país en este dispositivo: `missing` si falta algún archivo, `outdated` si hay una copia más nueva de alguno
  * (la de la app o la del servidor propio) y `ready` si está todo y al día. Incluye qué archivos hay que bajar y cuánto pesan.
  */
-export async function countryPackState(country: Country, force = false): Promise<{ state: PackState; files: string[]; bytes: number }> {
-  const states = await fileStates(countryFiles(country), force);
+export async function countryPackState(country: Country, force = false): Promise<{ state: PackState; files: string[]; bytes: number; total: number }> {
+  const all = countryFiles(country);
+  const states = await fileStates(all, force);
   const missing = Object.keys(states).filter((f) => states[f] === 'missing');
   const stale = Object.keys(states).filter((f) => states[f] === 'stale');
   const files = [...missing, ...stale];
-  return { state: missing.length ? 'missing' : stale.length ? 'outdated' : 'ready', files, bytes: files.reduce((n, f) => n + fileBytes(f), 0) };
+  return { state: missing.length ? 'missing' : stale.length ? 'outdated' : 'ready', files, bytes: files.reduce((n, f) => n + fileBytes(f), 0), total: all.reduce((n, f) => n + fileBytes(f), 0) };
 }
 
 /** Cómo está un sector de Brasil en este dispositivo (igual que `countryPackState`, pero solo de ese sector). */

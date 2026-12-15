@@ -11,13 +11,20 @@ export interface Pack {
   bytes: number;
 }
 
-/** Un sector de Brasil: además de lo que falta bajar, cuánto pesa entero (lo que se baja o se libera al borrarlo). */
+/** Un paquete o sector de Brasil: además de lo que falta bajar (`bytes`), cuánto pesa entero (lo que se baja o se libera al borrarlo). */
 export interface SectorPack extends Pack {
   total: number;
 }
 
+/**
+ * Lo que ocupa en el dispositivo un paquete bajado (al día o viejo); uno sin bajar, nada (aunque ya estén sus archivos compartidos, que
+ * trajo otro país: restarlos del total contaba de más).
+ * shortcut: los archivos que comparten dos países bajados (parques de Chile y Argentina) se cuentan en los dos; si se nota, sumar por archivo.
+ */
+export const storedBytes = (p: SectorPack): number => (p.state === 'missing' ? 0 : p.total);
+
 interface PacksState {
-  packs: Partial<Record<Country, Pack>>;
+  packs: Partial<Record<Country, SectorPack>>;
   /** Paquete de pesca de cada país que lo tiene (descarga aparte). */
   fish: Partial<Record<Country, SectorPack>>;
   busyFish: Country | null;
@@ -58,8 +65,8 @@ export const useCountryPackStore = create<PacksState>((set, get) => ({
   async check(force = false) {
     for (const c of COUNTRIES) {
       // Brasil se baja por sectores: sin ninguno elegido no hay nada bajado.
-      const p = c === 'BR' && useSettings.getState().settings.brSectors.length === 0 ? { state: 'missing' as PackState, bytes: 0 } : await countryPackState(c, force).catch(() => null);
-      if (p) set((prev) => ({ packs: { ...prev.packs, [c]: { state: p.state, bytes: p.bytes } } }));
+      const p = c === 'BR' && useSettings.getState().settings.brSectors.length === 0 ? { state: 'missing' as PackState, bytes: 0, total: 0 } : await countryPackState(c, force).catch(() => null);
+      if (p) set((prev) => ({ packs: { ...prev.packs, [c]: { state: p.state, bytes: p.bytes, total: p.total } } }));
     }
     for (const c of COUNTRIES) {
       const f = await fishPackState(c, force).catch(() => null);

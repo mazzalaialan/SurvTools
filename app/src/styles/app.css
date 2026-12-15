@@ -9262,3 +9262,20 @@ li.small .muted {
   font-weight: 400;
   color: var(--text);
 }
+
+/* Almacenamiento: el detalle por país se despliega debajo de la fila del total, a todo el ancho y en filas bajas sin recuadro. */
+.storage-countries {
+  flex-wrap: wrap;
+}
+.storage-countries-detail {
+  flex-basis: 100%;
+  gap: 0;
+}
+.storage-countries-detail .list-row {
+  min-height: 40px;
+  padding: 6px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  justify-content: space-between;
+}
