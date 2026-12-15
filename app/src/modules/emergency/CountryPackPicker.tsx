@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Loader2, Map as MapIcon, MapPin, RefreshCw } from 'lucide-react';
+import { ArrowDownToLine, Check, ChevronDown, ChevronUp, Loader2, Map as MapIcon, MapPin, RefreshCw, Trash2 } from 'lucide-react';
+import { confirmAction } from '@/ui/confirm';
 import { CONTINENTS, useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { filesToDelete } from './countryDelete';
 import { formatBytes, fileBytes } from './countryDownload';
@@ -94,6 +95,7 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
               {openContinents.has(continent.id) ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
             </button>
           </legend>
+          {manage && openContinents.has(continent.id) && <ContinentActions id={continent.id} countries={continent.countries} />}
           {openContinents.has(continent.id) && (
           <div className="country-pack" id={`country-continent-list-${continent.id}`} role="group" aria-label={`${t('country.label')} · ${t(`country.continent.${continent.id}`)}`}>
             {[...continent.countries]
@@ -256,6 +258,86 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
         </fieldset>
       ))}
       {manage && mapOpen && <CountryPackMap onClose={() => setMapOpen(false)} />}
+    </div>
+  );
+}
+
+/**
+ * Bajar o borrar de una vez los paquetes de todos los países de un continente (pedido del dueño, 2026-12-15). Solo el paquete de cada país
+ * (de Brasil, todos sus sectores): las descargas opcionales (pesca, calles, rutas…) siguen de a una, porque pesan mucho más. El país actual
+ * no se borra (se volvería a bajar solo).
+ */
+function ContinentActions({ id, countries }: { id: string; countries: Country[] }) {
+  const { t, i18n } = useTranslation();
+  const country = useSettings((s) => s.settings.country);
+  const { packs, sectors, busy, busySector, download, downloadSector, remove, removeSector } = useCountryPacks();
+  const [progress, setProgress] = useState<{ n: number; total: number } | null>(null);
+  const fmt = (b: number) => formatBytes(b, i18n.language);
+  const continent = t(`country.continent.${id}`);
+  const hasBR = countries.includes('BR');
+  // Lo que falta bajar: los países que no están al día y, de Brasil, los sectores que no lo están.
+  const getCountries = countries.filter((c) => c !== 'BR' && packs[c] && packs[c]!.state !== 'ready');
+  const getSectors = hasBR ? BR_SECTORS.map((x) => x.id).filter((s) => sectors[s] && sectors[s]!.state !== 'ready') : [];
+  const getBytes = getCountries.reduce((n, c) => n + packs[c]!.bytes, 0) + getSectors.reduce((n, s) => n + sectors[s]!.bytes, 0);
+  // Lo que se puede borrar: lo bajado, menos el país actual.
+  const delCountries = countries.filter((c) => c !== 'BR' && c !== country && packs[c] && packs[c]!.state !== 'missing');
+  const delSectors = hasBR && country !== 'BR' ? BR_SECTORS.map((x) => x.id).filter((s) => sectors[s] && sectors[s]!.state !== 'missing') : [];
+  const delBytes = delCountries.reduce((n, c) => n + storedBytes(packs[c]!), 0) + delSectors.reduce((n, s) => n + storedBytes(sectors[s]!), 0);
+  const working = progress !== null || busy !== null || busySector !== null;
+
+  async function run(jobs: (() => Promise<void>)[]) {
+    setProgress({ n: 0, total: jobs.length });
+    try {
+      for (const [i, job] of jobs.entries()) {
+        setProgress({ n: i + 1, total: jobs.length });
+        // Uno que falla (sin señal a mitad de camino) no corta los demás: queda sin bajar y se ve en su fila.
+        await job().catch(() => undefined);
+      }
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  if (!getCountries.length && !getSectors.length && !delCountries.length && !delSectors.length) return null;
+  return (
+    <div className="country-continent-actions" data-testid={`country-continent-actions-${id}`}>
+      {progress ? (
+        <span className="hint" role="status">
+          <Loader2 size={16} className="spin" aria-hidden /> {t('country.continent.progress', { n: progress.n, total: progress.total })}
+        </span>
+      ) : (
+        <>
+          {(getCountries.length > 0 || getSectors.length > 0) && (
+            <button
+              type="button"
+              className="btn btn-small"
+              disabled={working}
+              data-testid={`country-continent-get-${id}`}
+              aria-label={t('country.continent.downloadAllLabel', { continent, size: fmt(getBytes) })}
+              onClick={() => void run([...getCountries.map((c) => () => download(c)), ...getSectors.map((s) => () => downloadSector(s))])}
+            >
+              <ArrowDownToLine size={16} aria-hidden /> {t('country.continent.downloadAll', { size: fmt(getBytes) })}
+            </button>
+          )}
+          {(delCountries.length > 0 || delSectors.length > 0) && (
+            <button
+              type="button"
+              className="btn btn-small btn-danger-outline"
+              disabled={working}
+              data-testid={`country-continent-del-${id}`}
+              aria-label={t('country.continent.deleteAllLabel', { continent })}
+              onClick={async () => {
+                const count = delCountries.length + (delSectors.length ? 1 : 0);
+                const size = delBytes ? ` (${fmt(delBytes)})` : '';
+                if (!(await confirmAction(t('country.continent.confirmDeleteAll', { count, continent, size, country: t(`country.${country}`) })))) return;
+                await run([...delCountries.map((c) => () => remove(c)), ...delSectors.map((s) => () => removeSector(s))]);
+              }}
+            >
+              <Trash2 size={16} aria-hidden /> {t('country.continent.deleteAll')}
+            </button>
+          )}
+        </>
+      )}
     </div>
   );
 }

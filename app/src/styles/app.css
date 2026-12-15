@@ -9279,3 +9279,12 @@ li.small .muted {
   border-radius: 0;
   justify-content: space-between;
 }
+
+/* Bajar o borrar todos los países de un continente: una fila de botones arriba de la lista. */
+[data-area='country-picker'] .country-continent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
