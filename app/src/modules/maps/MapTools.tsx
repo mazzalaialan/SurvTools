@@ -60,6 +60,8 @@ interface ToolOptions {
 
 /** Más lejos que esto de la calle, se avisa que el último tramo es a pie. */
 const ON_FOOT_M = 150;
+/** Más lejos que esto de la calle, el destino queda fuera de las zonas bajadas (el worker busca la calle hasta 20 km y después lo más cercano). */
+const BEYOND_M = 20_000;
 
 export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opts: ToolOptions = {}) {
   const { t, i18n } = useTranslation();
@@ -501,7 +503,10 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
             {/* El destino lejos de las calles (el comienzo de una caminata): el auto llega a la calle más cercana y el resto es a pie. */}
             {target && r.points.length > 0 && distanceMeters(target, { lat: r.points.at(-1)![0], lon: r.points.at(-1)![1] }) > ON_FOOT_M && (
               <p className="warning-box" style={{ margin: 0 }} data-testid="car-on-foot">
-                {t('mapTools.car.onFoot', { dist: dist(distanceMeters(target, { lat: r.points.at(-1)![0], lon: r.points.at(-1)![1] })) })}
+                {(() => {
+                  const gap = distanceMeters(target, { lat: r.points.at(-1)![0], lon: r.points.at(-1)![1] });
+                  return t(gap > BEYOND_M ? 'mapTools.car.beyond' : 'mapTools.car.onFoot', { dist: dist(gap) });
+                })()}
               </p>
             )}
             {margin && r.penalizedMeters > 0 && (

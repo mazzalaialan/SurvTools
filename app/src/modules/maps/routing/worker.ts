@@ -29,6 +29,18 @@ function current() {
   return joined;
 }
 
+/** El nodo más cercano a un punto, recorriendo todos (unos 10 ms con 350.000 en la PC; solo cuando no hay calle a 20 km). */
+function nearestNode(g: RouteGraph, lat: number, lon: number) {
+  const k = Math.cos((lat * Math.PI) / 180);
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < g.n; i++) {
+    const dy = g.lat[i]! / 1e6 - lat, dx = (g.lon[i]! / 1e6 - lon) * k;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) (bestD = d), (best = i);
+  }
+  return best;
+}
+
 /** Radios con que se vuelve a buscar la calle del destino si no hay ninguna a 1 km. */
 const DEST_SNAP_M = [5_000, 20_000];
 /** El último pedido de ruta: las alternativas de uno anterior dejan de buscarse. */
@@ -58,6 +70,11 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
     const s = z && snapToGraph(z.g, m.from.lat, m.from.lon);
     let t = z && snapToGraph(z.g, m.to.lat, m.to.lon);
     for (const far of DEST_SNAP_M) if (z && !t) t = snapToGraph(z.g, m.to.lat, m.to.lon, far);
+    // Más lejos todavía (otra provincia u otro país sin bajar): hasta el punto más cercano de lo bajado; la pantalla dice cuánto falta.
+    if (z && !t) {
+      const n = nearestNode(z.g, m.to.lat, m.to.lon);
+      t = snapToGraph(z.g, z.g.lat[n]! / 1e6, z.g.lon[n]! / 1e6);
+    }
     since('calle', t0);
     if (z && s && t) {
       t0 = performance.now();
