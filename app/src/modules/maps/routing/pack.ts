@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import type { Country } from '@/core/settings/settings';
-import { downloadServerBinary, forgetDataFile, hasDataFile, hasServer, loadDataFile, readStoredBinary, storedBinaryDate } from '@/modules/emergency/dataFile';
+import { downloadServerBinary, forgetDataFile, hasDataFile, hasServer, loadDataFile, readStoredBinary, storedBinaryDate, refreshDataFile } from '@/modules/emergency/dataFile';
 import { isRouteGraph, parseRouteGraph, type RouteGraph } from './graph';
 
 /**
@@ -47,6 +47,8 @@ interface RoutesState {
 async function loadIndex(c: Country): Promise<RouteIndex | null> {
   const file = routeIndexFile(c);
   if (!(await hasDataFile(file).catch(() => false)) && (!hasServer() || !navigator.onLine)) return null;
+  // Con conexión, primero se renueva la lista guardada si el servidor tiene una más nueva (zonas nuevas, como las 25 de la 0.174.0).
+  await refreshDataFile(file).catch(() => false);
   const d = await loadDataFile<RouteIndex>(file).catch(() => null);
   return d && Array.isArray(d.regions) ? d : null;
 }

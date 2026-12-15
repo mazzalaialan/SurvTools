@@ -149,6 +149,17 @@ async function refresh(file: string, current: unknown, cache: Cache | null): Pro
   return true;
 }
 
+/** Actualiza ya (sin esperar a la revisión de cada 12 horas) un archivo guardado, si hay una copia más nueva. Para listas chicas que se
+ * muestran enseguida (las zonas de rutas): `loadDataFile` devuelve la guardada y la renueva en segundo plano, así que sin esto la lista
+ * nueva aparecía recién la vez siguiente. */
+export async function refreshDataFile(file: string): Promise<boolean> {
+  if (!('caches' in globalThis) || !navigator.onLine) return false;
+  const cache = await caches.open(DATA_CACHE);
+  const stored = await cache.match(keyUrl(file));
+  const data = stored && (await stored.json().catch(() => null));
+  return data ? refresh(file, data, cache) : false;
+}
+
 const REFRESHED = 'vikarg.data.refreshedAt';
 /** Cada cuánto se revisa en bloque todo lo guardado (al abrir la app o al detectar un país). */
 export const REFRESH_EVERY_MS = 12 * 3_600_000;
