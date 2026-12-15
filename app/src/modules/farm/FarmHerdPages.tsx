@@ -222,11 +222,14 @@ function PenDialog({ pen, onClose, onSave }: { pen: FarmPen; onClose: () => void
   );
 }
 
-/** Alta de un grupo de animales: especie, corral y cuántos (lo demás se completa en la ficha). */
+const NEW_PEN = '__new';
+
+/** Alta de un grupo de animales: especie, corral (o uno nuevo) y cuántos (lo demás se completa en la ficha). */
 function HerdDialog({ penId, pens, onClose, onSave }: { penId: string; pens: FarmPen[]; onClose: () => void; onSave: (h: FarmHerd) => Promise<void> }) {
   const { t, i18n } = useTranslation();
   const [speciesId, setSpeciesId] = useState(SPECIES[0]?.id ?? 'gallina');
   const [pen, setPen] = useState(penId);
+  const [creatingPen, setCreatingPen] = useState<FarmPen | null>(null);
   const [count, setCount] = useState('1');
   const n = parseNum(count);
   const valid = n !== null && n >= 0;
@@ -259,15 +262,34 @@ function HerdDialog({ penId, pens, onClose, onSave }: { penId: string; pens: Far
         </div>
         <div className="field">
           <label htmlFor="farm-new-pen">{t('farm.pen.label')}</label>
-          <select id="farm-new-pen" className="select" value={pen} onChange={(e) => setPen(e.target.value)} data-testid="farm-new-pen">
+          <select
+            id="farm-new-pen"
+            className="select"
+            value={pen}
+            // «Corral nuevo…» abre el diálogo del corral encima; al guardarlo queda elegido.
+            onChange={(e) => (e.target.value === NEW_PEN ? setCreatingPen(newPen({ name: t('farm.pen.defaultName', { n: pens.length + 1 }) })) : setPen(e.target.value))}
+            data-testid="farm-new-pen"
+          >
             <option value="">{t('farm.pen.none')}</option>
             {pens.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
+            <option value={NEW_PEN}>{t('farm.pen.newOption')}</option>
           </select>
         </div>
+        {creatingPen && (
+          <PenDialog
+            pen={creatingPen}
+            onClose={() => setCreatingPen(null)}
+            onSave={async (p) => {
+              await useHerds.getState().savePen(p);
+              setPen(p.id);
+              setCreatingPen(null);
+            }}
+          />
+        )}
         <div className="field">
           <label htmlFor="farm-new-count">{t('farm.herd.count')}</label>
           <input id="farm-new-count" className="input" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} data-testid="farm-new-count" />

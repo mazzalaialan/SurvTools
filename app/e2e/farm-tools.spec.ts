@@ -120,8 +120,14 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   await page.goto('/#/farm/herd');
   await page.getByTestId('farm-add-herd').click();
   await page.getByRole('dialog').getByTestId('farm-new-species').selectOption('abeja');
-  await page.getByRole('dialog').getByTestId('herd-save').click();
+  // Corral nuevo desde el mismo diálogo: se abre el del corral encima y, al guardar, queda elegido.
+  await page.getByTestId('farm-new-pen').selectOption('__new');
+  await page.getByTestId('pen-name').fill('Colmenar del fondo');
+  await page.getByTestId('pen-save').click();
+  await expect(page.getByTestId('farm-new-pen').locator('option:checked')).toHaveText('Colmenar del fondo');
+  await page.getByTestId('herd-save').click();
   await expect(page.getByTestId('farm-herd')).toContainText('colmena');
+  await expect(page.getByTestId('farm-herd')).toContainText('Colmenar del fondo');
   // Revisión por defecto: 6 ácaros en 300 abejas = 2 %, pasa del 1 %.
   await expect(page.getByTestId('herd-event-inspection')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('herd-event-count')).toHaveCount(0);
