@@ -58,12 +58,25 @@ const DEST_SNAP_M = [5_000, 20_000];
 /** El último pedido de ruta: las alternativas de uno anterior dejan de buscarse. */
 let latest = 0;
 
+/** Los mensajes se atienden de a uno y en orden (leer una zona espera al almacenamiento). Un error sale como error del worker, como antes. */
+let queue = Promise.resolve();
 self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
-  // Un binario roto no se carga: esa zona queda como si no estuviera.
+  queue = queue.then(() => handle(m)).catch((e: unknown) => void setTimeout(() => {
+    throw e;
+  }));
+};
+
+async function handle(m: WorkerIn) {
+  // Un binario roto o que falta no se carga: esa zona queda como si no estuviera.
   if (m.type === 'load') {
-    const t0 = performance.now();
+    let t0 = performance.now();
     try {
-      graphs.set(m.file, parseRouteGraph(m.buf));
+      const res = await (await caches.open(m.cache)).match(m.url);
+      const buf = res ? await res.arrayBuffer() : null;
+      since('leer', t0);
+      t0 = performance.now();
+      if (buf) graphs.set(m.file, parseRouteGraph(buf));
+      else graphs.delete(m.file);
       since('abrir', t0);
     } catch {
       graphs.delete(m.file);
@@ -133,4 +146,4 @@ self.onmessage = ({ data: m }: MessageEvent<WorkerIn>) => {
     ms = {};
     self.postMessage(out);
   }
-};
+}

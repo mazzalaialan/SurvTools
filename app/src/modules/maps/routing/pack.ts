@@ -38,17 +38,18 @@ interface RoutesState {
   index: Partial<Record<Country, RouteIndex | null>>;
   regions: Record<string, ZoneState>;
   busy: string | null;
-  check: () => Promise<void>;
+  /** Mira las zonas guardadas; con `online` (por defecto) renueva antes la lista del servidor. */
+  check: (online?: boolean) => Promise<void>;
   download: (file: string) => Promise<void>;
   downloadAll: (files: string[]) => Promise<void>;
   remove: (file: string) => Promise<void>;
 }
 
-async function loadIndex(c: Country): Promise<RouteIndex | null> {
+async function loadIndex(c: Country, online = true): Promise<RouteIndex | null> {
   const file = routeIndexFile(c);
   if (!(await hasDataFile(file).catch(() => false)) && (!hasServer() || !navigator.onLine)) return null;
   // Con conexión, primero se renueva la lista guardada si el servidor tiene una más nueva (zonas nuevas, como las 25 de la 0.174.0).
-  await refreshDataFile(file).catch(() => false);
+  if (online) await refreshDataFile(file).catch(() => false);
   const d = await loadDataFile<RouteIndex>(file).catch(() => null);
   return d && Array.isArray(d.regions) ? d : null;
 }
@@ -62,9 +63,9 @@ export const useRouteStore = create<RoutesState>((set, get) => ({
   index: {},
   regions: {},
   busy: null,
-  async check() {
+  async check(online = true) {
     for (const c of ROUTE_COUNTRIES) {
-      const idx = await loadIndex(c);
+      const idx = await loadIndex(c, online);
       const regions: Record<string, ZoneState> = {};
       for (const r of idx?.regions ?? []) {
         const date = await storedBinaryDate(r.file).catch(() => null);

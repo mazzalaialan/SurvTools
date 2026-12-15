@@ -1,5 +1,5 @@
 import type { LatLon } from '@/core/geo/geo';
-import { readStoredBinary, storedBinaryDate } from '@/modules/emergency/dataFile';
+import { DATA_CACHE, keyUrl, storedBinaryDate } from '@/modules/emergency/dataFile';
 import { loadPopular } from '../popular';
 import type { Ring } from './avoid';
 import { useRouteStore } from './pack';
@@ -7,7 +7,8 @@ import type { CarRoute } from './search';
 
 /** Mensajes al worker de rutas (worker.ts) y su respuesta. */
 export type WorkerIn =
-  | { type: 'load'; file: string; buf: ArrayBuffer }
+  /** El worker lee el binario guardado (caché `cache`, dirección `url`): no pasa por la pantalla principal. */
+  | { type: 'load'; file: string; cache: string; url: string }
   | { type: 'drop'; file: string }
   | { type: 'zones'; rings: Ring[] }
   | { type: 'warm'; margin: number | null }
@@ -56,16 +57,15 @@ function getWorker(): Worker {
 
 /** Pone al día las zonas bajadas en el worker. */
 async function syncZones(w: Worker) {
-  const st = useRouteStore.getState();
-  await st.check();
+  // Sin preguntar al servidor y una vez por sesión (bajar o borrar una zona la vuelve a mirar): en cada ruta tardaba 1,5 a 6 s al abrir la app.
+  // La lista se renueva en País y donde se ofrece «Ir en auto» (useHasRouteZone).
+  if (!Object.keys(useRouteStore.getState().regions).length) await useRouteStore.getState().check(false);
   const ready = Object.entries(useRouteStore.getState().regions).filter(([, s]) => s !== 'missing').map(([f]) => f);
   for (const f of [...sent.keys()]) if (!ready.includes(f)) (w.postMessage({ type: 'drop', file: f } satisfies WorkerIn), sent.delete(f));
   for (const f of ready) {
     const date = (await storedBinaryDate(f)) ?? '';
     if (sent.get(f) === date) continue;
-    const buf = await readStoredBinary(f);
-    if (!buf) continue;
-    w.postMessage({ type: 'load', file: f, buf } satisfies WorkerIn, [buf]);
+    w.postMessage({ type: 'load', file: f, cache: DATA_CACHE, url: keyUrl(f) } satisfies WorkerIn);
     sent.set(f, date);
   }
 }
