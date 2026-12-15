@@ -151,4 +151,18 @@ test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamien
   await expect(page.getByTestId('herd-event-list')).toContainText('varroa 2 %');
   await expect(page.getByTestId('herd-event-list')).toContainText('Tiras de otoño');
   await expect(page.getByTestId('herd-event-list')).toContainText('Colmena nueva');
+  // Calendario: en Patagonia hay tareas apícolas del INTA; en el NOA, solo las nacionales y la nota.
+  await page.goto('/#/farm/calendar');
+  await page.getByTestId('farm-region').selectOption('Patagonia');
+  await expect(page.getByTestId('farm-no-bee-calendar')).toHaveCount(0);
+  await page.getByTestId('farm-region').selectOption('NOA');
+  await expect(page.getByTestId('farm-no-bee-calendar')).toBeVisible();
+  await page.goBack();
+  // Cuaderno sanitario: planilla con la revisión (2 %) y el tratamiento.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('hive-log').click()]);
+  expect(download.suggestedFilename()).toMatch(/^cuaderno-.*\.csv$/);
+  const csv = await (await import('node:fs/promises')).readFile((await download.path())!, 'utf8');
+  expect(csv).toContain('Fecha;Evento;Colmena');
+  expect(csv).toMatch(/;Revisión;;;6;300;2;/);
+  expect(csv).toContain('Tiras de otoño');
 });

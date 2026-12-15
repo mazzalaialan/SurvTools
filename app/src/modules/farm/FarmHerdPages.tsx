@@ -12,11 +12,12 @@ import { WaypointField } from '@/modules/waypoints/WaypointField';
 import { Collapsible } from '@/ui/Collapsible';
 import { confirmAction } from '@/ui/confirm';
 import { Dialog } from '@/ui/Dialog';
+import { saveFile } from '@/ui/files';
 import { parseNum } from '@/ui/numbers';
 import { Segmented } from '@/ui/Segmented';
 import { UndoToastHost, useUndoToast } from '@/ui/UndoToast';
 import { PenAlerts, SPECIES, speciesName, useLoadHerds } from './FarmToolsPages';
-import { PRODUCT_UNIT, SPECIES_PRODUCTS, VARROA_LIMIT_PCT, hiveAlerts, newHerd, newPen, recentProduction, useHerds, varroaPct } from './herd';
+import { PRODUCT_UNIT, SPECIES_PRODUCTS, VARROA_LIMIT_PCT, hiveAlerts, hiveLogCsv, newHerd, newPen, recentProduction, useHerds, varroaPct } from './herd';
 
 /**
  * «Mis animales» (rediseño del 2026-11-28, propuesta del agente de UX): resumen arriba, altas en diálogos como los canteros, cada corral
@@ -395,6 +396,7 @@ export function FarmHerdPage() {
   const [eventDate, setEventDate] = useState(todayIso());
   const [fix, setFix] = useState('');
   const [fixWhy, setFixWhy] = useState('');
+  const [logSaved, setLogSaved] = useState<string | null>(null);
   if (!loaded) return null;
   if (!h) return <Navigate to="/farm/herd" replace />;
   const bee = isBee(h.speciesId);
@@ -648,6 +650,27 @@ export function FarmHerdPage() {
         )}
         {!h.production.length && !h.events.length && <p className="muted small">{t('farm.herd.noHistory')}</p>}
       </Collapsible>
+
+      {bee && (
+        <section className="stack">
+          <button
+            type="button"
+            className="btn"
+            data-testid="hive-log"
+            onClick={async () => {
+              const csv = hiveLogCsv(h, todayIso(), evName, t('farm.hive.logHead').split('|'));
+              const name = `cuaderno-${(h.name || 'apiario').replace(/[^\p{L}\p{N}]+/gu, '-')}-${todayIso()}.csv`;
+              const r = await saveFile(new TextEncoder().encode(csv), name, 'text/csv');
+              setLogSaved(r.where ? t('farm.hive.logSavedIn', { where: r.where }) : t('farm.hive.logSaved'));
+            }}
+          >
+            {t('farm.hive.log')}
+          </button>
+          <p className="muted small" role="status">
+            {logSaved ?? t('farm.hive.logHint')}
+          </p>
+        </section>
+      )}
 
       <Collapsible id="herd-settings" testId="herd-settings" title={t('farm.herd.settings')} summary={<span className="muted small">{[h.breed, pen?.name].filter(Boolean).join(' · ') || t('farm.herd.settingsHint')}</span>}>
         <div className="field">

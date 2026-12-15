@@ -53,6 +53,25 @@ export function hiveAlerts(h: FarmHerd, today: IsoDay): HiveAlert[] {
   return out;
 }
 
+/**
+ * Cuaderno sanitario del apiario: revisiones, tratamientos y altas o bajas de colmenas de los últimos 2 años (SENASA lo exige a los criaderos y lo recomienda a todos),
+ * como planilla CSV con «;» (se abre en Excel o LibreOffice en español). `label` da el nombre del evento y `head`, los títulos.
+ */
+export function hiveLogCsv(h: FarmHerd, today: IsoDay, label: (k: FarmEvent['kind']) => string, head: string[]): string {
+  const from = addDays(today, -730);
+  const cell = (v: unknown) => {
+    const x = v == null ? '' : String(v);
+    return /[;"\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x;
+  };
+  const rows = h.events
+    .filter((e) => e.date >= from && e.kind !== 'note')
+    .map((e) => {
+      const pct = varroaPct(e.hive);
+      return [e.date, label(e.kind), e.hive?.which, e.count, e.hive?.mites, e.hive?.bees, pct === null ? '' : String(pct).replace('.', ','), e.hive?.broodFrames, e.hive?.reserveFrames, e.hive?.queenSeen ? '✓' : '', e.note];
+    });
+  return '\uFEFF' + [head, ...rows].map((r) => r.map(cell).join(';')).join('\r\n') + '\r\n';
+}
+
 /** Eventos que suman o restan animales al lote. */
 const DELTA: Partial<Record<FarmEvent['kind'], 1 | -1>> = { birth: 1, bought: 1, death: -1, slaughter: -1, sold: -1 };
 

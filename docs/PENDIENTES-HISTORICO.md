@@ -218,6 +218,10 @@ A la hora elegida (21 por defecto, hora del teléfono) una notificación con los
 ## Granja: apicultura (pedido del dueño, 2026-12-07)
 
 - **Pedido:** sumar la apicultura a la sección Granja. Sin analizar: qué entra (colmenas como animales del rebaño, revisiones, cosecha de miel al inventario, enfermedades como varroa y loque, calendario por zona, floración) y con qué fuentes (INTA, SENASA, Ministerio de Agricultura; licencia según `CLAUDE.md`).
+- **Hecho el 2026-12-15 (sin publicar).** Decisiones del dueño: el lote es el apiario y el número son colmenas; avisos solo dentro de la app; sin lista de acaricidas (la de SENASA es de 2019 y Granja no da productos ni dosis); solo miel al inventario; NOA, NEA y Cuyo sin calendario oficial (tareas nacionales y una nota); floración (E5) y otros países, no por ahora.
+- **E1, datos** (`fe9174e5`): prueba del frasco y 1 % (SENASA 2010), loque sin antibióticos (INTA Ascasubi), nosemosis y calendario del noroeste patagónico (INTA 2025). La Res. 278/2013 releída: los arts. 21 y 25 (inspecciones, cuaderno y monitoreo cada 30 días) son del capítulo de criaderos, así que el monitoreo pasó a «recomendado». Al regenerar se volvía atrás el calor de pavo y pato (29 °C, editado a mano el 13/12 solo en la salida): ahora está también en `etapa3.json`.
+- **E2** (`6516180d`): Revisión (colmena, frasco con % en vivo, cuadros, reina) y Tratamiento (texto libre) en el lote; Colmena nueva/perdida. **E3** (`34d08203`): `hiveAlerts` (varroa alta sin tratar, más de 30 días sin contar salvo junio a agosto, de marzo a mayo sin cura de poscosecha). **E4**: cuaderno sanitario en CSV con «;» (`hiveLogCsv`, 2 años) y nota del calendario. e2e en `farm-tools.spec.ts`.
+- **Fuentes sin abrir** (antes de usarlas, leer el original): Res. 81/2015, 38/2012 y 515/2016, RENAPA, MGAP Uruguay y SAG Chile. Informe del investigador: los PDF de argentina.gob.ar son CC BY 4.0 por los términos del sitio (el encabezado de `tools/farm-data/build.mjs` dice CC BY 2.5 AR: revisar).
 
 ## Sacado de PENDIENTES el 2026-12-07 (texto completo)
 

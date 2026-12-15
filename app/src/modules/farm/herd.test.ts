@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FarmEvent } from '@/core/model/types';
-import { hiveAlerts, newHerd, varroaPct } from './herd';
+import { hiveAlerts, hiveLogCsv, newHerd, varroaPct } from './herd';
 
 describe('varroaPct', () => {
   it('ácaros ÷ abejas × 100 con un decimal', () => {
@@ -44,5 +44,24 @@ describe('hiveAlerts', () => {
     expect(hiveAlerts(apiary([counted, ev('2026-02-15', 'treatment')]), '2026-04-01')).toEqual([]);
     expect(kinds(hiveAlerts(apiary([counted, ev('2025-11-15', 'treatment')]), '2026-04-01'))).toEqual(['postHarvest']);
     expect(hiveAlerts(apiary([ev('2026-06-01', 'inspection', { mites: 0, bees: 300 })]), '2026-06-10')).toEqual([]);
+  });
+});
+
+describe('hiveLogCsv', () => {
+  it('últimos 2 años, sin notas sueltas, con el % de varroa y comillas donde hace falta', () => {
+    const h = newHerd('abeja', '2024-01-01', {
+      count: 3,
+      events: [
+        { id: '1', date: '2026-10-01', kind: 'inspection', count: null, note: 'cría; buena', hive: { which: 'C2', mites: 6, bees: 300, broodFrames: 5, queenSeen: true } },
+        { id: '2', date: '2026-04-01', kind: 'treatment', count: null, note: 'Tiras "A"' },
+        { id: '3', date: '2026-03-01', kind: 'note', count: null, note: 'suelta' },
+        { id: '4', date: '2024-10-01', kind: 'treatment', count: null, note: 'vieja' },
+      ],
+    });
+    const csv = hiveLogCsv(h, '2026-12-15', (k) => k, ['fecha', 'evento', 'colmena', 'cantidad', 'ácaros', 'abejas', '%', 'cría', 'reserva', 'reina', 'nota']);
+    const lines = csv.replace('\uFEFF', '').trim().split('\r\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toBe('2026-10-01;inspection;C2;;6;300;2;5;;✓;"cría; buena"');
+    expect(lines[2]).toBe('2026-04-01;treatment;;;;;;;;;"Tiras ""A"""');
   });
 });
