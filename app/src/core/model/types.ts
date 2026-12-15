@@ -736,12 +736,14 @@ export interface FarmHerd extends BaseEntity {
 export interface FarmEvent {
   id: Id;
   date: IsoDay;
-  kind: 'vaccine' | 'deworm' | 'birth' | 'death' | 'slaughter' | 'bought' | 'sold' | 'note' | 'adjust';
+  kind: 'vaccine' | 'deworm' | 'birth' | 'death' | 'slaughter' | 'bought' | 'sold' | 'note' | 'adjust' | 'inspection' | 'treatment';
   /** Cuántos animales entran (nacimientos, compras) o salen (muertes, faena, ventas); en «adjust» (corrección), la cantidad nueva. */
   count: number | null;
   /** Corrección: cuántos había antes (para deshacerla). */
   prevCount?: number;
   note: string;
+  /** Revisión de colmenas (apicultura): todo opcional. Prueba del frasco (ácaros y abejas contados), cuadros y reina. */
+  hive?: { which?: string; mites?: number; bees?: number; broodFrames?: number; reserveFrames?: number; queenSeen?: boolean };
 }
 export interface FarmProduction {
   id: Id;

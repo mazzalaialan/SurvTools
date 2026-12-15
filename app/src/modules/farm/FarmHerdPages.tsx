@@ -16,7 +16,7 @@ import { parseNum } from '@/ui/numbers';
 import { Segmented } from '@/ui/Segmented';
 import { UndoToastHost, useUndoToast } from '@/ui/UndoToast';
 import { PenAlerts, SPECIES, speciesName, useLoadHerds } from './FarmToolsPages';
-import { PRODUCT_UNIT, SPECIES_PRODUCTS, newHerd, newPen, recentProduction, useHerds } from './herd';
+import { PRODUCT_UNIT, SPECIES_PRODUCTS, VARROA_LIMIT_PCT, newHerd, newPen, recentProduction, useHerds, varroaPct } from './herd';
 
 /**
  * «Mis animales» (rediseño del 2026-11-28, propuesta del agente de UX): resumen arriba, altas en diálogos como los canteros, cada corral
@@ -70,10 +70,10 @@ function HerdList({ list }: { list: FarmHerd[] }) {
                   {sub && <span className="list-sub">{sub}</span>}
                   <WeekChips week={recentProduction(h, today)} />
                 </span>
-                <span className="farm-total" role="img" aria-label={t('farm.herd.animals', { count: h.count })}>
+                <span className="farm-total" role="img" aria-label={t(countKey(h.speciesId), { count: h.count })}>
                   <span className="farm-total-n">{h.count}</span>
                   <span className="farm-total-l" aria-hidden>
-                    {t('farm.herd.animalsWord', { count: h.count })}
+                    {t(`${countKey(h.speciesId)}Word`, { count: h.count })}
                   </span>
                 </span>
               </Link>
@@ -362,6 +362,12 @@ export function FarmPenPage() {
 /** Los eventos más usados van en chips (un toque); el resto, en «Otro». */
 const QUICK_EVENTS: FarmEvent['kind'][] = ['birth', 'bought', 'death', 'note'];
 const OTHER_EVENTS: FarmEvent['kind'][] = ['vaccine', 'deworm', 'slaughter', 'sold'];
+/** Abejas: el lote es un apiario y cada «animal», una colmena; lo diario es revisar y tratar. */
+const BEE_QUICK: FarmEvent['kind'][] = ['inspection', 'treatment', 'birth', 'death'];
+const BEE_OTHER: FarmEvent['kind'][] = ['bought', 'sold', 'note'];
+const isBee = (speciesId: string) => speciesId === 'abeja';
+/** Clave de «N animales» o «N colmenas». */
+export const countKey = (speciesId: string) => (isBee(speciesId) ? 'farm.herd.hives' : 'farm.herd.animals');
 
 export function FarmHerdPage() {
   const { t, i18n } = useTranslation();
@@ -381,7 +387,8 @@ export function FarmHerdPage() {
   const [date, setDate] = useState(todayIso());
   const [toInventory, setToInventory] = useState(true);
   const [locationId, setLocationId] = useState('');
-  const [eventKind, setEventKind] = useState<FarmEvent['kind']>('birth');
+  const [eventKindPick, setEventKind] = useState<FarmEvent['kind'] | ''>('');
+  const [hive, setHive] = useState({ which: '', mites: '', bees: '', brood: '', reserve: '', queen: false });
   const [eventCount, setEventCount] = useState('');
   const [eventNote, setEventNote] = useState('');
   const [eventDate, setEventDate] = useState(todayIso());
@@ -389,6 +396,19 @@ export function FarmHerdPage() {
   const [fixWhy, setFixWhy] = useState('');
   if (!loaded) return null;
   if (!h) return <Navigate to="/farm/herd" replace />;
+  const bee = isBee(h.speciesId);
+  const eventKind = eventKindPick || (bee ? 'inspection' : 'birth');
+  const quickEvents = bee ? BEE_QUICK : QUICK_EVENTS;
+  const otherEvents = bee ? BEE_OTHER : OTHER_EVENTS;
+  // En abejas, «nacimiento» y «muerte» son una colmena nueva (núcleo o enjambre) o una perdida.
+  const evName = (k: FarmEvent['kind']) => (bee ? t(`farm.herd.beeEvent.${k}`, { defaultValue: t(`farm.herd.event.${k}`) }) : t(`farm.herd.event.${k}`));
+  const hiveData: FarmEvent['hive'] =
+    eventKind === 'inspection'
+      ? Object.fromEntries(
+          Object.entries({ which: hive.which.trim() || undefined, mites: parseNum(hive.mites) ?? undefined, bees: parseNum(hive.bees) ?? undefined, broodFrames: parseNum(hive.brood) ?? undefined, reserveFrames: parseNum(hive.reserve) ?? undefined, queenSeen: hive.queen || undefined }).filter(([, v]) => v !== undefined),
+        )
+      : undefined;
+  const livePct = varroaPct(hiveData);
   const pen = h.penId ? pens.get(h.penId) : undefined;
   const prod = product || products[0] || '';
   const unit = prod ? PRODUCT_UNIT[prod] : '';
@@ -410,10 +430,13 @@ export function FarmHerdPage() {
   async function saveEvent() {
     if (!h) return;
     const n = parseNum(eventCount);
-    const eid = await addEvent(h.id, { date: eventDate, kind: eventKind, count: n && n > 0 ? Math.round(n) : null, note: eventNote.trim() });
+    const counted = eventKind !== 'inspection' && eventKind !== 'treatment';
+    const extra = hiveData && Object.keys(hiveData).length ? { hive: hiveData } : {};
+    const eid = await addEvent(h.id, { date: eventDate, kind: eventKind, count: counted && n && n > 0 ? Math.round(n) : null, note: eventNote.trim(), ...extra });
     setEventCount('');
     setEventNote('');
-    if (eid) showUndo(t('farm.herd.eventLogged', { kind: t(`farm.herd.event.${eventKind}`) }), () => removeEvent(h.id, eid));
+    setHive({ which: '', mites: '', bees: '', brood: '', reserve: '', queen: false });
+    if (eid) showUndo(t('farm.herd.eventLogged', { kind: evName(eventKind) }), () => removeEvent(h.id, eid));
   }
 
   return (
@@ -428,12 +451,12 @@ export function FarmHerdPage() {
             {[h.name !== speciesName(h.speciesId, i18n.language) ? speciesName(h.speciesId, i18n.language) : null, pen?.name].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <span className="farm-total" role="img" aria-label={t('farm.herd.animals', { count: h.count })}>
+        <span className="farm-total" role="img" aria-label={t(countKey(h.speciesId), { count: h.count })}>
           <span className="farm-total-n" data-testid="herd-count">
             {h.count}
           </span>
           <span className="farm-total-l" aria-hidden>
-            {t('farm.herd.animalsWord', { count: h.count })}
+            {t(`${countKey(h.speciesId)}Word`, { count: h.count })}
           </span>
         </span>
       </div>
@@ -488,38 +511,81 @@ export function FarmHerdPage() {
       <section className="card stack" data-testid="herd-events">
         <h2 className="section-title">{t('farm.herd.events')}</h2>
         <div className="chips" role="group" aria-label={t('farm.herd.eventKind')}>
-          {QUICK_EVENTS.map((k) => (
+          {quickEvents.map((k) => (
             <button key={k} type="button" className="chip" aria-pressed={eventKind === k} onClick={() => setEventKind(k)} data-testid={`herd-event-${k}`}>
-              {t(`farm.herd.event.${k}`)}
+              {evName(k)}
             </button>
           ))}
-          <select className="select farm-other" aria-label={t('farm.herd.otherEvent')} value={OTHER_EVENTS.includes(eventKind) ? eventKind : ''} onChange={(e) => e.target.value && setEventKind(e.target.value as FarmEvent['kind'])} data-testid="herd-event-kind">
+          <select className="select farm-other" aria-label={t('farm.herd.otherEvent')} value={otherEvents.includes(eventKind) ? eventKind : ''} onChange={(e) => e.target.value && setEventKind(e.target.value as FarmEvent['kind'])} data-testid="herd-event-kind">
             <option value="">{t('farm.herd.otherEvent')}</option>
-            {OTHER_EVENTS.map((k) => (
+            {otherEvents.map((k) => (
               <option key={k} value={k}>
-                {t(`farm.herd.event.${k}`)}
+                {evName(k)}
               </option>
             ))}
           </select>
         </div>
-        <div className="farm-row">
-          <div className="field">
-            <label htmlFor="herd-event-count">{t('farm.herd.howMany')}</label>
-            <input id="herd-event-count" className="input" inputMode="numeric" value={eventCount} onChange={(e) => setEventCount(e.target.value)} data-testid="herd-event-count" />
+        {eventKind === 'inspection' && (
+          <div className="stack" data-testid="herd-inspection">
+            <div className="field">
+              <label htmlFor="hive-which">{t('farm.hive.which')}</label>
+              <input id="hive-which" className="input" value={hive.which} onChange={(e) => setHive({ ...hive, which: e.target.value })} placeholder={t('farm.hive.whichHint')} />
+            </div>
+            <div className="farm-row">
+              <div className="field">
+                <label htmlFor="hive-mites">{t('farm.hive.mites')}</label>
+                <input id="hive-mites" className="input" inputMode="numeric" value={hive.mites} onChange={(e) => setHive({ ...hive, mites: e.target.value })} data-testid="hive-mites" />
+              </div>
+              <div className="field">
+                <label htmlFor="hive-bees">{t('farm.hive.bees')}</label>
+                <input id="hive-bees" className="input" inputMode="numeric" value={hive.bees} onChange={(e) => setHive({ ...hive, bees: e.target.value })} placeholder="300" data-testid="hive-bees" />
+              </div>
+            </div>
+            {livePct !== null && (
+              <p className={livePct > VARROA_LIMIT_PCT ? 'farm-varroa farm-varroa-high' : 'farm-varroa'} role="status" data-testid="hive-varroa">
+                {t(livePct > VARROA_LIMIT_PCT ? 'farm.hive.varroaHigh' : 'farm.hive.varroaOk', { pct: livePct.toLocaleString(i18n.language), limit: VARROA_LIMIT_PCT })}
+              </p>
+            )}
+            <p className="muted small">{t('farm.hive.jarHint')}</p>
+            <div className="farm-row">
+              <div className="field">
+                <label htmlFor="hive-brood">{t('farm.hive.brood')}</label>
+                <input id="hive-brood" className="input" inputMode="numeric" value={hive.brood} onChange={(e) => setHive({ ...hive, brood: e.target.value })} />
+              </div>
+              <div className="field">
+                <label htmlFor="hive-reserve">{t('farm.hive.reserve')}</label>
+                <input id="hive-reserve" className="input" inputMode="numeric" value={hive.reserve} onChange={(e) => setHive({ ...hive, reserve: e.target.value })} />
+              </div>
+            </div>
+            <label className="check">
+              <input type="checkbox" checked={hive.queen} onChange={(e) => setHive({ ...hive, queen: e.target.checked })} />
+              {t('farm.hive.queen')}
+            </label>
+            <Link className="small" to="/farm/vet">
+              {t('farm.hive.somethingWrong')}
+            </Link>
           </div>
+        )}
+        <div className="farm-row">
+          {eventKind !== 'inspection' && eventKind !== 'treatment' && (
+            <div className="field">
+              <label htmlFor="herd-event-count">{t('farm.herd.howMany')}</label>
+              <input id="herd-event-count" className="input" inputMode="numeric" value={eventCount} onChange={(e) => setEventCount(e.target.value)} data-testid="herd-event-count" />
+            </div>
+          )}
           <div className="field">
             <label htmlFor="herd-event-date">{t('farm.herd.date')}</label>
             <input id="herd-event-date" className="input" type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
           </div>
         </div>
         <div className="field">
-          <label htmlFor="herd-event-note">{t('farm.herd.note')}</label>
+          <label htmlFor="herd-event-note">{eventKind === 'treatment' ? t('farm.hive.treatmentNote') : t('farm.herd.note')}</label>
           <input id="herd-event-note" className="input" value={eventNote} onChange={(e) => setEventNote(e.target.value)} />
         </div>
         <button type="button" className={products.length ? 'btn' : 'btn btn-primary'} onClick={() => void saveEvent()} data-testid="herd-add-event">
           {t('farm.herd.addEvent')}
         </button>
-        <p className="muted small">{t('farm.herd.eventHint')}</p>
+        <p className="muted small">{t(bee ? 'farm.hive.eventHint' : 'farm.herd.eventHint')}</p>
       </section>
 
       <Collapsible id="herd-history" testId="herd-history" title={t('farm.herd.history')} summary={<span className="muted small">{t('farm.herd.historyCount', { count: h.production.length + h.events.length })}</span>}>
@@ -555,15 +621,17 @@ export function FarmHerdPage() {
               <li key={e.id} className="list-row">
                 <span className="list-main">
                   <span className="list-title">
-                    {fmtDate(e.date)} · {t(`farm.herd.event.${e.kind}`)}
+                    {fmtDate(e.date)} · {evName(e.kind)}
                     {e.kind === 'adjust' ? ` (${e.prevCount ?? '?'} → ${e.count})` : e.count ? ` (${e.count})` : ''}
+                    {e.hive?.which ? ` · ${e.hive.which}` : ''}
                   </span>
+                  {e.hive && <HiveLine hive={e.hive} />}
                   {e.note && <span className="list-sub">{e.note}</span>}
                 </span>
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label={t('farm.herd.deleteItem', { what: `${t(`farm.herd.event.${e.kind}`)} ${fmtDate(e.date)}` })}
+                  aria-label={t('farm.herd.deleteItem', { what: `${evName(e.kind)} ${fmtDate(e.date)}` })}
                   onClick={async () => {
                     await removeEvent(h.id, e.id);
                     const { id: _id, ...rest } = e;
@@ -638,5 +706,24 @@ export function FarmHerdPage() {
         <Trash2 size={18} aria-hidden /> {t('farm.herd.deleteHerd')}
       </button>
     </div>
+  );
+}
+
+/** Resumen de una revisión de colmenas: varroa (en rojo si pasa del 1 %), cuadros y reina. */
+function HiveLine({ hive }: { hive: NonNullable<FarmEvent['hive']> }) {
+  const { t, i18n } = useTranslation();
+  const pct = varroaPct(hive);
+  const parts = [
+    hive.broodFrames != null ? t('farm.hive.broodShort', { count: hive.broodFrames }) : null,
+    hive.reserveFrames != null ? t('farm.hive.reserveShort', { count: hive.reserveFrames }) : null,
+    hive.queenSeen ? t('farm.hive.queenShort') : null,
+  ].filter(Boolean);
+  if (pct === null && !parts.length) return null;
+  return (
+    <span className="list-sub">
+      {pct !== null && <span className={pct > VARROA_LIMIT_PCT ? 'farm-varroa-high' : undefined}>{t('farm.hive.varroaShort', { pct: pct.toLocaleString(i18n.language) })}</span>}
+      {pct !== null && parts.length ? ' · ' : ''}
+      {parts.join(' · ')}
+    </span>
   );
 }

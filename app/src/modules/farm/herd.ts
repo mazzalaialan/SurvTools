@@ -23,6 +23,14 @@ export const SPECIES_PRODUCTS: Record<string, FarmProduction['product'][]> = {
   conejo: ['meat'], vaca: ['milk', 'meat'], oveja: ['milk', 'meat', 'wool'], cabra: ['milk', 'meat'], cerdo: ['meat'], caballo: [], burro: ['milk'],
   mula: [], llama: ['wool', 'meat'], alpaca: ['wool'], abeja: ['honey'], 'peces-estanque': ['meat'],
 };
+/** Varroa: después de un tratamiento no debería pasar del 1 % y, por encima, pide atención (SENASA 2010, INTA 2025; datos en la ficha). */
+export const VARROA_LIMIT_PCT = 1;
+/** Porcentaje de infestación de la prueba del frasco: ácaros ÷ abejas × 100, con un decimal; null si faltan datos. */
+export function varroaPct(hive: FarmEvent['hive']): number | null {
+  if (!hive?.bees || hive.bees <= 0 || hive.mites == null || hive.mites < 0) return null;
+  return Math.round((hive.mites / hive.bees) * 1000) / 10;
+}
+
 /** Eventos que suman o restan animales al lote. */
 const DELTA: Partial<Record<FarmEvent['kind'], 1 | -1>> = { birth: 1, bought: 1, death: -1, slaughter: -1, sold: -1 };
 

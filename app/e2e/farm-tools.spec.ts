@@ -107,3 +107,42 @@ test('granja: calculadora, calendario y mis animales (producción al inventario 
   await page.getByTestId('herd-history-toggle').click();
   await expect(page.getByTestId('herd-history')).not.toContainText('12 u');
 });
+
+test('granja: apiario con revisión (varroa de la prueba del frasco) y tratamiento', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
+
+  await page.goto('/#/farm/herd');
+  await page.getByTestId('farm-add-herd').click();
+  await page.getByRole('dialog').getByTestId('farm-new-species').selectOption('abeja');
+  await page.getByRole('dialog').getByTestId('herd-save').click();
+  await expect(page.getByTestId('farm-herd')).toContainText('colmena');
+  // Revisión por defecto: 6 ácaros en 300 abejas = 2 %, pasa del 1 %.
+  await expect(page.getByTestId('herd-event-inspection')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('herd-event-count')).toHaveCount(0);
+  await page.getByTestId('hive-mites').fill('6');
+  await page.getByTestId('hive-bees').fill('300');
+  await expect(page.getByTestId('hive-varroa')).toContainText('2 %');
+  await expect(page.getByTestId('hive-varroa')).toHaveClass(/farm-varroa-high/);
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.screenshot({ path: 'test-results/farm-hive.png', fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByTestId('herd-add-event').click();
+  await page.getByTestId('herd-event-treatment').click();
+  await page.getByLabel('Producto y cómo (según el prospecto)').fill('Tiras de otoño');
+  await page.getByTestId('herd-add-event').click();
+  // Colmena nueva (núcleo) suma al apiario.
+  await page.getByTestId('herd-event-birth').click();
+  await page.getByTestId('herd-event-count').fill('2');
+  await page.getByTestId('herd-add-event').click();
+  await expect(page.getByTestId('herd-count')).toHaveText('3');
+  await page.getByTestId('herd-history-toggle').click();
+  await expect(page.getByTestId('herd-event-list')).toContainText('varroa 2 %');
+  await expect(page.getByTestId('herd-event-list')).toContainText('Tiras de otoño');
+  await expect(page.getByTestId('herd-event-list')).toContainText('Colmena nueva');
+});
