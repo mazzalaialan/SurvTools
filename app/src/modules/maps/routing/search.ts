@@ -378,6 +378,16 @@ const ALT_MAX_SHARED = 0.7;
 export function findRoutes(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions = {}, max = 2): CarRoute[] {
   const best = findRoute(g, s, t, opts);
   if (!best) return [];
+  const out = [best];
+  for (const r of alternativeRoutes(g, s, t, best, opts, max)) if (r) out.push(r);
+  return out;
+}
+
+/**
+ * Las alternativas de `best`, una búsqueda por paso (null si esa no sirvió), para que el worker muestre primero la mejor y las calcule después
+ * entre mensajes: en el Motorola, Hurlingham → Mendoza tarda ~3 s la mejor y ~9 s más las alternativas (2026-12-15).
+ */
+export function* alternativeRoutes(g: RouteGraph, s: Snap, t: Snap, best: CarRoute, opts: RouteOptions = {}, max = 2): Generator<CarRoute | null> {
   const base = opts.penalty;
   const cost = (r: CarRoute) => r.edges.reduce((sum, e) => sum + ((g.len[e]! / 10) * 3.6 * (base ? base[e]! : 1)) / g.speed[e]!, 0);
   const len = (edges: Set<number>, other?: Set<number>) => {
@@ -385,26 +395,25 @@ export function findRoutes(g: RouteGraph, s: Snap, t: Snap, opts: RouteOptions =
     for (const e of edges) if (!other || other.has(e)) m += g.len[e]! / 10;
     return m;
   };
-  const out = [best];
+  let found = 0;
   const sets = [new Set(best.edges)];
   const limit = cost(best) * ALT_MAX_SLOWER;
   const pen = base ? Float32Array.from(base) : new Float32Array(g.e).fill(1);
   let last = sets[0]!;
-  for (let i = 0; i < 3 * max && out.length <= max; i++) {
+  for (let i = 0; i < 3 * max && found < max; i++) {
     for (const e of last) pen[e]! *= ALT_PENALTY;
     const r = findRoute(g, s, t, { ...opts, penalty: pen });
-    if (!r) break;
+    if (!r) return;
     last = new Set(r.edges);
     // Una lenta no corta: con más penalidad puede aparecer otra que sirva.
-    if (cost(r) > limit) continue;
     const total = len(last) || 1;
-    if (sets.every((o) => len(last, o) / total < ALT_MAX_SHARED)) {
+    if (cost(r) <= limit && sets.every((o) => len(last, o) / total < ALT_MAX_SHARED)) {
       sets.push(last);
+      found++;
       // penalizedMeters, contra las zonas (no contra las otras rutas).
-      out.push({ ...r, penalizedMeters: base ? r.edges.reduce((m, e) => m + (base[e]! > 1 ? g.len[e]! / 10 : 0), 0) : 0 });
-    }
+      yield { ...r, penalizedMeters: base ? r.edges.reduce((m, e) => m + (base[e]! > 1 ? g.len[e]! / 10 : 0), 0) : 0 };
+    } else yield null;
   }
-  return out;
 }
 
 function dedupe(pts: [number, number][]): [number, number][] {

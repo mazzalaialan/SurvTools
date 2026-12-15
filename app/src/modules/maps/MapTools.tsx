@@ -204,16 +204,21 @@ export function useMapTools(fix: (DriveFix & { alt: number | null }) | null, opt
     if (tool !== 'car' || !from || !target) return;
     let cancelled = false;
     setBusy(true);
-    void planCarRoute(from, target, margin).then((r) => {
-      if (!cancelled) {
-        setCar(r);
-        setActive(0);
-        setBusy(false);
-        if (rerouting) return;
-        const box = boxOf([[from.lon, from.lat], [target.lon, target.lat], ...r.routes.flatMap((x) => x.points.map(([la, lo]) => [lo, la]))]);
-        if (box) opts.fit?.(box);
-      }
-    });
+    let shown = false;
+    // La mejor llega primero y las alternativas después: el encuadre y la elección se hacen solo con la primera.
+    const show = (r: WorkerOut) => {
+      if (cancelled) return;
+      setCar(r);
+      if (shown) return;
+      shown = true;
+      setActive(0);
+      setBusy(false);
+      if (rerouting) return;
+      const box = boxOf([[from.lon, from.lat], [target.lon, target.lat], ...r.routes.flatMap((x) => x.points.map(([la, lo]) => [lo, la]))]);
+      if (box) opts.fit?.(box);
+    };
+    // Al recalcular manejando no se buscan alternativas: no se eligen y demorarían el próximo recálculo.
+    void planCarRoute(from, target, margin, !rerouting, show).then(show);
     return () => {
       cancelled = true;
     };

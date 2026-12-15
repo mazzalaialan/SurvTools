@@ -10,7 +10,7 @@ export type WorkerIn =
   | { type: 'load'; file: string; buf: ArrayBuffer }
   | { type: 'drop'; file: string }
   | { type: 'zones'; rings: Ring[] }
-  | { type: 'route'; id: number; from: LatLon; to: LatLon; margin: number | null };
+  | { type: 'route'; id: number; from: LatLon; to: LatLon; margin: number | null; alts: boolean };
 
 export type RouteError = 'noPack' | 'outside' | 'noRoute';
 export interface WorkerOut {
@@ -18,6 +18,10 @@ export interface WorkerOut {
   /** La mejor primero y después las alternativas (vacía si hubo error). */
   routes: CarRoute[];
   error: RouteError | null;
+  /** La mejor sola: las alternativas llegan en otro mensaje con el mismo id. */
+  more?: boolean;
+  /** Milisegundos por parte (abrir, unir, calle, barrios, buscar). */
+  ms?: Record<string, number>;
 }
 
 let worker: Worker | null = null;
@@ -32,7 +36,7 @@ function getWorker(): Worker {
     worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }: MessageEvent<WorkerOut>) => {
       waiting.get(data.id)?.(data);
-      waiting.delete(data.id);
+      if (!data.more) waiting.delete(data.id);
     };
     // Si el worker se cae (por ejemplo, sin memoria), nadie queda esperando y el próximo cálculo arranca uno nuevo.
     worker.onerror = () => {
@@ -75,14 +79,25 @@ async function sendPopular(w: Worker, near: LatLon) {
   zonesSent = true;
 }
 
-/** Ruta en auto sin conexión entre dos puntos; `margin` (m) esquiva los barrios populares, null no esquiva. */
-export async function planCarRoute(from: LatLon, to: LatLon, margin: number | null): Promise<WorkerOut> {
+/**
+ * Ruta en auto sin conexión entre dos puntos; `margin` (m) esquiva los barrios populares, null no esquiva. Con `alts`, `onBest` recibe la mejor
+ * apenas está y la promesa se cumple con las alternativas (la mejor es el mismo objeto, para que el guiado no arranque de nuevo).
+ */
+export async function planCarRoute(from: LatLon, to: LatLon, margin: number | null, alts = true, onBest?: (r: WorkerOut) => void): Promise<WorkerOut> {
   const w = getWorker();
+  const t0 = performance.now();
   await syncZones(w);
   if (margin && !zonesSent) await sendPopular(w, from);
+  const read = Math.round(performance.now() - t0);
   const id = nextId++;
   return new Promise((resolve) => {
-    waiting.set(id, resolve);
-    w.postMessage({ type: 'route', id, from: { lat: from.lat, lon: from.lon }, to: { lat: to.lat, lon: to.lon }, margin } satisfies WorkerIn);
+    let first: WorkerOut | null = null;
+    waiting.set(id, (r) => {
+      console.info(`[rutas] leer ${read} ms`, JSON.stringify(r.ms), `total ${Math.round(performance.now() - t0)} ms`);
+      if (r.more) return void ((first = r), onBest?.(r));
+      if (first && r.routes.length) r.routes[0] = first.routes[0]!;
+      resolve(r);
+    });
+    w.postMessage({ type: 'route', id, from: { lat: from.lat, lon: from.lon }, to: { lat: to.lat, lon: to.lon }, margin, alts } satisfies WorkerIn);
   });
 }
