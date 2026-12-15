@@ -95,7 +95,8 @@ export function CountryPackPicker({ mode = 'manage' }: { mode?: 'manage' | 'choo
               {openContinents.has(continent.id) ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
             </button>
           </legend>
-          {manage && openContinents.has(continent.id) && <ContinentActions id={continent.id} countries={continent.countries} />}
+          {/* A la vista aunque el continente esté cerrado (pedido del dueño, 2026-12-15). */}
+          {manage && <ContinentActions id={continent.id} countries={continent.countries} />}
           {openContinents.has(continent.id) && (
           <div className="country-pack" id={`country-continent-list-${continent.id}`} role="group" aria-label={`${t('country.label')} · ${t(`country.continent.${continent.id}`)}`}>
             {[...continent.countries]
