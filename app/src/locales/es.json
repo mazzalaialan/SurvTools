@@ -3113,8 +3113,7 @@
     "storageImported_other": "{{count}} mapas importados",
     "storageRest": "La app y tus datos (inventario, documentos, fotos, waypoints…)",
     "storageManage": "Ver",
-    "storageDetail": "Detalle",
-    "storageHideDetail": "Ocultar",
+    "storageDetail": "Peso de cada país",
     "storageClearAll": "Borrar todo",
     "storageClear": {
       "books_one": "¿Borrar el libro bajado? Se puede volver a bajar.",

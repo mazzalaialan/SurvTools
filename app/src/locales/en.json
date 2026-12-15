@@ -3114,8 +3114,7 @@
     "storageImported_other": "{{count}} imported maps",
     "storageRest": "The app and your data (inventory, documents, photos, waypoints…)",
     "storageManage": "View",
-    "storageDetail": "Details",
-    "storageHideDetail": "Hide",
+    "storageDetail": "Size of each country",
     "storageClearAll": "Delete all",
     "storageClear": {
       "books_one": "Delete the downloaded book? You can download it again.",

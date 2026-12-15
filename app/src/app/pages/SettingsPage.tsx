@@ -918,9 +918,18 @@ function StorageSection() {
               <span className="list-title">{t('settings.storageCountries', { count: countries.length })}</span>
               <span className="list-sub">{fmt(countriesBytes)}</span>
             </span>
-            <button className="btn" type="button" aria-expanded={showCountries} aria-controls="storage-countries-detail" onClick={() => setShowCountries(!showCountries)} data-testid="storage-countries-toggle">
-              {t(showCountries ? 'settings.storageHideDetail' : 'settings.storageDetail')}
-              {showCountries ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+            {/* Solo la flecha (pedido del dueño); el texto queda para el lector de pantalla. */}
+            <button
+              className="btn"
+              type="button"
+              aria-expanded={showCountries}
+              aria-controls="storage-countries-detail"
+              aria-label={t('settings.storageDetail')}
+              title={t('settings.storageDetail')}
+              onClick={() => setShowCountries(!showCountries)}
+              data-testid="storage-countries-toggle"
+            >
+              {showCountries ? <ChevronUp size={20} aria-hidden /> : <ChevronDown size={20} aria-hidden />}
             </button>
             {showCountries && (
               <ul className="list storage-countries-detail" id="storage-countries-detail" data-testid="storage-countries-detail">
