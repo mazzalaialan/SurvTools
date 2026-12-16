@@ -180,7 +180,7 @@ export function ProbePage() {
                       {p.name} — {p.connected ? 'conectado' : p.pending ? 'conectando…' : 'visto'}
                     </span>
                     <span className="list-sub">
-                      {p.distance >= 0 ? `${p.distance} m` : 'distancia sin GPS'}
+                      {p.distance >= 0 ? `${p.distance} m` : p.connected ? 'distancia: falta la ubicación del otro teléfono' : 'distancia: se mide estando conectados'}
                       {p.lastRxAgo >= 0 ? ` · último mensaje hace ${p.lastRxAgo} s` : ''}
                       {p.rtt >= 0 ? ` · ida y vuelta ${p.rtt} ms` : ''}
                       {p.quality ? ` · ancho de banda ${p.quality}` : ''}
