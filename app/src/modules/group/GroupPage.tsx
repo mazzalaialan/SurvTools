@@ -210,6 +210,14 @@ function ActiveGroup({ view }: { view: View }) {
   // El último pedido urgente de otro que no se marcó «Visto» (los mensajes van del más nuevo al más viejo); el resto queda en la lista.
   const pending = urgent.find((m) => m.created > (group.urgentSeenAt ?? 0));
   const pendingPosition = pending && lastPosition(pending.origin);
+  // «Visto» se habilita 1,5 s después de que aparece la tarjeta: al aparecer empuja la pantalla y un toque que iba a «Necesito ayuda»
+  // caía en «Visto» y la cerraba (prueba del 2026-12-16).
+  const [armed, setArmed] = useState('');
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => setArmed(pending.id), 1_500);
+    return () => clearTimeout(id);
+  }, [pending?.id]);
   const [help, ...others] = [QuickCode.needHelp, ...QUICK.filter((c) => c !== QuickCode.needHelp)];
   return (
     <div className="stack" data-testid="group-page">
@@ -267,7 +275,7 @@ function ActiveGroup({ view }: { view: View }) {
                 <MapPin size={18} aria-hidden /> {t('group.openMap')}
               </Link>
             )}
-            <button type="button" className="btn" style={{ flex: 1 }} onClick={() => void markUrgentSeen(pending.created)} data-testid="group-urgent-seen">
+            <button type="button" className="btn" style={{ flex: 1 }} disabled={armed !== pending.id} onClick={() => void markUrgentSeen(pending.created)} data-testid="group-urgent-seen">
               <Check size={18} aria-hidden /> {t('group.seen')}
             </button>
           </div>
