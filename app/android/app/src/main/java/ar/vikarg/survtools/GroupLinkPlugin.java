@@ -197,6 +197,13 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    /** url: la del relevo por internet del servidor propio (`…/api/group-relay`); vacía = sin internet. Se guarda: vale con la app cerrada. */
+    @PluginMethod
+    public void setRelay(PluginCall call) {
+        GroupLinkService.setRelay(getContext(), call.getString("url", ""));
+        call.resolve();
+    }
+
     /** Apaga la alarma de los pedidos de ayuda: la web ya los mostró. */
     @PluginMethod
     public void clearHelp(PluginCall call) {

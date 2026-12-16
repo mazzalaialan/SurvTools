@@ -199,7 +199,7 @@ final class GroupLink {
 
     /** Manda el paquete a todos los conectados; devuelve a cuántos. */
     static int send(byte[] packet) {
-        if (MESH.fresh(packet)) keep(packet);
+        if (MESH.fresh(packet)) keep(packet, true);
         return sendExcept(packet, null);
     }
 
@@ -207,11 +207,32 @@ final class GroupLink {
         return System.currentTimeMillis() / 1000;
     }
 
-    private static void keep(byte[] packet) {
+    /** upload: también al relevo por internet (lo que bajó de ahí ya está). */
+    private static void keep(byte[] packet, boolean upload) {
         MESH.keep(packet, nowSec());
+        if (upload) GroupRelay.queue(packet);
         ArrayList<String> lines = new ArrayList<>();
         for (byte[] p : MESH.stored(nowSec())) lines.add(Base64.encodeToString(p, Base64.NO_WRAP));
         if (appContext != null) GroupInbox.write(appContext, STORE_FILE, lines);
+    }
+
+    /**
+     * Un paquete que llegó de un vecino o del relevo por internet (from = GroupRelay.FROM): si es nuevo se guarda, se reenvía a los vecinos
+     * con un salto menos y pasa a la web o al servicio. Tope del formato (wire.ts, MAX_PACKET): lo más grande no es del grupo.
+     */
+    private static void receive(byte[] b, String from) {
+        if (b.length > 200 || !MESH.fresh(b)) return;
+        boolean internet = GroupRelay.FROM.equals(from);
+        keep(b, !internet);
+        byte[] next = GroupMesh.hop(b, nowSec());
+        if (next != null && isRunning()) sendExcept(next, internet ? null : from);
+        Listener l = listener;
+        if (l != null) l.onMessage(from, Arrays.copyOf(b, b.length));
+    }
+
+    /** Lo que bajó del relevo por internet (GroupRelay, en el hilo principal). */
+    static void fromRelay(byte[] b) {
+        receive(b, GroupRelay.FROM);
     }
 
     /** Al salir del grupo o cambiar de grupo. */
@@ -366,13 +387,7 @@ final class GroupLink {
         @Override
         public void onPayloadReceived(@NonNull String endpointId, @NonNull Payload payload) {
             byte[] b = payload.getType() == Payload.Type.BYTES ? payload.asBytes() : null;
-            Listener l = listener;
-            // Tope del formato (wire.ts, MAX_PACKET): lo más grande no es del grupo.
-            if (b == null || b.length > 200 || !MESH.fresh(b)) return;
-            keep(b);
-            byte[] next = GroupMesh.hop(b, nowSec());
-            if (next != null) sendExcept(next, endpointId);
-            if (l != null) l.onMessage(endpointId, Arrays.copyOf(b, b.length));
+            if (b != null) receive(b, endpointId);
         }
 
         @Override

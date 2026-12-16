@@ -31,6 +31,8 @@ export interface GroupRow {
   unreadUrgent?: boolean;
   /** false: no se manda la posición cada 3 minutos (privacidad); «Necesito ayuda» la manda igual. Sin dato: sí. */
   shareLocation?: boolean;
+  /** false: solo de teléfono a teléfono; si no, con señal también por el relevo del servidor propio (etapa 4b). Sin dato: sí. */
+  relay?: boolean;
 }
 
 export interface MemberRow {

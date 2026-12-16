@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { i18n } from '@/core/i18n/i18n';
+import { useSettings } from '@/core/settings/settings';
 import { canShowLocal, notificationBackend } from '@/core/notifications/backend';
 import { groupLink, NearbyTransport } from './nearby';
-import { GroupDb, GroupSession, leaveGroup, loadGroup, type MessageRow } from './session';
+import { GroupDb, GroupSession, leaveGroup, loadGroup, type GroupRow, type MessageRow } from './session';
 import { GROUP_PATH, messageText } from './text';
 import { isUrgent, MsgType, QuickCode } from './wire';
 
@@ -37,6 +38,7 @@ export async function startGroup(): Promise<void> {
   const g = await loadGroup(groupDb);
   // El servicio guarda la elección de antes: puede ser de otro grupo.
   void groupLink?.setShareLocation({ share: g?.shareLocation !== false }).catch(() => undefined);
+  void groupLink?.setRelay({ url: relayUrl(g) }).catch(() => undefined);
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   bump();
@@ -67,6 +69,19 @@ export async function setGroupPaused(paused: boolean): Promise<void> {
 export async function setShareLocation(share: boolean): Promise<void> {
   await groupDb.group.update('active', { shareLocation: share });
   await groupLink?.setShareLocation({ share }).catch(() => undefined);
+  bump();
+}
+
+/** La dirección del relevo por internet (etapa 4b); vacía si el grupo no lo usa o no hay servidor en Ajustes. */
+export function relayUrl(g: GroupRow | undefined): string {
+  const server = useSettings.getState().settings.serverUrl?.trim().replace(/\/+$/, '');
+  return g && g.relay !== false && server ? `${server}/api/group-relay` : '';
+}
+
+/** Usar o no internet cuando haya señal; no corta la conexión por Nearby. */
+export async function setRelay(relay: boolean): Promise<void> {
+  await groupDb.group.update('active', { relay });
+  await groupLink?.setRelay({ url: relayUrl(await loadGroup(groupDb)) }).catch(() => undefined);
   bump();
 }
 

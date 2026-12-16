@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useSettings } from '@/core/settings/settings';
 import { useTranslation } from 'react-i18next';
-import { Check, Eye, EyeOff, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus } from 'lucide-react';
+import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useGeolocation';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
@@ -8,7 +9,7 @@ import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, setShareLocation, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
@@ -211,6 +212,8 @@ function ActiveGroup({ view }: { view: View }) {
 
   const paused = !!group.paused;
   const sharing = group.shareLocation !== false;
+  const internet = group.relay !== false;
+  const serverUrl = useSettings((s) => s.settings.serverUrl)?.trim();
   const status = paused ? t('group.paused') : !groupLink ? t('group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
   // El último pedido urgente de otro que no se marcó «Visto» (los mensajes van del más nuevo al más viejo); el resto queda en la lista.
@@ -255,6 +258,12 @@ function ActiveGroup({ view }: { view: View }) {
         </button>
         <p className="hint" style={{ margin: 0 }} data-testid="group-share-hint">
           {t(sharing ? 'group.shareLocationOn' : 'group.shareLocationOff')}
+        </p>
+        <button type="button" className="btn group-alert-toggle" aria-pressed={internet} onClick={() => void setRelay(!internet)} data-testid="group-internet">
+          {internet ? <Globe size={18} aria-hidden /> : <WifiOff size={18} aria-hidden />} {t(internet ? 'group.internet' : 'group.internetOff')}
+        </button>
+        <p className="hint" style={{ margin: 0 }} data-testid="group-internet-hint">
+          {t(!internet ? 'group.internetOffHint' : serverUrl ? 'group.internetHint' : 'group.internetNoServer')}
         </p>
         {!paused && groupLink && session?.error && (
           <button type="button" className="btn" onClick={() => void retry()} data-testid="group-retry">

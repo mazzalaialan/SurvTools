@@ -139,6 +139,15 @@ test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia
   await expect(share).toHaveText(/Ubicación desactivada/);
   await expect(page.getByTestId('group-share-hint')).toContainText('No se manda tu posición');
   await page.getByTestId('group-status').screenshot({ path: 'test-results/group-share-off.png' });
+  // Internet como complemento (etapa 4b): prendido por defecto; apagado, todo queda de teléfono a teléfono.
+  const internet = page.getByTestId('group-internet');
+  await expect(internet).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('group-internet-hint')).toContainText(/servidor/);
+  await internet.click();
+  await expect(internet).toHaveText(/Sin internet/);
+  await expect(page.getByTestId('group-internet-hint')).toContainText('Solo de teléfono a teléfono');
+  await internet.click();
+  await expect(internet).toHaveAttribute('aria-pressed', 'true');
   // En el navegador no hay radio: la posición de un compañero se siembra directo en la base del grupo, como la guardaría la sesión.
   await page.evaluate(async () => {
     const now = Math.floor(Date.now() / 1000);

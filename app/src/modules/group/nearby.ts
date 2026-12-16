@@ -30,6 +30,8 @@ export interface GroupLinkPlugin {
   clearHelp(): Promise<void>;
   /** Mandar o no la posición propia cada 3 minutos (etapa 3); se guarda en el servicio y vale también con la app cerrada. */
   setShareLocation(o: { share: boolean }): Promise<void>;
+  /** url del relevo por internet del servidor propio (vacía = sin internet); se guarda en el servicio y vale con la app cerrada. */
+  setRelay(o: { url: string }): Promise<void>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;
   /** autostart: en Xiaomi, «Inicio automático»; si no, la ficha de la app en Ajustes. */

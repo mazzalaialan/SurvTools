@@ -44,6 +44,8 @@ import java.util.Set;
  *
  * Etapa 3: con alguien conectado, manda la posición propia cada 3 minutos (y enseguida al conectarse alguien nuevo) como «beacon»,
  * con la app abierta o cerrada; los compañeros la ven en el mapa.
+ *
+ * Etapa 4b: si la web pasó la dirección del relevo (setRelay), GroupRelay usa internet cuando hay señal.
  */
 public class GroupLinkService extends Service {
 
@@ -127,6 +129,17 @@ public class GroupLinkService extends Service {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("share", share).apply();
     }
 
+    /** Internet como complemento (etapa 4b): url del relevo, vacía = sin internet. Se aplica enseguida si el servicio está andando. */
+    static void setRelay(Context c, String url) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("relay", url).apply();
+        if (GroupLink.isRunning()) startRelay(c);
+    }
+
+    private static void startRelay(Context c) {
+        SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        GroupRelay.start(p.getString("relay", ""), Base64.decode(p.getString("key", ""), Base64.NO_WRAP), GroupLink.MESH.stored(System.currentTimeMillis() / 1000));
+    }
+
     static void setActive(Context c, boolean active) {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("active", active).apply();
     }
@@ -180,6 +193,7 @@ public class GroupLinkService extends Service {
             }
         });
         GroupLink.start(this, config);
+        startRelay(this);
         return START_STICKY;
     }
 
@@ -187,6 +201,7 @@ public class GroupLinkService extends Service {
     public void onDestroy() {
         handler.removeCallbacks(beaconTick);
         stopFix();
+        GroupRelay.stop();
         GroupLink.stop();
         GroupLink.setListener(null);
         instance = null;
