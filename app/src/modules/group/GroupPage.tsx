@@ -7,6 +7,7 @@ import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
 import { currentSession, exitGroup, groupDb, resumeGroup, startGroup, useGroupVersion } from './active';
+import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
 import { createGroup, hex, joinGroup, loadGroup, type GroupRow, type MemberRow, type MessageRow } from './session';
 import { isUrgent, MsgType, QuickCode, type Body } from './wire';
@@ -198,6 +199,8 @@ function ActiveGroup({ view }: { view: View }) {
           </button>
         )}
       </section>
+
+      <BatteryCard />
 
       {urgent.map((m) => (
         <section key={m.id} className="card stack" role="alert" data-testid="group-urgent" style={{ borderColor: 'var(--danger, #c62828)' }}>

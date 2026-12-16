@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -192,6 +193,35 @@ public class GroupLinkPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("sent", GroupLink.send(packet));
         call.resolve(ret);
+    }
+
+    /**
+     * Ajustes de la app para los pasos de cada marca. autostart: en Xiaomi, la lista de «Inicio automático» de la app Seguridad (MIUI cerró la
+     * app en la etapa 0 aunque estuviera fuera del ahorro de batería); si no existe, o sin autostart, la ficha de la app en Ajustes.
+     */
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        Context c = getContext();
+        if (Boolean.TRUE.equals(call.getBoolean("autostart", false))) {
+            try {
+                Intent i = new Intent().setComponent(new ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                call.resolve();
+                return;
+            } catch (Exception ignored) {
+                // No es MIUI o cambió la pantalla: la ficha de la app.
+            }
+        }
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Exception e) {
+            call.reject("No se pudo abrir: " + e.getMessage());
+            return;
+        }
+        call.resolve();
     }
 
     /** El diálogo del sistema para dejar la app fuera del ahorro de batería; si el teléfono no lo tiene, la lista de apps. */

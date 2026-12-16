@@ -25,6 +25,8 @@ export interface GroupLinkPlugin {
   stop(): Promise<void>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;
+  /** autostart: en Xiaomi, «Inicio automático»; si no, la ficha de la app en Ajustes. */
+  openAppSettings(o: { autostart: boolean }): Promise<void>;
   addListener(event: 'message', cb: (e: { from: string; data: string }) => void): Promise<PluginListenerHandle>;
   addListener(event: 'peers', cb: (e: { peers: string[] }) => void): Promise<PluginListenerHandle>;
 }
