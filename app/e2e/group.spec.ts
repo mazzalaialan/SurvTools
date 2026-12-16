@@ -66,6 +66,7 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await expect(messages.first()).toContainText('Estoy bien');
   await page.getByTestId('group-show-hidden').click();
   await expect(messages).toHaveCount(2);
+  await expect(page.getByTestId('group-show-hidden')).toHaveText(/Volver a ocultar/);
   await expect(messages.first().getByTestId('group-message-hide')).toHaveText('Mostrar');
   await page.getByTestId('group-messages').screenshot({ path: 'test-results/group-unhide.png' });
   await messages.first().getByTestId('group-message-hide').click();
@@ -132,8 +133,10 @@ test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia
   // Compartir la ubicación: prendido por defecto; se apaga por privacidad y queda guardado.
   const share = page.getByTestId('group-share-location');
   await expect(share).toHaveAttribute('aria-pressed', 'true');
+  await expect(share).toHaveText(/Ubicación compartida/);
   await share.click();
   await expect(share).toHaveAttribute('aria-pressed', 'false');
+  await expect(share).toHaveText(/Ubicación desactivada/);
   await expect(page.getByTestId('group-share-hint')).toContainText('No se manda tu posición');
   await page.getByTestId('group-status').screenshot({ path: 'test-results/group-share-off.png' });
   // En el navegador no hay radio: la posición de un compañero se siembra directo en la base del grupo, como la guardaría la sesión.

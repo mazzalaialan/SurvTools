@@ -251,7 +251,7 @@ function ActiveGroup({ view }: { view: View }) {
           </p>
         )}
         <button type="button" className="btn group-alert-toggle" aria-pressed={sharing} onClick={() => void setShareLocation(!sharing)} data-testid="group-share-location">
-          {sharing ? <MapPin size={18} aria-hidden /> : <MapPinOff size={18} aria-hidden />} {t('group.shareLocation')}
+          {sharing ? <MapPin size={18} aria-hidden /> : <MapPinOff size={18} aria-hidden />} {t(sharing ? 'group.locationShared' : 'group.locationOff')}
         </button>
         <p className="hint" style={{ margin: 0 }} data-testid="group-share-hint">
           {t(sharing ? 'group.shareLocationOn' : 'group.shareLocationOff')}
@@ -319,7 +319,7 @@ function ActiveGroup({ view }: { view: View }) {
           )}
           {hiddenCount > 0 && (
             <button type="button" className="btn" aria-pressed={showHidden} onClick={() => setShowHidden(!showHidden)} data-testid="group-show-hidden">
-              <Eye size={18} aria-hidden /> {t('group.showHidden', { count: hiddenCount })}
+              <Eye size={18} aria-hidden /> {showHidden ? t('group.rehide') : t('group.showHidden', { count: hiddenCount })}
             </button>
           )}
         </div>
