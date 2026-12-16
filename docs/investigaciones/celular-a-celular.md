@@ -290,7 +290,8 @@ Etapa 1: un grupo activo por vez.
   - el nombre del punto en Nearby es un valor que cambia cada día (HMAC de la clave y la fecha), no el nombre del teléfono ni de la persona;
   - un extraño no puede seguir al mismo teléfono de un día al otro;
   - los compañeros reconocen el valor del día y se conectan; a los demás se los desconecta enseguida.
-- **Nada del grupo va al servidor.** La «última ubicación conocida» que se manda al servidor por defecto no incluye nunca las posiciones de los compañeros, y el modo grupo no usa internet aunque haya.
+- **Internet complementa, no reemplaza (decisión del dueño, 2026-12-16).** El medio principal son los que andan sin red (Nearby, la malla y después LoRa), porque en la montaña no suele haber conexión, y todo tiene que funcionar sin internet. Cuando hay conexión, un relevo en el servidor propio puede sumarse como otro transporte: lleva los mismos paquetes cifrados (el servidor no puede leerlos), los repetidos se descartan igual que por Nearby y un teléfono con señal puede hacer de puente para los que están cerca sin señal (etapa 4b). Hoy no está hecho: el modo grupo todavía no usa internet.
+- **Lo que el servidor podría ver, y cómo achicarlo:** no lee nada, pero sí la etiqueta del grupo, el origen, los horarios y la IP. Por eso el grupo se identificaría con un valor que cambie cada día (como el nombre que se anuncia en Nearby), los paquetes se guardarían solo unas horas y el relevo sería opcional por grupo. La «última ubicación conocida» que se manda al servidor por defecto no incluye nunca las posiciones de los compañeros.
 - **Limitación conocida:** la clave es compartida, así que cualquier miembro puede hacerse pasar por otro miembro. Para un grupo de amigos alcanza. Las firmas por persona (Ed25519) quedan para más adelante si hiciera falta.
 
 ### Qué se guarda en el teléfono
@@ -333,6 +334,7 @@ Las horas son de desarrollo con pruebas, sin contar las pruebas de campo del due
 | 2. App cerrada y pantalla apagada | Servicio en primer plano, almacén nativo, notificación nativa de avisos, `drain`, exclusión de batería, verificación de Bluetooth y Wi-Fi (el cambio de fines de 2026) | 18-26 | otra prueba en teléfonos |
 | 3. Compañeros en el mapa | Posición periódica desde el servicio, capa del mapa, detalle e «Ir hacia acá» | 10-14 | — |
 | 4. Malla y guardar y reenviar | Reenvío con saltos, duplicados, resumen e intercambio al reencontrarse, confirmaciones de lectura, simulación en Vitest | 16-24 | prueba con 3+ teléfonos |
+| 4b. Internet como complemento | Relevo de paquetes cifrados en el servidor propio, transporte web y nativo (aviso por push para la app cerrada), puente entre Nearby e internet en el teléfono con señal; opcional por grupo | 15-25 | etapa 4 y el servidor |
 | **Subtotal 0-4** | | **~80-110** | |
 | 5. LoRa (opcional) | Plugin BLE para un nodo Meshtastic o MeshCore, mismo formato en el puerto privado | 30-50 | **decisión de licencia**, 2 nodos (~US$50-120) |
 
