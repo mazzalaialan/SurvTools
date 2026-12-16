@@ -59,6 +59,13 @@ describe('sesión del grupo', () => {
     expect(got.map((m) => [m.mine, m.body.type])).toEqual(expect.arrayContaining([[false, MsgType.text], [true, MsgType.quick]]));
     // El «hola» no queda como mensaje.
     expect(got.some((m) => m.body.type === MsgType.hello)).toBe(false);
+    // Sin leer: lo recibido suma, lo propio y la posición no.
+    const seen: string[] = [];
+    b.onIncoming = (m) => seen.push(m.id);
+    await a.send({ type: MsgType.position, lat: -41, lon: -71, alt: null, accuracy: 10, time: 0, battery: null });
+    await until(async () => seen.length === 1);
+    expect((await loadGroup(dbB))?.unread).toBe(1);
+    expect((await loadGroup(dbA))?.unread ?? 0).toBe(1);
   });
 
   it('un mensaje repetido, uno de otro grupo o el eco propio no se guardan', async () => {

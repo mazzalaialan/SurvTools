@@ -4089,6 +4089,17 @@ a.module-card:active {
   background: var(--warn);
 }
 
+.group-unread {
+  /* Colores invertidos: contrastan en todos los temas, también en el rojo. */
+  margin-left: auto;
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 700;
+}
+
 [data-saver] .group-dot {
   animation: none;
 }

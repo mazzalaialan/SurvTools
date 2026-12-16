@@ -8,7 +8,8 @@ import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, resumeGroup, setGroupPaused, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, markGroupRead, resumeGroup, setGroupPaused, startGroup, useGroupVersion } from './active';
+import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
 import { createGroup, hex, joinGroup, loadGroup, memberLabels, type GroupRow, type MemberRow, type MessageRow } from './session';
@@ -19,7 +20,6 @@ import { isUrgent, MsgType, QuickCode, type Body } from './wire';
  * avisos y mensajes rápidos. Con la app abierta; con la app cerrada llega en la etapa 2.
  */
 const QUICK = [QuickCode.ok, QuickCode.stopHere, QuickCode.needHelp, QuickCode.comingBack] as const;
-const QUICK_KEY: Record<number, string> = { [QuickCode.ok]: 'ok', [QuickCode.stopHere]: 'stopHere', [QuickCode.needHelp]: 'needHelp', [QuickCode.comingBack]: 'comingBack' };
 
 interface View {
   group: GroupRow;
@@ -42,6 +42,7 @@ export function GroupPage() {
       if (!group) return alive && setView(null);
       const now = Date.now() / 1000;
       const [members, messages] = await Promise.all([groupDb.members.toArray(), groupDb.messages.orderBy('created').reverse().toArray()]);
+      if (alive && document.visibilityState === 'visible') void markGroupRead();
       if (alive) setView({ group, members: new Map(members.map((m) => [m.origin, m])), messages: messages.filter((m) => m.expires > now) });
     })();
     return () => {
@@ -162,14 +163,7 @@ function ActiveGroup({ view }: { view: View }) {
   const labels = memberLabels(members.values());
   const author = (m: MessageRow) => (m.origin === mine ? t('group.me') : (labels.get(m.origin) ?? t('group.someone')));
   const time = (s: number) => new Date(s * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
-  const bodyText = (b: Body) =>
-    b.type === MsgType.text || b.type === MsgType.alert
-      ? b.text
-      : b.type === MsgType.quick
-        ? t(`group.quick.${QUICK_KEY[b.code]}`)
-        : b.type === MsgType.position
-          ? t('group.position', { accuracy: Math.round(b.accuracy) })
-          : '';
+  const bodyText = (b: Body) => messageText(t, b);
 
   const send = (b: Body) => void session?.send(b);
   /** «Necesito ayuda» sale enseguida y atrás la posición, cuando el GPS la dé (sin GPS sale igual el pedido). */

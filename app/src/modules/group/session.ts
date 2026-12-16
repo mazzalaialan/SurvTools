@@ -23,6 +23,8 @@ export interface GroupRow {
   counter: number;
   /** En pausa: no anuncia ni busca (ahorra batería) y no vuelve solo al abrir la app; la clave y los mensajes quedan. */
   paused?: boolean;
+  /** Mensajes recibidos sin leer (se pone en 0 al abrir la pantalla Grupo). */
+  unread?: number;
 }
 
 export interface MemberRow {
@@ -108,6 +110,8 @@ export class GroupSession {
   private listeners = new Set<() => void>();
   /** Para no pisar el contador si se mandan dos mensajes a la vez. */
   private queue: Promise<unknown> = Promise.resolve();
+  /** Cada mensaje nuevo recibido (no los «hola»): para la notificación. */
+  onIncoming?: (m: MessageRow) => void;
 
   constructor(
     readonly db: GroupDb,
@@ -197,8 +201,14 @@ export class GroupSession {
     } else {
       const id = `${origin}:${header.counter}`;
       if (await this.db.messages.get(id)) return;
-      await this.db.messages.put({ id, origin, body, created: header.created, expires: header.expires || header.created + KEEP, mine: false });
+      const row: MessageRow = { id, origin, body, created: header.created, expires: header.expires || header.created + KEEP, mine: false };
+      await this.db.messages.put(row);
       await this.db.members.update(origin, { seenAt });
+      // La posición acompaña a «Necesito ayuda»: no cuenta como otro mensaje.
+      if (body.type !== MsgType.position) await this.db.group.where(':id').equals('active').modify((g) => void (g.unread = (g.unread ?? 0) + 1));
+      this.changed();
+      this.onIncoming?.(row);
+      return;
     }
     this.changed();
   }
