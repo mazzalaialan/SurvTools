@@ -3,6 +3,7 @@ package ar.vikarg.survtools;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import com.google.android.gms.common.api.ApiException;
@@ -42,8 +43,8 @@ import java.util.Set;
  * los medios uno por uno: son esos dos escalones. Vuelve a bajo consumo en el próximo start.
  *
  * Malla (etapa 4): lo nuevo que llega se reenvía a los demás conectados con un salto menos (GroupMesh); lo propio se anota al mandarlo
- * para no reenviar su eco. Los repetidos igual pasan al Listener: la web y el servicio ya los descartan (y un «hola» repetido dispara el
- * reenvío de lo propio al reconectarse).
+ * para no reenviar su eco. Los repetidos no pasan al Listener. Lo vigente se guarda (archivo group-mesh.txt) y se le da a cada
+ * compañero que se conecta: así llega lo que se perdió en un corte o mientras el grupo estuvo separado (guardar y reenviar).
  *
  * Vive en el proceso (estático), como NearbyProbe: lo maneja GroupLinkService, que lo vuelve a levantar si Android mata la app.
  */
@@ -87,6 +88,8 @@ final class GroupLink {
     private static final Map<String, Peer> peers = new HashMap<>();
     private static Listener listener;
     static final GroupMesh MESH = new GroupMesh();
+    private static final String STORE_FILE = "group-mesh.txt";
+    private static Context appContext;
 
     private GroupLink() {}
 
@@ -138,7 +141,10 @@ final class GroupLink {
             peers.clear();
             cuts = 0;
         }
-        MESH.clear();
+        appContext = context.getApplicationContext();
+        ArrayList<byte[]> saved = new ArrayList<>();
+        for (String l : GroupInbox.read(appContext, STORE_FILE)) saved.add(Base64.decode(l, Base64.NO_WRAP));
+        MESH.load(saved, nowSec());
         advertise();
         startDiscovery();
         handler.postDelayed(TICK, TICK_MS);
@@ -193,8 +199,25 @@ final class GroupLink {
 
     /** Manda el paquete a todos los conectados; devuelve a cuántos. */
     static int send(byte[] packet) {
-        MESH.fresh(packet);
+        if (MESH.fresh(packet)) keep(packet);
         return sendExcept(packet, null);
+    }
+
+    private static long nowSec() {
+        return System.currentTimeMillis() / 1000;
+    }
+
+    private static void keep(byte[] packet) {
+        MESH.keep(packet, nowSec());
+        ArrayList<String> lines = new ArrayList<>();
+        for (byte[] p : MESH.stored(nowSec())) lines.add(Base64.encodeToString(p, Base64.NO_WRAP));
+        if (appContext != null) GroupInbox.write(appContext, STORE_FILE, lines);
+    }
+
+    /** Al salir del grupo o cambiar de grupo. */
+    static void forgetStore(Context c) {
+        MESH.clear();
+        new java.io.File(c.getFilesDir(), STORE_FILE).delete();
     }
 
     /** A todos los conectados menos a `except` (el vecino que lo trajo). */
@@ -315,6 +338,10 @@ final class GroupLink {
                 p.pending = false;
                 p.connected = result.getStatus().getStatusCode() == ConnectionsStatusCodes.STATUS_OK;
             }
+            if (result.getStatus().getStatusCode() == ConnectionsStatusCodes.STATUS_OK) {
+                // Guardar y reenviar: lo vigente, al que llega (lo que ya tiene lo descarta por repetido).
+                for (byte[] p : MESH.stored(nowSec())) client.sendPayload(endpointId, Payload.fromBytes(p));
+            }
             peersChanged();
         }
 
@@ -341,11 +368,10 @@ final class GroupLink {
             byte[] b = payload.getType() == Payload.Type.BYTES ? payload.asBytes() : null;
             Listener l = listener;
             // Tope del formato (wire.ts, MAX_PACKET): lo más grande no es del grupo.
-            if (b == null || b.length > 200) return;
-            if (MESH.fresh(b)) {
-                byte[] next = GroupMesh.hop(b, System.currentTimeMillis() / 1000);
-                if (next != null) sendExcept(next, endpointId);
-            }
+            if (b == null || b.length > 200 || !MESH.fresh(b)) return;
+            keep(b);
+            byte[] next = GroupMesh.hop(b, nowSec());
+            if (next != null) sendExcept(next, endpointId);
             if (l != null) l.onMessage(endpointId, Arrays.copyOf(b, b.length));
         }
 

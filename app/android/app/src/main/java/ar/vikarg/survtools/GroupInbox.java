@@ -144,7 +144,11 @@ final class GroupInbox {
     }
 
     private static List<String> read(Context c) {
-        File f = new File(c.getFilesDir(), FILE);
+        return read(c, FILE);
+    }
+
+    static List<String> read(Context c, String file) {
+        File f = new File(c.getFilesDir(), file);
         if (!f.exists()) return new ArrayList<>();
         try {
             ArrayList<String> out = new ArrayList<>();
@@ -156,7 +160,11 @@ final class GroupInbox {
     }
 
     private static void write(Context c, List<String> lines) {
-        try (FileOutputStream out = new FileOutputStream(new File(c.getFilesDir(), FILE))) {
+        write(c, FILE, lines);
+    }
+
+    static void write(Context c, String file, List<String> lines) {
+        try (FileOutputStream out = new FileOutputStream(new File(c.getFilesDir(), file))) {
             out.write((String.join("\n", lines) + "\n").getBytes(StandardCharsets.US_ASCII));
         } catch (Exception ignored) {
             // Sin espacio: se pierde este paquete, y el reenvío del compañero al reconectarse lo vuelve a traer.

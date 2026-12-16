@@ -112,9 +112,9 @@ describe('sesión del grupo', () => {
     expect(await db.positions.count()).toBe(0);
   });
 
-  it('lo que se perdió en un corte llega cuando el otro vuelve a saludar', async () => {
+  it('lo que se perdió en un corte llega al reconectarse (guardar y reenviar)', async () => {
     let t = 1_800_000_000;
-    const air = new FakeAir();
+    const air = new FakeAir({ mesh: true });
     const [dbA, dbB] = [newDb(), newDb()];
     const g = await createGroup(dbA, 'Cumbre', 'Vicky');
     await joinGroup(dbB, 'Cumbre', 'Alan', g.secret.slice());
@@ -137,7 +137,7 @@ describe('sesión del grupo', () => {
     expect((await dbB.messages.toArray())[0]?.body).toEqual({ type: MsgType.quick, code: QuickCode.needHelp });
   });
 
-  it('malla: en fila, lo de la punta llega a la otra punta una sola vez', async () => {
+  it('malla: en fila, lo de la punta llega a la otra punta una sola vez, con el nombre', async () => {
     // A-B-C-D: A y D no se ven; B y C reenvían (etapa 4). La posición también llega y el último no se repite por los dos caminos.
     const air = new FakeAir({ mesh: true });
     const names = ['Vicky', 'Alan', 'Juan', 'Ana'];
@@ -152,11 +152,39 @@ describe('sesión del grupo', () => {
 
     await sessions[0]!.send({ type: MsgType.alert, text: 'Bajamos a las 9', eventAt: 0, loud: false });
     await until(async () => (await dbs[3]!.messages.count()) === 1);
+    // El «hola» de Vicky salió antes de que existiera el camino hasta Ana: le llega con lo guardado de cada vecino al conectarse.
+    await until(async () => (await dbs[3]!.members.toArray()).some((m) => m.name === 'Vicky'));
     await sessions[3]!.send({ type: MsgType.beacon, lat: -41, lon: -71, alt: null, accuracy: 8, time: 1_800_000_000, battery: 50 });
     await until(async () => (await dbs[0]!.positions.count()) === 1);
     for (const db of dbs.slice(1, 3)) expect(await db.messages.count()).toBe(1);
     for (const s of sessions) await s.stop();
     await new Promise((r) => setTimeout(r, 50)); // lo que quedaba en vuelo, antes de borrar las bases
+  });
+
+  it('malla: el grupo se separa en la subida y lo que se dijo llega al juntarse en el refugio', async () => {
+    // Vicky y Alan van adelante; Juan y Ana, atrás y sin alcance. Vicky avisa; después Alan se cruza con Juan, y Ana está con Juan.
+    const air = new FakeAir({ mesh: true });
+    const names = ['Vicky', 'Alan', 'Juan', 'Ana'];
+    const dbs = names.map(() => newDb());
+    const g = await createGroup(dbs[0]!, 'Cumbre', names[0]!);
+    for (let i = 1; i < 4; i++) await joinGroup(dbs[i]!, 'Cumbre', names[i]!, g.secret.slice());
+    const ts = names.map(() => air.transport());
+    for (const [i, j] of [[0, 2], [0, 3], [1, 2], [1, 3]] as const) air.cut(ts[i]!, ts[j]!);
+    const sessions = dbs.map((db, i) => new GroupSession(db, ts[i]!, () => 1_800_000_000));
+    for (const s of sessions) await s.start();
+
+    await sessions[0]!.send({ type: MsgType.alert, text: 'Tormenta: volvemos', eventAt: 0, loud: true });
+    await until(async () => (await dbs[1]!.messages.count()) === 1);
+    await air.flush();
+    expect(await dbs[3]!.messages.count()).toBe(0);
+
+    air.cut(ts[0]!, ts[1]!); // Alan baja solo y se encuentra con Juan
+    air.join(ts[1]!, ts[2]!);
+    await until(async () => (await dbs[3]!.messages.count()) === 1);
+    expect((await dbs[3]!.messages.toArray())[0]?.body).toMatchObject({ text: 'Tormenta: volvemos' });
+    await until(async () => (await dbs[3]!.members.toArray()).some((m) => m.name === 'Vicky'));
+    for (const s of sessions) await s.stop();
+    await new Promise((r) => setTimeout(r, 50));
   });
 
   it('un mensaje repetido, uno de otro grupo o el eco propio no se guardan', async () => {

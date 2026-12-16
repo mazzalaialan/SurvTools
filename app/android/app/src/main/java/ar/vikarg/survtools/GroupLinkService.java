@@ -39,8 +39,8 @@ import java.util.Set;
  * SharedPreferences: en la etapa 0, MIUI cerró la app aunque estuviera en «Sin restricciones», y Android volvió a crear el servicio
  * (START_STICKY), que sigue con la misma configuración.
  *
- * Con la app cerrada (sin la web, etapa 2) guarda lo que llega en GroupInbox, avisa con una notificación propia y, cuando se conecta un
- * compañero nuevo, le manda el último «hola» de la web para que él le reenvíe lo suyo de los últimos 30 minutos.
+ * Con la app cerrada (sin la web, etapa 2) guarda lo que llega en GroupInbox y avisa con una notificación propia. Lo perdido en un corte
+ * lo trae GroupLink al reconectarse (guardar y reenviar, etapa 4).
  *
  * Etapa 3: con alguien conectado, manda la posición propia cada 3 minutos (y enseguida al conectarse alguien nuevo) como «beacon»,
  * con la app abierta o cerrada; los compañeros la ven en el mapa.
@@ -87,6 +87,7 @@ public class GroupLinkService extends Service {
             for (String k : p.getAll().keySet()) if (k.startsWith("member:")) e.remove(k);
             e.remove("seen").remove("hello");
             GroupInbox.clear(c);
+            GroupLink.forgetStore(c);
         }
         e.putString("key", key).putString("group", group)
                 .putString("name", config.name)
@@ -113,9 +114,10 @@ public class GroupLinkService extends Service {
     static void forget(Context c) {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().clear().apply();
         GroupInbox.clear(c);
+        GroupLink.forgetStore(c);
     }
 
-    /** El último «hola» que mandó la web, para repetirlo con la app cerrada. */
+    /** El último «hola» que mandó la web: de su cabecera salen la etiqueta y el origen de la posición periódica. */
     static void saveHello(Context c, byte[] packet) {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("hello", Base64.encodeToString(packet, Base64.NO_WRAP)).apply();
     }
@@ -169,7 +171,6 @@ public class GroupLinkService extends Service {
                 refresh();
                 boolean fresh = !lastPeers.containsAll(peers);
                 lastPeers = new HashSet<>(peers);
-                if (fresh && webListener == null) sayHello();
                 // Alguien nuevo: que vea enseguida dónde estamos; después, cada 3 minutos mientras haya alguien.
                 handler.removeCallbacks(beaconTick);
                 if (fresh) handler.post(beaconTick);
@@ -330,11 +331,6 @@ public class GroupLinkService extends Service {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
 
-    private void sayHello() {
-        String hello = prefs().getString("hello", "");
-        if (!hello.isEmpty()) GroupLink.send(Base64.decode(hello, Base64.NO_WRAP));
-    }
-
     /**
      * Lo que se lee con la clave: los «hola» dan el nombre de cada compañero (siempre); con la web cerrada, cada mensaje nuevo sale como
      * notificación (con la web abierta la arma la web, que sabe si la pantalla Grupo está a la vista). «Necesito ayuda» suena como alarma
@@ -349,7 +345,7 @@ public class GroupLinkService extends Service {
             return;
         }
         if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
-        // También lo que llega con la web abierta: el reenvío al reconectarse no tiene que volver a avisar lo ya visto.
+        // También lo que llega con la web abierta: lo guardado que trae un compañero al reconectarse no tiene que volver a avisar lo ya visto.
         Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));
         if (!seen.add(o.id())) return;
         // shortcut: al pasar el tope se olvida todo (un repetido podría volver a sonar); con más tráfico, guardar con orden.

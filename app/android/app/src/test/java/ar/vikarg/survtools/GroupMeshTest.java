@@ -50,15 +50,35 @@ public class GroupMeshTest {
         }
 
         void send(int from, byte[] p) {
-            meshes.get(from).fresh(p);
+            if (meshes.get(from).fresh(p)) meshes.get(from).keep(p, NOW);
             ArrayDeque<Object[]> air = new ArrayDeque<>();
             for (int to : links.get(from)) air.add(new Object[] { to, from, p });
+            run(air);
+        }
+
+        /** Se encuentran: cada uno le da al otro lo guardado (como onConnectionResult en GroupLink). */
+        void connect(int a, int b) {
+            links.get(a).add(b);
+            links.get(b).add(a);
+            ArrayDeque<Object[]> air = new ArrayDeque<>();
+            for (byte[] p : meshes.get(a).stored(NOW)) air.add(new Object[] { b, a, p });
+            for (byte[] p : meshes.get(b).stored(NOW)) air.add(new Object[] { a, b, p });
+            run(air);
+        }
+
+        void cut(int a, int b) {
+            links.get(a).remove(b);
+            links.get(b).remove(a);
+        }
+
+        private void run(ArrayDeque<Object[]> air) {
             while (!air.isEmpty()) {
                 Object[] e = air.poll();
                 int at = (int) e[0], came = (int) e[1];
                 byte[] got = (byte[]) e[2];
                 transmissions++;
                 if (!meshes.get(at).fresh(got)) continue;
+                meshes.get(at).keep(got, NOW);
                 delivered[at]++;
                 byte[] next = GroupMesh.hop(got, NOW);
                 if (next == null) continue;
@@ -122,5 +142,47 @@ public class GroupMeshTest {
         for (int i = 0; i <= GroupMesh.SEEN_MAX; i++) m.fresh(packet(GroupInbox.TEXT, 1, i, NOW, 0, 3));
         assertTrue(m.fresh(packet(GroupInbox.TEXT, 1, 0, NOW, 0, 3))); // el primero ya se olvidó
         assertFalse(m.fresh(packet(GroupInbox.TEXT, 1, GroupMesh.SEEN_MAX, NOW, 0, 3)));
+    }
+
+    @Test
+    public void elGrupoSeSeparaYAlJuntarseLlegaLoQueSeDijo() {
+        // 0 y 1 adelante, 2 y 3 atrás. 0 avisa; después 1 se separa de 0 y se cruza con 2, que está con 3.
+        Net net = new Net(4, new int[][] { { 0, 1 }, { 2, 3 } });
+        net.send(0, packet(GroupInbox.ALERT, 1, 1, NOW, NOW + 3600, 3));
+        assertArrayEquals(new int[] { 0, 1, 0, 0 }, net.delivered);
+        net.cut(0, 1);
+        net.connect(1, 2);
+        assertArrayEquals(new int[] { 0, 1, 1, 1 }, net.delivered);
+        net.connect(1, 3); // se vuelven a cruzar: nada repetido
+        assertArrayEquals(new int[] { 0, 1, 1, 1 }, net.delivered);
+    }
+
+    @Test
+    public void loGuardadoQuedaVigenteConElUltimoHolaYPosicionDeCadaUno() {
+        GroupMesh m = new GroupMesh();
+        m.keep(packet(GroupInbox.HELLO, 1, 1, NOW, NOW + 86_400, 3), NOW);
+        m.keep(packet(GroupInbox.HELLO, 1, 2, NOW, NOW + 86_400, 3), NOW); // reemplaza al anterior
+        m.keep(packet(GroupInbox.HELLO, 2, 1, NOW, NOW + 86_400, 3), NOW);
+        m.keep(packet(GroupInbox.BEACON, 1, NOW, NOW, 0, 3), NOW);
+        m.keep(packet(GroupInbox.BEACON, 1, NOW + 1, NOW + 1, 0, 3), NOW);
+        m.keep(packet(GroupInbox.TEXT, 1, 3, NOW, 0, 3), NOW);
+        m.keep(packet(GroupInbox.TEXT, 1, 4, NOW - 86_401, 0, 3), NOW); // de hace más de un día
+        m.keep(packet(GroupInbox.ALERT, 1, 5, NOW - 100, NOW - 1, 3), NOW); // vencido
+        List<byte[]> kept = m.stored(NOW);
+        assertEquals(4, kept.size());
+        assertEquals(2, ByteBuffer.wrap(kept.get(0)).getInt(14)); // el «hola» nuevo del 1
+        assertEquals(0, m.stored(NOW + 86_402).size()); // al otro día ya no queda nada
+
+        for (int i = 0; i < GroupMesh.STORE_MAX + 10; i++) m.keep(packet(GroupInbox.TEXT, 3, i, NOW, 0, 3), NOW);
+        assertEquals(GroupMesh.STORE_MAX, m.stored(NOW).size());
+    }
+
+    @Test
+    public void alRecrearseElServicioLoGuardadoCuentaComoVisto() {
+        byte[] p = packet(GroupInbox.TEXT, 1, 1, NOW, 0, 3);
+        GroupMesh m = new GroupMesh();
+        m.load(Arrays.asList(p, p), NOW);
+        assertEquals(1, m.stored(NOW).size());
+        assertFalse(m.fresh(p));
     }
 }
