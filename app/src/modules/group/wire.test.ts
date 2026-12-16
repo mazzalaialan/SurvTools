@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CIPHER_OVERHEAD,
+  decodeBody,
+  decodeHeader,
+  encodeBody,
+  encodeHeader,
+  HEADER_SIZE,
+  headerAad,
+  isUrgent,
+  MAX_PACKET,
+  MsgType,
+  QuickCode,
+  utf8Clip,
+  type Body,
+  type Header,
+} from './wire';
+
+const header: Header = {
+  type: MsgType.text,
+  groupTag: Uint8Array.of(1, 2, 3, 4),
+  origin: Uint8Array.of(9, 8, 7, 6, 5, 4, 3, 2),
+  counter: 4_000_000_000,
+  created: 1_800_000_000,
+  expires: 0,
+  ttl: 3,
+};
+
+const roundTrip = (b: Body) => decodeBody(b.type, encodeBody(b));
+const packetSize = (b: Body) => HEADER_SIZE + CIPHER_OVERHEAD + encodeBody(b).length;
+
+describe('formato de los mensajes del grupo', () => {
+  it('cabecera: ida y vuelta, 27 B, y el ttl queda afuera de lo autenticado', () => {
+    const p = encodeHeader(header);
+    expect(p.length).toBe(HEADER_SIZE);
+    expect(decodeHeader(p)).toEqual(header);
+    expect(headerAad(p).length).toBe(HEADER_SIZE - 1);
+    expect(headerAad(encodeHeader({ ...header, ttl: 0 }))).toEqual(headerAad(p));
+  });
+
+  it('cabecera: rechaza otra versión, un tipo desconocido o un paquete cortado', () => {
+    const p = encodeHeader(header);
+    expect(decodeHeader(p.subarray(0, 20))).toBeNull();
+    expect(decodeHeader(Uint8Array.from([2, ...p.subarray(1)]))).toBeNull();
+    expect(decodeHeader(Uint8Array.from([1, 99, ...p.subarray(2)]))).toBeNull();
+    expect(() => encodeHeader({ ...header, origin: new Uint8Array(4) })).toThrow();
+  });
+
+  it('cada tipo va y vuelve igual', () => {
+    const bodies: Body[] = [
+      { type: MsgType.text, text: 'Llegamos al refugio ñandú 🏔' },
+      { type: MsgType.alert, text: 'Salimos a las 9', eventAt: 1_800_003_600, loud: true },
+      { type: MsgType.position, lat: -41.13456, lon: -71.30812, alt: 2350, accuracy: 12, time: 1_800_000_000, battery: 64 },
+      { type: MsgType.position, lat: 0, lon: 0, alt: null, accuracy: 0, time: 0, battery: null },
+      { type: MsgType.quick, code: QuickCode.needHelp },
+      { type: MsgType.hello, name: 'Vicky' },
+    ];
+    for (const b of bodies) expect(roundTrip(b)).toEqual(b);
+    expect(encodeBody(bodies[2]!).length).toBe(17);
+  });
+
+  it('ningún paquete pasa de 200 B, ni con textos largos; se recorta sin partir un carácter', () => {
+    const long = 'ñ'.repeat(300);
+    expect(packetSize({ type: MsgType.text, text: long })).toBeLessThanOrEqual(MAX_PACKET);
+    expect(packetSize({ type: MsgType.alert, text: long, eventAt: 0, loud: false })).toBeLessThanOrEqual(MAX_PACKET);
+    const back = roundTrip({ type: MsgType.text, text: long });
+    expect(back?.type === MsgType.text && /^ñ+$/.test(back.text)).toBe(true);
+    expect(new TextDecoder().decode(utf8Clip('a😀', 3))).toBe('a');
+  });
+
+  it('rechaza cuerpos malformados que llegan de la radio', () => {
+    expect(decodeBody(MsgType.text, new Uint8Array(0))).toBeNull();
+    expect(decodeBody(MsgType.text, Uint8Array.of(0xff, 0xfe))).toBeNull();
+    expect(decodeBody(MsgType.quick, Uint8Array.of(42))).toBeNull();
+    expect(decodeBody(MsgType.position, new Uint8Array(16))).toBeNull();
+    const pos = encodeBody({ type: MsgType.position, lat: 0, lon: 0, alt: 0, accuracy: 0, time: 0, battery: 0 });
+    new DataView(pos.buffer).setInt32(0, 95e5);
+    expect(decodeBody(MsgType.position, pos)).toBeNull();
+    expect(decodeBody(MsgType.alert, Uint8Array.of(0, 0, 0, 0, 2, 65))).toBeNull();
+  });
+
+  it('urgentes: los avisos y «Necesito ayuda»', () => {
+    expect(isUrgent({ type: MsgType.quick, code: QuickCode.needHelp })).toBe(true);
+    expect(isUrgent({ type: MsgType.quick, code: QuickCode.ok })).toBe(false);
+    expect(isUrgent({ type: MsgType.alert, text: 'x', eventAt: 0, loud: false })).toBe(true);
+  });
+});
