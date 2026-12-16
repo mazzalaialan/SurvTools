@@ -202,6 +202,11 @@ function ActiveGroup({ view }: { view: View }) {
         >
           {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />} {paused ? t('group.resume') : t('group.pause')}
         </button>
+        {!paused && (
+          <p className="hint" style={{ margin: 0 }}>
+            {t('group.pauseHint')}
+          </p>
+        )}
         {!paused && groupLink && session?.error && (
           <button type="button" className="btn" onClick={() => void retry()} data-testid="group-retry">
             {t('group.retry')}

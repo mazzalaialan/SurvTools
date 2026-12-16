@@ -4041,14 +4041,14 @@ a.module-card:active {
   animation: none;
 }
 
-/* Grupo prendido: una línea fina en todas las pantallas (como la de grabación, sin acciones); toda la barra lleva a la pantalla Grupo. */
+/* Grupo prendido: una línea fina (44 px para el toque) en todas las pantallas (como la de grabación, sin acciones); toda la barra lleva a la pantalla Grupo. */
 .group-bar {
   display: flex;
   align-items: center;
   gap: 8px;
   max-width: 1100px;
   width: calc(100% - 32px);
-  min-height: 36px;
+  min-height: 44px;
   margin: 6px auto 0;
   padding: 2px 12px;
   border: 1px solid var(--border);
@@ -4064,7 +4064,6 @@ a.module-card:active {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-muted);
 }
 
 .group-dot {
@@ -4075,8 +4074,10 @@ a.module-card:active {
   background: var(--ok);
 }
 
+/* Buscando: anillo que late; conectado: punto lleno. La forma distingue el estado aun en el tema rojo, donde --ok y --warn casi no se diferencian. */
 .group-searching .group-dot {
-  background: var(--text-muted);
+  background: transparent;
+  border: 2px solid var(--ok);
   animation: rec-blink 2s ease-in-out infinite;
 }
 
