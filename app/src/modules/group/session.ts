@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import { dayName, deriveKeys, newOrigin, newSecret, openPacket, sealPacket, type GroupKeys } from './cipher';
-import type { Transport, Unsubscribe } from './transport';
+import { FROM_INBOX, type Transport, type Unsubscribe } from './transport';
 import { DEFAULT_TTL, isUrgent, MsgType, type Body } from './wire';
 
 /**
@@ -118,8 +118,8 @@ export class GroupSession {
   /** Para no pisar el contador si se mandan dos mensajes a la vez. */
   private queue: Promise<unknown> = Promise.resolve();
   private resentAt = 0;
-  /** Cada mensaje nuevo recibido (no los «hola»): para la notificación. */
-  onIncoming?: (m: MessageRow) => void;
+  /** Cada mensaje nuevo recibido (no los «hola»): para la notificación. drained: llegó con la app cerrada y ya se notificó. */
+  onIncoming?: (m: MessageRow, drained: boolean) => void;
 
   constructor(
     readonly db: GroupDb,
@@ -145,7 +145,7 @@ export class GroupSession {
     if (!this.transport) return;
     const t = this.transport;
     this.offs.push(
-      t.onMessage((p) => void this.receive(p)),
+      t.onMessage((p, from) => void this.receive(p, from === FROM_INBOX)),
       t.onPeers((peers) => {
         const fresh = peers.some((p) => !this.peers.includes(p));
         this.peers = peers;
@@ -156,7 +156,7 @@ export class GroupSession {
     );
     try {
       const { mine, accept } = await dayNames(this.keys, this.now());
-      await t.start(mine, accept);
+      await t.start(mine, accept, { key: this.keys.aesRaw, group: group.name });
       this.error = '';
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e);
@@ -211,7 +211,7 @@ export class GroupSession {
   }
 
   /** Un paquete recibido: se descarta si es de otro grupo, está roto, vencido, repetido o es el eco de uno propio. */
-  async receive(packet: Uint8Array): Promise<void> {
+  async receive(packet: Uint8Array, drained = false): Promise<void> {
     if (!this.keys) return;
     const opened = await openPacket(this.keys, packet);
     const group = await loadGroup(this.db);
@@ -241,7 +241,7 @@ export class GroupSession {
             if (urgent) g.unreadUrgent = true;
           });
       this.changed();
-      this.onIncoming?.(row);
+      this.onIncoming?.(row, drained);
       return;
     }
     this.changed();

@@ -32,7 +32,7 @@ export async function startGroup(): Promise<void> {
   const s = new GroupSession(groupDb, groupLink ? new NearbyTransport(groupLink) : null);
   session = s;
   s.subscribe(bump);
-  s.onIncoming = (m) => void incoming(m);
+  s.onIncoming = (m, drained) => void incoming(m, drained);
   await s.start();
   const g = await loadGroup(groupDb);
   unread = g?.unread ?? 0;
@@ -63,6 +63,7 @@ export async function setGroupPaused(paused: boolean): Promise<void> {
 
 export async function exitGroup(): Promise<void> {
   await stopGroup();
+  await groupLink?.forget().catch(() => undefined);
   await leaveGroup(groupDb);
   bump();
 }
@@ -89,7 +90,7 @@ export async function markUrgentSeen(created: number): Promise<void> {
 
 const onGroupScreen = () => document.visibilityState === 'visible' && location.hash.split('?')[0] === `#${GROUP_PATH}`;
 
-async function incoming(m: MessageRow) {
+async function incoming(m: MessageRow, drained: boolean) {
   if (m.body.type === MsgType.position) return;
   const g = await loadGroup(groupDb);
   unread = g?.unread ?? unread + 1;
@@ -98,7 +99,7 @@ async function incoming(m: MessageRow) {
   const help = m.body.type === MsgType.quick && m.body.code === QuickCode.needHelp;
   // Un pedido de ayuda abre la pantalla Grupo estés donde estés en la app (con la app en segundo plano, queda abierta al volver).
   if (help && location.hash.split('?')[0] !== `#${GROUP_PATH}`) location.hash = GROUP_PATH;
-  if (onGroupScreen() || !canShowLocal()) return;
+  if (drained || onGroupScreen() || !canShowLocal()) return;
   const member = await groupDb.members.get(m.origin);
   const group = g;
   const t = i18n.t.bind(i18n);

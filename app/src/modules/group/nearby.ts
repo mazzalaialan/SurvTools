@@ -1,5 +1,5 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
-import type { Transport, Unsubscribe } from './transport';
+import { FROM_INBOX, type GroupInfo, type Transport, type Unsubscribe } from './transport';
 
 /**
  * Transporte real del modo grupo: Nearby Connections por el plugin nativo GroupLink (android/…/GroupLink.java). Solo en la APK de Android.
@@ -21,8 +21,11 @@ export interface GroupLinkStatus {
 export interface GroupLinkPlugin {
   status(): Promise<GroupLinkStatus>;
   requestAll(): Promise<{ granted?: boolean }>;
-  start(o: { name: string; accept: string[]; lowPower: boolean }): Promise<void>;
+  start(o: { name: string; accept: string[]; lowPower: boolean; key?: string; group?: string }): Promise<void>;
   stop(): Promise<void>;
+  /** Lo recibido con la app cerrada, en base64; queda vacío. */
+  drain(): Promise<{ packets: string[] }>;
+  forget(): Promise<void>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;
   /** autostart: en Xiaomi, «Inicio automático»; si no, la ficha de la app en Ajustes. */
@@ -48,24 +51,30 @@ export class NearbyTransport implements Transport {
     private lowPower = true,
   ) {}
 
-  async start(name: string, accept: readonly string[]) {
+  async start(name: string, accept: readonly string[], info?: GroupInfo) {
     if (!this.handles.length) {
       this.handles = [
         this.plugin.addListener('message', (e) => {
-          let packet: Uint8Array;
-          try {
-            packet = fromBase64(e.data);
-          } catch {
-            return;
-          }
-          this.messageCbs.forEach((cb) => cb(packet, e.from));
+          this.emit(e.data, e.from);
         }),
         this.plugin.addListener('peers', (e) => this.setPeers(e.peers)),
       ];
     }
     const suffix = Math.random().toString(36).slice(2, 6);
-    await this.plugin.start({ name: `${name}-${suffix}`, accept: [...accept], lowPower: this.lowPower });
+    await this.plugin.start({ name: `${name}-${suffix}`, accept: [...accept], lowPower: this.lowPower, ...(info && { key: toBase64(info.key), group: info.group }) });
     this.setPeers((await this.plugin.status()).peers);
+    // Lo que llegó con la app cerrada, como si llegara ahora (la sesión descarta los repetidos).
+    (await this.plugin.drain()).packets.forEach((p) => this.emit(p, FROM_INBOX));
+  }
+
+  private emit(data: string, from: string) {
+    let packet: Uint8Array;
+    try {
+      packet = fromBase64(data);
+    } catch {
+      return;
+    }
+    this.messageCbs.forEach((cb) => cb(packet, from));
   }
 
   async stop() {

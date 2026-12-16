@@ -5,32 +5,55 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
+import android.util.Base64;
 import androidx.core.app.NotificationCompat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Servicio en primer plano del modo grupo (GroupLink): mantiene Nearby andando con la pantalla apagada. La configuración queda en
  * SharedPreferences: en la etapa 0, MIUI cerró la app aunque estuviera en «Sin restricciones», y Android volvió a crear el servicio
  * (START_STICKY), que sigue con la misma configuración.
+ *
+ * Con la app cerrada (sin la web, etapa 2) guarda lo que llega en GroupInbox, avisa con una notificación propia y, cuando se conecta un
+ * compañero nuevo, le manda el último «hola» de la web para que él le reenvíe lo suyo de los últimos 30 minutos.
  */
 public class GroupLinkService extends Service {
 
     static final String PREFS = "group_link";
     private static final String CHANNEL = "modo-grupo";
+    private static final String CHANNEL_MESSAGES = "modo-grupo-mensajes";
     private static final int NOTIFICATION_ID = 7302;
+    private static final String APP_URL = "https://mazzalaialan.github.io/SurvTools/";
+    private static final String GROUP_URL = "#/first-aid/group";
+    /** Tope de identificadores ya notificados (el reenvío al reconectarse repite paquetes). */
+    private static final int MAX_SEEN = 300;
     private static GroupLink.Listener webListener;
     private static GroupLinkService instance;
     private int connected;
+    private Set<String> lastPeers = new HashSet<>();
 
-    static void save(Context c, GroupLink.Config config) {
-        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+    /** key: la clave AES del grupo en base64 (vacía si la web no la mandó); group: el nombre del grupo para las notificaciones. */
+    static void save(Context c, GroupLink.Config config, String key, String group) {
+        SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        SharedPreferences.Editor e = p.edit();
+        if (!key.equals(p.getString("key", ""))) {
+            // Otro grupo: lo guardado y los nombres del anterior no sirven.
+            for (String k : p.getAll().keySet()) if (k.startsWith("member:")) e.remove(k);
+            e.remove("seen").remove("hello");
+            GroupInbox.clear(c);
+        }
+        e.putString("key", key).putString("group", group)
                 .putString("name", config.name)
                 .putStringSet("accept", config.accept)
                 .putBoolean("lowPower", config.lowPower)
@@ -49,6 +72,17 @@ public class GroupLinkService extends Service {
 
     static boolean isActive(Context c) {
         return c.getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("active", false);
+    }
+
+    /** Al salir del grupo: se borran la clave, los nombres y lo guardado. */
+    static void forget(Context c) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().clear().apply();
+        GroupInbox.clear(c);
+    }
+
+    /** El último «hola» que mandó la web, para repetirlo con la app cerrada. */
+    static void saveHello(Context c, byte[] packet) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("hello", Base64.encodeToString(packet, Base64.NO_WRAP)).apply();
     }
 
     static void setActive(Context c, boolean active) {
@@ -85,12 +119,17 @@ public class GroupLinkService extends Service {
             public void onMessage(String endpointId, byte[] packet) {
                 GroupLink.Listener l = webListener;
                 if (l != null) l.onMessage(endpointId, packet);
+                else GroupInbox.add(GroupLinkService.this, packet);
+                handle(packet, l != null);
             }
 
             @Override
             public void onPeers(ArrayList<String> peers) {
                 connected = peers.size();
                 refresh();
+                boolean fresh = !lastPeers.containsAll(peers);
+                lastPeers = new HashSet<>(peers);
+                if (fresh && webListener == null) sayHello();
                 GroupLink.Listener l = webListener;
                 if (l != null) l.onPeers(peers);
             }
@@ -117,6 +156,86 @@ public class GroupLinkService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(new NotificationChannel(CHANNEL, getString(R.string.group_channel), NotificationManager.IMPORTANCE_LOW));
+        }
+        if (nm.getNotificationChannel(CHANNEL_MESSAGES) == null) {
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL_MESSAGES, getString(R.string.group_messages_channel), NotificationManager.IMPORTANCE_HIGH));
+        }
+    }
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE);
+    }
+
+    private void sayHello() {
+        String hello = prefs().getString("hello", "");
+        if (!hello.isEmpty()) GroupLink.send(Base64.decode(hello, Base64.NO_WRAP));
+    }
+
+    /**
+     * Lo que se lee con la clave: los «hola» dan el nombre de cada compañero (siempre); con la web cerrada, cada mensaje nuevo sale como
+     * notificación (con la web abierta la arma la web, que sabe si la pantalla Grupo está a la vista).
+     */
+    private void handle(byte[] packet, boolean webOpen) {
+        SharedPreferences p = prefs();
+        GroupInbox.Opened o = GroupInbox.open(Base64.decode(p.getString("key", ""), Base64.NO_WRAP), packet);
+        if (o == null) return;
+        if (o.type == GroupInbox.HELLO) {
+            p.edit().putString("member:" + o.origin, o.text()).apply();
+            return;
+        }
+        if (o.type == GroupInbox.POSITION || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
+        // También lo que llega con la web abierta: el reenvío al reconectarse no tiene que volver a avisar lo ya visto.
+        Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));
+        if (!seen.add(o.id())) return;
+        // shortcut: al pasar el tope se olvida todo (un repetido podría volver a sonar); con más tráfico, guardar con orden.
+        if (seen.size() > MAX_SEEN) seen = new HashSet<>(Collections.singleton(o.id()));
+        p.edit().putStringSet("seen", seen).apply();
+        if (webOpen) return;
+        notifyMessage(o, p.getString("member:" + o.origin, getString(R.string.group_someone)), p.getString("group", ""));
+    }
+
+    private void notifyMessage(GroupInbox.Opened o, String name, String group) {
+        String title;
+        String body;
+        String tag;
+        if (o.isHelp()) {
+            title = getString(R.string.group_notify_help, name);
+            body = getString(R.string.group_notify_help_body);
+            tag = "group-" + o.id();
+        } else if (o.type == GroupInbox.ALERT) {
+            title = getString(R.string.group_notify_alert, name);
+            body = o.text();
+            tag = "group-" + o.id();
+        } else {
+            title = getString(R.string.group_notify_message, group);
+            body = name + ": " + (o.type == GroupInbox.QUICK ? quickText(o.body[0]) : o.text());
+            tag = "group"; // los comunes se reemplazan entre sí, como en la web
+        }
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL + GROUP_URL)).setComponent(new ComponentName(this, MainActivity.class));
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent tap = PendingIntent.getActivity(this, tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_MESSAGES)
+                .setSmallIcon(R.drawable.ic_stat_vikarg)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(tap)
+                .setAutoCancel(true);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(tag, 0, b.build());
+    }
+
+    private String quickText(byte code) {
+        switch (code) {
+            case GroupInbox.OK:
+                return getString(R.string.group_quick_ok);
+            case GroupInbox.STOP_HERE:
+                return getString(R.string.group_quick_stop_here);
+            case GroupInbox.COMING_BACK:
+                return getString(R.string.group_quick_coming_back);
+            default:
+                return getString(R.string.group_quick_need_help);
         }
     }
 

@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fromBase64, NearbyTransport, toBase64, type GroupLinkPlugin } from './nearby';
+import { FROM_INBOX } from './transport';
 
 function fakePlugin() {
   const listeners: Record<string, ((e: never) => void)[]> = {};
   const plugin = {
-    start: vi.fn(async (_o: { name: string; accept: string[]; lowPower: boolean }) => {}),
+    start: vi.fn(async (_o: { name: string; accept: string[]; lowPower: boolean; key?: string; group?: string }) => {}),
+    drain: vi.fn(async () => ({ packets: [] as string[] })),
     stop: vi.fn(async () => {}),
     send: vi.fn(async () => ({ sent: 2 })),
     status: vi.fn(async () => ({ peers: ['e1'] })),
@@ -50,5 +52,16 @@ describe('transporte por Nearby', () => {
     emit('message', { from: 'e1', data: toBase64(Uint8Array.of(8)) });
     expect(got).toHaveLength(1);
     expect(t.peers()).toEqual([]);
+  });
+
+  it('le pasa la clave y el nombre del grupo al nativo y levanta lo recibido con la app cerrada', async () => {
+    const { plugin } = fakePlugin();
+    plugin.drain.mockResolvedValueOnce({ packets: [toBase64(Uint8Array.of(7)), '%%%'] });
+    const t = new NearbyTransport(plugin);
+    const got: [number[], string][] = [];
+    t.onMessage((p, from) => got.push([[...p], from]));
+    await t.start('HOY', ['HOY'], { key: Uint8Array.of(1, 2), group: 'Cumbre' });
+    expect(plugin.start.mock.calls[0]![0]).toMatchObject({ key: toBase64(Uint8Array.of(1, 2)), group: 'Cumbre' });
+    expect(got).toEqual([[[7], FROM_INBOX]]);
   });
 });

@@ -373,3 +373,7 @@ Motorola edge 30 neo (Android 14) y Redmi Note 7 (Android 10, MIUI 12.5), APK `0
 - **App cerrada:** el servicio nativo sigue conectado, pero sin la web no se descifra ni guarda nada. Mitigación: al recibir el «hola» de quien se reconecta o reabre la app, se le reenvía lo propio de los últimos 30 min (probado: el pedido llegó al abrir la app). Lo de fondo es la etapa 2.
 - **GPS:** bajo techo y en modo avión el GPS no dio posición en 30 s; «Necesito ayuda» manda primero la última conocida (si tiene ≤ 15 min) y después la nueva.
 
+
+## 9. Etapa 2: app cerrada (2026-12-16, sin probar en los teléfonos)
+
+- **E1, recibir con la app cerrada:** la web le pasa al servicio la clave AES del grupo y su nombre al arrancar. Sin la web (app deslizada de «recientes» o proceso recreado), `GroupLinkService` guarda cada paquete en `GroupInbox` (archivo, tope 500) y la web lo levanta al abrirse (`drain`) como si llegara en ese momento: duplicados, contadores y la base siguen siendo de la web. El servicio abre los paquetes (`GroupInbox.open`, AES-GCM igual que `cipher.ts`, probado en JUnit con paquetes armados por la web) para: los nombres (de los «hola», siempre) y una notificación por mensaje nuevo (los comunes se reemplazan; avisos y pedidos de ayuda, cada uno aparte). Lo ya notificado no se repite (identificadores vistos, también con la web abierta). Al conectarse un compañero nuevo con la app cerrada, le repite el último «hola» de la web, para que él reenvíe lo suyo de los últimos 30 min. Salir del grupo borra la clave, los nombres y lo guardado (`forget`).

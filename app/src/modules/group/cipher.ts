@@ -20,6 +20,8 @@ const MAX_GROUP_NAME = 40;
 
 export interface GroupKeys {
   aes: CryptoKey;
+  /** La misma clave AES en bytes, para el servicio nativo que lee los paquetes con la app cerrada (nearby.ts). */
+  aesRaw: Uint8Array<ArrayBuffer>;
   tag: Uint8Array<ArrayBuffer>;
   day: CryptoKey;
 }
@@ -46,6 +48,7 @@ export async function deriveKeys(secret: Uint8Array<ArrayBuffer>): Promise<Group
   const [aes, tag, day] = await Promise.all([hkdf(secret, 'vikarg-grupo/aes', 256), hkdf(secret, 'vikarg-grupo/etiqueta', 32), hkdf(secret, 'vikarg-grupo/dia', 256)]);
   return {
     aes: await subtle().importKey('raw', aes, 'AES-GCM', false, ['encrypt', 'decrypt']),
+    aesRaw: aes,
     tag,
     day: await subtle().importKey('raw', day, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
   };

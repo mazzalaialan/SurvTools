@@ -52,7 +52,8 @@ public class GroupLinkPlugin extends Plugin {
                 JSObject o = new JSObject();
                 o.put("from", endpointId);
                 o.put("data", Base64.encodeToString(packet, Base64.NO_WRAP));
-                notifyListeners("message", o);
+                // retain: si la web todavía no se suscribió (recién abierta), el paquete le llega cuando lo haga.
+                notifyListeners("message", o, true);
             }
 
             @Override
@@ -128,7 +129,10 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve(ret);
     }
 
-    /** name: «<nombre del día>-<sufijo>»; accept: los nombres del día aceptados; lowPower: solo Bluetooth de bajo consumo. */
+    /**
+     * name: «<nombre del día>-<sufijo>»; accept: los nombres del día aceptados; lowPower: solo Bluetooth de bajo consumo; key: la clave AES
+     * del grupo en base64 y group: su nombre, para leer y notificar con la app cerrada.
+     */
     @PluginMethod
     public void start(PluginCall call) {
         if (!allGranted()) {
@@ -159,7 +163,7 @@ public class GroupLinkPlugin extends Plugin {
         Context c = getContext();
         // Con otra configuración (otro grupo, otro día) se vuelve a arrancar.
         GroupLink.stop();
-        GroupLinkService.save(c, config);
+        GroupLinkService.save(c, config, call.getString("key", ""), call.getString("group", ""));
         try {
             ContextCompat.startForegroundService(c, new Intent(c, GroupLinkService.class));
         } catch (Exception e) {
@@ -177,6 +181,23 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Al salir del grupo: se olvidan la clave, los nombres y lo guardado con la app cerrada. */
+    @PluginMethod
+    public void forget(PluginCall call) {
+        Context c = getContext();
+        c.stopService(new Intent(c, GroupLinkService.class));
+        GroupLinkService.forget(c);
+        call.resolve();
+    }
+
+    /** Lo recibido con la app cerrada (base64, en el orden en que llegó); queda vacío. */
+    @PluginMethod
+    public void drain(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("packets", new JSArray(GroupInbox.drain(getContext())));
+        call.resolve(ret);
+    }
+
     @PluginMethod
     public void send(PluginCall call) {
         byte[] packet;
@@ -190,6 +211,7 @@ public class GroupLinkPlugin extends Plugin {
             call.reject("Paquete vacío o de más de 200 B");
             return;
         }
+        if (GroupInbox.type(packet) == GroupInbox.HELLO) GroupLinkService.saveHello(getContext(), packet);
         JSObject ret = new JSObject();
         ret.put("sent", GroupLink.send(packet));
         call.resolve(ret);

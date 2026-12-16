@@ -6,9 +6,18 @@
 
 export type Unsubscribe = () => void;
 
+/** `from` de los paquetes que llegaron con la app cerrada y la web levanta al abrirse: ya se avisaron con una notificación nativa. */
+export const FROM_INBOX = 'inbox';
+
+/** Para el lado nativo, que con la app cerrada lee y notifica: la clave AES del grupo y su nombre. */
+export interface GroupInfo {
+  key: Uint8Array;
+  group: string;
+}
+
 export interface Transport {
   /** Empieza a anunciarse con `name` y a conectarse solo con quien anuncie alguno de `accept` (los nombres del día del grupo). */
-  start(name: string, accept: readonly string[]): Promise<void>;
+  start(name: string, accept: readonly string[], info?: GroupInfo): Promise<void>;
   stop(): Promise<void>;
   /** Manda el paquete a todos los conectados; devuelve a cuántos. */
   send(packet: Uint8Array): Promise<number>;

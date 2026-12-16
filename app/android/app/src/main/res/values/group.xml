@@ -7,4 +7,15 @@
         <item quantity="one">%d companion nearby</item>
         <item quantity="other">%d companions nearby</item>
     </plurals>
+    <!-- Mensajes que llegan con la app cerrada (GroupLinkService); los mismos textos que la web (group.notify y group.quick). -->
+    <string name="group_messages_channel">Group messages</string>
+    <string name="group_someone">Someone in the group</string>
+    <string name="group_notify_message">Group %1$s</string>
+    <string name="group_notify_alert">Alert from %1$s</string>
+    <string name="group_notify_help">%1$s needs help</string>
+    <string name="group_notify_help_body">Tap to see the message and where they are.</string>
+    <string name="group_quick_ok">I’m OK</string>
+    <string name="group_quick_stop_here">Stopping here</string>
+    <string name="group_quick_need_help">I need help</string>
+    <string name="group_quick_coming_back">Coming back</string>
 </resources>

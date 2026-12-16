@@ -72,6 +72,21 @@ describe('sesión del grupo', () => {
     expect(await loadGroup(dbB)).toMatchObject({ unread: 2, unreadUrgent: true });
   });
 
+  it('lo que llegó con la app cerrada se guarda y cuenta, marcado como ya notificado', async () => {
+    const db = newDb();
+    const g = await createGroup(db, 'Cumbre', 'Alan');
+    const b = new GroupSession(db, null, () => 1_800_000_000);
+    await b.start();
+    const keys = await deriveKeys(g.secret);
+    const packet = await sealPacket(keys, { type: MsgType.quick, origin: Uint8Array.of(9, 9, 9, 9, 9, 9, 9, 9), counter: 1, created: 1_800_000_000, expires: 0, ttl: 3 }, { type: MsgType.quick, code: QuickCode.needHelp });
+    const seen: boolean[] = [];
+    b.onIncoming = (_m, drained) => seen.push(drained);
+    await b.receive(packet, true);
+    await b.receive(packet, true); // repetido: se descarta
+    expect(seen).toEqual([true]);
+    expect(await loadGroup(db)).toMatchObject({ unread: 1, unreadUrgent: true });
+  });
+
   it('lo que se perdió en un corte llega cuando el otro vuelve a saludar', async () => {
     let t = 1_800_000_000;
     const air = new FakeAir();
