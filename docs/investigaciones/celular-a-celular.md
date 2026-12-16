@@ -348,7 +348,7 @@ Las horas son de desarrollo con pruebas, sin contar las pruebas de campo del due
 6. **iPhone:** fuera de alcance hasta que haya app de iPhone. Para grupos mixtos, LoRa.
 7. **Pruebas automáticas:** la radio no se puede probar en la e2e. Formato, cifrado y malla van con Vitest y JUnit, y la radio, a mano en teléfonos.
 
-**Para probar en teléfonos:** hacen falta dos con la APK (el Motorola del dueño y otro). Antes de instalar se pide el puerto de adb y se pregunta si se está grabando un recorrido, porque instalar corta la grabación.
+**Para probar en teléfonos:** hacen falta dos con la APK (el Motorola del dueño y otro). Antes de instalar se pide el puerto de adb si cambió. No se pregunta si se está grabando un recorrido: no es lo normal (regla del dueño).
 
 ## 7. Resultados de la etapa 0 (2026-12-15 y 16)
 
