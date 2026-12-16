@@ -29,6 +29,8 @@ export interface GroupRow {
   urgentSeenAt?: number;
   /** Entre los sin leer hay un aviso o un pedido de ayuda: la barra lo marca como importante. */
   unreadUrgent?: boolean;
+  /** false: no se manda la posición cada 3 minutos (privacidad); «Necesito ayuda» la manda igual. Sin dato: sí. */
+  shareLocation?: boolean;
 }
 
 export interface MemberRow {

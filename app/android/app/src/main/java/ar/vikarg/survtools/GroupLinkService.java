@@ -120,6 +120,11 @@ public class GroupLinkService extends Service {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("hello", Base64.encodeToString(packet, Base64.NO_WRAP)).apply();
     }
 
+    /** Privacidad: sin compartir, no se prende el GPS ni sale la posición periódica. */
+    static void setShareLocation(Context c, boolean share) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("share", share).apply();
+    }
+
     static void setActive(Context c, boolean active) {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("active", active).apply();
     }
@@ -243,7 +248,7 @@ public class GroupLinkService extends Service {
     /** Una posición del GPS (o de la red); si no llega en 30 s, la última conocida si tiene 15 minutos o menos. */
     @SuppressWarnings("deprecation")
     private void requestBeacon() {
-        if (connected == 0 || pendingFix != null || !hasLocation() || prefs().getString("hello", "").isEmpty()) return;
+        if (connected == 0 || pendingFix != null || !prefs().getBoolean("share", true) || !hasLocation() || prefs().getString("hello", "").isEmpty()) return;
         LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (lm == null) return;
         String provider = lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER
@@ -304,6 +309,7 @@ public class GroupLinkService extends Service {
     /** La posición propia como «beacon» (wire.ts), sellada con la clave del grupo; el contador son los segundos (no choca con el de la web). */
     private void sendBeacon(Location l) {
         SharedPreferences p = prefs();
+        if (!p.getBoolean("share", true)) return; // se apagó mientras se esperaba al GPS
         byte[] key = Base64.decode(p.getString("key", ""), Base64.NO_WRAP);
         byte[] hello = Base64.decode(p.getString("hello", ""), Base64.NO_WRAP);
         if (key.length != 32 || hello.length < GroupInbox.HEADER) return;

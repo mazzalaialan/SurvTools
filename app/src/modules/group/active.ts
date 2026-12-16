@@ -35,6 +35,8 @@ export async function startGroup(): Promise<void> {
   s.onIncoming = (m, drained) => void incoming(m, drained);
   await s.start();
   const g = await loadGroup(groupDb);
+  // El servicio guarda la elección de antes: puede ser de otro grupo.
+  void groupLink?.setShareLocation({ share: g?.shareLocation !== false }).catch(() => undefined);
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   bump();
@@ -58,6 +60,13 @@ export async function setGroupPaused(paused: boolean): Promise<void> {
   await groupDb.group.update('active', { paused });
   if (paused) await stopGroup();
   else await startGroup();
+  bump();
+}
+
+/** Compartir o no la posición propia con el grupo (el mapa de los compañeros); no corta la conexión. */
+export async function setShareLocation(share: boolean): Promise<void> {
+  await groupDb.group.update('active', { shareLocation: share });
+  await groupLink?.setShareLocation({ share }).catch(() => undefined);
   bump();
 }
 

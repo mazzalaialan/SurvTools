@@ -102,13 +102,20 @@ test('«Necesito ayuda» manda la ubicación y se abre en el mapa', async ({ pag
   await expect(page).toHaveURL(/orientation\/go\?lat=-41\.133500&lon=-71\.310300/);
 });
 
-test('compañeros en el mapa: el punto, «Ver a todos» y la ficha con «Ir hacia acá»', async ({ page }) => {
+test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia acá» y compartir o no la ubicación propia', async ({ page }) => {
   await enter(page);
   await page.goto('/#/first-aid/group');
   await page.getByLabel('Tu nombre en el grupo').fill('Vicky');
   await page.getByLabel('Nombre del grupo (la salida)').fill('Cerro Otto');
   await page.getByTestId('group-submit').click();
   await expect(page.getByTestId('group-status')).toBeVisible();
+  // Compartir la ubicación: prendido por defecto; se apaga por privacidad y queda guardado.
+  const share = page.getByTestId('group-share-location');
+  await expect(share).toHaveAttribute('aria-pressed', 'true');
+  await share.click();
+  await expect(share).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('group-share-hint')).toContainText('No se manda tu posición');
+  await page.getByTestId('group-status').screenshot({ path: 'test-results/group-share-off.png' });
   // En el navegador no hay radio: la posición de un compañero se siembra directo en la base del grupo, como la guardaría la sesión.
   await page.evaluate(async () => {
     const now = Math.floor(Date.now() / 1000);
@@ -141,4 +148,9 @@ test('compañeros en el mapa: el punto, «Ver a todos» y la ficha con «Ir haci
   await page.screenshot({ path: 'test-results/group-mates-map.png' });
   await card.getByTestId('map-mate-go').click();
   await expect(page).toHaveURL(/orientation\/go\?lat=-41\.133500&lon=-71\.310300&name=Alan/);
+  await page.goto('/#/first-aid/group');
+  await expect(share).toHaveAttribute('aria-pressed', 'false');
+  await share.click();
+  await expect(share).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('group-share-hint')).toContainText('te ven en el mapa');
 });

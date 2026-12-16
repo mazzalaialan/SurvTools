@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, MapPin, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus } from 'lucide-react';
+import { Check, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useGeolocation';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
@@ -8,7 +8,7 @@ import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
@@ -205,6 +205,7 @@ function ActiveGroup({ view }: { view: View }) {
   }
 
   const paused = !!group.paused;
+  const sharing = group.shareLocation !== false;
   const status = paused ? t('group.paused') : !groupLink ? t('group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
   // El último pedido urgente de otro que no se marcó «Visto» (los mensajes van del más nuevo al más viejo); el resto queda en la lista.
@@ -244,6 +245,12 @@ function ActiveGroup({ view }: { view: View }) {
             {t('group.pauseHint')}
           </p>
         )}
+        <button type="button" className="btn group-alert-toggle" aria-pressed={sharing} onClick={() => void setShareLocation(!sharing)} data-testid="group-share-location">
+          {sharing ? <MapPin size={18} aria-hidden /> : <MapPinOff size={18} aria-hidden />} {t('group.shareLocation')}
+        </button>
+        <p className="hint" style={{ margin: 0 }} data-testid="group-share-hint">
+          {t(sharing ? 'group.shareLocationOn' : 'group.shareLocationOff')}
+        </p>
         {!paused && groupLink && session?.error && (
           <button type="button" className="btn" onClick={() => void retry()} data-testid="group-retry">
             {t('group.retry')}

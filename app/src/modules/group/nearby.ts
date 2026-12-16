@@ -28,6 +28,8 @@ export interface GroupLinkPlugin {
   forget(): Promise<void>;
   /** Apaga la alarma de los pedidos de ayuda (la pantalla Grupo ya los mostró). */
   clearHelp(): Promise<void>;
+  /** Mandar o no la posición propia cada 3 minutos (etapa 3); se guarda en el servicio y vale también con la app cerrada. */
+  setShareLocation(o: { share: boolean }): Promise<void>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;
   /** autostart: en Xiaomi, «Inicio automático»; si no, la ficha de la app en Ajustes. */

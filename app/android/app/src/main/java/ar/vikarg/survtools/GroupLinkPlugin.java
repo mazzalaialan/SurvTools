@@ -190,6 +190,13 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    /** share: mandar o no la posición propia cada 3 minutos (se guarda: vale también con la app cerrada). */
+    @PluginMethod
+    public void setShareLocation(PluginCall call) {
+        GroupLinkService.setShareLocation(getContext(), !Boolean.FALSE.equals(call.getBoolean("share", true)));
+        call.resolve();
+    }
+
     /** Apaga la alarma de los pedidos de ayuda: la web ya los mostró. */
     @PluginMethod
     public void clearHelp(PluginCall call) {
