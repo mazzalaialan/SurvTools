@@ -14,6 +14,9 @@ export const QUICK_KEY: Record<number, string> = {
 export function messageText(t: TFunction, b: Body): string {
   if (b.type === MsgType.text || b.type === MsgType.alert) return b.text;
   if (b.type === MsgType.quick) return t(`group.quick.${QUICK_KEY[b.code]}`);
-  if (b.type === MsgType.position) return t('group.position', { accuracy: Math.round(b.accuracy) });
+  if (b.type === MsgType.position) {
+    const minutes = Math.round((Date.now() / 1000 - b.time) / 60);
+    return minutes >= 2 ? t('group.positionOld', { accuracy: Math.round(b.accuracy), minutes }) : t('group.position', { accuracy: Math.round(b.accuracy) });
+  }
   return '';
 }

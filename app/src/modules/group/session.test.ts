@@ -66,6 +66,10 @@ describe('sesión del grupo', () => {
     await until(async () => seen.length === 1);
     expect((await loadGroup(dbB))?.unread).toBe(1);
     expect((await loadGroup(dbA))?.unread ?? 0).toBe(1);
+    expect((await loadGroup(dbB))?.unreadUrgent).toBeFalsy();
+    await a.send({ type: MsgType.alert, text: 'Tormenta', eventAt: 0, loud: false });
+    await until(async () => seen.length === 2);
+    expect(await loadGroup(dbB)).toMatchObject({ unread: 2, unreadUrgent: true });
   });
 
   it('un mensaje repetido, uno de otro grupo o el eco propio no se guardan', async () => {

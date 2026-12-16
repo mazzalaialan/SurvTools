@@ -4152,6 +4152,15 @@ a.module-card:active {
   font-weight: 700;
 }
 
+.group-unread.urgent {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.group-bar.group-bar-urgent {
+  border: 2px solid var(--danger);
+}
+
 [data-saver] .group-dot {
   animation: none;
 }

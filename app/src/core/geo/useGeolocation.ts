@@ -88,6 +88,18 @@ export function currentPosition(): Promise<GeoFix> {
   });
 }
 
+/** La última posición que tenga el teléfono, aunque sea vieja; null si no hay ninguna. Es inmediata: no espera al GPS. */
+export function lastKnownPosition(): Promise<GeoFix | null> {
+  return new Promise((resolve) => {
+    if (!('geolocation' in navigator)) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve(toFix(p)),
+      () => resolve(null),
+      { enableHighAccuracy: false, maximumAge: Infinity, timeout: 5_000 },
+    );
+  });
+}
+
 export class GeoPositionError extends Error {
   constructor(public readonly code: GeoError) {
     super(code);

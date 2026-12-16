@@ -15,6 +15,7 @@ export const groupDb = new GroupDb();
 let session: GroupSession | null = null;
 let version = 0;
 let unread = 0;
+let unreadUrgent = false;
 const listeners = new Set<() => void>();
 
 function bump() {
@@ -33,7 +34,9 @@ export async function startGroup(): Promise<void> {
   s.subscribe(bump);
   s.onIncoming = (m) => void incoming(m);
   await s.start();
-  unread = (await loadGroup(groupDb))?.unread ?? 0;
+  const g = await loadGroup(groupDb);
+  unread = g?.unread ?? 0;
+  unreadUrgent = !!g?.unreadUrgent;
   bump();
 }
 
@@ -65,15 +68,22 @@ export async function exitGroup(): Promise<void> {
 }
 
 /** Mensajes recibidos sin leer, para la barra. */
-export function groupUnread(): number {
-  return unread;
+export function groupUnread(): { count: number; urgent: boolean } {
+  return { count: unread, urgent: unreadUrgent };
 }
 
 /** Al ver la pantalla Grupo: ya están leídos. */
 export async function markGroupRead(): Promise<void> {
   if (!unread) return;
   unread = 0;
-  await groupDb.group.update('active', { unread: 0 });
+  unreadUrgent = false;
+  await groupDb.group.update('active', { unread: 0, unreadUrgent: false });
+  bump();
+}
+
+/** «Visto» en el pedido urgente: deja de mostrarse arriba (sigue en la lista). */
+export async function markUrgentSeen(created: number): Promise<void> {
+  await groupDb.group.update('active', { urgentSeenAt: created });
   bump();
 }
 
@@ -81,13 +91,18 @@ const onGroupScreen = () => document.visibilityState === 'visible' && location.h
 
 async function incoming(m: MessageRow) {
   if (m.body.type === MsgType.position) return;
-  unread = (await loadGroup(groupDb))?.unread ?? unread + 1;
+  const g = await loadGroup(groupDb);
+  unread = g?.unread ?? unread + 1;
+  unreadUrgent = !!g?.unreadUrgent;
   bump();
+  const help = m.body.type === MsgType.quick && m.body.code === QuickCode.needHelp;
+  // Un pedido de ayuda abre la pantalla Grupo estés donde estés en la app (con la app en segundo plano, queda abierta al volver).
+  if (help && location.hash.split('?')[0] !== `#${GROUP_PATH}`) location.hash = GROUP_PATH;
   if (onGroupScreen() || !canShowLocal()) return;
-  const [group, member] = await Promise.all([loadGroup(groupDb), groupDb.members.get(m.origin)]);
+  const member = await groupDb.members.get(m.origin);
+  const group = g;
   const t = i18n.t.bind(i18n);
   const name = member?.name ?? t('group.someone');
-  const help = m.body.type === MsgType.quick && m.body.code === QuickCode.needHelp;
   const title = help ? t('group.notify.help', { name }) : m.body.type === MsgType.alert ? t('group.notify.alert', { name }) : t('group.notify.message', { group: group?.name ?? '' });
   const body = help ? t('group.notify.helpBody') : m.body.type === MsgType.alert ? messageText(t, m.body) : `${name}: ${messageText(t, m.body)}`;
   // Los comunes se reemplazan entre sí; los avisos y pedidos de ayuda quedan cada uno aparte, para que no se tapen.

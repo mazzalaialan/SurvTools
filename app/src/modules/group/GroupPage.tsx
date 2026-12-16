@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, MapPin, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { currentPosition } from '@/core/geo/useGeolocation';
+import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useGeolocation';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
 import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, markGroupRead, resumeGroup, setGroupPaused, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
@@ -166,12 +166,19 @@ function ActiveGroup({ view }: { view: View }) {
   const bodyText = (b: Body) => messageText(t, b);
 
   const send = (b: Body) => void session?.send(b);
-  /** «Necesito ayuda» sale enseguida y atrás la posición, cuando el GPS la dé (sin GPS sale igual el pedido). */
+  const sendPosition = (f: GeoFix) =>
+    send({ type: MsgType.position, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null });
+  /**
+   * «Necesito ayuda» sale enseguida; atrás, la última posición conocida (inmediata, aunque sea vieja) y después la nueva si el GPS la da en
+   * 30 s. Bajo techo y en modo avión el GPS no respondía y no salía ninguna (prueba del 2026-12-16).
+   */
   async function quick(code: QuickCode) {
     send({ type: MsgType.quick, code });
     if (code !== QuickCode.needHelp) return;
-    const f = await currentPosition().catch(() => null);
-    if (f) send({ type: MsgType.position, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null });
+    const last = await lastKnownPosition();
+    if (last) sendPosition(last);
+    const fresh = await currentPosition().catch(() => null);
+    if (fresh && fresh.timestamp !== last?.timestamp) sendPosition(fresh);
   }
   /** La última posición que mandó ese teléfono (los mensajes van del más nuevo al más viejo). */
   const lastPosition = (origin: string) => messages.find((p) => p.origin === origin && p.body.type === MsgType.position);
@@ -258,7 +265,7 @@ function ActiveGroup({ view }: { view: View }) {
                 <MapPin size={18} aria-hidden /> {t('group.openMap')}
               </Link>
             )}
-            <button type="button" className="btn" style={{ flex: 1 }} onClick={() => void groupDb.group.update('active', { urgentSeenAt: pending.created })} data-testid="group-urgent-seen">
+            <button type="button" className="btn" style={{ flex: 1 }} onClick={() => void markUrgentSeen(pending.created)} data-testid="group-urgent-seen">
               <Check size={18} aria-hidden /> {t('group.seen')}
             </button>
           </div>

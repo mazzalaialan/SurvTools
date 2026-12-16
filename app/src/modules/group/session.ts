@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { dayName, deriveKeys, newOrigin, newSecret, openPacket, sealPacket, type GroupKeys } from './cipher';
 import type { Transport, Unsubscribe } from './transport';
-import { DEFAULT_TTL, MsgType, type Body } from './wire';
+import { DEFAULT_TTL, isUrgent, MsgType, type Body } from './wire';
 
 /**
  * Modo grupo, etapa 1 (docs/investigaciones/celular-a-celular.md §5): el grupo activo, sus miembros y sus mensajes, y la sesión que los
@@ -27,6 +27,8 @@ export interface GroupRow {
   unread?: number;
   /** Hasta qué mensaje urgente (su `created`) ya se marcó «Visto». */
   urgentSeenAt?: number;
+  /** Entre los sin leer hay un aviso o un pedido de ayuda: la barra lo marca como importante. */
+  unreadUrgent?: boolean;
 }
 
 export interface MemberRow {
@@ -207,7 +209,15 @@ export class GroupSession {
       await this.db.messages.put(row);
       await this.db.members.update(origin, { seenAt });
       // La posición acompaña a «Necesito ayuda»: no cuenta como otro mensaje.
-      if (body.type !== MsgType.position) await this.db.group.where(':id').equals('active').modify((g) => void (g.unread = (g.unread ?? 0) + 1));
+      const urgent = isUrgent(body);
+      if (body.type !== MsgType.position)
+        await this.db.group
+          .where(':id')
+          .equals('active')
+          .modify((g) => {
+            g.unread = (g.unread ?? 0) + 1;
+            if (urgent) g.unreadUrgent = true;
+          });
       this.changed();
       this.onIncoming?.(row);
       return;
