@@ -3,7 +3,7 @@
 // - Android 11 o menos: usa las imágenes `splash.png` de cada tamaño (se regeneran con las medidas de las que ya hay).
 // Uso: npm run splash:android
 import sharp from 'sharp';
-import { readdirSync, existsSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 
 const SRC = 'assets-src/logo.jpg';
 const RES = 'android/app/src/main/res';
@@ -20,20 +20,15 @@ await sharp({ create: { width: 1152, height: 1152, channels: 4, background: { r:
   .png()
   .toFile(`${RES}/drawable/splash_icon.png`);
 
-// Android 11 o menos: mismas medidas que las imágenes que trae la plantilla.
-let count = 0;
-for (const dir of readdirSync(RES).filter((d) => /^drawable(-(port|land)-\w+)?$/.test(d))) {
-  const file = `${RES}/${dir}/splash.png`;
-  if (!existsSync(file)) continue;
-  const { width, height } = await sharp(file).metadata();
-  const size = Math.round(Math.min(width, height) * 0.55);
-  await sharp({ create: { width, height, channels: 3, background: BG } })
-    .composite([{ input: await emblem(size), gravity: 'center' }])
-    .png()
-    .toFile(`${file}.tmp`);
-  await sharp(`${file}.tmp`).toFile(file);
-  count++;
+// Android 11 o menos: fondo de color y el emblema centrado sin escalar (drawable/splash.xml). Antes era una imagen entera por tamaño de
+// pantalla, que Android estiraba para llenarla: en pantallas más alargadas (Redmi Note 7, 19,5:9) el emblema se deformaba.
+const LOGO_DP = 176;
+const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
+for (const [name, scale] of Object.entries(DENSITIES)) {
+  const dir = `${RES}/drawable-${name}`;
+  mkdirSync(dir, { recursive: true });
+  await sharp(await emblem(Math.round(LOGO_DP * scale))).toFile(`${dir}/splash_logo.png`);
 }
-import { rmSync } from 'node:fs';
-for (const dir of readdirSync(RES)) rmSync(`${RES}/${dir}/splash.png.tmp`, { force: true });
-console.log(`Pantalla de inicio generada: ${count} imágenes y el ícono de Android 12`);
+// Las imágenes enteras de antes, si quedaron, chocan con drawable/splash.xml (mismo nombre de recurso).
+for (const dir of readdirSync(RES)) rmSync(`${RES}/${dir}/splash.png`, { force: true });
+console.log(`Pantalla de inicio generada: emblema en ${Object.keys(DENSITIES).length} densidades y el ícono de Android 12`);

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla de inicio de Android 11 o menos: fondo de la marca y el emblema centrado a su tamaño, sin estirar (Android 12 o más usa
+     splash_icon, ver styles.xml). El emblema sale de scripts/generate-android-splash.mjs. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item>
+        <bitmap android:gravity="center" android:src="@drawable/splash_logo" />
+    </item>
+</layer-list>
