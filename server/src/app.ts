@@ -44,6 +44,7 @@ import { createRadarStore, type RadarStore } from './radar/sinarame.ts';
 import { liveSessionRoutes } from './routes/liveSessions.ts';
 import { sharedOutingRoutes } from './routes/sharedOutings.ts';
 import { transferRoutes } from './routes/transfers.ts';
+import { groupRelayRoutes } from './routes/groupRelay.ts';
 
 export const VERSION = '0.1.0';
 
@@ -82,6 +83,7 @@ export async function buildApp(
   transferRoutes(app, db, config);
   sharedOutingRoutes(app, db, config);
   liveSessionRoutes(app, db, config);
+  groupRelayRoutes(app);
   lightningRoutes(app, lightning.store, lightning.wake);
   rainMapRoutes(app, rainMap.store, rainMap.wake);
   ozoneRoutes(app, ozone, config.camsKey !== null);

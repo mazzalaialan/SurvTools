@@ -400,3 +400,7 @@ Con dos teléfonos no se puede probar la malla: se prueba con simulación (JUnit
 - **E3, confirmaciones (hecha):** tipo `ack` (8), con el origen y el contador del mensaje que llegó (12 B). La web lo manda al recibir un texto, un aviso o un mensaje rápido nuevo, también lo que llegó con la app cerrada (al abrirse: confirma que llegó al teléfono, no que se leyó). Viaja por la malla como cualquier paquete; no se muestra ni avisa. En lo propio, la lista dice «Lo recibieron N de M» (los nombres en el `title`) o «Todavía no le llegó a nadie». **Atajo:** con la app cerrada no se confirma hasta abrirla (el servicio podría sellarlo como la posición, si hiciera falta).
 - **Para probar con 3 teléfonos:** en fila (A y C sin alcance entre sí, B en el medio) que el aviso de A llegue a C y que A vea «Lo recibieron 2 de 2»; separar a C, mandar desde A, y al volver C que le llegue lo perdido. Con 2 teléfonos se puede probar el guardar y reenviar: cortar (alejarse o apagar el Bluetooth de uno), mandar y volver a juntarse.
 
+## 12. Etapa 4b: internet como complemento (2026-12-16)
+
+- **E1, el relevo del servidor (hecho):** `POST` y `GET /api/group-relay/<sala>` (`server/src/routes/groupRelay.ts`). Guarda paquetes ya cifrados 6 h en memoria (sin tocar la base: un reinicio lo borra y los teléfonos los vuelven a subir), hasta 500 por sala y sin repetidos (mismo origen y contador). La sala es un valor de 32 caracteres que la app saca de la clave y del día. Límite por IP `RATE_GROUP_RELAY_PER_MIN` (120). Lo que ve el servidor, en `docs/SERVIDOR.md`.
+

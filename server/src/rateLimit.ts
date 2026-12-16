@@ -21,6 +21,7 @@ export function rulesFor(config: Config): Rule[] {
     { name: 'address', match: (_m, p) => p.startsWith('/api/address/'), limit: config.rateAddressPerMin, windowMs: MIN },
     { name: 'radar', match: (_m, p) => p.startsWith('/api/radar'), limit: config.rateRadarPerMin, windowMs: MIN },
     { name: 'osm', match: (_m, p) => p.startsWith('/api/osm/'), limit: config.rateOsmPerMin, windowMs: MIN },
+    { name: 'group-relay', match: (_m, p) => p.startsWith('/api/group-relay/'), limit: config.rateGroupRelayPerMin, windowMs: MIN },
     { name: 'transfer-upload', match: (m, p) => m === 'POST' && p === '/api/transfers', limit: config.rateTransferUploadsPerHour, windowMs: 60 * MIN },
   ];
 }

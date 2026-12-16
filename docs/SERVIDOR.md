@@ -15,7 +15,8 @@ El servidor nunca ve tu inventario. Solo recibe:
 - para los avisos de lluvia y rayos: nombre y lugar de los waypoints con aviso y, salvo que lo apagues en **Ajustes → Notificaciones**, tu última ubicación conocida. Todo va redondeado a ~1 km y se borra al apagarlo;
 - para los peligros cerca de tu reserva: un punto (~1 km) y el nombre de cada ubicación del inventario con waypoint donde hay algo guardado;
 - para la huerta: un punto por lugar (~1 km; los canteros a menos de 1 km son un solo lugar), los nombres de los cultivos al aire libre y desde qué mínima se queman, los datos del riego y el texto de las tareas;
-- backups que llegan **ya cifrados** y se borran al descargarlos o a las 24 h.
+- backups que llegan **ya cifrados** y se borran al descargarlos o a las 24 h;
+- para el modo grupo con internet (opcional por grupo): los mensajes y posiciones del grupo **ya cifrados** con la clave del grupo, que el servidor no tiene. Se guardan en memoria 6 h en una «sala» cuyo nombre cambia cada día; el servidor ve ese nombre, la hora, la IP y la cabecera en claro de cada paquete (un identificador al azar del teléfono en el grupo y un contador), nunca el contenido.
 
 ---
 
@@ -422,6 +423,7 @@ El detalle de geología de Chile (cartas 1:100.000 y 1:250.000, casi todas del n
 | `RATE_ADDRESS_PER_MIN` | 60 | Altura de calle, `/api/address/*` (cada consulta va a Georef en nombre del servidor) |
 | `RATE_OSM_PER_MIN` | 300 | Base de calles, `/api/osm/*` |
 | `RATE_RADAR_PER_MIN` | 120 | Radares, `/api/radar` |
+| `RATE_GROUP_RELAY_PER_MIN` | 120 | Relevo del modo grupo, `/api/group-relay/*` (cada teléfono con señal consulta unas 2 veces por minuto y sube lo nuevo) |
 | `RATE_TRANSFER_UPLOADS_PER_HOUR` | 4 | Subidas de backups de transferencia por hora (`POST /api/transfers`, hasta 50 MB cada una): más de 4 desde la misma IP se considera abuso. Una persona que migra sus datos usa 1; si varias personas comparten IP (una escuela), subirlo |
 | `TRANSFER_STORE_MAX_MB` | 1024 | Tope de lo que se guarda de transferencias a la vez; al llegar, `503 storage-full` (se vacían solas a las 24 h o al entregarse) |
 

@@ -103,6 +103,8 @@ export interface Config {
   rateAddressPerMin: number;
   rateOsmPerMin: number;
   rateRadarPerMin: number;
+  /** Relevo del modo grupo (`/api/group-relay`): cada teléfono con señal sube y consulta unas pocas veces por minuto. */
+  rateGroupRelayPerMin: number;
   /** Subidas de backups de transferencia por hora y por IP (0 = sin límite) y tope de lo que el servidor guarda de ellas en total. */
   rateTransferUploadsPerHour: number;
   transferStoreMaxBytes: number;
@@ -164,6 +166,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     rateOmPerMin: Number(env.RATE_OM_PER_MIN ?? 300),
     rateAddressPerMin: Number(env.RATE_ADDRESS_PER_MIN ?? 60),
     rateOsmPerMin: Number(env.RATE_OSM_PER_MIN ?? 300),
+    rateGroupRelayPerMin: Number(env.RATE_GROUP_RELAY_PER_MIN ?? 120),
     rateRadarPerMin: Number(env.RATE_RADAR_PER_MIN ?? 120),
     rateTransferUploadsPerHour: Number(env.RATE_TRANSFER_UPLOADS_PER_HOUR ?? 4),
     transferStoreMaxBytes: Number(env.TRANSFER_STORE_MAX_MB ?? 1024) * 1024 * 1024,
