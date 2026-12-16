@@ -266,8 +266,15 @@ final class GroupLink {
 
         @Override
         public void onDisconnected(@NonNull String endpointId) {
+            // Se queda en la lista para reintentar: Nearby no vuelve a avisar onEndpointFound mientras lo siga viendo, y si se lo borraba
+            // no se reconectaban nunca (2026-12-16, corte del enlace BLE). Si ya no está, el pedido falla con ENDPOINT_UNKNOWN y ahí se borra.
             synchronized (LOCK) {
-                peers.remove(endpointId);
+                Peer p = peers.get(endpointId);
+                if (p != null) {
+                    p.connected = false;
+                    p.pending = false;
+                    p.foundAt = System.currentTimeMillis();
+                }
             }
             peersChanged();
         }
