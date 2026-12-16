@@ -1,0 +1,195 @@
+import Dexie, { type Table } from 'dexie';
+import { dayName, deriveKeys, newOrigin, newSecret, openPacket, sealPacket, type GroupKeys } from './cipher';
+import type { Transport, Unsubscribe } from './transport';
+import { DEFAULT_TTL, MsgType, type Body } from './wire';
+
+/**
+ * Modo grupo, etapa 1 (docs/investigaciones/celular-a-celular.md §5): el grupo activo, sus miembros y sus mensajes, y la sesión que los
+ * manda y recibe por un Transport.
+ *
+ * Base aparte (`vikarg-group`), sin cifrar con la bóveda: no entra en las copias de seguridad, «Borrar todos mis datos» la borra (borra
+ * toda base `vikarg-…`) y salir del grupo la vacía.
+ * shortcut: el secreto del grupo queda en claro en el almacenamiento de la app; cifrarlo con la bóveda si hiciera falta.
+ */
+
+export interface GroupRow {
+  key: 'active';
+  name: string;
+  secret: Uint8Array<ArrayBuffer>;
+  myName: string;
+  /** Identificador al azar de este teléfono en el grupo. */
+  origin: Uint8Array<ArrayBuffer>;
+  /** Último contador usado: sube con cada mensaje propio. */
+  counter: number;
+}
+
+export interface MemberRow {
+  origin: string;
+  name: string;
+  /** Segundos Unix del último mensaje o «hola». */
+  seenAt: number;
+}
+
+export interface MessageRow {
+  /** `<origen>:<contador>`: el mismo mensaje dos veces se guarda una. */
+  id: string;
+  origin: string;
+  body: Body;
+  created: number;
+  expires: number;
+  mine: boolean;
+}
+
+export class GroupDb extends Dexie {
+  group!: Table<GroupRow, string>;
+  members!: Table<MemberRow, string>;
+  messages!: Table<MessageRow, string>;
+
+  constructor(name = 'vikarg-group') {
+    super(name);
+    this.version(1).stores({ group: 'key', members: 'origin', messages: 'id, created, expires' });
+  }
+}
+
+const DAY = 86_400;
+/** Los mensajes se guardan una semana; el «hola» viaja con un día de vigencia. */
+const KEEP = 7 * DAY;
+const MAX_NAME = 40;
+
+export const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+const nowSeconds = () => Math.floor(Date.now() / 1000);
+
+async function saveGroup(db: GroupDb, name: string, myName: string, secret: Uint8Array<ArrayBuffer>): Promise<GroupRow> {
+  const row: GroupRow = { key: 'active', name: name.trim().slice(0, MAX_NAME), myName: myName.trim().slice(0, MAX_NAME), secret, origin: newOrigin(), counter: 0 };
+  await db.transaction('rw', db.group, db.members, db.messages, async () => {
+    await Promise.all([db.group.clear(), db.members.clear(), db.messages.clear()]);
+    await db.group.put(row);
+  });
+  return row;
+}
+
+/** Grupo nuevo con un secreto al azar (reemplaza al que hubiera). */
+export const createGroup = (db: GroupDb, name: string, myName: string) => saveGroup(db, name, myName, newSecret());
+
+/** Unirse con el secreto del QR o del código (reemplaza al grupo que hubiera). */
+export const joinGroup = saveGroup;
+
+/** Salir: se borran la clave, los miembros y los mensajes. */
+export async function leaveGroup(db: GroupDb): Promise<void> {
+  await db.transaction('rw', db.group, db.members, db.messages, async () => {
+    await Promise.all([db.group.clear(), db.members.clear(), db.messages.clear()]);
+  });
+}
+
+export const loadGroup = (db: GroupDb) => db.group.get('active');
+
+/** Los nombres del día que se aceptan: ayer, hoy y mañana (relojes corridos o cerca de la medianoche). */
+export async function dayNames(keys: GroupKeys, now: number): Promise<{ mine: string; accept: string[] }> {
+  const [yesterday, today, tomorrow] = await Promise.all([dayName(keys, now - DAY), dayName(keys, now), dayName(keys, now + DAY)]);
+  return { mine: today, accept: [yesterday, today, tomorrow] };
+}
+
+export class GroupSession {
+  peers: string[] = [];
+  /** El último error del transporte (permisos, Bluetooth apagado); vacío si anda. */
+  error = '';
+  private keys: GroupKeys | null = null;
+  private offs: Unsubscribe[] = [];
+  private listeners = new Set<() => void>();
+  /** Para no pisar el contador si se mandan dos mensajes a la vez. */
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(
+    readonly db: GroupDb,
+    private transport: Transport | null,
+    private now: () => number = nowSeconds,
+  ) {}
+
+  /** Avisa cada cambio (mensaje nuevo, vecinos, error). */
+  subscribe(cb: () => void): Unsubscribe {
+    this.listeners.add(cb);
+    return () => this.listeners.delete(cb);
+  }
+
+  private changed() {
+    this.listeners.forEach((cb) => cb());
+  }
+
+  async start(): Promise<void> {
+    const group = await loadGroup(this.db);
+    if (!group) return;
+    this.keys = await deriveKeys(group.secret);
+    await this.db.messages.where('expires').below(this.now()).delete();
+    if (!this.transport) return;
+    const t = this.transport;
+    this.offs.push(
+      t.onMessage((p) => void this.receive(p)),
+      t.onPeers((peers) => {
+        const fresh = peers.some((p) => !this.peers.includes(p));
+        this.peers = peers;
+        this.changed();
+        // Alguien nuevo: le contamos quiénes somos (el nombre no viaja en cada mensaje).
+        if (fresh) void this.send({ type: MsgType.hello, name: group.myName });
+      }),
+    );
+    try {
+      const { mine, accept } = await dayNames(this.keys, this.now());
+      await t.start(mine, accept);
+      this.error = '';
+    } catch (e) {
+      this.error = e instanceof Error ? e.message : String(e);
+    }
+    this.peers = t.peers();
+    this.changed();
+  }
+
+  async stop(): Promise<void> {
+    this.offs.forEach((off) => off());
+    this.offs = [];
+    this.peers = [];
+    await this.transport?.stop().catch(() => undefined);
+  }
+
+  /** Manda un mensaje; lo propio se guarda aunque no haya nadie cerca. Devuelve a cuántos teléfonos salió. */
+  send(body: Body): Promise<number> {
+    const run = this.queue.then(() => this.sendNow(body));
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async sendNow(body: Body): Promise<number> {
+    const group = await loadGroup(this.db);
+    if (!group || !this.keys) throw new Error('Sin grupo');
+    const counter = group.counter + 1;
+    await this.db.group.update('active', { counter });
+    const created = this.now();
+    const expires = created + (body.type === MsgType.hello ? DAY : KEEP);
+    const packet = await sealPacket(this.keys, { type: body.type, origin: group.origin, counter, created, expires, ttl: DEFAULT_TTL }, body);
+    if (body.type !== MsgType.hello) {
+      await this.db.messages.put({ id: `${hex(group.origin)}:${counter}`, origin: hex(group.origin), body, created, expires, mine: true });
+      this.changed();
+    }
+    return this.transport ? this.transport.send(packet) : 0;
+  }
+
+  /** Un paquete recibido: se descarta si es de otro grupo, está roto, vencido, repetido o es el eco de uno propio. */
+  async receive(packet: Uint8Array): Promise<void> {
+    if (!this.keys) return;
+    const opened = await openPacket(this.keys, packet);
+    const group = await loadGroup(this.db);
+    if (!opened || !group) return;
+    const { header, body } = opened;
+    const origin = hex(header.origin);
+    if (origin === hex(group.origin) || (header.expires && header.expires < this.now())) return;
+    const seenAt = this.now();
+    if (body.type === MsgType.hello) {
+      await this.db.members.put({ origin, name: body.name, seenAt });
+    } else {
+      const id = `${origin}:${header.counter}`;
+      if (await this.db.messages.get(id)) return;
+      await this.db.messages.put({ id, origin, body, created: header.created, expires: header.expires || header.created + KEEP, mine: false });
+      await this.db.members.update(origin, { seenAt });
+    }
+    this.changed();
+  }
+}

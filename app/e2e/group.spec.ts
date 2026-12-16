@@ -1,0 +1,73 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Modo grupo (celular a celular, etapa 1). En el navegador no hay radio (Nearby es solo de la APK): se prueban las pantallas, crear y
+ * unirse con el código, mandar y ver lo propio, y salir. Recibir de otro teléfono lo prueban session.test.ts y transport.test.ts.
+ */
+async function enter(page: Page) {
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill('prueba-segura-123');
+  await page.getByLabel('Repetir contraseña').fill('prueba-segura-123');
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' }).first()).toBeVisible();
+}
+
+test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el código', async ({ page }) => {
+  await enter(page);
+  await page.goto('/#/first-aid');
+  await page.getByRole('link', { name: /^Grupo/ }).click();
+  await expect(page.getByTestId('group-page')).toBeVisible();
+
+  // Crear.
+  await expect(page.getByTestId('group-submit')).toBeDisabled();
+  await page.getByLabel('Tu nombre en el grupo').fill('Vicky');
+  await page.getByLabel('Nombre del grupo (la salida)').fill('Cumbre del Lanín');
+  await page.getByTestId('group-submit').click();
+  await expect(page.getByRole('heading', { name: 'Cumbre del Lanín' })).toBeVisible();
+  await expect(page.getByTestId('group-status')).toContainText('Solo la app de Android');
+
+  // Mensaje rápido, texto y aviso: lo propio se guarda aunque no haya nadie cerca.
+  await page.getByTestId('group-quick-ok').click();
+  await page.getByTestId('group-text').fill('Salimos a las 9');
+  await page.getByTestId('group-alert').check();
+  await page.getByTestId('group-send').click();
+  const messages = page.getByTestId('group-message');
+  await expect(messages).toHaveCount(2);
+  await expect(messages.first()).toContainText('Salimos a las 9');
+  await expect(messages.first()).toContainText('aviso');
+  await expect(messages.nth(1)).toContainText('Estoy bien');
+  await expect(page.getByTestId('group-text')).toHaveValue('');
+
+  // Sigue ahí después de recargar.
+  await page.reload();
+  await page.getByLabel('Contraseña', { exact: true }).fill('prueba-segura-123');
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await expect(page.getByTestId('group-message')).toHaveCount(2);
+
+  // Invitar: QR y código de 7 grupos.
+  await page.getByTestId('group-invite').click();
+  await expect(page.getByTestId('group-invite-card').locator('svg, canvas, img').first()).toBeVisible();
+  const code = (await page.getByTestId('group-code').textContent())!.trim();
+  expect(code).toMatch(/^([0-9A-Z]{4}-){6}[0-9A-Z]{3}$/);
+
+  // Salir borra todo.
+  await page.getByTestId('group-leave').click();
+  await page.getByTestId('confirm-ok').click();
+  await expect(page.getByTestId('group-mode-join')).toBeVisible();
+
+  // Unirse con un código mal tipeado avisa; con el bueno (en minúsculas y sin guiones) entra.
+  await page.getByTestId('group-mode-join').click();
+  await page.getByLabel('Tu nombre en el grupo').fill('Alan');
+  const wrong = code.slice(0, -1) + (code.endsWith('0') ? '1' : '0');
+  await page.getByLabel('O tipeá el código').fill(wrong);
+  await page.getByTestId('group-submit').click();
+  await expect(page.getByRole('alert')).toContainText('no es válido');
+  await page.getByLabel('O tipeá el código').fill(code.replace(/-/g, '').toLowerCase());
+  await page.getByTestId('group-submit').click();
+  await expect(page.getByRole('heading', { name: 'Grupo', exact: true })).toBeVisible();
+  await expect(page.getByTestId('group-message')).toHaveCount(0);
+  await page.getByTestId('group-invite').click();
+  await expect(page.getByTestId('group-code')).toHaveText(code);
+});

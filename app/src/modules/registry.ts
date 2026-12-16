@@ -40,6 +40,7 @@ import {
   ClipboardList,
   Tags,
   Triangle,
+  Users,
   Warehouse, Fish, ListChecks, LifeBuoy, Scale, Shirt, Timer, Metronome, Waves, History, GitCompareArrows, Flame, FlameKindling, CloudRain, TreePine, Droplets, Siren, ShieldCheck, Tent, Snowflake } from 'lucide-react';
 import type { Capability, CapabilityMap } from '@/core/capabilities/capabilities';
 
@@ -77,6 +78,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'firstAidGuides', section: 'firstAid', icon: BookHeart, implemented: true, path: '/first-aid/guides' },
   { id: 'kits', section: 'firstAid', icon: BriefcaseMedical, implemented: true, path: '/first-aid/kits' },
   { id: 'radio', section: 'firstAid', icon: Radio, implemented: true, path: '/first-aid/radio' },
+  { id: 'group', section: 'firstAid', icon: Users, implemented: true, path: '/first-aid/group' },
   { id: 'documents', section: 'documents', icon: FileText, implemented: true, path: '/documents' },
   { id: 'maps', section: 'orientation', icon: MapIcon, implemented: true, path: '/orientation/maps', degradesWithout: ['geolocation'] },
   { id: 'compass', section: 'orientation', icon: Compass, implemented: true, path: '/orientation/compass', requires: ['orientation'] },

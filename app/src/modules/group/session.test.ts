@@ -1,0 +1,114 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { createGroup, GroupDb, GroupSession, joinGroup, leaveGroup, loadGroup } from './session';
+import { deriveKeys, sealPacket } from './cipher';
+import { FakeAir } from './transport';
+import { MsgType, QuickCode } from './wire';
+
+let n = 0;
+const dbs: GroupDb[] = [];
+const newDb = () => {
+  const db = new GroupDb(`grupo-prueba-${++n}`);
+  dbs.push(db);
+  return db;
+};
+afterEach(async () => {
+  await Promise.all(dbs.splice(0).map((db) => db.delete()));
+});
+
+/** Espera a que una condición se cumpla (las entregas y el cifrado son asincrónicos). */
+async function until(cond: () => Promise<boolean> | boolean) {
+  for (let i = 0; i < 100; i++) {
+    if (await cond()) return;
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  throw new Error('No pasó');
+}
+
+async function pair(now = () => 1_800_000_000) {
+  const air = new FakeAir();
+  const [dbA, dbB] = [newDb(), newDb()];
+  const g = await createGroup(dbA, 'Cumbre', 'Vicky');
+  await joinGroup(dbB, 'Cumbre', 'Alan', g.secret.slice());
+  const a = new GroupSession(dbA, air.transport(), now);
+  const b = new GroupSession(dbB, air.transport(), now);
+  await a.start();
+  await b.start();
+  return { air, a, b, dbA, dbB };
+}
+
+describe('sesión del grupo', () => {
+  it('se encuentran, se presentan con «hola» y se leen los mensajes', async () => {
+    const { a, b, dbA, dbB } = await pair();
+    expect(a.peers).toHaveLength(1);
+    await until(async () => (await dbB.members.toArray()).some((m) => m.name === 'Vicky'));
+    await until(async () => (await dbA.members.toArray()).some((m) => m.name === 'Alan'));
+
+    expect(await a.send({ type: MsgType.text, text: 'Llegué al refugio' })).toBe(1);
+    await b.send({ type: MsgType.quick, code: QuickCode.ok });
+    await until(async () => (await dbB.messages.count()) === 2 && (await dbA.messages.count()) === 2);
+
+    const got = await dbB.messages.orderBy('created').toArray();
+    expect(got.map((m) => [m.mine, m.body.type])).toEqual(expect.arrayContaining([[false, MsgType.text], [true, MsgType.quick]]));
+    // El «hola» no queda como mensaje.
+    expect(got.some((m) => m.body.type === MsgType.hello)).toBe(false);
+  });
+
+  it('un mensaje repetido, uno de otro grupo o el eco propio no se guardan', async () => {
+    const { a, b, dbA, dbB } = await pair();
+    const seal = async (db: GroupDb, counter: number) => {
+      const g = (await loadGroup(db))!;
+      return sealPacket(await deriveKeys(g.secret), { type: MsgType.text, origin: g.origin, counter, created: 1_800_000_000, expires: 0, ttl: 3 }, { type: MsgType.text, text: 'x' });
+    };
+    const fromA = await seal(dbA, 99);
+    await b.receive(fromA);
+    await b.receive(fromA); // repetido (llegó por dos caminos)
+    expect(await dbB.messages.count()).toBe(1);
+
+    await a.receive(fromA); // eco del propio
+    expect(await dbA.messages.count()).toBe(0);
+
+    const dbX = newDb();
+    await createGroup(dbX, 'Otro', 'Intruso');
+    await b.receive(await seal(dbX, 1));
+    expect(await dbB.messages.count()).toBe(1);
+  });
+
+  it('los vencidos se descartan al llegar y se borran al empezar', async () => {
+    let now = 1_800_000_000;
+    const { a, b, dbB } = await pair(() => now);
+    await a.send({ type: MsgType.text, text: 'viejo' });
+    await until(async () => (await dbB.messages.count()) === 1);
+    now += 8 * 86_400;
+    await b.stop();
+    await b.start();
+    expect(await dbB.messages.count()).toBe(0);
+  });
+
+  it('el contador no se pisa con dos envíos a la vez y salir borra todo', async () => {
+    const db = newDb();
+    await createGroup(db, 'Solo', 'Yo');
+    const s = new GroupSession(db, null);
+    await s.start();
+    expect(await Promise.all([s.send({ type: MsgType.text, text: 'a' }), s.send({ type: MsgType.text, text: 'b' })])).toEqual([0, 0]);
+    expect((await loadGroup(db))?.counter).toBe(2);
+    expect(await db.messages.count()).toBe(2);
+    await leaveGroup(db);
+    expect(await loadGroup(db)).toBeUndefined();
+    expect(await db.messages.count()).toBe(0);
+  });
+
+  it('si el transporte no arranca (permisos), queda el error y los mensajes propios igual se guardan', async () => {
+    const db = newDb();
+    await createGroup(db, 'G', 'Yo');
+    const air = new FakeAir();
+    const t = air.transport();
+    t.start = async () => {
+      throw new Error('Faltan permisos');
+    };
+    const s = new GroupSession(db, t);
+    await s.start();
+    expect(s.error).toBe('Faltan permisos');
+    await s.send({ type: MsgType.quick, code: QuickCode.needHelp });
+    expect(await db.messages.count()).toBe(1);
+  });
+});

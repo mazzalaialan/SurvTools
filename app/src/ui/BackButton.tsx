@@ -10,7 +10,7 @@ export const ROUTE_PATHS = [
   '/', '/inventory', '/inventory/items', '/inventory/items/:id', '/inventory/locations', '/inventory/categories', '/inventory/alerts',
   '/settings/backup', '/settings/share', '/settings/group-probe', '/inventory/backup', '/inventory/recommendations', '/first-aid', '/first-aid/kits', '/first-aid/kits/build',
   '/first-aid/kits/:id', '/first-aid/medical', '/first-aid/medical/:id', '/first-aid/contacts', '/first-aid/contacts/nearby',
-  '/first-aid/contacts/:id', '/first-aid/location', '/first-aid/guides', '/first-aid/guides/:topicId', '/first-aid/radio',
+  '/first-aid/contacts/:id', '/first-aid/location', '/first-aid/guides', '/first-aid/guides/:topicId', '/first-aid/radio', '/first-aid/group',
   '/first-aid/radio/:id', '/documents', '/documents/:id', '/transfer', '/orientation', '/orientation/waypoints',
   '/orientation/waypoints/:id', '/orientation/waypoints/:id/go', '/orientation/go', '/orientation/compass', '/orientation/declination', '/orientation/inclinometer', '/orientation/altimeter', '/training', '/training/workouts', '/training/live', '/training/weight', '/training/stopwatch', '/training/tools', '/training/metronome', '/training/heart', '/training/sleep', '/training/today', '/training/gear', '/training/workouts/new', '/training/workouts/:id', '/training/outings', '/training/outings/:id',
   '/orientation/starmap', '/orientation/maps', '/orientation/routes', '/orientation/tracks', '/orientation/tracks/:id',

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { createHashRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { useAutoLock } from '@/core/security/useAutoLock';
 import { useVault } from '@/core/security/useVault';
@@ -37,6 +38,7 @@ loaders.push(() => import('@/modules/weathermap/geo').then((m) => m.loadGeoData(
 const AstronomyPage = page(() => import('@/modules/astronomy/AstronomyPage').then((m) => ({ default: m.AstronomyPage })));
 const BackupPage = page(() => import('@/modules/backup/BackupPage').then((m) => ({ default: m.BackupPage })));
 const SharePage = page(() => import('@/modules/share/SharePage').then((m) => ({ default: m.SharePage })));
+const GroupPage = page(() => import('@/modules/group/GroupPage').then((m) => ({ default: m.GroupPage })));
 const GroupProbePage = page(() => import('@/modules/group/probe/ProbePage').then((m) => ({ default: m.ProbePage })));
 const DocumentEditPage = page(() => import('@/modules/documents/DocumentEditPage').then((m) => ({ default: m.DocumentEditPage })));
 const DocumentsPage = page(() => import('@/modules/documents/DocumentsPage').then((m) => ({ default: m.DocumentsPage })));
@@ -208,6 +210,7 @@ const router = createHashRouter([
       { path: '/first-aid/guides/:topicId', element: <GuideTopicPage /> },
       { path: '/first-aid/radio', element: <RadioPage /> },
       { path: '/first-aid/radio/:id', element: <FrequencyEditPage /> },
+      { path: '/first-aid/group', element: <GroupPage /> },
       { path: '/documents', element: <DocumentsPage /> },
       { path: '/documents/:id', element: <DocumentEditPage /> },
       { path: '/transfer', element: <BackupPage /> },
@@ -370,6 +373,10 @@ export function App() {
   useApplyTheme(theme, useBatterySaver());
   useAutoLock(autoLockMinutes);
   useEffect(preloadPages, []);
+  // Modo grupo: si había un grupo, vuelve a conectarse al abrir la app (solo la APK tiene radio).
+  useEffect(() => {
+    if (Capacitor.getPlatform() === 'android') void import('@/modules/group/active').then((m) => m.resumeGroup()).catch(() => undefined);
+  }, []);
 
   return (
     <>
