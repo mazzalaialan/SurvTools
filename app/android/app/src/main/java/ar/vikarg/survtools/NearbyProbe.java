@@ -307,7 +307,8 @@ final class NearbyProbe {
             }
             p.lastRxAt = now;
             if ("ping".equals(kind)) {
-                if (dist >= 0) p.lastDist = dist;
+                // Sin posición reciente de los dos, sin distancia: repetir la última engañaba (anotaba «30 m» bajo techo, sin GPS).
+                p.lastDist = dist;
                 log("ping_rx", p.name, p.lastDist, -1, "n=" + o.optInt("n") + " bateria_par=" + o.optInt("b", -1) + (o.has("ac") ? " precision_par_m=" + o.optInt("ac") : ""));
                 JSONObject pong = new JSONObject();
                 pong.put("k", "pong");
