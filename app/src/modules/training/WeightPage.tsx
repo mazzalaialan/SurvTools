@@ -83,8 +83,10 @@ export function WeightPage() {
       return;
     }
     setError(false);
+    const saved = kgText;
     await saveKg(kg, day);
-    setKgText('');
+    // Solo si sigue lo guardado: si mientras se guardaba ya se escribió el próximo peso, no se borra.
+    setKgText((now) => (now === saved ? '' : now));
   }
 
   async function saveKg(kg: number, day: string, impedance: number | null = null) {
