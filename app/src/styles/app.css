@@ -4153,6 +4153,14 @@ a.module-card:active {
   opacity: 0.6;
 }
 
+/* En los ocultos, «Mostrar» con texto: el ojo solo no se entendía. */
+.group-msg-unhide {
+  min-height: 40px;
+  margin: -6px -6px -6px 0;
+  padding: 4px 10px;
+  font-size: var(--fs-sm);
+}
+
 .group-alert-tag {
   color: var(--warn);
   text-transform: uppercase;

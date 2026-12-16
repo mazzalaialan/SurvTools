@@ -66,7 +66,9 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await expect(messages.first()).toContainText('Estoy bien');
   await page.getByTestId('group-show-hidden').click();
   await expect(messages).toHaveCount(2);
-  await messages.first().getByTestId('group-message-hide').click(); // «Volver a mostrar»
+  await expect(messages.first().getByTestId('group-message-hide')).toHaveText('Mostrar');
+  await page.getByTestId('group-messages').screenshot({ path: 'test-results/group-unhide.png' });
+  await messages.first().getByTestId('group-message-hide').click();
   await expect(page.getByTestId('group-show-hidden')).toBeHidden();
   await page.getByTestId('group-hide-all').click();
   await expect(messages).toHaveCount(0);

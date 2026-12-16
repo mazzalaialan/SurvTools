@@ -334,13 +334,19 @@ function ActiveGroup({ view }: { view: View }) {
               </span>
               <button
                 type="button"
-                className="icon-btn group-msg-hide"
+                className={m.hidden ? 'btn group-msg-unhide' : 'icon-btn group-msg-hide'}
                 onClick={() => void hideMessages([m.id], !m.hidden)}
                 aria-label={t(m.hidden ? 'group.unhide' : 'group.hide')}
                 title={t(m.hidden ? 'group.unhide' : 'group.hide')}
                 data-testid="group-message-hide"
               >
-                {m.hidden ? <Eye size={16} aria-hidden /> : <EyeOff size={16} aria-hidden />}
+                {m.hidden ? (
+                  <>
+                    <Eye size={16} aria-hidden /> {t('group.unhideShort')}
+                  </>
+                ) : (
+                  <EyeOff size={16} aria-hidden />
+                )}
               </button>
             </span>
             <div>{bodyText(m.body)}</div>
