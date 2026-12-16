@@ -347,3 +347,17 @@ Las horas son de desarrollo con pruebas, sin contar las pruebas de campo del due
 7. **Pruebas automáticas:** la radio no se puede probar en la e2e. Formato, cifrado y malla van con Vitest y JUnit, y la radio, a mano en teléfonos.
 
 **Para probar en teléfonos:** hacen falta dos con la APK (el Motorola del dueño y otro). Antes de instalar se pide el puerto de adb y se pregunta si se está grabando un recorrido, porque instalar corta la grabación.
+
+## 7. Resultados de la etapa 0 (2026-12-15 y 16)
+
+Motorola edge 30 neo (Android 14) y Redmi Note 7 (Android 10, MIUI 12.5), APK `0.177.0+13`, registros `nearby-prueba.csv` de los dos teléfonos.
+
+- **Conexión y mensajes:** se encuentran y se conectan solos en segundos; llegan todos los pings (13, 256 y 232 en las pruebas largas), ida y vuelta de ~80-130 ms (picos aislados de 6-10 s).
+- **Alcance (2026-12-15, al aire libre, pantalla prendida):** unos 40 pasos (~30 m; el GPS dio hasta 40 m con 15-30 m de precisión) sin cortarse; se cortó al quedar sin vista directa entre los teléfonos (cuerpo, casa) y reconectó sola en 17 s. **Falta medir en campo abierto con vista directa y en el bosque.**
+- **Pantallas apagadas, adentro, Redmi desenchufado y con el ahorro de batería de MIUI por defecto:** aguantó 14 minutos y se cortó; durante 26 minutos ninguno vio al otro, aunque la app del Redmi seguía viva y buscando (estado cada minuto; Doze recién a los 16 minutos del corte). Se reconectaron solos a los 26 minutos, sin tocar nada. El GPS del Redmi se congela al apagar la pantalla.
+- **Lo mismo con la app en «Sin restricciones» y con inicio automático en el Redmi:** 39 minutos sin un solo hueco de más de 15 s. **Conclusión: el corte lo causa el ahorro de batería de MIUI, no Nearby.** Una sola prueba de cada lado: conviene confirmarla con una de una hora o más.
+- **Reconexión:** anduvo en las pruebas del 15 y 16 (17-30 s). En la primera prueba (2026-12-15, 20:54) falló cuatro veces con `8007: STATUS_RADIO_ERROR` cuando el Redmi, con MIUI restringiendo la app, no atendía.
+- **Batería:** Motorola 3-5 % por hora con la búsqueda siempre prendida; Redmi ~5 % por hora.
+- **Arreglos de la prueba:** la distancia del registro ya no repite la última medida sin GPS (`a5702abc`) y la pantalla dice «se mide estando conectados» en vez de «distancia sin GPS» (`01f47377`).
+- **Para la etapa 1:** al activar el modo grupo, la app tiene que pedir la exclusión del ahorro de batería con los pasos de cada marca (en Xiaomi: Ahorro de batería → «Sin restricciones» e «Inicio automático»). Sigue sin probar: 3-4 teléfonos a la vez y un Samsung.
+
