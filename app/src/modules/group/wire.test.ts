@@ -84,6 +84,12 @@ describe('formato de los mensajes del grupo', () => {
   it('urgentes: los avisos y «Necesito ayuda»', () => {
     expect(isUrgent({ type: MsgType.quick, code: QuickCode.needHelp })).toBe(true);
     expect(isUrgent({ type: MsgType.quick, code: QuickCode.ok })).toBe(false);
+    // Llamar a emergencias, a una ambulancia o a los bomberos desde «Pedir ayuda», o una caída o choque detectado, avisan como un pedido de ayuda.
+    for (const code of [QuickCode.calledEmergency, QuickCode.calledHealth, QuickCode.calledFire, QuickCode.impact]) {
+      expect(isUrgent({ type: MsgType.quick, code })).toBe(true);
+      expect(decodeBody(MsgType.quick, Uint8Array.of(code))).toEqual({ type: MsgType.quick, code });
+    }
+    expect(decodeBody(MsgType.quick, Uint8Array.of(9))).toBeNull();
     expect(isUrgent({ type: MsgType.alert, text: 'x', eventAt: 0, loud: false })).toBe(true);
   });
 });

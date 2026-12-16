@@ -14,6 +14,15 @@
     <string name="group_notify_message">Grupo %1$s</string>
     <string name="group_notify_alert">Aviso de %1$s</string>
     <string name="group_notify_help">%1$s pide ayuda</string>
+    <string name="group_notify_called_emergency">%1$s llamó a emergencias</string>
+    <string name="group_notify_called_health">%1$s llamó a una ambulancia</string>
+    <string name="group_notify_called_fire">%1$s llamó a los bomberos</string>
+    <string name="group_notify_impact">%1$s: posible caída o choque</string>
+    <string name="group_impact_ask">¿Estás bien?</string>
+    <string name="group_impact_ask_body">Se detectó un golpe fuerte. Si no respondés, en un minuto se avisa a tu grupo con tu ubicación.</string>
+    <string name="group_impact_ok">Estoy bien</string>
+    <string name="group_impact_help">Pedir ayuda ya</string>
+    <string name="group_impact_sent">Se avisó a tu grupo: posible caída o choque</string>
     <string name="group_notify_help_body">Tocá para ver el mensaje y dónde está.</string>
     <string name="group_quick_ok">Estoy bien</string>
     <string name="group_quick_stop_here">Paro acá</string>

@@ -13,6 +13,10 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -46,6 +50,10 @@ import java.util.Set;
  * con la app abierta o cerrada; los compañeros la ven en el mapa.
  *
  * Etapa 4b: si la web pasó la dirección del relevo (setRelay), GroupRelay usa internet cuando hay señal.
+ *
+ * Caídas y choques (si la persona lo prendió en el grupo): ImpactDetector mira el acelerómetro; ante un golpe fuerte seguido de quietud,
+ * suena una alarma «¿Estás bien?» con «Estoy bien» y «Pedir ayuda ya», y si nadie responde en un minuto avisa al grupo como un pedido de
+ * ayuda («posible caída o choque»), con la ubicación.
  */
 public class GroupLinkService extends Service {
 
@@ -78,6 +86,26 @@ public class GroupLinkService extends Service {
         }
     };
     private LocationListener pendingFix;
+    static final String ACTION_IMPACT_OK = "ar.vikarg.survtools.IMPACT_OK";
+    static final String ACTION_IMPACT_HELP = "ar.vikarg.survtools.IMPACT_HELP";
+    private static final String IMPACT_TAG = "group-impact";
+    private static final long IMPACT_COUNTDOWN_MS = 60_000;
+    /** El acelerómetro se lee a 50 Hz pero se entrega por lotes: el procesador duerme entre lotes (gasta menos batería). */
+    private static final int SENSOR_PERIOD_US = 20_000;
+    private static final int SENSOR_BATCH_US = 10_000_000;
+    private final ImpactDetector impact = new ImpactDetector();
+    private boolean impactListening;
+    private final Runnable impactTimeout = () -> sendImpact();
+    private final SensorEventListener impactListener = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent e) {
+            float x = e.values[0], y = e.values[1], z = e.values[2];
+            if (impact.feed(e.timestamp / 1_000_000L, Math.sqrt(x * x + y * y + z * z))) handler.post(() -> askAreYouOk());
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor s, int accuracy) {}
+    };
     private Set<String> lastPeers = new HashSet<>();
 
     /** key: la clave AES del grupo en base64 (vacía si la web no la mandó); group: el nombre del grupo para las notificaciones. */
@@ -140,6 +168,12 @@ public class GroupLinkService extends Service {
         GroupRelay.start(p.getString("relay", ""), Base64.decode(p.getString("key", ""), Base64.NO_WRAP), GroupLink.MESH.stored(System.currentTimeMillis() / 1000));
     }
 
+    /** Detectar caídas y choques en este teléfono y avisar al grupo; se guarda y se aplica enseguida si el servicio está andando. */
+    static void setImpactDetection(Context c, boolean on) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("impact", on).apply();
+        if (instance != null) instance.applyImpact();
+    }
+
     static void setActive(Context c, boolean active) {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("active", active).apply();
     }
@@ -151,6 +185,15 @@ public class GroupLinkService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        String action = intent == null ? null : intent.getAction();
+        if (instance != null && ACTION_IMPACT_OK.equals(action)) {
+            cancelImpact();
+            return START_STICKY;
+        }
+        if (instance != null && ACTION_IMPACT_HELP.equals(action)) {
+            sendImpact();
+            return START_STICKY;
+        }
         GroupLink.Config config = load(this);
         if (config.name.isEmpty() || !isActive(this)) {
             stopSelf();
@@ -194,13 +237,16 @@ public class GroupLinkService extends Service {
         });
         GroupLink.start(this, config);
         startRelay(this);
+        applyImpact();
         return START_STICKY;
     }
 
     @Override
     public void onDestroy() {
         handler.removeCallbacks(beaconTick);
+        handler.removeCallbacks(impactTimeout);
         stopFix();
+        stopImpact();
         GroupRelay.stop();
         GroupLink.stop();
         GroupLink.setListener(null);
@@ -324,8 +370,14 @@ public class GroupLinkService extends Service {
 
     /** La posición propia como «beacon» (wire.ts), sellada con la clave del grupo; el contador son los segundos (no choca con el de la web). */
     private void sendBeacon(Location l) {
+        if (!prefs().getBoolean("share", true)) return; // se apagó mientras se esperaba al GPS
+        long now = System.currentTimeMillis() / 1000;
+        sendPosition(l, GroupInbox.BEACON, now);
+    }
+
+    /** Una posición sellada con la clave del grupo: la periódica (BEACON) o la que acompaña a un pedido de ayuda (POSITION). */
+    private void sendPosition(Location l, int type, long counter) {
         SharedPreferences p = prefs();
-        if (!p.getBoolean("share", true)) return; // se apagó mientras se esperaba al GPS
         byte[] key = Base64.decode(p.getString("key", ""), Base64.NO_WRAP);
         byte[] hello = Base64.decode(p.getString("hello", ""), Base64.NO_WRAP);
         if (key.length != 32 || hello.length < GroupInbox.HEADER) return;
@@ -333,13 +385,127 @@ public class GroupLinkService extends Service {
         BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
         int battery = bm == null ? -1 : bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
         byte[] body = GroupInbox.positionBody(l.getLatitude(), l.getLongitude(), l.hasAltitude() ? l.getAltitude() : null, l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime() / 1000, battery);
-        byte[] iv = new byte[12];
-        random.nextBytes(iv);
         try {
-            GroupLink.send(GroupInbox.seal(key, hello, GroupInbox.BEACON, now, now, body, iv));
+            GroupLink.send(GroupInbox.seal(key, hello, type, counter, now, body, iv()));
         } catch (Exception ignored) {
             // Sin clave válida: no sale; los mensajes siguen andando.
         }
+    }
+
+    private void applyImpact() {
+        if (prefs().getBoolean("impact", false)) startImpact();
+        else {
+            stopImpact();
+            cancelImpact();
+        }
+    }
+
+    private void startImpact() {
+        if (impactListening) return;
+        SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm == null) return;
+        // El que despierta al procesador, si el teléfono lo tiene: el común puede perder muestras con la pantalla apagada.
+        Sensor s = Build.VERSION.SDK_INT >= 21 ? sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER, true) : null;
+        if (s == null) s = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        if (s == null) return;
+        impactListening = sm.registerListener(impactListener, s, SENSOR_PERIOD_US, SENSOR_BATCH_US, handler);
+    }
+
+    private void stopImpact() {
+        if (!impactListening) return;
+        SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm != null) sm.unregisterListener(impactListener);
+        impactListening = false;
+    }
+
+    /** Alarma «¿Estás bien?»: si en un minuto nadie toca «Estoy bien», se avisa al grupo. */
+    private void askAreYouOk() {
+        handler.removeCallbacks(impactTimeout);
+        handler.postDelayed(impactTimeout, IMPACT_COUNTDOWN_MS);
+        PendingIntent ok = PendingIntent.getService(this, 1, new Intent(this, GroupLinkService.class).setAction(ACTION_IMPACT_OK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent help = PendingIntent.getService(this, 2, new Intent(this, GroupLinkService.class).setAction(ACTION_IMPACT_HELP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification n = new NotificationCompat.Builder(this, CHANNEL_HELP)
+                .setSmallIcon(R.drawable.ic_stat_vikarg)
+                .setContentTitle(getString(R.string.group_impact_ask))
+                .setContentText(getString(R.string.group_impact_ask_body))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(getString(R.string.group_impact_ask_body)))
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setVibrate(HELP_VIBRATION)
+                .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), AudioManager.STREAM_ALARM)
+                .setOngoing(true)
+                .addAction(0, getString(R.string.group_impact_ok), ok)
+                .addAction(0, getString(R.string.group_impact_help), help)
+                .build();
+        n.flags |= Notification.FLAG_INSISTENT;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(IMPACT_TAG, 0, n);
+    }
+
+    private void cancelImpact() {
+        handler.removeCallbacks(impactTimeout);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(IMPACT_TAG, 0);
+    }
+
+    /**
+     * Avisa al grupo «posible caída o choque» (mensaje rápido de wire.ts) y atrás la ubicación: la última conocida de 15 minutos o menos
+     * y la del GPS si llega. Contadores desde 2^31 + segundos: no chocan con los de la web ni con los de la posición periódica.
+     * shortcut: el aviso propio no aparece en la lista de la web de este teléfono (la web no recibe lo que sale del servicio); lo dice la notificación.
+     */
+    private void sendImpact() {
+        handler.removeCallbacks(impactTimeout);
+        SharedPreferences p = prefs();
+        byte[] key = Base64.decode(p.getString("key", ""), Base64.NO_WRAP);
+        byte[] hello = Base64.decode(p.getString("hello", ""), Base64.NO_WRAP);
+        long now = System.currentTimeMillis() / 1000;
+        long counter = 0x80000000L + (now & 0x3fffffffL) * 2;
+        try {
+            GroupLink.send(GroupInbox.seal(key, hello, GroupInbox.QUICK, counter, now, new byte[] { GroupInbox.IMPACT }, iv()));
+        } catch (Exception e) {
+            return; // sin clave o sin «hola»: el grupo nunca arrancó del todo
+        }
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.cancel(IMPACT_TAG, 0);
+            nm.notify(IMPACT_TAG, 0, new NotificationCompat.Builder(this, CHANNEL_MESSAGES).setSmallIcon(R.drawable.ic_stat_vikarg)
+                    .setContentTitle(getString(R.string.group_impact_sent)).setAutoCancel(true).build());
+        }
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (lm == null || !hasLocation()) return;
+        try {
+            Location best = null;
+            for (String prov : lm.getProviders(true)) {
+                Location l = lm.getLastKnownLocation(prov);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            }
+            if (best != null && System.currentTimeMillis() - best.getTime() <= FIX_MAX_AGE_MS) sendPosition(best, GroupInbox.POSITION, counter + 1);
+            String prov = lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER;
+            lm.requestSingleUpdate(prov, new LocationListener() {
+                @Override
+                public void onLocationChanged(Location l) {
+                    sendPosition(l, GroupInbox.POSITION, counter + 3);
+                }
+
+                @Override
+                public void onStatusChanged(String s, int status, Bundle extras) {}
+
+                @Override
+                public void onProviderEnabled(String s) {}
+
+                @Override
+                public void onProviderDisabled(String s) {}
+            }, Looper.getMainLooper());
+        } catch (Exception ignored) {
+            // Sin permiso o sin proveedor: el aviso ya salió.
+        }
+    }
+
+    private byte[] iv() {
+        byte[] iv = new byte[12];
+        random.nextBytes(iv);
+        return iv;
     }
 
     private SharedPreferences prefs() {
@@ -375,7 +541,7 @@ public class GroupLinkService extends Service {
         String body;
         String tag;
         if (o.isHelp()) {
-            title = getString(R.string.group_notify_help, name);
+            title = getString(helpTitle(o.body[0]), name);
             body = getString(R.string.group_notify_help_body);
             tag = HELP_TAG + o.id();
         } else if (o.type == GroupInbox.ALERT) {
@@ -411,6 +577,22 @@ public class GroupLinkService extends Service {
         }
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm != null) nm.notify(tag, 0, n);
+    }
+
+    /** «Alan pide ayuda» o «Alan llamó a emergencias / a una ambulancia / a los bomberos». */
+    private static int helpTitle(byte code) {
+        switch (code) {
+            case GroupInbox.CALLED_EMERGENCY:
+                return R.string.group_notify_called_emergency;
+            case GroupInbox.CALLED_HEALTH:
+                return R.string.group_notify_called_health;
+            case GroupInbox.CALLED_FIRE:
+                return R.string.group_notify_called_fire;
+            case GroupInbox.IMPACT:
+                return R.string.group_notify_impact;
+            default:
+                return R.string.group_notify_help;
+        }
     }
 
     private String quickText(byte code) {

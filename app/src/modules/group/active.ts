@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import { i18n } from '@/core/i18n/i18n';
 import { useSettings } from '@/core/settings/settings';
+import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useGeolocation';
 import { canShowLocal, notificationBackend } from '@/core/notifications/backend';
 import { groupLink, NearbyTransport } from './nearby';
 import { RelayTransport } from './relay';
 import { GroupDb, GroupSession, leaveGroup, loadGroup, type GroupRow, type MessageRow } from './session';
-import { GROUP_PATH, messageText } from './text';
-import { isUrgent, MsgType, QuickCode } from './wire';
+import { GROUP_PATH, messageText, QUICK_KEY } from './text';
+import { isHelp, isUrgent, MsgType, QuickCode } from './wire';
 
 /**
  * La sesión del grupo de toda la app (una sola): sigue recibiendo aunque se salga de la pantalla Grupo. En la web no hay radio: solo
@@ -42,6 +43,7 @@ export async function startGroup(): Promise<void> {
   // El servicio guarda la elección de antes: puede ser de otro grupo.
   void groupLink?.setShareLocation({ share: g?.shareLocation !== false }).catch(() => undefined);
   void groupLink?.setRelay({ url: relay }).catch(() => undefined);
+  void groupLink?.setImpactDetection({ on: !!g?.detectImpact }).catch(() => undefined);
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   bump();
@@ -75,6 +77,27 @@ export async function setShareLocation(share: boolean): Promise<void> {
   bump();
 }
 
+/** Más vieja que esto, la última posición conocida puede ser otro lugar (caminando, ~1 km): no se manda. */
+const LAST_POSITION_MAX_AGE_MS = 15 * 60_000;
+
+/**
+ * Manda un mensaje rápido. Un pedido de ayuda sale enseguida; atrás, la última posición conocida (inmediata, aunque sea vieja) y después
+ * la nueva si el GPS la da en 30 s. Bajo techo y en modo avión el GPS no respondía y no salía ninguna (prueba del 2026-12-16).
+ * Sin grupo activo (o en pausa) no hace nada.
+ */
+export async function sendQuick(code: QuickCode): Promise<void> {
+  const s = session;
+  if (!s) return;
+  const sendPosition = (f: GeoFix) =>
+    s.send({ type: MsgType.position, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null }).catch(() => 0);
+  void s.send({ type: MsgType.quick, code }).catch(() => 0);
+  if (!isHelp({ type: MsgType.quick, code })) return;
+  const last = await lastKnownPosition();
+  if (last && Date.now() - last.timestamp <= LAST_POSITION_MAX_AGE_MS) void sendPosition(last);
+  const fresh = await currentPosition().catch(() => null);
+  if (fresh && fresh.timestamp !== last?.timestamp) void sendPosition(fresh);
+}
+
 /** La dirección del relevo por internet (etapa 4b); vacía si el grupo no lo usa o no hay servidor en Ajustes. */
 export function relayUrl(g: GroupRow | undefined): string {
   const server = useSettings.getState().settings.serverUrl?.trim().replace(/\/+$/, '');
@@ -87,6 +110,13 @@ export async function setRelay(relay: boolean): Promise<void> {
   const g = await loadGroup(groupDb);
   if (groupLink) await groupLink.setRelay({ url: relayUrl(g) }).catch(() => undefined);
   else if (g && !g.paused) await startGroup(); // en la web, internet es el transporte
+  bump();
+}
+
+/** Detectar caídas y choques en este teléfono (solo la APK); no corta la conexión. */
+export async function setDetectImpact(on: boolean): Promise<void> {
+  await groupDb.group.update('active', { detectImpact: on });
+  await groupLink?.setImpactDetection({ on }).catch(() => undefined);
   bump();
 }
 
@@ -133,7 +163,7 @@ async function incoming(m: MessageRow, drained: boolean) {
   unread = g?.unread ?? unread + 1;
   unreadUrgent = !!g?.unreadUrgent;
   bump();
-  const help = m.body.type === MsgType.quick && m.body.code === QuickCode.needHelp;
+  const help = isHelp(m.body);
   // Un pedido de ayuda abre la pantalla Grupo estés donde estés en la app (con la app en segundo plano, queda abierta al volver).
   if (help && location.hash.split('?')[0] !== `#${GROUP_PATH}`) location.hash = GROUP_PATH;
   // En la APK, el pedido de ayuda lo avisa el servicio nativo como alarma (suena en silencio y con la app cerrada).
@@ -142,7 +172,9 @@ async function incoming(m: MessageRow, drained: boolean) {
   const group = g;
   const t = i18n.t.bind(i18n);
   const name = member?.name ?? t('group.someone');
-  const title = help ? t('group.notify.help', { name }) : m.body.type === MsgType.alert ? t('group.notify.alert', { name }) : t('group.notify.message', { group: group?.name ?? '' });
+  // «Alan llamó a emergencias» o «Alan pide ayuda».
+  const helpKey = m.body.type === MsgType.quick && m.body.code !== QuickCode.needHelp ? QUICK_KEY[m.body.code] : 'help';
+  const title = help ? t(`group.notify.${helpKey}`, { name }) : m.body.type === MsgType.alert ? t('group.notify.alert', { name }) : t('group.notify.message', { group: group?.name ?? '' });
   const body = help ? t('group.notify.helpBody') : m.body.type === MsgType.alert ? messageText(t, m.body) : `${name}: ${messageText(t, m.body)}`;
   // Los comunes se reemplazan entre sí; los avisos y pedidos de ayuda quedan cada uno aparte, para que no se tapen.
   await notificationBackend()

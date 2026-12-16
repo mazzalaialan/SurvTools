@@ -25,8 +25,12 @@ export const DEFAULT_TTL = 3;
 export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9 } as const;
 export type MsgType = (typeof MsgType)[keyof typeof MsgType];
 
-/** Mensajes rápidos: un byte en vez del texto, para usarlos con una mano. */
-export const QuickCode = { ok: 1, stopHere: 2, needHelp: 3, comingBack: 4 } as const;
+/**
+ * Mensajes rápidos: un byte en vez del texto, para usarlos con una mano. Los called* salen solos al tocar llamar a emergencias,
+ * a una ambulancia o a los bomberos en «Pedir ayuda»; impact lo manda el servicio nativo ante una caída o un choque que nadie descartó
+ * (GroupLinkService). El grupo los recibe como un pedido de ayuda.
+ */
+export const QuickCode = { ok: 1, stopHere: 2, needHelp: 3, comingBack: 4, calledEmergency: 5, calledHealth: 6, calledFire: 7, impact: 8 } as const;
 export type QuickCode = (typeof QuickCode)[keyof typeof QuickCode];
 
 export interface Header {
@@ -76,9 +80,12 @@ const ALERT_PREFIX = 5;
 const POSITION_SIZE = 17;
 const ACK_SIZE = 12;
 
+/** Un pedido de ayuda: «Necesito ayuda» o una llamada a emergencias. Suena como alarma y va con la ubicación. */
+export const isHelp = (b: Body) => b.type === MsgType.quick && (b.code === QuickCode.needHelp || b.code >= QuickCode.calledEmergency);
+
 /** Mensajes que se muestran destacados y piden atención. */
 export function isUrgent(b: Body): boolean {
-  return b.type === MsgType.alert || (b.type === MsgType.quick && b.code === QuickCode.needHelp);
+  return b.type === MsgType.alert || isHelp(b);
 }
 
 /** UTF-8 recortado a max bytes sin partir un carácter. */

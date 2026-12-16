@@ -1,4 +1,7 @@
 import { EcoregionLine } from '@/modules/ecoregions/EcoregionViews';
+// Con un grupo activo, llamar avisa al grupo como un pedido de ayuda, con la ubicación (pedido del dueño, 2026-12-16).
+import { sendQuick } from '@/modules/group/active';
+import { QuickCode } from '@/modules/group/wire';
 import { GeologyLine } from '@/modules/layers/GeologyViews';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -185,7 +188,9 @@ export function MyLocationPage() {
           // No puede sonar encima de la llamada.
           stopSpeaking();
           setReading(false);
+          void sendQuick(QuickCode.calledEmergency);
         }}
+        data-testid="call-emergency"
       >
         <Phone size={20} /> {t('location.call911', { number: emergencyNumber })}
       </a>
@@ -193,12 +198,26 @@ export function MyLocationPage() {
       {(calls.same || calls.fire) && (
         <div className="other-calls" data-testid="other-emergency-calls">
           {calls.same && calls.same !== emergencyNumber && (
-            <a className="btn call-other" href={`tel:${calls.same}`} onClick={() => stopSpeaking()}>
+            <a
+              className="btn call-other"
+              href={`tel:${calls.same}`}
+              onClick={() => {
+                stopSpeaking();
+                void sendQuick(QuickCode.calledHealth);
+              }}
+            >
               <Ambulance size={20} /> {t('location.callHealth', { number: calls.same })}
             </a>
           )}
           {calls.fire && (
-            <a className="btn call-other" href={`tel:${calls.fire}`} onClick={() => stopSpeaking()}>
+            <a
+              className="btn call-other"
+              href={`tel:${calls.fire}`}
+              onClick={() => {
+                stopSpeaking();
+                void sendQuick(QuickCode.calledFire);
+              }}
+            >
               <Flame size={20} /> {t('location.callFire', { number: calls.fire })}
             </a>
           )}

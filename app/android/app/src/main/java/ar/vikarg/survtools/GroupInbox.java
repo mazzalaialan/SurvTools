@@ -25,7 +25,7 @@ final class GroupInbox {
     private static final int IV = 12;
     private static final int TAG = 16;
     static final int TEXT = 1, ALERT = 2, POSITION = 3, QUICK = 4, HELLO = 5, ACK = 8, BEACON = 9;
-    static final int OK = 1, STOP_HERE = 2, NEED_HELP = 3, COMING_BACK = 4;
+    static final int OK = 1, STOP_HERE = 2, NEED_HELP = 3, COMING_BACK = 4, CALLED_EMERGENCY = 5, CALLED_HEALTH = 6, CALLED_FIRE = 7, IMPACT = 8;
     /** Tope de paquetes guardados (200 B cada uno como mucho): con más, se descartan los más viejos. */
     static final int MAX_STORED = 500;
     private static final String FILE = "group-inbox.txt";
@@ -43,7 +43,8 @@ final class GroupInbox {
         }
 
         boolean isHelp() {
-            return type == QUICK && body.length == 1 && body[0] == NEED_HELP;
+            // También las llamadas a emergencias desde «Pedir ayuda» y una caída o choque detectado (wire.ts, isHelp).
+            return type == QUICK && body.length == 1 && (body[0] == NEED_HELP || (body[0] >= CALLED_EMERGENCY && body[0] <= IMPACT));
         }
 
         /** El texto de un texto, un aviso (sin los 5 B de hora y volumen) o un «hola» (el nombre); null para los demás. */

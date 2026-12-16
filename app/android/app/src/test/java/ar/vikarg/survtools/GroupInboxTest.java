@@ -39,6 +39,18 @@ public class GroupInboxTest {
     }
 
     @Test
+    public void llamarAEmergenciasSuenaComoPedidoDeAyuda() {
+        GroupInbox.Opened o = new GroupInbox.Opened();
+        o.type = GroupInbox.QUICK;
+        for (int code : new int[] { GroupInbox.CALLED_EMERGENCY, GroupInbox.CALLED_HEALTH, GroupInbox.CALLED_FIRE }) {
+            o.body = new byte[] { (byte) code };
+            assertTrue(o.isHelp());
+        }
+        o.body = new byte[] { GroupInbox.OK };
+        assertFalse(o.isHelp());
+    }
+
+    @Test
     public void rechazaOtraClaveYPaquetesTocados() {
         byte[] other = bytes(KEY);
         other[0] ^= 1;

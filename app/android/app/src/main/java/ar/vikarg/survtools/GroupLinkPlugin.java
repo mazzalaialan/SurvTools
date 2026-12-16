@@ -204,6 +204,13 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    /** on: detectar caídas y choques en este teléfono y avisar al grupo (se guarda: vale con la app cerrada). */
+    @PluginMethod
+    public void setImpactDetection(PluginCall call) {
+        GroupLinkService.setImpactDetection(getContext(), Boolean.TRUE.equals(call.getBoolean("on", false)));
+        call.resolve();
+    }
+
     /** Apaga la alarma de los pedidos de ayuda: la web ya los mostró. */
     @PluginMethod
     public void clearHelp(PluginCall call) {

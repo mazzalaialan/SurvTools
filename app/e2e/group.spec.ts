@@ -131,6 +131,15 @@ test('«Necesito ayuda» manda la ubicación y se abre en el mapa', async ({ pag
   await expect(messages.first()).toContainText('Ubicación (±12 m)');
   await messages.first().getByTestId('group-message-map').click();
   await expect(page).toHaveURL(/orientation\/go\?lat=-41\.133500&lon=-71\.310300/);
+
+  // Llamar a emergencias desde «Pedir ayuda» avisa al grupo como un pedido de ayuda, con la ubicación (el tel: no se sigue en la prueba).
+  await page.goto('/#/first-aid/location');
+  await page.evaluate(() => document.addEventListener('click', (e) => (e.target as Element).closest('a[href^="tel:"]') && e.preventDefault()));
+  await page.getByTestId('call-emergency').click();
+  await page.goto('/#/first-aid/group');
+  await expect(messages).toHaveCount(4);
+  await expect(page.getByTestId('group-messages')).toContainText('Llamó a emergencias');
+  await expect(messages.filter({ hasText: 'Ubicación (±12 m)' })).toHaveCount(2);
 });
 
 test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia acá» y compartir o no la ubicación propia', async ({ page }) => {

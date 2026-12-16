@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useSettings } from '@/core/settings/settings';
 import { useTranslation } from 'react-i18next';
-import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff } from 'lucide-react';
+import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff, Activity } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useGeolocation';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
 import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setDetectImpact, setGroupPaused, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
@@ -20,7 +19,6 @@ import { isUrgent, MsgType, QuickCode, type Body } from './wire';
  * Modo grupo (celular a celular sin señal, etapa 1): crear o unirse a un grupo con QR o código, ver quiénes están cerca y mandar mensajes,
  * avisos y mensajes rápidos. Con la app abierta; con la app cerrada llega en la etapa 2.
  */
-const LAST_POSITION_MAX_AGE_MS = 15 * 60_000;
 const QUICK = [QuickCode.ok, QuickCode.stopHere, QuickCode.needHelp, QuickCode.comingBack] as const;
 
 interface View {
@@ -173,21 +171,7 @@ function ActiveGroup({ view }: { view: View }) {
   const bodyText = (b: Body) => messageText(t, b);
 
   const send = (b: Body) => void session?.send(b);
-  const sendPosition = (f: GeoFix) =>
-    send({ type: MsgType.position, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null });
-  /**
-   * «Necesito ayuda» sale enseguida; atrás, la última posición conocida (inmediata, aunque sea vieja) y después la nueva si el GPS la da en
-   * 30 s. Bajo techo y en modo avión el GPS no respondía y no salía ninguna (prueba del 2026-12-16).
-   */
-  async function quick(code: QuickCode) {
-    send({ type: MsgType.quick, code });
-    if (code !== QuickCode.needHelp) return;
-    const last = await lastKnownPosition();
-    // Más vieja que esto puede ser otro lugar (caminando, ~1 km): no se manda.
-    if (last && Date.now() - last.timestamp <= LAST_POSITION_MAX_AGE_MS) sendPosition(last);
-    const fresh = await currentPosition().catch(() => null);
-    if (fresh && fresh.timestamp !== last?.timestamp) sendPosition(fresh);
-  }
+  const quick = (code: QuickCode) => void sendQuick(code);
   /** La última posición que mandó ese teléfono (los mensajes van del más nuevo al más viejo). */
   const lastPosition = (origin: string) => messages.find((p) => p.origin === origin && p.body.type === MsgType.position);
   const mapLink = (m: MessageRow) =>
@@ -213,6 +197,7 @@ function ActiveGroup({ view }: { view: View }) {
   const paused = !!group.paused;
   const sharing = group.shareLocation !== false;
   const internet = group.relay !== false;
+  const detecting = !!group.detectImpact;
   const serverUrl = useSettings((s) => s.settings.serverUrl)?.trim();
   const status = paused ? t('group.paused') : !groupLink ? t(internet && serverUrl ? 'group.webRelay' : 'group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
@@ -265,6 +250,16 @@ function ActiveGroup({ view }: { view: View }) {
         <p className="hint" style={{ margin: 0 }} data-testid="group-internet-hint">
           {t(!internet ? 'group.internetOffHint' : serverUrl ? 'group.internetHint' : 'group.internetNoServer')}
         </p>
+        {groupLink && (
+          <>
+            <button type="button" className="btn group-alert-toggle" aria-pressed={detecting} onClick={() => void setDetectImpact(!detecting)} data-testid="group-impact">
+              <Activity size={18} aria-hidden /> {t(detecting ? 'group.impactOn' : 'group.impactOff')}
+            </button>
+            <p className="hint" style={{ margin: 0 }}>
+              {t(detecting ? 'group.impactOnHint' : 'group.impactOffHint')}
+            </p>
+          </>
+        )}
         {!paused && groupLink && session?.error && (
           <button type="button" className="btn" onClick={() => void retry()} data-testid="group-retry">
             {t('group.retry')}

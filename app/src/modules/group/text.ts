@@ -8,6 +8,10 @@ export const QUICK_KEY: Record<number, string> = {
   [QuickCode.stopHere]: 'stopHere',
   [QuickCode.needHelp]: 'needHelp',
   [QuickCode.comingBack]: 'comingBack',
+  [QuickCode.calledEmergency]: 'calledEmergency',
+  [QuickCode.calledHealth]: 'calledHealth',
+  [QuickCode.calledFire]: 'calledFire',
+  [QuickCode.impact]: 'impact',
 };
 
 /** El texto de un mensaje para la lista y la notificación. */

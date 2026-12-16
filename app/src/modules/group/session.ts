@@ -33,6 +33,8 @@ export interface GroupRow {
   shareLocation?: boolean;
   /** false: solo de teléfono a teléfono; si no, con señal también por el relevo del servidor propio (etapa 4b). Sin dato: sí. */
   relay?: boolean;
+  /** true: este teléfono detecta caídas y choques y avisa al grupo (solo la APK). Sin dato: no. */
+  detectImpact?: boolean;
 }
 
 export interface MemberRow {
