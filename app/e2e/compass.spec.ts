@@ -143,3 +143,12 @@ test('ahorro de batería: negro puro, sin animaciones y ir al punto no prende la
   await page.getByRole('button', { name: 'Oscuro' }).click();
   await expect(html).not.toHaveAttribute('data-saver');
 });
+
+test('ir al punto: al llegar sigue el mapa y el aviso se ve también sobre el mapa', async ({ page }) => {
+  await setup(page);
+  await page.goto(`/#/orientation/go?lat=${HERE.latitude}&lon=${HERE.longitude}&name=Alan&view=map`);
+  await expect(page.getByRole('status').filter({ hasText: 'Llegaste' })).toBeVisible();
+  await expect(page.getByTestId('guide-map')).toBeVisible();
+  await page.getByTestId('guide-map').getByRole('button', { name: 'Pantalla completa' }).click();
+  await expect(page.getByTestId('goto-arrived-overlay')).toBeVisible();
+});

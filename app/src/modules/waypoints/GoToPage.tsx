@@ -128,11 +128,13 @@ export function GoTo({ target, backTo, route, initialView }: { target: Waypoint;
         </div>
       )}
 
-      {arrived ? (
+      {/* Al llegar se avisa arriba y la guía sigue a la vista (pedido del dueño: en un pedido de ayuda hay que seguir viendo el lugar). */}
+      {arrived && (
         <p className="goto-arrived" role="status">
           <CircleCheck size={28} aria-hidden /> {route && !route.next ? t('routes.finished') : t('goto.arrived')}
         </p>
-      ) : !choice ? (
+      )}
+      {!choice ? (
         !caps ? null : (
         <div className="stack" data-testid="goto-choose">
           <p className="hint" style={{ margin: 0 }}>{t('goto.chooseHint')}</p>
@@ -165,6 +167,12 @@ export function GoTo({ target, backTo, route, initialView }: { target: Waypoint;
                     {target.name} · {distance === null ? '' : formatDistance(distance, units, i18n.language)}
                   </span>
                   {turn !== null && <span>{turnLabel(t, turn)}</span>}
+                  {/* En pantalla completa el aviso de arriba no se ve: va también sobre el mapa. */}
+                  {arrived && (
+                    <span className="fs-big" data-testid="goto-arrived-overlay">
+                      <CircleCheck size={22} aria-hidden /> {route && !route.next ? t('routes.finished') : t('goto.arrived')}
+                    </span>
+                  )}
                 </>
               }
             />
