@@ -131,6 +131,10 @@ public class NearbyProbePlugin extends Plugin {
             call.reject("Faltan permisos");
             return;
         }
+        if (GroupLink.isRunning()) {
+            call.reject("El modo grupo está andando: hay que salir antes");
+            return;
+        }
         Context c = getContext();
         NearbyProbe.Config config = new NearbyProbe.Config();
         String name = call.getString("name", "").trim();

@@ -96,6 +96,11 @@
             android:name=".NearbyProbeService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
+        <!-- Modo grupo (celular a celular, etapa 1): mantiene Nearby andando con la pantalla apagada. -->
+        <service
+            android:name=".GroupLinkService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
         <!-- Resumen del día (DailySummary): la alarma de la hora elegida, y volver a programarla al reiniciar el teléfono, al actualizar la app
              o al cambiar la hora. Sin exportar: esos avisos los manda el sistema, que llega igual; otra app no puede dispararlo. -->
         <receiver android:name=".DailySummaryReceiver" android:exported="false">
@@ -163,6 +168,8 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Modo grupo: pedir con el diálogo del sistema que la app quede fuera del ahorro de batería (en Google Play hay que justificarlo). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Pasos al grabar un recorrido (StepLogPlugin): el contador de pasos del teléfono pide «Actividad física» desde Android 10. Se pide al
          empezar la primera grabación a pie, no al abrir la app. El sensor no es obligatorio para instalar. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />

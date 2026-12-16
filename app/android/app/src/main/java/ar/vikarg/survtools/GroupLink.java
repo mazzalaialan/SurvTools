@@ -1,0 +1,278 @@
+package ar.vikarg.survtools;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import androidx.annotation.NonNull;
+import com.google.android.gms.nearby.Nearby;
+import com.google.android.gms.nearby.connection.AdvertisingOptions;
+import com.google.android.gms.nearby.connection.ConnectionInfo;
+import com.google.android.gms.nearby.connection.ConnectionLifecycleCallback;
+import com.google.android.gms.nearby.connection.ConnectionOptions;
+import com.google.android.gms.nearby.connection.ConnectionResolution;
+import com.google.android.gms.nearby.connection.ConnectionType;
+import com.google.android.gms.nearby.connection.ConnectionsClient;
+import com.google.android.gms.nearby.connection.ConnectionsStatusCodes;
+import com.google.android.gms.nearby.connection.DiscoveredEndpointInfo;
+import com.google.android.gms.nearby.connection.DiscoveryOptions;
+import com.google.android.gms.nearby.connection.EndpointDiscoveryCallback;
+import com.google.android.gms.nearby.connection.Payload;
+import com.google.android.gms.nearby.connection.PayloadCallback;
+import com.google.android.gms.nearby.connection.PayloadTransferUpdate;
+import com.google.android.gms.nearby.connection.Strategy;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Modo grupo, celular a celular (etapa 1, docs/investigaciones/celular-a-celular.md §5): un caño de paquetes ya cifrados por Nearby
+ * Connections. No lee los paquetes; el formato, el cifrado y los duplicados son de la web (modules/group).
+ *
+ * Cada teléfono se anuncia como «<nombre del día>-<sufijo al azar>» y se conecta solo con quien anuncie un nombre del día aceptado
+ * (hoy, ayer y mañana, por los relojes corridos). El sufijo desempata quién pide la conexión, porque todos los del grupo comparten el nombre.
+ *
+ * lowPower (por defecto): solo Bluetooth de bajo consumo. En la etapa 0 el Bluetooth clásico hizo aparecer en los dos teléfonos la
+ * «Solicitud de vinculación Bluetooth» de Android; los mensajes del grupo son chicos y no necesitan más velocidad.
+ *
+ * Vive en el proceso (estático), como NearbyProbe: lo maneja GroupLinkService, que lo vuelve a levantar si Android mata la app.
+ */
+final class GroupLink {
+
+    static final String SERVICE_ID = "ar.vikarg.survtools.grupo";
+    private static final String TAG = "GroupLink";
+    private static final long TICK_MS = 10_000;
+    /** Si el que tenía que pedir la conexión no la pidió en este tiempo, la pide el otro. */
+    private static final long FALLBACK_REQUEST_MS = 30_000;
+
+    interface Listener {
+        void onMessage(String endpointId, byte[] packet);
+
+        void onPeers(ArrayList<String> connected);
+    }
+
+    static final class Config {
+        String name = "";
+        Set<String> accept = new HashSet<>();
+        boolean lowPower = true;
+    }
+
+    private static final class Peer {
+        String name = "";
+        long foundAt;
+        boolean pending;
+        boolean connected;
+    }
+
+    private static final Object LOCK = new Object();
+    private static ConnectionsClient client;
+    private static Config config;
+    private static Handler handler;
+    private static boolean running;
+    private static final Map<String, Peer> peers = new HashMap<>();
+    private static Listener listener;
+
+    private GroupLink() {}
+
+    static boolean isRunning() {
+        synchronized (LOCK) {
+            return running;
+        }
+    }
+
+    static void setListener(Listener l) {
+        listener = l;
+    }
+
+    /** El nombre del día de un anuncio («ABC-x7k2» → «ABC»). */
+    static String dayPart(String endpointName) {
+        int dash = endpointName.lastIndexOf('-');
+        return dash < 0 ? endpointName : endpointName.substring(0, dash);
+    }
+
+    static boolean accepted(Set<String> accept, String endpointName) {
+        return accept.contains(dayPart(endpointName));
+    }
+
+    /** Para que no pidan los dos a la vez: pide el de nombre menor. */
+    static boolean shouldRequest(String mine, String theirs) {
+        return mine.compareTo(theirs) < 0;
+    }
+
+    static void start(Context context, Config c) {
+        synchronized (LOCK) {
+            if (running) return;
+            config = c;
+            client = Nearby.getConnectionsClient(context.getApplicationContext());
+            handler = new Handler(Looper.getMainLooper());
+            running = true;
+            peers.clear();
+        }
+        AdvertisingOptions adv = new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).setLowPower(c.lowPower)
+                .setConnectionType(ConnectionType.NON_DISRUPTIVE).build();
+        client.startAdvertising(c.name, SERVICE_ID, LIFECYCLE, adv)
+                .addOnFailureListener(e -> Log.w(TAG, "anunciar: " + e.getMessage()));
+        startDiscovery();
+        handler.postDelayed(TICK, TICK_MS);
+    }
+
+    static void stop() {
+        synchronized (LOCK) {
+            if (!running) return;
+            running = false;
+            peers.clear();
+        }
+        handler.removeCallbacks(TICK);
+        try {
+            client.stopAdvertising();
+            client.stopDiscovery();
+            client.stopAllEndpoints();
+        } catch (Exception ignored) {
+            // Ya parado.
+        }
+        peersChanged();
+    }
+
+    private static void startDiscovery() {
+        client.startDiscovery(SERVICE_ID, DISCOVERY, new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).setLowPower(config.lowPower).build())
+                .addOnFailureListener(e -> {
+                    // STATUS_ALREADY_DISCOVERING no es un error: ya está buscando.
+                    if (!String.valueOf(e.getMessage()).contains(String.valueOf(ConnectionsStatusCodes.STATUS_ALREADY_DISCOVERING))) Log.w(TAG, "buscar: " + e.getMessage());
+                });
+    }
+
+    /** Manda el paquete a todos los conectados; devuelve a cuántos. */
+    static int send(byte[] packet) {
+        ArrayList<String> to = connected();
+        if (to.isEmpty() || !isRunning()) return 0;
+        client.sendPayload(to, Payload.fromBytes(packet)).addOnFailureListener(e -> Log.w(TAG, "enviar: " + e.getMessage()));
+        return to.size();
+    }
+
+    static ArrayList<String> connected() {
+        ArrayList<String> out = new ArrayList<>();
+        synchronized (LOCK) {
+            for (Map.Entry<String, Peer> e : peers.entrySet()) if (e.getValue().connected) out.add(e.getKey());
+        }
+        return out;
+    }
+
+    /** Cada 10 s: vuelve a buscar (por si Nearby la cortó) y pide la conexión que el otro no pidió. */
+    private static final Runnable TICK = new Runnable() {
+        @Override
+        public void run() {
+            if (!isRunning()) return;
+            startDiscovery();
+            long now = System.currentTimeMillis();
+            ArrayList<Map.Entry<String, Peer>> list;
+            synchronized (LOCK) {
+                list = new ArrayList<>(peers.entrySet());
+            }
+            for (Map.Entry<String, Peer> e : list) {
+                Peer p = e.getValue();
+                if (!p.connected && !p.pending && now - p.foundAt >= FALLBACK_REQUEST_MS) request(e.getKey(), p);
+            }
+            handler.postDelayed(this, TICK_MS);
+        }
+    };
+
+    private static void request(String endpointId, Peer p) {
+        p.pending = true;
+        ConnectionOptions o = new ConnectionOptions.Builder().setLowPower(config.lowPower).setConnectionType(ConnectionType.NON_DISRUPTIVE).build();
+        client.requestConnection(config.name, endpointId, LIFECYCLE, o).addOnFailureListener(e -> {
+            p.pending = false;
+            Log.w(TAG, "conectar: " + e.getMessage());
+        });
+    }
+
+    private static final EndpointDiscoveryCallback DISCOVERY = new EndpointDiscoveryCallback() {
+        @Override
+        public void onEndpointFound(@NonNull String endpointId, @NonNull DiscoveredEndpointInfo info) {
+            if (!SERVICE_ID.equals(info.getServiceId()) || !accepted(config.accept, info.getEndpointName())) return;
+            Peer p;
+            synchronized (LOCK) {
+                p = peers.get(endpointId);
+                if (p == null) {
+                    p = new Peer();
+                    peers.put(endpointId, p);
+                }
+                p.name = info.getEndpointName();
+                p.foundAt = System.currentTimeMillis();
+            }
+            if (!p.connected && !p.pending && shouldRequest(config.name, p.name)) request(endpointId, p);
+        }
+
+        @Override
+        public void onEndpointLost(@NonNull String endpointId) {
+            synchronized (LOCK) {
+                Peer p = peers.get(endpointId);
+                if (p != null && !p.connected && !p.pending) peers.remove(endpointId);
+            }
+        }
+    };
+
+    private static final ConnectionLifecycleCallback LIFECYCLE = new ConnectionLifecycleCallback() {
+        @Override
+        public void onConnectionInitiated(@NonNull String endpointId, @NonNull ConnectionInfo info) {
+            // Un teléfono de otro grupo (o un extraño) que pide conectarse: se rechaza. Los del grupo se aceptan solos; quien sepa el nombre
+            // del día puede conectarse, pero sin la clave no lee ni escribe nada (lo cifrado lo rechaza la web).
+            if (!accepted(config.accept, info.getEndpointName())) {
+                client.rejectConnection(endpointId);
+                return;
+            }
+            synchronized (LOCK) {
+                Peer p = peers.get(endpointId);
+                if (p == null) {
+                    p = new Peer();
+                    p.foundAt = System.currentTimeMillis();
+                    peers.put(endpointId, p);
+                }
+                p.name = info.getEndpointName();
+                p.pending = true;
+            }
+            client.acceptConnection(endpointId, PAYLOAD);
+        }
+
+        @Override
+        public void onConnectionResult(@NonNull String endpointId, @NonNull ConnectionResolution result) {
+            synchronized (LOCK) {
+                Peer p = peers.get(endpointId);
+                if (p == null) return;
+                p.pending = false;
+                p.connected = result.getStatus().getStatusCode() == ConnectionsStatusCodes.STATUS_OK;
+            }
+            peersChanged();
+        }
+
+        @Override
+        public void onDisconnected(@NonNull String endpointId) {
+            synchronized (LOCK) {
+                peers.remove(endpointId);
+            }
+            peersChanged();
+        }
+    };
+
+    private static final PayloadCallback PAYLOAD = new PayloadCallback() {
+        @Override
+        public void onPayloadReceived(@NonNull String endpointId, @NonNull Payload payload) {
+            byte[] b = payload.getType() == Payload.Type.BYTES ? payload.asBytes() : null;
+            Listener l = listener;
+            // Tope del formato (wire.ts, MAX_PACKET): lo más grande no es del grupo.
+            if (b != null && b.length <= 200 && l != null) l.onMessage(endpointId, Arrays.copyOf(b, b.length));
+        }
+
+        @Override
+        public void onPayloadTransferUpdate(@NonNull String endpointId, @NonNull PayloadTransferUpdate update) {
+            // Paquetes chicos: llegan enteros en onPayloadReceived.
+        }
+    };
+
+    private static void peersChanged() {
+        Listener l = listener;
+        if (l != null) l.onPeers(connected());
+    }
+}

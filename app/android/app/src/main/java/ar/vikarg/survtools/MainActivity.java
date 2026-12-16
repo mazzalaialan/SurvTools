@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(HeartLogPlugin.class);
         registerPlugin(PhoneRadioPlugin.class);
         registerPlugin(NearbyProbePlugin.class);
+        registerPlugin(GroupLinkPlugin.class);
         registerPlugin(StepLogPlugin.class);
         registerPlugin(HealthLinkPlugin.class);
         registerPlugin(DailySummaryPlugin.class);

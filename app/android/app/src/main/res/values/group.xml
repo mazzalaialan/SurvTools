@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo grupo (celular a celular): notificación fija del servicio en primer plano. -->
+    <string name="group_channel">Group mode</string>
+    <string name="group_title">Group mode on</string>
+    <plurals name="group_nearby">
+        <item quantity="one">%d companion nearby</item>
+        <item quantity="other">%d companions nearby</item>
+    </plurals>
+</resources>

@@ -1,0 +1,218 @@
+package ar.vikarg.survtools;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.util.Base64;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
+import java.util.ArrayList;
+import java.util.HashSet;
+import org.json.JSONArray;
+
+/**
+ * Modo grupo para la web (modules/group/nearby.ts): arranca y para GroupLinkService, manda paquetes, avisa lo recibido (eventos «message»
+ * y «peers») e informa qué falta (servicios de Google, Bluetooth, Wi-Fi, permisos, ahorro de batería). Los paquetes van en base64.
+ */
+@CapacitorPlugin(
+    name = "GroupLink",
+    permissions = {
+        @Permission(alias = "location", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
+        @Permission(alias = "bluetooth", strings = { Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT }),
+        @Permission(alias = "wifi", strings = { Manifest.permission.NEARBY_WIFI_DEVICES }),
+        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+    }
+)
+public class GroupLinkPlugin extends Plugin {
+
+    @Override
+    public void load() {
+        GroupLinkService.setWebListener(new GroupLink.Listener() {
+            @Override
+            public void onMessage(String endpointId, byte[] packet) {
+                JSObject o = new JSObject();
+                o.put("from", endpointId);
+                o.put("data", Base64.encodeToString(packet, Base64.NO_WRAP));
+                notifyListeners("message", o);
+            }
+
+            @Override
+            public void onPeers(ArrayList<String> connected) {
+                notifyListeners("peers", peersObject(connected));
+            }
+        });
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        GroupLinkService.setWebListener(null);
+    }
+
+    /** Los permisos que pide esta versión de Android (los demás no existen o se dan al instalar). Mismos que NearbyProbePlugin. */
+    private String[] aliases() {
+        ArrayList<String> a = new ArrayList<>();
+        a.add("location");
+        if (Build.VERSION.SDK_INT >= 31) a.add("bluetooth");
+        if (Build.VERSION.SDK_INT >= 33) {
+            a.add("wifi");
+            a.add("notifications");
+        }
+        return a.toArray(new String[0]);
+    }
+
+    private boolean allGranted() {
+        for (String alias : aliases()) if (getPermissionState(alias) != PermissionState.GRANTED) return false;
+        return true;
+    }
+
+    private static JSObject peersObject(ArrayList<String> connected) {
+        JSObject o = new JSObject();
+        o.put("peers", new JSArray(connected));
+        return o;
+    }
+
+    @SuppressLint("MissingPermission")
+    @PluginMethod
+    public void status(PluginCall call) {
+        Context c = getContext();
+        JSObject ret = new JSObject();
+        ret.put("googlePlay", GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(c) == ConnectionResult.SUCCESS);
+        BluetoothManager bm = (BluetoothManager) c.getSystemService(Context.BLUETOOTH_SERVICE);
+        BluetoothAdapter adapter = bm == null ? null : bm.getAdapter();
+        ret.put("bluetooth", adapter != null && adapter.isEnabled());
+        WifiManager wm = (WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        ret.put("wifi", wm != null && wm.isWifiEnabled());
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        ret.put("batteryExempt", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        ret.put("permissions", allGranted());
+        ret.put("running", GroupLink.isRunning());
+        ret.put("manufacturer", Build.MANUFACTURER.toLowerCase());
+        ret.put("peers", new JSArray(GroupLink.connected()));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void requestAll(PluginCall call) {
+        if (allGranted()) {
+            JSObject ret = new JSObject();
+            ret.put("granted", true);
+            call.resolve(ret);
+            return;
+        }
+        requestPermissionForAliases(aliases(), call, "permissionsDone");
+    }
+
+    @PermissionCallback
+    private void permissionsDone(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", allGranted());
+        call.resolve(ret);
+    }
+
+    /** name: «<nombre del día>-<sufijo>»; accept: los nombres del día aceptados; lowPower: solo Bluetooth de bajo consumo. */
+    @PluginMethod
+    public void start(PluginCall call) {
+        if (!allGranted()) {
+            call.reject("Faltan permisos");
+            return;
+        }
+        if (NearbyProbe.isRunning()) {
+            call.reject("La prueba de celular a celular está andando: hay que pararla antes");
+            return;
+        }
+        String name = call.getString("name", "");
+        JSArray accept = call.getArray("accept", new JSArray());
+        if (name == null || name.isEmpty() || accept.length() == 0) {
+            call.reject("Faltan el nombre o los aceptados");
+            return;
+        }
+        GroupLink.Config config = new GroupLink.Config();
+        config.name = name;
+        config.accept = new HashSet<>();
+        try {
+            JSONArray a = accept;
+            for (int i = 0; i < a.length(); i++) config.accept.add(a.getString(i));
+        } catch (Exception e) {
+            call.reject("Aceptados inválidos");
+            return;
+        }
+        config.lowPower = !Boolean.FALSE.equals(call.getBoolean("lowPower", true));
+        Context c = getContext();
+        // Con otra configuración (otro grupo, otro día) se vuelve a arrancar.
+        GroupLink.stop();
+        GroupLinkService.save(c, config);
+        try {
+            ContextCompat.startForegroundService(c, new Intent(c, GroupLinkService.class));
+        } catch (Exception e) {
+            call.reject("No se pudo arrancar el servicio: " + e.getMessage());
+            return;
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        Context c = getContext();
+        GroupLinkService.setActive(c, false);
+        c.stopService(new Intent(c, GroupLinkService.class));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void send(PluginCall call) {
+        byte[] packet;
+        try {
+            packet = Base64.decode(call.getString("data", ""), Base64.DEFAULT);
+        } catch (IllegalArgumentException e) {
+            call.reject("Paquete inválido");
+            return;
+        }
+        if (packet.length == 0 || packet.length > 200) {
+            call.reject("Paquete vacío o de más de 200 B");
+            return;
+        }
+        JSObject ret = new JSObject();
+        ret.put("sent", GroupLink.send(packet));
+        call.resolve(ret);
+    }
+
+    /** El diálogo del sistema para dejar la app fuera del ahorro de batería; si el teléfono no lo tiene, la lista de apps. */
+    @SuppressLint("BatteryLife")
+    @PluginMethod
+    public void requestBatteryExemption(PluginCall call) {
+        Context c = getContext();
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + c.getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Exception e) {
+            try {
+                Intent i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+            } catch (Exception e2) {
+                call.reject("No se pudo abrir: " + e2.getMessage());
+                return;
+            }
+        }
+        call.resolve();
+    }
+}
