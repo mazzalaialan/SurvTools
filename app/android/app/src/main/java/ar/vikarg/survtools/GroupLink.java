@@ -41,6 +41,10 @@ import java.util.Set;
  * uno veía al otro y el otro no; el común aguantó sin cortes y no apareció la «Solicitud de vinculación Bluetooth». Nearby no deja elegir
  * los medios uno por uno: son esos dos escalones. Vuelve a bajo consumo en el próximo start.
  *
+ * Malla (etapa 4): lo nuevo que llega se reenvía a los demás conectados con un salto menos (GroupMesh); lo propio se anota al mandarlo
+ * para no reenviar su eco. Los repetidos igual pasan al Listener: la web y el servicio ya los descartan (y un «hola» repetido dispara el
+ * reenvío de lo propio al reconectarse).
+ *
  * Vive en el proceso (estático), como NearbyProbe: lo maneja GroupLinkService, que lo vuelve a levantar si Android mata la app.
  */
 final class GroupLink {
@@ -82,6 +86,7 @@ final class GroupLink {
     private static boolean running;
     private static final Map<String, Peer> peers = new HashMap<>();
     private static Listener listener;
+    static final GroupMesh MESH = new GroupMesh();
 
     private GroupLink() {}
 
@@ -133,6 +138,7 @@ final class GroupLink {
             peers.clear();
             cuts = 0;
         }
+        MESH.clear();
         advertise();
         startDiscovery();
         handler.postDelayed(TICK, TICK_MS);
@@ -187,7 +193,14 @@ final class GroupLink {
 
     /** Manda el paquete a todos los conectados; devuelve a cuántos. */
     static int send(byte[] packet) {
+        MESH.fresh(packet);
+        return sendExcept(packet, null);
+    }
+
+    /** A todos los conectados menos a `except` (el vecino que lo trajo). */
+    private static int sendExcept(byte[] packet, String except) {
         ArrayList<String> to = connected();
+        to.remove(except);
         if (to.isEmpty() || !isRunning()) return 0;
         client.sendPayload(to, Payload.fromBytes(packet)).addOnFailureListener(e -> Log.w(TAG, "enviar: " + e.getMessage()));
         return to.size();
@@ -328,7 +341,12 @@ final class GroupLink {
             byte[] b = payload.getType() == Payload.Type.BYTES ? payload.asBytes() : null;
             Listener l = listener;
             // Tope del formato (wire.ts, MAX_PACKET): lo más grande no es del grupo.
-            if (b != null && b.length <= 200 && l != null) l.onMessage(endpointId, Arrays.copyOf(b, b.length));
+            if (b == null || b.length > 200) return;
+            if (MESH.fresh(b)) {
+                byte[] next = GroupMesh.hop(b, System.currentTimeMillis() / 1000);
+                if (next != null) sendExcept(next, endpointId);
+            }
+            if (l != null) l.onMessage(endpointId, Arrays.copyOf(b, b.length));
         }
 
         @Override

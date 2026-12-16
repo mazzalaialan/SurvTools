@@ -4,6 +4,8 @@
  * Tenerla separada deja cambiar Nearby por BLE propio o LoRa sin tocar el resto (riesgo 3 de docs/investigaciones/celular-a-celular.md §6).
  */
 
+import { HEADER_SIZE } from './wire';
+
 export type Unsubscribe = () => void;
 
 /** `from` de los paquetes que llegaron con la app cerrada y la web levanta al abrirse: ya se avisaron con una notificación nativa. */
@@ -41,6 +43,10 @@ export interface FakeAirOptions {
   /** Probabilidad (0-1) de que se pierda cada paquete. */
   loss?: number;
   random?: () => number;
+  /** Cada teléfono reenvía lo nuevo a sus otros vecinos con un salto menos, como GroupLink + GroupMesh en Java (etapa 4). */
+  mesh?: boolean;
+  /** Segundos Unix, para no reenviar lo vencido. */
+  now?: () => number;
 }
 
 /** El «aire» compartido por varios teléfonos simulados. Las entregas son asincrónicas, como en la radio: esperar con flush(). */
@@ -49,7 +55,7 @@ export class FakeAir {
   private cuts = new Set<string>();
   private seq = 0;
 
-  constructor(private opts: FakeAirOptions = {}) {}
+  constructor(readonly opts: FakeAirOptions = {}) {}
 
   /** Un teléfono nuevo en este aire. */
   transport(): FakeTransport {
@@ -83,8 +89,8 @@ export class FakeAir {
   }
 
   /** @internal */
-  deliver(from: FakeTransport, packet: Uint8Array): number {
-    const to = this.nodes.filter((n) => from.peers().includes(n.id));
+  deliver(from: FakeTransport, packet: Uint8Array, except?: string): number {
+    const to = this.nodes.filter((n) => from.peers().includes(n.id) && n.id !== except);
     const random = this.opts.random ?? Math.random;
     for (const n of to) {
       if (random() < (this.opts.loss ?? 0)) continue;
@@ -123,7 +129,18 @@ export class FakeTransport implements Transport {
   }
 
   async send(packet: Uint8Array) {
+    this.fresh(packet);
     return this.running ? this.air.deliver(this, packet) : 0;
+  }
+
+  private seen = new Set<string>();
+
+  /** Como GroupMesh.fresh, sin la regla de la posición vieja: true la primera vez que pasa (origen + contador). */
+  private fresh(p: Uint8Array): boolean {
+    const id = p.subarray(6, 18).join();
+    if (this.seen.has(id)) return false;
+    this.seen.add(id);
+    return true;
   }
 
   peers() {
@@ -147,6 +164,14 @@ export class FakeTransport implements Transport {
 
   /** @internal */
   _receive(packet: Uint8Array, from: string) {
-    if (this.running && this.connected.includes(from)) this.messages.emit(packet, from);
+    if (!this.running || !this.connected.includes(from)) return;
+    const ttl = HEADER_SIZE - 1;
+    const expires = packet.length >= HEADER_SIZE ? new DataView(packet.buffer, packet.byteOffset).getUint32(22) : 0;
+    if (this.air.opts.mesh && this.fresh(packet) && packet[ttl]! > 0 && !(expires && expires < (this.air.opts.now?.() ?? Date.now() / 1000))) {
+      const next = packet.slice();
+      next[ttl] = packet[ttl]! - 1;
+      this.air.deliver(this, next, from);
+    }
+    this.messages.emit(packet, from);
   }
 }

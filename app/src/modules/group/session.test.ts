@@ -137,6 +137,28 @@ describe('sesión del grupo', () => {
     expect((await dbB.messages.toArray())[0]?.body).toEqual({ type: MsgType.quick, code: QuickCode.needHelp });
   });
 
+  it('malla: en fila, lo de la punta llega a la otra punta una sola vez', async () => {
+    // A-B-C-D: A y D no se ven; B y C reenvían (etapa 4). La posición también llega y el último no se repite por los dos caminos.
+    const air = new FakeAir({ mesh: true });
+    const names = ['Vicky', 'Alan', 'Juan', 'Ana'];
+    const dbs = names.map(() => newDb());
+    const g = await createGroup(dbs[0]!, 'Cumbre', names[0]!);
+    for (let i = 1; i < 4; i++) await joinGroup(dbs[i]!, 'Cumbre', names[i]!, g.secret.slice());
+    const ts = names.map(() => air.transport());
+    for (let i = 0; i < 4; i++) for (let j = i + 2; j < 4; j++) air.cut(ts[i]!, ts[j]!);
+    const sessions = dbs.map((db, i) => new GroupSession(db, ts[i]!, () => 1_800_000_000));
+    for (const s of sessions) await s.start();
+    expect(sessions[0]!.peers).toHaveLength(1);
+
+    await sessions[0]!.send({ type: MsgType.alert, text: 'Bajamos a las 9', eventAt: 0, loud: false });
+    await until(async () => (await dbs[3]!.messages.count()) === 1);
+    await sessions[3]!.send({ type: MsgType.beacon, lat: -41, lon: -71, alt: null, accuracy: 8, time: 1_800_000_000, battery: 50 });
+    await until(async () => (await dbs[0]!.positions.count()) === 1);
+    for (const db of dbs.slice(1, 3)) expect(await db.messages.count()).toBe(1);
+    for (const s of sessions) await s.stop();
+    await new Promise((r) => setTimeout(r, 50)); // lo que quedaba en vuelo, antes de borrar las bases
+  });
+
   it('un mensaje repetido, uno de otro grupo o el eco propio no se guardan', async () => {
     const { a, b, dbA, dbB } = await pair();
     const seal = async (db: GroupDb, counter: number) => {
