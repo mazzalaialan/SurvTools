@@ -19,6 +19,7 @@ import { isUrgent, MsgType, QuickCode, type Body } from './wire';
  * Modo grupo (celular a celular sin señal, etapa 1): crear o unirse a un grupo con QR o código, ver quiénes están cerca y mandar mensajes,
  * avisos y mensajes rápidos. Con la app abierta; con la app cerrada llega en la etapa 2.
  */
+const LAST_POSITION_MAX_AGE_MS = 15 * 60_000;
 const QUICK = [QuickCode.ok, QuickCode.stopHere, QuickCode.needHelp, QuickCode.comingBack] as const;
 
 interface View {
@@ -176,7 +177,8 @@ function ActiveGroup({ view }: { view: View }) {
     send({ type: MsgType.quick, code });
     if (code !== QuickCode.needHelp) return;
     const last = await lastKnownPosition();
-    if (last) sendPosition(last);
+    // Más vieja que esto puede ser otro lugar (caminando, ~1 km): no se manda.
+    if (last && Date.now() - last.timestamp <= LAST_POSITION_MAX_AGE_MS) sendPosition(last);
     const fresh = await currentPosition().catch(() => null);
     if (fresh && fresh.timestamp !== last?.timestamp) sendPosition(fresh);
   }
