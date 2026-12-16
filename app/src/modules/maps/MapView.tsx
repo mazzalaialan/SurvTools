@@ -2,7 +2,7 @@ import { CRIME_OPACITY } from './crime';
 import { circleBounds } from './tiles';
 import { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from 'maplibre-gl';
+import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { TRACK_PALETTE } from './trackSelect';
 import { useTimelineCursor, type TimelineCursor, type TimelineMode } from '@/modules/tracks/timelineStore';
@@ -124,6 +124,10 @@ interface Props {
   pharmacies?: FeatureCollection | null;
   /** Toque sobre una farmacia (la más cercana a 16 px del dedo); va antes que senderos, barrios y delitos. */
   onPharmacyPick?: (props: Record<string, unknown>) => void;
+  /** Compañeros del modo grupo (ver group/mates.ts): puntos con `origin`, `color`, `initials`, `label`, `stale` y `acc0`, y sus rastros. */
+  mates?: FeatureCollection | null;
+  /** Toque sobre un compañero (el más cercano a 16 px del dedo): va antes que todo lo demás. */
+  onMatePick?: (origin: string) => void;
 }
 
 export interface MapTrack {
@@ -219,6 +223,7 @@ function data(p: Props) {
     ecoregions: p.ecoregions ?? EMPTY,
     geology: p.geology ?? EMPTY,
     fishing: p.fishing ?? EMPTY,
+    mates: p.mates ?? EMPTY,
     'measure-line': (p.measure && p.measure.length > 1
       ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p.measure } }] }
       : EMPTY) as FeatureCollection,
@@ -610,6 +615,34 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     layout: { visibility: mine, 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
     paint: { 'text-color': c.text, 'text-halo-color': c.surface, 'text-halo-width': 2 },
   });
+  // Compañeros del grupo: rastro, círculo de precisión (en metros: se escala con el zoom), punto con iniciales y «nombre · hace N min».
+  const isPoint: FilterSpecification = ['==', ['geometry-type'], 'Point'];
+  const mateColor: ExpressionSpecification = ['case', ['get', 'stale'], c.muted, ['get', 'color']];
+  map.addLayer({ id: 'mate-trails', type: 'line', source: 'mates', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 2.5, 'line-opacity': 0.6 } });
+  map.addLayer({
+    id: 'mate-accuracy',
+    type: 'circle',
+    source: 'mates',
+    filter: isPoint,
+    paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, ['get', 'acc0'], 22, ['*', ['get', 'acc0'], 4194304]], 'circle-color': mateColor, 'circle-opacity': 0.12, 'circle-pitch-alignment': 'map' },
+  });
+  map.addLayer({ id: 'mate-points', type: 'circle', source: 'mates', filter: isPoint, paint: { 'circle-radius': 11, 'circle-color': mateColor, 'circle-stroke-color': c.bg, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' } });
+  map.addLayer({
+    id: 'mate-names',
+    type: 'symbol',
+    source: 'mates',
+    filter: isPoint,
+    layout: { 'text-field': ['get', 'initials'], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true },
+    paint: { 'text-color': c.bg },
+  });
+  map.addLayer({
+    id: 'mate-labels',
+    type: 'symbol',
+    source: 'mates',
+    filter: isPoint,
+    layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.3], 'text-anchor': 'top' },
+    paint: { 'text-color': c.text, 'text-halo-color': c.surface, 'text-halo-width': 2 },
+  });
   // Herramientas: medición (línea punteada con puntos numerados) y dirección a un punto.
   map.addLayer({ id: 'measure-line', type: 'line', source: 'measure-line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': c.warn, 'line-width': 3, 'line-dasharray': [2, 1.5] } });
   map.addLayer({
@@ -808,6 +841,11 @@ export function MapView(props: Props) {
         if (hit?.properties) return latest.current.onCarPick(Number(hit.properties.i), { lat: e.lngLat.lat, lon: e.lngLat.lng });
       }
       if (latest.current.tool) return latest.current.onMapClick?.({ lat: e.lngLat.lat, lon: e.lngLat.lng });
+      if (latest.current.onMatePick && m.getLayer('mate-points')) {
+        const r = 16;
+        const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['mate-points'] })[0];
+        if (hit?.properties?.origin) return latest.current.onMatePick(String(hit.properties.origin));
+      }
       if (latest.current.onFishingPick) {
         // Un dedo tapa unos 44 px: se devuelven todos los tramos que hay debajo (donde se cruzan ríos, más de uno).
         const r = 22;
@@ -938,7 +976,7 @@ export function MapView(props: Props) {
     container.current?.setAttribute('data-gap-lines', String(props.gapLines?.length ?? 0));
     container.current?.setAttribute('data-tracks-shown', String(props.tracks.length));
     container.current?.setAttribute('data-fishing', String(props.fishing?.features.filter((f) => f.geometry.type !== 'Point' && !f.properties?.nameLine).length ?? 0));
-  }, [props.waypoints, props.routes, props.tracks, props.done, props.recorded, props.gapLines, props.here, props.zones, props.preview, props.outline, props.ecoregions, props.geology, props.measure, props.target, props.car, props.fishing, props.found]);
+  }, [props.waypoints, props.routes, props.tracks, props.done, props.recorded, props.gapLines, props.here, props.zones, props.preview, props.outline, props.ecoregions, props.geology, props.measure, props.target, props.car, props.fishing, props.found, props.mates]);
 
   useEffect(() => {
     const m = map.current;

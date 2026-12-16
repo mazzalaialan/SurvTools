@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CloudDownload, Download, Layers, Loader2, Locate, MapPin, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowLeft, CloudDownload, Download, Layers, Loader2, Locate, MapPin, Pencil, Trash2, Users, X } from 'lucide-react';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { formatDms } from '@/core/geo/geo';
 import { useGeolocation } from '@/core/geo/useGeolocation';
@@ -58,6 +58,8 @@ import { dutyLayer, dutyNow, dutyUnplaced, hasDuty, loadDuty, loadDutyToday, mer
 import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
 import { TrackTimeline } from '@/modules/tracks/TrackTimeline';
+import { matesGeo, useMates } from '@/modules/group/mates';
+import { MateCard } from '@/modules/group/MateCard';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
 const RADII = [2, 5, 10, 20, 50, 100, 200];
@@ -154,6 +156,19 @@ export function MapsPage() {
   const [osm24, setOsm24] = useState<Place[]>([]);
   const [dutyClock, setDutyClock] = useState(() => new Date());
   const [pickedPharmacy, setPickedPharmacy] = useState<{ props: DutyPointProps; lat: number; lon: number } | null>(null);
+  // Compañeros del modo grupo (etapa 3): su última posición, la ficha del tocado y encuadrarlos a todos (con uno mismo).
+  const { mates, now: matesNow } = useMates();
+  const matesFc = useMemo(() => matesGeo(mates, matesNow, t), [mates, matesNow, t]);
+  const [pickedMate, setPickedMate] = useState<string | null>(null);
+  const mate = mates.find((m) => m.origin === pickedMate);
+  const centerMates = () => {
+    const pts = [...mates, ...(fix ? [fix] : [])];
+    if (!pts.length) return;
+    const lats = pts.map((p) => p.lat);
+    const lons = pts.map((p) => p.lon);
+    setFlyTo({ ...boxView([Math.min(...lats), Math.min(...lons), Math.max(...lats), Math.max(...lons)]), key: Date.now() });
+  };
+  const mateCard = (testId: string) => mate && <MateCard mate={mate} now={matesNow} here={fix} onClose={() => setPickedMate(null)} onCenter={centerMates} testId={testId} />;
   // Lo elegido en el buscador (pendiente 20): marca en el mapa hasta que se busca otra cosa o se cierra.
   const [found, setFound] = useState<{ lat: number; lon: number; name: string } | null>(null);
   const [trailBusy, setTrailBusy] = useState(false);
@@ -835,6 +850,7 @@ export function MapsPage() {
             )}
             {pickedPopular && layers.popular && <div className="maps-area-overlay">{popularCard('fs-map-popular')}</div>}
             {pickedPharmacy && layers.pharmacies && <div className="maps-area-overlay">{pharmacyCard('fs-map-pharmacy')}</div>}
+            {mate && <div className="maps-area-overlay">{mateCard('fs-map-mate')}</div>}
             {crimeCell && layers.crime && <div className="maps-area-overlay">{crimeCard('fs-map-crime')}</div>}
             {((picked && (layers.ecoregions || layers.geology)) || (layers.slope && !slopeHidden)) && (
               <div className="maps-area-overlay" data-testid="fs-area-info">
@@ -887,6 +903,14 @@ export function MapsPage() {
             setPickedPopular(null);
             setPickedTrail(null);
             setPickedPharmacy({ props: f.properties, lat: f.geometry.coordinates[1]!, lon: f.geometry.coordinates[0]! });
+          }}
+          mates={matesFc}
+          onMatePick={(o) => {
+            setPickedCrime(null);
+            setPickedPopular(null);
+            setPickedTrail(null);
+            setPickedPharmacy(null);
+            setPickedMate(o);
           }}
           flyTo={flyTo}
           tilesVersion={tilesVersion}
@@ -963,6 +987,17 @@ export function MapsPage() {
       {crimeCard('map-crime')}
       {popularCard('map-popular')}
       {pharmacyCard('map-pharmacy')}
+      {mateCard('map-mate')}
+      {mates.length > 0 && !mate && (
+        <section className="card row-between" data-testid="map-mates">
+          <span>
+            <Users size={16} aria-hidden /> {t('group.mate.count', { count: mates.length })}
+          </span>
+          <button className="btn" type="button" onClick={centerMates} data-testid="map-mates-center">
+            {t('group.mate.center')}
+          </button>
+        </section>
+      )}
 
       {selectedWp && (
         <section className="card row-between" data-testid="map-waypoint">

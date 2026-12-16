@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { dayName, deriveKeys, newOrigin, newSecret, openPacket, sealPacket, type GroupKeys } from './cipher';
 import { FROM_INBOX, type Transport, type Unsubscribe } from './transport';
-import { DEFAULT_TTL, isUrgent, MsgType, type Body } from './wire';
+import { DEFAULT_TTL, isUrgent, MsgType, type Body, type Position } from './wire';
 
 /**
  * Modo grupo, etapa 1 (docs/investigaciones/celular-a-celular.md §5): el grupo activo, sus miembros y sus mensajes, y la sesión que los
@@ -56,14 +56,23 @@ export interface MessageRow {
   mine: boolean;
 }
 
+/** La última posición de cada compañero (etapa 3, el mapa), con un rastro corto. */
+export interface PositionRow extends Position {
+  origin: string;
+  /** Las últimas posiciones, de la más vieja a la más nueva, en [lon, lat]. */
+  trail: [number, number][];
+}
+
 export class GroupDb extends Dexie {
   group!: Table<GroupRow, string>;
   members!: Table<MemberRow, string>;
   messages!: Table<MessageRow, string>;
+  positions!: Table<PositionRow, string>;
 
   constructor(name = 'vikarg-group') {
     super(name);
     this.version(1).stores({ group: 'key', members: 'origin', messages: 'id, created, expires' });
+    this.version(2).stores({ positions: 'origin' });
   }
 }
 
@@ -74,14 +83,15 @@ const KEEP = 7 * DAY;
 const RESEND_WINDOW = 30 * 60;
 const RESEND_EVERY = 30;
 const MAX_NAME = 40;
+const TRAIL = 50;
 
 export const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
 async function saveGroup(db: GroupDb, name: string, myName: string, secret: Uint8Array<ArrayBuffer>): Promise<GroupRow> {
   const row: GroupRow = { key: 'active', name: name.trim().slice(0, MAX_NAME), myName: myName.trim().slice(0, MAX_NAME), secret, origin: newOrigin(), counter: 0 };
-  await db.transaction('rw', db.group, db.members, db.messages, async () => {
-    await Promise.all([db.group.clear(), db.members.clear(), db.messages.clear()]);
+  await db.transaction('rw', db.group, db.members, db.messages, db.positions, async () => {
+    await Promise.all([db.group.clear(), db.members.clear(), db.messages.clear(), db.positions.clear()]);
     await db.group.put(row);
   });
   return row;
@@ -93,10 +103,10 @@ export const createGroup = (db: GroupDb, name: string, myName: string) => saveGr
 /** Unirse con el secreto del QR o del código (reemplaza al grupo que hubiera). */
 export const joinGroup = saveGroup;
 
-/** Salir: se borran la clave, los miembros y los mensajes. */
+/** Salir: se borran la clave, los miembros, los mensajes y las posiciones. */
 export async function leaveGroup(db: GroupDb): Promise<void> {
-  await db.transaction('rw', db.group, db.members, db.messages, async () => {
-    await Promise.all([db.group.clear(), db.members.clear(), db.messages.clear()]);
+  await db.transaction('rw', db.group, db.members, db.messages, db.positions, async () => {
+    await Promise.all([db.group.clear(), db.members.clear(), db.messages.clear(), db.positions.clear()]);
   });
 }
 
@@ -142,6 +152,7 @@ export class GroupSession {
     if (!group) return;
     this.keys = await deriveKeys(group.secret);
     await this.db.messages.where('expires').below(this.now()).delete();
+    await this.db.positions.filter((p) => p.time < this.now() - KEEP).delete();
     if (!this.transport) return;
     const t = this.transport;
     this.offs.push(
@@ -220,7 +231,11 @@ export class GroupSession {
     const origin = hex(header.origin);
     if (origin === hex(group.origin) || (header.expires && header.expires < this.now())) return;
     const seenAt = this.now();
-    if (body.type === MsgType.hello) {
+    if (body.type === MsgType.position || body.type === MsgType.beacon) await this.savePosition(origin, body);
+    if (body.type === MsgType.beacon) {
+      // La posición periódica solo mueve el punto del mapa: no va a la lista ni cuenta como nuevo.
+      await this.db.members.update(origin, { seenAt });
+    } else if (body.type === MsgType.hello) {
       await this.db.members.put({ origin, name: body.name, seenAt });
       // Alguien se (re)conectó o reabrió la app: lo que mandamos mientras no estaba (un enlace trabado, la app cerrada) se le reenvía.
       void this.resendRecent();
@@ -245,5 +260,15 @@ export class GroupSession {
       return;
     }
     this.changed();
+  }
+
+  /** Guarda la posición si es más nueva que la que había (llegan repetidas y desordenadas al reenviarse). */
+  private async savePosition(origin: string, p: Position): Promise<void> {
+    const { lat, lon, alt, accuracy, time, battery } = p;
+    await this.db.transaction('rw', this.db.positions, async () => {
+      const old = await this.db.positions.get(origin);
+      if (old && old.time >= time) return;
+      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL) });
+    });
   }
 }

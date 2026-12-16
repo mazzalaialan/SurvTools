@@ -87,6 +87,31 @@ describe('sesión del grupo', () => {
     expect(await loadGroup(db)).toMatchObject({ unread: 1, unreadUrgent: true });
   });
 
+  it('la posición periódica mueve el punto del mapa sin ir a la lista; una vieja no pisa a la nueva', async () => {
+    const db = newDb();
+    const g = await createGroup(db, 'Cumbre', 'Alan');
+    const s = new GroupSession(db, null, () => 1_800_000_000);
+    await s.start();
+    const keys = await deriveKeys(g.secret);
+    const origin = Uint8Array.of(7, 7, 7, 7, 7, 7, 7, 7);
+    const beacon = (counter: number, time: number, lat: number) =>
+      sealPacket(keys, { type: MsgType.beacon, origin, counter, created: time, expires: 0, ttl: 3 }, { type: MsgType.beacon, lat, lon: -71, alt: 900, accuracy: 12, time, battery: 80 });
+    await s.receive(await beacon(1_799_999_000, 1_799_999_000, -41));
+    await s.receive(await beacon(1_799_999_600, 1_799_999_600, -41.001));
+    await s.receive(await beacon(1_799_999_300, 1_799_999_300, -42)); // llegó tarde: no pisa
+    const p = await db.positions.get('0707070707070707');
+    expect(p).toMatchObject({ lat: -41.001, lon: -71, alt: 900, battery: 80, time: 1_799_999_600, trail: [[-71, -41], [-71, -41.001]] });
+    expect(await db.messages.count()).toBe(0);
+    expect((await loadGroup(db))?.unread ?? 0).toBe(0);
+    // La posición de «Necesito ayuda» también mueve el punto, y además va a la lista.
+    const help = await sealPacket(keys, { type: MsgType.position, origin, counter: 5, created: 1_800_000_000, expires: 0, ttl: 3 }, { type: MsgType.position, lat: -40, lon: -70, alt: null, accuracy: 5, time: 1_800_000_000, battery: null });
+    await s.receive(help);
+    expect(await db.positions.get('0707070707070707')).toMatchObject({ lat: -40, lon: -70 });
+    expect(await db.messages.count()).toBe(1);
+    await leaveGroup(db);
+    expect(await db.positions.count()).toBe(0);
+  });
+
   it('lo que se perdió en un corte llega cuando el otro vuelve a saludar', async () => {
     let t = 1_800_000_000;
     const air = new FakeAir();

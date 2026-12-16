@@ -17,8 +17,11 @@ export const MAX_BODY = MAX_PACKET - HEADER_SIZE - CIPHER_OVERHEAD;
 export const MAX_NAME = 40;
 export const DEFAULT_TTL = 3;
 
-/** Tipos de mensaje. Reservados para la malla (etapa 4): 6 resumen, 7 pedido, 8 confirmación. */
-export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5 } as const;
+/**
+ * Tipos de mensaje. Reservados para la malla (etapa 4): 6 resumen, 7 pedido, 8 confirmación.
+ * position acompaña a «Necesito ayuda» y va a la lista; beacon es la posición periódica (etapa 3): solo actualiza el mapa de compañeros.
+ */
+export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, beacon: 9 } as const;
 export type MsgType = (typeof MsgType)[keyof typeof MsgType];
 
 /** Mensajes rápidos: un byte en vez del texto, para usarlos con una mano. */
@@ -58,7 +61,7 @@ export type Body =
   | { type: typeof MsgType.text; text: string }
   /** eventAt: hora del evento en segundos Unix (0 = sin hora); loud: suena aunque el teléfono esté en silencio. */
   | { type: typeof MsgType.alert; text: string; eventAt: number; loud: boolean }
-  | ({ type: typeof MsgType.position } & Position)
+  | ({ type: typeof MsgType.position | typeof MsgType.beacon } & Position)
   | { type: typeof MsgType.quick; code: QuickCode }
   | { type: typeof MsgType.hello; name: string };
 
@@ -136,7 +139,8 @@ export function encodeBody(b: Body): Uint8Array {
       out.set(text, ALERT_PREFIX);
       return out;
     }
-    case MsgType.position: {
+    case MsgType.position:
+    case MsgType.beacon: {
       const out = new Uint8Array(POSITION_SIZE);
       const v = new DataView(out.buffer);
       v.setInt32(0, Math.round(b.lat * 1e5));
@@ -165,7 +169,8 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
       case MsgType.alert:
         if (d.length <= ALERT_PREFIX || d.length > MAX_BODY || v.getUint8(4) > 1) return null;
         return { type, eventAt: v.getUint32(0), loud: v.getUint8(4) === 1, text: text(d.subarray(ALERT_PREFIX)) };
-      case MsgType.position: {
+      case MsgType.position:
+      case MsgType.beacon: {
         if (d.length !== POSITION_SIZE) return null;
         const lat = v.getInt32(0) / 1e5;
         const lon = v.getInt32(4) / 1e5;

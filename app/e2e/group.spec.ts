@@ -101,3 +101,44 @@ test('«Necesito ayuda» manda la ubicación y se abre en el mapa', async ({ pag
   await messages.first().getByTestId('group-message-map').click();
   await expect(page).toHaveURL(/orientation\/go\?lat=-41\.133500&lon=-71\.310300/);
 });
+
+test('compañeros en el mapa: el punto, «Ver a todos» y la ficha con «Ir hacia acá»', async ({ page }) => {
+  await enter(page);
+  await page.goto('/#/first-aid/group');
+  await page.getByLabel('Tu nombre en el grupo').fill('Vicky');
+  await page.getByLabel('Nombre del grupo (la salida)').fill('Cerro Otto');
+  await page.getByTestId('group-submit').click();
+  await expect(page.getByTestId('group-status')).toBeVisible();
+  // En el navegador no hay radio: la posición de un compañero se siembra directo en la base del grupo, como la guardaría la sesión.
+  await page.evaluate(async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const db = await new Promise<IDBDatabase>((ok, ko) => {
+      const r = indexedDB.open('vikarg-group');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    });
+    const tx = db.transaction(['members', 'positions'], 'readwrite');
+    tx.objectStore('members').put({ origin: '0707070707070707', name: 'Alan', seenAt: now });
+    tx.objectStore('positions').put({ origin: '0707070707070707', lat: -41.1335, lon: -71.3103, alt: 1400, accuracy: 15, time: now - 4 * 60, battery: 72, trail: [[-71.31, -41.13], [-71.3103, -41.1335]] });
+    await new Promise((ok) => (tx.oncomplete = ok));
+    db.close();
+  });
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-mates')).toContainText('1 compañero del grupo en el mapa');
+  await page.getByTestId('map-mates-center').click();
+  await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 41°08′\d+(\.\d+)?″ S 71°18′\d+(\.\d+)?″ O · zoom 16$/, { timeout: 15_000 });
+  // El compañero queda en el centro del mapa: tocarlo abre su ficha.
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await expect(async () => {
+    await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+    await expect(page.getByTestId('map-mate')).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  const card = page.getByTestId('map-mate');
+  await expect(card).toContainText('Alan');
+  await expect(card.getByTestId('map-mate-when')).toContainText('hace 4 min');
+  await expect(card).toContainText('1400 m de altura · batería 72 %');
+  await page.screenshot({ path: 'test-results/group-mates-map.png' });
+  await card.getByTestId('map-mate-go').click();
+  await expect(page).toHaveURL(/orientation\/go\?lat=-41\.133500&lon=-71\.310300&name=Alan/);
+});
