@@ -52,7 +52,7 @@ final class GroupLink {
     private static final long FALLBACK_REQUEST_MS = 120_000;
     /** En bajo consumo: si alguien del grupo se ve y no se conecta en este tiempo, o la conexión se corta estas veces, se pasa al modo común. */
     private static final long ESCALATE_UNCONNECTED_MS = 45_000;
-    private static final int ESCALATE_CUTS = 2;
+    private static final int ESCALATE_CUTS = 1;
     private static int cuts;
 
     interface Listener {

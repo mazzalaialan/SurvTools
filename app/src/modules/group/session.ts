@@ -70,6 +70,9 @@ export class GroupDb extends Dexie {
 const DAY = 86_400;
 /** Los mensajes se guardan una semana; el «hola» viaja con un día de vigencia. */
 const KEEP = 7 * DAY;
+/** Lo propio de este tiempo para atrás se reenvía cuando un compañero se (re)conecta; no más seguido que RESEND_EVERY. */
+const RESEND_WINDOW = 30 * 60;
+const RESEND_EVERY = 30;
 const MAX_NAME = 40;
 
 export const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
@@ -114,6 +117,7 @@ export class GroupSession {
   private listeners = new Set<() => void>();
   /** Para no pisar el contador si se mandan dos mensajes a la vez. */
   private queue: Promise<unknown> = Promise.resolve();
+  private resentAt = 0;
   /** Cada mensaje nuevo recibido (no los «hola»): para la notificación. */
   onIncoming?: (m: MessageRow) => void;
 
@@ -190,6 +194,22 @@ export class GroupSession {
     return this.transport ? this.transport.send(packet) : 0;
   }
 
+  /** Reenvía lo propio de los últimos 30 minutos con su mismo contador: quien ya lo tiene lo descarta por repetido. */
+  async resendRecent(): Promise<number> {
+    const now = this.now();
+    if (!this.transport || !this.keys || now - this.resentAt < RESEND_EVERY) return 0;
+    this.resentAt = now;
+    const group = await loadGroup(this.db);
+    if (!group) return 0;
+    const own = await this.db.messages.where('created').above(now - RESEND_WINDOW).filter((m) => m.mine && m.expires > now).sortBy('created');
+    for (const m of own) {
+      const counter = Number(m.id.split(':')[1]);
+      const packet = await sealPacket(this.keys, { type: m.body.type, origin: group.origin, counter, created: m.created, expires: m.expires, ttl: DEFAULT_TTL }, m.body);
+      await this.transport.send(packet);
+    }
+    return own.length;
+  }
+
   /** Un paquete recibido: se descarta si es de otro grupo, está roto, vencido, repetido o es el eco de uno propio. */
   async receive(packet: Uint8Array): Promise<void> {
     if (!this.keys) return;
@@ -202,6 +222,8 @@ export class GroupSession {
     const seenAt = this.now();
     if (body.type === MsgType.hello) {
       await this.db.members.put({ origin, name: body.name, seenAt });
+      // Alguien se (re)conectó o reabrió la app: lo que mandamos mientras no estaba (un enlace trabado, la app cerrada) se le reenvía.
+      void this.resendRecent();
     } else {
       const id = `${origin}:${header.counter}`;
       if (await this.db.messages.get(id)) return;

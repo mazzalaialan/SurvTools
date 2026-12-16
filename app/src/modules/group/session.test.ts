@@ -72,6 +72,31 @@ describe('sesión del grupo', () => {
     expect(await loadGroup(dbB)).toMatchObject({ unread: 2, unreadUrgent: true });
   });
 
+  it('lo que se perdió en un corte llega cuando el otro vuelve a saludar', async () => {
+    let t = 1_800_000_000;
+    const air = new FakeAir();
+    const [dbA, dbB] = [newDb(), newDb()];
+    const g = await createGroup(dbA, 'Cumbre', 'Vicky');
+    await joinGroup(dbB, 'Cumbre', 'Alan', g.secret.slice());
+    const [ta, tb] = [air.transport(), air.transport()];
+    const a = new GroupSession(dbA, ta, () => t);
+    const b = new GroupSession(dbB, tb, () => t);
+    await a.start();
+    await b.start();
+    await until(async () => (await dbA.members.count()) === 1 && (await dbB.members.count()) === 1);
+
+    air.cut(ta, tb);
+    await air.flush();
+    await a.send({ type: MsgType.quick, code: QuickCode.needHelp });
+    await air.flush();
+    expect(await dbB.messages.count()).toBe(0);
+
+    t += 60;
+    air.join(ta, tb);
+    await until(async () => (await dbB.messages.count()) === 1);
+    expect((await dbB.messages.toArray())[0]?.body).toEqual({ type: MsgType.quick, code: QuickCode.needHelp });
+  });
+
   it('un mensaje repetido, uno de otro grupo o el eco propio no se guardan', async () => {
     const { a, b, dbA, dbB } = await pair();
     const seal = async (db: GroupDb, counter: number) => {

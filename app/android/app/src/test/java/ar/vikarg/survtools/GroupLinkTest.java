@@ -31,7 +31,8 @@ public class GroupLinkTest {
     @Test
     public void escalaAlModoComunSiElBajoConsumoNoAlcanza() {
         assertFalse(GroupLink.shouldEscalate(true, 0, 100_000, 0)); // nadie a la vista
-        assertFalse(GroupLink.shouldEscalate(true, 1, 100_000, 70_000)); // se ve hace 30 s y un corte
+        assertFalse(GroupLink.shouldEscalate(true, 0, 100_000, 70_000)); // se ve hace 30 s, sin cortes
+        assertTrue(GroupLink.shouldEscalate(true, 1, 100_000, 0)); // un corte (un enlace trabado perdió un pedido de ayuda)
         assertTrue(GroupLink.shouldEscalate(true, 0, 100_000, 50_000)); // se ve hace 50 s sin conectar
         assertTrue(GroupLink.shouldEscalate(true, 2, 100_000, 0)); // dos cortes
         assertFalse(GroupLink.shouldEscalate(false, 5, 100_000, 1)); // ya está en el común
