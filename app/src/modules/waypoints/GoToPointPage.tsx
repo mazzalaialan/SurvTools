@@ -24,5 +24,8 @@ export function GoToPointPage() {
       </p>
     );
   }
-  return <GoTo target={target} backTo="/first-aid/contacts/nearby" initialView={view} />;
+  // ?back=/ruta: a dónde vuelve (por ejemplo la pantalla Grupo); solo rutas de la app.
+  const back = params.get('back');
+  const backTo = back?.startsWith('/') && !back.startsWith('//') ? back : '/first-aid/contacts/nearby';
+  return <GoTo target={target} backTo={backTo} initialView={view} />;
 }

@@ -84,3 +84,19 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await page.getByTestId('group-invite').click();
   await expect(page.getByTestId('group-code')).toHaveText(code);
 });
+
+test('«Necesito ayuda» manda la ubicación y se abre en el mapa', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -41.1335, longitude: -71.3103, accuracy: 12 });
+  await enter(page);
+  await page.goto('/#/first-aid/group');
+  await page.getByLabel('Tu nombre en el grupo').fill('Vicky');
+  await page.getByLabel('Nombre del grupo (la salida)').fill('Cerro Otto');
+  await page.getByTestId('group-submit').click();
+  await page.getByTestId('group-quick-needHelp').click();
+  const messages = page.getByTestId('group-message');
+  await expect(messages).toHaveCount(2);
+  await expect(messages.first()).toContainText('Ubicación (±12 m)');
+  await messages.first().getByTestId('group-message-map').click();
+  await expect(page).toHaveURL(/orientation\/go\?lat=-41\.133500&lon=-71\.310300/);
+});

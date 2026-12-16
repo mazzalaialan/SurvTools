@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pause, Play, ScanLine, Send, UserPlus } from 'lucide-react';
+import { MapPin, Pause, Play, ScanLine, Send, UserPlus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { currentPosition } from '@/core/geo/useGeolocation';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
 import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
@@ -161,9 +163,28 @@ function ActiveGroup({ view }: { view: View }) {
   const author = (m: MessageRow) => (m.origin === mine ? t('group.me') : (labels.get(m.origin) ?? t('group.someone')));
   const time = (s: number) => new Date(s * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   const bodyText = (b: Body) =>
-    b.type === MsgType.text || b.type === MsgType.alert ? b.text : b.type === MsgType.quick ? t(`group.quick.${QUICK_KEY[b.code]}`) : '';
+    b.type === MsgType.text || b.type === MsgType.alert
+      ? b.text
+      : b.type === MsgType.quick
+        ? t(`group.quick.${QUICK_KEY[b.code]}`)
+        : b.type === MsgType.position
+          ? t('group.position', { accuracy: Math.round(b.accuracy) })
+          : '';
 
   const send = (b: Body) => void session?.send(b);
+  /** «Necesito ayuda» sale enseguida y atrás la posición, cuando el GPS la dé (sin GPS sale igual el pedido). */
+  async function quick(code: QuickCode) {
+    send({ type: MsgType.quick, code });
+    if (code !== QuickCode.needHelp) return;
+    const f = await currentPosition().catch(() => null);
+    if (f) send({ type: MsgType.position, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null });
+  }
+  /** La última posición que mandó ese teléfono (los mensajes van del más nuevo al más viejo). */
+  const lastPosition = (origin: string) => messages.find((p) => p.origin === origin && p.body.type === MsgType.position);
+  const mapLink = (m: MessageRow) =>
+    m.body.type === MsgType.position
+      ? `/orientation/go?lat=${m.body.lat.toFixed(6)}&lon=${m.body.lon.toFixed(6)}&name=${encodeURIComponent(author(m))}&view=map&back=/first-aid/group`
+      : '';
   function sendText() {
     if (!text.trim()) return;
     send(alert ? { type: MsgType.alert, text: text.trim(), eventAt: 0, loud: false } : { type: MsgType.text, text: text.trim() });
@@ -221,6 +242,16 @@ function ActiveGroup({ view }: { view: View }) {
             {author(m)} · {time(m.created)}
           </strong>
           <span>{bodyText(m.body)}</span>
+          {(() => {
+            const p = lastPosition(m.origin);
+            return (
+              p && (
+                <Link className="btn" to={mapLink(p)} data-testid="group-urgent-map">
+                  <MapPin size={18} aria-hidden /> {t('group.openMap')}
+                </Link>
+              )
+            );
+          })()}
         </section>
       ))}
 
@@ -232,7 +263,7 @@ function ActiveGroup({ view }: { view: View }) {
             className={code === QuickCode.needHelp ? 'btn btn-danger-outline' : 'btn'}
             style={{ flex: '1 1 45%', minHeight: 56 }}
             disabled={paused}
-            onClick={() => send({ type: MsgType.quick, code })}
+            onClick={() => void quick(code)}
             data-testid={`group-quick-${QUICK_KEY[code]}`}
           >
             {t(`group.quick.${QUICK_KEY[code]}`)}
@@ -263,6 +294,11 @@ function ActiveGroup({ view }: { view: View }) {
               {m.body.type === MsgType.alert ? ` · ${t('group.alert')}` : ''}
             </span>
             <div>{bodyText(m.body)}</div>
+            {m.body.type === MsgType.position && (
+              <Link to={mapLink(m)} data-testid="group-message-map">
+                {t('group.openMap')}
+              </Link>
+            )}
           </li>
         ))}
         {!messages.length && <li className="hint">{t('group.empty')}</li>}
