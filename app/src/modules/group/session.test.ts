@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createGroup, GroupDb, GroupSession, joinGroup, leaveGroup, loadGroup } from './session';
+import { createGroup, GroupDb, GroupSession, joinGroup, leaveGroup, loadGroup, memberLabels } from './session';
 import { deriveKeys, sealPacket } from './cipher';
 import { FakeAir } from './transport';
 import { MsgType, QuickCode } from './wire';
@@ -35,6 +35,14 @@ async function pair(now = () => 1_800_000_000) {
   await b.start();
   return { air, a, b, dbA, dbB };
 }
+
+describe('nombres de los miembros', () => {
+  it('a los nombres repetidos les suma el comienzo del identificador', () => {
+    const m = (origin: string, name: string) => ({ origin, name, seenAt: 0 });
+    const labels = memberLabels([m('a3f01234', 'Juan'), m('7f001234', 'Juan'), m('11112222', 'Ana')]);
+    expect([...labels.values()]).toEqual(['Juan (A3F0)', 'Juan (7F00)', 'Ana']);
+  });
+});
 
 describe('sesión del grupo', () => {
   it('se encuentran, se presentan con «hola» y se leen los mensajes', async () => {

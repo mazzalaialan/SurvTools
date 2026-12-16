@@ -9,7 +9,7 @@ import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
 import { currentSession, exitGroup, groupDb, resumeGroup, setGroupPaused, startGroup, useGroupVersion } from './active';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
-import { createGroup, hex, joinGroup, loadGroup, type GroupRow, type MemberRow, type MessageRow } from './session';
+import { createGroup, hex, joinGroup, loadGroup, memberLabels, type GroupRow, type MemberRow, type MessageRow } from './session';
 import { isUrgent, MsgType, QuickCode, type Body } from './wire';
 
 /**
@@ -157,7 +157,8 @@ function ActiveGroup({ view }: { view: View }) {
   const peers = session?.peers.length ?? 0;
   const urgent = messages.filter((m) => !m.mine && isUrgent(m.body));
 
-  const author = (m: MessageRow) => (m.origin === mine ? t('group.me') : (members.get(m.origin)?.name ?? t('group.someone')));
+  const labels = memberLabels(members.values());
+  const author = (m: MessageRow) => (m.origin === mine ? t('group.me') : (labels.get(m.origin) ?? t('group.someone')));
   const time = (s: number) => new Date(s * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   const bodyText = (b: Body) =>
     b.type === MsgType.text || b.type === MsgType.alert ? b.text : b.type === MsgType.quick ? t(`group.quick.${QUICK_KEY[b.code]}`) : '';
@@ -191,7 +192,7 @@ function ActiveGroup({ view }: { view: View }) {
         </p>
         {members.size > 0 && (
           <p className="hint" style={{ margin: 0 }}>
-            {t('group.members', { names: [...members.values()].map((m) => m.name).join(', ') })}
+            {t('group.members', { names: [...labels.values()].join(', ') })}
           </p>
         )}
         <button

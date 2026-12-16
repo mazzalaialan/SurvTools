@@ -32,6 +32,14 @@ export interface MemberRow {
   seenAt: number;
 }
 
+/** Nombre para mostrar de cada miembro: si dos usan el mismo, se les suma el comienzo de su identificador («Juan (A3F0)»), siempre el mismo. */
+export function memberLabels(members: Iterable<MemberRow>): Map<string, string> {
+  const list = [...members];
+  const count = new Map<string, number>();
+  for (const m of list) count.set(m.name, (count.get(m.name) ?? 0) + 1);
+  return new Map(list.map((m) => [m.origin, count.get(m.name)! > 1 ? `${m.name} (${m.origin.slice(0, 4).toUpperCase()})` : m.name]));
+}
+
 export interface MessageRow {
   /** `<origen>:<contador>`: el mismo mensaje dos veces se guarda una. */
   id: string;
