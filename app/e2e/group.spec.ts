@@ -31,7 +31,8 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   // Mensaje rápido, texto y aviso: lo propio se guarda aunque no haya nadie cerca.
   await page.getByTestId('group-quick-ok').click();
   await page.getByTestId('group-text').fill('Salimos a las 9');
-  await page.getByTestId('group-alert').check();
+  await page.getByTestId('group-alert').click();
+  await expect(page.getByTestId('group-alert')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('group-send').click();
   const messages = page.getByTestId('group-message');
   await expect(messages).toHaveCount(2);

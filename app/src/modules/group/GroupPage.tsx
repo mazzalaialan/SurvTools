@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Pause, Play, ScanLine, Send, UserPlus } from 'lucide-react';
+import { Check, MapPin, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { currentPosition } from '@/core/geo/useGeolocation';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
@@ -198,6 +198,10 @@ function ActiveGroup({ view }: { view: View }) {
   const paused = !!group.paused;
   const status = paused ? t('group.paused') : !groupLink ? t('group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
+  // El último pedido urgente de otro que no se marcó «Visto» (los mensajes van del más nuevo al más viejo); el resto queda en la lista.
+  const pending = urgent.find((m) => m.created > (group.urgentSeenAt ?? 0));
+  const pendingPosition = pending && lastPosition(pending.origin);
+  const [help, ...others] = [QuickCode.needHelp, ...QUICK.filter((c) => c !== QuickCode.needHelp)];
   return (
     <div className="stack" data-testid="group-page">
       <h1 className="page-title">{group.name}</h1>
@@ -210,14 +214,14 @@ function ActiveGroup({ view }: { view: View }) {
             {t('group.members', { names: [...labels.values()].join(', ') })}
           </p>
         )}
-        <button
-          type="button"
-          className={paused ? 'btn btn-primary' : 'btn'}
-          onClick={() => void setGroupPaused(!paused)}
-          data-testid="group-pause"
-        >
-          {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />} {paused ? t('group.resume') : t('group.pause')}
-        </button>
+        <div className="row">
+          <button type="button" className={paused ? 'btn btn-primary' : 'btn'} style={{ flex: 1 }} onClick={() => void setGroupPaused(!paused)} data-testid="group-pause">
+            {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />} {paused ? t('group.resume') : t('group.pause')}
+          </button>
+          <button type="button" className="btn" style={{ flex: 1 }} onClick={() => setInviting(!inviting)} aria-expanded={inviting} data-testid="group-invite">
+            <UserPlus size={18} aria-hidden /> {t('group.invite')}
+          </button>
+        </div>
         {!paused && (
           <p className="hint" style={{ margin: 0 }}>
             {t('group.pauseHint')}
@@ -229,78 +233,6 @@ function ActiveGroup({ view }: { view: View }) {
           </button>
         )}
       </section>
-
-      {urgent.map((m) => (
-        <section key={m.id} className="card stack" role="alert" data-testid="group-urgent" style={{ borderColor: 'var(--danger, #c62828)' }}>
-          <strong>
-            {author(m)} · {time(m.created)}
-          </strong>
-          <span>{bodyText(m.body)}</span>
-          {(() => {
-            const p = lastPosition(m.origin);
-            return (
-              p && (
-                <Link className="btn" to={mapLink(p)} data-testid="group-urgent-map">
-                  <MapPin size={18} aria-hidden /> {t('group.openMap')}
-                </Link>
-              )
-            );
-          })()}
-        </section>
-      ))}
-
-      <div className="row wrap" role="group" aria-label={t('group.quickLabel')}>
-        {QUICK.map((code) => (
-          <button
-            key={code}
-            type="button"
-            className={code === QuickCode.needHelp ? 'btn btn-danger-outline' : 'btn'}
-            style={{ flex: '1 1 45%', minHeight: 56 }}
-            disabled={paused}
-            onClick={() => void quick(code)}
-            data-testid={`group-quick-${QUICK_KEY[code]}`}
-          >
-            {t(`group.quick.${QUICK_KEY[code]}`)}
-          </button>
-        ))}
-      </div>
-
-      <section className="card stack">
-        <div className="field">
-          <label htmlFor="group-text">{t('group.message')}</label>
-          <textarea id="group-text" rows={2} value={text} maxLength={140} onChange={(e) => setText(e.target.value)} data-testid="group-text" />
-        </div>
-        <div className="row-between">
-          <label className="row">
-            <input type="checkbox" checked={alert} onChange={(e) => setAlert(e.target.checked)} data-testid="group-alert" /> {t('group.asAlert')}
-          </label>
-          <button type="button" className="btn btn-primary" disabled={paused || !text.trim()} onClick={sendText} data-testid="group-send">
-            <Send size={18} aria-hidden /> {t('group.send')}
-          </button>
-        </div>
-      </section>
-
-      <ul className="list" data-testid="group-messages">
-        {messages.map((m) => (
-          <li key={m.id} data-testid="group-message">
-            <span className="hint">
-              {author(m)} · {time(m.created)}
-              {m.body.type === MsgType.alert ? ` · ${t('group.alert')}` : ''}
-            </span>
-            <div>{bodyText(m.body)}</div>
-            {m.body.type === MsgType.position && (
-              <Link to={mapLink(m)} data-testid="group-message-map">
-                {t('group.openMap')}
-              </Link>
-            )}
-          </li>
-        ))}
-        {!messages.length && <li className="hint">{t('group.empty')}</li>}
-      </ul>
-
-      <button type="button" className="btn btn-block" onClick={() => setInviting(!inviting)} aria-expanded={inviting} data-testid="group-invite">
-        <UserPlus size={18} aria-hidden /> {t('group.invite')}
-      </button>
       {inviting && (
         <section className="card stack" data-testid="group-invite-card">
           <p className="hint" style={{ margin: 0 }}>
@@ -313,6 +245,72 @@ function ActiveGroup({ view }: { view: View }) {
           <CopyButton text={code} label={t('group.copyCode')} />
         </section>
       )}
+
+      {pending && (
+        <section className="card stack group-urgent" role="status" aria-live="polite" data-testid="group-urgent">
+          <strong>
+            {author(pending)} · {time(pending.created)}
+          </strong>
+          <span>{bodyText(pending.body)}</span>
+          <div className="row">
+            {pendingPosition && (
+              <Link className="btn" style={{ flex: 1 }} to={mapLink(pendingPosition)} data-testid="group-urgent-map">
+                <MapPin size={18} aria-hidden /> {t('group.openMap')}
+              </Link>
+            )}
+            <button type="button" className="btn" style={{ flex: 1 }} onClick={() => void groupDb.group.update('active', { urgentSeenAt: pending.created })} data-testid="group-urgent-seen">
+              <Check size={18} aria-hidden /> {t('group.seen')}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <div className="stack" role="group" aria-label={t('group.quickLabel')}>
+        <button type="button" className="btn btn-danger btn-block" style={{ minHeight: 56 }} disabled={paused} onClick={() => void quick(help)} data-testid={`group-quick-${QUICK_KEY[help]}`}>
+          <Siren size={20} aria-hidden /> {t(`group.quick.${QUICK_KEY[help]}`)}
+        </button>
+        <div className="row">
+          {others.map((c) => (
+            <button key={c} type="button" className="btn" style={{ flex: 1, minHeight: 56 }} disabled={paused} onClick={() => void quick(c)} data-testid={`group-quick-${QUICK_KEY[c]}`}>
+              {t(`group.quick.${QUICK_KEY[c]}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <ul className="group-msgs" data-testid="group-messages">
+        {messages.map((m) => (
+          <li key={m.id} className={`group-msg${m.mine ? ' mine' : ''}${m.body.type === MsgType.alert ? ' is-alert' : ''}`} data-testid="group-message">
+            <span className="group-msg-meta">
+              {m.mine ? time(m.created) : `${author(m)} · ${time(m.created)}`}
+              {m.body.type === MsgType.alert && <strong className="group-alert-tag"> · {t('group.alert')}</strong>}
+            </span>
+            <div>{bodyText(m.body)}</div>
+            {m.body.type === MsgType.position && (
+              <Link className="btn" to={mapLink(m)} data-testid="group-message-map">
+                <MapPin size={18} aria-hidden /> {t('group.openMap')}
+              </Link>
+            )}
+          </li>
+        ))}
+        {!messages.length && <li className="hint">{t('group.empty')}</li>}
+      </ul>
+
+      <section className="card stack">
+        <div className="field">
+          <label htmlFor="group-text">{t('group.message')}</label>
+          <textarea id="group-text" rows={2} value={text} maxLength={140} onChange={(e) => setText(e.target.value)} data-testid="group-text" />
+        </div>
+        <div className="row">
+          <button type="button" className="btn group-alert-toggle" aria-pressed={alert} onClick={() => setAlert(!alert)} data-testid="group-alert">
+            <TriangleAlert size={18} aria-hidden /> {t('group.asAlert')}
+          </button>
+          <button type="button" className="btn btn-primary" style={{ flex: 1 }} disabled={paused || !text.trim()} onClick={sendText} data-testid="group-send">
+            <Send size={18} aria-hidden /> {t('group.send')}
+          </button>
+        </div>
+      </section>
+
       <button type="button" className="btn btn-danger-outline btn-block" onClick={() => void leave()} data-testid="group-leave">
         {t('group.leave')}
       </button>

@@ -25,6 +25,8 @@ export interface GroupRow {
   paused?: boolean;
   /** Mensajes recibidos sin leer (se pone en 0 al abrir la pantalla Grupo). */
   unread?: number;
+  /** Hasta qué mensaje urgente (su `created`) ya se marcó «Visto». */
+  urgentSeenAt?: number;
 }
 
 export interface MemberRow {

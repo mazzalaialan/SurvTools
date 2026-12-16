@@ -4100,6 +4100,58 @@ a.module-card:active {
   font-weight: 700;
 }
 
+/* Mensajes del grupo: burbujas, las propias a la derecha; la lista no empuja la caja de texto fuera de la pantalla. */
+.group-msgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.group-msg {
+  display: grid;
+  gap: 4px;
+  max-width: 85%;
+  margin-right: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 10px);
+}
+
+.group-msg.mine {
+  margin-right: 0;
+  margin-left: auto;
+  background: var(--surface-2);
+}
+
+.group-msg.is-alert {
+  border-left: 4px solid var(--warn);
+}
+
+.group-msg-meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.group-alert-tag {
+  color: var(--warn);
+  text-transform: uppercase;
+}
+
+.group-urgent {
+  border-color: var(--danger);
+}
+
+.group-alert-toggle[aria-pressed='true'] {
+  border-color: var(--warn);
+  color: var(--warn);
+  font-weight: 700;
+}
+
 [data-saver] .group-dot {
   animation: none;
 }
