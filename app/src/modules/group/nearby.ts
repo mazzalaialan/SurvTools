@@ -42,7 +42,7 @@ export class NearbyTransport implements Transport {
   private peerCbs = new Set<(peers: string[]) => void>();
   private handles: Promise<PluginListenerHandle>[] = [];
 
-  /** lowPower: solo Bluetooth de bajo consumo (sin la «Solicitud de vinculación Bluetooth» del clásico). */
+  /** lowPower: arrancar en Bluetooth de bajo consumo; el plugin escala solo al modo común si no alcanza (GroupLink.shouldEscalate). */
   constructor(
     private plugin: GroupLinkPlugin,
     private lowPower = true,

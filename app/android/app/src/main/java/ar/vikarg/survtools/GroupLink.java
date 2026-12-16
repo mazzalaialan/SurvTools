@@ -36,8 +36,10 @@ import java.util.Set;
  * Cada teléfono se anuncia como «<nombre del día>-<sufijo al azar>» y se conecta solo con quien anuncie un nombre del día aceptado
  * (hoy, ayer y mañana, por los relojes corridos). El sufijo desempata quién pide la conexión, porque todos los del grupo comparten el nombre.
  *
- * lowPower (por defecto): solo Bluetooth de bajo consumo. En la etapa 0 el Bluetooth clásico hizo aparecer en los dos teléfonos la
- * «Solicitud de vinculación Bluetooth» de Android; los mensajes del grupo son chicos y no necesitan más velocidad.
+ * Arranca en lowPower (solo Bluetooth de bajo consumo, lo que menos gasta) y, si no alcanza, escala solo al modo común (Bluetooth clásico
+ * y, si comparten un Wi-Fi, esa red): en la prueba del 2026-12-16 el bajo consumo tardó 16 s en conectar, se cortó a los 3,5 min y a veces
+ * uno veía al otro y el otro no; el común aguantó sin cortes y no apareció la «Solicitud de vinculación Bluetooth». Nearby no deja elegir
+ * los medios uno por uno: son esos dos escalones. Vuelve a bajo consumo en el próximo start.
  *
  * Vive en el proceso (estático), como NearbyProbe: lo maneja GroupLinkService, que lo vuelve a levantar si Android mata la app.
  */
@@ -48,6 +50,10 @@ final class GroupLink {
     private static final long TICK_MS = 10_000;
     /** Si el que tenía que pedir la conexión no la pidió en este tiempo, la pide el otro. */
     private static final long FALLBACK_REQUEST_MS = 120_000;
+    /** En bajo consumo: si alguien del grupo se ve y no se conecta en este tiempo, o la conexión se corta estas veces, se pasa al modo común. */
+    private static final long ESCALATE_UNCONNECTED_MS = 45_000;
+    private static final int ESCALATE_CUTS = 2;
+    private static int cuts;
 
     interface Listener {
         void onMessage(String endpointId, byte[] packet);
@@ -112,6 +118,11 @@ final class GroupLink {
         return shouldRequest(mine, theirs) || (now - foundAt >= FALLBACK_REQUEST_MS && now - triedAt >= FALLBACK_REQUEST_MS);
     }
 
+    /** oldestUnconnected: desde cuándo se ve sin conectar el compañero que espera hace más (0 si no hay ninguno). */
+    static boolean shouldEscalate(boolean lowPower, int cuts, long now, long oldestUnconnected) {
+        return lowPower && (cuts >= ESCALATE_CUTS || (oldestUnconnected > 0 && now - oldestUnconnected >= ESCALATE_UNCONNECTED_MS));
+    }
+
     static void start(Context context, Config c) {
         synchronized (LOCK) {
             if (running) return;
@@ -120,13 +131,33 @@ final class GroupLink {
             handler = new Handler(Looper.getMainLooper());
             running = true;
             peers.clear();
+            cuts = 0;
         }
-        AdvertisingOptions adv = new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).setLowPower(c.lowPower)
-                .setConnectionType(ConnectionType.NON_DISRUPTIVE).build();
-        client.startAdvertising(c.name, SERVICE_ID, LIFECYCLE, adv)
-                .addOnFailureListener(e -> Log.w(TAG, "anunciar: " + e.getMessage()));
+        advertise();
         startDiscovery();
         handler.postDelayed(TICK, TICK_MS);
+    }
+
+    private static void advertise() {
+        AdvertisingOptions adv = new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_CLUSTER).setLowPower(config.lowPower)
+                .setConnectionType(ConnectionType.NON_DISRUPTIVE).build();
+        client.startAdvertising(config.name, SERVICE_ID, LIFECYCLE, adv)
+                .addOnFailureListener(e -> Log.w(TAG, "anunciar: " + e.getMessage()));
+    }
+
+    /** De bajo consumo al modo común: se corta todo y se vuelve a anunciar y buscar con las opciones nuevas. */
+    private static void escalate() {
+        Log.i(TAG, "modo común: el bajo consumo no alcanzó (cortes: " + cuts + ")");
+        config.lowPower = false;
+        synchronized (LOCK) {
+            peers.clear();
+        }
+        client.stopAdvertising();
+        client.stopDiscovery();
+        client.stopAllEndpoints();
+        advertise();
+        startDiscovery();
+        peersChanged();
     }
 
     static void stop() {
@@ -180,6 +211,16 @@ final class GroupLink {
             ArrayList<Map.Entry<String, Peer>> list;
             synchronized (LOCK) {
                 list = new ArrayList<>(peers.entrySet());
+            }
+            long oldest = 0;
+            for (Map.Entry<String, Peer> e : list) {
+                Peer p = e.getValue();
+                if (!p.connected && (oldest == 0 || p.foundAt < oldest)) oldest = p.foundAt;
+            }
+            if (shouldEscalate(config.lowPower, cuts, now, oldest)) {
+                escalate();
+                handler.postDelayed(this, TICK_MS);
+                return;
             }
             for (Map.Entry<String, Peer> e : list) {
                 Peer p = e.getValue();
@@ -269,6 +310,7 @@ final class GroupLink {
             // Se queda en la lista para reintentar: Nearby no vuelve a avisar onEndpointFound mientras lo siga viendo, y si se lo borraba
             // no se reconectaban nunca (2026-12-16, corte del enlace BLE). Si ya no está, el pedido falla con ENDPOINT_UNKNOWN y ahí se borra.
             synchronized (LOCK) {
+                cuts++;
                 Peer p = peers.get(endpointId);
                 if (p != null) {
                     p.connected = false;
