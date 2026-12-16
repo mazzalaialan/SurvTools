@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import androidx.annotation.NonNull;
+import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.nearby.Nearby;
 import com.google.android.gms.nearby.connection.AdvertisingOptions;
 import com.google.android.gms.nearby.connection.ConnectionInfo;
@@ -46,7 +47,7 @@ final class GroupLink {
     private static final String TAG = "GroupLink";
     private static final long TICK_MS = 10_000;
     /** Si el que tenía que pedir la conexión no la pidió en este tiempo, la pide el otro. */
-    private static final long FALLBACK_REQUEST_MS = 30_000;
+    private static final long FALLBACK_REQUEST_MS = 120_000;
 
     interface Listener {
         void onMessage(String endpointId, byte[] packet);
@@ -63,6 +64,7 @@ final class GroupLink {
     private static final class Peer {
         String name = "";
         long foundAt;
+        long triedAt;
         boolean pending;
         boolean connected;
     }
@@ -100,6 +102,14 @@ final class GroupLink {
     /** Para que no pidan los dos a la vez: pide el de nombre menor. */
     static boolean shouldRequest(String mine, String theirs) {
         return mine.compareTo(theirs) < 0;
+    }
+
+    /**
+     * El de nombre menor reintenta en cada vuelta; el otro pide solo de respaldo (por si el menor no lo ve), cada 2 minutos.
+     * Si reintentan los dos a la vez se cruzan los pedidos y Nearby corta los dos (pasó con solo BLE, el 2026-12-16).
+     */
+    static boolean mayRequest(String mine, String theirs, long now, long foundAt, long triedAt) {
+        return shouldRequest(mine, theirs) || (now - foundAt >= FALLBACK_REQUEST_MS && now - triedAt >= FALLBACK_REQUEST_MS);
     }
 
     static void start(Context context, Config c) {
@@ -160,7 +170,7 @@ final class GroupLink {
         return out;
     }
 
-    /** Cada 10 s: vuelve a buscar (por si Nearby la cortó) y pide la conexión que el otro no pidió. */
+    /** Cada 10 s: vuelve a buscar (por si Nearby la cortó) y reintenta las conexiones (ver mayRequest). */
     private static final Runnable TICK = new Runnable() {
         @Override
         public void run() {
@@ -173,7 +183,7 @@ final class GroupLink {
             }
             for (Map.Entry<String, Peer> e : list) {
                 Peer p = e.getValue();
-                if (!p.connected && !p.pending && now - p.foundAt >= FALLBACK_REQUEST_MS) request(e.getKey(), p);
+                if (!p.connected && !p.pending && mayRequest(config.name, p.name, now, p.foundAt, p.triedAt)) request(e.getKey(), p);
             }
             handler.postDelayed(this, TICK_MS);
         }
@@ -181,10 +191,17 @@ final class GroupLink {
 
     private static void request(String endpointId, Peer p) {
         p.pending = true;
+        p.triedAt = System.currentTimeMillis();
         ConnectionOptions o = new ConnectionOptions.Builder().setLowPower(config.lowPower).setConnectionType(ConnectionType.NON_DISRUPTIVE).build();
         client.requestConnection(config.name, endpointId, LIFECYCLE, o).addOnFailureListener(e -> {
             p.pending = false;
             Log.w(TAG, "conectar: " + e.getMessage());
+            // Nearby ya no conoce ese identificador (lo perdió de vista): se olvida hasta que lo vuelva a encontrar.
+            if (e instanceof ApiException && ((ApiException) e).getStatusCode() == ConnectionsStatusCodes.STATUS_ENDPOINT_UNKNOWN) {
+                synchronized (LOCK) {
+                    peers.remove(endpointId);
+                }
+            }
         });
     }
 

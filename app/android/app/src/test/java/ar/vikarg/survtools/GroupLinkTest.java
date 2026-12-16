@@ -27,4 +27,13 @@ public class GroupLinkTest {
         assertTrue(GroupLink.shouldRequest("HOY-aaaa", "HOY-bbbb"));
         assertFalse(GroupLink.shouldRequest("HOY-bbbb", "HOY-aaaa"));
     }
+
+    @Test
+    public void soloElMenorReintentaEnCadaVuelta() {
+        // El menor pide siempre; el mayor recién a los 2 minutos de verlo y de su último intento.
+        assertTrue(GroupLink.mayRequest("HOY-aaaa", "HOY-bbbb", 10_000, 0, 5_000));
+        assertFalse(GroupLink.mayRequest("HOY-bbbb", "HOY-aaaa", 40_000, 0, 0));
+        assertTrue(GroupLink.mayRequest("HOY-bbbb", "HOY-aaaa", 120_000, 0, 0));
+        assertFalse(GroupLink.mayRequest("HOY-bbbb", "HOY-aaaa", 200_000, 0, 150_000));
+    }
 }
