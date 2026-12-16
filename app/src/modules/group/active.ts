@@ -3,13 +3,14 @@ import { i18n } from '@/core/i18n/i18n';
 import { useSettings } from '@/core/settings/settings';
 import { canShowLocal, notificationBackend } from '@/core/notifications/backend';
 import { groupLink, NearbyTransport } from './nearby';
+import { RelayTransport } from './relay';
 import { GroupDb, GroupSession, leaveGroup, loadGroup, type GroupRow, type MessageRow } from './session';
 import { GROUP_PATH, messageText } from './text';
 import { isUrgent, MsgType, QuickCode } from './wire';
 
 /**
- * La sesión del grupo de toda la app (una sola): sigue recibiendo aunque se salga de la pantalla Grupo. En la web no hay radio: el grupo
- * se puede crear y ver, pero no conecta con nadie.
+ * La sesión del grupo de toda la app (una sola): sigue recibiendo aunque se salga de la pantalla Grupo. En la web no hay radio: solo
+ * internet, por el relevo del servidor, si el grupo lo usa y hay servidor en Ajustes (etapa 4b).
  */
 export const groupDb = new GroupDb();
 
@@ -30,15 +31,17 @@ export function currentSession(): GroupSession | null {
 
 export async function startGroup(): Promise<void> {
   await stopGroup();
-  const s = new GroupSession(groupDb, groupLink ? new NearbyTransport(groupLink) : null);
+  const g = await loadGroup(groupDb);
+  // En la APK, Nearby (y el lado nativo suma internet); en la web, solo internet si el grupo lo usa y hay servidor.
+  const relay = relayUrl(g);
+  const s = new GroupSession(groupDb, groupLink ? new NearbyTransport(groupLink) : relay ? new RelayTransport(relay) : null);
   session = s;
   s.subscribe(bump);
   s.onIncoming = (m, drained) => void incoming(m, drained);
   await s.start();
-  const g = await loadGroup(groupDb);
   // El servicio guarda la elección de antes: puede ser de otro grupo.
   void groupLink?.setShareLocation({ share: g?.shareLocation !== false }).catch(() => undefined);
-  void groupLink?.setRelay({ url: relayUrl(g) }).catch(() => undefined);
+  void groupLink?.setRelay({ url: relay }).catch(() => undefined);
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   bump();
@@ -81,7 +84,9 @@ export function relayUrl(g: GroupRow | undefined): string {
 /** Usar o no internet cuando haya señal; no corta la conexión por Nearby. */
 export async function setRelay(relay: boolean): Promise<void> {
   await groupDb.group.update('active', { relay });
-  await groupLink?.setRelay({ url: relayUrl(await loadGroup(groupDb)) }).catch(() => undefined);
+  const g = await loadGroup(groupDb);
+  if (groupLink) await groupLink.setRelay({ url: relayUrl(g) }).catch(() => undefined);
+  else if (g && !g.paused) await startGroup(); // en la web, internet es el transporte
   bump();
 }
 

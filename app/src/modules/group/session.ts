@@ -176,6 +176,8 @@ export class GroupSession {
       const { mine, accept } = await dayNames(this.keys, this.now());
       await t.start(mine, accept, { key: this.keys.aesRaw, group: group.name });
       this.error = '';
+      // También sin nadie cerca: queda guardado en la malla para quien llegue y viaja por internet, donde no hay vecinos que lo disparen.
+      void this.send({ type: MsgType.hello, name: group.myName }).catch(() => undefined);
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e);
     }

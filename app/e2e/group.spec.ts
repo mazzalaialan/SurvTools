@@ -1,5 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/** Relevo por internet (etapa 4b) falso: nunca se habla con el servidor real; los paquetes subidos quedan en `uploaded`. */
+const uploaded: string[] = [];
+test.beforeEach(async ({ context }) => {
+  uploaded.length = 0;
+  await context.route(/\/api\/group-relay\//, (route) => {
+    if (route.request().method() === 'POST') uploaded.push(...((route.request().postDataJSON() as { packets: string[] }).packets ?? []));
+    return route.fulfill({ json: route.request().method() === 'POST' ? { ok: true } : { packets: [], last: 0 } });
+  });
+});
+
 /**
  * Modo grupo (celular a celular, etapa 1). En el navegador no hay radio (Nearby es solo de la APK): se prueban las pantallas, crear y
  * unirse con el código, mandar y ver lo propio, y salir. Recibir de otro teléfono lo prueban session.test.ts y transport.test.ts.
@@ -26,7 +36,7 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await page.getByLabel('Nombre del grupo (la salida)').fill('Cumbre del Lanín');
   await page.getByTestId('group-submit').click();
   await expect(page.getByRole('heading', { name: 'Cumbre del Lanín' })).toBeVisible();
-  await expect(page.getByTestId('group-status')).toContainText('Solo la app de Android');
+  await expect(page.getByTestId('group-status')).toContainText('Por internet');
 
   // Mensaje rápido, texto y aviso: lo propio se guarda aunque no haya nadie cerca.
   await page.getByTestId('group-quick-ok').click();
@@ -57,7 +67,7 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await expect(page.getByTestId('group-status')).toContainText('En pausa');
   await expect(page.getByTestId('group-message')).toHaveCount(2);
   await page.getByTestId('group-pause').click();
-  await expect(page.getByTestId('group-status')).toContainText('Solo la app de Android');
+  await expect(page.getByTestId('group-status')).toContainText('Por internet');
   await expect(page.getByTestId('group-quick-ok')).toBeEnabled();
 
   // Ocultar: uno solo, verlos de nuevo y volver a mostrarlo; después todos. No se borran: siguen después de recargar.
@@ -143,9 +153,12 @@ test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia
   const internet = page.getByTestId('group-internet');
   await expect(internet).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('group-internet-hint')).toContainText(/servidor/);
+  // En la web, internet es el transporte: el «hola» ya subió al relevo, cifrado.
+  await expect.poll(() => uploaded.length).toBeGreaterThan(0);
   await internet.click();
   await expect(internet).toHaveText(/Sin internet/);
   await expect(page.getByTestId('group-internet-hint')).toContainText('Solo de teléfono a teléfono');
+  await expect(page.getByTestId('group-status')).toContainText('Solo la app de Android');
   await internet.click();
   await expect(internet).toHaveAttribute('aria-pressed', 'true');
   // En el navegador no hay radio: la posición de un compañero se siembra directo en la base del grupo, como la guardaría la sesión.

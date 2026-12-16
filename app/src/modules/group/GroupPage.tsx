@@ -214,7 +214,7 @@ function ActiveGroup({ view }: { view: View }) {
   const sharing = group.shareLocation !== false;
   const internet = group.relay !== false;
   const serverUrl = useSettings((s) => s.settings.serverUrl)?.trim();
-  const status = paused ? t('group.paused') : !groupLink ? t('group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
+  const status = paused ? t('group.paused') : !groupLink ? t(internet && serverUrl ? 'group.webRelay' : 'group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
   // El último pedido urgente de otro que no se marcó «Visto» (los mensajes van del más nuevo al más viejo); el resto queda en la lista.
   const pending = urgent.find((m) => m.created > (group.urgentSeenAt ?? 0));
