@@ -4041,6 +4041,57 @@ a.module-card:active {
   animation: none;
 }
 
+/* Grupo prendido: una línea fina en todas las pantallas (como la de grabación, sin acciones); toda la barra lleva a la pantalla Grupo. */
+.group-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1100px;
+  width: calc(100% - 32px);
+  min-height: 36px;
+  margin: 6px auto 0;
+  padding: 2px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 10px);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.group-bar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.group-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.group-searching .group-dot {
+  background: var(--text-muted);
+  animation: rec-blink 2s ease-in-out infinite;
+}
+
+.group-off {
+  border-color: var(--warn);
+}
+
+.group-off .group-dot {
+  background: var(--warn);
+}
+
+[data-saver] .group-dot {
+  animation: none;
+}
+
 .rec-info {
   flex: 1;
   min-width: 0;

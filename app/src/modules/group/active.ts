@@ -38,7 +38,17 @@ export async function stopGroup(): Promise<void> {
 
 /** Al abrir la app: si había un grupo, vuelve a conectarse. */
 export async function resumeGroup(): Promise<void> {
-  if (!session && (await loadGroup(groupDb))) await startGroup();
+  if (session) return;
+  const group = await loadGroup(groupDb);
+  if (group && !group.paused) await startGroup();
+}
+
+/** Pausar apaga la radio y el servicio nativo sin salir del grupo; reanudar vuelve a conectarse. */
+export async function setGroupPaused(paused: boolean): Promise<void> {
+  await groupDb.group.update('active', { paused });
+  if (paused) await stopGroup();
+  else await startGroup();
+  bump();
 }
 
 export async function exitGroup(): Promise<void> {

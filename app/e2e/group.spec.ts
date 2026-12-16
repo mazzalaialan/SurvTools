@@ -46,6 +46,19 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await page.getByRole('button', { name: 'Desbloquear' }).click();
   await expect(page.getByTestId('group-message')).toHaveCount(2);
 
+  // Pausar: no manda nada y sigue en pausa al recargar; reanudar vuelve.
+  await page.getByTestId('group-pause').click();
+  await expect(page.getByTestId('group-status')).toContainText('En pausa');
+  await expect(page.getByTestId('group-quick-ok')).toBeDisabled();
+  await page.reload();
+  await page.getByLabel('Contraseña', { exact: true }).fill('prueba-segura-123');
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await expect(page.getByTestId('group-status')).toContainText('En pausa');
+  await expect(page.getByTestId('group-message')).toHaveCount(2);
+  await page.getByTestId('group-pause').click();
+  await expect(page.getByTestId('group-status')).toContainText('Solo la app de Android');
+  await expect(page.getByTestId('group-quick-ok')).toBeEnabled();
+
   // Invitar: QR y código de 7 grupos.
   await page.getByTestId('group-invite').click();
   await expect(page.getByTestId('group-invite-card').locator('svg, canvas, img').first()).toBeVisible();

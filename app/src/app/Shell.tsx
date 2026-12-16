@@ -16,6 +16,7 @@ import { BrandMark } from '@/ui/Brand';
 import { BackButton } from '@/ui/BackButton';
 import { ConfirmHost } from '@/ui/confirm';
 import { Dialog } from '@/ui/Dialog';
+import { GroupBar } from '@/modules/group/GroupBar';
 import { PocketScreen, RecordingBar } from '@/modules/tracks/Recording';
 import { StartRecordingDialog } from '@/modules/tracks/StartRecording';
 import { OutingPlanBar } from '@/modules/training/OutingPlanBar';
@@ -147,6 +148,7 @@ export function Shell() {
         <CountryNotices />
         <RainNotices />
         <RecordingBar />
+        <GroupBar />
         <StartRecordingDialog />
         <OutingPlanBar />
         <PocketScreen />

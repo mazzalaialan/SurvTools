@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScanLine, Send, UserPlus } from 'lucide-react';
+import { Pause, Play, ScanLine, Send, UserPlus } from 'lucide-react';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
 import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, resumeGroup, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, resumeGroup, setGroupPaused, startGroup, useGroupVersion } from './active';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
 import { createGroup, hex, joinGroup, loadGroup, type GroupRow, type MemberRow, type MessageRow } from './session';
@@ -179,7 +179,8 @@ function ActiveGroup({ view }: { view: View }) {
     if (await confirmAction(t('group.leaveConfirm'))) await exitGroup();
   }
 
-  const status = !groupLink ? t('group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
+  const paused = !!group.paused;
+  const status = paused ? t('group.paused') : !groupLink ? t('group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
   return (
     <div className="stack" data-testid="group-page">
@@ -193,7 +194,15 @@ function ActiveGroup({ view }: { view: View }) {
             {t('group.members', { names: [...members.values()].map((m) => m.name).join(', ') })}
           </p>
         )}
-        {groupLink && session?.error && (
+        <button
+          type="button"
+          className={paused ? 'btn btn-primary' : 'btn'}
+          onClick={() => void setGroupPaused(!paused)}
+          data-testid="group-pause"
+        >
+          {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />} {paused ? t('group.resume') : t('group.pause')}
+        </button>
+        {!paused && groupLink && session?.error && (
           <button type="button" className="btn" onClick={() => void retry()} data-testid="group-retry">
             {t('group.retry')}
           </button>
@@ -218,6 +227,7 @@ function ActiveGroup({ view }: { view: View }) {
             type="button"
             className={code === QuickCode.needHelp ? 'btn btn-danger-outline' : 'btn'}
             style={{ flex: '1 1 45%', minHeight: 56 }}
+            disabled={paused}
             onClick={() => send({ type: MsgType.quick, code })}
             data-testid={`group-quick-${QUICK_KEY[code]}`}
           >
@@ -235,7 +245,7 @@ function ActiveGroup({ view }: { view: View }) {
           <label className="row">
             <input type="checkbox" checked={alert} onChange={(e) => setAlert(e.target.checked)} data-testid="group-alert" /> {t('group.asAlert')}
           </label>
-          <button type="button" className="btn btn-primary" disabled={!text.trim()} onClick={sendText} data-testid="group-send">
+          <button type="button" className="btn btn-primary" disabled={paused || !text.trim()} onClick={sendText} data-testid="group-send">
             <Send size={18} aria-hidden /> {t('group.send')}
           </button>
         </div>

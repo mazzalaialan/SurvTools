@@ -21,6 +21,8 @@ export interface GroupRow {
   origin: Uint8Array<ArrayBuffer>;
   /** Último contador usado: sube con cada mensaje propio. */
   counter: number;
+  /** En pausa: no anuncia ni busca (ahorra batería) y no vuelve solo al abrir la app; la clave y los mensajes quedan. */
+  paused?: boolean;
 }
 
 export interface MemberRow {
