@@ -4133,8 +4133,24 @@ a.module-card:active {
 }
 
 .group-msg-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: var(--fs-sm);
   color: var(--text-muted);
+}
+
+/* «Ocultar»: chico a la vista dentro de la burbuja, pero con 40 px para el dedo (el margen negativo no agranda la burbuja). */
+.group-msg-hide {
+  width: 40px;
+  height: 40px;
+  margin: -10px -10px -10px 0;
+  color: var(--text-muted);
+}
+
+.group-msg.is-hidden {
+  opacity: 0.6;
 }
 
 .group-alert-tag {

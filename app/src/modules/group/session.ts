@@ -56,6 +56,8 @@ export interface MessageRow {
   created: number;
   expires: number;
   mine: boolean;
+  /** Oculto por la persona (viejo o sin importancia): no se borra, para que el reenvío de un compañero no lo vuelva a traer. */
+  hidden?: boolean;
 }
 
 /** La última posición de cada compañero (etapa 3, el mapa), con un rastro corto. */

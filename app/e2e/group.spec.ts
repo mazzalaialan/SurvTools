@@ -60,6 +60,24 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await expect(page.getByTestId('group-status')).toContainText('Solo la app de Android');
   await expect(page.getByTestId('group-quick-ok')).toBeEnabled();
 
+  // Ocultar: uno solo, verlos de nuevo y volver a mostrarlo; después todos. No se borran: siguen después de recargar.
+  await messages.first().getByTestId('group-message-hide').click();
+  await expect(messages).toHaveCount(1);
+  await expect(messages.first()).toContainText('Estoy bien');
+  await page.getByTestId('group-show-hidden').click();
+  await expect(messages).toHaveCount(2);
+  await messages.first().getByTestId('group-message-hide').click(); // «Volver a mostrar»
+  await expect(page.getByTestId('group-show-hidden')).toBeHidden();
+  await page.getByTestId('group-hide-all').click();
+  await expect(messages).toHaveCount(0);
+  await expect(page.getByTestId('group-messages')).toContainText('Todos los mensajes están ocultos');
+  await page.reload();
+  await page.getByLabel('Contraseña', { exact: true }).fill('prueba-segura-123');
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await expect(page.getByTestId('group-show-hidden')).toHaveText(/Ver 2 ocultos/);
+  await expect(messages).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/group-hidden.png' });
+
   // Invitar: QR y código de 7 grupos.
   await page.getByTestId('group-invite').click();
   await expect(page.getByTestId('group-invite-card').locator('svg, canvas, img').first()).toBeVisible();

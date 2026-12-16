@@ -70,6 +70,12 @@ export async function setShareLocation(share: boolean): Promise<void> {
   bump();
 }
 
+/** Ocultar o volver a mostrar mensajes de la lista (no se borran). */
+export async function hideMessages(ids: string[], hidden: boolean): Promise<void> {
+  await groupDb.messages.where(':id').anyOf(ids).modify({ hidden });
+  bump();
+}
+
 export async function exitGroup(): Promise<void> {
   await stopGroup();
   await groupLink?.forget().catch(() => undefined);

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus } from 'lucide-react';
+import { Check, Eye, EyeOff, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useGeolocation';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
@@ -8,7 +8,7 @@ import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, setShareLocation, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, setGroupPaused, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
@@ -158,8 +158,13 @@ function ActiveGroup({ view }: { view: View }) {
   const [text, setText] = useState('');
   const [alert, setAlert] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [showHidden, setShowHidden] = useState(false);
   const peers = session?.peers.length ?? 0;
-  const urgent = messages.filter((m) => !m.mine && isUrgent(m.body));
+  // Lo oculto no aparece en la lista (salvo «Mostrar ocultos») ni queda destacado arriba.
+  const visible = messages.filter((m) => !m.hidden);
+  const hiddenCount = messages.length - visible.length;
+  const listed = showHidden ? messages : visible;
+  const urgent = visible.filter((m) => !m.mine && isUrgent(m.body));
 
   const labels = memberLabels(members.values());
   const author = (m: MessageRow) => (m.origin === mine ? t('group.me') : (labels.get(m.origin) ?? t('group.someone')));
@@ -302,12 +307,41 @@ function ActiveGroup({ view }: { view: View }) {
         </div>
       </div>
 
+      {(visible.length > 0 || hiddenCount > 0) && (
+        <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+          {visible.length > 0 && (
+            <button type="button" className="btn" onClick={() => {
+                setShowHidden(false);
+                void hideMessages(visible.map((m) => m.id), true);
+              }} data-testid="group-hide-all">
+              <EyeOff size={18} aria-hidden /> {t('group.hideAll')}
+            </button>
+          )}
+          {hiddenCount > 0 && (
+            <button type="button" className="btn" aria-pressed={showHidden} onClick={() => setShowHidden(!showHidden)} data-testid="group-show-hidden">
+              <Eye size={18} aria-hidden /> {t('group.showHidden', { count: hiddenCount })}
+            </button>
+          )}
+        </div>
+      )}
       <ul className="group-msgs" data-testid="group-messages">
-        {messages.map((m) => (
-          <li key={m.id} className={`group-msg${m.mine ? ' mine' : ''}${m.body.type === MsgType.alert ? ' is-alert' : ''}`} data-testid="group-message">
+        {listed.map((m) => (
+          <li key={m.id} className={`group-msg${m.mine ? ' mine' : ''}${m.body.type === MsgType.alert ? ' is-alert' : ''}${m.hidden ? ' is-hidden' : ''}`} data-testid="group-message">
             <span className="group-msg-meta">
-              {m.mine ? time(m.created) : `${author(m)} · ${time(m.created)}`}
-              {m.body.type === MsgType.alert && <strong className="group-alert-tag"> · {t('group.alert')}</strong>}
+              <span>
+                {m.mine ? time(m.created) : `${author(m)} · ${time(m.created)}`}
+                {m.body.type === MsgType.alert && <strong className="group-alert-tag"> · {t('group.alert')}</strong>}
+              </span>
+              <button
+                type="button"
+                className="icon-btn group-msg-hide"
+                onClick={() => void hideMessages([m.id], !m.hidden)}
+                aria-label={t(m.hidden ? 'group.unhide' : 'group.hide')}
+                title={t(m.hidden ? 'group.unhide' : 'group.hide')}
+                data-testid="group-message-hide"
+              >
+                {m.hidden ? <Eye size={16} aria-hidden /> : <EyeOff size={16} aria-hidden />}
+              </button>
             </span>
             <div>{bodyText(m.body)}</div>
             {m.body.type === MsgType.position && (
@@ -317,7 +351,7 @@ function ActiveGroup({ view }: { view: View }) {
             )}
           </li>
         ))}
-        {!messages.length && <li className="hint">{t('group.empty')}</li>}
+        {!listed.length && <li className="hint">{t(messages.length ? 'group.allHidden' : 'group.empty')}</li>}
       </ul>
 
       <section className="card stack">
