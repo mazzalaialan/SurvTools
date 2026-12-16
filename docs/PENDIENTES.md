@@ -2,12 +2,12 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-16, 0.177.0)
+## RELEVO (2026-12-16, 0.178.0)
 
 - **Redmi:** quedó con adb por Wi-Fi abierto en el puerto 5555 (192.168.100.230) hasta reiniciarlo.
-- **Última publicada: 0.177.0** (2026-12-15, APK en la release, servidor desplegado). Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en). El RELEVO hasta acá está en el histórico («RELEVO hasta el 2026-12-15»).
-- **Sin publicar (e2e completa 2026-12-16: 248 de 249; «mapas offline» falló una vez y pasó sola, intermitente):** apicultura en Granja y su pasada de UX (punto 23), botones «Volver» en Granja, recomendación de Fuego (`d2357195`) celular a celular etapa 1 probada en los dos teléfonos y el arreglo del logo de la APK (punto 13, logo confirmado en el Redmi); «Llegaste» ya no esconde el mapa en Ir a un punto.
-- **Celular a celular (punto 13), todo sin probar en los teléfonos ni APK nueva:** etapa 2 (reconexión con la app cerrada, §9), etapa 3 (§10: mapa, posición desde el servicio, ubicación compartida, ocultar), etapa 4 malla (§11: saltos, guardar y reenviar, «Lo recibieron N de M»; simulada en JUnit y Vitest) y etapa 4b internet (§12: relevo `/api/group-relay` sin desplegar, puente nativo `GroupRelay`, la PWA por internet; interruptor «Internet si hay señal», prendido por defecto). Qué probar, al final de §11 y §12. e2e completa sin correr desde la etapa 3.
+- **Última publicada: 0.178.0** (2026-12-16, APK en la release, servidor desplegado; `/api/group-relay` ya anda en producción). Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en). El RELEVO hasta acá está en el histórico («RELEVO hasta el 2026-12-15»).
+- **Sin publicar:** nada. Falta ver en el Motorola la apicultura (punto 23).
+- **Celular a celular (punto 13), publicado en la 0.178.0 pero sin probar en los teléfonos:** etapas 2 a 4b (§9 a §12), aviso al grupo al llamar a emergencias y detección de caídas y choques (apagada por defecto, por grupo). Qué probar, al final de §11 y §12.
 - **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027). Pedidos en espera y sin enviar: ver el histórico.
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
