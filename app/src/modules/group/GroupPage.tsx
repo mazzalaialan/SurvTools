@@ -215,8 +215,6 @@ function ActiveGroup({ view }: { view: View }) {
         )}
       </section>
 
-      <BatteryCard />
-
       {urgent.map((m) => (
         <section key={m.id} className="card stack" role="alert" data-testid="group-urgent" style={{ borderColor: 'var(--danger, #c62828)' }}>
           <strong>
@@ -288,6 +286,9 @@ function ActiveGroup({ view }: { view: View }) {
       <button type="button" className="btn btn-danger-outline btn-block" onClick={() => void leave()} data-testid="group-leave">
         {t('group.leave')}
       </button>
+
+      {/* Al final: es configuración de una sola vez y no tiene que tapar los mensajes. */}
+      <BatteryCard />
     </div>
   );
 }
