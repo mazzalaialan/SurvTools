@@ -11,7 +11,17 @@ const newDb = () => {
   dbs.push(db);
   return db;
 };
+/** Las sesiones de cada prueba: se paran y se espera lo que queda en vuelo (confirmaciones, reenvíos) antes de borrar las bases. */
+const live: GroupSession[] = [];
+class Session extends GroupSession {
+  constructor(...a: ConstructorParameters<typeof GroupSession>) {
+    super(...a);
+    live.push(this);
+  }
+}
 afterEach(async () => {
+  await Promise.all(live.splice(0).map((s) => s.stop()));
+  await new Promise((r) => setTimeout(r, 30));
   await Promise.all(dbs.splice(0).map((db) => db.delete()));
 });
 
@@ -29,8 +39,8 @@ async function pair(now = () => 1_800_000_000) {
   const [dbA, dbB] = [newDb(), newDb()];
   const g = await createGroup(dbA, 'Cumbre', 'Vicky');
   await joinGroup(dbB, 'Cumbre', 'Alan', g.secret.slice());
-  const a = new GroupSession(dbA, air.transport(), now);
-  const b = new GroupSession(dbB, air.transport(), now);
+  const a = new Session(dbA, air.transport(), now);
+  const b = new Session(dbB, air.transport(), now);
   await a.start();
   await b.start();
   return { air, a, b, dbA, dbB };
@@ -75,7 +85,7 @@ describe('sesión del grupo', () => {
   it('lo que llegó con la app cerrada se guarda y cuenta, marcado como ya notificado', async () => {
     const db = newDb();
     const g = await createGroup(db, 'Cumbre', 'Alan');
-    const b = new GroupSession(db, null, () => 1_800_000_000);
+    const b = new Session(db, null, () => 1_800_000_000);
     await b.start();
     const keys = await deriveKeys(g.secret);
     const packet = await sealPacket(keys, { type: MsgType.quick, origin: Uint8Array.of(9, 9, 9, 9, 9, 9, 9, 9), counter: 1, created: 1_800_000_000, expires: 0, ttl: 3 }, { type: MsgType.quick, code: QuickCode.needHelp });
@@ -90,7 +100,7 @@ describe('sesión del grupo', () => {
   it('la posición periódica mueve el punto del mapa sin ir a la lista; una vieja no pisa a la nueva', async () => {
     const db = newDb();
     const g = await createGroup(db, 'Cumbre', 'Alan');
-    const s = new GroupSession(db, null, () => 1_800_000_000);
+    const s = new Session(db, null, () => 1_800_000_000);
     await s.start();
     const keys = await deriveKeys(g.secret);
     const origin = Uint8Array.of(7, 7, 7, 7, 7, 7, 7, 7);
@@ -119,8 +129,8 @@ describe('sesión del grupo', () => {
     const g = await createGroup(dbA, 'Cumbre', 'Vicky');
     await joinGroup(dbB, 'Cumbre', 'Alan', g.secret.slice());
     const [ta, tb] = [air.transport(), air.transport()];
-    const a = new GroupSession(dbA, ta, () => t);
-    const b = new GroupSession(dbB, tb, () => t);
+    const a = new Session(dbA, ta, () => t);
+    const b = new Session(dbB, tb, () => t);
     await a.start();
     await b.start();
     await until(async () => (await dbA.members.count()) === 1 && (await dbB.members.count()) === 1);
@@ -146,7 +156,7 @@ describe('sesión del grupo', () => {
     for (let i = 1; i < 4; i++) await joinGroup(dbs[i]!, 'Cumbre', names[i]!, g.secret.slice());
     const ts = names.map(() => air.transport());
     for (let i = 0; i < 4; i++) for (let j = i + 2; j < 4; j++) air.cut(ts[i]!, ts[j]!);
-    const sessions = dbs.map((db, i) => new GroupSession(db, ts[i]!, () => 1_800_000_000));
+    const sessions = dbs.map((db, i) => new Session(db, ts[i]!, () => 1_800_000_000));
     for (const s of sessions) await s.start();
     expect(sessions[0]!.peers).toHaveLength(1);
 
@@ -157,8 +167,8 @@ describe('sesión del grupo', () => {
     await sessions[3]!.send({ type: MsgType.beacon, lat: -41, lon: -71, alt: null, accuracy: 8, time: 1_800_000_000, battery: 50 });
     await until(async () => (await dbs[0]!.positions.count()) === 1);
     for (const db of dbs.slice(1, 3)) expect(await db.messages.count()).toBe(1);
-    for (const s of sessions) await s.stop();
-    await new Promise((r) => setTimeout(r, 50)); // lo que quedaba en vuelo, antes de borrar las bases
+    // Las confirmaciones vuelven por la malla: «lo recibieron 3 de 3».
+    await until(async () => (await dbs[0]!.messages.toArray())[0]?.ackedBy?.length === 3);
   });
 
   it('malla: el grupo se separa en la subida y lo que se dijo llega al juntarse en el refugio', async () => {
@@ -170,7 +180,7 @@ describe('sesión del grupo', () => {
     for (let i = 1; i < 4; i++) await joinGroup(dbs[i]!, 'Cumbre', names[i]!, g.secret.slice());
     const ts = names.map(() => air.transport());
     for (const [i, j] of [[0, 2], [0, 3], [1, 2], [1, 3]] as const) air.cut(ts[i]!, ts[j]!);
-    const sessions = dbs.map((db, i) => new GroupSession(db, ts[i]!, () => 1_800_000_000));
+    const sessions = dbs.map((db, i) => new Session(db, ts[i]!, () => 1_800_000_000));
     for (const s of sessions) await s.start();
 
     await sessions[0]!.send({ type: MsgType.alert, text: 'Tormenta: volvemos', eventAt: 0, loud: true });
@@ -183,8 +193,6 @@ describe('sesión del grupo', () => {
     await until(async () => (await dbs[3]!.messages.count()) === 1);
     expect((await dbs[3]!.messages.toArray())[0]?.body).toMatchObject({ text: 'Tormenta: volvemos' });
     await until(async () => (await dbs[3]!.members.toArray()).some((m) => m.name === 'Vicky'));
-    for (const s of sessions) await s.stop();
-    await new Promise((r) => setTimeout(r, 50));
   });
 
   it('un mensaje repetido, uno de otro grupo o el eco propio no se guardan', async () => {
@@ -221,7 +229,7 @@ describe('sesión del grupo', () => {
   it('el contador no se pisa con dos envíos a la vez y salir borra todo', async () => {
     const db = newDb();
     await createGroup(db, 'Solo', 'Yo');
-    const s = new GroupSession(db, null);
+    const s = new Session(db, null);
     await s.start();
     expect(await Promise.all([s.send({ type: MsgType.text, text: 'a' }), s.send({ type: MsgType.text, text: 'b' })])).toEqual([0, 0]);
     expect((await loadGroup(db))?.counter).toBe(2);
@@ -239,7 +247,7 @@ describe('sesión del grupo', () => {
     t.start = async () => {
       throw new Error('Faltan permisos');
     };
-    const s = new GroupSession(db, t);
+    const s = new Session(db, t);
     await s.start();
     expect(s.error).toBe('Faltan permisos');
     await s.send({ type: MsgType.quick, code: QuickCode.needHelp });

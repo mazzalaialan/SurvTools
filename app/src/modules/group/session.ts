@@ -58,7 +58,12 @@ export interface MessageRow {
   mine: boolean;
   /** Oculto por la persona (viejo o sin importancia): no se borra, para que el reenvío de un compañero no lo vuelva a traer. */
   hidden?: boolean;
+  /** En lo propio: los orígenes de quienes confirmaron que les llegó (ack). */
+  ackedBy?: string[];
 }
+
+/** Lo que se confirma al recibirlo: lo que escribe una persona (la posición que acompaña a «Necesito ayuda» va con el pedido). */
+export const needsAck = (b: Body) => b.type === MsgType.text || b.type === MsgType.alert || b.type === MsgType.quick;
 
 /** La última posición de cada compañero (etapa 3, el mapa), con un rastro corto. */
 export interface PositionRow extends Position {
@@ -196,9 +201,10 @@ export class GroupSession {
     const counter = group.counter + 1;
     await this.db.group.update('active', { counter });
     const created = this.now();
-    const expires = created + (body.type === MsgType.hello ? DAY : KEEP);
+    const control = body.type === MsgType.hello || body.type === MsgType.ack;
+    const expires = created + (control ? DAY : KEEP);
     const packet = await sealPacket(this.keys, { type: body.type, origin: group.origin, counter, created, expires, ttl: DEFAULT_TTL }, body);
-    if (body.type !== MsgType.hello) {
+    if (!control) {
       await this.db.messages.put({ id: `${hex(group.origin)}:${counter}`, origin: hex(group.origin), body, created, expires, mine: true });
       this.changed();
     }
@@ -219,6 +225,16 @@ export class GroupSession {
     if (body.type === MsgType.beacon) {
       // La posición periódica solo mueve el punto del mapa: no va a la lista ni cuenta como nuevo.
       await this.db.members.update(origin, { seenAt });
+    } else if (body.type === MsgType.ack) {
+      await this.db.members.update(origin, { seenAt });
+      // Solo interesan las confirmaciones de lo propio; las demás pasan por la malla y nada más.
+      if (hex(body.origin) !== hex(group.origin)) return;
+      await this.db.messages
+        .where(':id')
+        .equals(`${hex(group.origin)}:${body.counter}`)
+        .modify((m) => {
+          if (!m.ackedBy?.includes(origin)) m.ackedBy = [...(m.ackedBy ?? []), origin];
+        });
     } else if (body.type === MsgType.hello) {
       // Lo que se perdió en un corte lo reenvía el lado nativo al reconectarse (GroupMesh, guardar y reenviar).
       await this.db.members.put({ origin, name: body.name, seenAt });
@@ -240,6 +256,8 @@ export class GroupSession {
           });
       this.changed();
       this.onIncoming?.(row, drained);
+      // También lo que llegó con la app cerrada: confirma que llegó al teléfono, aunque se lea después.
+      if (needsAck(body)) void this.send({ type: MsgType.ack, origin: header.origin, counter: header.counter }).catch(() => undefined);
       return;
     }
     this.changed();

@@ -54,6 +54,7 @@ describe('formato de los mensajes del grupo', () => {
       { type: MsgType.position, lat: 0, lon: 0, alt: null, accuracy: 0, time: 0, battery: null },
       { type: MsgType.quick, code: QuickCode.needHelp },
       { type: MsgType.hello, name: 'Vicky' },
+      { type: MsgType.ack, origin: Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8), counter: 4_000_000_000 },
     ];
     for (const b of bodies) expect(roundTrip(b)).toEqual(b);
     expect(encodeBody(bodies[2]!).length).toBe(17);
@@ -73,6 +74,7 @@ describe('formato de los mensajes del grupo', () => {
     expect(decodeBody(MsgType.text, Uint8Array.of(0xff, 0xfe))).toBeNull();
     expect(decodeBody(MsgType.quick, Uint8Array.of(42))).toBeNull();
     expect(decodeBody(MsgType.position, new Uint8Array(16))).toBeNull();
+    expect(decodeBody(MsgType.ack, new Uint8Array(11))).toBeNull();
     const pos = encodeBody({ type: MsgType.position, lat: 0, lon: 0, alt: 0, accuracy: 0, time: 0, battery: 0 });
     new DataView(pos.buffer).setInt32(0, 95e5);
     expect(decodeBody(MsgType.position, pos)).toBeNull();

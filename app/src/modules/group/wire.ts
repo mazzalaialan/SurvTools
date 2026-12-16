@@ -18,10 +18,11 @@ export const MAX_NAME = 40;
 export const DEFAULT_TTL = 3;
 
 /**
- * Tipos de mensaje. Reservados para la malla (etapa 4): 6 resumen, 7 pedido, 8 confirmación.
+ * Tipos de mensaje. Reservados para guardar y reenviar con resumen y pedido (§3.6, cuando haga falta por LoRa): 6 resumen, 7 pedido.
  * position acompaña a «Necesito ayuda» y va a la lista; beacon es la posición periódica (etapa 3): solo actualiza el mapa de compañeros.
+ * ack (etapa 4) confirma que un mensaje llegó: «lo recibieron N de M».
  */
-export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, beacon: 9 } as const;
+export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9 } as const;
 export type MsgType = (typeof MsgType)[keyof typeof MsgType];
 
 /** Mensajes rápidos: un byte en vez del texto, para usarlos con una mano. */
@@ -63,7 +64,9 @@ export type Body =
   | { type: typeof MsgType.alert; text: string; eventAt: number; loud: boolean }
   | ({ type: typeof MsgType.position | typeof MsgType.beacon } & Position)
   | { type: typeof MsgType.quick; code: QuickCode }
-  | { type: typeof MsgType.hello; name: string };
+  | { type: typeof MsgType.hello; name: string }
+  /** El mensaje que llegó: su origen (8 B) y su contador. */
+  | { type: typeof MsgType.ack; origin: Uint8Array; counter: number };
 
 const TYPES = new Set<number>(Object.values(MsgType));
 const QUICK = new Set<number>(Object.values(QuickCode));
@@ -71,6 +74,7 @@ const NO_ALT = -32768;
 const NO_BATTERY = 255;
 const ALERT_PREFIX = 5;
 const POSITION_SIZE = 17;
+const ACK_SIZE = 12;
 
 /** Mensajes que se muestran destacados y piden atención. */
 export function isUrgent(b: Body): boolean {
@@ -155,6 +159,12 @@ export function encodeBody(b: Body): Uint8Array {
       return Uint8Array.of(b.code);
     case MsgType.hello:
       return utf8Clip(b.name, MAX_NAME);
+    case MsgType.ack: {
+      const out = new Uint8Array(ACK_SIZE);
+      out.set(b.origin.subarray(0, 8));
+      new DataView(out.buffer).setUint32(8, u32(b.counter));
+      return out;
+    }
   }
 }
 
@@ -183,6 +193,8 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
         return d.length === 1 && QUICK.has(v.getUint8(0)) ? { type, code: v.getUint8(0) as QuickCode } : null;
       case MsgType.hello:
         return d.length > 0 && d.length <= MAX_NAME ? { type, name: text(d) } : null;
+      case MsgType.ack:
+        return d.length === ACK_SIZE ? { type, origin: d.slice(0, 8), counter: v.getUint32(8) } : null;
     }
   } catch {
     return null; // UTF-8 inválido

@@ -176,4 +176,27 @@ test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia
   await share.click();
   await expect(share).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('group-share-hint')).toContainText('te ven en el mapa');
+
+  // Confirmaciones (etapa 4): con Alan en el grupo, lo propio dice a cuántos les llegó.
+  await page.getByTestId('group-quick-ok').click();
+  const acks = page.getByTestId('group-message-acks');
+  await expect(acks).toHaveText('Todavía no le llegó a nadie');
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, ko) => {
+      const r = indexedDB.open('vikarg-group');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    });
+    const tx = db.transaction('messages', 'readwrite');
+    const store = tx.objectStore('messages');
+    const all = await new Promise<{ id: string; ackedBy?: string[] }[]>((ok) => (store.getAll().onsuccess = (e) => ok((e.target as IDBRequest).result)));
+    for (const m of all) store.put({ ...m, ackedBy: ['0707070707070707'] });
+    await new Promise((ok) => (tx.oncomplete = ok));
+    db.close();
+  });
+  await page.reload();
+  await page.getByLabel('Contraseña', { exact: true }).fill('prueba-segura-123');
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await expect(acks).toHaveText('Lo recibieron 1 de 1');
+  await expect(acks).toHaveAttribute('title', 'Alan');
 });

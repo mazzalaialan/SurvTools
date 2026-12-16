@@ -12,7 +12,7 @@ import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUr
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
-import { createGroup, hex, joinGroup, loadGroup, memberLabels, type GroupRow, type MemberRow, type MessageRow } from './session';
+import { createGroup, hex, joinGroup, loadGroup, memberLabels, needsAck, type GroupRow, type MemberRow, type MessageRow } from './session';
 import { isUrgent, MsgType, QuickCode, type Body } from './wire';
 
 /**
@@ -350,6 +350,11 @@ function ActiveGroup({ view }: { view: View }) {
               </button>
             </span>
             <div>{bodyText(m.body)}</div>
+            {m.mine && needsAck(m.body) && (members.size > 0 || !!m.ackedBy?.length) && (
+              <span className="group-msg-meta" title={(m.ackedBy ?? []).map((o) => labels.get(o) ?? t('group.someone')).join(', ')} data-testid="group-message-acks">
+                {m.ackedBy?.length ? t('group.received', { count: m.ackedBy.length, total: new Set([...members.keys(), ...m.ackedBy]).size }) : t('group.receivedNone')}
+              </span>
+            )}
             {m.body.type === MsgType.position && (
               <Link className="btn" to={mapLink(m)} data-testid="group-message-map">
                 <MapPin size={18} aria-hidden /> {t('group.openMap')}

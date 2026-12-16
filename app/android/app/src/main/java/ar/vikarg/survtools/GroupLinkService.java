@@ -344,7 +344,7 @@ public class GroupLinkService extends Service {
             p.edit().putString("member:" + o.origin, o.text()).apply();
             return;
         }
-        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
+        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || o.type == GroupInbox.ACK || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
         // También lo que llega con la web abierta: lo guardado que trae un compañero al reconectarse no tiene que volver a avisar lo ya visto.
         Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));
         if (!seen.add(o.id())) return;
