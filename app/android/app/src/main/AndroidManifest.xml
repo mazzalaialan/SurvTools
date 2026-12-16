@@ -96,11 +96,12 @@
             android:name=".NearbyProbeService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
-        <!-- Modo grupo (celular a celular, etapa 1): mantiene Nearby andando con la pantalla apagada. -->
+        <!-- Modo grupo (celular a celular, etapa 1): mantiene Nearby andando con la pantalla apagada. Etapa 3: también manda la posición
+             propia cada 3 minutos (ubicación, si hay permiso). -->
         <service
             android:name=".GroupLinkService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:foregroundServiceType="connectedDevice|location" />
         <!-- Resumen del día (DailySummary): la alarma de la hora elegida, y volver a programarla al reiniciar el teléfono, al actualizar la app
              o al cambiar la hora. Sin exportar: esos avisos los manda el sistema, que llega igual; otra app no puede dispararlo. -->
         <receiver android:name=".DailySummaryReceiver" android:exported="false">

@@ -8,6 +8,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
@@ -23,7 +24,7 @@ final class GroupInbox {
     static final int HEADER = 27;
     private static final int IV = 12;
     private static final int TAG = 16;
-    static final int TEXT = 1, ALERT = 2, POSITION = 3, QUICK = 4, HELLO = 5;
+    static final int TEXT = 1, ALERT = 2, POSITION = 3, QUICK = 4, HELLO = 5, BEACON = 9;
     static final int OK = 1, STOP_HERE = 2, NEED_HELP = 3, COMING_BACK = 4;
     /** Tope de paquetes guardados (200 B cada uno como mucho): con más, se descartan los más viejos. */
     static final int MAX_STORED = 500;
@@ -77,15 +78,54 @@ final class GroupInbox {
         }
     }
 
+    /**
+     * Sella un paquete propio del servicio (etapa 3: la posición periódica). La versión, la etiqueta del grupo y el origen salen del «hola»
+     * que mandó la web (sus primeros 14 B); vence = 0 (las posiciones no vencen) y ttl = 3, como DEFAULT_TTL de wire.ts.
+     */
+    static byte[] seal(byte[] key, byte[] hello, int type, long counter, long created, byte[] body, byte[] iv) throws Exception {
+        ByteBuffer h = ByteBuffer.allocate(HEADER);
+        h.put(hello, 0, 14).putInt((int) counter).putInt((int) created).putInt(0).put((byte) 3);
+        byte[] head = h.array();
+        head[1] = (byte) type;
+        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(TAG * 8, iv));
+        c.updateAAD(head, 0, HEADER - 1);
+        byte[] ct = c.doFinal(body);
+        return ByteBuffer.allocate(HEADER + IV + ct.length).put(head).put(iv).put(ct).array();
+    }
+
+    /** Cuerpo de una posición (17 B), igual que encodeBody de wire.ts: grados × 1e5, altura (-32768 = sin dato), precisión, hora y batería. */
+    static byte[] positionBody(double lat, double lon, Double alt, double accuracy, long time, int battery) {
+        return ByteBuffer.allocate(17)
+                .putInt((int) Math.round(lat * 1e5))
+                .putInt((int) Math.round(lon * 1e5))
+                .putShort(alt == null ? Short.MIN_VALUE : (short) Math.max(-32767, Math.min(32767, Math.round(alt))))
+                .putShort((short) Math.max(0, Math.min(65535, Math.round(accuracy))))
+                .putInt((int) time)
+                .put((byte) (battery < 0 || battery > 100 ? 255 : battery))
+                .array();
+    }
+
     /** El tipo según la cabecera en claro (sin descifrar). */
     static int type(byte[] p) {
         return p.length >= HEADER && p[0] == 1 ? p[1] : 0;
     }
 
+    /**
+     * Suma un paquete a lo guardado. De las posiciones periódicas queda solo la última de cada compañero: cada 3 minutos durante horas
+     * empujarían afuera a los mensajes.
+     * shortcut: con la app cerrada no queda el rastro, solo el último punto; si hiciera falta, guardar unas pocas por compañero.
+     */
     static synchronized void add(Context c, byte[] packet) {
         List<String> lines = read(c);
+        lines.removeIf(l -> replaces(packet, Base64.decode(l, Base64.NO_WRAP)));
         lines.add(Base64.encodeToString(packet, Base64.NO_WRAP));
         write(c, keepLast(lines, MAX_STORED));
+    }
+
+    /** La posición periódica nueva reemplaza a la guardada del mismo compañero (el origen va en claro en la cabecera). */
+    static boolean replaces(byte[] fresh, byte[] stored) {
+        return type(fresh) == BEACON && type(stored) == BEACON && Arrays.equals(Arrays.copyOfRange(fresh, 6, 14), Arrays.copyOfRange(stored, 6, 14));
     }
 
     /** Lo guardado, en el orden en que llegó; el archivo queda vacío. */

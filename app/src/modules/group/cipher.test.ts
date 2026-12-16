@@ -80,3 +80,14 @@ describe('cifrado del grupo', () => {
     expect(newOrigin()).toHaveLength(8);
   });
 });
+
+describe('posición periódica sellada por el servicio nativo', () => {
+  it('la web abre el paquete que arma GroupInbox.seal (el mismo de GroupInboxTest)', async () => {
+    const hex = '0109e7d8f4c8a3f00102030405066b49d2006b49d2000000000003000102030405060708090a0beb8d95e8fe1d1fb17c919112352dc40e15112cdbc55fc7e6b0f8fb3e71816da61b';
+    const packet = Uint8Array.from(hex.match(/../g)!, (h) => parseInt(h, 16));
+    const keys = await deriveKeys(Uint8Array.from({ length: 16 }, (_, i) => i));
+    const opened = await openPacket(keys, packet);
+    expect(opened?.header).toMatchObject({ type: MsgType.beacon, counter: 1_800_000_000, expires: 0, ttl: 3 });
+    expect(opened?.body).toEqual({ type: MsgType.beacon, lat: -41.1335, lon: -71.3103, alt: 1400, accuracy: 15, time: 1_799_999_990, battery: 72 });
+  });
+});

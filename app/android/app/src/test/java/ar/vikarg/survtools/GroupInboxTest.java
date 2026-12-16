@@ -15,6 +15,10 @@ public class GroupInboxTest {
     private static final String HELP = "0104e7d8f4c8a3f0010203040506000000076b49d2006b52f9c00334a779d1d81f422ce21aa7b37030f2e9f88ef019357712e824ce90d145";
     private static final String ALERT = "0102e7d8f4c8a3f0010203040506000000086b49d2000000000003632a82a87ff46b6cf8693a8cc14a95455e98af414de6bf87303d641efaab0b495ed8d4c786de53c3d40c34fb551aa07ce9";
 
+    // Armado con Web Crypto como sealPacket (iv 00 01 … 0b): beacon de a3f0010203040506, contador y hora 1 800 000 000, -41,1335 -71,3103,
+    // 1400 m, ±15 m, posición de 10 s antes y 72 % de batería. cipher.test.ts lo abre con openPacket.
+    private static final String BEACON = "0109e7d8f4c8a3f00102030405066b49d2006b49d2000000000003000102030405060708090a0beb8d95e8fe1d1fb17c919112352dc40e15112cdbc55fc7e6b0f8fb3e71816da61b";
+
     private static byte[] bytes(String hex) {
         byte[] out = new byte[hex.length() / 2];
         for (int i = 0; i < out.length; i++) out[i] = (byte) Integer.parseInt(hex.substring(2 * i, 2 * i + 2), 16);
@@ -52,5 +56,28 @@ public class GroupInboxTest {
     public void guardaLosUltimos() {
         assertEquals(Arrays.asList(3, 4), GroupInbox.keepLast(Arrays.asList(1, 2, 3, 4), 2));
         assertEquals(Arrays.asList(1), GroupInbox.keepLast(Arrays.asList(1), 2));
+    }
+
+    @Test
+    public void sellaLaPosicionIgualQueLaWeb() throws Exception {
+        byte[] hello = Arrays.copyOf(bytes(HELP), GroupInbox.HEADER); // del «hola» salen la etiqueta del grupo y el origen
+        byte[] iv = new byte[12];
+        for (int i = 0; i < 12; i++) iv[i] = (byte) i;
+        byte[] body = GroupInbox.positionBody(-41.1335, -71.3103, 1400.0, 15.2, 1_799_999_990L, 72);
+        assertTrue(Arrays.equals(bytes(BEACON), GroupInbox.seal(bytes(KEY), hello, GroupInbox.BEACON, 1_800_000_000L, 1_800_000_000L, body, iv)));
+        GroupInbox.Opened o = GroupInbox.open(bytes(KEY), bytes(BEACON));
+        assertEquals(GroupInbox.BEACON, o.type);
+        assertEquals(0L, o.expires);
+    }
+
+    @Test
+    public void laPosicionNuevaReemplazaALaDelMismoCompanero() {
+        byte[] beacon = bytes(BEACON);
+        byte[] otherOrigin = bytes(BEACON);
+        otherOrigin[13] ^= 1;
+        assertTrue(GroupInbox.replaces(beacon, bytes(BEACON)));
+        assertFalse(GroupInbox.replaces(beacon, otherOrigin));
+        assertFalse(GroupInbox.replaces(beacon, bytes(HELP))); // un mensaje no se pisa
+        assertFalse(GroupInbox.replaces(bytes(HELP), bytes(HELP)));
     }
 }

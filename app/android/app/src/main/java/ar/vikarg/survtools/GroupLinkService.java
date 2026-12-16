@@ -1,5 +1,6 @@
 package ar.vikarg.survtools;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -10,7 +11,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.BatteryManager;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.RingtoneManager;
@@ -19,6 +28,7 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Base64;
 import androidx.core.app.NotificationCompat;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -31,6 +41,9 @@ import java.util.Set;
  *
  * Con la app cerrada (sin la web, etapa 2) guarda lo que llega en GroupInbox, avisa con una notificación propia y, cuando se conecta un
  * compañero nuevo, le manda el último «hola» de la web para que él le reenvíe lo suyo de los últimos 30 minutos.
+ *
+ * Etapa 3: con alguien conectado, manda la posición propia cada 3 minutos (y enseguida al conectarse alguien nuevo) como «beacon»,
+ * con la app abierta o cerrada; los compañeros la ven en el mapa.
  */
 public class GroupLinkService extends Service {
 
@@ -48,6 +61,21 @@ public class GroupLinkService extends Service {
     private static GroupLink.Listener webListener;
     private static GroupLinkService instance;
     private int connected;
+    /** Cada cuánto se manda la posición propia; la posición más vieja que esto no se manda (puede ser otro lugar). */
+    private static final long BEACON_EVERY_MS = 3 * 60_000;
+    private static final long FIX_MAX_AGE_MS = 15 * 60_000;
+    /** Cuánto se espera al GPS antes de usar la última conocida (bajo techo no responde). */
+    private static final long FIX_TIMEOUT_MS = 30_000;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final SecureRandom random = new SecureRandom();
+    private final Runnable beaconTick = new Runnable() {
+        @Override
+        public void run() {
+            requestBeacon();
+            handler.postDelayed(this, BEACON_EVERY_MS);
+        }
+    };
+    private LocationListener pendingFix;
     private Set<String> lastPeers = new HashSet<>();
 
     /** key: la clave AES del grupo en base64 (vacía si la web no la mandó); group: el nombre del grupo para las notificaciones. */
@@ -111,7 +139,7 @@ public class GroupLinkService extends Service {
         createChannel();
         try {
             if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+                startTyped();
             } else {
                 startForeground(NOTIFICATION_ID, notification());
             }
@@ -137,6 +165,10 @@ public class GroupLinkService extends Service {
                 boolean fresh = !lastPeers.containsAll(peers);
                 lastPeers = new HashSet<>(peers);
                 if (fresh && webListener == null) sayHello();
+                // Alguien nuevo: que vea enseguida dónde estamos; después, cada 3 minutos mientras haya alguien.
+                handler.removeCallbacks(beaconTick);
+                if (fresh) handler.post(beaconTick);
+                else if (connected > 0) handler.postDelayed(beaconTick, BEACON_EVERY_MS);
                 GroupLink.Listener l = webListener;
                 if (l != null) l.onPeers(peers);
             }
@@ -147,6 +179,8 @@ public class GroupLinkService extends Service {
 
     @Override
     public void onDestroy() {
+        handler.removeCallbacks(beaconTick);
+        stopFix();
         GroupLink.stop();
         GroupLink.setListener(null);
         instance = null;
@@ -188,6 +222,104 @@ public class GroupLinkService extends Service {
         for (StatusBarNotification n : nm.getActiveNotifications()) if (n.getTag() != null && n.getTag().startsWith(HELP_TAG)) nm.cancel(n.getTag(), n.getId());
     }
 
+    /** Con permiso de ubicación, el servicio es también de ubicación (con la app cerrada, Android solo le da la posición así). */
+    private void startTyped() {
+        if (hasLocation()) {
+            try {
+                startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+                return;
+            } catch (Exception e) {
+                // Recreado desde segundo plano sin «ubicación todo el tiempo»: sigue solo con los mensajes.
+            }
+        }
+        startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+    }
+
+    private boolean hasLocation() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Una posición del GPS (o de la red); si no llega en 30 s, la última conocida si tiene 15 minutos o menos. */
+    @SuppressWarnings("deprecation")
+    private void requestBeacon() {
+        if (connected == 0 || pendingFix != null || !hasLocation() || prefs().getString("hello", "").isEmpty()) return;
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (lm == null) return;
+        String provider = lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER
+                : lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : null;
+        if (provider == null) return;
+        pendingFix = new LocationListener() {
+            @Override
+            public void onLocationChanged(Location l) {
+                stopFix();
+                sendBeacon(l);
+            }
+
+            @Override
+            public void onStatusChanged(String p, int status, Bundle extras) {}
+
+            @Override
+            public void onProviderEnabled(String p) {}
+
+            @Override
+            public void onProviderDisabled(String p) {}
+        };
+        try {
+            lm.requestSingleUpdate(provider, pendingFix, Looper.getMainLooper());
+        } catch (SecurityException e) {
+            pendingFix = null;
+            return;
+        }
+        handler.postDelayed(fixTimeout, FIX_TIMEOUT_MS);
+    }
+
+    private final Runnable fixTimeout = new Runnable() {
+        @Override
+        public void run() {
+            stopFix();
+            LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) return;
+            Location best = null;
+            try {
+                for (String p : lm.getProviders(true)) {
+                    Location l = lm.getLastKnownLocation(p);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                }
+            } catch (SecurityException ignored) {
+                return;
+            }
+            if (best != null && System.currentTimeMillis() - best.getTime() <= FIX_MAX_AGE_MS) sendBeacon(best);
+        }
+    };
+
+    private void stopFix() {
+        handler.removeCallbacks(fixTimeout);
+        if (pendingFix == null) return;
+        LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (lm != null) lm.removeUpdates(pendingFix);
+        pendingFix = null;
+    }
+
+    /** La posición propia como «beacon» (wire.ts), sellada con la clave del grupo; el contador son los segundos (no choca con el de la web). */
+    private void sendBeacon(Location l) {
+        SharedPreferences p = prefs();
+        byte[] key = Base64.decode(p.getString("key", ""), Base64.NO_WRAP);
+        byte[] hello = Base64.decode(p.getString("hello", ""), Base64.NO_WRAP);
+        if (key.length != 32 || hello.length < GroupInbox.HEADER) return;
+        long now = System.currentTimeMillis() / 1000;
+        BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
+        int battery = bm == null ? -1 : bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        byte[] body = GroupInbox.positionBody(l.getLatitude(), l.getLongitude(), l.hasAltitude() ? l.getAltitude() : null, l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime() / 1000, battery);
+        byte[] iv = new byte[12];
+        random.nextBytes(iv);
+        try {
+            GroupLink.send(GroupInbox.seal(key, hello, GroupInbox.BEACON, now, now, body, iv));
+        } catch (Exception ignored) {
+            // Sin clave válida: no sale; los mensajes siguen andando.
+        }
+    }
+
     private SharedPreferences prefs() {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
@@ -210,7 +342,7 @@ public class GroupLinkService extends Service {
             p.edit().putString("member:" + o.origin, o.text()).apply();
             return;
         }
-        if (o.type == GroupInbox.POSITION || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
+        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
         // También lo que llega con la web abierta: el reenvío al reconectarse no tiene que volver a avisar lo ya visto.
         Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));
         if (!seen.add(o.id())) return;
