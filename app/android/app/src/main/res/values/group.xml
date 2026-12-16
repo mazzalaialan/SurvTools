@@ -9,6 +9,7 @@
     </plurals>
     <!-- Mensajes que llegan con la app cerrada (GroupLinkService); los mismos textos que la web (group.notify y group.quick). -->
     <string name="group_messages_channel">Group messages</string>
+    <string name="group_help_channel">Group: help requests (alarm)</string>
     <string name="group_someone">Someone in the group</string>
     <string name="group_notify_message">Group %1$s</string>
     <string name="group_notify_alert">Alert from %1$s</string>

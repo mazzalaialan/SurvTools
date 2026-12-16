@@ -26,6 +26,8 @@ export interface GroupLinkPlugin {
   /** Lo recibido con la app cerrada, en base64; queda vacío. */
   drain(): Promise<{ packets: string[] }>;
   forget(): Promise<void>;
+  /** Apaga la alarma de los pedidos de ayuda (la pantalla Grupo ya los mostró). */
+  clearHelp(): Promise<void>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;
   /** autostart: en Xiaomi, «Inicio automático»; si no, la ficha de la app en Ajustes. */

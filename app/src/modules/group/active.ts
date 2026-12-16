@@ -79,12 +79,14 @@ export async function markGroupRead(): Promise<void> {
   unread = 0;
   unreadUrgent = false;
   await groupDb.group.update('active', { unread: 0, unreadUrgent: false });
+  void groupLink?.clearHelp().catch(() => undefined);
   bump();
 }
 
 /** «Visto» en el pedido urgente: deja de mostrarse arriba (sigue en la lista). */
 export async function markUrgentSeen(created: number): Promise<void> {
   await groupDb.group.update('active', { urgentSeenAt: created });
+  void groupLink?.clearHelp().catch(() => undefined);
   bump();
 }
 
@@ -99,7 +101,8 @@ async function incoming(m: MessageRow, drained: boolean) {
   const help = m.body.type === MsgType.quick && m.body.code === QuickCode.needHelp;
   // Un pedido de ayuda abre la pantalla Grupo estés donde estés en la app (con la app en segundo plano, queda abierta al volver).
   if (help && location.hash.split('?')[0] !== `#${GROUP_PATH}`) location.hash = GROUP_PATH;
-  if (drained || onGroupScreen() || !canShowLocal()) return;
+  // En la APK, el pedido de ayuda lo avisa el servicio nativo como alarma (suena en silencio y con la app cerrada).
+  if (drained || (help && groupLink) || onGroupScreen() || !canShowLocal()) return;
   const member = await groupDb.members.get(m.origin);
   const group = g;
   const t = i18n.t.bind(i18n);

@@ -11,6 +11,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.RingtoneManager;
+import android.service.notification.StatusBarNotification;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.Base64;
@@ -33,6 +37,9 @@ public class GroupLinkService extends Service {
     static final String PREFS = "group_link";
     private static final String CHANNEL = "modo-grupo";
     private static final String CHANNEL_MESSAGES = "modo-grupo-mensajes";
+    private static final String CHANNEL_HELP = "modo-grupo-ayuda";
+    private static final String HELP_TAG = "group-help-";
+    private static final long[] HELP_VIBRATION = { 0, 800, 400, 800, 400, 800 };
     private static final int NOTIFICATION_ID = 7302;
     private static final String APP_URL = "https://mazzalaialan.github.io/SurvTools/";
     private static final String GROUP_URL = "#/first-aid/group";
@@ -160,6 +167,25 @@ public class GroupLinkService extends Service {
         if (nm.getNotificationChannel(CHANNEL_MESSAGES) == null) {
             nm.createNotificationChannel(new NotificationChannel(CHANNEL_MESSAGES, getString(R.string.group_messages_channel), NotificationManager.IMPORTANCE_HIGH));
         }
+        if (nm.getNotificationChannel(CHANNEL_HELP) == null) {
+            // Sonido de alarma por el canal de alarmas: suena aunque el teléfono esté en silencio o vibración. «No molestar» lo deja pasar
+            // solo si la persona le da a la app el acceso a «No molestar» (setBypassDnd lo pide, no lo fuerza).
+            NotificationChannel ch = new NotificationChannel(CHANNEL_HELP, getString(R.string.group_help_channel), NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            ch.enableVibration(true);
+            ch.setVibrationPattern(HELP_VIBRATION);
+            ch.setBypassDnd(true);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+    }
+
+    /** Apaga la alarma de los pedidos de ayuda (la web los vio: pantalla Grupo o «Visto»). */
+    static void clearHelp(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        for (StatusBarNotification n : nm.getActiveNotifications()) if (n.getTag() != null && n.getTag().startsWith(HELP_TAG)) nm.cancel(n.getTag(), n.getId());
     }
 
     private SharedPreferences prefs() {
@@ -173,7 +199,8 @@ public class GroupLinkService extends Service {
 
     /**
      * Lo que se lee con la clave: los «hola» dan el nombre de cada compañero (siempre); con la web cerrada, cada mensaje nuevo sale como
-     * notificación (con la web abierta la arma la web, que sabe si la pantalla Grupo está a la vista).
+     * notificación (con la web abierta la arma la web, que sabe si la pantalla Grupo está a la vista). «Necesito ayuda» suena como alarma
+     * siempre, también con la app abierta: la web puede estar en segundo plano con la pantalla apagada.
      */
     private void handle(byte[] packet, boolean webOpen) {
         SharedPreferences p = prefs();
@@ -190,7 +217,7 @@ public class GroupLinkService extends Service {
         // shortcut: al pasar el tope se olvida todo (un repetido podría volver a sonar); con más tráfico, guardar con orden.
         if (seen.size() > MAX_SEEN) seen = new HashSet<>(Collections.singleton(o.id()));
         p.edit().putStringSet("seen", seen).apply();
-        if (webOpen) return;
+        if (webOpen && !o.isHelp()) return;
         notifyMessage(o, p.getString("member:" + o.origin, getString(R.string.group_someone)), p.getString("group", ""));
     }
 
@@ -201,7 +228,7 @@ public class GroupLinkService extends Service {
         if (o.isHelp()) {
             title = getString(R.string.group_notify_help, name);
             body = getString(R.string.group_notify_help_body);
-            tag = "group-" + o.id();
+            tag = HELP_TAG + o.id();
         } else if (o.type == GroupInbox.ALERT) {
             title = getString(R.string.group_notify_alert, name);
             body = o.text();
@@ -214,7 +241,7 @@ public class GroupLinkService extends Service {
         Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL + GROUP_URL)).setComponent(new ComponentName(this, MainActivity.class));
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tap = PendingIntent.getActivity(this, tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_MESSAGES)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, o.isHelp() ? CHANNEL_HELP : CHANNEL_MESSAGES)
                 .setSmallIcon(R.drawable.ic_stat_vikarg)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -222,8 +249,19 @@ public class GroupLinkService extends Service {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(tap)
                 .setAutoCancel(true);
+        Notification n;
+        if (o.isHelp()) {
+            // Android 7 o menos, sin canales: el sonido y la vibración van en la notificación.
+            b.setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX).setVibrate(HELP_VIBRATION)
+                    .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), AudioManager.STREAM_ALARM)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+            n = b.build();
+            n.flags |= Notification.FLAG_INSISTENT; // suena hasta que se la toque, se la descarte o se abra la pantalla Grupo
+        } else {
+            n = b.build();
+        }
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(tag, 0, b.build());
+        if (nm != null) nm.notify(tag, 0, n);
     }
 
     private String quickText(byte code) {

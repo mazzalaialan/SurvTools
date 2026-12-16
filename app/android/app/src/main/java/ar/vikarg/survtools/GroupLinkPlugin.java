@@ -190,6 +190,13 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Apaga la alarma de los pedidos de ayuda: la web ya los mostró. */
+    @PluginMethod
+    public void clearHelp(PluginCall call) {
+        GroupLinkService.clearHelp(getContext());
+        call.resolve();
+    }
+
     /** Lo recibido con la app cerrada (base64, en el orden en que llegó); queda vacío. */
     @PluginMethod
     public void drain(PluginCall call) {
