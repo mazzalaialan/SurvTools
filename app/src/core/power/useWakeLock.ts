@@ -1,9 +1,26 @@
 import { useEffect } from 'react';
+import { registerPlugin } from '@capacitor/core';
+import { isNativePlatform } from '@/core/platform';
+
+const SystemColor = registerPlugin<{ setKeepAwake(o: { enabled: boolean }): Promise<void> }>('SystemColor');
+
+// En la APK, cuántas pantallas piden ahora mismo que no se apague (puede haber varias a la vez, como grabar y manejar).
+let nativeHolders = 0;
+
+function holdNative(on: boolean): void {
+  nativeHolders += on ? 1 : -1;
+  if (on ? nativeHolders === 1 : nativeHolders === 0) void SystemColor.setKeepAwake({ enabled: on }).catch(() => undefined);
+}
 
 /** Que la pantalla no se apague mientras `enabled` (si el navegador lo permite). */
 export function useWakeLock(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
+    // El WebView de Android no tiene navigator.wakeLock: en la APK se usa la ventana nativa.
+    if (isNativePlatform()) {
+      holdNative(true);
+      return () => holdNative(false);
+    }
     let lock: WakeLockSentinel | null = null;
     let active = true;
     const request = () => {

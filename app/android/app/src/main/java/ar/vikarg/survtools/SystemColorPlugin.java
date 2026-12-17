@@ -56,4 +56,19 @@ public class SystemColorPlugin extends Plugin {
             call.resolve();
         });
     }
+
+    /**
+     * Pantalla siempre encendida (FLAG_KEEP_SCREEN_ON) mientras la app está a la vista. Hace falta porque el WebView de Android no tiene la API
+     * Screen Wake Lock del navegador: sin esto, al seguir un recorrido o grabar un entrenamiento la pantalla se apagaba sola.
+     */
+    @PluginMethod
+    public void setKeepAwake(PluginCall call) {
+        final boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        getActivity().runOnUiThread(() -> {
+            Window window = getActivity().getWindow();
+            if (enabled) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
+    }
 }
