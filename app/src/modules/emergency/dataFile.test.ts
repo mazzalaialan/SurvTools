@@ -208,7 +208,7 @@ describe('poda de datos de la app nativa', () => {
   it('quedan el índice, Argentina y lo compartido; se sacan los demás países y los sectores de Brasil', async () => {
     // @ts-expect-error el script es un .mjs sin tipos
     const { keepInNativeApp } = (await import('../../../scripts/prune-native-data.mjs')) as { keepInNativeApp: (f: string) => boolean };
-    for (const f of ['index.json', 'fuel-AR.json', 'geology-AR.json', 'rivers-AR.json', 'ecoregions.json', 'tides.json', 'tides-official.json', 'ioc-stations.json', 'parks-CL.json', 'repeaters-CL.json']) expect(keepInNativeApp(f), f).toBe(true);
+    for (const f of ['index.json', 'fuel-AR.json', 'geology-AR.json', 'rivers-AR.json', 'ecoregions.json', 'tides.json', 'tides-official.json', 'ioc-stations.json', 'parks-CL.json', 'repeaters-CL.json', 'radio-BR.json', 'radio-PE.json']) expect(keepInNativeApp(f), f).toBe(true);
     for (const f of ['CL.json', 'PY.json', 'fuel-CL.json', 'rivers-BO.json', 'vegetation-CL.json', 'BR-sul.json', 'fuel-BR-sudeste.json', 'parks-BR-norte.json', 'geology-PE.json']) expect(keepInNativeApp(f), f).toBe(false);
   });
 

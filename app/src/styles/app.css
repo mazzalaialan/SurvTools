@@ -4245,7 +4245,9 @@ a.module-card:active {
 }
 
 .rec-info {
-  flex: 1;
+  /* Con un mínimo: si no entra con las acciones al lado, las acciones bajan a otra fila (antes el aviso del GPS quedaba debajo de los
+     botones en el Motorola, 2026-12-17). */
+  flex: 1 1 11rem;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -4834,7 +4836,8 @@ a.module-card:active {
 }
 
 /* Categoría: encabezado de 48 px con flecha visible (con display:flex el <summary> pierde su triángulo y no se notaba que se abre). */
-.library-cat summary {
+.library-cat summary,
+.radio-province summary {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
@@ -4845,10 +4848,12 @@ a.module-card:active {
   cursor: pointer;
   list-style: none;
 }
-.library-cat summary::-webkit-details-marker {
+.library-cat summary::-webkit-details-marker,
+.radio-province summary::-webkit-details-marker {
   display: none;
 }
-.library-cat summary::after {
+.library-cat summary::after,
+.radio-province summary::after {
   content: '';
   position: absolute;
   right: 6px;
@@ -4859,10 +4864,20 @@ a.module-card:active {
   border-bottom: 2px solid var(--text-muted);
   transform: rotate(45deg);
 }
-.library-cat[open] summary::after {
+.library-cat[open] summary::after,
+.radio-province[open] summary::after {
   top: 20px;
   transform: rotate(-135deg);
 }
+.radio-province {
+  border-bottom: 1px solid var(--border);
+}
+.radio-province summary {
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
 .library-cat .check {
   border-top: 1px solid var(--border);
 }

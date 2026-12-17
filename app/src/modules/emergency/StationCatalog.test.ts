@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterStations, type CatalogStation } from './StationCatalog';
+import { byProvince, filterStations, type CatalogStation } from './StationCatalog';
 
 const list: CatalogStation[] = [
   { id: '1', n: 'Radio Rivadavia', u: 'https://a', t: 'news, talk', g: 'n', s: 'Buenos Aires', lat: -34.6, lon: -58.4 },
@@ -21,5 +21,16 @@ describe('filterStations', () => {
     expect(near.map((s) => s.id)).toEqual(['3']);
     expect(near[0]!.d).toBeLessThan(5000);
     expect(filterStations(list, '', 'near', null)).toEqual([]);
+  });
+});
+
+describe('byProvince', () => {
+  it('agrupa de la provincia con más emisoras a la que menos, y las que no dicen dónde al final', () => {
+    const g = byProvince([...list, { id: '4', n: 'Sin lugar', u: 'https://d' }]);
+    expect(g.map((x) => [x.name, x.stations.length])).toEqual([
+      ['Buenos Aires', 2],
+      ['Río Negro', 1],
+      ['', 1],
+    ]);
   });
 });

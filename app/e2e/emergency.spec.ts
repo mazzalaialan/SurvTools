@@ -224,6 +224,14 @@ test('mi ubicación para socorristas y radio', async ({ page }, testInfo) => {
   await page.getByTestId('radio-search').fill('');
   await page.getByTestId('radio-filter-near').click();
   await expect(page.getByTestId('radio-catalog-list').locator('li')).not.toHaveCount(0);
+  // Sin buscar, por provincia y plegadas; se puede ver otro país.
+  await page.getByTestId('radio-filter-all').click();
+  await expect(page.getByTestId('radio-catalog-list')).toHaveCount(0);
+  await page.getByTestId('radio-provinces').locator('summary').first().click();
+  await expect(page.getByTestId('radio-catalog-list').locator('li')).not.toHaveCount(0);
+  await page.getByTestId('radio-country').selectOption('CL');
+  await expect(page.getByTestId('radio-catalog')).toContainText('Emisoras de Chile');
+  await expect(page.getByTestId('radio-provinces').locator('details')).not.toHaveCount(0);
   // Sin conexión no se ofrece; en la web no hay botón de la radio del teléfono (no se puede saber si la tiene).
   await page.context().setOffline(true);
   await expect(stations.getByTestId('radio-listen')).toHaveCount(0);

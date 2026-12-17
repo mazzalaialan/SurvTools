@@ -53,34 +53,63 @@ export function filterStations(list: CatalogStation[], q: string, filter: Filter
   return out;
 }
 
+/** Los países con catálogo (todos los de la app), en el orden del selector. */
+const COUNTRIES: Country[] = ['AR', 'BO', 'BR', 'CL', 'PY', 'PE', 'UY'];
+
+/** Agrupa por provincia o estado, de la que más emisoras tiene a la que menos; las que no dicen dónde, al final. */
+export function byProvince(list: CatalogStation[]): { name: string; stations: CatalogStation[] }[] {
+  const groups = new Map<string, CatalogStation[]>();
+  for (const s of list) {
+    const k = s.s ?? '';
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(s);
+  }
+  return [...groups.entries()]
+    .map(([name, stations]) => ({ name, stations }))
+    .sort((a, b) => (a.name === '') !== (b.name === '') ? (a.name === '' ? 1 : -1) : b.stations.length - a.stations.length || a.name.localeCompare(b.name));
+}
+
 /**
- * Emisoras por internet del país del lugar (etapa 2 de Radio AM/FM, pedido del dueño, 2026-12-17): buscador, filtros por género y por
- * cercanía, estrella de favorita y reproducir. El archivo se baja una vez y queda guardado; sin red se puede buscar, pero no escuchar.
+ * Emisoras por internet de cada país de la app (etapa 2 de Radio AM/FM, pedido del dueño, 2026-12-17): país (por defecto, el del lugar),
+ * buscador y filtros por género y por cercanía. Sin buscar, van agrupadas por provincia y plegadas, para no mostrar mil emisoras juntas.
+ * Los catálogos vienen dentro de la APK; en la web se bajan una vez y quedan guardados. Sin red se puede buscar, pero no escuchar.
  */
 export function StationCatalog({ country, place }: { country: Country; place: { lat: number; lon: number } | null }) {
-  const { t, i18n } = useTranslation();
-  const online = useOnline();
+  const { t } = useTranslation();
+  const [cc, setCc] = useState<Country>(country);
+  useEffect(() => setCc(country), [country]);
   const [catalog, setCatalog] = useState<Catalog | null | 'missing'>(null);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
-  const [shown, setShown] = useState(PAGE);
   useEffect(() => {
     let live = true;
     setCatalog(null);
-    void loadDataFile<Catalog>(`radio-${country}.json`).then(
+    void loadDataFile<Catalog>(`radio-${cc}.json`).then(
       (c) => live && setCatalog(c),
       () => live && setCatalog('missing'),
     );
     return () => {
       live = false;
     };
-  }, [country]);
-  useEffect(() => setShown(PAGE), [q, filter, country]);
+  }, [cc]);
   const list = useMemo(() => (catalog && catalog !== 'missing' ? filterStations(catalog.stations, q, filter, place) : []), [catalog, q, filter, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Buscando o «Cerca»: una lista directa. Si no, por provincia.
+  const flat = q.trim() !== '' || filter === 'near';
+  const groups = useMemo(() => (flat ? [] : byProvince(list)), [flat, list]);
 
   return (
     <section className="card stack" aria-labelledby="catalog-title" data-testid="radio-catalog">
-      <h2 id="catalog-title" className="section-title" style={{ margin: 0 }}>{t('radio.amFm.catalogTitle', { country: t(`country.${country}`) })}</h2>
+      <h2 id="catalog-title" className="section-title" style={{ margin: 0 }}>{t('radio.amFm.catalogTitle', { country: t(`country.${cc}`) })}</h2>
+      <div className="field">
+        <label htmlFor="radio-country">{t('radio.amFm.country')}</label>
+        <select id="radio-country" className="input" value={cc} onChange={(e) => setCc(e.target.value as Country)} data-testid="radio-country">
+          {COUNTRIES.map((c) => (
+            <option key={c} value={c}>
+              {t(`country.${c}`)}
+            </option>
+          ))}
+        </select>
+      </div>
       <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('radio.amFm.searchHint')} aria-label={t('radio.amFm.search')} data-testid="radio-search" />
       <div className="chips" role="group" aria-label={t('radio.amFm.filter')}>
         {FILTERS.map((f) => (
@@ -98,32 +127,66 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
           <p className="hint" style={{ margin: 0 }} aria-live="polite">
             {filter === 'near' && !place ? t('emergency.needPlace') : t('radio.amFm.count', { count: list.length })}
           </p>
-          <ul className="list" data-testid="radio-catalog-list">
-            {list.slice(0, shown).map((s) => {
-              const sub = [s.d !== undefined ? formatDistance(s.d, i18n.language) : null, s.s, s.t].filter(Boolean).join(' · ');
-              return (
-                <li key={s.id} className="contact-row">
-                  <RadioReceiver size={22} aria-hidden className="contact-icon" />
-                  <span className="list-main">
-                    <span className="list-title">{s.n}</span>
-                    {sub && <span className="list-sub">{sub}</span>}
-                  </span>
-                  <span className="contact-actions">
-                    <FavoriteButton station={{ key: s.id, name: s.n, sub: s.s ?? '', url: s.u }} />
-                    {online && <StreamButton name={s.n} id={s.id} url={s.u} />}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {list.length > shown && (
-            <button type="button" className="btn" onClick={() => setShown((n) => n + PAGE)} data-testid="radio-more">
-              {t('radio.amFm.more')}
-            </button>
+          {flat ? (
+            <StationList stations={list} key={`${cc}|${q}|${filter}`} />
+          ) : (
+            <div className="stack" style={{ gap: 6 }} data-testid="radio-provinces">
+              {groups.map((g) => (
+                <ProvinceGroup key={`${cc}|${filter}|${g.name}`} name={g.name || t('radio.amFm.noProvince')} stations={g.stations} />
+              ))}
+            </div>
           )}
           <p className="hint" style={{ margin: 0 }}>{t('radio.amFm.catalogNote', { date: catalog.generatedAt })}</p>
         </>
       )}
     </section>
+  );
+}
+
+/** Una provincia plegada: la lista se arma recién al abrirla (con todas armadas, eran miles de filas ocultas). */
+function ProvinceGroup({ name, stations }: { name: string; stations: CatalogStation[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="radio-province" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>
+        <span>{name}</span>
+        <span className="hint">{stations.length}</span>
+      </summary>
+      {open && <StationList stations={stations} />}
+    </details>
+  );
+}
+
+/** Una lista de emisoras de a PAGE, con «Mostrar más». */
+function StationList({ stations }: { stations: (CatalogStation & { d?: number })[] }) {
+  const { t, i18n } = useTranslation();
+  const online = useOnline();
+  const [shown, setShown] = useState(PAGE);
+  return (
+    <>
+      <ul className="list" data-testid="radio-catalog-list">
+        {stations.slice(0, shown).map((s) => {
+          const sub = [s.d !== undefined ? formatDistance(s.d, i18n.language) : null, s.t].filter(Boolean).join(' · ');
+          return (
+            <li key={s.id} className="contact-row">
+              <RadioReceiver size={22} aria-hidden className="contact-icon" />
+              <span className="list-main">
+                <span className="list-title">{s.n}</span>
+                {sub && <span className="list-sub">{sub}</span>}
+              </span>
+              <span className="contact-actions">
+                <FavoriteButton station={{ key: s.id, name: s.n, sub: s.s ?? '', url: s.u }} />
+                {online && <StreamButton name={s.n} id={s.id} url={s.u} />}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {stations.length > shown && (
+        <button type="button" className="btn" onClick={() => setShown((n) => n + PAGE)} data-testid="radio-more">
+          {t('radio.amFm.more', { count: stations.length - shown })}
+        </button>
+      )}
+    </>
   );
 }
