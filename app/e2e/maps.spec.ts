@@ -732,7 +732,8 @@ test('mapas offline: senderos del paquete del país, con su ficha al tocarlos', 
   // Para la prueba se reemplazan por unos chicos con la forma real de tools/osm-index/trails.mjs: un sendero partido por la frontera (dos archivos, mismo id) que pasa por el
   // centro del mapa (el GPS de la prueba) y otro sin nombre más al sur.
   const line = (lon1: number, lon2: number, lat: number) => [[[lon1, lat], [lon2, lat]]];
-  const pack = (country: string, features: unknown[]) => ({ type: 'FeatureCollection', country, generatedAt: '2026-12-06T03:31:27Z', osmDate: '2026-12-05', source: 'OpenStreetMap (ODbL)', credit: '© colaboradores de OpenStreetMap (ODbL)', features });
+  // Fecha lejana: si no, la app ve más nuevos los paquetes reales y los vuelve a poner al abrir el mapa (loadDataFile espera la copia nueva).
+  const pack = (country: string, features: unknown[]) => ({ type: 'FeatureCollection', country, generatedAt: '2099-01-01T00:00:00Z', osmDate: '2026-12-05', source: 'OpenStreetMap (ODbL)', credit: '© colaboradores de OpenStreetMap (ODbL)', features });
   const ar = pack('AR', [
     { type: 'Feature', properties: { id: 'r302249', n: 'Travesía de prueba', o: 'APN', sac: 2, vis: 3, km: 12.1, k: 'official' }, geometry: { type: 'MultiLineString', coordinates: line(-58.45, -58.3816, -34.6037) } },
     { type: 'Feature', properties: { id: 'w1', km: 0.8, k: 'path' }, geometry: { type: 'MultiLineString', coordinates: line(-58.45, -58.31, -34.64) } },
