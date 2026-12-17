@@ -34,6 +34,9 @@ export interface GroupLinkPlugin {
   setRelay(o: { url: string }): Promise<void>;
   /** Detectar caídas y choques con el acelerómetro y avisar al grupo; se guarda en el servicio y vale con la app cerrada. */
   setImpactDetection(o: { on: boolean }): Promise<void>;
+  /** Lugares para los avisos de llegada (GroupPlaces.java): se mandan solo si cambió la clave. */
+  setPlaces(o: { key: string; text: string }): Promise<void>;
+  placesKey(): Promise<{ key: string }>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;
   /** autostart: en Xiaomi, «Inicio automático»; si no, la ficha de la app en Ajustes. */

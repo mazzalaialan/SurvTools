@@ -211,6 +211,25 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Lugares para los avisos de llegada (texto de group/arrivalPlaces.ts) y su clave, para no mandarlos de nuevo si no cambiaron. */
+    @PluginMethod
+    public void setPlaces(PluginCall call) {
+        try {
+            GroupPlaces.save(getContext(), call.getString("text", ""));
+            getContext().getSharedPreferences(GroupLinkService.PREFS, Context.MODE_PRIVATE).edit().putString("placesKey", call.getString("key", "")).apply();
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("No se pudieron guardar los lugares: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void placesKey(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("key", getContext().getSharedPreferences(GroupLinkService.PREFS, Context.MODE_PRIVATE).getString("placesKey", ""));
+        call.resolve(r);
+    }
+
     /** Apaga la alarma de los pedidos de ayuda: la web ya los mostró. */
     @PluginMethod
     public void clearHelp(PluginCall call) {

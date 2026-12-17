@@ -38,6 +38,8 @@ export interface PlaceFinder {
    * 2000 = cualquier pueblo (no paraje); 3000 = parte de una ciudad o con población conocida.
    */
   nearestTown(lat: number, lon: number, minRank?: number): PlaceMatch | null;
+  /** Todas las localidades con al menos esa relevancia (por defecto, pueblos y ciudades): las usan los avisos de llegada del grupo. */
+  towns(minRank?: number): PlaceMatch[];
 }
 
 /** Desde esta relevancia es una localidad (pueblo o ciudad), no un paraje. */
@@ -75,7 +77,9 @@ export function placeFinder(data: PlacesData): PlaceFinder {
     return best < 0 ? null : result(best);
   }
 
-  return { find, covers, nearestTown };
+  const towns = (minRank = TOWN_RANK) => data.places.flatMap((p, i) => (p[4] >= minRank ? [result(i)] : []));
+
+  return { find, covers, nearestTown, towns };
 
   function find(text: string): PlaceMatch | null {
     const t = normPlace(text);

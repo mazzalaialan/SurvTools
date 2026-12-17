@@ -5,6 +5,7 @@ import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useG
 import { canShowLocal, notificationBackend } from '@/core/notifications/backend';
 import { groupLink, NearbyTransport } from './nearby';
 import { RelayTransport } from './relay';
+import { syncArrivalPlaces } from './arrivalPlaces';
 import { GroupDb, GroupSession, leaveGroup, loadGroup, type GroupRow, type MessageRow } from './session';
 import { GROUP_PATH, messageText, QUICK_KEY } from './text';
 import { isHelp, isUrgent, MsgType, QuickCode } from './wire';
@@ -44,6 +45,7 @@ export async function startGroup(): Promise<void> {
   void groupLink?.setShareLocation({ share: g?.shareLocation !== false }).catch(() => undefined);
   void groupLink?.setRelay({ url: relay }).catch(() => undefined);
   void groupLink?.setImpactDetection({ on: !!g?.detectImpact }).catch(() => undefined);
+  void syncArrivalPlaces();
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   bump();
