@@ -36,6 +36,8 @@ describe('formato de los mensajes del grupo', () => {
     expect([...encodeBody({ type: MsgType.arrival, from: 'EZE', to: 'MDZ' })]).toEqual([2, ...new TextEncoder().encode('EZE\nMDZ')]);
     expect(decodeBody(MsgType.arrival, Uint8Array.of(2, 65))).toBeNull(); // vuelo sin destino
     expect(roundTrip({ type: MsgType.arrival, airport: 'MAD', country: 'ES' })).toEqual({ type: MsgType.arrival, airport: 'MAD', country: 'ES' });
+    expect(roundTrip({ type: MsgType.arrival, place: 'Valparaíso', country: 'CL' })).toEqual({ type: MsgType.arrival, place: 'Valparaíso', country: 'CL' });
+    expect(encodeBody({ type: MsgType.arrival, place: 'Valparaíso', country: 'CL' })[0]).toBe(4);
     expect(roundTrip({ type: MsgType.arrival, airport: 'MAD', country: 'ES', city: 'Madrid' })).toEqual({ type: MsgType.arrival, airport: 'MAD', country: 'ES', city: 'Madrid' });
     expect([...encodeBody({ type: MsgType.arrival, airport: 'MAD', country: 'ES' })]).toEqual([3, ...new TextEncoder().encode('MAD\nES')]);
     expect(decodeBody(MsgType.arrival, new Uint8Array([3, ...new TextEncoder().encode('MAD\nespaña')]))).toBeNull();

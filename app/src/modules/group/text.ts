@@ -34,7 +34,7 @@ export function messageText(t: TFunction, b: Body): string {
       const country = countryName(b.country, i18n.language);
       return b.city ? t('group.landedCity', { city: b.city, airport: b.airport, country }) : t('group.landed', { country, airport: b.airport });
     }
-    return t('group.arrived', { place: b.place });
+    return t('group.arrived', { place: b.country ? `${b.place}, ${countryName(b.country, i18n.language)}` : b.place });
   }
   if (b.type === MsgType.position) {
     const minutes = Math.round((Date.now() / 1000 - b.time) / 60);

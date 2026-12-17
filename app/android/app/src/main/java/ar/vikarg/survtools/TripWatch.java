@@ -20,8 +20,10 @@ final class TripWatch {
     /** Un aeropuerto visto hace más de esto ya no cuenta como el de salida. */
     static final long FLIGHT_MAX_MS = 24 * 3_600_000L;
 
-    /** PLACE: llegó a un lugar; FLIGHT: vuelo dentro de un país (de, a); LANDED: aterrizó en otro país (from: aeropuerto, to: país, place: ciudad). */
-    static final int PLACE = 1, FLIGHT = 2, LANDED = 3;
+    /** PLACE: llegó a un lugar de la app; CITY: a una ciudad del mundo (place: ciudad, to: país); FLIGHT: vuelo dentro de un país (de, a); LANDED: aterrizó en otro país (from: aeropuerto, to: país, place: ciudad). */
+    static final int PLACE = 1, FLIGHT = 2, LANDED = 3, CITY = 4;
+    /** Hasta dónde se busca una ciudad del mundo (de más de 5.000 habitantes) para nombrar la llegada. */
+    static final double CITY_M = 50_000;
 
     /** Lo que hay que avisar: un lugar («Hurlingham, Buenos Aires», «Terminal de Ómnibus Mendoza») o un vuelo (de, a). */
     static final class Arrival {
@@ -37,7 +39,7 @@ final class TripWatch {
 
         /** Cuerpo del mensaje ARRIVAL: un byte de tipo y el texto (vuelo: «de\na»; otro país: «aeropuerto\npaís\nciudad», la ciudad si se sabe). Igual que wire.ts. */
         byte[] body() {
-            String s = kind == PLACE ? place : kind == LANDED && !place.isEmpty() ? from + "\n" + to + "\n" + place : from + "\n" + to;
+            String s = kind == PLACE ? place : kind == CITY ? place + "\n" + to : kind == LANDED && !place.isEmpty() ? from + "\n" + to + "\n" + place : from + "\n" + to;
             byte[] text = s.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             byte[] out = new byte[1 + Math.min(text.length, 150)];
             out[0] = (byte) kind;
@@ -109,9 +111,13 @@ final class TripWatch {
         boolean longTrip = exitAt - tripStart >= LONG_TRIP_MS;
         tripStart = exitAt = 0;
         if (!longTrip || !known) return null;
+        // Fuera del país elegido (o sin localidad de la app cerca): la ciudad del mundo más cercana y su país, «Valparaíso, Chile».
+        GroupPlaces.Place city = places.nearest(GroupPlaces.CITY, exitLat, exitLon, CITY_M);
+        if (city != null && !places.home.isEmpty() && !city.country.equals(places.home)) return new Arrival(CITY, city.name, "", city.country);
         GroupPlaces.Place p = places.nearest(GroupPlaces.TERMINAL, exitLat, exitLon, TERMINAL_M);
         if (p == null) p = places.nearest(GroupPlaces.TOWN, exitLat, exitLon, TOWN_M);
-        return p == null ? null : new Arrival(PLACE, p.name, "", "");
+        if (p != null) return new Arrival(PLACE, p.name, "", "");
+        return city == null ? null : new Arrival(CITY, city.name, "", city.country);
     }
 
     /** Cuándo conviene volver a mirar (0 = no hace falta): al cumplirse la espera después de bajar (20 min o, en una estación, 1 h). */

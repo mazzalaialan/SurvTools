@@ -15,7 +15,7 @@ import java.util.List;
  */
 final class GroupPlaces {
     static final String FILE = "group-places.txt";
-    static final char TOWN = 't', AIRPORT = 'a', TERMINAL = 'b', FUEL = 'f';
+    static final char TOWN = 't', AIRPORT = 'a', TERMINAL = 'b', FUEL = 'f', CITY = 'c';
 
     static final class Place {
         final char kind;
@@ -39,12 +39,18 @@ final class GroupPlaces {
     }
 
     private final List<Place> all = new ArrayList<>();
+    /** El país elegido en la app (línea `h\tAR` del texto de la web): fuera de él, la llegada dice la ciudad y el país. */
+    String home = "";
     private static GroupPlaces cached;
 
     static GroupPlaces parse(String text) {
         GroupPlaces g = new GroupPlaces();
         for (String line : text.split("\n")) {
             String[] f = line.split("\t");
+            if (f.length == 2 && f[0].equals("h")) {
+                g.home = f[1];
+                continue;
+            }
             if (f.length < 3 || f[0].length() != 1) continue;
             try {
                 g.all.add(new Place(f[0].charAt(0), Double.parseDouble(f[1]), Double.parseDouble(f[2]), f.length > 3 ? f[3] : "", f.length > 4 ? f[4] : ""));
@@ -67,8 +73,21 @@ final class GroupPlaces {
         return this;
     }
 
-    private static String asset(Context c) {
-        try (java.io.InputStream in = c.getAssets().open("airports.txt")) {
+    /** Suma las ciudades del mundo (assets/cities.txt, GeoNames de más de 5.000 habitantes: `lat lon nombre país`). */
+    GroupPlaces withCities(String text) {
+        for (String line : text.split("\n")) {
+            String[] f = line.split("\t");
+            if (f.length != 4) continue;
+            try {
+                all.add(new Place(CITY, Double.parseDouble(f[0]), Double.parseDouble(f[1]), f[2], "", f[3]));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return this;
+    }
+
+    private static String asset(Context c, String name) {
+        try (java.io.InputStream in = c.getAssets().open(name)) {
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[16384];
             for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
@@ -82,7 +101,7 @@ final class GroupPlaces {
         try (FileOutputStream out = new FileOutputStream(new File(c.getFilesDir(), FILE))) {
             out.write(text.getBytes(StandardCharsets.UTF_8));
         }
-        cached = parse(text).withAirports(asset(c));
+        cached = parse(text).withAirports(asset(c, "airports.txt")).withCities(asset(c, "cities.txt"));
     }
 
     static synchronized GroupPlaces load(Context c) {
@@ -93,7 +112,7 @@ final class GroupPlaces {
             } catch (Exception e) {
                 cached = new GroupPlaces();
             }
-            cached.withAirports(asset(c));
+            cached.withAirports(asset(c, "airports.txt")).withCities(asset(c, "cities.txt"));
         }
         return cached;
     }

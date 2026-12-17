@@ -7,6 +7,7 @@ const service = (category: ServiceData['category'], places: ServiceData['places'
 describe('lugares para los avisos de llegada', () => {
   it('una línea por lugar, con el tipo y sin tabuladores en los nombres; los aeropuertos no (los trae la APK)', () => {
     const text = arrivalPlacesText(
+      'AR',
       [{ lat: -34.59, lon: -58.637, label: 'Hurlingham,\tBuenos Aires' }],
       service('transport', [
         { name: 'Aeropuerto Internacional Ministro Pistarini', lat: -34.817, lon: -58.54, code: 'EZE' },
@@ -15,6 +16,7 @@ describe('lugares para los avisos de llegada', () => {
       service('fuel', [{ name: 'YPF', lat: -34.6, lon: -58.64 }]),
     );
     expect(text.split('\n')).toEqual([
+      'h\tAR',
       't\t-34.59\t-58.637\tHurlingham, Buenos Aires',
       'b\t-32.895\t-68.831\tTerminal de Ómnibus Mendoza',
       'f\t-34.6\t-58.64',
@@ -22,6 +24,6 @@ describe('lugares para los avisos de llegada', () => {
   });
 
   it('sin archivos de servicios, solo las localidades', () => {
-    expect(arrivalPlacesText([{ lat: 1, lon: 2, label: 'X' }], null, null)).toBe('t\t1\t2\tX');
+    expect(arrivalPlacesText('CL', [{ lat: 1, lon: 2, label: 'X' }], null, null)).toBe('h\tCL\nt\t1\t2\tX');
   });
 });

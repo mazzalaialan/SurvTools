@@ -20,7 +20,14 @@ public class TripWatchTest {
             "f\t-33.3001\t-66.3301")).withAirports(String.join("\n",
             "-34.8222\t-58.5358\tEZE\tAR",
             "40.4934\t-3.5722\tMAD\tES\tMadrid",
-            "-33.3903\t-70.7947\tSCL\tCL"));
+            "-33.3903\t-70.7947\tSCL\tCL")).withCities(String.join("\n",
+            "-33.036\t-71.63\tValparaíso\tCL",
+            "-34.59\t-58.629\tHurlingham\tAR",
+            "-32.889\t-68.846\tMendoza\tAR",
+            "-27.0\t-60.0\tPueblo Lejano\tAR"));
+    static {
+        PLACES.home = "AR";
+    }
 
     @Test
     public void vueloDeEzeizaAMendoza() {
@@ -95,6 +102,30 @@ public class TripWatchTest {
         TripWatch.Arrival a = w.onFix(-34.6, -58.65, T0 + 4 * H + 21 * MIN, PLACES);
         assertNotNull(a);
         assertEquals("Hurlingham, Buenos Aires", a.place);
+    }
+
+    @Test
+    public void viajeAOtroPaisDiceCiudadYPais() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onVehicle(false, T0 + 8 * H);
+        w.onFix(-33.04, -71.62, T0 + 8 * H + MIN, PLACES);
+        TripWatch.Arrival a = w.check(T0 + 8 * H + 20 * MIN, PLACES);
+        assertNotNull(a);
+        assertEquals(TripWatch.CITY, a.kind);
+        assertEquals("Valparaíso\nCL", new String(a.body(), 1, a.body().length - 1, java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void enElPaisSinLocalidadCercaUsaLaCiudadDelMundo() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onVehicle(false, T0 + 4 * H);
+        w.onFix(-27.1, -60.1, T0 + 4 * H + MIN, PLACES);
+        TripWatch.Arrival a = w.check(T0 + 4 * H + 20 * MIN, PLACES);
+        assertEquals(TripWatch.CITY, a.kind);
+        assertEquals("Pueblo Lejano", a.place);
+        assertEquals("AR", a.to);
     }
 
     @Test

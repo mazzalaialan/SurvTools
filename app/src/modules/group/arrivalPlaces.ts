@@ -9,9 +9,10 @@ import { groupLink } from './nearby';
  * una lista compacta del país actual y él busca el más cercano (GroupPlaces.java). Una línea por lugar, separada por tabuladores:
  * `t lat lon nombre` (localidad, «Hurlingham, Buenos Aires»), `b lat lon nombre` (terminal de ómnibus) y `f lat lon` (estación de servicio: una parada ahí no es una llegada).
  */
-export function arrivalPlacesText(towns: PlaceMatch[], transport: ServiceData | null, fuel: ServiceData | null): string {
+export function arrivalPlacesText(country: string, towns: PlaceMatch[], transport: ServiceData | null, fuel: ServiceData | null): string {
   const clean = (s: string) => s.replace(/[\t\n\r]+/g, ' ').trim();
-  const lines = towns.map((t) => `t\t${t.lat}\t${t.lon}\t${clean(t.label)}`);
+  // `h`: el país elegido; fuera de él, el servicio nombra la llegada con las ciudades del mundo que trae la APK («Valparaíso, Chile»).
+  const lines = [`h\t${country}`, ...towns.map((t) => `t\t${t.lat}\t${t.lon}\t${clean(t.label)}`)];
   // Los aeropuertos no van: el servicio usa la lista mundial que trae la APK (con el país, para «aterrizó en España»).
   for (const p of transport?.places ?? []) if (!p.code) lines.push(`b\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
   for (const p of fuel?.places ?? []) lines.push(`f\t${p.lat}\t${p.lon}`);
@@ -28,7 +29,7 @@ export async function syncArrivalPlaces(): Promise<void> {
     const towns = data.places.towns();
     const key = [country, country === 'BR' ? brSectors.join(',') : '', towns.length, transport?.generatedAt ?? '', fuel?.generatedAt ?? ''].join('|');
     if ((await groupLink.placesKey()).key === key) return;
-    await groupLink.setPlaces({ key, text: arrivalPlacesText(towns, transport, fuel) });
+    await groupLink.setPlaces({ key, text: arrivalPlacesText(country, towns, transport, fuel) });
   } catch {
     /* sin paquete del país todavía: se reintenta la próxima vez que arranque el grupo */
   }

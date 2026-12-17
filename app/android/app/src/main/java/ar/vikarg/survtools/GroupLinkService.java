@@ -615,7 +615,9 @@ public class GroupLinkService extends Service {
         } else if (o.type == GroupInbox.ARRIVAL && o.body.length > 1) {
             String text = new String(o.body, 1, o.body.length - 1, java.nio.charset.StandardCharsets.UTF_8);
             String[] fromTo = text.split("\n", 3);
-            if (o.body[0] == TripWatch.LANDED && fromTo.length == 2) {
+            if (o.body[0] == TripWatch.CITY && fromTo.length == 2) {
+                title = getString(R.string.group_notify_arrived, name, fromTo[0] + ", " + new java.util.Locale("", fromTo[1]).getDisplayCountry());
+            } else if (o.body[0] == TripWatch.LANDED && fromTo.length >= 2) {
                 // El país en el idioma del teléfono que recibe: «España», «Spain».
                 String country = new java.util.Locale("", fromTo[1]).getDisplayCountry();
                 title = fromTo.length == 3 ? getString(R.string.group_notify_landed_city, name, fromTo[2], fromTo[0], country) : getString(R.string.group_notify_landed, name, country, fromTo[0]);

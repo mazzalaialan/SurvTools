@@ -27,6 +27,12 @@ public class GroupPlacesTest {
     }
 
     @Test
+    public void paisElegido() {
+        assertEquals("AR", GroupPlaces.parse("h\tAR\n" + TEXT).home);
+        assertEquals("", GroupPlaces.parse(TEXT).home);
+    }
+
+    @Test
     public void textoVacio() {
         assertEquals(true, GroupPlaces.parse("").isEmpty());
     }
