@@ -22,7 +22,7 @@
   "shortName": "VikArg",
   "motto": "É preciso estar pronto para que um imprevisto não pegue você de surpresa"
  },
- "common": {"undo": "Desfazer", 
+ "common": {"undo": "Desfazer", "updatingData": "Atualizando dados…", 
   "confirmTitle": "Tem certeza?",
   "confirm": "Sim, continuar",
   "continue": "Continuar",

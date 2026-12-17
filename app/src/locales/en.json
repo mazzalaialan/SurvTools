@@ -22,7 +22,7 @@
     "shortName": "VikArg",
     "motto": "Be ready so the unexpected never catches you off guard"
   },
-  "common": {"undo": "Undo", 
+  "common": {"undo": "Undo", "updatingData": "Updating data…", 
     "confirmTitle": "Are you sure?",
     "confirm": "Yes, continue",
     "continue": "Continue",

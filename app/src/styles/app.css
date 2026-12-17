@@ -9619,3 +9619,16 @@ li.small .muted {
 [data-area='country-picker'] .country-parts-credit {
   font-size: var(--fs-xs);
 }
+
+/* «Actualizando datos…»: bajo la cabecera, mientras una pantalla espera la copia nueva de sus datos. */
+.data-updating {
+  padding: 6px 16px 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.data-updating .progress {
+  height: 4px;
+  margin: 4px 0 0;
+}

@@ -18,6 +18,7 @@ import { ConfirmHost } from '@/ui/confirm';
 import { Dialog } from '@/ui/Dialog';
 import { GroupBar } from '@/modules/group/GroupBar';
 import { NowPlayingBar } from '@/modules/emergency/NowPlayingBar';
+import { DataUpdatingBar } from '@/modules/emergency/DataUpdatingBar';
 import { PocketScreen, RecordingBar } from '@/modules/tracks/Recording';
 import { StartRecordingDialog } from '@/modules/tracks/StartRecording';
 import { OutingPlanBar } from '@/modules/training/OutingPlanBar';
@@ -155,6 +156,7 @@ export function Shell() {
             </button>
           )}
         </header>
+        <DataUpdatingBar />
         <PortableUpdateNotice />
         <CountryNotices />
         <RainNotices />

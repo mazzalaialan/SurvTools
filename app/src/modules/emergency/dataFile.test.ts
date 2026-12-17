@@ -53,6 +53,23 @@ describe('actualización incremental de los paquetes guardados', () => {
     expect(newerSource('otro.json', '', { app: null, server: null })).toBeNull();
   });
 
+  it('loadDataFile espera la copia más nueva (APK recién instalada) y prende la barra mientras la trae', async () => {
+    const store = fakeCaches();
+    store.set(base('radio-AR.json'), JSON.stringify({ generatedAt: '2026-12-17T10:00', n: 1 }));
+    fakeNet({
+      [base('index.json')]: idx({ 'radio-AR.json': '2026-12-17T15:49' }),
+      [base('radio-AR.json')]: { generatedAt: '2026-12-17T15:49', n: 2 },
+    });
+    const { loadDataFile, updatingStore } = await import('./dataFile');
+    const seen: boolean[] = [];
+    updatingStore.subscribe(() => seen.push(updatingStore.get()));
+    expect(await loadDataFile('radio-AR.json')).toMatchObject({ n: 2 });
+    expect(seen).toEqual([true, false]);
+    // Ya al día: devuelve la guardada sin prender la barra.
+    expect(await loadDataFile('radio-AR.json')).toMatchObject({ n: 2 });
+    expect(seen).toEqual([true, false]);
+  });
+
   it('baja solo el archivo que cambió: con los índices iguales no baja ningún paquete', async () => {
     const store = fakeCaches();
     store.set(base('CL.json'), JSON.stringify({ generatedAt: '2026-11-10', n: 1 }));

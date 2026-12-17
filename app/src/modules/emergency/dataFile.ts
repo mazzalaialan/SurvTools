@@ -115,8 +115,9 @@ function legacyDue(file: string): boolean {
 }
 
 /** Revisión de siempre: baja la copia de la app y la del servidor y se queda con la más nueva (por fecha). */
-async function refreshLegacy(file: string, current: unknown, cache: Cache): Promise<boolean> {
+async function refreshLegacy(file: string, current: unknown, cache: Cache, onFetch?: () => void): Promise<boolean> {
   if (!legacyDue(file)) return false;
+  onFetch?.();
   const server = serverBase();
   const [fromApp, fromServer] = await Promise.all([fetchAppJson(file), server ? fetchJson(`${server}/api/data/${file}`) : null]);
   let best = current;
@@ -134,15 +135,16 @@ async function refreshLegacy(file: string, current: unknown, cache: Cache): Prom
  * vuelve a generar los paquetes cada mes, ver server/src/data/update-data.sh). Mira los índices (unos pocos KB) y baja únicamente el
  * archivo que cambió; sin índice, o si el archivo no tiene fecha, revisa a la antigua pero una vez al día. Devuelve si lo actualizó.
  */
-async function refresh(file: string, current: unknown, cache: Cache | null): Promise<boolean> {
+async function refresh(file: string, current: unknown, cache: Cache | null, onFetch?: () => void): Promise<boolean> {
   if (!cache || !navigator.onLine) return false;
   const idx = await loadIndexes();
   const storedDate = dateOf(current);
   const known = idx.app?.files[file] ?? idx.server?.files[file];
   // Sin índice que lo conozca o sin fecha en el archivo: la revisión de siempre (una vez al día).
-  if (!known || !storedDate || (!idx.app?.files[file]?.date && !idx.server?.files[file]?.date)) return refreshLegacy(file, current, cache);
+  if (!known || !storedDate || (!idx.app?.files[file]?.date && !idx.server?.files[file]?.date)) return refreshLegacy(file, current, cache, onFetch);
   const from = newerSource(file, storedDate, idx);
   if (!from) return false;
+  onFetch?.();
   const fresh = await (from === 'server' ? fetchJson(`${serverBase()}/api/data/${file}`) : fetchAppJson(file));
   if (!fresh || dateOf(fresh) <= storedDate) return false;
   await cache.put(keyUrl(file), new Response(JSON.stringify(fresh), { headers: { 'content-type': 'application/json' } }));
@@ -168,6 +170,18 @@ export async function refreshDataFile(file: string): Promise<boolean> {
   }
   return refresh(file, data, cache);
 }
+
+/** Cuántos archivos se están actualizando mientras una pantalla los espera (para la barra de `DataUpdatingBar`). */
+let updating = 0;
+const updatingListeners = new Set<() => void>();
+function setUpdating(delta: number) {
+  updating += delta;
+  updatingListeners.forEach((l) => l());
+}
+export const updatingStore = {
+  subscribe: (l: () => void) => (updatingListeners.add(l), () => void updatingListeners.delete(l)),
+  get: () => updating > 0,
+};
 
 const REFRESHED = 'vikarg.data.refreshedAt';
 /** Cada cuánto se revisa en bloque todo lo guardado (al abrir la app o al detectar un país). */
@@ -207,8 +221,19 @@ export async function loadDataFile<T>(file: string): Promise<T> {
   const stored = await cache?.match(url);
   if (stored) {
     const data = (await stored.json()) as T;
-    void refresh(file, data, cache).catch(() => undefined);
-    return data;
+    // Si hay una copia más nueva (la de una APK recién instalada o la del servidor), se espera a tenerla, con la barra de «Actualizando
+    // datos» arriba: antes se mostraba la vieja y la nueva recién al volver a entrar. Con red lenta, a los 8 s se sigue con la guardada y
+    // la nueva queda para la próxima.
+    let fetching = false;
+    const updated = refresh(file, data, cache, () => {
+      fetching = true;
+      setUpdating(1);
+    })
+      .catch(() => false)
+      .finally(() => fetching && setUpdating(-1));
+    if (!(await Promise.race([updated, new Promise<false>((r) => setTimeout(() => r(false), 8_000))]))) return data;
+    const fresh = await cache?.match(url);
+    return fresh ? ((await fresh.json()) as T) : data;
   }
   // El texto de la app se guarda tal cual (sin volver a serializar: los archivos grandes, como la geología, tardaban en el hilo principal).
   const fromApp = await fetchAppText(file);
