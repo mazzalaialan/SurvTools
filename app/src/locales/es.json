@@ -112,7 +112,7 @@
     "recommendations": { "title": "Recomendaciones", "desc": "Calculadora para tu grupo familiar" },
     "contacts": { "title": "Contactos de emergencia", "desc": "Números nacionales, tus contactos y los más cercanos" },
     "myLocation": { "title": "Pedir ayuda", "desc": "Llamar y pasar tu ubicación a los socorristas: dirección, ruta y kilómetro, coordenadas y ecorregión" },
-    "radio": { "title": "Handy y HF", "desc": "VHF, UHF y HF: frecuencias de socorro y de montaña, y la Radio Nacional más cercana" },
+    "radio": { "title": "Handy y HF", "desc": "VHF, UHF y HF: frecuencias de socorro, de montaña y de radioaficionados" },
     "radioAmFm": { "title": "Radio AM/FM", "desc": "Emisoras en vivo y radio FM sin internet" },
     "group": { "title": "Grupo", "desc": "Mensajes entre teléfonos cercanos, sin señal" },
     "kits": { "title": "Botiquines", "desc": "Trauma, sangrado, anafilaxia: contenido y vencimientos" },
