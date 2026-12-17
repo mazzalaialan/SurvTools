@@ -20,7 +20,8 @@ final class TripWatch {
     /** Un aeropuerto visto hace más de esto ya no cuenta como el de salida. */
     static final long FLIGHT_MAX_MS = 24 * 3_600_000L;
 
-    static final int PLACE = 1, FLIGHT = 2;
+    /** PLACE: llegó a un lugar; FLIGHT: vuelo dentro de un país (de, a); LANDED: aterrizó en otro país (from: aeropuerto, to: país, place: ciudad). */
+    static final int PLACE = 1, FLIGHT = 2, LANDED = 3;
 
     /** Lo que hay que avisar: un lugar («Hurlingham, Buenos Aires», «Terminal de Ómnibus Mendoza») o un vuelo (de, a). */
     static final class Arrival {
@@ -34,9 +35,10 @@ final class TripWatch {
             this.to = to;
         }
 
-        /** Cuerpo del mensaje ARRIVAL: un byte de tipo y el texto (un vuelo: «de\na»). Igual que wire.ts. */
+        /** Cuerpo del mensaje ARRIVAL: un byte de tipo y el texto (vuelo: «de\na»; otro país: «aeropuerto\npaís\nciudad», la ciudad si se sabe). Igual que wire.ts. */
         byte[] body() {
-            byte[] text = (kind == FLIGHT ? from + "\n" + to : place).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            String s = kind == PLACE ? place : kind == LANDED && !place.isEmpty() ? from + "\n" + to + "\n" + place : from + "\n" + to;
+            byte[] text = s.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             byte[] out = new byte[1 + Math.min(text.length, 150)];
             out[0] = (byte) kind;
             System.arraycopy(text, 0, out, 1, out.length - 1);
@@ -52,7 +54,7 @@ final class TripWatch {
     /** Dónde bajó: la primera posición después de bajar (NaN = todavía ninguna). */
     double exitLat = Double.NaN, exitLon = Double.NaN;
     /** El último aeropuerto en el que estuvo y cuándo. */
-    String airport = "";
+    String airport = "", airportCountry = "";
     double airportLat, airportLon;
     long airportAt;
 
@@ -80,9 +82,13 @@ final class TripWatch {
         if (!airport.isEmpty() && !airport.equals(a.code) && time - airportAt <= FLIGHT_MAX_MS) {
             double m = GroupPlaces.meters(airportLat, airportLon, a.lat, a.lon);
             double hours = Math.max(time - airportAt, 1) / 3_600_000.0;
-            if (m >= FLIGHT_MIN_M && m / 1000 / hours >= FLIGHT_MIN_KMH) flight = new Arrival(FLIGHT, "", airport, a.code);
+            if (m >= FLIGHT_MIN_M && m / 1000 / hours >= FLIGHT_MIN_KMH) {
+                boolean abroad = !a.country.isEmpty() && !a.country.equals(airportCountry);
+                flight = abroad ? new Arrival(LANDED, a.name, a.code, a.country) : new Arrival(FLIGHT, "", airport, a.code);
+            }
         }
         airport = a.code;
+        airportCountry = a.country;
         airportLat = a.lat;
         airportLon = a.lon;
         airportAt = time;
@@ -117,13 +123,13 @@ final class TripWatch {
 
     String save() {
         return String.join("|", inVehicle ? "1" : "0", Long.toString(tripStart), Long.toString(exitAt), Double.toString(exitLat), Double.toString(exitLon),
-                airport.replace("|", ""), Double.toString(airportLat), Double.toString(airportLon), Long.toString(airportAt));
+                airport.replace("|", ""), Double.toString(airportLat), Double.toString(airportLon), Long.toString(airportAt), airportCountry.replace("|", ""));
     }
 
     static TripWatch load(String s) {
         TripWatch t = new TripWatch();
         String[] f = s == null ? new String[0] : s.split("\\|", -1);
-        if (f.length != 9) return t;
+        if (f.length != 9 && f.length != 10) return t; // 9: antes de saber el país del aeropuerto
         try {
             t.inVehicle = f[0].equals("1");
             t.tripStart = Long.parseLong(f[1]);
@@ -134,6 +140,7 @@ final class TripWatch {
             t.airportLat = Double.parseDouble(f[6]);
             t.airportLon = Double.parseDouble(f[7]);
             t.airportAt = Long.parseLong(f[8]);
+            t.airportCountry = f.length == 10 ? f[9] : "";
         } catch (NumberFormatException e) {
             return new TripWatch();
         }

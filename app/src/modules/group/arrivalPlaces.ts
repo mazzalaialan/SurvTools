@@ -7,15 +7,13 @@ import { groupLink } from './nearby';
 /**
  * Lugares que necesita el servicio nativo para los avisos de llegada (viajes, etapa 2): con la app cerrada no hay JS, así que se le pasa
  * una lista compacta del país actual y él busca el más cercano (GroupPlaces.java). Una línea por lugar, separada por tabuladores:
- * `t lat lon nombre` (localidad, «Hurlingham, Buenos Aires»), `a lat lon nombre código` (aeropuerto), `b lat lon nombre` (terminal de
- * ómnibus) y `f lat lon` (estación de servicio: una parada ahí no es una llegada).
+ * `t lat lon nombre` (localidad, «Hurlingham, Buenos Aires»), `b lat lon nombre` (terminal de ómnibus) y `f lat lon` (estación de servicio: una parada ahí no es una llegada).
  */
 export function arrivalPlacesText(towns: PlaceMatch[], transport: ServiceData | null, fuel: ServiceData | null): string {
   const clean = (s: string) => s.replace(/[\t\n\r]+/g, ' ').trim();
   const lines = towns.map((t) => `t\t${t.lat}\t${t.lon}\t${clean(t.label)}`);
-  for (const p of transport?.places ?? []) {
-    lines.push(p.code ? `a\t${p.lat}\t${p.lon}\t${clean(p.name)}\t${clean(p.code)}` : `b\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
-  }
+  // Los aeropuertos no van: el servicio usa la lista mundial que trae la APK (con el país, para «aterrizó en España»).
+  for (const p of transport?.places ?? []) if (!p.code) lines.push(`b\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
   for (const p of fuel?.places ?? []) lines.push(`f\t${p.lat}\t${p.lon}`);
   return lines.join('\n');
 }

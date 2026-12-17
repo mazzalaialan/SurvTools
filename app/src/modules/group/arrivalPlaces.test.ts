@@ -5,7 +5,7 @@ import type { ServiceData } from '@/modules/emergency/services';
 const service = (category: ServiceData['category'], places: ServiceData['places']): ServiceData => ({ country: 'AR', category, generatedAt: '2026-12-16', source: '', places });
 
 describe('lugares para los avisos de llegada', () => {
-  it('una línea por lugar, con el tipo y sin tabuladores en los nombres', () => {
+  it('una línea por lugar, con el tipo y sin tabuladores en los nombres; los aeropuertos no (los trae la APK)', () => {
     const text = arrivalPlacesText(
       [{ lat: -34.59, lon: -58.637, label: 'Hurlingham,\tBuenos Aires' }],
       service('transport', [
@@ -16,7 +16,6 @@ describe('lugares para los avisos de llegada', () => {
     );
     expect(text.split('\n')).toEqual([
       't\t-34.59\t-58.637\tHurlingham, Buenos Aires',
-      'a\t-34.817\t-58.54\tAeropuerto Internacional Ministro Pistarini\tEZE',
       'b\t-32.895\t-68.831\tTerminal de Ómnibus Mendoza',
       'f\t-34.6\t-58.64',
     ]);

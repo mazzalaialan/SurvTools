@@ -17,7 +17,10 @@ public class TripWatchTest {
             "a\t-34.55948\t-58.41646\tAeroparque\tAEP",
             "a\t-32.83176\t-68.79605\tMendoza\tMDZ",
             "b\t-32.8946\t-68.8311\tTerminal de Ómnibus Mendoza",
-            "f\t-33.3001\t-66.3301"));
+            "f\t-33.3001\t-66.3301")).withAirports(String.join("\n",
+            "-34.8222\t-58.5358\tEZE\tAR",
+            "40.4934\t-3.5722\tMAD\tES\tMadrid",
+            "-33.3903\t-70.7947\tSCL\tCL"));
 
     @Test
     public void vueloDeEzeizaAMendoza() {
@@ -30,6 +33,25 @@ public class TripWatchTest {
         assertEquals("MDZ", a.to);
         // Otra posición en el mismo aeropuerto: no repite.
         assertNull(w.onFix(-32.832, -68.797, T0 + 2 * H + 3 * MIN, PLACES));
+    }
+
+    @Test
+    public void vueloAOtroPaisDiceElPais() {
+        TripWatch w = new TripWatch();
+        w.onFix(-34.822, -58.536, T0, PLACES); // EZE de la lista mundial (AR)
+        TripWatch.Arrival a = w.onFix(40.49, -3.57, T0 + 13 * H, PLACES);
+        assertNotNull(a);
+        assertEquals(TripWatch.LANDED, a.kind);
+        assertEquals("MAD", a.from);
+        assertEquals("ES", a.to);
+        byte[] b = a.body();
+        assertEquals(TripWatch.LANDED, b[0]);
+        assertEquals("MAD\nES\nMadrid", new String(b, 1, b.length - 1, java.nio.charset.StandardCharsets.UTF_8));
+        // Y de vuelta a Chile, también otro país.
+        // Sin ciudad en la lista: aeropuerto y país.
+        TripWatch.Arrival cl = w.onFix(-33.39, -70.79, T0 + 27 * H, PLACES);
+        assertEquals("CL", cl.to);
+        assertEquals("SCL\nCL", new String(cl.body(), 1, cl.body().length - 1, java.nio.charset.StandardCharsets.UTF_8));
     }
 
     @Test

@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lugares para los avisos de llegada del grupo (viajes, etapa 2): localidades, aeropuertos, terminales de ómnibus y estaciones de servicio
- * del país actual. Los arma la web (`group/arrivalPlaces.ts`) y quedan en un archivo, porque con la app cerrada no hay JS. Las búsquedas
+ * Lugares para los avisos de llegada del grupo (viajes, etapa 2): localidades, terminales de ómnibus y estaciones de servicio del país actual,
+ * y los aeropuertos de todo el mundo (los trae la APK). Los arma la web (`group/arrivalPlaces.ts`) y quedan en un archivo, porque con la app cerrada no hay JS. Las búsquedas
  * recorren la lista entera (unos miles de lugares): pasan pocas veces, al bajar de un vehículo.
  */
 final class GroupPlaces {
@@ -21,13 +21,20 @@ final class GroupPlaces {
         final char kind;
         final double lat, lon;
         final String name, code;
+        /** Aeropuertos: país (ISO 3166-1, dos letras). */
+        final String country;
 
         Place(char kind, double lat, double lon, String name, String code) {
+            this(kind, lat, lon, name, code, "");
+        }
+
+        Place(char kind, double lat, double lon, String name, String code, String country) {
             this.kind = kind;
             this.lat = lat;
             this.lon = lon;
             this.name = name;
             this.code = code;
+            this.country = country;
         }
     }
 
@@ -47,11 +54,35 @@ final class GroupPlaces {
         return g;
     }
 
+    /** Suma los aeropuertos del mundo (assets/airports.txt, tools/airports-data: `lat lon IATA país ciudad`; name = la ciudad). */
+    GroupPlaces withAirports(String text) {
+        for (String line : text.split("\n")) {
+            String[] f = line.split("\t");
+            if (f.length < 4) continue;
+            try {
+                all.add(new Place(AIRPORT, Double.parseDouble(f[0]), Double.parseDouble(f[1]), f.length > 4 ? f[4] : "", f[2], f[3]));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return this;
+    }
+
+    private static String asset(Context c) {
+        try (java.io.InputStream in = c.getAssets().open("airports.txt")) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     static synchronized void save(Context c, String text) throws Exception {
         try (FileOutputStream out = new FileOutputStream(new File(c.getFilesDir(), FILE))) {
             out.write(text.getBytes(StandardCharsets.UTF_8));
         }
-        cached = parse(text);
+        cached = parse(text).withAirports(asset(c));
     }
 
     static synchronized GroupPlaces load(Context c) {
@@ -62,6 +93,7 @@ final class GroupPlaces {
             } catch (Exception e) {
                 cached = new GroupPlaces();
             }
+            cached.withAirports(asset(c));
         }
         return cached;
     }

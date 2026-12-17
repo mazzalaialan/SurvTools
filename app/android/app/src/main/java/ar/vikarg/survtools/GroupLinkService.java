@@ -614,8 +614,14 @@ public class GroupLinkService extends Service {
             tag = HELP_TAG + o.id();
         } else if (o.type == GroupInbox.ARRIVAL && o.body.length > 1) {
             String text = new String(o.body, 1, o.body.length - 1, java.nio.charset.StandardCharsets.UTF_8);
-            String[] fromTo = text.split("\n", 2);
-            title = o.body[0] == TripWatch.FLIGHT && fromTo.length == 2 ? getString(R.string.group_notify_flight, name, fromTo[0], fromTo[1]) : getString(R.string.group_notify_arrived, name, text);
+            String[] fromTo = text.split("\n", 3);
+            if (o.body[0] == TripWatch.LANDED && fromTo.length == 2) {
+                // El país en el idioma del teléfono que recibe: «España», «Spain».
+                String country = new java.util.Locale("", fromTo[1]).getDisplayCountry();
+                title = fromTo.length == 3 ? getString(R.string.group_notify_landed_city, name, fromTo[2], fromTo[0], country) : getString(R.string.group_notify_landed, name, country, fromTo[0]);
+            } else {
+                title = o.body[0] == TripWatch.FLIGHT && fromTo.length >= 2 ? getString(R.string.group_notify_flight, name, fromTo[0], fromTo[1]) : getString(R.string.group_notify_arrived, name, text);
+            }
             body = getString(R.string.group_notify_message, group);
             tag = "group-arrival-" + o.origin; // la llegada nueva de alguien reemplaza la anterior
         } else if (o.type == GroupInbox.ALERT) {

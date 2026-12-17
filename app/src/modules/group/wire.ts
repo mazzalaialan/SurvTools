@@ -74,7 +74,9 @@ export type Body =
   | { type: typeof MsgType.ack; origin: Uint8Array; counter: number }
   /** Llegada de un viaje: a un lugar (place) o un vuelo (from, to). */
   | { type: typeof MsgType.arrival; place: string }
-  | { type: typeof MsgType.arrival; from: string; to: string };
+  | { type: typeof MsgType.arrival; from: string; to: string }
+  /** Aterrizó en otro país: el aeropuerto, el país (ISO 3166-1, «ES») y la ciudad si se sabe. */
+  | { type: typeof MsgType.arrival; airport: string; country: string; city?: string };
 
 const TYPES = new Set<number>(Object.values(MsgType));
 const QUICK = new Set<number>(Object.values(QuickCode));
@@ -82,9 +84,10 @@ const NO_ALT = -32768;
 const NO_BATTERY = 255;
 const ALERT_PREFIX = 5;
 const POSITION_SIZE = 17;
-/** Primer byte de un arrival (como TripWatch.PLACE y FLIGHT). */
+/** Primer byte de un arrival (como TripWatch.PLACE, FLIGHT y LANDED). */
 const ARRIVAL_PLACE = 1;
 const ARRIVAL_FLIGHT = 2;
+const ARRIVAL_LANDED = 3;
 const ACK_SIZE = 12;
 
 /** Un pedido de ayuda: «Necesito ayuda» o una llamada a emergencias. Suena como alarma y va con la ubicación. */
@@ -174,10 +177,9 @@ export function encodeBody(b: Body): Uint8Array {
     case MsgType.hello:
       return utf8Clip(b.name, MAX_NAME);
     case MsgType.arrival: {
-      const flight = 'from' in b;
-      const text = utf8Clip(flight ? `${b.from}\n${b.to}` : b.place, MAX_BODY - 1);
+      const text = utf8Clip('from' in b ? `${b.from}\n${b.to}` : 'airport' in b ? [b.airport, b.country, ...(b.city ? [b.city] : [])].join('\n') : b.place, MAX_BODY - 1);
       const out = new Uint8Array(1 + text.length);
-      out[0] = flight ? ARRIVAL_FLIGHT : ARRIVAL_PLACE;
+      out[0] = 'from' in b ? ARRIVAL_FLIGHT : 'airport' in b ? ARRIVAL_LANDED : ARRIVAL_PLACE;
       out.set(text, 1);
       return out;
     }
@@ -219,8 +221,11 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
         if (d.length < 2 || d.length > MAX_BODY) return null;
         const s = text(d.subarray(1));
         if (d[0] === ARRIVAL_PLACE) return { type, place: s };
-        const [from, to, ...rest] = s.split('\n');
-        return d[0] === ARRIVAL_FLIGHT && from && to && rest.length === 0 ? { type, from, to } : null;
+        const [a, b, city, ...rest] = s.split('\n');
+        if (!a || !b || rest.length > 0) return null;
+        if (d[0] === ARRIVAL_FLIGHT) return city === undefined ? { type, from: a, to: b } : null;
+        if (d[0] !== ARRIVAL_LANDED || !/^[A-Z]{2}$/.test(b)) return null;
+        return city ? { type, airport: a, country: b, city } : { type, airport: a, country: b };
       }
       case MsgType.ack:
         return d.length === ACK_SIZE ? { type, origin: d.slice(0, 8), counter: v.getUint32(8) } : null;
