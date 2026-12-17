@@ -1,84 +1,94 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Play, Radio, Square } from 'lucide-react';
 import { findPhoneRadio, isHls, openPhoneRadio, type PhoneRadioApp } from './radioListen';
 
-export type PlayState = { key: string; status: 'loading' | 'playing' | 'error' } | null;
+export type PlayState = { key: string; name: string; status: 'loading' | 'playing' | 'error' } | null;
 
-/**
- * Reproductor de las transmisiones por internet: una sola emisora a la vez. Al salir de la pantalla se corta. Sin red no se ofrece (lo decide
- * quien lo usa), y si la conexión se cae mientras suena, sale el error.
+/*
+ * Reproductor de las transmisiones por internet: una sola emisora a la vez, para toda la app (pedido del dueño, 2026-12-17: sigue sonando al
+ * cambiar de pantalla; se para desde la barra de abajo). Sin red no se ofrece (lo decide quien lo usa), y si la conexión se cae mientras
+ * suena, sale el error.
  */
-export function useStreamPlayer() {
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const hls = useRef<{ destroy(): void } | null>(null);
-  const [state, setState] = useState<PlayState>(null);
+let audio: HTMLAudioElement | null = null;
+let hls: { destroy(): void } | null = null;
+let state: PlayState = null;
+const listeners = new Set<() => void>();
+const set = (s: PlayState) => {
+  state = s;
+  listeners.forEach((l) => l());
+};
 
-  const stop = useCallback(() => {
-    const a = audio.current;
-    audio.current = null;
-    hls.current?.destroy();
-    hls.current = null;
-    if (a) {
-      a.pause();
-      // Sin esto el navegador sigue bajando el stream en segundo plano.
-      a.removeAttribute('src');
-      a.load();
-    }
-    setState(null);
-  }, []);
+export function stopStream(): void {
+  const a = audio;
+  audio = null;
+  hls?.destroy();
+  hls = null;
+  if (a) {
+    a.pause();
+    // Sin esto el navegador sigue bajando el stream en segundo plano.
+    a.removeAttribute('src');
+    a.load();
+  }
+  set(null);
+}
 
-  const toggle = useCallback(
-    (key: string, url: string) => {
-      const same = state?.key === key && state.status !== 'error';
-      stop();
-      if (same) return;
-      const a = new Audio();
-      a.preload = 'none';
-      audio.current = a;
-      const mine = () => audio.current === a;
-      a.addEventListener('playing', () => mine() && setState({ key, status: 'playing' }));
-      a.addEventListener('waiting', () => mine() && setState({ key, status: 'loading' }));
-      a.addEventListener('error', () => mine() && setState({ key, status: 'error' }));
-      setState({ key, status: 'loading' });
-      const fail = () => mine() && setState({ key, status: 'error' });
-      // HLS (Brasil): el WebView de Android y Safari lo reproducen solos. Si no, se carga hls.js (solo en ese caso, para no sumar ~390 KB).
-      if (isHls(url) && !a.canPlayType('application/vnd.apple.mpegurl')) {
-        void import('hls.js/light').then(
-          ({ default: Hls }) => {
-            if (!mine()) return;
-            if (!Hls.isSupported()) return fail();
-            const h = new Hls();
-            hls.current = h;
-            h.on(Hls.Events.ERROR, (_e, d) => d.fatal && fail());
-            h.loadSource(url);
-            h.attachMedia(a);
-            a.play().catch(fail);
-          },
-          fail,
-        );
-        return;
-      }
-      a.src = url;
-      a.play().catch(fail);
+/** Reproduce la emisora `key` o, si ya es la que suena, la para. */
+export function toggleStream(key: string, url: string, name: string): void {
+  const same = state?.key === key && state.status !== 'error';
+  stopStream();
+  if (same) return;
+  const a = new Audio();
+  a.preload = 'none';
+  audio = a;
+  const mine = () => audio === a;
+  const fail = () => mine() && set({ key, name, status: 'error' });
+  a.addEventListener('playing', () => mine() && set({ key, name, status: 'playing' }));
+  a.addEventListener('waiting', () => mine() && set({ key, name, status: 'loading' }));
+  a.addEventListener('error', fail);
+  set({ key, name, status: 'loading' });
+  // HLS (Brasil): el WebView de Android y Safari lo reproducen solos. Si no, se carga hls.js (solo en ese caso, para no sumar ~390 KB).
+  if (isHls(url) && !a.canPlayType('application/vnd.apple.mpegurl')) {
+    void import('hls.js/light').then(
+      ({ default: Hls }) => {
+        if (!mine()) return;
+        if (!Hls.isSupported()) return fail();
+        const h = new Hls();
+        hls = h;
+        h.on(Hls.Events.ERROR, (_e, d) => d.fatal && fail());
+        h.loadSource(url);
+        h.attachMedia(a);
+        a.play().catch(fail);
+      },
+      fail,
+    );
+    return;
+  }
+  a.src = url;
+  a.play().catch(fail);
+}
+
+export function useStreamState(): PlayState {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
     },
-    [state, stop],
+    () => state,
   );
-
-  useEffect(() => stop, [stop]);
-  return { state, toggle, stop };
 }
 
 /** Botón de reproducir o parar la transmisión de una emisora, con su estado (conectando, sonando o error). */
-export function StreamButton({ name, id, state, onToggle }: { name: string; id: string; state: PlayState; onToggle: () => void }) {
+export function StreamButton({ name, id, url }: { name: string; id: string; url: string }) {
   const { t } = useTranslation();
+  const state = useStreamState();
   const mine = state?.key === id ? state.status : null;
   const on = mine === 'loading' || mine === 'playing';
   return (
     <button
       type="button"
       className={on ? 'icon-btn radio-listen-on' : 'icon-btn'}
-      onClick={onToggle}
+      onClick={() => toggleStream(id, url, name)}
       aria-pressed={on}
       aria-label={t(on ? 'radio.listen.stop' : 'radio.listen.play', { name })}
       title={t(on ? 'radio.listen.stop' : 'radio.listen.play', { name })}

@@ -1365,6 +1365,8 @@
   "nacionalTitle": "Rádio Nacional mais próxima",
   "nacionalTitleMany": "Rádios nacionais mais próximas (dos dois lados da fronteira)",
   "nacionalHint": "Em uma queda de energia ou de internet, um rádio a pilha é a forma de saber o que as autoridades informam.",
+  "amFmLink": "A Rádio Nacional mais próxima, para ouvir pela internet ou sintonizar sem rede, está em Rádio AM/FM",
+  "amFm": {"favorites": "Favoritas", "favoritesEmpty": "Toque na estrela de uma emissora para tê-la sempre aqui.", "favorite": "Adicionar {{name}} às favoritas", "unfavorite": "Tirar {{name}} das favoritas", "needsNet": "Precisa de conexão", "offlineTitle": "Sem conexão", "offline": "As emissoras pela internet precisam de rede. Suas favoritas ficam salvas: quando a conexão voltar, toque em uma para ouvir. Sem rede, sintonize a AM ou a FM abaixo em um rádio a pilhas ou no do celular.", "status": {"loading": "Conectando…", "playing": "Tocando", "error": "Não foi possível conectar"}},
   "listen": {
     "play": "Ouvir {{name}} pela internet",
     "stop": "Parar {{name}}",

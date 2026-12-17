@@ -53,6 +53,7 @@ const FrequencyEditPage = page(() => import('@/modules/emergency/FrequencyEditPa
 const MyLocationPage = page(() => import('@/modules/emergency/MyLocationPage').then((m) => ({ default: m.MyLocationPage })));
 const NearbyPage = page(() => import('@/modules/emergency/NearbyPage').then((m) => ({ default: m.NearbyPage })));
 const RadioPage = page(() => import('@/modules/emergency/RadioPage').then((m) => ({ default: m.RadioPage })));
+const RadioAmFmPage = page(() => import('@/modules/emergency/RadioAmFmPage').then((m) => ({ default: m.RadioAmFmPage })));
 const GuidesPage = page(() => import('@/modules/firstAid/guides/GuidesPage').then((m) => ({ default: m.GuidesPage })));
 const GuideTopicPage = page(() => import('@/modules/firstAid/guides/GuideTopicPage').then((m) => ({ default: m.GuideTopicPage })));
 const AlertsPage = page(() => import('@/modules/inventory/pages/AlertsPage').then((m) => ({ default: m.AlertsPage })));
@@ -197,6 +198,7 @@ const router = createHashRouter([
       { path: '/inventory/backup', element: <Navigate to="/settings/backup" replace /> },
       { path: '/inventory/recommendations', element: <RecommendationsPage /> },
       { path: '/comms', element: <SectionPage section="comms" /> },
+      { path: '/comms/radio-am-fm', element: <RadioAmFmPage /> },
       { path: '/first-aid', element: <SectionPage section="firstAid" /> },
       { path: '/first-aid/kits', element: <KitsPage /> },
       { path: '/first-aid/kits/build', element: <KitBuilderPage /> },

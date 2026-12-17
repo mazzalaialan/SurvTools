@@ -782,6 +782,8 @@
     "nacionalTitle": "Nearest Radio Nacional station",
     "nacionalTitleMany": "Nearest national radio stations (both sides of the border)",
     "nacionalHint": "During a power or internet outage, a battery radio is how you hear what the authorities announce.",
+    "amFmLink": "The nearest public radio station, to listen online or tune in without a network, is in AM/FM radio",
+    "amFm": {"favorites": "Favorites", "favoritesEmpty": "Tap a station's star to always have it here.", "favorite": "Add {{name}} to favorites", "unfavorite": "Remove {{name}} from favorites", "needsNet": "Needs a connection", "offlineTitle": "Offline", "offline": "Internet stations need a network. Your favorites stay saved: when the connection is back, tap one to listen. Without a network, tune in the AM or FM below on a battery radio or on the phone's radio.", "status": {"loading": "Connecting…", "playing": "Playing", "error": "Could not connect"}},
     "listen": {
         "play": "Listen to {{name}} online",
         "stop": "Stop {{name}}",

@@ -78,7 +78,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'contacts', section: 'comms', icon: Phone, implemented: true, path: '/first-aid/contacts' },
   { id: 'group', section: 'comms', icon: Users, implemented: true, path: '/first-aid/group' },
   { id: 'radio', section: 'comms', icon: Radio, implemented: true, path: '/first-aid/radio' },
-  { id: 'radioAmFm', section: 'comms', icon: RadioReceiver, implemented: false },
+  { id: 'radioAmFm', section: 'comms', icon: RadioReceiver, implemented: true, path: '/comms/radio-am-fm' },
   { id: 'medical', section: 'firstAid', icon: HeartPulse, implemented: true, path: '/first-aid/medical' },
   { id: 'firstAidGuides', section: 'firstAid', icon: BookHeart, implemented: true, path: '/first-aid/guides' },
   { id: 'kits', section: 'firstAid', icon: BriefcaseMedical, implemented: true, path: '/first-aid/kits' },

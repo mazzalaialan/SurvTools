@@ -17,6 +17,7 @@ import { BackButton } from '@/ui/BackButton';
 import { ConfirmHost } from '@/ui/confirm';
 import { Dialog } from '@/ui/Dialog';
 import { GroupBar } from '@/modules/group/GroupBar';
+import { NowPlayingBar } from '@/modules/emergency/NowPlayingBar';
 import { PocketScreen, RecordingBar } from '@/modules/tracks/Recording';
 import { StartRecordingDialog } from '@/modules/tracks/StartRecording';
 import { OutingPlanBar } from '@/modules/training/OutingPlanBar';
@@ -159,6 +160,7 @@ export function Shell() {
         <RainNotices />
         <RecordingBar />
         <GroupBar />
+        <NowPlayingBar />
         <StartRecordingDialog />
         <OutingPlanBar />
         <PocketScreen />

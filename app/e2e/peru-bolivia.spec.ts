@@ -38,9 +38,10 @@ test('Perú y Bolivia: números, radio, parques y la red de radioaficionados de 
   await expect(park).toContainText('Parque Nacional Huascarán · estás adentro');
   await expect(park).toContainText('El SERNANP no publica una frecuencia de radio');
   await expect(park.getByRole('link', { name: '920 201 317' })).toHaveAttribute('href', 'tel:920201317');
-  await expect(page.getByTestId('radio-stations').locator('li').first()).toContainText('Radio Nacional del Perú · Yungay');
   // Sin mapas de Argentina ni Chile: las frecuencias de montaña de esos países no aparecen.
   await expect(page.getByTestId('mountain-frequencies')).toHaveCount(0);
+  await page.goto('/#/comms/radio-am-fm');
+  await expect(page.getByTestId('radio-stations').locator('li').first()).toContainText('Radio Nacional del Perú · Yungay');
 
   // Bolivia: Sajama, con el contacto del SERNAP y sin la red de Perú.
   await context.setGeolocation(SAJAMA);
@@ -69,10 +70,11 @@ test('radio: las emisoras, los parques y las repetidoras son las del país del l
   await page.goto('/#/first-aid/contacts');
   await openContinent(page);
   await page.getByRole('group', { name: 'País' }).getByRole('button', { name: 'Argentina', exact: true }).click();
-  await page.goto('/#/first-aid/radio');
+  await page.goto('/#/comms/radio-am-fm');
   const stations = page.getByTestId('radio-stations');
   await expect(stations.locator('li').first()).toContainText('Radio Nacional del Perú · Yungay');
   await expect(stations).not.toContainText('Radio Nacional Argentina');
+  await page.goto('/#/first-aid/radio');
   await expect(page.getByTestId('park-here')).toContainText('Parque Nacional Huascarán');
   await expect(page.getByTestId('rener-frequencies')).toBeVisible();
 
@@ -81,9 +83,10 @@ test('radio: las emisoras, los parques y las repetidoras son las del país del l
   await openContinent(page);
   await page.getByRole('group', { name: 'País' }).getByRole('button', { name: 'Perú', exact: true }).click();
   await context.setGeolocation({ latitude: -41.13, longitude: -71.31 });
-  await page.goto('/#/first-aid/radio');
+  await page.goto('/#/comms/radio-am-fm');
   await expect(stations.locator('li').first()).not.toContainText('Radio Nacional del Perú');
   await expect(stations.locator('li').first()).toContainText(/Bariloche|Radio Nacional/);
+  await page.goto('/#/first-aid/radio');
   await expect(page.getByTestId('rener-frequencies')).toHaveCount(0);
 });
 
@@ -97,7 +100,7 @@ test('radio: cerca de la frontera salen las emisoras de los dos países, con el 
   await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
   // Paso de Jama / San Pedro de Atacama: la frontera Argentina–Chile está cerca. Villa La Angostura (AR) a pocos km de Chile.
   await context.setGeolocation({ latitude: -40.76, longitude: -71.65 });
-  await page.goto('/#/first-aid/radio');
+  await page.goto('/#/comms/radio-am-fm');
   const list = page.getByTestId('radio-stations');
   await expect(list.locator('li').first()).toBeVisible();
   await expect(page.locator('#rn-title')).toContainText('dos lados de la frontera');
@@ -105,6 +108,6 @@ test('radio: cerca de la frontera salen las emisoras de los dos países, con el 
   await expect(list).toContainText('Chile');
   // Lejos de la frontera (Buenos Aires): una sola lista, sin países.
   await context.setGeolocation({ latitude: -34.6, longitude: -58.4 });
-  await page.goto('/#/first-aid/radio');
+  await page.goto('/#/comms/radio-am-fm');
   await expect(page.locator('#rn-title')).not.toContainText('dos lados');
 });

@@ -201,7 +201,10 @@ test('mi ubicación para socorristas y radio', async ({ page }, testInfo) => {
   await expect(page.getByTestId('calls-country')).toHaveText('Números de Chile, según tu ubicación.');
   await page.context().setGeolocation({ latitude: -41.1335, longitude: -71.3103 });
 
+  // La Radio Nacional más cercana está en Radio AM/FM (Comunicaciones); Handy y HF lleva un enlace.
   await page.goto('/#/first-aid/radio');
+  await page.getByTestId('radio-amfm-link').click();
+  await expect(page).toHaveURL(/#\/comms\/radio-am-fm/);
   const stations = page.getByTestId('radio-stations');
   await expect(stations.locator('li').first()).toContainText('LRA 30 · San Carlos de Bariloche');
   await expect(stations.locator('li').first()).toContainText('AM 590');
@@ -211,11 +214,17 @@ test('mi ubicación para socorristas y radio', async ({ page }, testInfo) => {
   const listen = stations.locator('li').first().getByRole('button', { name: 'Escuchar LRA 30 · San Carlos de Bariloche por internet' });
   await listen.click();
   await expect(page.getByTestId('radio-listen-error')).toContainText('No se pudo conectar con la transmisión de LRA 30 · San Carlos de Bariloche');
+  // Favorita: queda arriba y, sin conexión, dice que la necesita.
+  await stations.locator('li').first().getByRole('button', { name: 'Agregar LRA 30 · San Carlos de Bariloche a favoritas' }).click();
+  await expect(page.getByTestId('radio-favorites')).toContainText('LRA 30 · San Carlos de Bariloche');
   // Sin conexión no se ofrece; en la web no hay botón de la radio del teléfono (no se puede saber si la tiene).
   await page.context().setOffline(true);
   await expect(stations.getByTestId('radio-listen')).toHaveCount(0);
+  await expect(page.getByTestId('radio-offline')).toBeVisible();
+  await expect(page.getByTestId('radio-favorites')).toContainText('Requiere conexión');
   await page.context().setOffline(false);
   await expect(page.getByTestId('phone-radio')).toHaveCount(0);
+  await page.goto('/#/first-aid/radio');
   await expect(page.getByText('156,800 MHz')).toBeVisible();
   // Montaña: las de Argentina y Chile juntas (en la cordillera se está a pocos km del otro país).
   const mountain = page.getByTestId('mountain-frequencies');

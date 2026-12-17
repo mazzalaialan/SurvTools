@@ -236,7 +236,7 @@ test('paquete de Chile: se baja al elegir el país, queda guardado y da radio, c
     .toBe(true);
 
   // Radio: la red de Bío-Bío, la emisora de Santiago.
-  await page.goto('/#/first-aid/radio');
+  await page.goto('/#/comms/radio-am-fm');
   await expect(page.getByRole('heading', { name: 'Radio con cobertura nacional más cercana' })).toBeVisible();
   await expect(page.getByTestId('radio-stations').locator('li').first()).toContainText('Radio Bío-Bío · Santiago');
   await expect(page.getByTestId('radio-stations').locator('li').first()).toContainText('FM 99,7');
