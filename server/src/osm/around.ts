@@ -64,7 +64,7 @@ export interface AroundIndex {
 }
 
 /** Categorías de servicios que existen en la base (las mismas de tools/osm-index/import.mjs). */
-export const SERVICE_CATS = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet', 'water', 'shelter', 'atm', 'nautical', 'hunting'] as const;
+export const SERVICE_CATS = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet', 'water', 'shelter', 'atm', 'nautical', 'hunting', 'transport'] as const;
 export const MAX_NEARBY_RADIUS_M = 60_000;
 export const MAX_NEARBY_RESULTS = 600;
 

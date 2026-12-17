@@ -1125,6 +1125,7 @@
    "atm": "Caixa eletrônico",
    "nautical": "Náutica",
    "hunting": "Armaria, caça, pesca e tiro",
+   "transport": "Aeroporto ou rodoviária",
    "doctor": "Médico",
    "vet": "Veterinário",
    "insurance": "Plano de saúde",
@@ -1154,7 +1155,8 @@
    "shelter": "Abrigos",
    "atm": "Caixas eletrônicos",
    "nautical": "Náutica",
-   "hunting": "Caça, pesca e tiro"
+   "hunting": "Caça, pesca e tiro",
+   "transport": "Aeroportos e rodoviárias"
   },
   "nauticalTypesLabel": "Tipos de Náutica",
   "nauticalTypes": {

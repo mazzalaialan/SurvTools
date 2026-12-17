@@ -29,6 +29,8 @@ export interface Place {
   h24?: boolean;
   /** CNES: atiende por el SUS (`CO_AMBULATORIAL_SUS` = SIM). */
   sus?: boolean;
+  /** Aeropuertos: código IATA (o OACI si no tiene), para los avisos de llegada del grupo. */
+  code?: string;
 }
 
 export interface RadioStation {

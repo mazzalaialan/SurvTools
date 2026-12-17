@@ -11,7 +11,7 @@ import type { Config } from '../config.ts';
  * Solo estos archivos: nada de rutas arbitrarias.
  */
 /** Servicios para "Buscar cercanos" (tools/services-data): un archivo por categoría y país. */
-const SERVICE_CATEGORIES = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet', 'water', 'shelter', 'atm', 'nautical', 'hunting'];
+const SERVICE_CATEGORIES = ['fuel', 'tyres', 'repair', 'pharmacy', 'aed', 'vet', 'water', 'shelter', 'atm', 'nautical', 'hunting', 'transport'];
 /** Brasil va por sectores (macrorregiones del IBGE): `BR-<sector>.json`, `parks-BR-<sector>.json` y `<categoría>-BR-<sector>.json`. */
 const BR_SECTORS = ['sul', 'sudeste', 'centro-oeste', 'nordeste', 'norte'].map((s) => `BR-${s}`);
 const SERVICE_COUNTRIES = ['AR', 'CL', 'UY', 'BO', 'PE', 'PY', ...BR_SECTORS];

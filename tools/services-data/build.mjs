@@ -13,6 +13,8 @@
  *   shelter (refugios de montaña, no atendidos y vivacs), atm (cajeros automáticos).
  * - hunting (caza, pesca y tiro): armerías (`shop=weapons`), casas de caza y de pesca (`shop=hunting`, `shop=fishing`) y polígonos de tiro
  *   (`leisure=shooting_ground`, `sport=shooting`).
+ * - transport: aeropuertos (`aeroway=aerodrome` con código IATA u OACI, sin los militares; `code` lleva el código) y terminales de ómnibus
+ *   (`amenity=bus_station` con nombre). Los usan también los avisos de llegada del modo grupo.
  *
  * Fuentes: OpenStreetMap (ODbL), vía Overpass. Estaciones de servicio de
  * Argentina: la base es el listado oficial de la Secretaría de Energía (precios
@@ -211,6 +213,11 @@ export const CATEGORIES = {
     selectors: ['nwr["shop"="weapons"]', 'nwr["shop"="hunting"]', 'nwr["shop"="fishing"]', 'nwr["leisure"="shooting_ground"]', 'nwr["sport"="shooting"]'],
     type: (t) => (t.leisure === 'shooting_ground' || t.sport === 'shooting' ? 'Polígono de tiro' : t.shop === 'weapons' ? 'Armería' : t.shop === 'fishing' ? 'Pesca' : 'Caza y pesca'),
   },
+  transport: {
+    selectors: ['nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]'],
+    keep: (t) => !!t.name && t['aerodrome:type'] !== 'military' && t.military !== 'airfield',
+    type: (t) => (t.aeroway !== 'aerodrome' ? 'Terminal de ómnibus' : t.iata || t.icao ? `Aeropuerto ${t.iata ?? t.icao}` : 'Aeropuerto'),
+  },
   atm: {
     selectors: ['nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]'],
     // La red (Banelco, Link, Redbanc…) o el banco.
@@ -260,6 +267,7 @@ async function osmPlaces(cc, category) {
         ...(type && { type }),
         ...(note && { note: note.slice(0, 160) }),
         ...(fuels.length && { fuels }),
+        ...(category === 'transport' && t.aeroway === 'aerodrome' && (t.iata || t.icao) && { code: t.iata ?? t.icao }),
         // Farmacias abiertas siempre (`opening_hours=24/7`): la app lo marca, como «según OpenStreetMap».
         ...(category === 'pharmacy' && /^\s*24\/7\s*$/.test(t.opening_hours ?? '') && { h24: true }),
       };
