@@ -73,7 +73,8 @@ async function build(cc) {
     });
     if (stations.length >= MAX) break;
   }
-  const out = { generatedAt: new Date().toISOString().slice(0, 10), source: 'Radio Browser (radio-browser.info), dominio público', country: cc, stations };
+    // Con la hora: si se regenera el mismo día, la app igual nota que es más nueva (compara el texto de la fecha).
+  const out = { generatedAt: new Date().toISOString().slice(0, 16), source: 'Radio Browser (radio-browser.info), dominio público', country: cc, stations };
   writeFileSync(join(OUT, `radio-${cc}.json`), JSON.stringify(out));
   console.log(`${cc}: ${stations.length} emisoras de ${raw.length}`);
 }

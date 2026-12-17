@@ -7,7 +7,10 @@ import android.net.Uri;
 import androidx.annotation.Nullable;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
+import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
 
@@ -23,7 +26,13 @@ public class RadioService extends MediaSessionService {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Identificador propio: con el de Android por defecto («Dalvik/2.1.0 (Linux; U; Android 14; …)») StreamTheWorld (La 100, Mitre y
+        // otras) contesta 403 (probado el 2026-12-17). Y seguir redirecciones de http a https y al revés, comunes en estas radios.
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+            .setUserAgent("SurvTools/1.0 (Android)")
+            .setAllowCrossProtocolRedirects(true);
         ExoPlayer player = new ExoPlayer.Builder(this)
+            .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             .setHandleAudioBecomingNoisy(true)
             // Mantiene la CPU y el Wi-Fi despiertos mientras suena (pantalla apagada).

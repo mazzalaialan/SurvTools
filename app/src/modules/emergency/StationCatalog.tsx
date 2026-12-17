@@ -152,7 +152,7 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
               ))}
             </div>
           )}
-          <p className="hint" style={{ margin: 0 }}>{t('radio.amFm.catalogNote', { date: catalog.generatedAt })}</p>
+          <p className="hint" style={{ margin: 0 }}>{t('radio.amFm.catalogNote', { date: catalog.generatedAt.slice(0, 10) })}</p>
         </>
       )}
     </section>
