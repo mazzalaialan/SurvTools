@@ -40,6 +40,7 @@ import org.json.JSONArray;
         @Permission(alias = "bluetooth", strings = { Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT }),
         @Permission(alias = "wifi", strings = { Manifest.permission.NEARBY_WIFI_DEVICES }),
         @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+        @Permission(alias = "activity", strings = { Manifest.permission.ACTIVITY_RECOGNITION }),
     }
 )
 public class GroupLinkPlugin extends Plugin {
@@ -120,6 +121,26 @@ public class GroupLinkPlugin extends Plugin {
             return;
         }
         requestPermissionForAliases(aliases(), call, "permissionsDone");
+    }
+
+    /** Actividad física (VehicleReceiver: subir y bajar de un vehículo). Aparte de requestAll: sin ella el grupo anda igual. */
+    @PluginMethod
+    public void requestActivity(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 29 || getPermissionState("activity") == PermissionState.GRANTED) {
+            activityDone(call);
+            return;
+        }
+        requestPermissionForAlias("activity", call, "activityDone");
+    }
+
+    @PermissionCallback
+    private void activityDone(PluginCall call) {
+        boolean granted = Build.VERSION.SDK_INT < 29 || getPermissionState("activity") == PermissionState.GRANTED;
+        // Recién dado: que el servicio empiece a escuchar las transiciones sin esperar a reiniciarse.
+        if (granted && GroupLink.isRunning()) VehicleReceiver.start(getContext());
+        JSObject ret = new JSObject();
+        ret.put("granted", granted);
+        call.resolve(ret);
     }
 
     @PermissionCallback

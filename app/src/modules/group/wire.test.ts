@@ -102,3 +102,13 @@ describe('formato de los mensajes del grupo', () => {
     expect(isUrgent({ type: MsgType.alert, text: 'x', eventAt: 0, loud: false })).toBe(true);
   });
 });
+
+describe('velocidad de un compañero', () => {
+  it('km/h entre dos posiciones, solo si están a 5 s a 10 min', async () => {
+    const { speedKmh } = await import('./session');
+    // ~833 m en 30 s ≈ 100 km/h.
+    expect(speedKmh({ lat: -34.6, lon: -58.4, time: 1000 }, { lat: -34.6075, lon: -58.4, time: 1030 })).toBeCloseTo(100, 0);
+    expect(speedKmh({ lat: 0, lon: 0, time: 1000 }, { lat: 0, lon: 0.01, time: 1002 })).toBeUndefined();
+    expect(speedKmh({ lat: 0, lon: 0, time: 1000 }, { lat: 0, lon: 0.01, time: 1700 })).toBeUndefined();
+  });
+});

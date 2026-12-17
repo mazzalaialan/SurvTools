@@ -36,6 +36,9 @@ export interface GroupLinkPlugin {
   setImpactDetection(o: { on: boolean }): Promise<void>;
   /** Lugares para los avisos de llegada (GroupPlaces.java): se mandan solo si cambió la clave. */
   setPlaces(o: { key: string; text: string }): Promise<void>;
+  setArrivals(o: { on: boolean }): Promise<void>;
+  /** El permiso de actividad física (subir y bajar de un vehículo); true si quedó dado. */
+  requestActivity(): Promise<{ granted: boolean }>;
   placesKey(): Promise<{ key: string }>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;

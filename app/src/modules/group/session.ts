@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { distanceMeters } from '@/core/geo/geo';
 import { dayName, deriveKeys, newOrigin, newSecret, openPacket, sealPacket, type GroupKeys } from './cipher';
 import { FROM_INBOX, type Transport, type Unsubscribe } from './transport';
 import { DEFAULT_TTL, isUrgent, MsgType, type Body, type Position } from './wire';
@@ -35,6 +36,8 @@ export interface GroupRow {
   relay?: boolean;
   /** true: este teléfono detecta caídas y choques y avisa al grupo (solo la APK). Sin dato: no. */
   detectImpact?: boolean;
+  /** Avisar al grupo al llegar de un vuelo o de un viaje largo (solo la APK); prendido salvo `false`. */
+  arrivals?: boolean;
 }
 
 export interface MemberRow {
@@ -74,6 +77,15 @@ export interface PositionRow extends Position {
   origin: string;
   /** Las últimas posiciones, de la más vieja a la más nueva, en [lon, lat]. */
   trail: [number, number][];
+  /** km/h entre esta posición y la anterior (si están a 5 s a 10 min una de otra); en un vehículo salen cada 30 s. */
+  speed?: number;
+}
+
+/** Velocidad en km/h entre dos posiciones, o undefined si están muy juntas o muy separadas en el tiempo para que valga. */
+export function speedKmh(a: Pick<Position, 'lat' | 'lon' | 'time'>, b: Pick<Position, 'lat' | 'lon' | 'time'>): number | undefined {
+  const dt = b.time - a.time;
+  if (dt < 5 || dt > 600) return undefined;
+  return (distanceMeters(a, b) / dt) * 3.6;
 }
 
 export class GroupDb extends Dexie {
@@ -275,7 +287,8 @@ export class GroupSession {
     await this.db.transaction('rw', this.db.positions, async () => {
       const old = await this.db.positions.get(origin);
       if (old && old.time >= time) return;
-      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL) });
+      const speed = old ? speedKmh(old, p) : undefined;
+      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }) });
     });
   }
 }

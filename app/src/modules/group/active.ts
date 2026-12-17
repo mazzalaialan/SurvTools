@@ -46,6 +46,7 @@ export async function startGroup(): Promise<void> {
   void groupLink?.setRelay({ url: relay }).catch(() => undefined);
   void groupLink?.setImpactDetection({ on: !!g?.detectImpact }).catch(() => undefined);
   void syncArrivalPlaces();
+  void applyArrivals(g?.arrivals !== false);
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   bump();
@@ -119,6 +120,19 @@ export async function setRelay(relay: boolean): Promise<void> {
 export async function setDetectImpact(on: boolean): Promise<void> {
   await groupDb.group.update('active', { detectImpact: on });
   await groupLink?.setImpactDetection({ on }).catch(() => undefined);
+  bump();
+}
+
+/** Avisos de llegada (solo la APK): el servicio los manda solo; hace falta el permiso de actividad para saber si va en un vehículo. */
+async function applyArrivals(on: boolean): Promise<void> {
+  if (!groupLink) return;
+  await groupLink.setArrivals({ on }).catch(() => undefined);
+  if (on) await groupLink.requestActivity().catch(() => undefined);
+}
+
+export async function setArrivals(on: boolean): Promise<void> {
+  await groupDb.group.update('active', { arrivals: on });
+  await applyArrivals(on);
   bump();
 }
 

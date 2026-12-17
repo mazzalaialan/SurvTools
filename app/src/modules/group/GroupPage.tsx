@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useSettings } from '@/core/settings/settings';
 import { useTranslation } from 'react-i18next';
-import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff, Activity } from 'lucide-react';
+import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff, Activity, Plane } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
 import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setDetectImpact, setGroupPaused, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setArrivals, setDetectImpact, setGroupPaused, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { groupLink } from './nearby';
@@ -198,6 +198,7 @@ function ActiveGroup({ view }: { view: View }) {
   const sharing = group.shareLocation !== false;
   const internet = group.relay !== false;
   const detecting = !!group.detectImpact;
+  const arrivals = group.arrivals !== false;
   const serverUrl = useSettings((s) => s.settings.serverUrl)?.trim();
   const status = paused ? t('group.paused') : !groupLink ? t(internet && serverUrl ? 'group.webRelay' : 'group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
@@ -257,6 +258,12 @@ function ActiveGroup({ view }: { view: View }) {
             </button>
             <p className="hint" style={{ margin: 0 }}>
               {t(detecting ? 'group.impactOnHint' : 'group.impactOffHint')}
+            </p>
+            <button type="button" className="btn group-alert-toggle" aria-pressed={arrivals} onClick={() => void setArrivals(!arrivals)} data-testid="group-arrivals">
+              <Plane size={18} aria-hidden /> {t(arrivals ? 'group.arrivalsOn' : 'group.arrivalsOff')}
+            </button>
+            <p className="hint" style={{ margin: 0 }}>
+              {t(!arrivals ? 'group.arrivalsOffHint' : sharing ? 'group.arrivalsOnHint' : 'group.arrivalsNeedLocation')}
             </p>
           </>
         )}

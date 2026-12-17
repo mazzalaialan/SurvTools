@@ -5,6 +5,9 @@ import { bearingDeg, cardinalOf, distanceMeters, type LatLon } from '@/core/geo/
 import { formatDistance } from '@/modules/emergency/parts';
 import { ageText, STALE_S, type Mate } from './mates';
 
+const MOVING_KMH = 10;
+const SPEED_MAX_AGE_S = 5 * 60;
+
 /** Ficha de un compañero tocado en el mapa: cuándo se lo vio, precisión, batería, distancia y rumbo, «Ir hacia acá» y ver a todos. */
 export function MateCard({ mate, now, here, onClose, onCenter, testId = 'map-mate' }: { mate: Mate; now: number; here: LatLon | null; onClose: () => void; onCenter: () => void; testId?: string }) {
   const { t, i18n } = useTranslation();
@@ -14,6 +17,8 @@ export function MateCard({ mate, now, here, onClose, onCenter, testId = 'map-mat
     mate.alt != null && t('group.mate.altitude', { meters: Math.round(mate.alt) }),
     mate.battery != null && t('group.mate.battery', { percent: mate.battery }),
   ].filter(Boolean);
+  // En un vehículo (o en bici): la velocidad, si la posición es reciente; a pie no se muestra (el error del GPS la infla).
+  const moving = mate.speed != null && mate.speed >= MOVING_KMH && now - mate.time <= SPEED_MAX_AGE_S;
   const go = `/orientation/go?lat=${mate.lat.toFixed(6)}&lon=${mate.lon.toFixed(6)}&name=${encodeURIComponent(mate.label)}&view=map&back=/orientation/maps`;
   return (
     <section className="card stack" style={{ gap: 4 }} data-testid={testId}>
@@ -30,6 +35,11 @@ export function MateCard({ mate, now, here, onClose, onCenter, testId = 'map-mat
         {t('group.mate.seen', { ago: ageText(t, now - mate.time), time: at })}
         {now - mate.time > STALE_S && ` ${t('group.mate.stale')}`}
       </p>
+      {moving && (
+        <p style={{ margin: 0 }} data-testid={`${testId}-speed`}>
+          <strong>{t('group.mate.speed', { kmh: Math.round(mate.speed!) })}</strong>
+        </p>
+      )}
       <p className="hint" style={{ margin: 0 }}>
         {details.join(' · ')}
         {here && ` · ${t('group.mate.from', { distance: formatDistance(distanceMeters(here, mate), i18n.language), dir: t(`geo.cardinal.${cardinalOf(bearingDeg(here, mate))}`) })}`}
