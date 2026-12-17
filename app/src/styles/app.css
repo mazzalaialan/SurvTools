@@ -763,6 +763,26 @@ input[type='range'] {
   flex: 1;
 }
 
+/* Si el texto y los botones no entran en una fila, los botones bajan a la de abajo, a la derecha (como los carteles de país). */
+.toast {
+  flex-wrap: wrap;
+}
+.toast > span {
+  flex: 1 1 12rem;
+}
+.toast > span + .btn {
+  margin-left: auto;
+}
+@media (max-width: 519px) {
+  .toast > span {
+    flex-basis: 100%;
+  }
+}
+.toast > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
 @media (min-width: 900px) {
   .toast {
     bottom: 24px;
@@ -2343,6 +2363,31 @@ a.module-card:active {
   flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+/* Carteles con texto y botones (país, mapa, paquete, fotos): en el celular el texto ocupa la fila y los botones bajan a la de abajo, a la
+   derecha; antes los botones lo aplastaban en una columna angosta (Motorola, 2026-12-17). En pantallas anchas, todo en una fila. */
+.rain-notice:has(> .update-text ~ .btn) {
+  flex-wrap: wrap;
+  padding: 8px 8px 8px 12px;
+}
+.rain-notice:has(> .update-text ~ .btn) > .update-text {
+  flex: 1 1 calc(100% - 40px);
+}
+.rain-notice:has(> .update-text ~ .btn) > .update-text + .btn {
+  margin-left: auto;
+}
+.rain-notice:has(> .update-text ~ .btn) > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .rain-notice:has(> .update-text ~ .btn) {
+    flex-wrap: nowrap;
+  }
+  .rain-notice:has(> .update-text ~ .btn) > .update-text {
+    flex-basis: auto;
+  }
 }
 
 .update-text .hint {
