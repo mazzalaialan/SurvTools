@@ -6,7 +6,8 @@
 
 - **Redmi:** quedó con adb por Wi-Fi abierto en el puerto 5555 (192.168.100.230) hasta reiniciarlo.
 - **Última publicada: 0.178.0** (2026-12-16, APK en la release, servidor desplegado; `/api/group-relay` ya anda en producción). Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en). El RELEVO hasta acá está en el histórico («RELEVO hasta el 2026-12-15»).
-- **Sin publicar:** nada. Falta ver en el Motorola la apicultura (punto 23).
+- **Sin publicar:** pantalla encendida en la APK al seguir un recorrido, grabar o manejar (`ca13dd3b`; el WebView no tiene `navigator.wakeLock`); posición del grupo por internet sin nadie cerca (`69ddb5a9`); Cercanos → «Aeropuertos y terminales» (`e382ce6c`, Brasil con el armado mensual). Falta ver en el Motorola la apicultura (punto 23).
+- **Propuesto, sin empezar:** detectar viaje en vehículo (actividad de Google) para mandar la posición más seguido, y avisos de llegada al grupo (vuelo de aeropuerto a aeropuerto, viaje de más de 3 h). Espera las decisiones del dueño.
 - **Celular a celular (punto 13), publicado en la 0.178.0 pero sin probar en los teléfonos:** etapas 2 a 4b (§9 a §12), aviso al grupo al llamar a emergencias y detección de caídas y choques (apagada por defecto, por grupo). Qué probar, al final de §11 y §12.
 - **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027). Pedidos en espera y sin enviar: ver el histórico.
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
