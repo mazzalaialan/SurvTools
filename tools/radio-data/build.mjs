@@ -6,6 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { registry } from './registry.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '../../app/public/data');
 const API = 'https://de1.api.radio-browser.info/json/stations/bycountrycodeexact';
@@ -59,6 +60,96 @@ export function dial(text, url = '') {
 
 const COUNTRY_TAG = /^(argentina|brasil|brazil|chile|per[uú]|uruguay|paraguay|bolivia|latin ?america|latinoam[eé]rica|south america|español|spanish|portugu[eê]s|portuguese)$/i;
 
+const fold = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const STOP = new Set(['radio', 'radios', 'fm', 'am', 'web', 'online', 'tv', 'the', 'de', 'da', 'do', 'dos', 'das', 'la', 'el', 'los', 'las', 'del', 'y', 'e', 'en', 'mhz', 'khz', 'oficial', 'stereo', 'estereo', 'digital', 'sat', 'hd']);
+/** Palabras de empresa del registro («Sistema Maior de Comunicação», «Fundação…», «Empresa…»): no sirven para reconocer una emisora. */
+const CORP = new Set(['sistema', 'comunicacao', 'comunicacoes', 'comunicaciones', 'comunicacion', 'fundacao', 'fundacion', 'empresa', 'sociedade', 'sociedad', 'televisao', 'television', 'radiodifusao', 'radiodifusion', 'radiodifusora', 'asociacion', 'associacao', 'emprendedores', 'producoes', 'grupo', 'rede', 'red', 'comercial', 'ltda', 'sac', 'eirl', 'radiofonica', 'emissora', 'emisora', 'stereo', 'estereo', 'mhz', 'cidade', 'ciudad', 'nova', 'nueva']);
+const words = (x) => fold(x).split(/[^a-z0-9]+/).filter((w) => w && !STOP.has(w));
+/** Los departamentos de Perú que Radio Browser trae en quechua, para que coincidan con el registro y se agrupen juntos. */
+const STATE_ALIAS = { hunin: 'Junín', amarumayu: 'Madre de Dios', apurimaq: 'Apurímac', qusqu: 'Cusco', 'san martin': 'San Martín', 'huanuco': 'Huánuco' };
+/** Señal distintiva en el nombre o las etiquetas: ZYD823 (Brasil), OCZ-4V (Perú), XQB-148 (Chile), CX58 (Uruguay), ZPV343 (Paraguay). */
+const CALLSIGN = /\b(Z[YVZ][A-Z]-?\d{3}|O[ABC][A-Z0-9]-?\d[A-Z]?|X[QR][A-Z]-?\d{2,3}|C[XV]-?\d{1,3}|ZP[A-Z]-?\d{2,3})\b/gi;
+const sign = (x) => x.toUpperCase().replace(/[-\s]/g, '');
+const NEAR_KM = 120;
+function km(a, b) {
+  const r = Math.PI / 180;
+  const x = (b.lon - a.lon) * r * Math.cos(((a.lat + b.lat) / 2) * r);
+  const y = (b.lat - a.lat) * r;
+  return Math.hypot(x, y) * 6371;
+}
+
+/**
+ * Cruza el catálogo con el registro oficial. Con la misma señal distintiva, o con la misma frecuencia en la misma provincia (y cerca, si
+ * las dos tienen lugar), es la misma emisora: no se repite. A las que no tienen frecuencia se les pone solo si el nombre coincide con
+ * una sola del registro en la provincia (todas sus palabras en el nombre o la localidad de esa). Las del registro que quedan se suman
+ * como emisoras «solo por el dial» (sin dirección de internet). Prefiere no poner una frecuencia antes que poner una equivocada.
+ */
+export function merge(stations, reg, log) {
+  const used = new Set();
+  const byState = new Map();
+  for (const r of reg) {
+    const k = fold(r.s);
+    if (!byState.has(k)) byState.set(k, []);
+    byState.get(k).push(r);
+  }
+  const bySign = new Map(reg.filter((r) => r.c).map((r) => [sign(r.c), r]));
+  let filled = 0;
+  for (const s of stations) {
+    const signs = [...`${s.n} ${s.t ?? ''}`.matchAll(CALLSIGN)].map((m) => sign(m[1]));
+    const bySignal = signs.map((c) => bySign.get(c)).find(Boolean);
+    if (bySignal) {
+      used.add(bySignal);
+      if (!s.f) (s.f = bySignal.f), filled++, log?.(s, bySignal, 'señal');
+      continue;
+    }
+    const cand = (byState.get(fold(s.s ?? '')) ?? []).filter((r) => !(s.lat !== undefined && r.lat !== undefined && km(s, r) > NEAR_KM));
+    if (s.f) {
+      // La misma frecuencia se repite en ciudades lejanas del mismo estado: si hay varias, solo la que comparte una palabra del nombre.
+      const same = cand.filter((r) => r.f === s.f);
+      const named = same.filter((r) => words(r.n).some((x) => !CORP.has(x) && words(s.n).includes(x)));
+      for (const r of same.length === 1 ? same : named) used.add(r);
+      continue;
+    }
+    const w = [...new Set(words(s.n))];
+    if (!w.length) continue;
+    // «Rádio Inconfidência AM» no es la FM 100.9 de la misma empresa.
+    const band = /\bam\b/.test(fold(s.n)) ? 'AM' : /\bfm\b/.test(fold(s.n)) ? 'FM' : null;
+    const hits = cand.filter((r) => {
+      if (band && !r.f.startsWith(band)) return false;
+      const name = words(r.n).filter((x) => !CORP.has(x));
+      const all = new Set([...name, ...words(r.l)]);
+      if (!w.every((x) => all.has(x))) return false;
+      // Un número del dial en el nombre («Mega 94», «105 FM») tiene que ser el de esa frecuencia; y si el registro nombra otra, no.
+      const fr = r.f.split(' ')[1];
+      if (w.some((x) => /^\d{2,3}$/.test(x) && +x >= 87 && +x <= 108 && Math.floor(+fr) !== +x)) return false;
+      const other = r.n.match(/(\d{2,3})[,.](\d)/);
+      if (other && `${other[1]}.${other[2]}` !== fr) return false;
+      // Dos palabras propias en común, o el nombre entero («Radio Haragano» y «Haragano»); una sola palabra suelta no alcanza.
+      const common = w.filter((x) => name.includes(x) && !/^\d+$/.test(x));
+      // Con una sola palabra («Gazeta», «Cultura») hay muchas en un estado: hace falta además el lugar, en el nombre o a menos de 30 km.
+      const state = fold(r.l) === fold(r.s) ? [] : words(r.s); // la ciudad de São Paulo cuenta; «Goiás» en «Bela Vista de Goiás», no
+      const here = words(r.l).some((x) => w.includes(x) && !state.includes(x)) || (s.lat !== undefined && r.lat !== undefined && km(s, r) < 30);
+      return common.length >= 2 || (common.length === 1 && name.length === 1 && here);
+    });
+    const freqs = new Set(hits.map((r) => r.f));
+    if (freqs.size === 1) {
+      s.f = hits[0].f;
+      filled++;
+      log?.(s, hits[0], 'nombre');
+      for (const r of hits) used.add(r);
+    }
+  }
+  const seen = new Set();
+  const dialOnly = [];
+  for (const r of reg) {
+    const id = `reg-${r.c ? sign(r.c) : fold(`${r.f}-${r.l}-${r.n}`).replace(/[^a-z0-9]+/g, '-')}`;
+    if (used.has(r) || seen.has(id)) continue;
+    seen.add(id);
+    dialOnly.push({ id, n: r.n, f: r.f, l: r.l, s: r.s, ...(r.lat !== undefined ? { lat: r.lat, lon: r.lon } : {}) });
+  }
+  return { stations: [...stations, ...dialOnly], filled, matched: used.size, added: dialOnly.length };
+}
+
 const round = (x) => (x === null || x === undefined ? undefined : Math.round(x * 1e4) / 1e4);
 
 async function build(cc) {
@@ -88,15 +179,28 @@ async function build(cc) {
       ...(f ? { f } : {}),
       ...(tags ? { t: tags } : {}),
       ...(genres(`${tags} ${name}`) ? { g: genres(`${tags} ${name}`) } : {}),
-      ...(s.state ? { s: s.state.trim() } : {}),
+      ...(s.state ? { s: STATE_ALIAS[fold(s.state.trim())] ?? s.state.trim() } : {}),
       ...(s.geo_lat !== null && s.geo_long !== null ? { lat: round(s.geo_lat), lon: round(s.geo_long) } : {}),
       ...(s.bitrate ? { b: s.bitrate } : {}),
       ...(s.hls ? { h: 1 } : {}),
     });
     if (stations.length >= MAX) break;
   }
-    // Con la hora: si se regenera el mismo día, la app igual nota que es más nueva (compara el texto de la fecha).
-  const out = { generatedAt: new Date().toISOString().slice(0, 16), source: 'Radio Browser (radio-browser.info), dominio público', country: cc, stations };
+  const reg = await registry(cc);
+  let all = stations;
+  if (reg) {
+    const m = merge(stations, reg.list);
+    all = m.stations;
+    console.log(`${cc}: registro ${reg.list.length}; frecuencia puesta a ${m.filled}, ya estaban ${m.matched}, sumadas ${m.added} solo por el dial`);
+  }
+  // Con la hora: si se regenera el mismo día, la app igual nota que es más nueva (compara el texto de la fecha).
+  const out = {
+    generatedAt: new Date().toISOString().slice(0, 16),
+    source: 'Radio Browser (radio-browser.info), dominio público',
+    ...(reg ? { registry: { source: reg.source, url: reg.url, date: reg.date ?? new Date().toISOString().slice(0, 10) } } : {}),
+    country: cc,
+    stations: all,
+  };
   writeFileSync(join(OUT, `radio-${cc}.json`), JSON.stringify(out));
   console.log(`${cc}: ${stations.length} emisoras de ${raw.length}`);
 }

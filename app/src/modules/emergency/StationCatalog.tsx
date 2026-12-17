@@ -13,7 +13,10 @@ import { FavoriteButton } from './radioFavorites';
 export interface CatalogStation {
   id: string;
   n: string;
-  u: string;
+  /** Dirección de la transmisión; las del registro oficial que no se cruzaron con ninguna no tienen: solo se sintonizan con el dial. */
+  u?: string;
+  /** Localidad (las del registro oficial). */
+  l?: string;
   /** Frecuencia del dial («FM 99.9», «AM 790»), si se conoce: para sintonizarla con una radio a pila. */
   f?: string;
   t?: string;
@@ -26,10 +29,12 @@ export interface CatalogStation {
 }
 interface Catalog {
   generatedAt: string;
+  /** Registro oficial de emisoras del país (frecuencias del dial), si hay. */
+  registry?: { source: string; url: string; date: string };
   stations: CatalogStation[];
 }
 
-const FILTERS = ['all', 'near', 'n', 'm', 's'] as const;
+const FILTERS = ['all', 'near', 'dial', 'n', 'm', 's'] as const;
 type Filter = (typeof FILTERS)[number];
 /** «Cerca»: emisoras con lugar a menos de esto del lugar elegido. */
 const NEAR_M = 100_000;
@@ -42,8 +47,9 @@ const fold = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export function filterStations(list: CatalogStation[], q: string, filter: Filter, place: { lat: number; lon: number } | null): (CatalogStation & { d?: number })[] {
   const words = fold(q).split(/\s+/).filter(Boolean);
   let out: (CatalogStation & { d?: number })[] = list.filter((s) => {
-    const hay = fold(`${s.n} ${s.f ?? ''} ${s.t ?? ''} ${s.s ?? ''}`);
-    return words.every((w) => hay.includes(w)) && (filter === 'all' || filter === 'near' || (s.g ?? '').includes(filter));
+    const hay = fold(`${s.n} ${s.f ?? ''} ${s.l ?? ''} ${s.t ?? ''} ${s.s ?? ''}`);
+    const pass = filter === 'all' || filter === 'near' || (filter === 'dial' ? !!s.f : (s.g ?? '').includes(filter));
+    return words.every((w) => hay.includes(w)) && pass;
   });
   if (filter === 'near') {
     if (!place) return [];
@@ -106,7 +112,7 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
     };
   }, [cc]);
   // En la web no se ven las http (no pueden sonar en la página); en la APK, todas.
-  const list = useMemo(() => (catalog && catalog !== 'missing' ? filterStations(catalog.stations.filter((s) => canPlayUrl(s.u)), q, filter, place) : []), [catalog, q, filter, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+  const list = useMemo(() => (catalog && catalog !== 'missing' ? filterStations(catalog.stations.filter((s) => !s.u || canPlayUrl(s.u)), q, filter, place) : []), [catalog, q, filter, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
   // Buscando, «Cerca» o sin agrupar: una lista directa. Si no, por provincia.
   const flat = !grouped || q.trim() !== '' || filter === 'near';
   const groups = useMemo(() => (flat ? [] : byProvince(list)), [flat, list]);
@@ -155,6 +161,11 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
             </div>
           )}
           <p className="hint" style={{ margin: 0 }}>{t('radio.amFm.catalogNote', { date: catalog.generatedAt.slice(0, 10) })}</p>
+          {catalog.registry && (
+            <p className="hint" style={{ margin: 0 }} data-testid="radio-registry-note">
+              {t('radio.amFm.registryNote', { source: catalog.registry.source, date: catalog.registry.date })}
+            </p>
+          )}
         </>
       )}
     </section>
@@ -184,7 +195,7 @@ function StationList({ stations }: { stations: (CatalogStation & { d?: number })
     <>
       <ul className="list" data-testid="radio-catalog-list">
         {stations.slice(0, shown).map((s) => {
-          const sub = [s.f, s.d !== undefined ? formatDistance(s.d, i18n.language) : null, s.t].filter(Boolean).join(' · ');
+          const sub = [s.f, s.l, s.d !== undefined ? formatDistance(s.d, i18n.language) : null, s.t].filter(Boolean).join(' · ');
           return (
             <li key={s.id} className="contact-row">
               <RadioReceiver size={22} aria-hidden className="contact-icon" />
@@ -193,8 +204,8 @@ function StationList({ stations }: { stations: (CatalogStation & { d?: number })
                 {sub && <span className="list-sub">{sub}</span>}
               </span>
               <span className="contact-actions">
-                <FavoriteButton station={{ key: s.id, name: s.n, sub: [s.f, s.s].filter(Boolean).join(' · '), url: s.u }} />
-                {online && <StreamButton name={s.n} id={s.id} url={s.u} />}
+                <FavoriteButton station={{ key: s.id, name: s.n, sub: [s.f, s.l ?? s.s].filter(Boolean).join(' · '), url: s.u ?? '' }} />
+                {online && s.u && <StreamButton name={s.n} id={s.id} url={s.u} />}
               </span>
             </li>
           );

@@ -50,3 +50,4 @@ deploy/voice-models/
 
 # Fotos de los paquetes que se bajan aparte: se arman al compilar (app/scripts/pack-photos.mjs)
 app/public/data/*-fotos.zip
+tools/radio-data/.cache/

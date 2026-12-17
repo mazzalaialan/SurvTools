@@ -49,7 +49,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
-30. **Radio AM/FM (Comunicaciones):** etapas 1 a 3 hechas, sin publicar. Etapa 3: en la APK suena desde un servicio nativo (RadioService con Media3: pantalla apagada, notificación y pantalla bloqueada, Bluetooth, llamadas) y con emisoras http (network_security_config); la web solo https. **Falta probar en el Motorola:** pantalla apagada un buen rato, una llamada, auriculares y una emisora http. Decidir si el catálogo se renueva solo en el servidor.
+30. **Radio AM/FM (Comunicaciones):** etapas 1 a 3 hechas, sin publicar; frecuencia del dial (del nombre, y de los registros oficiales de Brasil y Perú, con las emisoras solo por el dial). **Sigue:** Chile (Subtel 2017), Uruguay (URSEC 2019) y Paraguay (CONATEL, PDF); después las AM grandes de Argentina a mano y borradores de pedido a ENACOM y la ATT. **Probar en el Motorola:** pantalla apagada, llamada, auriculares. Decidir si el catálogo se renueva solo en el servidor (Brasil es diario).
 
 ## Cómo mantener este archivo
 

@@ -40,7 +40,7 @@ if (native) {
 }
 
 /** ¿Se puede reproducir esta transmisión acá? En la web, solo https. */
-export const canPlayUrl = (url: string): boolean => native !== null || url.startsWith('https://');
+export const canPlayUrl = (url: string): boolean => url !== '' && (native !== null || url.startsWith('https://'));
 
 export function stopStream(): void {
   if (native) {
