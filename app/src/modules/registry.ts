@@ -76,9 +76,9 @@ export const MODULES: ModuleDef[] = [
   // Comunicaciones (pedido del dueño, 2026-12-17): las rutas siguen en /first-aid/ porque las usan los enlaces y avisos del grupo.
   { id: 'myLocation', section: 'comms', icon: Siren, implemented: true, path: '/first-aid/location', degradesWithout: ['geolocation'] },
   { id: 'contacts', section: 'comms', icon: Phone, implemented: true, path: '/first-aid/contacts' },
-  { id: 'group', section: 'comms', icon: Users, implemented: true, path: '/first-aid/group' },
   { id: 'radio', section: 'comms', icon: Radio, implemented: true, path: '/first-aid/radio' },
   { id: 'radioAmFm', section: 'comms', icon: RadioReceiver, implemented: true, path: '/comms/radio-am-fm' },
+  { id: 'group', section: 'comms', icon: Users, implemented: true, path: '/first-aid/group' },
   { id: 'medical', section: 'firstAid', icon: HeartPulse, implemented: true, path: '/first-aid/medical' },
   { id: 'firstAidGuides', section: 'firstAid', icon: BookHeart, implemented: true, path: '/first-aid/guides' },
   { id: 'kits', section: 'firstAid', icon: BriefcaseMedical, implemented: true, path: '/first-aid/kits' },
