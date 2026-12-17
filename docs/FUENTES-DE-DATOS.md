@@ -185,7 +185,8 @@ Los paquetes por país (`app/public/data/<país>.json`) traen cada uno sus emiso
 
 - **Qué:** catálogo de emisoras por internet de cada país (`data/radio-<país>.json`), con nombre, transmisión, etiquetas, provincia y, cuando la tiene, la ubicación. Lo arma `tools/radio-data/build.mjs` desde la API pública (`de1.api.radio-browser.info/json/stations/bycountrycodeexact/<país>`, a ritmo bajo).
 - **Licencia:** «Data license: public domain» en https://www.radio-browser.info (verificado el 2026-12-17). Igual se da el crédito en la ficha y en Licencias.
-- **Filtro:** solo las que pasaron la última verificación de Radio Browser y transmiten por https (la APK y la web no reproducen http); hasta 1.500 por país, las más escuchadas. El 2026-12-17: AR 1088, CL 644, UY 142, PY 106, BO 139, PE 466, BR 1500.
+- **Filtro:** solo las que pasaron la última verificación de Radio Browser, por http o https (las http suenan solo en la APK; la web las oculta); hasta 3.000 por país, las más escuchadas. El 2026-12-17: AR 1237, CL 742, UY 174, PY 144, BO 149, PE 497, BR 2747.
+- **Frecuencia del dial** (campo `f`, para sintonizar con una radio a pila): Radio Browser no la tiene. Sale del nombre o las etiquetas («99.9 FM», «AM 1470») o de la dirección de StreamTheWorld («AM790»). La tienen AR 48 %, PY 42 %, UY 38 %, BO 19 %, BR 17 %, PE 12 % y CL 11 %. Faltan emisoras grandes como Rivadavia, Radio 10 y Cadena 3. Para completarla sirven los registros oficiales de licencias (ENACOM, Anatel, Subtel, MTC, URSEC); todavía no se usan.
 - **Géneros** (noticias, música, deportes): por las etiquetas y el nombre; muchas emisoras no tienen etiquetas y solo salen en «Todas» o al buscar.
 - **Cada emisora es de su dueño:** la app solo enlaza su transmisión pública; puede traer publicidad propia.
 

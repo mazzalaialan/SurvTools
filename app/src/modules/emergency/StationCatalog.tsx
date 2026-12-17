@@ -14,6 +14,8 @@ export interface CatalogStation {
   id: string;
   n: string;
   u: string;
+  /** Frecuencia del dial («FM 99.9», «AM 790»), si se conoce: para sintonizarla con una radio a pila. */
+  f?: string;
   t?: string;
   /** Géneros: n noticias, s deportes, m música. */
   g?: string;
@@ -40,7 +42,7 @@ const fold = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export function filterStations(list: CatalogStation[], q: string, filter: Filter, place: { lat: number; lon: number } | null): (CatalogStation & { d?: number })[] {
   const words = fold(q).split(/\s+/).filter(Boolean);
   let out: (CatalogStation & { d?: number })[] = list.filter((s) => {
-    const hay = fold(`${s.n} ${s.t ?? ''} ${s.s ?? ''}`);
+    const hay = fold(`${s.n} ${s.f ?? ''} ${s.t ?? ''} ${s.s ?? ''}`);
     return words.every((w) => hay.includes(w)) && (filter === 'all' || filter === 'near' || (s.g ?? '').includes(filter));
   });
   if (filter === 'near') {
@@ -182,7 +184,7 @@ function StationList({ stations }: { stations: (CatalogStation & { d?: number })
     <>
       <ul className="list" data-testid="radio-catalog-list">
         {stations.slice(0, shown).map((s) => {
-          const sub = [s.d !== undefined ? formatDistance(s.d, i18n.language) : null, s.t].filter(Boolean).join(' · ');
+          const sub = [s.f, s.d !== undefined ? formatDistance(s.d, i18n.language) : null, s.t].filter(Boolean).join(' · ');
           return (
             <li key={s.id} className="contact-row">
               <RadioReceiver size={22} aria-hidden className="contact-icon" />
@@ -191,7 +193,7 @@ function StationList({ stations }: { stations: (CatalogStation & { d?: number })
                 {sub && <span className="list-sub">{sub}</span>}
               </span>
               <span className="contact-actions">
-                <FavoriteButton station={{ key: s.id, name: s.n, sub: s.s ?? '', url: s.u }} />
+                <FavoriteButton station={{ key: s.id, name: s.n, sub: [s.f, s.s].filter(Boolean).join(' · '), url: s.u }} />
                 {online && <StreamButton name={s.n} id={s.id} url={s.u} />}
               </span>
             </li>

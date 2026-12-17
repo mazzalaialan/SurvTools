@@ -42,7 +42,7 @@ export function RadioAmFmPage() {
                 <RadioReceiver size={22} aria-hidden className="contact-icon" />
                 <span className="list-main">
                   <span className="list-title">{f.name}</span>
-                  <span className="list-sub">{online ? f.sub : t('radio.amFm.needsNet')}</span>
+                  <span className="list-sub">{online ? f.sub : [f.sub, t('radio.amFm.needsNet')].filter(Boolean).join(' · ')}</span>
                 </span>
                 <span className="contact-actions">
                   <FavoriteButton station={f} />

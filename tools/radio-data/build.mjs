@@ -37,6 +37,26 @@ async function fetchAll(cc) {
   }
 }
 
+/**
+ * Frecuencia del dial («FM 99.9», «AM 790») para sintonizarla con una radio a pila sin internet (pedido del dueño, 2026-12-17).
+ * Radio Browser no tiene ese dato: sale del nombre o las etiquetas («La 100 - 99.9 FM», «Cadena AM 1470») y, si no, de la dirección de
+ * StreamTheWorld («…/AM790_56AAC», «…/FM999»). FM: 87.5 a 108 MHz con decimal; AM: 530 a 1710 kHz y solo con la palabra AM al lado.
+ */
+export function dial(text, url = '') {
+  const t = ` ${text.toLowerCase().replace(/(\d),(\d)\b/g, '$1.$2')} `;
+  // «(?!\d|\.\d)»: un punto al final («Blue FM 100.7.») no cuenta, pero «5.1.2» sí descarta.
+  let m = t.match(/\bf\.?m\.?\s*-?\s*(\d{2,3}\.\d)(?!\d|\.\d)/) || t.match(/(?<![\d.])(\d{2,3}\.\d)\s*(?:fm|f\.m|mhz)/) || t.match(/(?<![\d.])(\d{2,3}\.\d)(?!\d|\.\d)/);
+  if (m && +m[1] >= 87.5 && +m[1] <= 108) return `FM ${(+m[1]).toFixed(1)}`;
+  m = t.match(/\ba\.?m\.?\s*-?\s*(\d{3,4})\b/) || t.match(/\b(\d{3,4})\s*(?:a\.?m\b|khz)/);
+  if (m && +m[1] >= 530 && +m[1] <= 1710) return `AM ${+m[1]}`;
+  m = url.match(/streamtheworld\.com\/.*\/(AM|FM)(\d{3,4})(?=[_.]|$|AAC)/i);
+  if (m) {
+    const f = m[1].toUpperCase() === 'FM' ? +m[2] / 10 : +m[2];
+    if (m[1].toUpperCase() === 'FM' ? f >= 87.5 && f <= 108 : f >= 530 && f <= 1710) return m[1].toUpperCase() === 'FM' ? `FM ${f.toFixed(1)}` : `AM ${f}`;
+  }
+  return undefined;
+}
+
 const COUNTRY_TAG = /^(argentina|brasil|brazil|chile|per[uú]|uruguay|paraguay|bolivia|latin ?america|latinoam[eé]rica|south america|español|spanish|portugu[eê]s|portuguese)$/i;
 
 const round = (x) => (x === null || x === undefined ? undefined : Math.round(x * 1e4) / 1e4);
@@ -60,10 +80,12 @@ async function build(cc) {
       .filter((x) => x && !COUNTRY_TAG.test(x) && !/^[\d.,]+( ?(fm|am|mhz|khz))?$/i.test(x) && !(state && state.includes(x.toLowerCase())) && !name.toLowerCase().includes(x.toLowerCase()))
       .slice(0, 4)
       .join(', ');
+    const f = dial(`${name} ${s.tags}`, s.url);
     stations.push({
       id: s.stationuuid,
       n: name,
       u: url,
+      ...(f ? { f } : {}),
       ...(tags ? { t: tags } : {}),
       ...(genres(`${tags} ${name}`) ? { g: genres(`${tags} ${name}`) } : {}),
       ...(s.state ? { s: s.state.trim() } : {}),
