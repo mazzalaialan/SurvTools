@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Egg, BookOpen, CloudSun, Compass, Ellipsis, FileText, Fish, House, Lasso, Lock, Package, PawPrint, Settings, Siren, Sprout, Activity , Flame, Tent } from 'lucide-react';
+import { Egg, BookOpen, CloudSun, Compass, Ellipsis, FileText, Fish, House, Lasso, Lock, Package, PawPrint, Settings, Sprout, RadioTower, Cross, Activity , Flame, Tent } from 'lucide-react';
 import { useVault } from '@/core/security/useVault';
 import { useEmergencyCardSync } from '@/modules/firstAid/emergencyCard';
 import { YOUTUBE_URL } from '@/core/about';
@@ -31,15 +31,19 @@ import { useRainWatcher } from '@/modules/weather/rainWatch';
 import { usePressureWatcher } from '@/modules/weather/pressureWatch';
 import { PortableUpdateNotice } from './PortableUpdateNotice';
 
-// En el celular entran seis botones: cinco secciones y "Más" con el resto.
+// En el celular entran siete botones: seis secciones y "Más" con el resto.
 // En pantallas anchas el riel lateral muestra todas. Ajustes va en la barra superior.
 const NAV = [
   { to: '/', key: 'home', icon: House },
-  { to: '/first-aid', key: 'firstAid', icon: Siren },
+  { to: '/comms', key: 'comms', icon: RadioTower },
+  { to: '/first-aid', key: 'firstAid', icon: Cross },
   { to: '/orientation', key: 'orientation', icon: Compass },
   { to: '/weather', key: 'weather', icon: CloudSun },
   { to: '/training', key: 'training', icon: Activity },
 ] as const;
+
+/** Fichas de Comunicaciones que conservan su ruta vieja de /first-aid/: la solapa activa es Comunicaciones, no Primeros Auxilios. */
+const COMMS_PATHS = ['/comms', '/first-aid/location', '/first-aid/contacts', '/first-aid/radio', '/first-aid/group'];
 
 const MORE = [
   { to: '/documents', key: 'documents', icon: FileText },
@@ -67,6 +71,7 @@ export function Shell() {
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const inMore = MORE.some((m) => pathname.startsWith(m.to));
+  const inComms = COMMS_PATHS.some((p) => pathname.startsWith(p));
   useRainWatcher();
   usePressureWatcher();
   useRainServerSync();
@@ -79,10 +84,15 @@ export function Shell() {
 
   return (
     <div className="shell">
-      {/* data-area='emergency': solo cambia el tono de la solapa activa (rojo = Emergencias; ver docs/DISENO.md). */}
-      <nav className="bottomnav" aria-label={t('nav.main')} data-area={pathname.startsWith('/first-aid') ? 'emergency' : undefined}>
+      <nav className="bottomnav" aria-label={t('nav.main')}>
         {NAV.map(({ to, key, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} data-nav={key}>
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            data-nav={key}
+            className={({ isActive }) => ((key === 'comms' ? inComms : key === 'firstAid' ? isActive && !inComms : isActive) ? 'active' : '')}
+          >
             <Icon size={24} aria-hidden />
             {t(`nav.${key}`)}
           </NavLink>

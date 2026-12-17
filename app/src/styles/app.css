@@ -519,7 +519,7 @@ input[type='range'] {
 }
 
 /* Solapa activa: color del texto y una barra de 3 px arriba (se distingue sin depender del color; sin negrita: las etiquetas largas no entrarían).
-   Es navegación, no un enlace: va en neutro; el rojo es solo de Emergencias (ver .bottomnav[data-area='emergency']). */
+   Es navegación, no un enlace: va en neutro, también Comunicaciones y Primeros Auxilios (el rojo quedó para Pedir ayuda y Contactos). */
 .bottomnav a.active,
 .bottomnav .nav-more.active {
   color: var(--text);
@@ -686,11 +686,6 @@ input[type='range'] {
   .module-grid > .module-slot:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
-}
-
-/* Emergencias: el ícono va en el color de peligro (el título y el texto siguen diciendo de qué se trata). */
-.module-grid[data-section='firstAid'] .module-card:not([data-status='unavailable']) .icon {
-  color: var(--danger);
 }
 
 /* No disponible: sin bajar la opacidad del texto (perdía contraste); se distingue por el borde punteado, el fondo hundido y la etiqueta. */
@@ -5628,6 +5623,22 @@ a.module-card:active {
   text-decoration: none;
 }
 
+/* Arriba de cada categoría: los cuatro en una fila, ícono sobre el texto (pedido del dueño, 2026-12-17). */
+.quick-actions.quick-compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.quick-compact .quick-action {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 64px;
+  padding: 6px 4px;
+  font-size: var(--fs-xs);
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+
 .quick-danger,
 .module-card[data-mod='contacts'],
 .module-card[data-mod='myLocation'] {
@@ -5643,7 +5654,6 @@ a.module-card:active {
   color: var(--emergency);
 }
 
-/* Título de Emergencia en el inicio: el mismo color que la sección en el menú de abajo o lateral (misma sección, mismo color). */
 /* Inicio: el título de cada categoría la contrae o la despliega (toda la fila es tocable; la flecha gira al contraer). */
 .section-toggle {
   display: flex;
@@ -5668,10 +5678,6 @@ a.module-card:active {
 }
 .section-title:has(> .section-toggle) {
   margin-bottom: var(--sp-1);
-}
-
-.section-title-emergency {
-  color: var(--danger);
 }
 
 /* Aviso de la hora límite de una salida. */
@@ -7009,13 +7015,6 @@ button.country-pack-del {
 }
 
 .other-calls .call-other svg {
-  color: var(--danger);
-}
-
-/* Menú de abajo (o lateral): Emergencias (sirena y nombre) va siempre en el color de alerta, activa o no (pedido del dueño, 2026-12-05),
-   el mismo que los botones de llamada y los íconos de la sección. */
-.bottomnav a[data-nav='firstAid'],
-.bottomnav[data-area='emergency'] a.active {
   color: var(--danger);
 }
 

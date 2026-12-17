@@ -30,7 +30,7 @@ test('las pantallas entran en el ancho del celular, con el menú de abajo a la v
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page).toHaveURL(/#\/documents\/[0-9a-f-]{36}$/);
   }
-  for (const route of ['/#/documents', '/#/inventory/items', '/#/first-aid', '/#/first-aid/contacts', '/#/orientation', '/#/weather', '/#/settings']) {
+  for (const route of ['/#/documents', '/#/inventory/items', '/#/comms', '/#/first-aid', '/#/first-aid/contacts', '/#/orientation', '/#/weather', '/#/settings']) {
     await page.goto(route);
     await expectFits(page);
   }

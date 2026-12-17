@@ -12,7 +12,7 @@ test('ficha médica con alergias y medicación', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Emergencia', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Auxilios', exact: true }).click();
   await page.getByRole('link', { name: /Ficha médica/ }).click();
   await page.getByRole('link', { name: 'Nueva ficha' }).click();
   await page.getByLabel('Nombre', { exact: true }).fill('Ana');

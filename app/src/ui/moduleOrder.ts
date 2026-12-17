@@ -12,7 +12,11 @@ type Orders = Record<string, string[]>;
 function read(): Orders {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as unknown;
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Orders) : {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    const o = v as Orders;
+    // Comunicaciones salió de Emergencias (2026-12-17): hereda el orden que la persona le había dado a esas tarjetas.
+    if (!o['comms/'] && o['firstAid/']) o['comms/'] = o['firstAid/'];
+    return o;
   } catch {
     return {};
   }

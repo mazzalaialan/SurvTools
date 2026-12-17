@@ -41,7 +41,8 @@
   "main": "Principal",
   "home": "Início",
   "inventory": "Inventário",
-  "firstAid": "Emergência",
+  "comms": "Comunica",
+  "firstAid": "Socorros",
   "documents": "Documentos",
   "orientation": "Orientação",
   "training": "Treino",
@@ -54,7 +55,8 @@
  },
  "sections": {
   "inventory": "Inventário",
-  "firstAid": "Emergências",
+  "comms": "Comunicações",
+  "firstAid": "Primeiros Socorros",
   "documents": "Documentos",
   "orientation": "Orientação",
   "training": "Treino e Saúde",
@@ -213,8 +215,12 @@
    "desc": "Ligar e informar sua localização aos socorristas: endereço, rota e quilômetro, coordenadas e ecorregião"
   },
   "radio": {
-   "title": "Rádio",
-   "desc": "Rádio Nacional mais próxima e frequências de socorro"
+   "title": "Rádio portátil e HF",
+   "desc": "VHF, UHF e HF: frequências de socorro e de montanha, e a Rádio Nacional mais próxima"
+  },
+  "radioAmFm": {
+   "title": "Rádio AM/FM",
+   "desc": "Emissoras ao vivo e rádio FM sem internet"
   },
   "group": {
    "title": "Grupo",

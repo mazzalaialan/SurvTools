@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { BellRing, ChevronDown, CircleCheck, CircleDot, Hospital, Navigation, Siren } from 'lucide-react';
+import { BellRing, ChevronDown, CircleCheck } from 'lucide-react';
 import { AndroidAppHint } from '@/ui/AndroidAppHint';
 import { BackupReminderCard } from './BackupReminderCard';
 import { AlertList, ShortageList } from '@/modules/inventory/components/AlertList';
@@ -10,6 +10,7 @@ import { groupShortages } from '@/modules/inventory/domain/stock';
 import { useAlerts, useShortages } from '@/modules/inventory/selectors';
 import { useInventory } from '@/modules/inventory/store';
 import { RecommendationShortageList, useRecommendationShortages } from '@/modules/recommendations/RecommendationShortageList';
+import { QuickActions } from './QuickActions';
 import { SECTIONS } from '@/modules/registry';
 import { GardenTaskList, GardenWeatherNotices } from '@/modules/garden/GardenPage';
 import { gardenAlertCount, useGardenStatus } from '@/modules/garden/status';
@@ -76,28 +77,6 @@ function AlertSummary() {
   );
 }
 
-/** Lo que más se usa en el campo, a un toque desde el inicio. Emergencia y servicios cercanos van en el color de emergencia (rojo). */
-function QuickActions() {
-  const { t } = useTranslation();
-  const items = [
-    { to: '/first-aid/location', icon: Siren, label: t('home.quick.emergency'), danger: true },
-    { to: '/first-aid/contacts/nearby', icon: Hospital, label: t('home.quick.nearby'), danger: true },
-    // Punto dentro de un círculo: se lee «grabar» (el círculo vacío parecía un botón de opción; revisión, 2026-11-30).
-    { to: '/orientation/tracks', icon: CircleDot, label: t('home.quick.record') },
-    { to: '/orientation/waypoints', icon: Navigation, label: t('home.quick.goTo') },
-  ];
-  return (
-    <nav className="quick-actions" aria-label={t('home.quick.title')} data-testid="quick-actions">
-      {items.map(({ to, icon: Icon, label, danger }) => (
-        <Link key={to} to={to} className={`btn quick-action${danger ? ' quick-danger' : ''}`}>
-          <Icon size={22} aria-hidden />
-          {label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 /** Primeros pasos: para quien recién empieza (sin lugares ni recorridos guardados); se puede descartar. */
 function FirstSteps() {
   const { t } = useTranslation();
@@ -146,7 +125,7 @@ export function HomePage() {
         <Fragment key={section}>
           {/* Plantas va sin título en el inicio (pedido del dueño, 2026-11-29): sus tarjetas ya dicen qué son. */}
           {section !== 'garden' && (
-            <h2 className={`section-title${section === 'firstAid' ? ' section-title-emergency' : ''}`}>
+            <h2 className="section-title">
               <button type="button" className="section-toggle" aria-expanded={!collapsed.includes(section)} onClick={() => toggleCollapsed(section)} data-testid={`home-section-${section}`}>
                 {t(`sections.${section}`)}
                 <ChevronDown size={16} aria-hidden />

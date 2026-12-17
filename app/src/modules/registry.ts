@@ -29,6 +29,7 @@ import {
   Package,
   Phone,
   Radio,
+  RadioReceiver,
   Search,
   Sparkles,
   Spool,
@@ -45,7 +46,7 @@ import {
 import type { Capability, CapabilityMap } from '@/core/capabilities/capabilities';
 
 /** En el orden en que se muestran en Inicio. */
-export const SECTIONS = ['firstAid', 'orientation', 'weather', 'training', 'documents', 'inventory', 'knots', 'fire', 'shelter', 'garden', 'farm', 'fishing', 'fauna', 'library'] as const;
+export const SECTIONS = ['comms', 'firstAid', 'orientation', 'weather', 'training', 'documents', 'inventory', 'knots', 'fire', 'shelter', 'garden', 'farm', 'fishing', 'fauna', 'library'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export interface ModuleDef {
@@ -72,13 +73,15 @@ export const MODULES: ModuleDef[] = [
   { id: 'alerts', section: 'inventory', icon: BellRing, implemented: true, path: '/inventory/alerts' },
   { id: 'categories', section: 'inventory', icon: Tags, implemented: true, path: '/inventory/categories' },
   { id: 'recommendations', section: 'inventory', icon: Calculator, implemented: true, path: '/inventory/recommendations' },
-  { id: 'myLocation', section: 'firstAid', icon: Siren, implemented: true, path: '/first-aid/location', degradesWithout: ['geolocation'] },
-  { id: 'contacts', section: 'firstAid', icon: Phone, implemented: true, path: '/first-aid/contacts' },
+  // Comunicaciones (pedido del dueño, 2026-12-17): las rutas siguen en /first-aid/ porque las usan los enlaces y avisos del grupo.
+  { id: 'myLocation', section: 'comms', icon: Siren, implemented: true, path: '/first-aid/location', degradesWithout: ['geolocation'] },
+  { id: 'contacts', section: 'comms', icon: Phone, implemented: true, path: '/first-aid/contacts' },
+  { id: 'group', section: 'comms', icon: Users, implemented: true, path: '/first-aid/group' },
+  { id: 'radio', section: 'comms', icon: Radio, implemented: true, path: '/first-aid/radio' },
+  { id: 'radioAmFm', section: 'comms', icon: RadioReceiver, implemented: false },
   { id: 'medical', section: 'firstAid', icon: HeartPulse, implemented: true, path: '/first-aid/medical' },
   { id: 'firstAidGuides', section: 'firstAid', icon: BookHeart, implemented: true, path: '/first-aid/guides' },
   { id: 'kits', section: 'firstAid', icon: BriefcaseMedical, implemented: true, path: '/first-aid/kits' },
-  { id: 'radio', section: 'firstAid', icon: Radio, implemented: true, path: '/first-aid/radio' },
-  { id: 'group', section: 'firstAid', icon: Users, implemented: true, path: '/first-aid/group' },
   { id: 'documents', section: 'documents', icon: FileText, implemented: true, path: '/documents' },
   { id: 'maps', section: 'orientation', icon: MapIcon, implemented: true, path: '/orientation/maps', degradesWithout: ['geolocation'] },
   { id: 'compass', section: 'orientation', icon: Compass, implemented: true, path: '/orientation/compass', requires: ['orientation'] },

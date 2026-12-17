@@ -8,7 +8,7 @@ import { ArrowLeft } from 'lucide-react';
  */
 export const ROUTE_PATHS = [
   '/', '/inventory', '/inventory/items', '/inventory/items/:id', '/inventory/locations', '/inventory/categories', '/inventory/alerts',
-  '/settings/backup', '/settings/share', '/settings/group-probe', '/inventory/backup', '/inventory/recommendations', '/first-aid', '/first-aid/kits', '/first-aid/kits/build',
+  '/settings/backup', '/settings/share', '/settings/group-probe', '/inventory/backup', '/inventory/recommendations', '/comms', '/first-aid', '/first-aid/kits', '/first-aid/kits/build',
   '/first-aid/kits/:id', '/first-aid/medical', '/first-aid/medical/:id', '/first-aid/contacts', '/first-aid/contacts/nearby',
   '/first-aid/contacts/:id', '/first-aid/location', '/first-aid/guides', '/first-aid/guides/:topicId', '/first-aid/radio', '/first-aid/group',
   '/first-aid/radio/:id', '/documents', '/documents/:id', '/transfer', '/orientation', '/orientation/waypoints',
@@ -37,6 +37,11 @@ const PARENTS: Record<string, string> = {
   '/about': '/',
   '/about/licenses': '/about',
   '/notifications': '/settings',
+  // Fichas de Comunicaciones con ruta vieja de /first-aid/ (la usan enlaces y avisos del grupo).
+  '/first-aid/location': '/comms',
+  '/first-aid/contacts': '/comms',
+  '/first-aid/radio': '/comms',
+  '/first-aid/group': '/comms',
 };
 
 const routeOf = (path: string) => ROUTE_PATHS.find((p) => matchPath({ path: p, end: true }, path));

@@ -26,7 +26,7 @@ async function enter(page: Page) {
 
 test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el código', async ({ page }) => {
   await enter(page);
-  await page.goto('/#/first-aid');
+  await page.goto('/#/comms');
   await page.getByRole('link', { name: /^Grupo/ }).click();
   await expect(page.getByTestId('group-page')).toBeVisible();
 

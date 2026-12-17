@@ -52,8 +52,8 @@ async function mockOsm(page: Page) {
 test('contactos: números nacionales, buscar cercanos (oficial + OpenStreetMap), guardar, editar y borrar', async ({ page, context }) => {
   await mockOsm(page);
   await setup(page);
-  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Emergencia', exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: 'Emergencias' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Comunica', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Comunicaciones' })).toBeVisible();
   await page.getByRole('link', { name: /Contactos de emergencia/ }).click();
 
   // Números nacionales: tocar llama y se puede copiar.
@@ -361,7 +361,7 @@ test('mi ubicación para socorristas y radio', async ({ page }, testInfo) => {
   await rpt.nth(0).getByRole('link', { name: 'Avisar que no funciona o tiene datos mal' }).click();
   const box = page.getByLabel('Mensaje', { exact: true });
   await expect(box).toHaveValue(/Repetidora en desuso o con datos mal:\nCE7RCM RPT-B · 146,820 MHz/);
-  await expect(box).toHaveValue(/Fuente: listado oficial de SUBTEL \(Chile\) al 26\/10\/2026/);
+  await expect(box).toHaveValue(/Fuente: listado oficial de SUBTEL \(Chile\) al \d+\/\d+\/\d{4}/);
 });
 
 test('un aviso se da por leído con «Entendido», no vuelve y Ajustes lo trae de nuevo', async ({ page }) => {

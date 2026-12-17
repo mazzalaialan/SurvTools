@@ -4,6 +4,7 @@
 
 ## RELEVO (2026-12-17, 0.179.0)
 
+- **Sin publicar:** Emergencias se dividió en **Comunicaciones** (Pedir ayuda, Contactos, Grupo, Handy y HF, Radio AM/FM) y **Primeros Auxilios** (sin el rojo); los 4 botones rápidos arriba de cada categoría; 7 botones en la barra de abajo. Las rutas /first-aid/ no cambiaron (enlaces y avisos del grupo).
 - **Redmi:** quedó con adb por Wi-Fi abierto en el puerto 5555 (192.168.100.230) hasta reiniciarlo.
 - **Última publicada: 0.179.0** (2026-12-17): APK en la release e instalada en el Motorola y el Redmi; servidor desplegado y sano. Entraron la pantalla encendida en la APK, la posición del grupo por internet, Cercanos → Transporte (aeropuertos, terminales de ómnibus y de ferry; Brasil con el armado mensual) y los viajes de abajo. El commit «Versión 0.179.0» salió firmado por Sonnet (lo hizo el agente publicador). Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en). Falta ver en el Motorola la apicultura (punto 23).
 - **Viajes (punto 13), publicado en la 0.179.0 pero sin probar en los teléfonos:** vehículo y posición cada 30 s, avisos de llegada (vuelo, viaje largo, barco; a cualquier país), velocidad e ícono de auto, avión o barco de los compañeros en el mapa, dónde bajaste del vehículo en Cercanos. Qué probar: `celular-a-celular.md` §14. Lo más dudoso: el barco sin señal en el medio puede confundirse con un auto entre dos puertos.
@@ -48,6 +49,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
+30. **Radio AM/FM (Comunicaciones):** la ficha está como «Próximamente». Diseño del agente UX/UI (favoritas, reproductor que sigue sonando, catálogo por país, pantalla apagada en la APK): etapa 1 mediana, la 2 espera confirmar la licencia de Radio Browser, la 3 (servicio de audio en Android) es la más riesgosa.
 
 ## Cómo mantener este archivo
 

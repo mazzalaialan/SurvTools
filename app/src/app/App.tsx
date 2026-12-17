@@ -196,6 +196,7 @@ const router = createHashRouter([
       // Ruta anterior a v0.7.4 (el backup estaba en Inventario).
       { path: '/inventory/backup', element: <Navigate to="/settings/backup" replace /> },
       { path: '/inventory/recommendations', element: <RecommendationsPage /> },
+      { path: '/comms', element: <SectionPage section="comms" /> },
       { path: '/first-aid', element: <SectionPage section="firstAid" /> },
       { path: '/first-aid/kits', element: <KitsPage /> },
       { path: '/first-aid/kits/build', element: <KitBuilderPage /> },

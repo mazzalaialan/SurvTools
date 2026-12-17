@@ -6,7 +6,7 @@ Referencia práctica, nacida en **Emergencias** (`/first-aid/*`, 2026-11-20) y e
 
 - **Tokens:** `app/src/styles/theme.css` (color por tema, radios, escala tipográfica, espaciado, elevación).
 - **Sistema global (2026-11-20):** el estilo que nació en Emergencias y Ajustes **vive en las clases base** de `app/src/styles/app.css` (`.btn`, `.btn-primary`, `.chip`, `.segmented`, `.input/.select`, `.card`, `.list-row`, `.empty`, `.error`, `.warning-box`, `.bottomnav`, `.module-card`, `.dialog`, `.toast`...), así que toda la app lo usa; ya no hay que acotar nada por sección. El bloque «Controles» (arriba del archivo) es la referencia. Lo propio de cada sección (llamadas, ubicación, guías, selector de país, desplegables) va con sus propias clases, sin prefijo.
-- **Únicos `data-area` que quedan:** `data-area="country-picker"` (componente `CountryPackPicker`, estilos acotados porque reutiliza clases comunes en un layout propio) y `data-area="emergency"` en `<nav class="bottomnav">` (`Shell.tsx`), que solo cambia el tono de la solapa activa a rojo dentro de `/first-aid`.
+- **Únicos `data-area` que quedan:** `data-area="country-picker"` (componente `CountryPackPicker`, estilos acotados porque reutiliza clases comunes en un layout propio) (el `data-area="emergency"` del menú de abajo se sacó el 2026-12-17, al pasar Emergencias a Comunicaciones y Primeros Auxilios).
 - Se tocan **solo** CSS y marcado visual. Textos, `aria-label`, `data-testid`, roles y rutas no se cambian (las e2e buscan por eso).
 - **Colores:** nada de hexadecimales sueltos fuera de mapas y diagramas; siempre variables (así el rojo nocturno sigue siendo solo rojo). Los tamaños de fuente van en `--fs-*` (salvo cifras de instrumentos en pantalla grande) y los radios en `--radius-ctl` / `--radius-card`.
 
@@ -59,7 +59,7 @@ Degradados violeta/azul, brillos, glassmorphism, neones, sombras largas y difusa
 - **Sin romper:** `npx tsc --noEmit -p .`, `npx vitest run` y las e2e de las pantallas tocadas.
 
 ## Un solo tono por función (2026-11-20)
-Dentro de Emergencias, **todo lo que llama, avisa o marca la sección usa `--danger`**: botones de llamada (Contactos y Mi ubicación), íconos de la grilla y la solapa activa del menú de abajo (`.bottomnav[data-area='emergency'] a.active`). `--accent` (cobre) queda para enlaces y foco. No mezclar los dos tonos para la misma función: se nota como inconsistencia.
+Desde el 2026-12-17 (Emergencias se dividió en Comunicaciones y Primeros Auxilios) **`--danger` queda para lo que llama o pide ayuda**: Pedir ayuda y Contactos de emergencia (tarjetas y accesos rápidos, también Servicios cercanos) y los botones de llamada. Las categorías y el menú de abajo van en neutro. `--accent` (cobre) queda para enlaces y foco. No mezclar los dos tonos para la misma función: se nota como inconsistencia.
 
 ## Regla final de color de controles en Emergencias (2026-11-20)
 Problema: los botones de gestión (Buscar cercanos, Nuevo contacto, país activo) iban en cobre sólido junto a las llamadas en rojo óxido: dos tonos parecidos y distintos en la misma pantalla. Decisión: **el rojo es solo de lo que llama o avisa; el cobre solo de enlaces y foco; las acciones de gestión y los selectores son neutros** (color del texto), con jerarquía por forma (borde, relleno, ícono, peso) y no por color.
