@@ -17,14 +17,18 @@ public class TripWatchTest {
             "a\t-34.55948\t-58.41646\tAeroparque\tAEP",
             "a\t-32.83176\t-68.79605\tMendoza\tMDZ",
             "b\t-32.8946\t-68.8311\tTerminal de Ómnibus Mendoza",
-            "f\t-33.3001\t-66.3301")).withAirports(String.join("\n",
+            "f\t-33.3001\t-66.3301",
+            "p\t-34.6\t-58.36\tBuquebus Dársena Norte",
+            "p\t-34.475\t-57.84\tPuerto de Colonia",
+            "p\t-34.425\t-58.575\tEstación Fluvial Tigre")).withAirports(String.join("\n",
             "-34.8222\t-58.5358\tEZE\tAR",
             "40.4934\t-3.5722\tMAD\tES\tMadrid",
             "-33.3903\t-70.7947\tSCL\tCL")).withCities(String.join("\n",
             "-33.036\t-71.63\tValparaíso\tCL",
             "-34.59\t-58.629\tHurlingham\tAR",
             "-32.889\t-68.846\tMendoza\tAR",
-            "-27.0\t-60.0\tPueblo Lejano\tAR"));
+            "-27.0\t-60.0\tPueblo Lejano\tAR",
+            "-34.471\t-57.844\tColonia del Sacramento\tUY"));
     static {
         PLACES.home = "AR";
     }
@@ -183,5 +187,41 @@ public class TripWatchTest {
         byte[] b = w.onFix(-32.832, -68.797, T0 + 2 * H, PLACES).body();
         assertEquals(TripWatch.FLIGHT, b[0]);
         assertEquals("EZE\nMDZ", new String(b, 1, b.length - 1, java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void barcoDeBuenosAiresAColonia() {
+        TripWatch w = new TripWatch();
+        assertNull(w.onFix(-34.6, -58.361, T0, PLACES));
+        // En el medio del Río de la Plata, cerca de la línea recta: va en barco.
+        assertNull(w.onFix(-34.55, -58.2, T0 + 20 * MIN, PLACES));
+        assertNull(w.onFix(-34.52, -58.0, T0 + 40 * MIN, PLACES));
+        assertEquals(true, w.onBoat());
+        TripWatch.Arrival a = w.onFix(-34.476, -57.841, T0 + 75 * MIN, PLACES);
+        assertNotNull(a);
+        assertEquals(TripWatch.BOAT, a.kind);
+        assertEquals("Colonia del Sacramento\nUY", new String(a.body(), 1, a.body().length - 1, java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(false, w.onBoat());
+    }
+
+    @Test
+    public void enAutoDeUnPuertoAOtroNoEsBarco() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0 - MIN);
+        w.onFix(-34.6, -58.361, T0, PLACES);
+        // Por la Panamericana, tierra adentro (a unos 5 km de la línea recta hasta Tigre).
+        w.onFix(-34.53, -58.52, T0 + 20 * MIN, PLACES);
+        assertEquals(false, w.onBoat()); // va en un vehículo
+        assertNull(w.onFix(-34.426, -58.576, T0 + 45 * MIN, PLACES));
+    }
+
+    @Test
+    public void barcoSobreviveAUnReinicio() {
+        TripWatch w = new TripWatch();
+        w.onFix(-34.6, -58.361, T0, PLACES);
+        w.onFix(-34.55, -58.2, T0 + 20 * MIN, PLACES);
+        TripWatch r = TripWatch.load(w.save());
+        assertEquals(w.save(), r.save());
+        assertNotNull(r.onFix(-34.476, -57.841, T0 + 75 * MIN, PLACES));
     }
 }

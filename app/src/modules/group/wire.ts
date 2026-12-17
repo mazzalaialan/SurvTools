@@ -79,7 +79,7 @@ export type Body =
   /** El mensaje que llegó: su origen (8 B) y su contador. */
   | { type: typeof MsgType.ack; origin: Uint8Array; counter: number }
   /** Llegada de un viaje: a un lugar de la app (place), a una ciudad del mundo (place y country) o un vuelo (from, to). */
-  | { type: typeof MsgType.arrival; place: string; country?: string }
+  | { type: typeof MsgType.arrival; place: string; country?: string; boat?: true }
   | { type: typeof MsgType.arrival; from: string; to: string }
   /** Aterrizó en otro país: el aeropuerto, el país (ISO 3166-1, «ES») y la ciudad si se sabe. */
   | { type: typeof MsgType.arrival; airport: string; country: string; city?: string };
@@ -95,6 +95,7 @@ const ARRIVAL_PLACE = 1;
 const ARRIVAL_FLIGHT = 2;
 const ARRIVAL_LANDED = 3;
 const ARRIVAL_CITY = 4;
+const ARRIVAL_BOAT = 5;
 const ACK_SIZE = 12;
 
 /** Un pedido de ayuda: «Necesito ayuda» o una llamada a emergencias. Suena como alarma y va con la ubicación. */
@@ -187,7 +188,7 @@ export function encodeBody(b: Body): Uint8Array {
     case MsgType.arrival: {
       const text = utf8Clip('from' in b ? `${b.from}\n${b.to}` : 'airport' in b ? [b.airport, b.country, ...(b.city ? [b.city] : [])].join('\n') : b.country ? `${b.place}\n${b.country}` : b.place, MAX_BODY - 1);
       const out = new Uint8Array(1 + text.length);
-      out[0] = 'from' in b ? ARRIVAL_FLIGHT : 'airport' in b ? ARRIVAL_LANDED : b.country ? ARRIVAL_CITY : ARRIVAL_PLACE;
+      out[0] = 'from' in b ? ARRIVAL_FLIGHT : 'airport' in b ? ARRIVAL_LANDED : b.boat ? ARRIVAL_BOAT : b.country ? ARRIVAL_CITY : ARRIVAL_PLACE;
       out.set(text, 1);
       return out;
     }
@@ -231,6 +232,11 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
         if (d.length < 2 || d.length > MAX_BODY) return null;
         const s = text(d.subarray(1));
         if (d[0] === ARRIVAL_PLACE) return { type, place: s };
+        if (d[0] === ARRIVAL_BOAT) {
+          const [place, country, ...more] = s.split('\n');
+          if (!place || more.length > 0 || (country !== undefined && !/^[A-Z]{2}$/.test(country))) return null;
+          return country ? { type, place, country, boat: true } : { type, place, boat: true };
+        }
         const [a, b, city, ...rest] = s.split('\n');
         if (!a || !b || rest.length > 0) return null;
         if (d[0] === ARRIVAL_FLIGHT) return city === undefined ? { type, from: a, to: b } : null;

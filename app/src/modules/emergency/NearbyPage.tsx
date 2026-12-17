@@ -11,7 +11,7 @@ import { CATEGORY_KIND, loadService, SERVICE_KINDS, serviceNearby, type ServiceC
 
 const EMPTY_DATA: EmergencyData = { sources: { fire: '', police: '', health: '', radio: '' }, fire: [], police: [], health: [], radio: [] };
 import { useSettings } from '@/core/settings/settings';
-import { fetchOsmNearby } from './osm';
+import { fetchOsmNearby, isTransportId, TRANSPORT_IDS, transportIdOf, type TransportId } from './osm';
 import { NAUTICAL_IDS, nauticalIdOf, type NauticalId } from './nautical';
 import { formatDistance, KindIcon, MapLink, OsmReportLink, ParkRadioList, PhoneActions } from './parts';
 import { useContacts } from './store';
@@ -31,11 +31,12 @@ const NEAREST_PER_KIND = 3;
 type Filter = 'all' | 'police' | 'fire' | 'health' | 'civilDefense' | 'vehicle' | 'water' | 'shelter' | 'atm' | 'nautical' | 'hunting' | 'transport';
 const FILTERS: Filter[] = ['all', 'police', 'fire', 'health', 'civilDefense', 'vehicle', 'water', 'shelter', 'atm', 'nautical', 'hunting', 'transport'];
 /** Lo que se está mirando: un filtro sin opciones o la opción elegida de Salud o Vehículos. */
-type Selection = Exclude<Filter, 'health' | 'vehicle'> | 'care' | 'pharmacy' | 'aed' | 'vet' | 'fuel' | 'tyres' | 'repair';
-/** Opciones de Salud y de Vehículos; la primera es la que viene elegida. */
+type Selection = Exclude<Filter, 'health' | 'vehicle' | 'transport'> | 'care' | 'pharmacy' | 'aed' | 'vet' | 'fuel' | 'tyres' | 'repair' | TransportId;
+/** Opciones de Salud, Vehículos y Transporte; la primera es la que viene elegida. */
 const SUBFILTERS: Partial<Record<Filter, Selection[]>> = {
   health: ['care', 'pharmacy', 'aed', 'vet'],
   vehicle: ['fuel', 'tyres', 'repair'],
+  transport: [...TRANSPORT_IDS],
 };
 /**
  * Tipos de cada selección. "Todo" son los servicios de emergencia (policía,
@@ -59,10 +60,12 @@ const SELECTION_KINDS: Record<Selection, ContactKind[]> = {
   atm: ['atm'],
   nautical: ['nautical'],
   hunting: ['hunting'],
-  transport: ['transport'],
+  airport: ['transport'],
+  busTerminal: ['transport'],
+  ferryTerminal: ['transport'],
 };
 /** Categoría de los archivos de servicios de una selección (null: servicios de emergencia). */
-const serviceOf = (sel: Selection): ServiceCategory | null => (sel in CATEGORY_KIND ? (sel as ServiceCategory) : null);
+const serviceOf = (sel: Selection): ServiceCategory | null => (isTransportId(sel) ? 'transport' : sel in CATEGORY_KIND ? (sel as ServiceCategory) : null);
 /** Más que esto no se lee en el celular: con un filtro se ven los de cada tipo. */
 const MAX_SHOWN = 60;
 
@@ -92,10 +95,12 @@ export function NearbyPage() {
   // «Solo 24 horas» (con el filtro de farmacias): las de OpenStreetMap marcadas 24/7 y, en la tarjeta de turno, las listas de 24 h.
   const [only24, setOnly24] = useState(false);
   const h24On = (p: NearbyPlace) => selection !== 'pharmacy' || !only24 || !!p.h24;
-  const typeOn = (p: NearbyPlace) => h24On(p) && (selection !== 'nautical' || p.kind !== 'nautical' || ((id) => id === null || nauticalOn.has(id))(nauticalIdOf(p.detail)));
+  // En Transporte, solo el tipo elegido (aeropuertos, terminales de ómnibus o de ferry): vienen todos del mismo archivo.
+  const transportOn = (p: NearbyPlace) => !isTransportId(selection) || p.kind !== 'transport' || transportIdOf(p.detail) === selection;
+  const typeOn = (p: NearbyPlace) => h24On(p) && transportOn(p) && (selection !== 'nautical' || p.kind !== 'nautical' || ((id) => id === null || nauticalOn.has(id))(nauticalIdOf(p.detail)));
   function chooseFilter(f: Filter) {
     setFilter(f);
-    // Salud y Vehículos arrancan con su primera opción (hospitales y centros de atención; estaciones de servicio).
+    // Salud, Vehículos y Transporte arrancan con su primera opción (hospitales y centros de atención; estaciones de servicio; aeropuertos).
     setSub(SUBFILTERS[f]?.[0] ?? null);
   }
   const [onMap, setOnMap] = useState(false);

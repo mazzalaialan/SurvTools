@@ -38,6 +38,8 @@ describe('formato de los mensajes del grupo', () => {
     expect(roundTrip({ type: MsgType.arrival, airport: 'MAD', country: 'ES' })).toEqual({ type: MsgType.arrival, airport: 'MAD', country: 'ES' });
     expect(roundTrip({ type: MsgType.arrival, place: 'Valparaíso', country: 'CL' })).toEqual({ type: MsgType.arrival, place: 'Valparaíso', country: 'CL' });
     expect(encodeBody({ type: MsgType.arrival, place: 'Valparaíso', country: 'CL' })[0]).toBe(4);
+    expect(roundTrip({ type: MsgType.arrival, place: 'Colonia del Sacramento', country: 'UY', boat: true })).toEqual({ type: MsgType.arrival, place: 'Colonia del Sacramento', country: 'UY', boat: true });
+    expect(roundTrip({ type: MsgType.arrival, place: 'Muelle', boat: true })).toEqual({ type: MsgType.arrival, place: 'Muelle', boat: true });
     expect(roundTrip({ type: MsgType.arrival, airport: 'MAD', country: 'ES', city: 'Madrid' })).toEqual({ type: MsgType.arrival, airport: 'MAD', country: 'ES', city: 'Madrid' });
     expect([...encodeBody({ type: MsgType.arrival, airport: 'MAD', country: 'ES' })]).toEqual([3, ...new TextEncoder().encode('MAD\nES')]);
     expect(decodeBody(MsgType.arrival, new Uint8Array([3, ...new TextEncoder().encode('MAD\nespaña')]))).toBeNull();

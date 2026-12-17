@@ -47,7 +47,7 @@ jsnode() { docker run --rm -i -v "$HERE:/t:ro" -v "$WORK:/w:ro" node:26-alpine n
 
 FILTER="nwr/amenity=fire_station,police,hospital,clinic,ranger_station,doctors,pharmacy,fuel,veterinary,drinking_water,water_point,boat_storage,boat_rental,atm,bank,shelter \
   nwr/healthcare=hospital,clinic,centre,pharmacy nwr/emergency=defibrillator nwr/shop=tyres,car_repair,boat,boat_repair,ship_chandler,weapons,hunting,fishing \
-  nwr/man_made=water_tap,pier nwr/natural=spring nwr/tourism=alpine_hut,wilderness_hut nwr/waterway=fuel nwr/leisure=marina,slipway,shooting_ground nwr/sport=shooting nwr/aeroway=aerodrome nwr/amenity=bus_station \
+  nwr/man_made=water_tap,pier nwr/natural=spring nwr/tourism=alpine_hut,wilderness_hut nwr/waterway=fuel nwr/leisure=marina,slipway,shooting_ground nwr/sport=shooting nwr/aeroway=aerodrome nwr/amenity=bus_station,ferry_terminal \
   nwr/craft=boatbuilder nwr/mooring nwr/seamark:type=mooring"
 
 if [ -n "$PBF" ]; then

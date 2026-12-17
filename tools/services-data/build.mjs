@@ -14,7 +14,7 @@
  * - hunting (caza, pesca y tiro): armerías (`shop=weapons`), casas de caza y de pesca (`shop=hunting`, `shop=fishing`) y polígonos de tiro
  *   (`leisure=shooting_ground`, `sport=shooting`).
  * - transport: aeropuertos (`aeroway=aerodrome` con código IATA u OACI, sin los militares; `code` lleva el código) y terminales de ómnibus
- *   (`amenity=bus_station` con nombre). Los usan también los avisos de llegada del modo grupo.
+ *   (`amenity=bus_station` con nombre) y de ferry (`amenity=ferry_terminal` con nombre). Los usan también los avisos de llegada del modo grupo.
  *
  * Fuentes: OpenStreetMap (ODbL), vía Overpass. Estaciones de servicio de
  * Argentina: la base es el listado oficial de la Secretaría de Energía (precios
@@ -214,9 +214,9 @@ export const CATEGORIES = {
     type: (t) => (t.leisure === 'shooting_ground' || t.sport === 'shooting' ? 'Polígono de tiro' : t.shop === 'weapons' ? 'Armería' : t.shop === 'fishing' ? 'Pesca' : 'Caza y pesca'),
   },
   transport: {
-    selectors: ['nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]'],
+    selectors: ['nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]', 'nwr["amenity"="ferry_terminal"]["name"]'],
     keep: (t) => !!t.name && t['aerodrome:type'] !== 'military' && t.military !== 'airfield',
-    type: (t) => (t.aeroway !== 'aerodrome' ? 'Terminal de ómnibus' : t.iata || t.icao ? `Aeropuerto ${t.iata ?? t.icao}` : 'Aeropuerto'),
+    type: (t) => (t.amenity === 'ferry_terminal' ? 'Terminal de ferry' : t.aeroway !== 'aerodrome' ? 'Terminal de ómnibus' : t.iata || t.icao ? `Aeropuerto ${t.iata ?? t.icao}` : 'Aeropuerto'),
   },
   atm: {
     selectors: ['nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]'],

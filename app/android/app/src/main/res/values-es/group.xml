@@ -15,6 +15,7 @@
     <string name="group_notify_alert">Aviso de %1$s</string>
     <string name="group_notify_arrived">%1$s llegó a %2$s</string>
     <string name="group_notify_flight">%1$s llegó del aeropuerto %2$s a %3$s</string>
+    <string name="group_notify_boat">%1$s llegó en barco a %2$s</string>
     <string name="group_notify_landed">%1$s aterrizó en %2$s (%3$s)</string>
     <string name="group_notify_landed_city">%1$s aterrizó en %2$s (%3$s), %4$s</string>
     <string name="group_notify_help">%1$s pide ayuda</string>

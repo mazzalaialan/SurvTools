@@ -12,6 +12,7 @@ describe('lugares para los avisos de llegada', () => {
       service('transport', [
         { name: 'Aeropuerto Internacional Ministro Pistarini', lat: -34.817, lon: -58.54, code: 'EZE' },
         { name: 'Terminal de Ómnibus Mendoza', lat: -32.895, lon: -68.831 },
+        { name: 'Buquebus', lat: -34.6, lon: -58.36, type: 'Terminal de ferry' },
       ]),
       service('fuel', [{ name: 'YPF', lat: -34.6, lon: -58.64 }]),
     );
@@ -19,6 +20,7 @@ describe('lugares para los avisos de llegada', () => {
       'h\tAR',
       't\t-34.59\t-58.637\tHurlingham, Buenos Aires',
       'b\t-32.895\t-68.831\tTerminal de Ómnibus Mendoza',
+      'p\t-34.6\t-58.36\tBuquebus',
       'f\t-34.6\t-58.64',
     ]);
   });

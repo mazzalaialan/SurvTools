@@ -200,7 +200,7 @@ async function incoming(m: MessageRow, drained: boolean) {
           ? arrival.city
             ? t('group.notify.landedCity', { name, city: arrival.city, airport: arrival.airport, country: countryName(arrival.country, i18n.language) })
             : t('group.notify.landed', { name, airport: arrival.airport, country: countryName(arrival.country, i18n.language) })
-          : t('group.notify.arrived', { name, place: arrival.country ? `${arrival.place}, ${countryName(arrival.country, i18n.language)}` : arrival.place })
+          : t(arrival.boat ? 'group.notify.boat' : 'group.notify.arrived', { name, place: arrival.country ? `${arrival.place}, ${countryName(arrival.country, i18n.language)}` : arrival.place })
       : m.body.type === MsgType.alert ? t('group.notify.alert', { name }) : t('group.notify.message', { group: group?.name ?? '' });
   const body = help ? t('group.notify.helpBody') : arrival ? t('group.notify.message', { group: group?.name ?? '' }) : m.body.type === MsgType.alert ? messageText(t, m.body) : `${name}: ${messageText(t, m.body)}`;
   // Los comunes se reemplazan entre sí; los avisos y pedidos de ayuda quedan cada uno aparte, para que no se tapen.
