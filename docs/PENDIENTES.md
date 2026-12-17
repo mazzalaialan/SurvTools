@@ -49,7 +49,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
-30. **Radio AM/FM (Comunicaciones):** etapas 1 a 3 hechas, sin publicar; frecuencia del dial (del nombre, y de los registros oficiales de Brasil, Perú, Chile, Uruguay y Paraguay, con las emisoras solo por el dial). **Sigue:** las AM grandes de Argentina a mano y borradores de pedido a ENACOM y la ATT. **Probar en el Motorola:** pantalla apagada, llamada, auriculares. Decidir si el catálogo se renueva solo en el servidor (Brasil es diario).
+30. **Radio AM/FM (Comunicaciones):** etapas 1 a 3 hechas, sin publicar; frecuencia del dial (del nombre, y de los registros oficiales de Brasil, Perú, Chile, Uruguay y Paraguay, con las emisoras solo por el dial). Argentina y Bolivia, con una lista propia de emisoras grandes. **Falta que el dueño:** presente el pedido a ENACOM por TAD y guarde el borrador a la ATT (`docs/investigaciones/pedidos-emisoras.md`). **Probar en el Motorola:** pantalla apagada, llamada, auriculares. Decidir si el catálogo se renueva solo en el servidor (Brasil es diario).
 
 ## Cómo mantener este archivo
 

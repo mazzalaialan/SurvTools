@@ -70,6 +70,8 @@ const fold = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const STOP = new Set(['radio', 'radios', 'fm', 'am', 'web', 'online', 'tv', 'the', 'de', 'da', 'do', 'dos', 'das', 'la', 'el', 'los', 'las', 'del', 'y', 'e', 'en', 'mhz', 'khz', 'oficial', 'stereo', 'estereo', 'digital', 'sat', 'hd']);
 /** Palabras de empresa del registro («Sistema Maior de Comunicação», «Fundação…», «Empresa…»): no sirven para reconocer una emisora. */
 const CORP = new Set(['sistema', 'comunicacao', 'comunicacoes', 'comunicaciones', 'comunicacion', 'fundacao', 'fundacion', 'empresa', 'sociedade', 'sociedad', 'televisao', 'television', 'radiodifusao', 'radiodifusion', 'radiodifusora', 'asociacion', 'associacao', 'emprendedores', 'producoes', 'grupo', 'rede', 'red', 'comercial', 'ltda', 'sac', 'eirl', 'radiofonica', 'emissora', 'emisora', 'stereo', 'estereo', 'mhz', 'cidade', 'ciudad', 'nova', 'nueva']);
+/** El nombre sin «radio», signos ni tildes: «Radio 10» → «10», «Rádio Gaúcha» → «gaucha». */
+const bare = (x) => fold(x).replace(/\b(radio|radios|fm|am)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 const words = (x) => fold(x).split(/[^a-z0-9]+/).filter((w) => w && !STOP.has(w));
 /** Los departamentos de Perú que Radio Browser trae en quechua, para que coincidan con el registro y se agrupen juntos. */
 const STATE_ALIAS = { hunin: 'Junín', amarumayu: 'Madre de Dios', apurimaq: 'Apurímac', qusqu: 'Cusco', 'san martin': 'San Martín', 'huanuco': 'Huánuco' };
@@ -99,6 +101,7 @@ export function merge(stations, reg, log) {
     byState.get(k).push(r);
   }
   const bySign = new Map(reg.filter((r) => r.c).map((r) => [sign(r.c), r]));
+  const manual = reg.filter((r) => r.m);
   let filled = 0;
   for (const s of stations) {
     const signs = [...`${s.n} ${s.t ?? ''}`.matchAll(CALLSIGN)].map((m) => sign(m[1]));
@@ -108,7 +111,10 @@ export function merge(stations, reg, log) {
       if (!s.f) (s.f = bySignal.f), filled++, log?.(s, bySignal, 'señal');
       continue;
     }
-    const cand = (byState.get(fold(s.s ?? '')) ?? []).filter((r) => !(s.lat !== undefined && r.lat !== undefined && km(s, r) > NEAR_KM));
+    // Las de la lista a mano (`m`, emisoras grandes de nombre único) valen en todo el país: el catálogo muchas veces no dice la provincia.
+    const cand = [...(byState.get(fold(s.s ?? '')) ?? []), ...manual.filter((r) => fold(r.s) !== fold(s.s ?? ''))].filter(
+      (r) => !(s.lat !== undefined && r.lat !== undefined && km(s, r) > NEAR_KM),
+    );
     if (s.f) {
       // La misma frecuencia se repite en ciudades lejanas del mismo estado: si hay varias, solo la que comparte una palabra del nombre.
       const same = cand.filter((r) => r.f === s.f);
@@ -122,6 +128,7 @@ export function merge(stations, reg, log) {
     const band = /\bam\b/.test(fold(s.n)) ? 'AM' : /\bfm\b/.test(fold(s.n)) ? 'FM' : null;
     const hits = cand.filter((r) => {
       if (band && !r.f.startsWith(band)) return false;
+      if (bare(r.n) === bare(s.n)) return true; // el mismo nombre («Radio 10» y «Radio 10»)
       const name = words(r.n).filter((x) => !CORP.has(x));
       const all = new Set([...name, ...words(r.l)]);
       if (!w.every((x) => all.has(x))) return false;
@@ -135,7 +142,7 @@ export function merge(stations, reg, log) {
       // Con una sola palabra («Gazeta», «Cultura») hay muchas en un estado: hace falta además el lugar, en el nombre o a menos de 30 km.
       const state = fold(r.l) === fold(r.s) ? [] : words(r.s); // la ciudad de São Paulo cuenta; «Goiás» en «Bela Vista de Goiás», no
       const here = words(r.l).some((x) => w.includes(x) && !state.includes(x)) || (s.lat !== undefined && r.lat !== undefined && km(s, r) < 30);
-      return common.length >= 2 || (common.length === 1 && name.length === 1 && here);
+      return common.length >= 2 || (common.length === 1 && name.length === 1 && (here || r.m));
     });
     const freqs = new Set(hits.map((r) => r.f));
     if (freqs.size === 1) {

@@ -1,0 +1,282 @@
+{
+ "source": "Lista propia de VikArg: frecuencia tomada de la página de cada emisora (fuente en cada fila)",
+ "url": "https://github.com/mazzalaialan/SurvTools/blob/main/tools/radio-data/manual.json",
+ "date": "2026-12-17",
+ "AR": [
+  {
+   "n": "Radio Mitre",
+   "f": "AM 790",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.radiomitre.com.ar/ (enlace del reproductor «/player/mitre-am790/»; no hay texto visible con la frecuencia)",
+   "conf": "media"
+  },
+  {
+   "n": "Radio Rivadavia",
+   "f": "AM 630",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.radiorivadavia.com.ar/ (og:title «Radio Rivadavia AM630»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Radio 10",
+   "f": "AM 710",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.radio10.com.ar/ (reproductor «Radio 10 - AM 710 EN VIVO»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Radio Continental",
+   "f": "AM 590",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.continental.com.ar/ (título «Radio Continental | AM 590»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Radio Del Plata",
+   "f": "AM 1030",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://amdelplata.com/ (título «AM del plata 1030»; en quiebra desde 2026-07 según prensa, puede cambiar)",
+   "conf": "alta"
+  },
+  {
+   "n": "Radio Nacional",
+   "f": "AM 870",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "c": "LRA1",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.radionacional.com.ar/emisoras/ (menú «AM 870»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Radio 750",
+   "f": "AM 750",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://radioam750.com.ar/ (logo «am750»; título «Radio 750»)",
+   "conf": "media"
+  },
+  {
+   "n": "Radio con Vos",
+   "f": "FM 89.9",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.radioconvos.com.ar/ (título «Radio con vos - FM 89.9»)",
+   "conf": "alta"
+  },
+  {
+   "n": "La 100",
+   "f": "FM 99.9",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.la100.cienradios.com/ (og «en la FM 99.9»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Mega 98.3",
+   "f": "FM 98.3",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.mega983.com.ar/ (título «Mega 98.3»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Metro 95.1",
+   "f": "FM 95.1",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.metro951.com/ (texto «por FM 95.1 desde Ramón Freire 932»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Mia Radio",
+   "f": "FM 94.7",
+   "l": "Ciudad de Buenos Aires",
+   "s": "Ciudad Autónoma de Buenos Aires",
+   "lat": -34.6037,
+   "lon": -58.3816,
+   "src": "https://www.radiomia.com.ar/ (título «Mia radio 94.7 en vivo»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Cadena 3 Rosario (LT3)",
+   "f": "AM 680",
+   "l": "Rosario",
+   "s": "Santa Fe",
+   "c": "LT3",
+   "lat": -32.9442,
+   "lon": -60.6505,
+   "src": "https://www.lt3.com.ar/ (título «LT3 – AM680»)",
+   "conf": "alta"
+  },
+  {
+   "n": "LT8 La Ocho",
+   "f": "AM 830",
+   "l": "Rosario",
+   "s": "Santa Fe",
+   "c": "LT8",
+   "lat": -32.9442,
+   "lon": -60.6505,
+   "src": "https://www.lt8.com.ar/ (título «Radio LT8 AM830»)",
+   "conf": "alta"
+  },
+  {
+   "n": "LT9 La Nueva Nueve",
+   "f": "AM 1150",
+   "l": "Santa Fe",
+   "s": "Santa Fe",
+   "c": "LT9",
+   "lat": -31.6333,
+   "lon": -60.7,
+   "src": "https://www.lt9.com.ar/ (título «LT9. AM 1150»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Radio Universidad Córdoba",
+   "f": "AM 580",
+   "l": "Córdoba",
+   "s": "Córdoba",
+   "lat": -31.4201,
+   "lon": -64.1888,
+   "src": "https://www.radiolu8.com.ar/ (etiqueta «580»; Cba24n, medios de la UNC); confirmado además por búsqueda: SoundCloud «AM 580 - FM 102.3»",
+   "conf": "media"
+  },
+  {
+   "n": "LVDiez Radio de Cuyo",
+   "f": "AM 720",
+   "l": "Mendoza",
+   "s": "Mendoza",
+   "c": "LV10",
+   "lat": -32.8895,
+   "lon": -68.8458,
+   "src": "https://lvdiez.com.ar/ (pie «LVDiez | FM104.1 - AM720»)",
+   "conf": "alta"
+  },
+  {
+   "n": "LVDiez Radio de Cuyo (FM)",
+   "f": "FM 104.1",
+   "l": "Mendoza",
+   "s": "Mendoza",
+   "c": "LV10",
+   "lat": -32.8895,
+   "lon": -68.8458,
+   "src": "https://lvdiez.com.ar/ (pie «LVDiez | FM104.1 - AM720»)",
+   "conf": "alta"
+  },
+  {
+   "n": "LU2 Radio Bahía Blanca",
+   "f": "AM 840",
+   "l": "Bahía Blanca",
+   "s": "Buenos Aires",
+   "c": "LU2",
+   "lat": -38.7183,
+   "lon": -62.2661,
+   "src": "https://www.lu2.com.ar/ (título «Radio LU2 AM 840»)",
+   "conf": "alta"
+  },
+  {
+   "n": "LV7 Radio Tucumán",
+   "f": "AM 930",
+   "l": "San Miguel de Tucumán",
+   "s": "Tucumán",
+   "c": "LV7",
+   "lat": -26.8083,
+   "lon": -65.2176,
+   "src": "https://www.lv7.com.ar/ (texto «LV7 Radio Tucumán AM 930 | FM 102.7»)",
+   "conf": "alta"
+  },
+  {
+   "n": "LV7 Radio Tucumán (FM)",
+   "f": "FM 102.7",
+   "l": "San Miguel de Tucumán",
+   "s": "Tucumán",
+   "c": "LV7",
+   "lat": -26.8083,
+   "lon": -65.2176,
+   "src": "https://www.lv7.com.ar/",
+   "conf": "alta"
+  },
+  {
+   "n": "LU6 Mar del Plata",
+   "f": "AM 760",
+   "l": "Mar del Plata",
+   "s": "Buenos Aires",
+   "c": "LU6",
+   "lat": -38.0055,
+   "lon": -57.5426,
+   "src": "https://lu6.com.ar/ (nombre «AM 760 - FM 93.3 - MAR DEL PLATA»)",
+   "conf": "alta"
+  },
+  {
+   "n": "LU6 Mar del Plata (FM)",
+   "f": "FM 93.3",
+   "l": "Mar del Plata",
+   "s": "Buenos Aires",
+   "c": "LU6",
+   "lat": -38.0055,
+   "lon": -57.5426,
+   "src": "https://lu6.com.ar/",
+   "conf": "alta"
+  },
+  {
+   "n": "LU12 Radio Río Gallegos",
+   "f": "AM 680",
+   "l": "Río Gallegos",
+   "s": "Santa Cruz",
+   "c": "LU12",
+   "lat": -51.6226,
+   "lon": -69.2181,
+   "src": "https://www.lu12.com.ar/ (título «LU12 AM680 la radio de la gente»)",
+   "conf": "alta"
+  }
+ ],
+ "BO": [
+  {
+   "n": "Radio Panamericana",
+   "f": "FM 96.1",
+   "l": "La Paz",
+   "s": "La Paz",
+   "lat": -16.5,
+   "lon": -68.15,
+   "src": "https://www.panamericana.bo/ (pie «106.3 FM Nacional · 96.1 FM La Paz»)",
+   "conf": "alta"
+  },
+  {
+   "n": "Radio Panamericana (red nacional)",
+   "f": "FM 106.3",
+   "l": "La Paz",
+   "s": "La Paz",
+   "lat": -16.5,
+   "lon": -68.15,
+   "src": "https://www.panamericana.bo/",
+   "conf": "alta"
+  }
+ ],
+ "_nota": "Pedido del dueño (2026-12-17): Argentina y Bolivia no tienen padrón abierto. Cada fila: frecuencia leída en la página propia de la emisora el 2026-12-17 (src); conf = confianza. Del Plata: en quiebra desde 2026-07, puede dejar de transmitir. Sin verificar (no cargadas): Cadena 3 Córdoba, La Red, Belgrano, Fides, Illimani, Pío XII."
+}

@@ -329,7 +329,17 @@ async function paraguay() {
   return { source: 'Comisión Nacional de Telecomunicaciones de Paraguay (CONATEL)', url: PY_PAGE, date, list: out };
 }
 
-const BY_COUNTRY = { BR: brazil, PE: peru, CL: chile, UY: uruguay, PY: paraguay };
+/**
+ * Argentina y Bolivia no tienen padrón abierto de emisoras: una lista propia de las grandes (sobre todo AM, que llegan lejos), con la
+ * frecuencia tomada de la página de cada emisora (fuente y fecha de cada una en el archivo). `m` = de la lista a mano.
+ */
+function manualList(cc) {
+  const all = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'manual.json'), 'utf8'));
+  const list = (all[cc] ?? []).map(({ src, conf, ...r }) => ({ ...r, m: 1 })); // eslint-disable-line no-unused-vars
+  return { source: all.source, url: all.url, date: all.date, list };
+}
+
+const BY_COUNTRY = { BR: brazil, PE: peru, CL: chile, UY: uruguay, PY: paraguay, AR: () => manualList('AR'), BO: () => manualList('BO') };
 
 /** El registro de un país, o null si no hay (Argentina, Bolivia: sin padrón abierto). */
 export async function registry(cc) {
