@@ -1,6 +1,6 @@
 import { CRIME_OPACITY } from './crime';
 import { circleBounds } from './tiles';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
@@ -9,6 +9,8 @@ import { useTimelineCursor, type TimelineCursor, type TimelineMode } from '@/mod
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { angleDiff } from '@/core/sensors/heading';
 import { bearingDeg, distanceMeters, type LatLon } from '@/core/geo/geo';
+import { segLen } from './routing/graph';
+import { routeBearing } from './routing/search';
 import { useEffectiveTheme } from '@/core/settings/theme';
 import { setupProtocols } from './protocols';
 import { buildStyle, MAX_PITCH_3D, PITCH_3D, slopeTiles, TERRAIN, themeColors, type MapColors, type MapLayersOn } from './style';
@@ -47,7 +49,7 @@ interface Props {
   /** Tracks importados (GPX): recorrido y sus puntos, aparte de lo propio. */
   tracks: MapTrack[];
   showTracks: boolean;
-  here: { lat: number; lon: number; accuracy: number } | null;
+  here: { lat: number; lon: number; accuracy: number; speed?: number | null } | null;
   zones: MapCircle[];
   preview: MapCircle | null;
   /** Lugar elegido en el buscador (pendiente 20): una marca con su nombre. */
@@ -148,6 +150,11 @@ const CHASE_PITCH = 60;
 const DRIVE_PITCH = 55;
 const DRIVE_ZOOM = 17;
 const DRIVE_MIN_STEP_M = 8;
+/** Manejando: por debajo de esta velocidad (m/s) se está parado y la cámara no se mueve; cambios de rumbo menores a DRIVE_TURN_DEG no giran el mapa. */
+const DRIVE_STOPPED_MS = 1;
+const DRIVE_TURN_DEG = 6;
+/** Hasta cuántos metros de la ruta se toma el rumbo de la calle en vez del GPS. */
+const DRIVE_ON_ROUTE_M = 30;
 const CHASE_ZOOM = 16.5;
 const CHASE_LOW = 0.35;
 /** Panorámica: inclinación y cuántos grados por segundo gira la cámara en la vuelta lenta (una vuelta en 2 minutos). */
@@ -1049,6 +1056,15 @@ export function MapView(props: Props) {
   // Seguimiento: el mapa va con tu posición y, si hay brújula, gira para que adelante quede arriba.
   const followed = useRef<{ lat: number; lon: number; bearing: number | null } | null>(null);
   const driveFrom = useRef<LatLon | null>(null);
+  // La ruta activa en [lat, lon] con su largo acumulado, para mirar hacia donde sigue la calle.
+  const activeRoute = props.car?.routes[props.car.active];
+  const driveLine = useMemo(() => {
+    if (!activeRoute || activeRoute.length < 2) return null;
+    const line = activeRoute.map(([lo, la]) => [la, lo] as [number, number]);
+    const cum = [0];
+    for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + segLen(line[i - 1]!, line[i]!));
+    return { line, cum };
+  }, [activeRoute]);
   useEffect(() => {
     const m = map.current;
     if (!props.follow) followed.current = null;
@@ -1059,11 +1075,18 @@ export function MapView(props: Props) {
       // Rumbo del movimiento: entre la última posición usada y esta, recién después de avanzar unos metros (parado, el GPS salta para
       // cualquier lado y giraría el mapa).
       const from = driveFrom.current;
+      const speed = props.here.speed;
+      // Parado (pedido del dueño): el GPS que tiembla no mueve ni gira la cámara.
+      if (last && (speed != null ? speed < DRIVE_STOPPED_MS : distanceMeters(last, props.here) < Math.max(3, props.here.accuracy / 2))) return;
+      let next: number | null = null;
+      // Sobre la ruta, el mapa mira hacia donde sigue la calle; fuera de ella, hacia donde se avanzó.
+      if (driveLine) next = routeBearing(driveLine.line, driveLine.cum, [props.here.lat, props.here.lon], Math.max(DRIVE_ON_ROUTE_M, props.here.accuracy));
       if (!from) driveFrom.current = props.here;
       else if (distanceMeters(from, props.here) >= Math.max(DRIVE_MIN_STEP_M, props.here.accuracy / 2)) {
-        bearing = bearingDeg(from, props.here);
+        next ??= bearingDeg(from, props.here);
         driveFrom.current = props.here;
       }
+      if (next !== null && (bearing === null || Math.abs(angleDiff(bearing, next)) >= DRIVE_TURN_DEG)) bearing = next;
       if (last && last.lat === props.here.lat && last.lon === props.here.lon && last.bearing === bearing) return;
       followed.current = { lat: props.here.lat, lon: props.here.lon, bearing };
       const h = m.getContainer().clientHeight;
@@ -1093,7 +1116,7 @@ export function MapView(props: Props) {
       duration: 500,
       essential: true,
     });
-  }, [props.follow, props.here, props.heading, props.drive]);
+  }, [props.follow, props.here, props.heading, props.drive, driveLine]);
   // Manejando, tu posición es un auto en vez del punto (pedido del dueño).
   useEffect(() => {
     const m = map.current;

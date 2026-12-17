@@ -395,7 +395,7 @@ export function MapsPage() {
   // Los cortes (pantalla apagada) de lo que se graba y de lo que se ve: rectas punteadas en otro color.
   const gapLinesAll = useMemo(() => [...gapLines(recGaps), ...shownTracks.flatMap((tr) => gapLines(tr.gaps))], [recGaps, shownTracks]);
   const recorded = useRecordedLines();
-  const here = useMemo(() => (fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy } : null), [fix]);
+  const here = useMemo(() => (fix ? { lat: fix.lat, lon: fix.lon, accuracy: fix.accuracy, speed: fix.speed } : null), [fix]);
   const tools = useMapTools(fix, {
     search: mapSearch,
     driving: follow && !!fix,

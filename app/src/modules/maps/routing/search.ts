@@ -1,3 +1,4 @@
+import { bearingDeg } from '@/core/geo/geo';
 import { edgeName, edgePoints, LINK, ONEWAY, project, ROUNDABOUT, segLen, snapToGraph, type LaneInfo, type RouteGraph, type Snap } from './graph';
 
 /**
@@ -413,6 +414,28 @@ export function alongLine(line: [number, number][], cum: number[], p: [number, n
     if (off < best.off) best = { along: cum[i - 1]! + u * (cum[i]! - cum[i - 1]!), off, seg: i - 1 };
   }
   return best;
+}
+
+/**
+ * Rumbo de la ruta (línea en [lat, lon]) desde el punto más cercano a p hasta `aheadM` metros más adelante, o null si p está a más de
+ * `maxOffM` de la línea. Mirar un poco adelante suaviza las curvas y las esquinas cortas.
+ */
+export function routeBearing(line: [number, number][], cum: number[], p: [number, number], maxOffM: number, aheadM = 40): number | null {
+  if (line.length < 2) return null;
+  const near = alongLine(line, cum, p);
+  if (near.off > maxOffM) return null;
+  const target = Math.min(near.along + aheadM, cum[cum.length - 1]!);
+  let i = near.seg + 1;
+  while (i < line.length - 1 && cum[i]! < target) i++;
+  const a = line[i - 1]!, b = line[i]!;
+  const u = cum[i]! > cum[i - 1]! ? Math.max(0, Math.min(1, (target - cum[i - 1]!) / (cum[i]! - cum[i - 1]!))) : 1;
+  const to: [number, number] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  // Desde el punto sobre la línea (no desde p): el GPS corrido a un costado no tuerce el rumbo.
+  const s = line[near.seg]!, e = line[near.seg + 1]!, k = cum[near.seg + 1]! - cum[near.seg]!;
+  const f = k > 0 ? (near.along - cum[near.seg]!) / k : 0;
+  const from: [number, number] = [s[0] + (e[0] - s[0]) * f, s[1] + (e[1] - s[1]) * f];
+  if (from[0] === to[0] && from[1] === to[1]) return bearingDeg({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
+  return bearingDeg({ lat: from[0], lon: from[1] }, { lat: to[0], lon: to[1] });
 }
 
 /** Cada vuelta, las aristas de la última ruta encontrada cuestan esto veces más (método de penalidad). */

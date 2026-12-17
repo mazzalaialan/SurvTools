@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { edgeName, mergeRouteGraphs, parseRouteGraph, roadSpeeds, segLen, snapToGraph, type RouteGraph } from './graph';
 import { encode, type TEdge } from './testGraph';
-import { findRoute, findRoutes, spliceRoute, type CarRoute } from './search';
+import { findRoute, findRoutes, routeBearing, spliceRoute, type CarRoute } from './search';
 import { zonePenalty, type Ring } from './avoid';
 
 const STEP = 0.001; // ~111 m de latitud
@@ -312,5 +312,25 @@ describe('búsqueda por jerarquía de calles', () => {
     expect(route(g, 5, 6, { hierarchy: true, penalty: pen })!.edges).not.toContain(1);
     // Sin avenida no hay ruta por jerarquía (el worker vuelve a buscar con todas).
     expect(route(parseRouteGraph(encode(nodes, line)), 0, 3, { hierarchy: true })).toBeNull();
+  });
+});
+
+describe('routeBearing', () => {
+  // Una L: 200 m al norte y después al este.
+  const line: [number, number][] = [[-34.6, -58.4], [-34.6 + 200 / 111_320, -58.4], [-34.6 + 200 / 111_320, -58.4 + 200 / 91_700]];
+  const cum = [0];
+  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + segLen(line[i - 1]!, line[i]!));
+
+  it('mira hacia donde sigue la calle aunque el GPS esté corrido a un costado', () => {
+    const b = routeBearing(line, cum, [-34.6 + 50 / 111_320, -58.4 + 10 / 91_700], 30)!;
+    expect(Math.min(b, 360 - b)).toBeLessThan(2);
+  });
+  it('cerca de la esquina ya mira hacia la calle siguiente', () => {
+    const b = routeBearing(line, cum, [-34.6 + 190 / 111_320, -58.4], 30, 40)!;
+    expect(b).toBeGreaterThan(45);
+    expect(b).toBeLessThan(91);
+  });
+  it('lejos de la ruta no da rumbo', () => {
+    expect(routeBearing(line, cum, [-34.6, -58.4 + 100 / 91_700], 30)).toBeNull();
   });
 });
