@@ -3,19 +3,22 @@ import { RadioReceiver, WifiOff } from 'lucide-react';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
 import { useOnline } from '@/core/useOnline';
 import { NationalStations } from './NationalStations';
+import { StationCatalog } from './StationCatalog';
+import { usePlaceCountry } from './usePlaceCountry';
 import { PhoneRadioBlock, StreamButton } from './ListenControls';
 import { FavoriteButton, useFavorites } from './radioFavorites';
 
 /**
  * Radio AM/FM (Comunicaciones, pedido del dueño, 2026-12-17): tus emisoras favoritas y la Radio Nacional más cercana, por internet o para
- * sintonizar en la radio del teléfono. Lo que suena sigue al cambiar de pantalla (barra de abajo, NowPlayingBar). Etapa 1: todavía sin el
- * catálogo de emisoras de entretenimiento (docs/PENDIENTES.md, punto 30).
+ * sintonizar en la radio del teléfono, y el catálogo de emisoras del país (StationCatalog). Lo que suena sigue al cambiar de pantalla
+ * (NowPlayingBar).
  */
 export function RadioAmFmPage() {
   const { t } = useTranslation();
   const { place, picker } = usePlacePicker();
   const online = useOnline();
   const favorites = useFavorites();
+  const country = usePlaceCountry(place);
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.radioAmFm.title')}</h1>
@@ -51,7 +54,9 @@ export function RadioAmFmPage() {
         )}
       </section>
       {picker}
+      {/* Lo de emergencia primero: la Radio Nacional más cercana, después el resto de las emisoras. */}
       <NationalStations place={place} />
+      <StationCatalog country={country} place={place} />
     </div>
   );
 }

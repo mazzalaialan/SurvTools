@@ -116,7 +116,7 @@ export function HomePage() {
   const collapsed = useCollapsed();
   return (
     <>
-      <QuickActions />
+      <QuickActions compact />
       <FirstSteps />
       <AndroidAppHint />
       <BackupReminderCard />

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CircleDot, Hospital, Navigation, Siren } from 'lucide-react';
 
 /**
- * Lo que más se usa en el campo, a un toque: en el inicio y, en una fila compacta, arriba de cada categoría (pedido del dueño,
+ * Lo que más se usa en el campo, a un toque: en una fila compacta en el inicio y arriba de cada categoría (pedido del dueño,
  * 2026-12-17). Pedir ayuda y servicios cercanos van en el color de emergencia (rojo).
  */
 export function QuickActions({ compact = false }: { compact?: boolean }) {

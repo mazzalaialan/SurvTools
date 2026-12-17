@@ -217,6 +217,13 @@ test('mi ubicación para socorristas y radio', async ({ page }, testInfo) => {
   // Favorita: queda arriba y, sin conexión, dice que la necesita.
   await stations.locator('li').first().getByRole('button', { name: 'Agregar LRA 30 · San Carlos de Bariloche a favoritas' }).click();
   await expect(page.getByTestId('radio-favorites')).toContainText('LRA 30 · San Carlos de Bariloche');
+  // Catálogo del país (Radio Browser): buscar y filtrar.
+  await expect(page.getByTestId('radio-catalog')).toContainText('Emisoras de Argentina');
+  await page.getByTestId('radio-search').fill('rivadavia');
+  await expect(page.getByTestId('radio-catalog-list').locator('li').first()).toContainText('Radio Rivadavia');
+  await page.getByTestId('radio-search').fill('');
+  await page.getByTestId('radio-filter-near').click();
+  await expect(page.getByTestId('radio-catalog-list').locator('li')).not.toHaveCount(0);
   // Sin conexión no se ofrece; en la web no hay botón de la radio del teléfono (no se puede saber si la tiene).
   await page.context().setOffline(true);
   await expect(stations.getByTestId('radio-listen')).toHaveCount(0);

@@ -49,7 +49,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
-30. **Radio AM/FM (Comunicaciones):** etapa 1 hecha, sin publicar: favoritas, Radio Nacional más cercana (salió de Handy y HF), reproductor que sigue al cambiar de pantalla con barra para pararlo, aviso sin conexión. Siguen la etapa 2 (catálogo de entretenimiento por país; antes, confirmar la licencia de Radio Browser) y la 3 (que suene con la pantalla apagada en la APK: servicio de audio).
+30. **Radio AM/FM (Comunicaciones):** etapas 1 y 2 hechas, sin publicar (favoritas, Radio Nacional, reproductor que sigue al cambiar de pantalla, catálogo de Radio Browser por país con buscador y filtros, `tools/radio-data`). Falta la etapa 3: que suene con la pantalla apagada en la APK (servicio de audio). Decidir si el catálogo se renueva solo en el servidor (hoy, a mano con la herramienta).
 
 ## Cómo mantener este archivo
 

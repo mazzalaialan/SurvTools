@@ -181,6 +181,14 @@ Planificador de Huerta (`/garden/plan`): m² por cultivo para cubrir calorías y
 
 Los paquetes por país (`app/public/data/<país>.json`) traen cada uno sus emisoras de radio pública (Argentina: Radio Nacional; Chile: Radio Bío-Bío; Uruguay: Radio Uruguay; Bolivia: Red Patria Nueva; Perú: Radio Nacional del Perú, 70 FM y 4 AM de la planilla del IRTP). La pantalla de Radio carga el paquete del país **del lugar elegido** y, cerca de una frontera (menos de 50 km), también el del país vecino (ver `app/src/modules/emergency/usePlaceCountry.ts`). Los parques ya tenían su propia lista de países vecinos (`PARK_NEIGHBORS` en `data.ts`) y las frecuencias de montaña usan la misma distancia de 50 km.
 
+## Radio AM/FM: emisoras por internet de Radio Browser (en uso desde el 2026-12-17)
+
+- **Qué:** catálogo de emisoras por internet de cada país (`data/radio-<país>.json`), con nombre, transmisión, etiquetas, provincia y, cuando la tiene, la ubicación. Lo arma `tools/radio-data/build.mjs` desde la API pública (`de1.api.radio-browser.info/json/stations/bycountrycodeexact/<país>`, a ritmo bajo).
+- **Licencia:** «Data license: public domain» en https://www.radio-browser.info (verificado el 2026-12-17). Igual se da el crédito en la ficha y en Licencias.
+- **Filtro:** solo las que pasaron la última verificación de Radio Browser y transmiten por https (la APK y la web no reproducen http); hasta 1.500 por país, las más escuchadas. El 2026-12-17: AR 1088, CL 644, UY 142, PY 106, BO 139, PE 466, BR 1500.
+- **Géneros** (noticias, música, deportes): por las etiquetas y el nombre; muchas emisoras no tienen etiquetas y solo salen en «Todas» o al buscar.
+- **Cada emisora es de su dueño:** la app solo enlaza su transmisión pública; puede traer publicidad propia.
+
 ## Navegación: ríos, mareas y oleaje (consulta del 2026-11-13)
 
 Resumen de la investigación; el plan y las decisiones pendientes están en `docs/PENDIENTES.md`. Nada de esto está implementado.

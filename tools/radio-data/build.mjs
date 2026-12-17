@@ -1,0 +1,83 @@
+// Catálogo de emisoras por internet de Radio AM/FM (etapa 2, pedido del dueño, 2026-12-17): un archivo por país, `data/radio-<país>.json`.
+// Fuente: Radio Browser (https://www.radio-browser.info), directorio comunitario; «Data license: public domain» (verificado el 2026-12-17 en
+// su página principal). Se guarda el crédito igual, en el archivo y en docs/FUENTES-DE-DATOS.md.
+// Solo las que pasaron la última verificación de Radio Browser y transmiten por https (la APK y la web publicada no dejan reproducir http).
+// Uso: node tools/radio-data/build.mjs [AR CL ...]   (sin argumentos, todos los países de la app)
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '../../app/public/data');
+const API = 'https://de1.api.radio-browser.info/json/stations/bycountrycodeexact';
+const COUNTRIES = process.argv.slice(2).length ? process.argv.slice(2) : ['AR', 'CL', 'UY', 'PY', 'BO', 'PE', 'BR'];
+/** Hasta cuántas por país (las más escuchadas): el archivo queda chico y la lista sigue sirviendo. */
+const MAX = 1500;
+
+/** Género para los filtros de la ficha, por las etiquetas de la emisora. Una emisora puede tener más de uno. */
+const GENRES = {
+  n: /news|noticia|notícia|informa|talk|hablada|periodis|jornalis|politic|actualidad|am\b/,
+  s: /sport|deport|esport|fútbol|futbol|futebol/,
+  m: /music|músic|rock|pop|folk|cumbia|tango|jazz|cl[aá]sic|classic|electr|dance|regga|latin|hits|sertanejo|samba|mpb|gospel|cristian|romántic|romantic|salsa|bachata|tropical|blues|metal|indie|oldies|80s|90s|cuarteto|chamamé|forró|pagode|axé|huayno|chicha|criolla|andina|cueca|vallenato/,
+};
+
+export function genres(tags) {
+  const t = tags.toLowerCase();
+  return Object.entries(GENRES).filter(([, re]) => re.test(t)).map(([g]) => g).join('');
+}
+
+async function fetchAll(cc) {
+  const all = [];
+  for (let offset = 0; ; offset += 1000) {
+    const res = await fetch(`${API}/${cc}?hidebroken=true&order=clickcount&reverse=true&limit=1000&offset=${offset}`, { headers: { 'User-Agent': 'SurvTools/1.0' } });
+    if (!res.ok) throw new Error(`${cc}: HTTP ${res.status}`);
+    const page = await res.json();
+    all.push(...page);
+    if (page.length < 1000) return all;
+    await new Promise((r) => setTimeout(r, 1000)); // a ritmo bajo: es un servicio comunitario
+  }
+}
+
+const COUNTRY_TAG = /^(argentina|brasil|brazil|chile|per[uú]|uruguay|paraguay|bolivia|latin ?america|latinoam[eé]rica|south america|español|spanish|portugu[eê]s|portuguese)$/i;
+
+const round = (x) => (x === null || x === undefined ? undefined : Math.round(x * 1e4) / 1e4);
+
+async function build(cc) {
+  const raw = await fetchAll(cc);
+  const seen = new Set();
+  const stations = [];
+  for (const s of raw) {
+    const url = s.url_resolved || s.url;
+    const name = s.name.trim().replace(/\s+/g, ' ');
+    if (!s.lastcheckok || !url.startsWith('https://') || !name) continue;
+    const key = `${name.toLowerCase()}|${url}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    // Sin las etiquetas que repiten el país, la provincia, la frecuencia o el nombre (no ayudan a elegir).
+    const state = (s.state ?? '').toLowerCase();
+    const tags = s.tags
+      .split(',')
+      .map((x) => x.trim())
+      .filter((x) => x && !COUNTRY_TAG.test(x) && !/^[\d.,]+( ?(fm|am|mhz|khz))?$/i.test(x) && !(state && state.includes(x.toLowerCase())) && !name.toLowerCase().includes(x.toLowerCase()))
+      .slice(0, 4)
+      .join(', ');
+    stations.push({
+      id: s.stationuuid,
+      n: name,
+      u: url,
+      ...(tags ? { t: tags } : {}),
+      ...(genres(`${tags} ${name}`) ? { g: genres(`${tags} ${name}`) } : {}),
+      ...(s.state ? { s: s.state.trim() } : {}),
+      ...(s.geo_lat !== null && s.geo_long !== null ? { lat: round(s.geo_lat), lon: round(s.geo_long) } : {}),
+      ...(s.bitrate ? { b: s.bitrate } : {}),
+      ...(s.hls ? { h: 1 } : {}),
+    });
+    if (stations.length >= MAX) break;
+  }
+  const out = { generatedAt: new Date().toISOString().slice(0, 10), source: 'Radio Browser (radio-browser.info), dominio público', country: cc, stations };
+  writeFileSync(join(OUT, `radio-${cc}.json`), JSON.stringify(out));
+  console.log(`${cc}: ${stations.length} emisoras de ${raw.length}`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const cc of COUNTRIES) await build(cc);
+}
