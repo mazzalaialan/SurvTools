@@ -229,6 +229,11 @@ test('mi ubicación para socorristas y radio', async ({ page }, testInfo) => {
   await expect(page.getByTestId('radio-catalog-list')).toHaveCount(0);
   await page.getByTestId('radio-provinces').locator('summary').first().click();
   await expect(page.getByTestId('radio-catalog-list').locator('li')).not.toHaveCount(0);
+  // Sin agrupar: una sola lista, por popularidad.
+  await page.getByTestId('radio-grouped').uncheck();
+  await expect(page.getByTestId('radio-provinces')).toHaveCount(0);
+  await expect(page.getByTestId('radio-catalog-list').locator('li')).toHaveCount(40);
+  await page.getByTestId('radio-grouped').check();
   await page.getByTestId('radio-country').selectOption('CL');
   await expect(page.getByTestId('radio-catalog')).toContainText('Emisoras de Chile');
   await expect(page.getByTestId('radio-provinces').locator('details')).not.toHaveCount(0);

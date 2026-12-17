@@ -32,6 +32,7 @@ type Filter = (typeof FILTERS)[number];
 /** «Cerca»: emisoras con lugar a menos de esto del lugar elegido. */
 const NEAR_M = 100_000;
 const PAGE = 40;
+const GROUP_KEY = 'vikarg.radioGrouped';
 
 const fold = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -81,6 +82,16 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
   const [catalog, setCatalog] = useState<Catalog | null | 'missing'>(null);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  // Agrupar por provincia o una sola lista por popularidad (el catálogo ya viene de la más escuchada a la menos); queda guardado.
+  const [grouped, setGrouped] = useState(() => localStorage.getItem(GROUP_KEY) !== '0');
+  const toggleGrouped = (on: boolean) => {
+    setGrouped(on);
+    try {
+      localStorage.setItem(GROUP_KEY, on ? '1' : '0');
+    } catch {
+      /* sin almacenamiento: vale hasta cerrar la app */
+    }
+  };
   useEffect(() => {
     let live = true;
     setCatalog(null);
@@ -93,8 +104,8 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
     };
   }, [cc]);
   const list = useMemo(() => (catalog && catalog !== 'missing' ? filterStations(catalog.stations, q, filter, place) : []), [catalog, q, filter, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Buscando o «Cerca»: una lista directa. Si no, por provincia.
-  const flat = q.trim() !== '' || filter === 'near';
+  // Buscando, «Cerca» o sin agrupar: una lista directa. Si no, por provincia.
+  const flat = !grouped || q.trim() !== '' || filter === 'near';
   const groups = useMemo(() => (flat ? [] : byProvince(list)), [flat, list]);
 
   return (
@@ -124,11 +135,15 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
         <p className="empty">{t('radio.amFm.catalogMissing')}</p>
       ) : (
         <>
+          <label className="check">
+            <input type="checkbox" checked={grouped} onChange={(e) => toggleGrouped(e.target.checked)} data-testid="radio-grouped" />
+            {t('radio.amFm.grouped')}
+          </label>
           <p className="hint" style={{ margin: 0 }} aria-live="polite">
             {filter === 'near' && !place ? t('emergency.needPlace') : t('radio.amFm.count', { count: list.length })}
           </p>
           {flat ? (
-            <StationList stations={list} key={`${cc}|${q}|${filter}`} />
+            <StationList stations={list} key={`${cc}|${q}|${filter}|${grouped}`} />
           ) : (
             <div className="stack" style={{ gap: 6 }} data-testid="radio-provinces">
               {groups.map((g) => (
