@@ -2,12 +2,11 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-16, 0.178.0)
+## RELEVO (2026-12-17, 0.179.0)
 
 - **Redmi:** quedó con adb por Wi-Fi abierto en el puerto 5555 (192.168.100.230) hasta reiniciarlo.
-- **Última publicada: 0.179.0** (2026-12-17, APK en la release, servidor desplegado; `/api/group-relay` y `data/transport-AR.json` andan en producción). Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en). El RELEVO hasta acá está en el histórico («RELEVO hasta el 2026-12-15»).
-- **En la próxima versión (aprobada, 2026-12-17):** pantalla encendida en la APK al seguir un recorrido, grabar o manejar; posición del grupo por internet sin nadie cerca; Cercanos → Transporte (aeropuertos, terminales de ómnibus y de ferry; Brasil con el armado mensual). Falta ver en el Motorola la apicultura (punto 23).
-- **Viajes (punto 13), sin probar en los teléfonos:** vehículo y posición cada 30 s, avisos de llegada (vuelo, viaje largo, barco; a cualquier país con OurAirports y GeoNames en la APK), velocidad y ícono de auto, avión o barco de los compañeros en el mapa, dónde bajaste del vehículo en Cercanos (pide la ubicación «todo el tiempo»). Detalle y qué probar en `celular-a-celular.md` §14. e2e completa: 250 de 250 (maps:1094 al repetirla).
+- **Última publicada: 0.179.0** (2026-12-17): APK en la release e instalada en el Motorola y el Redmi; servidor desplegado y sano. Entraron la pantalla encendida en la APK, la posición del grupo por internet, Cercanos → Transporte (aeropuertos, terminales de ómnibus y de ferry; Brasil con el armado mensual) y los viajes de abajo. El commit «Versión 0.179.0» salió firmado por Sonnet (lo hizo el agente publicador). Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en). Falta ver en el Motorola la apicultura (punto 23).
+- **Viajes (punto 13), publicado en la 0.179.0 pero sin probar en los teléfonos:** vehículo y posición cada 30 s, avisos de llegada (vuelo, viaje largo, barco; a cualquier país), velocidad e ícono de auto, avión o barco de los compañeros en el mapa, dónde bajaste del vehículo en Cercanos. Qué probar: `celular-a-celular.md` §14. Lo más dudoso: el barco sin señal en el medio puede confundirse con un auto entre dos puertos.
 - **Celular a celular (punto 13), publicado en la 0.178.0 pero sin probar en los teléfonos:** etapas 2 a 4b (§9 a §12), aviso al grupo al llamar a emergencias y detección de caídas y choques (apagada por defecto, por grupo). Qué probar, al final de §11 y §12.
 - **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027). Pedidos en espera y sin enviar: ver el histórico.
 - **Servidor:** `gdacs` da timeout en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.

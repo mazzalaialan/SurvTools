@@ -16,7 +16,7 @@ function holdNative(on: boolean): void {
 export function useWakeLock(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
-    // El WebView de Android no tiene navigator.wakeLock: en la APK se usa la ventana nativa.
+    // En la APK, navigator.wakeLock no alcanzaba (la pantalla del Motorola se apagaba igual, 2026-12-16): se usa la ventana nativa.
     if (isNativePlatform()) {
       holdNative(true);
       return () => holdNative(false);

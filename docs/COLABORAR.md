@@ -137,6 +137,8 @@ Se pide cuando hay un lote de cambios visibles para el usuario. La sesión princ
 - **Qué recorridos se ven en el mapa y en la lista de Tracks:** por defecto, solo el que se graba o el último (Automático); los cargados y los grabados van en pestañas separadas. No volver a dibujar todos juntos por defecto.
 - **Nudos:** el aviso de beta es grande, está al entrar a la Guía y no se oculta hasta que una persona revise todos los nudos. Un diagrama solo se da por verificado si sale de una referencia real (`tools/knot-diagrams/refs/`); los agentes anotan lo que no pudieron leer y no inventan.
 
+- **Mensajes del modo grupo:** un campo nuevo va al final y solo cuando hace falta (el modo de viaje de la posición no se manda a pie: queda en 17 bytes), y el decodificador acepta el largo viejo y el nuevo. Así una versión vieja sigue entendiendo a una nueva. Un tipo de mensaje nuevo que la versión vieja no conoce se descarta sin romper nada. No cambiar el significado de un byte que ya existe.
+
 ## 8. Cosas que cambian cuando hay más de una persona
 
 - **Tareas programadas:** la tarea del domingo 15/11 a las 15:07 que estaba en otra sesión de Claude Code (abierta desde `~/TP-Simulacion1`) **no va a correr**, porque esa sesión se cerró; los puntos de la primera tarea de `PENDIENTES.md` se ejecutan a mano en otra sesión, y quien dirige puede dejar otras cosas programadas para el domingo. Las tareas programadas viven dentro de la sesión que las creó: si se cierra, desaparecen, y una sesión no ve las de otra (`CronList` solo muestra las propias). Nunca dos sesiones sobre los mismos archivos a la vez. Hay además un `git stash` con nudos a medio revisar (dinámico, mula, cornamusa): **no borrarlo**; revisarlo con `git stash show -p` antes de rehacer esos nudos.
