@@ -32,6 +32,8 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 29. **Vehículo en una caminata:** que avise si subís a un colectivo, con la pantalla apagada. «Vehículo durante un entrenamiento».
 21. **Propagación de HF por banda** (publicada): verla en el Motorola (también en modo rojo) y compararla con lo que se escucha; desde el 14/12 revisar el ciclo medido; confirmar qué reconocimiento piden GIRO e INGV.
 22. **Farmacias de turno:** lo relevado está hecho (ver RELEVO); falta verlo en el Motorola. Los meses con OCR los arma solo el servidor (`pharmacy/laPlata.ts`, `zarate.ts`, `santaFe.ts`, `ushuaiaOcr.ts`); a mano solo San Luis (DOCX en enero). Si llega el correo de la vigilancia, revisar esa fuente. **Sin hacer:** Mendoza y Salta esperan un pedido; Escobar afuera (robots.txt).
+23. **Apicultura en Granja:** hecha y publicada (etapas 1 a 4, pasada de UX). Falta verla en el Motorola y correrle la e2e completa. Afuera por decisión: floración, otros países, lista de acaricidas, cera y propóleos. «Granja: apicultura».
+24. **Rutas en auto:** etapas 1 a 5 hechas y publicadas (las autopistas no cuentan al esquivar barrios, decisión del dueño). Falta probar manejando de verdad (pantalla completa en dos pasos, «Ir al inicio, auto» en montaña) y medir memoria al unir varias provincias; tiempos medidos en «Rutas en auto: velocidad y actualización».
 13. **Celular a celular sin señal:** etapas 0 a 4b hechas (detalle y qué probar en `docs/investigaciones/celular-a-celular.md` §7 a §12). **Sigue:** desplegar el servidor (relevo), APK nueva, probar las etapas 3, 4 y 4b, el aviso al llamar a emergencias y la detección de caídas (§13) en los teléfonos (la fila de la malla necesita 3), alcance en campo abierto y la reconexión con la app cerrada. Al terminar, «Olvidar» el Motorola en el Bluetooth del Redmi.
 
 **Con fecha o esperando a alguien:**
@@ -46,8 +48,6 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
-23. **Apicultura en Granja** (decisiones del dueño, 2026-12-15): **hecha, sin publicar** (E1 datos, E2 revisión y tratamiento, E3 avisos dentro de la app, E4 cuaderno en CSV, nota de NOA, NEA y Cuyo en el calendario). Falta la e2e completa y verla en el Motorola. Afuera por decisión: floración, otros países, lista de acaricidas, cera y propóleos. «Granja: apicultura».
-24. **Rutas en auto:** etapas 1 a 5 hechas y publicadas (las autopistas no cuentan al esquivar barrios, decisión del dueño). Falta probar manejando de verdad en el Motorola (pantalla completa en dos pasos, «Ir al inicio, auto» en montaña) y medir memoria al unir varias provincias; tiempos medidos en «Rutas en auto: velocidad y actualización».
 
 ## Cómo mantener este archivo
 
