@@ -17,6 +17,7 @@ import { formatDistance, KindIcon, MapLink, OsmReportLink, ParkRadioList, PhoneA
 import { useContacts } from './store';
 import { dutyItems, dutyNow, loadDuty, loadDutyToday, mergeDuty, schemesAt, withOsm24, type DutyData, type DutyScheme } from './pharmacyDuty';
 import { PharmacyDuty } from './PharmacyDuty';
+import { ParkedVehicle } from './ParkedVehicle';
 
 /** El mapa va aparte: MapLibre se carga recién al tocar "Ver en el mapa". */
 const NearbyMap = lazy(() => import('./NearbyMap').then((m) => ({ default: m.NearbyMap })));
@@ -327,6 +328,7 @@ export function NearbyPage() {
           </button>
         </div>
       )}
+      <ParkedVehicle here={place} />
       {/* Ver los resultados en el mapa: la distancia en línea recta no dice si se llega (un río, una montaña, la ruta). */}
       <button className="btn" type="button" onClick={() => setOnMap((v) => !v)} disabled={!place} aria-pressed={onMap} data-testid="nearby-map-toggle">
         {onMap ? <List size={18} aria-hidden /> : <MapIcon size={18} aria-hidden />} {onMap ? t('emergency.viewList') : t('emergency.viewOnMap')}

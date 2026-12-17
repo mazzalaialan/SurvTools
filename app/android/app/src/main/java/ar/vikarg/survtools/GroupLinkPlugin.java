@@ -123,6 +123,39 @@ public class GroupLinkPlugin extends Plugin {
         requestPermissionForAliases(aliases(), call, "permissionsDone");
     }
 
+    /** Escuchar subidas y bajadas de un vehículo (si hay permiso de actividad física): se llama al abrir la app. */
+    @PluginMethod
+    public void watchVehicle(PluginCall call) {
+        VehicleReceiver.start(getContext());
+        JSObject ret = new JSObject();
+        ret.put("activity", Build.VERSION.SDK_INT < 29 || getPermissionState("activity") == PermissionState.GRANTED);
+        call.resolve(ret);
+    }
+
+    /** Dónde bajó del vehículo por última vez ({} si no hay). */
+    @PluginMethod
+    public void parkedVehicle(PluginCall call) {
+        JSObject ret = new JSObject();
+        String[] f = VehicleReceiver.parked(getContext()).split("\\|");
+        if (f.length == 4) {
+            try {
+                ret.put("lat", Double.parseDouble(f[0]));
+                ret.put("lon", Double.parseDouble(f[1]));
+                ret.put("time", Long.parseLong(f[2]));
+                ret.put("accuracy", Long.parseLong(f[3]));
+            } catch (NumberFormatException ignored) {
+                ret = new JSObject();
+            }
+        }
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void forgetParkedVehicle(PluginCall call) {
+        VehicleReceiver.forgetParked(getContext());
+        call.resolve();
+    }
+
     /** Actividad física (VehicleReceiver: subir y bajar de un vehículo). Aparte de requestAll: sin ella el grupo anda igual. */
     @PluginMethod
     public void requestActivity(PluginCall call) {
@@ -136,8 +169,8 @@ public class GroupLinkPlugin extends Plugin {
     @PermissionCallback
     private void activityDone(PluginCall call) {
         boolean granted = Build.VERSION.SDK_INT < 29 || getPermissionState("activity") == PermissionState.GRANTED;
-        // Recién dado: que el servicio empiece a escuchar las transiciones sin esperar a reiniciarse.
-        if (granted && GroupLink.isRunning()) VehicleReceiver.start(getContext());
+        // Recién dado: que empiece a escuchar las transiciones enseguida.
+        if (granted) VehicleReceiver.start(getContext());
         JSObject ret = new JSObject();
         ret.put("granted", granted);
         call.resolve(ret);

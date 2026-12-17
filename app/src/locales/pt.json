@@ -1141,7 +1141,7 @@
   "notFound": "O contato não existe.",
   "confirmDelete": "Excluir \"{{name}}\"?",
   "sourceNote": "Fonte: {{source}}. Convém confirmar o telefone ligando uma vez.",
-  "nearbyTitle": "Buscar próximos",
+  "parked": {"title": "Onde você desceu do veículo", "when": "Você desceu {{ago}} ({{time}})", "forget": "Apagar", "go": "Ir até lá", "enable": "Lembrar onde desço do carro ou do ônibus"}, "nearbyTitle": "Buscar próximos",
   "radius": "Até",
   "filter": "Mostrar",
   "filters": {

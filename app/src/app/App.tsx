@@ -375,7 +375,10 @@ export function App() {
   useEffect(preloadPages, []);
   // Modo grupo: si había un grupo, vuelve a conectarse al abrir la app (solo la APK tiene radio).
   useEffect(() => {
-    if (Capacitor.getPlatform() === 'android') void import('@/modules/group/active').then((m) => m.resumeGroup()).catch(() => undefined);
+    if (Capacitor.getPlatform() !== 'android') return;
+    void import('@/modules/group/active').then((m) => m.resumeGroup()).catch(() => undefined);
+    // Dónde bajaste del vehículo (Buscar cercanos): las transiciones se registran al abrir la app, haya grupo o no.
+    void import('@/modules/group/nearby').then((m) => m.groupLink?.watchVehicle()).catch(() => undefined);
   }, []);
 
   return (

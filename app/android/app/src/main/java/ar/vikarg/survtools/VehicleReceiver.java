@@ -1,5 +1,6 @@
 package ar.vikarg.survtools;
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -11,6 +12,8 @@ import com.google.android.gms.location.ActivityTransitionEvent;
 import com.google.android.gms.location.ActivityTransitionRequest;
 import com.google.android.gms.location.ActivityTransitionResult;
 import com.google.android.gms.location.DetectedActivity;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +21,8 @@ import java.util.List;
  * ¿Va en un vehículo? (modo grupo, pedido del dueño 2026-12-16). Usa las transiciones de actividad de los servicios de Google Play
  * (IN_VEHICLE al entrar y al salir): las entrega el sistema con la app cerrada y casi sin batería, con el mismo permiso que los pasos
  * (ACTIVITY_RECOGNITION). No distingue auto, micro ni tren. Sin permiso o sin servicios de Google no hace nada: el grupo sigue como antes.
+ * Al bajar guarda dónde («Dónde bajaste del vehículo» en Buscar cercanos); por eso se registra al abrir la app, haya grupo o no, y no se
+ * da de baja al cerrar el grupo (gasta casi nada).
  */
 public class VehicleReceiver extends BroadcastReceiver {
 
@@ -45,6 +50,35 @@ public class VehicleReceiver extends BroadcastReceiver {
         }
     }
 
+    static final String PREFS = "vehicle";
+
+    /** Dónde bajó: «lat|lon|hora en ms|precisión», o vacío. */
+    static String parked(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("parked", "");
+    }
+
+    static void forgetParked(Context c) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove("parked").apply();
+    }
+
+    /** La posición de ahora (hasta 30 s): con la app cerrada hace falta el permiso de ubicación en segundo plano; si no, no se guarda nada. */
+    @SuppressLint("MissingPermission")
+    private void saveParked(Context c) {
+        PendingResult done = goAsync();
+        try {
+            LocationServices.getFusedLocationProviderClient(c).getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).addOnCompleteListener(t -> {
+                android.location.Location l = t.isSuccessful() ? t.getResult() : null;
+                if (l != null) {
+                    String v = l.getLatitude() + "|" + l.getLongitude() + "|" + System.currentTimeMillis() + "|" + Math.round(l.hasAccuracy() ? l.getAccuracy() : 0);
+                    c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("parked", v).apply();
+                }
+                done.finish();
+            });
+        } catch (SecurityException e) {
+            done.finish();
+        }
+    }
+
     @Override
     public void onReceive(Context c, Intent i) {
         if (!ActivityTransitionResult.hasResult(i)) return;
@@ -54,6 +88,8 @@ public class VehicleReceiver extends BroadcastReceiver {
         if (events.isEmpty()) return;
         // Vale la última (pueden llegar varias juntas).
         ActivityTransitionEvent last = events.get(events.size() - 1);
-        GroupLinkService.onVehicle(last.getTransitionType() == ActivityTransition.ACTIVITY_TRANSITION_ENTER);
+        boolean in = last.getTransitionType() == ActivityTransition.ACTIVITY_TRANSITION_ENTER;
+        GroupLinkService.onVehicle(in);
+        if (!in) saveParked(c);
     }
 }

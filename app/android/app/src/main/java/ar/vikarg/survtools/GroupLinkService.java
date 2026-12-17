@@ -279,7 +279,6 @@ public class GroupLinkService extends Service {
         handler.removeCallbacks(tripCheck);
         stopFix();
         stopImpact();
-        VehicleReceiver.stop(this);
         GroupRelay.stop();
         GroupLink.stop();
         GroupLink.setListener(null);

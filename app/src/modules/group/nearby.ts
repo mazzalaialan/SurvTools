@@ -39,6 +39,11 @@ export interface GroupLinkPlugin {
   setArrivals(o: { on: boolean }): Promise<void>;
   /** El permiso de actividad física (subir y bajar de un vehículo); true si quedó dado. */
   requestActivity(): Promise<{ granted: boolean }>;
+  /** Registra las subidas y bajadas de un vehículo; activity: si hay permiso. */
+  watchVehicle(): Promise<{ activity: boolean }>;
+  /** Dónde bajó del vehículo por última vez (time en ms); vacío si no hay. */
+  parkedVehicle(): Promise<{ lat?: number; lon?: number; time?: number; accuracy?: number }>;
+  forgetParkedVehicle(): Promise<void>;
   placesKey(): Promise<{ key: string }>;
   send(o: { data: string }): Promise<{ sent: number }>;
   requestBatteryExemption(): Promise<void>;
