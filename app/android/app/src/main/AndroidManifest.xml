@@ -114,6 +114,8 @@
         </receiver>
         <!-- Balanza (etapa 2): recibe los anuncios del escaneo en segundo plano (PendingIntent, explícito) y lo vuelve a pedir al reiniciar
              el teléfono o actualizar la app. Sin exportar, como el del resumen del día. -->
+        <!-- Modo grupo: entrar o salir de un vehículo (transiciones de actividad de Google Play, PendingIntent explícito). Sin exportar. -->
+        <receiver android:name=".VehicleReceiver" android:exported="false" />
         <receiver android:name=".ScaleReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -73,6 +73,9 @@ public class GroupLinkService extends Service {
     private int connected;
     /** Cada cuánto se manda la posición propia; la posición más vieja que esto no se manda (puede ser otro lugar). */
     private static final long BEACON_EVERY_MS = 3 * 60_000;
+    /** En un vehículo (VehicleReceiver) se avanza ~1 km por minuto: la posición sale más seguido. */
+    private static final long BEACON_VEHICLE_MS = 30_000;
+    private boolean inVehicle;
     private static final long FIX_MAX_AGE_MS = 15 * 60_000;
     /** Cuánto se espera al GPS antes de usar la última conocida (bajo techo no responde). */
     private static final long FIX_TIMEOUT_MS = 30_000;
@@ -82,7 +85,7 @@ public class GroupLinkService extends Service {
         @Override
         public void run() {
             requestBeacon();
-            handler.postDelayed(this, BEACON_EVERY_MS);
+            handler.postDelayed(this, inVehicle ? BEACON_VEHICLE_MS : BEACON_EVERY_MS);
         }
     };
     private LocationListener pendingFix;
@@ -175,7 +178,18 @@ public class GroupLinkService extends Service {
     private void restartBeacons(boolean now) {
         handler.removeCallbacks(beaconTick);
         if (now) handler.post(beaconTick);
-        else if (connected > 0 || GroupRelay.isOn()) handler.postDelayed(beaconTick, BEACON_EVERY_MS);
+        else if (connected > 0 || GroupRelay.isOn()) handler.postDelayed(beaconTick, inVehicle ? BEACON_VEHICLE_MS : BEACON_EVERY_MS);
+    }
+
+    /** Subió o bajó de un vehículo: la posición sale enseguida y después con el ritmo nuevo. */
+    static void onVehicle(boolean in) {
+        GroupLinkService s = instance;
+        if (s == null) return;
+        s.handler.post(() -> {
+            if (s.inVehicle == in) return;
+            s.inVehicle = in;
+            s.restartBeacons(true);
+        });
     }
 
     /** Detectar caídas y choques en este teléfono y avisar al grupo; se guarda y se aplica enseguida si el servicio está andando. */
@@ -246,6 +260,7 @@ public class GroupLinkService extends Service {
         GroupLink.start(this, config);
         startRelay(this);
         applyImpact();
+        VehicleReceiver.start(this);
         return START_STICKY;
     }
 
@@ -255,6 +270,7 @@ public class GroupLinkService extends Service {
         handler.removeCallbacks(impactTimeout);
         stopFix();
         stopImpact();
+        VehicleReceiver.stop(this);
         GroupRelay.stop();
         GroupLink.stop();
         GroupLink.setListener(null);
@@ -318,7 +334,7 @@ public class GroupLinkService extends Service {
     /** Una posición del GPS (o de la red); si no llega en 30 s, la última conocida si tiene 15 minutos o menos. */
     @SuppressWarnings("deprecation")
     private void requestBeacon() {
-        if (connected == 0 || pendingFix != null || !prefs().getBoolean("share", true) || !hasLocation() || prefs().getString("hello", "").isEmpty()) return;
+        if ((connected == 0 && !GroupRelay.isOn()) || pendingFix != null || !prefs().getBoolean("share", true) || !hasLocation() || prefs().getString("hello", "").isEmpty()) return;
         LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (lm == null) return;
         String provider = lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER
