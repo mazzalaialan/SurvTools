@@ -29,8 +29,14 @@ export function genres(tags) {
 async function fetchAll(cc) {
   const all = [];
   for (let offset = 0; ; offset += 1000) {
-    const res = await fetch(`${API}/${cc}?hidebroken=true&order=clickcount&reverse=true&limit=1000&offset=${offset}`, { headers: { 'User-Agent': 'SurvTools/1.0' } });
-    if (!res.ok) throw new Error(`${cc}: HTTP ${res.status}`);
+    let res;
+    // Hasta 3 intentos: el servidor comunitario a veces contesta 502 un rato.
+    for (let tries = 1; ; tries++) {
+      res = await fetch(`${API}/${cc}?hidebroken=true&order=clickcount&reverse=true&limit=1000&offset=${offset}`, { headers: { 'User-Agent': 'SurvTools/1.0' } }).catch(() => null);
+      if (res?.ok || tries === 3) break;
+      await new Promise((r) => setTimeout(r, 10_000 * tries));
+    }
+    if (!res?.ok) throw new Error(`${cc}: HTTP ${res?.status ?? 'sin respuesta'}`);
     const page = await res.json();
     all.push(...page);
     if (page.length < 1000) return all;
@@ -193,6 +199,15 @@ async function build(cc) {
     all = m.stations;
     console.log(`${cc}: registro ${reg.list.length}; frecuencia puesta a ${m.filled}, ya estaban ${m.matched}, sumadas ${m.added} solo por el dial`);
   }
+  // Una sola forma por provincia: los registros vienen sin tildes («Junin», «Rio Negro») y Radio Browser con. Queda la que tiene tildes.
+  const best = new Map();
+  for (const x of all) {
+    if (!x.s) continue;
+    const k = fold(x.s);
+    const accents = (v) => (v.match(/[^\x00-\x7f]/g) ?? []).length;
+    if (!best.has(k) || accents(x.s) > accents(best.get(k))) best.set(k, x.s);
+  }
+  for (const x of all) if (x.s) x.s = best.get(fold(x.s));
   // Con la hora: si se regenera el mismo día, la app igual nota que es más nueva (compara el texto de la fecha).
   const out = {
     generatedAt: new Date().toISOString().slice(0, 16),

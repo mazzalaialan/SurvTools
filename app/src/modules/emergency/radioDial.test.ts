@@ -65,3 +65,33 @@ describe('merge (catálogo + registro oficial)', () => {
     expect(extra.find((x) => x.n === 'Radio Dos')).toMatchObject({ f: 'FM 99.9', l: 'Presidente Prudente', s: 'São Paulo' });
   });
 });
+
+describe('parseConatel (PDF de Paraguay)', async () => {
+  const regPath = new URL('../../../../tools/radio-data/registry.mjs', import.meta.url).href;
+  type Spec = { band: string; name: RegExp; loc: RegExp; dep: RegExp };
+  const { parseConatel } = (await import(/* @vite-ignore */ regPath)) as { parseConatel(text: string, spec: Spec): Reg[] };
+  const AM = { band: 'AM', name: /^ESTACI/i, loc: /^LOCALIDAD/i, dep: /^DEPARTAMENTO/i };
+  const RNST = { band: 'FM', name: /^Estaci/i, loc: /^Localidad/i, dep: /^Dpto/i };
+
+  it('AM: nombre partido en dos líneas y el departamento corrido de columna', () => {
+    const text = [
+      'Indicativo         ESTACIONES                   LICENCIATARIO                      RESPONSABLE               FREC (kHz)   POT(D)   DEPARTAMENTO         LOCALIDAD',
+      '             RADIO ITAPIRU, LA RADIO',
+      '  ZP26                                          ITAPIRÚ S.R.L.                  Antonio Aranda Encina           660        10       Alto Paraná       Ciudad del Este',
+      '                     DEL SOL',
+      ' ZP7        RADIO CARDINAL           EDITORIAL AZETA S.A.            Natalia Ma. Zucolillo Pappalardo   730    25       Pdte. Hayes              Chaco\'i',
+    ].join('\n');
+    expect(parseConatel(text, AM)).toEqual([
+      { f: 'AM 660', n: 'Radio Itapiru, la Radio del Sol', l: 'Ciudad del Este', s: 'Alto Paraná', c: 'ZP26' },
+      { f: 'AM 730', n: 'Radio Cardinal', l: "Chaco'i", s: 'Presidente Hayes', c: 'ZP7' },
+    ]);
+  });
+
+  it('comunitarias: sin el número de resolución en la localidad', () => {
+    const text = [
+      '     Indicativo                Estaciones                           Autorizado                Frec MHz        Responsable                   Teléfono                                   Localidad               Dpto.',
+      '3     ZPC341      CETRO FM                       ASOCIACIÓN RADIO COMUNITARIA CETRO             90,5          Julián Coronel         061-502645 - 0984 221745       15/2009          Ciudad del Este         Alto Paraná',
+    ].join('\n');
+    expect(parseConatel(text, RNST)).toEqual([{ f: 'FM 90.5', n: 'Cetro FM', l: 'Ciudad del Este', s: 'Alto Paraná', c: 'ZPC341' }]);
+  });
+});
