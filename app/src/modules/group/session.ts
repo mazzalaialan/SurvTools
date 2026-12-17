@@ -67,7 +67,7 @@ export interface MessageRow {
 }
 
 /** Lo que se confirma al recibirlo: lo que escribe una persona (la posición que acompaña a «Necesito ayuda» va con el pedido). */
-export const needsAck = (b: Body) => b.type === MsgType.text || b.type === MsgType.alert || b.type === MsgType.quick;
+export const needsAck = (b: Body) => b.type === MsgType.text || b.type === MsgType.alert || b.type === MsgType.quick || b.type === MsgType.arrival;
 
 /** La última posición de cada compañero (etapa 3, el mapa), con un rastro corto. */
 export interface PositionRow extends Position {

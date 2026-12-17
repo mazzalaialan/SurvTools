@@ -176,11 +176,18 @@ async function incoming(m: MessageRow, drained: boolean) {
   const name = member?.name ?? t('group.someone');
   // «Alan llamó a emergencias» o «Alan pide ayuda».
   const helpKey = m.body.type === MsgType.quick && m.body.code !== QuickCode.needHelp ? QUICK_KEY[m.body.code] : 'help';
-  const title = help ? t(`group.notify.${helpKey}`, { name }) : m.body.type === MsgType.alert ? t('group.notify.alert', { name }) : t('group.notify.message', { group: group?.name ?? '' });
-  const body = help ? t('group.notify.helpBody') : m.body.type === MsgType.alert ? messageText(t, m.body) : `${name}: ${messageText(t, m.body)}`;
+  const arrival = m.body.type === MsgType.arrival ? m.body : null;
+  const title = help
+    ? t(`group.notify.${helpKey}`, { name })
+    : arrival
+      ? 'from' in arrival
+        ? t('group.notify.flight', { name, from: arrival.from, to: arrival.to })
+        : t('group.notify.arrived', { name, place: arrival.place })
+      : m.body.type === MsgType.alert ? t('group.notify.alert', { name }) : t('group.notify.message', { group: group?.name ?? '' });
+  const body = help ? t('group.notify.helpBody') : arrival ? t('group.notify.message', { group: group?.name ?? '' }) : m.body.type === MsgType.alert ? messageText(t, m.body) : `${name}: ${messageText(t, m.body)}`;
   // Los comunes se reemplazan entre sí; los avisos y pedidos de ayuda quedan cada uno aparte, para que no se tapen.
   await notificationBackend()
-    .showLocal({ title, body: body.slice(0, 120), tag: isUrgent(m.body) ? `group-${m.id}` : 'group', url: `#${GROUP_PATH}` })
+    .showLocal({ title, body: body.slice(0, 120), tag: isUrgent(m.body) ? `group-${m.id}` : arrival ? `group-arrival-${m.origin}` : 'group', url: `#${GROUP_PATH}` })
     .catch(() => undefined);
 }
 

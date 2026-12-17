@@ -230,6 +230,13 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** on: avisar al grupo al llegar de un viaje (se guarda: vale con la app cerrada). */
+    @PluginMethod
+    public void setArrivals(PluginCall call) {
+        GroupLinkService.setArrivals(getContext(), Boolean.TRUE.equals(call.getBoolean("on", true)));
+        call.resolve();
+    }
+
     /** Apaga la alarma de los pedidos de ayuda: la web ya los mostró. */
     @PluginMethod
     public void clearHelp(PluginCall call) {

@@ -30,6 +30,15 @@ const roundTrip = (b: Body) => decodeBody(b.type, encodeBody(b));
 const packetSize = (b: Body) => HEADER_SIZE + CIPHER_OVERHEAD + encodeBody(b).length;
 
 describe('formato de los mensajes del grupo', () => {
+  it('llegada de un viaje: lugar o vuelo, con los mismos bytes que TripWatch.java', () => {
+    expect(roundTrip({ type: MsgType.arrival, place: 'Hurlingham, Buenos Aires' })).toEqual({ type: MsgType.arrival, place: 'Hurlingham, Buenos Aires' });
+    expect(roundTrip({ type: MsgType.arrival, from: 'EZE', to: 'MDZ' })).toEqual({ type: MsgType.arrival, from: 'EZE', to: 'MDZ' });
+    expect([...encodeBody({ type: MsgType.arrival, from: 'EZE', to: 'MDZ' })]).toEqual([2, ...new TextEncoder().encode('EZE\nMDZ')]);
+    expect(decodeBody(MsgType.arrival, Uint8Array.of(2, 65))).toBeNull(); // vuelo sin destino
+    expect(decodeBody(MsgType.arrival, Uint8Array.of(7, 65))).toBeNull();
+    expect(decodeBody(MsgType.arrival, Uint8Array.of(1))).toBeNull();
+  });
+
   it('cabecera: ida y vuelta, 27 B, y el ttl queda afuera de lo autenticado', () => {
     const p = encodeHeader(header);
     expect(p.length).toBe(HEADER_SIZE);

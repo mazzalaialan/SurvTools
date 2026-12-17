@@ -76,6 +76,9 @@ public class GroupLinkService extends Service {
     /** En un vehículo (VehicleReceiver) se avanza ~1 km por minuto: la posición sale más seguido. */
     private static final long BEACON_VEHICLE_MS = 30_000;
     private boolean inVehicle;
+    /** Avisos de llegada (TripWatch): el estado del viaje queda guardado, Android puede reiniciar el servicio en medio de un viaje. */
+    private TripWatch trip = new TripWatch();
+    private final Runnable tripCheck = () -> checkTrip(System.currentTimeMillis());
     private static final long FIX_MAX_AGE_MS = 15 * 60_000;
     /** Cuánto se espera al GPS antes de usar la última conocida (bajo techo no responde). */
     private static final long FIX_TIMEOUT_MS = 30_000;
@@ -188,6 +191,8 @@ public class GroupLinkService extends Service {
         s.handler.post(() -> {
             if (s.inVehicle == in) return;
             s.inVehicle = in;
+            s.trip.onVehicle(in, System.currentTimeMillis());
+            s.saveTrip();
             s.restartBeacons(true);
         });
     }
@@ -260,6 +265,9 @@ public class GroupLinkService extends Service {
         GroupLink.start(this, config);
         startRelay(this);
         applyImpact();
+        trip = TripWatch.load(prefs().getString("trip", ""));
+        inVehicle = trip.inVehicle;
+        saveTrip();
         VehicleReceiver.start(this);
         return START_STICKY;
     }
@@ -268,6 +276,7 @@ public class GroupLinkService extends Service {
     public void onDestroy() {
         handler.removeCallbacks(beaconTick);
         handler.removeCallbacks(impactTimeout);
+        handler.removeCallbacks(tripCheck);
         stopFix();
         stopImpact();
         VehicleReceiver.stop(this);
@@ -397,6 +406,42 @@ public class GroupLinkService extends Service {
         if (!prefs().getBoolean("share", true)) return; // se apagó mientras se esperaba al GPS
         long now = System.currentTimeMillis() / 1000;
         sendPosition(l, GroupInbox.BEACON, now);
+        if (!prefs().getBoolean("arrivals", true)) return;
+        TripWatch.Arrival a = trip.onFix(l.getLatitude(), l.getLongitude(), l.getTime(), GroupPlaces.load(this));
+        saveTrip();
+        if (a != null) sendArrival(a);
+    }
+
+    /** Avisos de llegada del grupo (prendidos por defecto); se guarda y vale con la app cerrada. */
+    static void setArrivals(Context c, boolean on) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("arrivals", on).apply();
+    }
+
+    private void checkTrip(long now) {
+        if (!prefs().getBoolean("arrivals", true)) return;
+        TripWatch.Arrival a = trip.check(now, GroupPlaces.load(this));
+        saveTrip();
+        if (a != null) sendArrival(a);
+    }
+
+    /** Guarda el viaje y programa la próxima mirada (al cumplirse la espera después de bajar). */
+    private void saveTrip() {
+        prefs().edit().putString("trip", trip.save()).apply();
+        handler.removeCallbacks(tripCheck);
+        long at = trip.nextCheck(System.currentTimeMillis());
+        if (at > 0) handler.postDelayed(tripCheck, Math.max(at - System.currentTimeMillis(), 1000));
+    }
+
+    private void sendArrival(TripWatch.Arrival a) {
+        SharedPreferences p = prefs();
+        long now = System.currentTimeMillis() / 1000;
+        try {
+            byte[] key = Base64.decode(p.getString("key", ""), Base64.NO_WRAP);
+            byte[] hello = Base64.decode(p.getString("hello", ""), Base64.NO_WRAP);
+            GroupLink.send(GroupInbox.seal(key, hello, GroupInbox.ARRIVAL, 0x80000000L + (now & 0x3fffffffL) * 2, now, a.body(), iv()));
+        } catch (Exception ignored) {
+            // sin clave o sin «hola»: el grupo nunca arrancó del todo
+        }
     }
 
     /** Una posición sellada con la clave del grupo: la periódica (BEACON) o la que acompaña a un pedido de ayuda (POSITION). */
@@ -568,6 +613,12 @@ public class GroupLinkService extends Service {
             title = getString(helpTitle(o.body[0]), name);
             body = getString(R.string.group_notify_help_body);
             tag = HELP_TAG + o.id();
+        } else if (o.type == GroupInbox.ARRIVAL && o.body.length > 1) {
+            String text = new String(o.body, 1, o.body.length - 1, java.nio.charset.StandardCharsets.UTF_8);
+            String[] fromTo = text.split("\n", 2);
+            title = o.body[0] == TripWatch.FLIGHT && fromTo.length == 2 ? getString(R.string.group_notify_flight, name, fromTo[0], fromTo[1]) : getString(R.string.group_notify_arrived, name, text);
+            body = getString(R.string.group_notify_message, group);
+            tag = "group-arrival-" + o.origin; // la llegada nueva de alguien reemplaza la anterior
         } else if (o.type == GroupInbox.ALERT) {
             title = getString(R.string.group_notify_alert, name);
             body = o.text();

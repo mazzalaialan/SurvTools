@@ -1,0 +1,134 @@
+package ar.vikarg.survtools;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+
+import org.junit.Test;
+
+/** Viajes simulados (sin teléfono): subidas, bajadas y posiciones con hora, contra unos pocos lugares de verdad. */
+public class TripWatchTest {
+    private static final long MIN = 60_000, H = 60 * MIN, T0 = 1_800_000_000_000L;
+    private static final GroupPlaces PLACES = GroupPlaces.parse(String.join("\n",
+            "t\t-34.59\t-58.637\tHurlingham, Buenos Aires",
+            "t\t-32.89\t-68.83\tMendoza, Mendoza",
+            "t\t-33.3\t-66.33\tSan Luis, San Luis",
+            "a\t-34.81704\t-58.53962\tEzeiza\tEZE",
+            "a\t-34.55948\t-58.41646\tAeroparque\tAEP",
+            "a\t-32.83176\t-68.79605\tMendoza\tMDZ",
+            "b\t-32.8946\t-68.8311\tTerminal de Ómnibus Mendoza",
+            "f\t-33.3001\t-66.3301"));
+
+    @Test
+    public void vueloDeEzeizaAMendoza() {
+        TripWatch w = new TripWatch();
+        assertNull(w.onFix(-34.818, -58.54, T0, PLACES));
+        TripWatch.Arrival a = w.onFix(-32.832, -68.797, T0 + 2 * H, PLACES);
+        assertNotNull(a);
+        assertEquals(TripWatch.FLIGHT, a.kind);
+        assertEquals("EZE", a.from);
+        assertEquals("MDZ", a.to);
+        // Otra posición en el mismo aeropuerto: no repite.
+        assertNull(w.onFix(-32.832, -68.797, T0 + 2 * H + 3 * MIN, PLACES));
+    }
+
+    @Test
+    public void deEzeizaAAeroparqueNoEsUnVuelo() {
+        TripWatch w = new TripWatch();
+        w.onFix(-34.818, -58.54, T0, PLACES);
+        assertNull(w.onFix(-34.56, -58.417, T0 + 40 * MIN, PLACES)); // 30 km: en auto
+    }
+
+    @Test
+    public void manejarHastaOtroAeropuertoNoEsUnVuelo() {
+        TripWatch w = new TripWatch();
+        w.onFix(-34.818, -58.54, T0, PLACES);
+        assertNull(w.onFix(-32.832, -68.797, T0 + 12 * H, PLACES)); // 1000 km en 12 h: ~85 km/h
+    }
+
+    @Test
+    public void microDeMasDe3HorasHastaLaTerminal() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        // Parada corta en el camino: no corta el viaje.
+        w.onVehicle(false, T0 + 2 * H);
+        w.onFix(-33.0, -67.0, T0 + 2 * H + MIN, PLACES);
+        assertNull(w.check(T0 + 2 * H + 10 * MIN, PLACES));
+        w.onVehicle(true, T0 + 2 * H + 15 * MIN);
+        w.onVehicle(false, T0 + 13 * H);
+        w.onFix(-32.8947, -68.8312, T0 + 13 * H + MIN, PLACES);
+        assertNull(w.check(T0 + 13 * H + 19 * MIN, PLACES));
+        TripWatch.Arrival a = w.check(T0 + 13 * H + 20 * MIN, PLACES);
+        assertNotNull(a);
+        assertEquals("Terminal de Ómnibus Mendoza", a.place);
+        assertNull(w.check(T0 + 14 * H, PLACES)); // una sola vez
+    }
+
+    @Test
+    public void autoHastaCasaDiceLaLocalidad() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onVehicle(false, T0 + 4 * H);
+        w.onFix(-34.6, -58.65, T0 + 4 * H + 30_000, PLACES);
+        TripWatch.Arrival a = w.onFix(-34.6, -58.65, T0 + 4 * H + 21 * MIN, PLACES);
+        assertNotNull(a);
+        assertEquals("Hurlingham, Buenos Aires", a.place);
+    }
+
+    @Test
+    public void enUnaEstacionDeServicioEsperaUnaHora() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onVehicle(false, T0 + 5 * H);
+        w.onFix(-33.3001, -66.3301, T0 + 5 * H + MIN, PLACES);
+        assertNull(w.check(T0 + 5 * H + 30 * MIN, PLACES));
+        assertEquals(T0 + 6 * H, w.nextCheck(T0 + 5 * H + 30 * MIN));
+        // Vuelve a subir antes de la hora: sigue el mismo viaje.
+        w.onVehicle(true, T0 + 5 * H + 40 * MIN);
+        assertEquals(T0, w.tripStart);
+        // Y al final, sin estación cerca, en San Luis.
+        w.onVehicle(false, T0 + 6 * H);
+        w.onFix(-33.31, -66.34, T0 + 6 * H + MIN, PLACES);
+        assertEquals("San Luis, San Luis", w.check(T0 + 6 * H + 20 * MIN, PLACES).place);
+    }
+
+    @Test
+    public void viajeCortoNoAvisa() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onVehicle(false, T0 + 2 * H);
+        w.onFix(-34.6, -58.65, T0 + 2 * H + MIN, PLACES);
+        assertNull(w.check(T0 + 3 * H, PLACES));
+        assertEquals(0, w.tripStart);
+    }
+
+    @Test
+    public void sinPosicionDespuesDeBajarNoAvisa() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onVehicle(false, T0 + 4 * H);
+        assertNull(w.check(T0 + 5 * H, PLACES));
+    }
+
+    @Test
+    public void sobreviveAUnReinicioDelServicio() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onFix(-34.818, -58.54, T0, PLACES);
+        w.onVehicle(false, T0 + 4 * H);
+        TripWatch r = TripWatch.load(w.save());
+        assertEquals(w.save(), r.save());
+        assertEquals(T0, r.tripStart);
+        assertEquals("EZE", r.airport);
+        assertEquals(0, TripWatch.load("roto").tripStart);
+    }
+
+    @Test
+    public void cuerpoDelMensaje() {
+        TripWatch w = new TripWatch();
+        w.onFix(-34.818, -58.54, T0, PLACES);
+        byte[] b = w.onFix(-32.832, -68.797, T0 + 2 * H, PLACES).body();
+        assertEquals(TripWatch.FLIGHT, b[0]);
+        assertEquals("EZE\nMDZ", new String(b, 1, b.length - 1, java.nio.charset.StandardCharsets.UTF_8));
+    }
+}

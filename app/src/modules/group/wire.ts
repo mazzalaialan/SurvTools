@@ -20,9 +20,10 @@ export const DEFAULT_TTL = 3;
 /**
  * Tipos de mensaje. Reservados para guardar y reenviar con resumen y pedido (§3.6, cuando haga falta por LoRa): 6 resumen, 7 pedido.
  * position acompaña a «Necesito ayuda» y va a la lista; beacon es la posición periódica (etapa 3): solo actualiza el mapa de compañeros.
- * ack (etapa 4) confirma que un mensaje llegó: «lo recibieron N de M».
+ * ack (etapa 4) confirma que un mensaje llegó: «lo recibieron N de M». arrival lo manda solo el servicio nativo al llegar de un viaje
+ * (TripWatch.java): un lugar («Hurlingham, Buenos Aires») o un vuelo (de y a, códigos de aeropuerto).
  */
-export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9 } as const;
+export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9, arrival: 10 } as const;
 export type MsgType = (typeof MsgType)[keyof typeof MsgType];
 
 /**
@@ -70,7 +71,10 @@ export type Body =
   | { type: typeof MsgType.quick; code: QuickCode }
   | { type: typeof MsgType.hello; name: string }
   /** El mensaje que llegó: su origen (8 B) y su contador. */
-  | { type: typeof MsgType.ack; origin: Uint8Array; counter: number };
+  | { type: typeof MsgType.ack; origin: Uint8Array; counter: number }
+  /** Llegada de un viaje: a un lugar (place) o un vuelo (from, to). */
+  | { type: typeof MsgType.arrival; place: string }
+  | { type: typeof MsgType.arrival; from: string; to: string };
 
 const TYPES = new Set<number>(Object.values(MsgType));
 const QUICK = new Set<number>(Object.values(QuickCode));
@@ -78,6 +82,9 @@ const NO_ALT = -32768;
 const NO_BATTERY = 255;
 const ALERT_PREFIX = 5;
 const POSITION_SIZE = 17;
+/** Primer byte de un arrival (como TripWatch.PLACE y FLIGHT). */
+const ARRIVAL_PLACE = 1;
+const ARRIVAL_FLIGHT = 2;
 const ACK_SIZE = 12;
 
 /** Un pedido de ayuda: «Necesito ayuda» o una llamada a emergencias. Suena como alarma y va con la ubicación. */
@@ -166,6 +173,14 @@ export function encodeBody(b: Body): Uint8Array {
       return Uint8Array.of(b.code);
     case MsgType.hello:
       return utf8Clip(b.name, MAX_NAME);
+    case MsgType.arrival: {
+      const flight = 'from' in b;
+      const text = utf8Clip(flight ? `${b.from}\n${b.to}` : b.place, MAX_BODY - 1);
+      const out = new Uint8Array(1 + text.length);
+      out[0] = flight ? ARRIVAL_FLIGHT : ARRIVAL_PLACE;
+      out.set(text, 1);
+      return out;
+    }
     case MsgType.ack: {
       const out = new Uint8Array(ACK_SIZE);
       out.set(b.origin.subarray(0, 8));
@@ -200,6 +215,13 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
         return d.length === 1 && QUICK.has(v.getUint8(0)) ? { type, code: v.getUint8(0) as QuickCode } : null;
       case MsgType.hello:
         return d.length > 0 && d.length <= MAX_NAME ? { type, name: text(d) } : null;
+      case MsgType.arrival: {
+        if (d.length < 2 || d.length > MAX_BODY) return null;
+        const s = text(d.subarray(1));
+        if (d[0] === ARRIVAL_PLACE) return { type, place: s };
+        const [from, to, ...rest] = s.split('\n');
+        return d[0] === ARRIVAL_FLIGHT && from && to && rest.length === 0 ? { type, from, to } : null;
+      }
       case MsgType.ack:
         return d.length === ACK_SIZE ? { type, origin: d.slice(0, 8), counter: v.getUint32(8) } : null;
     }
