@@ -1141,7 +1141,7 @@
   "notFound": "O contato não existe.",
   "confirmDelete": "Excluir \"{{name}}\"?",
   "sourceNote": "Fonte: {{source}}. Convém confirmar o telefone ligando uma vez.",
-  "parked": {"title": "Onde você desceu do veículo", "when": "Você desceu {{ago}} ({{time}})", "forget": "Apagar", "go": "Ir até lá", "enable": "Lembrar onde desço do carro ou do ônibus"}, "nearbyTitle": "Buscar próximos",
+  "parked": {"background": "Permitir a localização o tempo todo", "backgroundHint": "Para salvar onde você desceu do carro ou do ônibus com o app fechado, o Android pede a localização «Permitir o tempo todo». Sem isso, só é salvo com o app aberto.", "title": "Onde você desceu do veículo", "when": "Você desceu {{ago}} ({{time}})", "forget": "Apagar", "go": "Ir até lá", "enable": "Lembrar onde desço do carro ou do ônibus"}, "nearbyTitle": "Buscar próximos",
   "radius": "Até",
   "filter": "Mostrar",
   "filters": {

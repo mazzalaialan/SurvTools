@@ -621,7 +621,7 @@
     "notFound": "El contacto no existe.",
     "confirmDelete": "¿Eliminar a \"{{name}}\"?",
     "sourceNote": "Fuente: {{source}}. Conviene confirmar el teléfono llamando una vez.",
-    "parked": {"title": "Dónde bajaste del vehículo", "when": "Bajaste {{ago}} ({{time}})", "forget": "Borrar", "go": "Ir hacia acá", "enable": "Recordar dónde bajo del auto o del micro"}, "nearbyTitle": "Buscar cercanos",
+    "parked": {"background": "Permitir la ubicación todo el tiempo", "backgroundHint": "Para guardar dónde bajaste del auto o del micro con la app cerrada, Android pide la ubicación «Permitir todo el tiempo». Sin eso, solo se guarda si la app está abierta.", "title": "Dónde bajaste del vehículo", "when": "Bajaste {{ago}} ({{time}})", "forget": "Borrar", "go": "Ir hacia acá", "enable": "Recordar dónde bajo del auto o del micro"}, "nearbyTitle": "Buscar cercanos",
     "radius": "Hasta",
     "filter": "Mostrar",
     "filters": { "all": "Todo", "police": "Policía", "fire": "Bomberos", "health": "Salud", "civilDefense": "Defensa Civil", "vehicle": "Vehículos", "water": "Agua", "shelter": "Refugios", "atm": "Cajeros", "nautical": "Náutica", "hunting": "Caza, pesca y tiro", "transport": "Aeropuertos y terminales" },

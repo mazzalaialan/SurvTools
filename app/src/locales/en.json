@@ -621,7 +621,7 @@
     "notFound": "This contact doesn't exist.",
     "confirmDelete": "Delete \"{{name}}\"?",
     "sourceNote": "Source: {{source}}. It's worth confirming the phone by calling once.",
-    "parked": {"title": "Where you got off the vehicle", "when": "You got off {{ago}} ({{time}})", "forget": "Delete", "go": "Go there", "enable": "Remember where I get off the car or bus"}, "nearbyTitle": "Find nearby",
+    "parked": {"background": "Allow location all the time", "backgroundHint": "To save where you got off the car or bus with the app closed, Android needs location set to “Allow all the time”. Without it, it is only saved while the app is open.", "title": "Where you got off the vehicle", "when": "You got off {{ago}} ({{time}})", "forget": "Delete", "go": "Go there", "enable": "Remember where I get off the car or bus"}, "nearbyTitle": "Find nearby",
     "radius": "Up to",
     "filter": "Show",
     "filters": { "all": "All", "police": "Police", "fire": "Fire", "health": "Health", "civilDefense": "Civil Defense", "vehicle": "Vehicles", "water": "Water", "shelter": "Shelters", "atm": "ATMs", "nautical": "Boating", "hunting": "Hunting, fishing and shooting", "transport": "Airports and bus terminals" },
