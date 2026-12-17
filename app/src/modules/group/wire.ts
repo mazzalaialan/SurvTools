@@ -61,7 +61,13 @@ export interface Position {
   time: number;
   /** 0-100; null si no se sabe. */
   battery: number | null;
+  /** Cómo se mueve (lo manda la APK: auto, avión o barco); sin él, a pie o no se sabe. */
+  mode?: TravelMode;
 }
+
+/** Byte 17 de una posición; a pie no se manda (17 B, como la 0.178.0). Igual que GroupInbox.java. */
+export const TravelMode = { onFoot: 0, vehicle: 1, plane: 2, boat: 3 } as const;
+export type TravelMode = (typeof TravelMode)[keyof typeof TravelMode];
 
 export type Body =
   | { type: typeof MsgType.text; text: string }
@@ -163,7 +169,7 @@ export function encodeBody(b: Body): Uint8Array {
     }
     case MsgType.position:
     case MsgType.beacon: {
-      const out = new Uint8Array(POSITION_SIZE);
+      const out = new Uint8Array(b.mode ? POSITION_SIZE + 1 : POSITION_SIZE);
       const v = new DataView(out.buffer);
       v.setInt32(0, Math.round(b.lat * 1e5));
       v.setInt32(4, Math.round(b.lon * 1e5));
@@ -171,6 +177,7 @@ export function encodeBody(b: Body): Uint8Array {
       v.setUint16(10, clamp(b.accuracy, 0, 65535));
       v.setUint32(12, u32(b.time));
       out[16] = b.battery == null ? NO_BATTERY : clamp(b.battery, 0, 100);
+      if (b.mode) out[17] = b.mode;
       return out;
     }
     case MsgType.quick:
@@ -206,13 +213,15 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
         return { type, eventAt: v.getUint32(0), loud: v.getUint8(4) === 1, text: text(d.subarray(ALERT_PREFIX)) };
       case MsgType.position:
       case MsgType.beacon: {
-        if (d.length !== POSITION_SIZE) return null;
+        if (d.length !== POSITION_SIZE && d.length !== POSITION_SIZE + 1) return null;
+        const mode = d.length > POSITION_SIZE ? d[17]! : 0;
+        if (mode > TravelMode.boat) return null;
         const lat = v.getInt32(0) / 1e5;
         const lon = v.getInt32(4) / 1e5;
         const bat = v.getUint8(16);
         if (Math.abs(lat) > 90 || Math.abs(lon) > 180 || (bat > 100 && bat !== NO_BATTERY)) return null;
         const alt = v.getInt16(8);
-        return { type, lat, lon, alt: alt === NO_ALT ? null : alt, accuracy: v.getUint16(10), time: v.getUint32(12), battery: bat === NO_BATTERY ? null : bat };
+        return { type, lat, lon, alt: alt === NO_ALT ? null : alt, accuracy: v.getUint16(10), time: v.getUint32(12), battery: bat === NO_BATTERY ? null : bat, ...(mode ? { mode: mode as TravelMode } : {}) };
       }
       case MsgType.quick:
         return d.length === 1 && QUICK.has(v.getUint8(0)) ? { type, code: v.getUint8(0) as QuickCode } : null;

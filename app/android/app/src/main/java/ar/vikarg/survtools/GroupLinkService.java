@@ -452,7 +452,9 @@ public class GroupLinkService extends Service {
         long now = System.currentTimeMillis() / 1000;
         BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
         int battery = bm == null ? -1 : bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-        byte[] body = GroupInbox.positionBody(l.getLatitude(), l.getLongitude(), l.hasAltitude() ? l.getAltitude() : null, l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime() / 1000, battery);
+        // Más de 60 m/s (216 km/h) solo en avión; si no, lo que dice la actividad (barco: TripWatch, entre dos terminales de ferry).
+        int mode = l.hasSpeed() && l.getSpeed() >= 60 ? GroupInbox.IN_PLANE : trip.onBoat() ? GroupInbox.ON_BOAT : inVehicle ? GroupInbox.IN_VEHICLE : GroupInbox.ON_FOOT;
+        byte[] body = GroupInbox.positionBody(l.getLatitude(), l.getLongitude(), l.hasAltitude() ? l.getAltitude() : null, l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime() / 1000, battery, mode);
         try {
             GroupLink.send(GroupInbox.seal(key, hello, type, counter, now, body, iv()));
         } catch (Exception ignored) {

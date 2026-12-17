@@ -127,3 +127,16 @@ describe('velocidad de un compañero', () => {
     expect(speedKmh({ lat: 0, lon: 0, time: 1000 }, { lat: 0, lon: 0.01, time: 1700 })).toBeUndefined();
   });
 });
+
+describe('cómo se mueve un compañero', () => {
+  it('a pie no agrega nada (17 B, como la 0.178.0); auto, avión o barco suman un byte', () => {
+    const p = { type: MsgType.beacon, lat: -34.6, lon: -58.4, alt: null, accuracy: 10, time: 1_800_000_000, battery: 80 } as const;
+    expect(encodeBody(p).length).toBe(17);
+    expect(encodeBody({ ...p, mode: 1 }).length).toBe(18);
+    expect(roundTrip({ ...p, mode: 3 })).toEqual({ ...p, mode: 3 });
+    expect(roundTrip(p)).toEqual(p);
+    const bad = encodeBody({ ...p, mode: 1 });
+    bad[17] = 9;
+    expect(decodeBody(MsgType.beacon, bad)).toBeNull();
+  });
+});

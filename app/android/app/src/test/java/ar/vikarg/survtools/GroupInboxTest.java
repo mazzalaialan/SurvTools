@@ -92,4 +92,12 @@ public class GroupInboxTest {
         assertFalse(GroupInbox.replaces(beacon, bytes(HELP))); // un mensaje no se pisa
         assertFalse(GroupInbox.replaces(bytes(HELP), bytes(HELP)));
     }
+
+    @Test
+    public void posicionConModoSoloSiNoEsAPie() {
+        assertEquals(17, GroupInbox.positionBody(-41, -71, null, 5, 1_800_000_000L, 50).length);
+        byte[] car = GroupInbox.positionBody(-41, -71, null, 5, 1_800_000_000L, 50, GroupInbox.IN_VEHICLE);
+        assertEquals(18, car.length);
+        assertEquals(GroupInbox.IN_VEHICLE, car[17]);
+    }
 }

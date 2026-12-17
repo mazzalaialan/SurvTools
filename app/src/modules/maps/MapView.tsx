@@ -351,6 +351,37 @@ function crossImage(): { width: number; height: number; data: Uint8Array } {
   return { width: size, height: size, data };
 }
 /** Tu posición al manejar: un auto visto desde arriba, con la trompa hacia arriba (el mapa gira con el rumbo, así que apunta hacia donde vas). */
+/** Íconos de los compañeros que van en auto, avión o barco (los trazos de Lucide, ISC): blancos, dentro de su punto de color. */
+const MODE_PATHS: Record<string, string[]> = {
+  'mate-mode-1': [
+    'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2',
+    'M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
+    'M9 17h6',
+    'M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
+  ],
+  'mate-mode-2': ['M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'],
+  'mate-mode-3': [
+    'M12 2v2',
+    'M12 9.189V13',
+    'M19 12V6a2 2 0 00-2-2H7a2 2 0 00-2 2v6',
+    'M19.38 19A11.6 11.6 0 0021 13l-8.188-3.639a2 2 0 00-1.624 0L3 13.001a11.6 11.6 0 002.81 7.76',
+    'M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
+  ],
+};
+function modeImage(paths: string[], color: string): ImageData | null {
+  const size = 28, cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const g = cv.getContext('2d');
+  if (!g || typeof Path2D === 'undefined') return null;
+  g.scale(size / 24, size / 24);
+  g.strokeStyle = color;
+  g.lineWidth = 2.4;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  for (const d of paths) g.stroke(new Path2D(d));
+  return g.getImageData(0, 0, size, size);
+}
+
 function carImage(fill: string, stroke: string): ImageData | null {
   const w = 56, h = 84, cv = document.createElement('canvas');
   cv.width = w;
@@ -627,11 +658,23 @@ function addOverlays(map: MlMap, c: MapColors, p: Props) {
     paint: { 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 0, ['get', 'acc0'], 22, ['*', ['get', 'acc0'], 4194304]], 'circle-color': mateColor, 'circle-opacity': 0.12, 'circle-pitch-alignment': 'map' },
   });
   map.addLayer({ id: 'mate-points', type: 'circle', source: 'mates', filter: isPoint, paint: { 'circle-radius': 11, 'circle-color': mateColor, 'circle-stroke-color': c.bg, 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' } });
+  for (const [id, paths] of Object.entries(MODE_PATHS)) {
+    const img = modeImage(paths, c.bg);
+    if (img) map[map.hasImage(id) ? 'updateImage' : 'addImage'](id, img, { pixelRatio: 2 });
+  }
+  map.addLayer({
+    id: 'mate-modes',
+    type: 'symbol',
+    source: 'mates',
+    filter: ['all', isPoint, ['>', ['get', 'mode'], 0]],
+    layout: { 'icon-image': ['concat', 'mate-mode-', ['to-string', ['get', 'mode']]], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-pitch-alignment': 'viewport' },
+  });
   map.addLayer({
     id: 'mate-names',
     type: 'symbol',
     source: 'mates',
-    filter: isPoint,
+    // Las iniciales, si no va en auto, avión o barco (ahí va el ícono).
+    filter: ['all', isPoint, ['==', ['get', 'mode'], 0]],
     layout: { 'text-field': ['get', 'initials'], 'text-font': ['Noto Sans Bold'], 'text-size': 10, 'text-allow-overlap': true, 'text-ignore-placement': true },
     paint: { 'text-color': c.bg },
   });

@@ -96,15 +96,23 @@ final class GroupInbox {
     }
 
     /** Cuerpo de una posición (17 B), igual que encodeBody de wire.ts: grados × 1e5, altura (-32768 = sin dato), precisión, hora y batería. */
+    /** Cómo se mueve (byte 17 de una posición, solo si no es a pie: así los de la 0.178.0, que esperan 17 B, siguen leyendo las demás). */
+    static final int ON_FOOT = 0, IN_VEHICLE = 1, IN_PLANE = 2, ON_BOAT = 3;
+
     static byte[] positionBody(double lat, double lon, Double alt, double accuracy, long time, int battery) {
-        return ByteBuffer.allocate(17)
+        return positionBody(lat, lon, alt, accuracy, time, battery, ON_FOOT);
+    }
+
+    static byte[] positionBody(double lat, double lon, Double alt, double accuracy, long time, int battery, int mode) {
+        ByteBuffer b = ByteBuffer.allocate(mode == ON_FOOT ? 17 : 18)
                 .putInt((int) Math.round(lat * 1e5))
                 .putInt((int) Math.round(lon * 1e5))
                 .putShort(alt == null ? Short.MIN_VALUE : (short) Math.max(-32767, Math.min(32767, Math.round(alt))))
                 .putShort((short) Math.max(0, Math.min(65535, Math.round(accuracy))))
                 .putInt((int) time)
-                .put((byte) (battery < 0 || battery > 100 ? 255 : battery))
-                .array();
+                .put((byte) (battery < 0 || battery > 100 ? 255 : battery));
+        if (mode != ON_FOOT) b.put((byte) mode);
+        return b.array();
     }
 
     /** El tipo según la cabecera en claro (sin descifrar). */

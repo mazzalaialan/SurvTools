@@ -127,6 +127,11 @@ final class TripWatch {
         return now < exitAt + STOP_MS ? exitAt + STOP_MS : exitAt + FUEL_STOP_MS;
     }
 
+    /** ¿Va en barco? (etapa del barco: entre dos terminales de ferry). Por ahora no se sabe. */
+    boolean onBoat() {
+        return false;
+    }
+
     String save() {
         return String.join("|", inVehicle ? "1" : "0", Long.toString(tripStart), Long.toString(exitAt), Double.toString(exitLat), Double.toString(exitLon),
                 airport.replace("|", ""), Double.toString(airportLat), Double.toString(airportLon), Long.toString(airportAt), airportCountry.replace("|", ""));

@@ -53,6 +53,8 @@ export function matesGeo(mates: Mate[], now: number, t: TFunction): FeatureColle
           color: m.color,
           stale: now - m.time > STALE_S,
           initials: initials(m.label),
+          // Auto, avión o barco (0: a pie o no se sabe): el mapa dibuja el ícono en vez de las iniciales.
+          mode: m.mode ?? 0,
           label: `${m.label} · ${ageText(t, now - m.time)}`,
           // Precisión en píxeles con zoom 0; el mapa la escala con el zoom.
           acc0: m.accuracy / (M_PER_PX_Z0 * Math.cos((m.lat * Math.PI) / 180)),

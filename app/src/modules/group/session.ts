@@ -283,12 +283,12 @@ export class GroupSession {
 
   /** Guarda la posición si es más nueva que la que había (llegan repetidas y desordenadas al reenviarse). */
   private async savePosition(origin: string, p: Position): Promise<void> {
-    const { lat, lon, alt, accuracy, time, battery } = p;
+    const { lat, lon, alt, accuracy, time, battery, mode } = p;
     await this.db.transaction('rw', this.db.positions, async () => {
       const old = await this.db.positions.get(origin);
       if (old && old.time >= time) return;
       const speed = old ? speedKmh(old, p) : undefined;
-      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }) });
+      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }), ...(mode && { mode }) });
     });
   }
 }
