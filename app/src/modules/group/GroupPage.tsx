@@ -89,7 +89,7 @@ function NoGroup() {
   const ready = myName.trim() && (mode === 'join' || groupName.trim());
   return (
     <div className="stack" data-testid="group-page">
-      <h1 className="page-title">{t('group.title')}</h1>
+      <h1 className="page-title">{t('modules.group.title')}</h1>
       <p className="hint" style={{ margin: 0 }}>
         {t('group.intro')}
       </p>

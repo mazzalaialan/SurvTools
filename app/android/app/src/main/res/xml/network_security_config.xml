@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Radio AM/FM (etapa 3, pedido del dueño, 2026-12-17): muchas emisoras transmiten por http, sin cifrar, y no se puede saber de antemano en qué
+  dominio. Se permite http en la parte nativa (RadioService, Media3). El resto de la app pide todo por https, y el WebView sigue sin cargar
+  contenido http dentro de la página (contenido mixto), así que la web no puede reproducirlas y la app las oculta ahí.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

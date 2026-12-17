@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Play, Radio, Square } from 'lucide-react';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { findPhoneRadio, isHls, openPhoneRadio, type PhoneRadioApp } from './radioListen';
 
 export type PlayState = { key: string; name: string; status: 'loading' | 'playing' | 'error' } | null;
@@ -19,7 +20,34 @@ const set = (s: PlayState) => {
   listeners.forEach((l) => l());
 };
 
+/**
+ * En la APK suena desde el servicio nativo (RadioService, etapa 3): sigue con la pantalla apagada, con controles en la notificación, y
+ * puede tocar emisoras http. En la web, con un <audio> (solo https: la página no puede cargar http).
+ */
+interface RadioPlayerPlugin {
+  play(o: { url: string; key: string; name: string }): Promise<void>;
+  stop(): Promise<void>;
+  getState(): Promise<NativeState>;
+  addListener(event: 'state', cb: (s: NativeState) => void): Promise<unknown>;
+}
+type NativeState = { key?: string; name?: string; status?: 'loading' | 'playing' | 'error' };
+const native = Capacitor.getPlatform() === 'android' ? registerPlugin<RadioPlayerPlugin>('RadioPlayer') : null;
+const fromNative = (n: NativeState): PlayState => (n.key && n.status ? { key: n.key, name: n.name ?? '', status: n.status } : null);
+if (native) {
+  void native.addListener('state', (n) => set(fromNative(n)));
+  // Al abrir la app con la radio sonando (la dejó prendida antes de cerrarla).
+  void native.getState().then((n) => set(fromNative(n)), () => undefined);
+}
+
+/** ¿Se puede reproducir esta transmisión acá? En la web, solo https. */
+export const canPlayUrl = (url: string): boolean => native !== null || url.startsWith('https://');
+
 export function stopStream(): void {
+  if (native) {
+    set(null);
+    void native.stop().catch(() => undefined);
+    return;
+  }
   const a = audio;
   audio = null;
   hls?.destroy();
@@ -36,6 +64,12 @@ export function stopStream(): void {
 /** Reproduce la emisora `key` o, si ya es la que suena, la para. */
 export function toggleStream(key: string, url: string, name: string): void {
   const same = state?.key === key && state.status !== 'error';
+  if (native) {
+    if (same) return stopStream();
+    set({ key, name, status: 'loading' });
+    void native.play({ url, key, name }).catch(() => set({ key, name, status: 'error' }));
+    return;
+  }
   stopStream();
   if (same) return;
   const a = new Audio();

@@ -1,7 +1,7 @@
 // Catálogo de emisoras por internet de Radio AM/FM (etapa 2, pedido del dueño, 2026-12-17): un archivo por país, `data/radio-<país>.json`.
 // Fuente: Radio Browser (https://www.radio-browser.info), directorio comunitario; «Data license: public domain» (verificado el 2026-12-17 en
 // su página principal). Se guarda el crédito igual, en el archivo y en docs/FUENTES-DE-DATOS.md.
-// Solo las que pasaron la última verificación de Radio Browser y transmiten por https (la APK y la web publicada no dejan reproducir http).
+// Solo las que pasaron la última verificación de Radio Browser. Las http suenan solo en la APK (RadioService, etapa 3); la web las oculta.
 // Uso: node tools/radio-data/build.mjs [AR CL ...]   (sin argumentos, todos los países de la app)
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -11,7 +11,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '../../app/public/data
 const API = 'https://de1.api.radio-browser.info/json/stations/bycountrycodeexact';
 const COUNTRIES = process.argv.slice(2).length ? process.argv.slice(2) : ['AR', 'CL', 'UY', 'PY', 'BO', 'PE', 'BR'];
 /** Hasta cuántas por país (las más escuchadas): el archivo queda chico y la lista sigue sirviendo. */
-const MAX = 1500;
+const MAX = 3000;
 
 /** Género para los filtros de la ficha, por las etiquetas de la emisora. Una emisora puede tener más de uno. */
 const GENRES = {
@@ -48,7 +48,7 @@ async function build(cc) {
   for (const s of raw) {
     const url = s.url_resolved || s.url;
     const name = s.name.trim().replace(/\s+/g, ' ');
-    if (!s.lastcheckok || !url.startsWith('https://') || !name) continue;
+    if (!s.lastcheckok || !/^https?:\/\//.test(url) || !name) continue;
     const key = `${name.toLowerCase()}|${url}`;
     if (seen.has(key)) continue;
     seen.add(key);

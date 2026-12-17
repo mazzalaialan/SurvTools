@@ -8,6 +8,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
 
         <activity
@@ -96,6 +97,16 @@
             android:name=".NearbyProbeService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|location" />
+        <!-- Radio AM/FM (etapa 3): las emisoras por internet suenan con la pantalla apagada, con controles en la notificación y la pantalla
+             bloqueada. Exportado, como pide Media3: los controles del sistema y de los auriculares Bluetooth se conectan a la sesión. -->
+        <service
+            android:name=".RadioService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
         <!-- Modo grupo (celular a celular, etapa 1): mantiene Nearby andando con la pantalla apagada. Etapa 3: también manda la posición
              propia cada 3 minutos (ubicación, si hay permiso). -->
         <service
@@ -171,6 +182,9 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Radio AM/FM (RadioService): sonar en segundo plano y mantener la CPU y el Wi-Fi despiertos mientras suena. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Modo grupo: pedir con el diálogo del sistema que la app quede fuera del ahorro de batería (en Google Play hay que justificarlo). -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Pasos al grabar un recorrido (StepLogPlugin): el contador de pasos del teléfono pide «Actividad física» desde Android 10. Se pide al

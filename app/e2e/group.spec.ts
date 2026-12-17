@@ -111,7 +111,7 @@ test('crear un grupo, mandar mensajes, invitar, salir y volver a unirse con el c
   await expect(page.getByRole('alert')).toContainText('no es válido');
   await page.getByLabel('O tipeá el código').fill(code.replace(/-/g, '').toLowerCase());
   await page.getByTestId('group-submit').click();
-  await expect(page.getByRole('heading', { name: 'Grupo', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Grupo y mensajes', exact: true })).toBeVisible();
   await expect(page.getByTestId('group-message')).toHaveCount(0);
   await page.getByTestId('group-invite').click();
   await expect(page.getByTestId('group-code')).toHaveText(code);

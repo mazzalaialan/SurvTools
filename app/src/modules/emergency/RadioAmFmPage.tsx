@@ -5,7 +5,7 @@ import { useOnline } from '@/core/useOnline';
 import { NationalStations } from './NationalStations';
 import { StationCatalog } from './StationCatalog';
 import { usePlaceCountry } from './usePlaceCountry';
-import { PhoneRadioBlock, StreamButton } from './ListenControls';
+import { canPlayUrl, PhoneRadioBlock, StreamButton } from './ListenControls';
 import { FavoriteButton, useFavorites } from './radioFavorites';
 
 /**
@@ -46,7 +46,7 @@ export function RadioAmFmPage() {
                 </span>
                 <span className="contact-actions">
                   <FavoriteButton station={f} />
-                  {online && <StreamButton name={f.name} id={f.key} url={f.url} />}
+                  {online && canPlayUrl(f.url) && <StreamButton name={f.name} id={f.key} url={f.url} />}
                 </span>
               </li>
             ))}

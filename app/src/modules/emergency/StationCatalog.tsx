@@ -6,7 +6,7 @@ import type { Country } from '@/core/settings/settings';
 import { useOnline } from '@/core/useOnline';
 import { loadDataFile } from './dataFile';
 import { formatDistance } from './parts';
-import { StreamButton } from './ListenControls';
+import { canPlayUrl, StreamButton } from './ListenControls';
 import { FavoriteButton } from './radioFavorites';
 
 /** Una emisora del catálogo (`data/radio-<país>.json`, tools/radio-data): nombre, transmisión, etiquetas, géneros, provincia, lugar. */
@@ -103,7 +103,8 @@ export function StationCatalog({ country, place }: { country: Country; place: { 
       live = false;
     };
   }, [cc]);
-  const list = useMemo(() => (catalog && catalog !== 'missing' ? filterStations(catalog.stations, q, filter, place) : []), [catalog, q, filter, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
+  // En la web no se ven las http (no pueden sonar en la página); en la APK, todas.
+  const list = useMemo(() => (catalog && catalog !== 'missing' ? filterStations(catalog.stations.filter((s) => canPlayUrl(s.u)), q, filter, place) : []), [catalog, q, filter, place?.lat, place?.lon]); // eslint-disable-line react-hooks/exhaustive-deps
   // Buscando, «Cerca» o sin agrupar: una lista directa. Si no, por provincia.
   const flat = !grouped || q.trim() !== '' || filter === 'near';
   const groups = useMemo(() => (flat ? [] : byProvince(list)), [flat, list]);

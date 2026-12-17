@@ -114,7 +114,7 @@
     "myLocation": { "title": "Pedir ayuda", "desc": "Llamar y pasar tu ubicación a los socorristas: dirección, ruta y kilómetro, coordenadas y ecorregión" },
     "radio": { "title": "Handy y HF", "desc": "VHF, UHF y HF: frecuencias de socorro, de montaña y de radioaficionados" },
     "radioAmFm": { "title": "Radio AM/FM", "desc": "Emisoras en vivo y radio FM sin internet" },
-    "group": { "title": "Grupo", "desc": "Mensajes entre teléfonos cercanos, sin señal" },
+    "group": { "title": "Grupo y mensajes", "desc": "Mensajes entre teléfonos cercanos, sin señal" },
     "kits": { "title": "Botiquines", "desc": "Trauma, sangrado, anafilaxia: contenido y vencimientos" },
     "medical": { "title": "Ficha médica", "desc": "Grupo sanguíneo, alergias y medicación de cada persona" },
     "firstAidGuides": { "title": "Guías de primeros auxilios", "desc": "Qué hacer ante cada emergencia, sin conexión" },

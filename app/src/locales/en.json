@@ -114,7 +114,7 @@
     "myLocation": { "title": "Get help", "desc": "Call and give your location to rescuers: address, road and kilometer, coordinates and ecoregion" },
     "radio": { "title": "Handheld and HF", "desc": "VHF, UHF and HF: distress, mountain and amateur radio frequencies" },
     "radioAmFm": { "title": "AM/FM radio", "desc": "Live stations and FM radio without internet" },
-    "group": { "title": "Group", "desc": "Messages between nearby phones, with no signal" },
+    "group": { "title": "Group and messages", "desc": "Messages between nearby phones, with no signal" },
     "kits": { "title": "Kits", "desc": "Trauma, bleeding, anaphylaxis: contents and expiry" },
     "medical": { "title": "Medical records", "desc": "Blood type, allergies and medication for each person" },
     "firstAidGuides": { "title": "First aid guides", "desc": "What to do in each emergency, offline" },

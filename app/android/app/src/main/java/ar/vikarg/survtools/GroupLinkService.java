@@ -64,7 +64,7 @@ public class GroupLinkService extends Service {
     private static final String HELP_TAG = "group-help-";
     private static final long[] HELP_VIBRATION = { 0, 800, 400, 800, 400, 800 };
     private static final int NOTIFICATION_ID = 7302;
-    private static final String APP_URL = "https://mazzalaialan.github.io/SurvTools/";
+    static final String APP_URL = "https://mazzalaialan.github.io/SurvTools/";
     private static final String GROUP_URL = "#/first-aid/group";
     /** Tope de identificadores ya notificados (el reenvío al reconectarse repite paquetes). */
     private static final int MAX_SEEN = 300;

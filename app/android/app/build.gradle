@@ -69,6 +69,11 @@ dependencies {
     implementation 'com.google.android.gms:play-services-location:21.4.0'
     // Avisos cifrados de FCM (PushCipherService.java extiende el servicio de @capacitor/push-notifications): la misma versión que usa el plugin.
     implementation 'com.google.firebase:firebase-messaging:25.0.1'
+    // Radio AM/FM, etapa 3 (RadioService): reproductor de audio de Google con sesión de medios (notificación, pantalla bloqueada, Bluetooth)
+    // y transmisiones HLS (.m3u8, Brasil). Apache-2.0.
+    implementation 'androidx.media3:media3-exoplayer:1.11.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.11.1'
+    implementation 'androidx.media3:media3-session:1.11.1'
     testImplementation "junit:junit:$junitVersion"
     // org.json de verdad en las pruebas locales (el de Android es un stub que falla): DayLogTest.
     testImplementation "org.json:json:20260814"
