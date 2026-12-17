@@ -166,6 +166,16 @@ public class GroupLinkService extends Service {
     private static void startRelay(Context c) {
         SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
         GroupRelay.start(p.getString("relay", ""), Base64.decode(p.getString("key", ""), Base64.NO_WRAP), GroupLink.MESH.stored(System.currentTimeMillis() / 1000));
+        // Con internet la posición sale aunque no haya nadie cerca: el grupo la ve por el relevo.
+        GroupLinkService s = instance;
+        if (s != null) s.handler.post(() -> s.restartBeacons(GroupRelay.isOn()));
+    }
+
+    /** La posición periódica: ahora (now) o en 3 minutos, mientras haya alguien conectado por Nearby o el relevo esté andando. */
+    private void restartBeacons(boolean now) {
+        handler.removeCallbacks(beaconTick);
+        if (now) handler.post(beaconTick);
+        else if (connected > 0 || GroupRelay.isOn()) handler.postDelayed(beaconTick, BEACON_EVERY_MS);
     }
 
     /** Detectar caídas y choques en este teléfono y avisar al grupo; se guarda y se aplica enseguida si el servicio está andando. */
@@ -227,10 +237,8 @@ public class GroupLinkService extends Service {
                 refresh();
                 boolean fresh = !lastPeers.containsAll(peers);
                 lastPeers = new HashSet<>(peers);
-                // Alguien nuevo: que vea enseguida dónde estamos; después, cada 3 minutos mientras haya alguien.
-                handler.removeCallbacks(beaconTick);
-                if (fresh) handler.post(beaconTick);
-                else if (connected > 0) handler.postDelayed(beaconTick, BEACON_EVERY_MS);
+                // Alguien nuevo: que vea enseguida dónde estamos; después, cada 3 minutos mientras haya alguien (o internet).
+                restartBeacons(fresh);
                 GroupLink.Listener l = webListener;
                 if (l != null) l.onPeers(peers);
             }

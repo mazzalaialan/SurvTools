@@ -72,6 +72,11 @@ final class GroupRelay {
         exec.scheduleWithFixedDelay(GroupRelay::tick, 0, EVERY_S, TimeUnit.SECONDS);
     }
 
+    /** ¿Está andando (hay servidor y clave)? */
+    static synchronized boolean isOn() {
+        return exec != null;
+    }
+
     static synchronized void stop() {
         if (exec != null) exec.shutdownNow();
         exec = null;
