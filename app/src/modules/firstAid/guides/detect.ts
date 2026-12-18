@@ -21,9 +21,16 @@ const AVERAGE_KMH = 60;
 /** Parte de una ciudad (aglomerado) o con población conocida (tools/places-data). */
 const URBAN_RANK = 3000;
 
-/** Establecimientos con guardia o internación (tipos del IGN y de la Provincia de Buenos Aires). */
-const EMERGENCY_CARE = /hospital|u\.?\s?p\.?\s?a\b|emergencia|sanatorio|cl[ií]nica/i;
-export const isEmergencyCare = (p: { name: string; type?: string }) => EMERGENCY_CARE.test(`${p.type ?? ''} ${p.name}`);
+/**
+ * Establecimientos con guardia o internación, por tipo o nombre: los de Argentina (IGN y Provincia de Buenos Aires), Brasil (pronto-socorro,
+ * UPA, unidade mista del CNES) y Perú (centro de salud con internación). La «policlínica» no cuenta (en Uruguay y Brasil es atención
+ * primaria, sin guardia): por eso `\bclínica`.
+ */
+const EMERGENCY_CARE =
+  /hospital|u\.?\s?p\.?\s?a\b|emerg[eê]ncia|urg[eê]ncia|sanat[oó]rio|\bcl[ií]nica|pronto.?socorro|pronto.?atendimento|unidade mista|internaci[oó]n\b/i;
+/** Chile: SAPU (atención primaria de urgencia), SAR (de alta resolución) y SUR (rural), en mayúsculas para no confundir «Sur». */
+const CL_URGENCY = /\b(SAPU|SAR|SUR)\b/;
+export const isEmergencyCare = (p: { name: string; type?: string }) => EMERGENCY_CARE.test(`${p.type ?? ''} ${p.name}`) || CL_URGENCY.test(p.name);
 
 export interface HelpEstimate {
   kind: 'health' | 'fire' | 'town';

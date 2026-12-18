@@ -3,7 +3,29 @@ import type { EmergencyData } from '@/modules/emergency/data';
 import data from '@/modules/emergency/emergency-data.json';
 import places from '@/modules/emergency/places-ar.json';
 import { placeFinder } from '@/modules/emergency/places';
-import { minutesByCar, nearestHelp, WILD_MINUTES } from './detect';
+import { isEmergencyCare, minutesByCar, nearestHelp, WILD_MINUTES } from './detect';
+
+describe('qué establecimiento tiene guardia', () => {
+  it('reconoce los de cada país y deja afuera la atención primaria', () => {
+    for (const p of [
+      { name: 'Hospital de Clínicas' },
+      { name: 'Clínica del Sol' },
+      { name: 'UPA 24h Centro', type: 'Pronto atendimento (UPA)' },
+      { name: 'Hospital Municipal', type: 'Pronto-socorro geral' },
+      { name: 'SAPU La Reina' },
+      { name: 'SAR Concón' },
+      { name: 'C.S. Moyobamba', type: 'Centro de salud con internación' },
+    ])
+      expect(isEmergencyCare(p), p.name).toBe(true);
+    for (const p of [
+      { name: 'Policlínica Casavalle', type: 'Policlínica' },
+      { name: 'CESFAM Sur' },
+      { name: 'UBS Vila Nova', type: 'Centro de saúde / UBS' },
+      { name: 'Centro Internacional de Flebología', type: 'Centro de salud' },
+    ])
+      expect(isEmergencyCare(p), p.name).toBe(false);
+  });
+});
 
 const finder = placeFinder(places as unknown as Parameters<typeof placeFinder>[0]);
 const help = (lat: number, lon: number) => nearestHelp(lat, lon, data as unknown as EmergencyData, finder)!;

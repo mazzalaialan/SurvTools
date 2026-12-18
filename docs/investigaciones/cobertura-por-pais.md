@@ -62,11 +62,11 @@ Complementa `docs/PAISES-E-IDIOMAS.md`. Esa guía dice qué tocar para sumar un 
 | **Toxicología en los botones** (`CALLS`) | **BO y PY no tienen `poison`**: el botón no sale, aunque `POISON_NAME` nombra al CIATOX y al CNTox. PY tiene número sin confirmar; BO no tiene número (a verificar). |
 | Toxicología infantil y quemados | Solo AR (`poisonKids`, `burns`). Equivalentes en otros países: a verificar. |
 | Números nacionales | CL: SENAPRED y rescate de montaña. UY: SINAE. BO: VIDECI y rescate. PE: DICAPI. PY: Prefectura. BR: salvamento de la Marinha. Todos a verificar. |
-| Serpientes (`firstAid/guides/topics-2.ts:505-507`) | «En Argentina las peligrosas son la yarará, la cascabel y la coral», fijo en los tres idiomas. Falta la lista por país (BR: jararaca, cascavel, coral, surucucu; PE, BO y PY: Bothrops y Lachesis; CL: casi sin serpientes peligrosas; a verificar con los ministerios de salud). |
+| Serpientes (`firstAid/guides/types.ts`, `SNAKES` y `ANTIVENOM`) | **Hecho** (`969628cf`): la lista y dónde está el antiveneno, en los siete países. |
 | Antiveneno | No hay centros de antivenenos de ningún país (ni INPB/ANLIS en AR ni Butantan en BR). Sería una lista por país en la guía de mordeduras. |
 | Fuentes de primeros auxilios | Solo MSAL (AR). Cotejar con los ministerios de los demás para lo que cambia por país (serpientes, alacrán, botiquín). |
 | Obras sociales (`insurers.ts`) | Solo AR, CL y UY. Faltan BO (cajas de salud), PE (EsSalud), PY (IPS) y BR (SUS y planes). |
-| Detección ciudad o agreste (`guides/detect.ts:24-25`) | Términos pensados para AR. Faltan los de BR (UPA, pronto-socorro), CL (SAPU, CESFAM) y PE (a verificar). |
+| Detección ciudad o agreste (`guides/detect.ts`, `isEmergencyCare`) | **Hecho** (2026-12-18): BR (pronto-socorro, UPA, unidade mista), CL (SAPU, SAR, SUR) y PE (centro de salud con internación); la policlínica ya no cuenta como guardia (en UY y BR es atención primaria). La CESFAM no cuenta (sin guardia). |
 | Texto de «Cercanos» sin conexión (`NearbyPage.tsx:279`) | Solo AR (nombra Gendarmería y Prefectura). |
 | Altura de calle de la dirección | Solo AR (Georef, `/api/address/ar`). Los demás, solo OSM. |
 | Frecuencias de montaña (`RadioPage.tsx:76-88,272`) | Solo AR y CL. BO y PE andinos: a verificar. |
