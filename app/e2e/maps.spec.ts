@@ -967,8 +967,11 @@ test('mapas offline: delitos por zona en CABA (hexágonos, dos grupos y ficha co
   await layer.click();
   await expect(page.getByTestId('offline-map')).toHaveAttribute('data-crime', /^[1-9]\d+$/, { timeout: 15_000 });
   const legend = page.getByTestId('crime-legend');
-  await expect(legend).toContainText('Homicidios, lesiones y robos con arma.');
+  await expect(legend).toContainText('Homicidios, lesiones y robos con arma en la Ciudad de Buenos Aires');
   await expect(legend).toContainText('BA Data');
+  // Montevideo por barrio (tools/crime-data/uruguay.mjs): su propio texto y su fuente en la misma leyenda.
+  await expect(legend).toContainText('Montevideo, por barrio: se pintan');
+  await expect(legend).toContainText('Ministerio del Interior de Uruguay');
   await expect(page.getByTestId('crime-kind-violent')).toHaveAttribute('aria-pressed', 'true');
   // Tocar el centro (el GPS de la prueba, en el Obelisco): la ficha con el barrio, la cuenta y el aviso de que es informativo.
   const canvas = page.getByTestId('offline-map').locator('canvas');
@@ -986,7 +989,7 @@ test('mapas offline: delitos por zona en CABA (hexágonos, dos grupos y ficha co
   await expect(card).toContainText('Delitos en la calle en 2023-2025');
   // Homicidios de todo el país (SNIC, tools/crime-data/homicides.mjs): otra fuente y otra leyenda.
   await page.getByTestId('crime-kind-homicide').click();
-  await expect(legend).toContainText('Homicidios dolosos en todo el país');
+  await expect(legend).toContainText('Homicidios dolosos en toda la Argentina');
   await expect(legend).toContainText('Sistema de Alerta Temprana');
   await expect(page.getByTestId('offline-map')).toHaveAttribute('data-crime', /^[1-9]\d*$/, { timeout: 15_000 });
   // Exclusiva con las otras capas de áreas: prender la geología la apaga, y con ella la ficha.

@@ -191,6 +191,12 @@ Se bajan por país a pedido (como los demás paquetes), no se incluyen en la ins
 - **Sin datos más finos de robos y hurtos:** Santa Fe (Observatorio de Seguridad Pública) y Córdoba publican solo PDF; los portales de Rosario, Córdoba, Mendoza, Tucumán y la Provincia no tienen delitos (o no respondieron: no está 100 % descartado). Pedidos redactados: `pedidos-delitos.md`.
 - **Hecho: homicidios de todo el país** con la base SAT de homicidios dolosos del SNIC (radio censal, CC BY 4.0), en la grilla de hexágonos de CABA, sumando 2017-2025 (con tres años casi nada llega a 5 fuera de Rosario): 390 hexágonos (Rosario 122, Santa Fe capital 46, La Matanza 35). Opción «Homicidios» de la capa Delitos; `tools/crime-data/homicides.mjs`, fuente en `docs/FUENTES-DE-DATOS.md`.
 
+## Montevideo (etapa 2, hecha el 2026-12-18)
+
+- **Hecho:** Montevideo por barrio (violentos: rapiñas y lesiones; en la calle: hurtos sin vehículos ni casas) y homicidios por seccional, 2023-2025, en la capa Delitos como polígonos (la fuente no trae coordenadas). `tools/crime-data/uruguay.mjs` → `crime-UY-MVD.json` y `crime-UY-HD.json`; fuentes y criterio de color en `docs/FUENTES-DE-DATOS.md`.
+- **Barrios con licencia:** el INE los publica con superficie y población del Censo 2023 (resuelve lo «no verificado» de arriba). La copia de IDE Uruguay (`covid_restringido`) pide usuario.
+- **Resto de Uruguay, sin hacer:** por seccional fuera de Montevideo pasaría lo del SNIC por departamento (se pintaría la seccional urbana de cada ciudad). Si se quiere, hace falta la población por seccional.
+
 ## Barrios populares (villas y asentamientos): fuentes, consultadas el 2026-12-07
 
 Pedido del dueño: ver las villas marcadas para no meterse. Propuesta: una capa aparte, con el **nombre y la clasificación oficiales**, sin rotularlas como «peligrosas» (lo que es peligroso lo dice la capa de delitos).

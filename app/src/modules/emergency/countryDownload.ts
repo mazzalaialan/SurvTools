@@ -12,7 +12,7 @@ import { PLANTS_CATALOG } from '@/modules/plants/plants';
 import { FUNGI_CATALOG } from '@/modules/fungi/fungi';
 import { wantedPackPhotos } from '@/modules/species/photos';
 import { areasOf, PASS_FILES } from '@/modules/maps/packAreas';
-import { CRIME_FILES } from '@/modules/maps/crime';
+import { CRIME_FILES_BY_COUNTRY } from '@/modules/maps/crime';
 import { popularFile } from '@/modules/maps/popular';
 
 /**
@@ -58,8 +58,8 @@ export function countryFiles(country: Country): string[] {
   // Senderos (OpenStreetMap, ODbL; ver modules/maps/trails.ts): por la cordillera, Argentina y Chile bajan los dos.
   // y cerros, volcanes, pasos, glaciares y lagos del buscador del mapa (OSM; ver modules/maps/geoFeatures.ts), igual.
   files.push(...areaPackFiles(country));
-  // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): la Ciudad de Buenos Aires y los homicidios del país.
-  if (country === 'AR') files.push(...CRIME_FILES.filter((f) => fileBytes(f) > 0));
+  // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): la Ciudad de Buenos Aires y los homicidios de Argentina; Montevideo.
+  files.push(...(CRIME_FILES_BY_COUNTRY[country] ?? []).filter((f) => fileBytes(f) > 0));
   // Barrios populares del país (ver modules/maps/popular.ts): cada uno con su paquete.
   if (fileBytes(popularFile(country)) > 0) files.push(popularFile(country));
   if (country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY') files.push(`parks-${country}.json`);

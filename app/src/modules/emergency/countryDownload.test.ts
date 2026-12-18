@@ -22,6 +22,7 @@ describe('descarga de los datos de un país', () => {
     expect(ar).not.toContain('AR.json');
     expect(ar).toEqual(expect.arrayContaining(['fuel-AR.json', 'parks-CL.json', 'repeaters-CL.json', 'crime-AR-CABA.json', 'popular-AR.json']));
     expect(countryFiles('CL')).not.toContain('crime-AR-CABA.json');
+    expect(countryFiles('UY')).toEqual(expect.arrayContaining(['crime-UY-MVD.json', 'crime-UY-HD.json']));
     expect(countryFiles('CL')).toContain('popular-CL.json');
     expect(countryFiles('UY')).toContain('popular-UY.json');
     expect(countryFiles('CL')).not.toContain('popular-AR.json');
