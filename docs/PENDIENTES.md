@@ -2,17 +2,17 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-17, 0.179.0)
+## RELEVO (2026-12-18, 0.181.0)
 
-- **Sin publicar:** Emergencias se dividió en **Comunicaciones** (Pedir ayuda, Contactos, Grupo, Handy y HF, Radio AM/FM) y **Primeros Auxilios** (sin el rojo); los 4 botones rápidos arriba de cada categoría; 7 botones en la barra de abajo. Las rutas /first-aid/ no cambiaron (enlaces y avisos del grupo).
-- **Redmi:** quedó con adb por Wi-Fi abierto en el puerto 5555 (192.168.100.230) hasta reiniciarlo.
-- **Última publicada: 0.179.0** (2026-12-17): APK en la release e instalada en el Motorola y el Redmi; servidor desplegado y sano. Entraron la pantalla encendida en la APK, la posición del grupo por internet, Cercanos → Transporte (aeropuertos, terminales de ómnibus y de ferry; Brasil con el armado mensual) y los viajes de abajo. El commit «Versión 0.179.0» salió firmado por Sonnet (lo hizo el agente publicador). Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en). Falta ver en el Motorola la apicultura (punto 23).
-- **Viajes (punto 13), publicado en la 0.179.0 pero sin probar en los teléfonos:** vehículo y posición cada 30 s, avisos de llegada (vuelo, viaje largo, barco; a cualquier país), velocidad e ícono de auto, avión o barco de los compañeros en el mapa, dónde bajaste del vehículo en Cercanos. Qué probar: `celular-a-celular.md` §14. Lo más dudoso: el barco sin señal en el medio puede confundirse con un auto entre dos puertos.
-- **Celular a celular (punto 13), publicado en la 0.178.0 pero sin probar en los teléfonos:** etapas 2 a 4b (§9 a §12), aviso al grupo al llamar a emergencias y detección de caídas y choques (apagada por defecto, por grupo). Qué probar, al final de §11 y §12.
-- **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027). Pedidos en espera y sin enviar: ver el histórico.
-- **Servidor:** `gdacs` da timeout en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
+- **Última publicada: 0.181.0** (2026-12-18): APK en la release; servidor desplegado y sano. Instalada a mano (0.180.0+) en el Motorola y el Redmi. Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en).
+- **Radio AM/FM (0.180.0 y 0.181.0):** reproductor nativo (segundo plano, emisoras http, La 100 andando), frecuencia del dial de los registros oficiales (BR, PE, CL, UY, PY) y lista propia (AR, BO), filtro «Con dial». El servidor regenera los catálogos el 3 y el 17 de cada mes (`update-data.sh`, primera vuelta el **2027-01-03**: mirar `deploy/data-packs/update.log`). Pedidos a ENACOM (TAD) y ATT en borrador, sin enviar: `docs/investigaciones/pedidos-emisoras.md`.
+- **Barra «Actualizando datos…»:** al abrir una pantalla con una copia más nueva de sus datos, se espera hasta 8 s (`loadDataFile`). Probada en el Motorola.
+- **Viajes y celular a celular (punto 13):** publicados en la 0.178.0 y 0.179.0, sin probar en los teléfonos (`celular-a-celular.md` §9 a §14).
+- **Pesca, Tucumán:** ríos vedados desde el 16/12 (Res. 573/2026, cargada); Escaba con alerta sanitaria por algas (no está en la app).
+- **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027).
+- **Servidor:** `gdacs`, `glofas`, `openmeteo-air` y `cyano-montevideo` fallan una vez en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
-- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh` (el último commit tiene que ser «Versión X»). Antes, sacar `app/test-results/` sin seguimiento y `app/e2e-results/`.
+- **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. Antes, sacar los archivos sin seguimiento de `app/test-results/` y `app/e2e-results/`.
 
 ## Abiertos (lista numerada para elegir)
 
@@ -22,7 +22,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 1. **Banda de pulso:** que arranque sola, sin abrir la app original (`de327e22`, escaneo antes de reconectar). «Banda de pulso JetBlack: probada».
 3. **Varios ya publicados:** que el radar no borre una lluvia grande, la lluvia estimada con radar, «Borrar todos mis datos», restaurar un backup sumando, ficha médica («Deshacer», llamar desde la pantalla de bloqueo) y que a las 00 se cierre el día. De la 0.138.0: pasos en el resumen, cianobacterias, planificador, Plagas, avisos de hidroponía con la app cerrada y fotos.
 8. **Navegación:** altura de ríos del INA (Rosario o Corrientes), focos de calor, ríos de Uruguay, aviso de crecida y descarga parcial. «Hay que probar en un celular real».
-12. **Radio AM/FM:** que siga sonando con la pantalla apagada y que «Abrir la radio» abra la app de radio del teléfono.
+12. **Radio AM/FM:** que siga sonando con la pantalla apagada, con una llamada y con auriculares Bluetooth, y que «Abrir la radio» abra la app de radio del teléfono.
 16. **Ozono y UV:** ver la capa del mapa del clima y revisar cómo queda el crédito de Copernicus. Opcional: aviso cuando el UV esté alto.
 17. **Alertas por waypoint:** crecida, aire y humo, y tsunami en el mapa.
 19. **Senderos y pasos de frontera:** verlos en el mapa y el buscador. Opcional: achicar los senderos de Perú (8,8 MB).
