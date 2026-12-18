@@ -38,7 +38,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 13. **Celular a celular sin señal:** etapas 0 a 4b hechas (detalle y qué probar en `docs/investigaciones/celular-a-celular.md` §7 a §12). **Sigue:** desplegar el servidor (relevo), APK nueva, probar las etapas 3, 4 y 4b, el aviso al llamar a emergencias y la detección de caídas (§13) en los teléfonos (la fila de la malla necesita 3), alcance en campo abierto y la reconexión con la app cerrada. Al terminar, «Olvidar» el Motorola en el Bluetooth del Redmi.
 
 **Con fecha o esperando a alguien:**
-2. **Alertas biológicas:** el **18/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT).
+2. **Alertas biológicas:** el **lunes 21/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT). El 18/12 al mediodía no estaban: el IAT seguía con la temporada 2025-26 y FEPAM no había publicado el boletín. Ojo: el sitio de FEPAM rechaza a curl («Request Rejected»); para leerlo hace falta el navegador automatizado o encontrar el PDF por otro lado.
 14. **Lo decidís vos o un tercero:** mandar los correos de permiso de datos, probar alguna vez la copia paga (`VITE_COMMERCIAL=1`), consultar al abogado y escribir en español el texto de las versiones en GitHub. «Riesgos que decidir».
 5. **Pedidos de datos de geología:** mandar los borradores de Uruguay, Perú, Brasil y Chile (`~/vikarg-fishing-work/geologia/pedidos.md`, nada enviado).
 7. **Refugios y Anclajes en nieve:** que un guía argentino revise los números marcados «sin confirmar».
