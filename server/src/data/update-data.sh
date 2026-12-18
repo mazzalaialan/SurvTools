@@ -2,7 +2,7 @@
 # Vuelve a generar cada mes los paquetes de datos que cambian (parques de
 # Argentina y de Chile, comisarías, bomberos y salud de Chile, Uruguay, Bolivia, Perú,
 # Paraguay y Brasil por sectores, los datos de emergencia de Argentina, las repetidoras
-# de Chile y los servicios de "Buscar cercanos" de todos los países: estaciones, gomerías,
+# de Chile, los catálogos de Radio AM/FM de los siete países y los servicios de "Buscar cercanos" de todos los países: estaciones, gomerías,
 # talleres, farmacias, DEA, veterinarias, agua, refugios y cajeros) con
 # las mismas herramientas del repositorio (tools/), y los deja donde los sirve
 # el servidor (GET /api/data/:file). La app usa la copia del servidor si es más
@@ -137,6 +137,18 @@ if VIKARG_DATA_OUT="$TMP" sh "$REPO/tools/country-data/repeaters-cl.sh"; then
 else
   echo "   falló la herramienta: queda el anterior"
 fi
+
+# Catálogos de Radio AM/FM (Radio Browser y los registros oficiales de emisoras; el de Brasil cambia a diario): corren en el equipo, no
+# en Docker (las planillas de Chile y Uruguay se leen con LibreOffice y los PDF de Paraguay con pdftotext). Desde cron no está el node de
+# nvm en el PATH (se usa el último instalado) ni LANG (sin él, LibreOffice escribe mal los nombres de hoja con Ñ).
+NODE=${NODE:-$(command -v node || ls -d "$HOME"/.nvm/versions/node/*/bin/node 2>/dev/null | sort -V | tail -1)}
+for cc in AR CL UY PY BO PE BR; do
+  f="radio-$cc.json"
+  echo "-- $f"
+  if [ -z "$NODE" ] || ! LANG=C.UTF-8 VIKARG_DATA_OUT="$TMP" "$NODE" "$REPO/tools/radio-data/build.mjs" "$cc"; then echo "   falló la herramienta: queda el anterior"; continue; fi
+  if [ ! -s "$TMP/$f" ]; then echo "   no se generó: queda el anterior"; continue; fi
+  if accept "$f"; then mv -f "$TMP/$f" "$PACKS/$f"; echo "   listo ($(wc -c <"$PACKS/$f") bytes)"; else echo "   descartado: queda el anterior"; fi
+done
 
 # Brasil, por sectores: solo los que tienen su recorte de OpenStreetMap (lo arma server/src/maps/update-maps.sh con tools/osm-index/brazil.sh
 # en deploy/osm/countries; sin él, Brasil no se consulta a Overpass). Los parques de Brasil (parks-br.mjs) no se regeneran acá: salen de

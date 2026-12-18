@@ -56,6 +56,8 @@ export const DATA_FILES = new Set([
   ...SERVICE_COUNTRIES.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]),
   // Pasos internacionales oficiales de Argentina (Ministerio de Seguridad Nacional, CC BY 4.0): tools/emergency-data/passes-ar.mjs.
   'passes-AR.json',
+  // Catálogos de Radio AM/FM (Radio Browser y los registros oficiales de emisoras): tools/radio-data/build.mjs.
+  ...['AR', 'CL', 'UY', 'PY', 'BO', 'PE', 'BR'].map((cc) => `radio-${cc}.json`),
   ...Object.entries(STREET_REGIONS).flatMap(([cc, regions]) => [`streets-${cc}.json`, ...regions.map((r) => `streets-${cc}-${r}.json`)]),
   ...Object.entries(ROUTE_ZONES).flatMap(([cc, zones]) => [`routes-${cc}.json`, ...zones.map((z) => `routes-${cc}-${z}.bin`)]),
 ]);

@@ -8,7 +8,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registry } from './registry.mjs';
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '../../app/public/data');
+// Con VIKARG_DATA_OUT escribe en la carpeta que sirve el servidor (server/src/data/update-data.sh).
+const OUT = process.env.VIKARG_DATA_OUT || join(dirname(fileURLToPath(import.meta.url)), '../../app/public/data');
 const API = 'https://de1.api.radio-browser.info/json/stations/bycountrycodeexact';
 const COUNTRIES = process.argv.slice(2).length ? process.argv.slice(2) : ['AR', 'CL', 'UY', 'PY', 'BO', 'PE', 'BR'];
 /** Hasta cuántas por país (las más escuchadas): el archivo queda chico y la lista sigue sirviendo. */
