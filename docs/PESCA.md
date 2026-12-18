@@ -208,7 +208,7 @@ Por regla y, dentro de cada grupo, alfabético: prohibidos o en veda hoy, devolu
 ## NOA (2026-11-25)
 
 Investigación en `~/vikarg-fishing-work/noa/` (una provincia por archivo; fuentes casi todas copias de AICACYP). 33 tramos en el mapa (618 en total).
-- **Tucumán:** Res. 117/2026 (ríos: pejerrey 30, bagre 8, tararira 3, boga 8; habilitación hasta el 20/09/2026, así que hoy esos ríos figuran «sin regla específica»); Res. 385/2026: diques El Cadillal, Escaba y La Angostura vedados sin fecha de fin. Sin norma de truchas para Tafí ni El Siambón.
+- **Tucumán:** ríos y cursos de agua vedados desde el 16/12/2026 sin fecha de fin (Res. 573/2026; antes, Res. 117/2026: pejerrey 30, bagre 8, tararira 3, boga 8); Res. 385/2026: diques El Cadillal, Escaba, La Angostura y El Frontal vedados sin fecha de fin. Escaba, además, con alerta sanitaria por floración de algas desde septiembre (sigue vigente el 16/12/2026: no tener contacto con el agua ni tomarla sin tratar). El embalse Termas del Río Hondo queda con la Res. 117/2026. Sin norma de truchas para Tafí ni El Siambón.
 - **Santiago del Estero:** sin reglamento 2026/27 publicado: cupos de 2024 (bagre, boga, sábalo, tararira), sin confirmar; vedas por resolución, casi siempre en diciembre.
 - **Salta:** Res. 567/2026 (vence el 31/08/2027): 13 ambientes; dorado solo con devolución, sábalo prohibido, tararira vedada del 15/11 al 15/01; Bermejo con veda total desde el 02/11/2026 (Res. 821/2026); Arenales vedado.
 - **Jujuy:** ríos San Francisco y Lavayén vedados desde el 21/10/2026 (Res. 131/2026, sin fecha de fin); diques Las Maderas, La Ciénaga y Los Alisos con cupos de la Res. 60/2022.
@@ -222,8 +222,8 @@ Revisar al menos una vez por mes (y cuando llegue un aviso del servidor) si apar
 
 | Jurisdicción | Estado | Qué buscar | Dónde |
 |---|---|---|---|
-| Tucumán (ríos Tafí, Salí, Marapa, Los Sosa, Chavarría, Río Hondo) | **Vencida** el 20/09/2026 (Res. 117/2026); la app ya los muestra «sin regla específica» | Nueva habilitación de pesca en ríos | Dirección de Flora, Fauna Silvestre y Suelos (producciontucuman.gob.ar), AICACYP |
-| Tucumán (diques El Cadillal, Escaba, La Angostura, El Frontal) | Veda sin fecha de fin (Res. 385/2026) | Levantamiento de la veda y cupos de diques | ídem |
+| Tucumán (ríos Tafí, Salí, Marapa, Los Sosa, Chavarría y demás cursos de agua) | **Veda** desde el 16/12/2026, sin fecha de fin (Res. 573/2026; cargada) | Levantamiento de la veda y nueva habilitación | Dirección de Flora, Fauna Silvestre y Suelos (producciontucuman.gob.ar), AICACYP |
+| Tucumán (diques El Cadillal, Escaba, La Angostura, El Frontal) | Veda sin fecha de fin (Res. 385/2026); Escaba con alerta sanitaria por algas (vigente al 16/12/2026) | Levantamiento de la veda y cupos de diques | ídem |
 | Santiago del Estero | **Sin norma 2025/26 ni 2026/27**: cupos de 2024 «sin confirmar» | Reglamentación de temporada y vedas de diciembre | Dirección General de Bosques y Fauna (dgbyf.gob.ar) |
 | La Rioja | **Sin norma de temporada publicada** (Ley 4.678 delega en un acto anual) | Resolución anual de pesca | Secretaría de Ambiente de La Rioja |
 | Jujuy (ríos San Francisco y Lavayén) | Veda desde el 21/10/2026, sin fecha de fin (Res. 131/2026) | Levantamiento y nueva habilitación | Secretaría de Biodiversidad y Desarrollo Sustentable, AICACYP |
