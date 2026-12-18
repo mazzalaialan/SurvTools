@@ -65,7 +65,7 @@ Complementa `docs/PAISES-E-IDIOMAS.md`. Esa guía dice qué tocar para sumar un 
 | Serpientes (`firstAid/guides/types.ts`, `SNAKES` y `ANTIVENOM`) | **Hecho** (`969628cf`): la lista y dónde está el antiveneno, en los siete países. |
 | Antiveneno | No hay centros de antivenenos de ningún país (ni INPB/ANLIS en AR ni Butantan en BR). Sería una lista por país en la guía de mordeduras. |
 | Fuentes de primeros auxilios | Solo MSAL (AR). Cotejar con los ministerios de los demás para lo que cambia por país (serpientes, alacrán, botiquín). |
-| Obras sociales (`insurers.ts`) | Solo AR, CL y UY. Faltan BO (cajas de salud), PE (EsSalud), PY (IPS) y BR (SUS y planes). |
+| Obras sociales (`insurers.ts`) | **Hecho** (2026-12-18): los siete países. En PY solo IPS, las sanidades y tres prepagas conocidas (no hay un padrón público a mano); se puede escribir cualquier otra. |
 | Detección ciudad o agreste (`guides/detect.ts`, `isEmergencyCare`) | **Hecho** (2026-12-18): BR (pronto-socorro, UPA, unidade mista), CL (SAPU, SAR, SUR) y PE (centro de salud con internación); la policlínica ya no cuenta como guardia (en UY y BR es atención primaria). La CESFAM no cuenta (sin guardia). |
 | Texto de «Cercanos» sin conexión (`NearbyPage.tsx:279`) | Solo AR (nombra Gendarmería y Prefectura). |
 | Altura de calle de la dirección | Solo AR (Georef, `/api/address/ar`). Los demás, solo OSM. |

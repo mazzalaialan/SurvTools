@@ -1,6 +1,6 @@
 /**
- * Obras sociales, prepagas, Isapres y mutualistas comunes en Argentina, Chile y
- * Uruguay, para elegir el nombre de una lista en vez de escribirlo cada uno a su
+ * Obras sociales, prepagas, Isapres, mutualistas, cajas de salud y planes comunes
+ * en los siete países de la app, para elegir el nombre de una lista en vez de escribirlo cada uno a su
  * manera. Se puede escribir cualquier otra: queda guardada y aparece en las demás
  * fichas.
  */
@@ -99,4 +99,45 @@ const URUGUAY = [
   'Emergencia Uno',
 ];
 
-export const COMMON_INSURERS: readonly string[] = [...ARGENTINA, ...CHILE, ...URUGUAY];
+const BOLIVIA = [
+  'SUS (Bolivia)',
+  'Caja Nacional de Salud (CNS)',
+  'Caja Petrolera de Salud',
+  'Caja de Salud de la Banca Privada',
+  'Caja Bancaria Estatal de Salud',
+  'Caja de Salud CORDES',
+  'Caja de Salud de Caminos',
+  'Seguro Social Universitario (Bolivia)',
+  'COSSMIL (Bolivia)',
+];
+
+const PERU = [
+  'EsSalud',
+  'SIS (Seguro Integral de Salud)',
+  'Saludpol (Perú)',
+  'Rímac Seguros',
+  'Pacífico Salud',
+  'Mapfre Perú',
+  'La Positiva',
+  'Sanitas Perú',
+  'Oncosalud',
+];
+
+const PARAGUAY = ['IPS (Paraguay)', 'Sanidad Militar (Paraguay)', 'Sanidad Policial (Paraguay)', 'Asismed', 'Santa Clara (Paraguay)', 'Migone'];
+
+const BRASIL = [
+  'SUS (Brasil)',
+  'Unimed',
+  'Bradesco Saúde',
+  'SulAmérica Saúde',
+  'Amil',
+  'Hapvida',
+  'NotreDame Intermédica',
+  'Porto Saúde',
+  'Golden Cross',
+  'Prevent Senior',
+  'Cassi',
+  'GEAP Saúde',
+];
+
+export const COMMON_INSURERS: readonly string[] = [...ARGENTINA, ...CHILE, ...URUGUAY, ...BOLIVIA, ...PERU, ...PARAGUAY, ...BRASIL];
