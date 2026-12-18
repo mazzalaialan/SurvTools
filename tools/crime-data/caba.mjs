@@ -47,6 +47,8 @@ const CITY_AREA_KM2 = 203.3;
 const ORIGIN = [-34.6, -58.45];
 const KX = round(111.32 * Math.cos((ORIGIN[0] * Math.PI) / 180), 4);
 const KY = 110.57;
+/** La grilla, tal como va en el paquete (la usa también tools/crime-data/homicides.mjs: los hexágonos del país coinciden con estos). */
+export const GRID = { origin: ORIGIN, sizeKm: SIZE_KM, kx: KX, ky: KY };
 /** Caja de la Ciudad con margen: lo que cae afuera es un error de carga. */
 const BOX = { s: -34.71, n: -34.52, w: -58.54, e: -58.33 };
 
@@ -205,7 +207,7 @@ async function main() {
       url: DATASET,
       license: 'CC BY',
     },
-    grid: { origin: ORIGIN, sizeKm: SIZE_KM, kx: KX, ky: KY },
+    grid: GRID,
     minCount: MIN_COUNT,
     cityAreaKm2: CITY_AREA_KM2,
     totals,

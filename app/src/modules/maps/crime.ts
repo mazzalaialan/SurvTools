@@ -11,9 +11,15 @@ import { loadDataFile } from '@/modules/emergency/dataFile';
  * vive poca gente y pasa muchísima, y la tasa por residente lo exagera.
  */
 
-export const CRIME_FILES = ['crime-AR-CABA.json'];
+export const CRIME_FILES = ['crime-AR-CABA.json', 'crime-AR-HD.json'];
 
-export type CrimeKind = 'violent' | 'street';
+/**
+ * violent y street: solo la Ciudad (BA Data). homicide: todo el país, con la base de homicidios dolosos del SNIC
+ * (tools/crime-data/homicides.mjs, decisión del dueño del 2026-12-18): fuera de la Ciudad no hay robos ni hurtos más finos que el
+ * departamento, y por departamento no se ve nada útil.
+ */
+export type CrimeKind = 'violent' | 'street' | 'homicide';
+export const CRIME_KINDS: CrimeKind[] = ['violent', 'street', 'homicide'];
 
 export interface CrimePack {
   region: string;
@@ -24,12 +30,22 @@ export interface CrimePack {
   source: { name: string; url: string; license: string };
   grid: { origin: [number, number]; sizeKm: number; kx: number; ky: number };
   minCount: number;
-  cityAreaKm2: number;
-  totals: Record<CrimeKind, number>;
+  /** Los grupos que trae, en el orden de las cuentas de `cells` (sin el campo: los de la Ciudad). */
+  kinds?: CrimeKind[];
+  /**
+   * density (la Ciudad): el color compara los hechos por km² con el promedio de `cityAreaKm2`. count (homicidios del país): el color sale
+   * de la cuenta, porque no hay un promedio que sirva para todo el país; solo vienen los hexágonos con `minCount` o más.
+   */
+  mode?: 'density' | 'count';
+  cityAreaKm2?: number;
+  totals?: Partial<Record<CrimeKind, number>>;
+  /** Barrio de la Ciudad, o departamento y provincia en el paquete del país. */
   barrios: string[];
-  /** [q, r, violentos, en la calle, índice del barrio]; 0 = menos de `minCount`. */
-  cells: [number, number, number, number, number][];
+  /** [q, r, una cuenta por grupo de `kinds`, índice del barrio]; 0 = menos de `minCount`. */
+  cells: number[][];
 }
+
+export const packKinds = (pack: CrimePack): CrimeKind[] => pack.kinds ?? ['violent', 'street'];
 
 /** Lo que lleva cada hexágono del mapa (y la ficha al tocarlo). */
 export interface CrimeCellProps {
@@ -37,8 +53,8 @@ export interface CrimeCellProps {
   id: string;
   /** Hechos del grupo en los años del paquete; 0 = menos de `minCount`. */
   n: number;
-  /** El otro grupo, para la ficha. */
-  other: number;
+  /** El otro grupo, para la ficha (null si el paquete trae uno solo). */
+  other: number | null;
   /** Veces el promedio de la Ciudad por km² (0 si hay menos de `minCount`). */
   ratio: number;
   /** Escalón de color: 0 = menos de 5, 1 = menos de la mitad del promedio … 5 = 4 veces o más. */
@@ -107,19 +123,29 @@ export function hexPolygon(grid: CrimePack['grid'], q: number, r: number): [numb
 
 const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
-/** Los hexágonos de un paquete para un grupo, con su escalón de color. */
+/** Escalón por cuenta (modo count): de `min` a 2 × `min` − 1, el 4; 2 × `min` o más, el 5. */
+export function countLevel(n: number, min: number): number {
+  return n >= 2 * min ? 5 : n >= min ? 4 : 0;
+}
+
+/** Los hexágonos de un paquete para un grupo, con su escalón de color (vacío si el paquete no trae ese grupo). */
 export function crimeCells(pack: CrimePack, kind: CrimeKind): FeatureCollection<Polygon, CrimeCellProps> {
-  const area = hexAreaKm2(pack.grid.sizeKm);
-  const cityDensity = pack.totals[kind] / pack.cityAreaKm2;
+  const kinds = packKinds(pack);
+  const i = kinds.indexOf(kind);
   const features: Feature<Polygon, CrimeCellProps>[] = [];
-  for (const [q, r, violent, street, bi] of pack.cells) {
-    const n = kind === 'violent' ? violent : street;
-    const other = kind === 'violent' ? street : violent;
+  if (i < 0) return { type: 'FeatureCollection', features };
+  const area = hexAreaKm2(pack.grid.sizeKm);
+  const cityDensity = pack.mode === 'count' ? 0 : (pack.totals?.[kind] ?? 0) / (pack.cityAreaKm2 ?? 1);
+  for (const cell of pack.cells) {
+    const [q, r] = cell as [number, number];
+    const n = cell[2 + i] ?? 0;
+    const other = kinds.length === 2 ? (cell[2 + 1 - i] ?? 0) : null;
     const ratio = n && cityDensity ? Math.round((n / area / cityDensity) * 10) / 10 : 0;
+    const level = pack.mode === 'count' ? countLevel(n, pack.minCount) : crimeLevel(n, ratio);
     features.push({
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: [hexPolygon(pack.grid, q, r)] },
-      properties: { id: `${pack.region}:${q},${r}`, n, other, ratio, level: crimeLevel(n, ratio), barrio: pack.barrios[bi] ?? null, pack: pack.region },
+      properties: { id: `${pack.region}:${q},${r}`, n, other, ratio, level, barrio: pack.barrios[cell[2 + kinds.length]!] ?? null, pack: pack.region },
     });
   }
   return { type: 'FeatureCollection', features };
@@ -128,7 +154,7 @@ export function crimeCells(pack: CrimePack, kind: CrimeKind): FeatureCollection<
 let pending: Promise<CrimePack[]> | null = null;
 
 /**
- * Los paquetes de delitos (hoy solo CABA, 16 KB): guardados si ya se bajaron con los datos de Argentina; si no, se leen de la app y
+ * Los paquetes de delitos (la Ciudad, 16 KB, y los homicidios del país, 8 KB): guardados si ya se bajaron con los datos de Argentina; si no, se leen de la app y
  * quedan guardados. Vacío si no se pudo (sin conexión y sin bajar).
  */
 export function loadCrime(): Promise<CrimePack[]> {

@@ -984,6 +984,11 @@ test('mapas offline: delitos por zona en CABA (hexágonos, dos grupos y ficha co
   await page.getByTestId('crime-kind-street').click();
   await expect(page.getByTestId('crime-kind-street')).toHaveAttribute('aria-pressed', 'true');
   await expect(card).toContainText('Delitos en la calle en 2023-2025');
+  // Homicidios de todo el país (SNIC, tools/crime-data/homicides.mjs): otra fuente y otra leyenda.
+  await page.getByTestId('crime-kind-homicide').click();
+  await expect(legend).toContainText('Homicidios dolosos en todo el país');
+  await expect(legend).toContainText('Sistema de Alerta Temprana');
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-crime', /^[1-9]\d*$/, { timeout: 15_000 });
   // Exclusiva con las otras capas de áreas: prender la geología la apaga, y con ella la ficha.
   await page.getByRole('button', { name: 'Geología', exact: true }).click();
   await expect(layer).toHaveAttribute('aria-pressed', 'false');

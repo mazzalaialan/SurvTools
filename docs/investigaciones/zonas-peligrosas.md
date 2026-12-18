@@ -185,6 +185,12 @@ Se bajan por país a pedido (como los demás paquetes), no se incluyen en la ins
 - **Ajuste del dueño (2026-12-07):** no le interesa ver toda la Ciudad sino dónde no meterse: el mapa pinta **solo los hexágonos con 2 veces el promedio por km² o más** (unos 100 de 850 por grupo; `CRIME_MIN_LEVEL` en `crime.ts`) y el resto queda sin pintar.
 - **Provincia de Buenos Aires:** el SNIC llega solo hasta el partido (Tres de Febrero, Morón); no hay datos abiertos con coordenadas, así que Fuerte Apache (Ciudadela) o Carlos Gardel (El Palomar) no se verían. Haría falta un pedido por acceso a la información al Ministerio de Seguridad bonaerense (etapa 7).
 
+## Resto de Argentina (2026-12-18)
+
+- **SNIC por departamento, descartado:** con la tasa del departamento contra la de su provincia (criterio elegido por el dueño) se pintaban 9 departamentos en todo el país, casi todos turísticos o rurales (Pinamar, Villa Gesell, Ischilín); La Matanza (0,6 veces en violentos), Rosario (0,8) o Lomas de Zamora (1,1) salían en el promedio. Un partido de cientos de miles de habitantes aplana todo.
+- **Sin datos más finos de robos y hurtos:** Santa Fe (Observatorio de Seguridad Pública) y Córdoba publican solo PDF; los portales de Rosario, Córdoba, Mendoza, Tucumán y la Provincia no tienen delitos (o no respondieron: no está 100 % descartado). Pedidos redactados: `pedidos-delitos.md`.
+- **Hecho: homicidios de todo el país** con la base SAT de homicidios dolosos del SNIC (radio censal, CC BY 4.0), en la grilla de hexágonos de CABA, sumando 2017-2025 (con tres años casi nada llega a 5 fuera de Rosario): 390 hexágonos (Rosario 122, Santa Fe capital 46, La Matanza 35). Opción «Homicidios» de la capa Delitos; `tools/crime-data/homicides.mjs`, fuente en `docs/FUENTES-DE-DATOS.md`.
+
 ## Barrios populares (villas y asentamientos): fuentes, consultadas el 2026-12-07
 
 Pedido del dueño: ver las villas marcadas para no meterse. Propuesta: una capa aparte, con el **nombre y la clasificación oficiales**, sin rotularlas como «peligrosas» (lo que es peligroso lo dice la capa de delitos).

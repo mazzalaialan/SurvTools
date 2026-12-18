@@ -83,3 +83,30 @@ describe('delitos por hexágono (CABA)', () => {
     expect(s.other).toBe(v.n);
   });
 });
+
+describe('homicidios del país (SNIC, modo count)', () => {
+  const hd = JSON.parse(readFileSync(new URL('../../../public/data/crime-AR-HD.json', import.meta.url), 'utf8')) as CrimePack;
+
+  it('usa la misma grilla que la Ciudad y trae solo hexágonos con minCount o más', () => {
+    expect(hd.grid).toEqual(pack.grid);
+    expect(hd.kinds).toEqual(['homicide']);
+    expect(hd.cells.every((c) => c[2]! >= hd.minCount)).toBe(true);
+  });
+
+  it('todos se pintan, con el escalón por cuenta, y sin otro grupo en la ficha', () => {
+    const f = crimeCells(hd, 'homicide').features;
+    expect(f).toHaveLength(hd.cells.length);
+    for (const { properties: p } of f) {
+      expect(p.level).toBe(p.n >= 2 * hd.minCount ? 5 : 4);
+      expect(p.other).toBeNull();
+      expect(p.barrio).toMatch(/\(.+\)$/);
+    }
+    expect(f.some((x) => x.properties.barrio === 'Rosario (Santa Fe)')).toBe(true);
+  });
+
+  it('cada paquete aporta solo sus grupos', () => {
+    expect(crimeCells(hd, 'violent').features).toHaveLength(0);
+    expect(crimeCells(pack, 'homicide').features).toHaveLength(0);
+    expect(crimeLayer([pack, hd], 'homicide')!.features).toHaveLength(hd.cells.length);
+  });
+});

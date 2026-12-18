@@ -631,6 +631,13 @@ Normas, temporadas y teléfonos de `countries` en `app/src/modules/fire/fire-AR.
 - **Renovar:** una vez por año, cuando BA Data publique el año nuevo: `node tools/crime-data/caba.mjs <año>` y después `npm run data-sizes` en `app/`.
 - **Siempre informativo:** son hechos registrados (denuncias y otros registros), no todos los delitos. Investigación y demás países: `docs/investigaciones/zonas-peligrosas.md`.
 
+## Homicidios en todo el país: SNIC (Sistema de Alerta Temprana), en uso desde el 2026-12-18
+
+- **Fuente:** «Homicidios dolosos – Sistema de Alerta Temprana» del Ministerio de Seguridad (SNIC), `https://datos.gob.ar/dataset/seguridad-homicidios-dolosos-sistema-de-alerta-temprana-estadisticas-criminales-en-la-republica-argentina`, archivo `https://cloud-snic.minseg.gob.ar/Bases/SAT/HD/SAT-HD-BU.csv` (18,8 MB, modificado el 2026-10-16, bajado el 2026-12-18). **CC BY 4.0.** 2017 a 2025, 18.432 hechos (2.624 sin lugar).
+- **Qué se guarda:** solo cuántos hechos cayeron en cada hexágono de ~500 m (la grilla de CABA) en todos los años, y el departamento con más hechos. La base trae fecha, hora y datos de víctimas e imputados: nada de eso sale de `tools/crime-data/homicides.mjs`. La ubicación ya es el centro del radio censal, no el lugar del hecho. Solo van los hexágonos con 5 o más (`crime-AR-HD.json`, 390 hexágonos, 8 KB, con los datos de Argentina).
+- **Por qué esta y no el SNIC por departamento:** con la tasa por departamento contra la de su provincia se pintaban 9 departamentos (Pinamar, Villa Gesell, rurales de Córdoba) y La Matanza o Rosario salían en el promedio (prueba del 2026-12-18). Robos y hurtos con más detalle fuera de la Ciudad no hay abiertos: pedidos en `docs/investigaciones/pedidos-delitos.md`.
+- **Renovar:** una vez por año: borrar `~/vikarg-crime-work/sat/SAT-HD-BU.csv`, `node tools/crime-data/homicides.mjs` y `npm run data-sizes` en `app/`.
+
 ## Barrios populares: RENABAP, BA Data y OpenStreetMap, en uso desde el 2026-12-07
 
 - **RENABAP** (Registro Nacional de Barrios Populares, Secretaría de Integración Socio Urbana), `https://datos.gob.ar/dataset/habitat-registro-nacional-barrios-populares`, GeoJSON con corte del 2023-12-05. **Licencia: Creative Commons Attribution.** Villas y asentamientos de todo el país menos la Ciudad.

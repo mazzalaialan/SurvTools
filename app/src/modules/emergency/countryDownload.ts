@@ -58,7 +58,7 @@ export function countryFiles(country: Country): string[] {
   // Senderos (OpenStreetMap, ODbL; ver modules/maps/trails.ts): por la cordillera, Argentina y Chile bajan los dos.
   // y cerros, volcanes, pasos, glaciares y lagos del buscador del mapa (OSM; ver modules/maps/geoFeatures.ts), igual.
   files.push(...areaPackFiles(country));
-  // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): hoy solo la Ciudad de Buenos Aires.
+  // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): la Ciudad de Buenos Aires y los homicidios del país.
   if (country === 'AR') files.push(...CRIME_FILES.filter((f) => fileBytes(f) > 0));
   // Barrios populares del país (ver modules/maps/popular.ts): cada uno con su paquete.
   if (fileBytes(popularFile(country)) > 0) files.push(popularFile(country));

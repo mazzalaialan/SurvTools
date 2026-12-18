@@ -111,7 +111,7 @@ export interface Settings {
   /** Capas de los mapas offline de Orientación. */
   mapLayers: MapLayers;
   /** Qué muestra la capa de delitos: los violentos (homicidios, lesiones, robos con arma) o los de la calle (robos sin arma y hurtos). */
-  mapCrimeKind: 'violent' | 'street';
+  mapCrimeKind: 'violent' | 'street' | 'homicide';
   /** Línea de nieve puesta a mano para la capa de avalanchas (m); `null` = la estima la app con la isoterma de 0 °C. */
   snowlineManual: number | null;
   /** Altura de la nieve a usar cuando no hay isoterma para la zona (sin conexión y sin pronóstico guardado cerca). */

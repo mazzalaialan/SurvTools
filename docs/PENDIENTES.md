@@ -48,7 +48,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 9. **Datos sueltos:** caza de Formosa (Disp. 28/2012) sin norma nueva ni confirmación (falta el pedido al organismo, `fauna/faltantes-2026-11-29/pedidos.md` §4).
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** hechos el 2026-12-18 las guardias de BR, CL y PE para «¿ciudad o zona agreste?» (`667086cc`) y las obras sociales de BO, PE, PY y BR (`6c88a91f`); las serpientes ya estaban (`969628cf`). Queda la radio pública de Bolivia: sin sitio oficial que funcione, solo agregadores (`cobertura-por-pais.md`).
-18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
+18. **Zonas peligrosas:** CABA y, desde el 2026-12-18, homicidios de todo el país (SNIC, hexágonos). Faltan Uruguay, Rio de Janeiro y Chile; robos y hurtos fuera de CABA esperan los pedidos (borradores en `docs/investigaciones/pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
 
 ## Cómo mantener este archivo
 
