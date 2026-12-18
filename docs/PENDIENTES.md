@@ -47,7 +47,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
 9. **Datos sueltos:** caza de Formosa (Disp. 28/2012) sin norma nueva ni confirmación (falta el pedido al organismo, `fauna/faltantes-2026-11-29/pedidos.md` §4).
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
-15. **Otros países:** las serpientes peligrosas y las palabras con que se distingue ciudad de campo siguen pensadas para Argentina; faltan obras sociales de BO, PE, PY y BR y la radio pública de Bolivia (`cobertura-por-pais.md`).
+15. **Otros países:** hechos el 2026-12-18 las guardias de BR, CL y PE para «¿ciudad o zona agreste?» (`667086cc`) y las obras sociales de BO, PE, PY y BR (`6c88a91f`); las serpientes ya estaban (`969628cf`). Queda la radio pública de Bolivia: sin sitio oficial que funcione, solo agregadores (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA está; faltan el resto de Argentina por departamento, Uruguay, Rio de Janeiro y Chile (`zonas-peligrosas.md`).
 
 ## Cómo mantener este archivo

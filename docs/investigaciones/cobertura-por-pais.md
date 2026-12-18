@@ -71,7 +71,7 @@ Complementa `docs/PAISES-E-IDIOMAS.md`. Esa guía dice qué tocar para sumar un 
 | Altura de calle de la dirección | Solo AR (Georef, `/api/address/ar`). Los demás, solo OSM. |
 | Frecuencias de montaña (`RadioPage.tsx:76-88,272`) | Solo AR y CL. BO y PE andinos: a verificar. |
 | Repetidoras oficiales | Solo CL (SUBTEL). AR (ENACOM) y los demás: a verificar. La importación (`repeaters.ts:180,192`) reconoce Chile y Uruguay y da todo lo demás por AR. |
-| Radio pública por internet | Falta BO (Patria Nueva). PE: decidido que no (derechos reservados). |
+| Radio pública por internet | BO (Patria Nueva): sin fuente oficial (revisado el 2026-12-18: patrianueva.bo, radioillimani.bo y comunicacion.gob.bo no responden, redpatrianueva.bo redirige a un casino, Bolivia TV no tiene radio; solo agregadores, que no se usan). PE: decidido que no (derechos reservados). |
 | Textos de radio | `radio.mountainNote`, `radio.securityNote` («en Argentina», Gendarmería) y `radio.distress.marine.desc` («la escucha Prefectura Naval»). |
 | Parques sin teléfono | BR (CNUC) no tiene ningún teléfono ni radio. BO, PY y UY solo tienen el de la sede central. |
 
