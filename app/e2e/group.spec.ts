@@ -184,9 +184,11 @@ test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia
     await new Promise((ok) => (tx.oncomplete = ok));
     db.close();
   });
-  await page.goto('/#/orientation/maps');
+  // Desde el grupo, «Ver 1 compañero en el mapa» abre el mapa ya encuadrado en él.
+  await page.goto('/#/');
+  await page.goto('/#/first-aid/group');
+  await page.getByTestId('group-mates-map').click();
   await expect(page.getByTestId('map-mates')).toContainText('1 compañero del grupo en el mapa');
-  await page.getByTestId('map-mates-center').click();
   await expect(page.getByTestId('map-center')).toHaveText(/^Centro: 41°08′\d+(\.\d+)?″ S 71°18′\d+(\.\d+)?″ O · zoom 16$/, { timeout: 15_000 });
   // El compañero queda en el centro del mapa: tocarlo abre su ficha.
   const canvas = page.getByTestId('offline-map').locator('canvas');

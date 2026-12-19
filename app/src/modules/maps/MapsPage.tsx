@@ -168,6 +168,13 @@ export function MapsPage() {
     const lons = pts.map((p) => p.lon);
     setFlyTo({ ...boxView([Math.min(...lats), Math.min(...lons), Math.max(...lats), Math.max(...lons)]), key: Date.now() });
   };
+  // ?companeros=1 («Ver compañeros en el mapa» del grupo): cuando llegan las posiciones, se encuadra a todos una vez y se saca el parámetro.
+  useEffect(() => {
+    if (params.get('companeros') !== '1' || !mates.length) return;
+    centerMates();
+    setParams((p) => (p.delete('companeros'), p), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mates.length, params]);
   const mateCard = (testId: string) => mate && <MateCard mate={mate} now={matesNow} here={fix} onClose={() => setPickedMate(null)} onCenter={centerMates} testId={testId} />;
   // Lo elegido en el buscador (pendiente 20): marca en el mapa hasta que se busca otra cosa o se cierra.
   const [found, setFound] = useState<{ lat: number; lon: number; name: string } | null>(null);

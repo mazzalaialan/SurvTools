@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSettings } from '@/core/settings/settings';
 import { useTranslation } from 'react-i18next';
-import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff, Activity, Plane } from 'lucide-react';
+import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff, Activity, Plane, Map as MapIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
 import { QrCode } from '@/ui/QrCode';
@@ -11,6 +11,7 @@ import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
 import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setArrivals, setDetectImpact, setGroupPaused, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
+import { useMates } from './mates';
 import { groupLink } from './nearby';
 import { createGroup, hex, joinGroup, loadGroup, memberLabels, needsAck, type GroupRow, type MemberRow, type MessageRow } from './session';
 import { isUrgent, MsgType, QuickCode, type Body } from './wire';
@@ -166,6 +167,8 @@ function ActiveGroup({ view }: { view: View }) {
   const urgent = visible.filter((m) => !m.mine && isUrgent(m.body));
 
   const labels = memberLabels(members.values());
+  // Compañeros con posición: el botón «Ver en el mapa» abre el mapa encuadrándolos (MapsPage, ?companeros=1).
+  const { mates } = useMates();
   const author = (m: MessageRow) => (m.origin === mine ? t('group.me') : (labels.get(m.origin) ?? t('group.someone')));
   const time = (s: number) => new Date(s * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   const bodyText = (b: Body) => messageText(t, b);
@@ -225,6 +228,11 @@ function ActiveGroup({ view }: { view: View }) {
           <p className="hint" style={{ margin: 0 }}>
             {t('group.members', { names: [...labels.values()].join(', ') })}
           </p>
+        )}
+        {mates.length > 0 && (
+          <Link className="btn btn-block" to="/orientation/maps?companeros=1" data-testid="group-mates-map">
+            <MapIcon size={18} aria-hidden /> {t('group.mapMates', { count: mates.length })}
+          </Link>
         )}
         <div className="row">
           <button type="button" className={paused ? 'btn btn-primary' : 'btn'} style={{ flex: 1 }} onClick={() => void setGroupPaused(!paused)} data-testid="group-pause">
