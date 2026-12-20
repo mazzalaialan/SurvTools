@@ -2,16 +2,15 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-18, 0.181.0)
+## RELEVO (2026-12-19, 0.182.0)
 
-- **Última publicada: 0.181.0** (2026-12-18): APK en la release; servidor desplegado y sano. Instalada a mano (0.180.0+) en el Motorola y el Redmi. Avisos de actualización de la 0.168.0 en adelante sin mandar (faltan los textos es/en).
+- **Última publicada: 0.182.0** (2026-12-19): APK en la release, servidor desplegado y sano; instalada en el Motorola (adb vuelto a vincular). Trae «en subte» y «en tren» en el grupo, avisos que se ocultan (SMN en Clima y mapa, Granja, Fauna, Pesca, etc.), delitos de Montevideo, estaciones de tren y subte en Cercanos. `rails-*.json` y `trails-*.json` dan 404 en el servidor hasta la próxima regeneración de mapas (la app usa su copia). Avisos de actualización de la 0.168.0 en adelante sin mandar.
 - **Radio AM/FM (0.180.0 y 0.181.0):** reproductor nativo (segundo plano, emisoras http, La 100 andando), frecuencia del dial de los registros oficiales (BR, PE, CL, UY, PY) y lista propia (AR, BO), filtro «Con dial». El servidor regenera los catálogos el 3 y el 17 de cada mes (`update-data.sh`, primera vuelta el **2027-01-03**: mirar `deploy/data-packs/update.log`). Pedidos a ENACOM (TAD) y ATT en borrador, sin enviar: `docs/investigaciones/pedidos-emisoras.md`.
 - **Barra «Actualizando datos…»:** al abrir una pantalla con una copia más nueva de sus datos, se espera hasta 8 s (`loadDataFile`). Probada en el Motorola.
 - **Viajes y celular a celular (punto 13):** publicados en la 0.178.0 y 0.179.0, sin probar en los teléfonos (`celular-a-celular.md` §9 a §14).
 - **Pesca, Tucumán:** ríos vedados desde el 16/12 (Res. 573/2026, cargada); Escaba con alerta sanitaria por algas (no está en la app).
 - **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027).
 - **Servidor:** `gdacs`, `glofas`, `openmeteo-air` y `cyano-montevideo` fallan una vez en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
-- **Sin publicar:** delitos de Montevideo (punto 18), el «{{min}}» de la leyenda de homicidios, «Ver compañeros en el mapa» en el grupo estaciones de tren y bocas de subte en Cercanos → Transporte (punto 31, etapa 1) «en subte» y «en tren» en el grupo (etapa 2) y avisos de clima, Granja, Fauna, Pesca y otros que se pueden ocultar.
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. Antes, sacar los archivos sin seguimiento de `app/test-results/` y `app/e2e-results/`.
 
