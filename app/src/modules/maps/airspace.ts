@@ -51,6 +51,8 @@ export interface AipZone {
   ring?: [number, number][];
   /** El borde sigue una costa, avenida, arco u otra zona que acá se une en línea recta. */
   approx?: 1;
+  /** Contorno armado con OSM (la AIP la describe por calles, como la SAR 64 Córdoba): tools/airspace-data/outlines.mjs. */
+  osm?: 1;
   /** Observaciones de la AIP, en castellano (horario, quién autoriza). */
   remarks: string;
 }
@@ -65,6 +67,8 @@ export interface AirspacePack {
   heliSource?: { name: string; url: string; license: string; date: string };
   aerodromes: Aerodrome[];
   enr51?: { name: string; url: string; license: string; date: string };
+  /** Crédito de OpenStreetMap si alguna zona usa un contorno de OSM. */
+  osmSource?: { name: string; url: string; license: string; date: string };
   zones?: AipZone[];
 }
 
@@ -123,6 +127,7 @@ export interface DroneZoneProps {
   limits?: string;
   remarks?: string;
   approx?: boolean;
+  osm?: boolean;
   /** Instalación de OSM: su tipo (para la ficha). */
   milType?: string;
 }
@@ -170,7 +175,7 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
     features.push({
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: [ring] },
-      properties: { z: 'aip', level: 'red', name: z.n, code: z.id, aip: z.t, limits: [z.lower, z.upper].filter(Boolean).join(' – '), remarks: z.remarks, approx: !!z.approx },
+      properties: { z: 'aip', level: 'red', name: z.n, code: z.id, aip: z.t, limits: [z.lower, z.upper].filter(Boolean).join(' – '), remarks: z.remarks, approx: !!z.approx, osm: !!z.osm },
     });
   }
   return { type: 'FeatureCollection', features };
@@ -244,7 +249,7 @@ export function loadAirspace(): Promise<AirspacePack[]> {
 /** Crédito de la ANAC (y de Transporte, que dice cuáles son helipuertos). */
 export function airspaceCredit(packs: AirspacePack[]): string {
   return packs
-    .flatMap((p) => [p.source, p.heliSource, p.enr51].filter((s): s is NonNullable<typeof s> => !!s))
+    .flatMap((p) => [p.source, p.heliSource, p.enr51, p.osmSource].filter((s): s is NonNullable<typeof s> => !!s))
     .map((s) => `${s.name} (${s.license}, ${s.date}), ${s.url}`)
     .join('; ');
 }

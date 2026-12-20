@@ -35,3 +35,19 @@ test('enr 5.1: altura inferior y recorte del inglés', () => {
   assert.equal(spanishOnly('Prohibido el vuelo de aeronaves no tripuladas. Olivos Presidential Residence. H24. Restricted flight zone for all types of aircraft.'), 'Prohibido el vuelo de aeronaves no tripuladas.');
   assert.equal(spanishOnly('Prohibido el sobrevuelo. Permanente. Instalaciones militares.'), 'Prohibido el sobrevuelo. Permanente. Instalaciones militares.');
 });
+
+test('zona descrita por calles: sin coordenadas en la AIP, toma el contorno de OSM y queda aproximada', () => {
+  const text = `  SAR 64 CIUDAD DE CÓRDOBA                                                                 Zona densamente poblada. H24.
+  Limitada por el circuito de AV. Circunvalación Agustín Tosco.                            Prohibido el vuelo de aeronaves monomotores.
+                                                                         2500 FT
+                                                                          GND
+`;
+  const ring = [[-64.2, -31.4], [-64.1, -31.4], [-64.1, -31.3], [-64.2, -31.4]];
+  assert.equal(packZones(text).length, 0);
+  const [z] = packZones(text, { 'SAR 64': ring });
+  assert.equal(z.id, 'SAR 64');
+  assert.deepEqual(z.ring, ring);
+  assert.equal(z.approx, 1);
+  assert.equal(z.osm, 1);
+  assert.equal(z.lower, 'GND');
+});

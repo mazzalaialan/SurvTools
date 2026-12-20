@@ -39,7 +39,9 @@ const get = async (url) => {
 const list = JSON.parse(listFile ? await readFile(listFile, 'utf8') : await get(MADHEL));
 const heliIds = heliIdsFromCsv(csvFile ? await readFile(csvFile, 'utf8') : await get(CSV));
 const enrText = enrFile ? await readFile(enrFile, 'utf8') : await enrFromPdf();
-const zones = packZones(enrText);
+// Contornos de OSM para las zonas descritas por calles (outlines.mjs).
+const outlines = JSON.parse(await readFile(fileURLToPath(new URL('./outlines-AR.json', import.meta.url)), 'utf8'));
+const zones = packZones(enrText, outlines.zones);
 const amdt = amendment(enrText);
 if (zones.length < 60 || !amdt) throw new Error(`ENR 5.1: ${zones.length} zonas, enmienda ${amdt?.amdt}: ¿cambió el formato?`);
 const rows = list.results ?? list;
@@ -55,6 +57,7 @@ const pack = {
   aerodromes,
   enr51: { name: `ANAC, AIP Argentina, ENR 5.1, AMDT AIRAC ${amdt.amdt}`, url: ENR51, license: 'sin licencia declarada, con crédito', date: amdt.date.toLowerCase() },
   zones,
+  ...(zones.some((z) => z.osm) ? { osmSource: outlines.source } : {}),
 };
 await writeFile(OUT, JSON.stringify(pack) + '\n');
 console.log(`airspace-AR.json: ${aerodromes.length} (controlados ${count((a) => a.c)}, helipuertos ${count((a) => a.t === 'hp')}); ENR 5.1 ${amdt.amdt}: ${zones.length} zonas (${zones.filter((z) => z.lowerFt !== null && z.lowerFt <= 400).length} desde el suelo)`);

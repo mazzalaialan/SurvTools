@@ -1113,7 +1113,13 @@ test('mapas offline: zonas restringidas para drones (aeródromo controlado) con 
   await expect(page.getByTestId('restricted-legend')).toContainText('45 m');
 });
 
-test('mapas offline: zonas restringidas para drones, zona prohibida de la AIP (SAP 3) con sus límites y observaciones', async ({ page, context }) => {
+// SAP 03 (planta de enriquecimiento de uranio de Pilcaniyeu, coordenadas de la ENR 5.1) y SAR 64 Córdoba (descrita por la
+// Circunvalación: contorno de OSM, outlines.mjs). AMDT AIRAC 1/2026.
+for (const z of [
+  { id: 'SAP 3', lat: -41.183, lon: -70.85, kind: 'zona prohibida de la AIP', limits: 'GND – 3000 FT', text: 'Planta de enriquecimiento de Uranio' },
+  { id: 'SAR 64', lat: -31.37, lon: -64.15, kind: 'zona restringida de la AIP', limits: 'GND – 2500 FT', text: 'OpenStreetMap' },
+]) {
+test(`mapas offline: zonas restringidas para drones, zona de la AIP (${z.id}) con sus límites y observaciones`, async ({ page, context }) => {
   test.setTimeout(120_000);
   await mockMaps(page);
   await page.goto('/');
@@ -1123,8 +1129,7 @@ test('mapas offline: zonas restringidas para drones, zona prohibida de la AIP (S
   await page.getByLabel('Ya la anoté en un lugar seguro').check();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
-  // El GPS en el medio de la SAP 03 (planta de enriquecimiento de uranio de Pilcaniyeu): ENR 5.1, AMDT AIRAC 1/2026.
-  await context.setGeolocation({ latitude: -41.183, longitude: -70.85 });
+  await context.setGeolocation({ latitude: z.lat, longitude: z.lon });
   await page.goto('/#/orientation/maps');
   await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
   await page.getByRole('button', { name: 'Zonas restringidas', exact: true }).click();
@@ -1134,11 +1139,12 @@ test('mapas offline: zonas restringidas para drones, zona prohibida de la AIP (S
   const box = (await canvas.boundingBox())!;
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   const card = page.getByTestId('map-restricted');
-  await expect(card).toContainText('SAP 3', { timeout: 10_000 });
-  await expect(card).toContainText('zona prohibida de la AIP');
-  await expect(card).toContainText('GND – 3000 FT');
-  await expect(card).toContainText('Planta de enriquecimiento de Uranio');
+  await expect(card).toContainText(z.id, { timeout: 10_000 });
+  await expect(card).toContainText(z.kind);
+  await expect(card).toContainText(z.limits);
+  await expect(card).toContainText(z.text);
 });
+}
 
 test('mapas offline: zonas restringidas, subcapa Militares (Campo de Mayo) con la regla de 1 NM y OpenStreetMap', async ({ page, context }) => {
   test.setTimeout(120_000);

@@ -30,7 +30,7 @@ export function RestrictedCard({ zone, packs, military = [], onClose, testId = '
       {zone.milType && <p style={{ margin: 0 }}>{t(`restricted.milType.${zone.milType}`, { defaultValue: zone.milType })}</p>}
       {zone.limits && <p style={{ margin: 0 }}>{t('restricted.limits', { limits: zone.limits })}</p>}
       {zone.remarks && <p className="hint" style={{ margin: 0 }}>{t('restricted.remarks', { text: zone.remarks })}</p>}
-      {zone.approx && <p className="hint" style={{ margin: 0 }}>{t('restricted.approx')}</p>}
+      {zone.approx && <p className="hint" style={{ margin: 0 }}>{t(zone.osm ? 'restricted.approxOsm' : 'restricted.approx')}</p>}
       {zone.rule && (
         <p className="hint" style={{ margin: 0 }}>
           {zone.url ? (

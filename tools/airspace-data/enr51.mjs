@@ -157,10 +157,11 @@ export function geometry(lateral) {
 }
 
 /** Zonas del paquete: las que tienen con qué dibujarse, con su altura inferior en pies (null: no se pudo leer). */
-export function packZones(text) {
+export function packZones(text, outlines = {}) {
   const r5 = (n) => Math.round(n * 1e5) / 1e5;
   return parseZones(text).flatMap((z) => {
-    const g = geometry(z.lateral);
+    // Las que la AIP describe por calles (SAR 64) toman el contorno de OSM de outlines.mjs: aproximado.
+    const g = geometry(z.lateral) ?? (outlines[z.id] ? { ring: outlines[z.id], approx: true, osm: true } : null);
     if (!g) return [];
     // Superior e inferior; con un solo valor, es el inferior (el superior quedó en la zona de arriba en el PDF).
     const [upper, lower] = z.vertical.length >= 2 ? z.vertical : [null, z.vertical[0] ?? null];
@@ -173,6 +174,7 @@ export function packZones(text) {
       lowerFt: lower ? lowerFt(lower) : null,
       ...(g.circle ? { circle: [r5(g.circle[0]), r5(g.circle[1]), Math.round(g.circle[2])] } : { ring: g.ring.map(([x, y]) => [r5(x), r5(y)]) }),
       ...(g.approx ? { approx: 1 } : {}),
+      ...(g.osm ? { osm: 1 } : {}),
       remarks: z.remarks,
     }];
   });

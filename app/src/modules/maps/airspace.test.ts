@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceNearby, antennaNear, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
+import { airspaceCredit, airspaceNearby, antennaNear, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -28,6 +28,13 @@ describe('zonas restringidas: drones', () => {
     const zones = droneZones([pack], parks).features.map((f) => f.properties);
     expect(zones.map((z) => `${z.z}:${z.level}:${z.name}`)).toEqual(['park:red:Parque Nacional Lanín', 'ad:yellow:Rosario', 'hp2:yellow:Tigre / Nordelta', 'hp1:red:Tigre / Nordelta']);
     expect(zones[0]!.url).toMatch(/^https:\/\/argentina\.gob\.ar\//);
+  });
+
+  it('paquete real: la SAR 64 Córdoba (descrita por la Circunvalación) entra con el contorno de OSM, desde el suelo y con crédito', () => {
+    const real = JSON.parse(readFileSync('public/data/airspace-AR.json', 'utf8')) as AirspacePack;
+    const sar = droneZones([real], null).features.find((f) => f.properties.code === 'SAR 64');
+    expect(sar?.properties).toMatchObject({ level: 'red', osm: true, approx: true, limits: 'GND – 2500 FT' });
+    expect(airspaceCredit([real])).toContain('OpenStreetMap');
   });
 
   it('antenas: 3 km en los aeródromos civiles (también privados) y 250 m en los helipuertos; los militares no', () => {
