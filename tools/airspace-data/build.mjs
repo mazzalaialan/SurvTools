@@ -57,7 +57,9 @@ const pack = {
   aerodromes,
   enr51: { name: `ANAC, AIP Argentina, ENR 5.1, AMDT AIRAC ${amdt.amdt}`, url: ENR51, license: 'sin licencia declarada, con crédito', date: amdt.date.toLowerCase() },
   zones,
-  ...(zones.some((z) => z.osm) ? { osmSource: outlines.source } : {}),
+  // Áreas protegidas provinciales con regla de drones (Río Negro, Aconcagua), de OSM.
+  areas: outlines.areas ?? [],
+  ...(zones.some((z) => z.osm) || outlines.areas?.length ? { osmSource: outlines.source } : {}),
 };
 await writeFile(OUT, JSON.stringify(pack) + '\n');
 console.log(`airspace-AR.json: ${aerodromes.length} (controlados ${count((a) => a.c)}, helipuertos ${count((a) => a.t === 'hp')}); ENR 5.1 ${amdt.amdt}: ${zones.length} zonas (${zones.filter((z) => z.lowerFt !== null && z.lowerFt <= 400).length} desde el suelo)`);

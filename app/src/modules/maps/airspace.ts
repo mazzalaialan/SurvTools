@@ -67,6 +67,8 @@ export interface AirspacePack {
   heliSource?: { name: string; url: string; license: string; date: string };
   aerodromes: Aerodrome[];
   enr51?: { name: string; url: string; license: string; date: string };
+  /** Áreas protegidas provinciales con regla propia de drones (tools/airspace-data/outlines.mjs, de OSM). */
+  areas?: { n: string; rule: keyof typeof PROVINCIAL_DRONE_RULES; area: [number, number][][][] }[];
   /** Crédito de OpenStreetMap si alguna zona usa un contorno de OSM. */
   osmSource?: { name: string; url: string; license: string; date: string };
   zones?: AipZone[];
@@ -107,6 +109,17 @@ export interface MilitaryPack {
 export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json' };
 
 /** Norma de Parques Nacionales (Argentina) sobre drones. */
+/**
+ * Reglas provinciales de drones (investigación del 2026-12-20, ~/vikarg-airspace-work/apn-drones.md):
+ * - rn: Río Negro prohíbe el uso recreativo y deportivo en todas sus Áreas Naturales Protegidas; lo científico o de difusión, con
+ *   autorización (reglamento actualizado el 02/07/2026, sin número en la nota). Rojo.
+ * - aconcagua: volar sin autorización es infracción del reglamento del parque. Amarillo.
+ */
+export const PROVINCIAL_DRONE_RULES = {
+  rn: { level: 'red', z: 'provBan', name: 'Gobierno de Río Negro, Secretaría de Ambiente y Cambio Climático: drones en Áreas Naturales Protegidas (24/02/2026; reglamento actualizado el 02/07/2026)', url: 'https://rionegro.gov.ar/articulo/57995/rio-negro-refuerza-el-control-del-uso-de-drones-en-areas-naturales-protegidas' },
+  aconcagua: { level: 'yellow', z: 'provAuth', name: 'Parque Provincial Aconcagua, reglamento de uso (Res. DRNR 462/18) y de temporada', url: 'https://www.mendoza.gov.ar/wp-content/uploads/sites/71/2022/11/Reglamento-–-Parque-Provincial-Aconcagua-2022-23.pdf' },
+} as const;
+
 export const APN_DRONE_RULE = {
   name: 'Res. APN D N° 9/2021 (Reglamento para el uso de VANT/drones en áreas protegidas de la APN), 20/01/2021',
   url: 'https://argentina.gob.ar/sites/default/files/anexo_res._d_ndeg_9-2021_reglamento_vant_drone_if-2020-90042230-apn-dncapnac.pdf',
@@ -114,7 +127,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison';
+  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -156,6 +169,10 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
   for (const park of parks?.parks ?? []) {
     if (!park.area.length) continue;
     features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: park.area }, properties: { z: 'park', level: 'red', name: park.name, rule: APN_DRONE_RULE.name, url: APN_DRONE_RULE.url } });
+  }
+  for (const a of packs.flatMap((p) => p.areas ?? [])) {
+    const r = PROVINCIAL_DRONE_RULES[a.rule];
+    if (r) features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: a.area }, properties: { z: r.z, level: r.level, name: a.n, rule: r.name, url: r.url } });
   }
   for (const a of packs.flatMap((p) => p.aerodromes)) {
     const code = a.icao ?? a.id;

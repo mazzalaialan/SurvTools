@@ -37,6 +37,16 @@ describe('zonas restringidas: drones', () => {
     expect(airspaceCredit([real])).toContain('OpenStreetMap');
   });
 
+  it('paquete real: áreas provinciales de Río Negro en rojo y el Aconcagua en amarillo, con su regla', () => {
+    const real = JSON.parse(readFileSync('public/data/airspace-AR.json', 'utf8')) as AirspacePack;
+    const zones = droneZones([real], null).features.map((f) => f.properties);
+    const rn = zones.filter((z) => z.z === 'provBan');
+    expect(rn.length).toBeGreaterThan(8);
+    expect(rn.every((z) => z.level === 'red' && z.url?.includes('rionegro.gov.ar'))).toBe(true);
+    expect(rn.map((z) => z.name)).toContain('Área Natural Protegida Punta Bermeja - La Lobería');
+    expect(zones.find((z) => z.name === 'Parque Provincial Aconcagua')).toMatchObject({ z: 'provAuth', level: 'yellow' });
+  });
+
   it('antenas: 3 km en los aeródromos civiles (también privados) y 250 m en los helipuertos; los militares no', () => {
     const mil = { id: 'ESC', n: 'Escuela de Aviación Militar', lat: -31.4, lon: -64.3, t: 'ad' as const, c: 1 as const, m: 1 as const };
     const zones = antennaZones([{ ...pack, aerodromes: [...pack.aerodromes, mil] }]).features;

@@ -1118,8 +1118,11 @@ test('mapas offline: zonas restringidas para drones (aeródromo controlado) con 
 for (const z of [
   { id: 'SAP 3', lat: -41.183, lon: -70.85, kind: 'zona prohibida de la AIP', limits: 'GND – 3000 FT', text: 'Planta de enriquecimiento de Uranio' },
   { id: 'SAR 64', lat: -31.37, lon: -64.15, kind: 'zona restringida de la AIP', limits: 'GND – 2500 FT', text: 'OpenStreetMap' },
+  // Áreas protegidas provinciales (contornos de OSM): Río Negro prohíbe el uso recreativo; el Aconcagua pide autorización.
+  { id: 'Meseta de Somuncurá', lat: -41.3, lon: -66.8, kind: 'uso recreativo y deportivo de drones está prohibido', limits: 'Prohibido:', text: 'Río Negro' },
+  { id: 'Parque Provincial Aconcagua', lat: -32.65, lon: -70.0, kind: 'sin autorización del parque', limits: 'Con límites o a consultar:', text: 'Aconcagua' },
 ]) {
-test(`mapas offline: zonas restringidas para drones, zona de la AIP (${z.id}) con sus límites y observaciones`, async ({ page, context }) => {
+test(`mapas offline: zonas restringidas para drones, ${z.id} con su regla`, async ({ page, context }) => {
   test.setTimeout(120_000);
   await mockMaps(page);
   await page.goto('/');
