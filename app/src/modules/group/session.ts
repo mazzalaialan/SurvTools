@@ -152,6 +152,7 @@ export class GroupSession {
   private listeners = new Set<() => void>();
   /** Para no pisar el contador si se mandan dos mensajes a la vez. */
   private queue: Promise<unknown> = Promise.resolve();
+  private inbox: Promise<unknown> = Promise.resolve();
   /** Cada mensaje nuevo recibido (no los «hola»): para la notificación. drained: llegó con la app cerrada y ya se notificó. */
   onIncoming?: (m: MessageRow, drained: boolean) => void;
 
@@ -232,8 +233,18 @@ export class GroupSession {
     return this.transport ? this.transport.send(packet) : 0;
   }
 
-  /** Un paquete recibido: se descarta si es de otro grupo, está roto, vencido, repetido o es el eco de uno propio. */
-  async receive(packet: Uint8Array, drained = false): Promise<void> {
+  /**
+   * Un paquete recibido: se descarta si es de otro grupo, está roto, vencido, repetido o es el eco de uno propio. De a uno por vez: la malla
+   * puede entregar el mismo paquete dos veces casi juntas, y con dos en paralelo los dos pasaban el control de repetido (se avisaba y se
+   * contaba doble).
+   */
+  receive(packet: Uint8Array, drained = false): Promise<void> {
+    const run = this.inbox.then(() => this.receiveNow(packet, drained));
+    this.inbox = run.catch(() => undefined);
+    return run;
+  }
+
+  private async receiveNow(packet: Uint8Array, drained: boolean): Promise<void> {
     if (!this.keys) return;
     const opened = await openPacket(this.keys, packet);
     const group = await loadGroup(this.db);

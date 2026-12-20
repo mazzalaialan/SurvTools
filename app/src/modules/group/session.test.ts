@@ -97,6 +97,20 @@ describe('sesión del grupo', () => {
     expect(await loadGroup(db)).toMatchObject({ unread: 1, unreadUrgent: true });
   });
 
+  it('el mismo paquete recibido dos veces a la vez se cuenta y se avisa una sola vez', async () => {
+    const db = newDb();
+    const g = await createGroup(db, 'Cumbre', 'Alan');
+    const b = new Session(db, null, () => 1_800_000_000);
+    await b.start();
+    const keys = await deriveKeys(g.secret);
+    const packet = await sealPacket(keys, { type: MsgType.text, origin: Uint8Array.of(5, 5, 5, 5, 5, 5, 5, 5), counter: 1, created: 1_800_000_000, expires: 0, ttl: 3 }, { type: MsgType.text, text: 'Hola' });
+    let seen = 0;
+    b.onIncoming = () => seen++;
+    await Promise.all([b.receive(packet), b.receive(packet.slice())]);
+    expect(seen).toBe(1);
+    expect((await loadGroup(db))?.unread).toBe(1);
+  });
+
   it('la posición periódica mueve el punto del mapa sin ir a la lista; una vieja no pisa a la nueva', async () => {
     const db = newDb();
     const g = await createGroup(db, 'Cumbre', 'Alan');
