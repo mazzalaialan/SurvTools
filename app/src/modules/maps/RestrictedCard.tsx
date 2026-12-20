@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Ban, X } from 'lucide-react';
-import { airspaceCredit, type AirspacePack, type DroneZoneProps } from './airspace';
+import { airspaceCredit, type AirspacePack, type DroneZoneProps, type RestrictedKind } from './airspace';
+
+const KINDS: RestrictedKind[] = ['drones', 'antennas'];
 
 /** Ficha de una zona restringida tocada: qué regla rige ahí, la norma y el aviso de que es orientativo y no oficial (GEN 0.1). */
 export function RestrictedCard({ zone, packs, onClose, testId = 'map-restricted' }: { zone: DroneZoneProps; packs: AirspacePack[]; onClose: () => void; testId?: string }) {
@@ -40,25 +42,33 @@ export function RestrictedCard({ zone, packs, onClose, testId = 'map-restricted'
   );
 }
 
-/** Leyenda de la capa: subcapa Drones, los dos colores, el aviso «no oficial» y el crédito a la ANAC. */
-export function RestrictedLegend({ packs, loaded }: { packs: AirspacePack[]; loaded: boolean }) {
+/** Leyenda de la capa: qué subcapa mostrar, sus colores, el aviso «no oficial» y el crédito a la ANAC. */
+export function RestrictedLegend({ kind, onKind, packs, loaded }: { kind: RestrictedKind; onKind: (k: RestrictedKind) => void; packs: AirspacePack[]; loaded: boolean }) {
   const { t } = useTranslation();
   if (loaded && !packs.length) return <p className="hint" style={{ margin: 0 }} data-testid="restricted-legend">{t('restricted.none')}</p>;
   return (
     <div className="stack" style={{ gap: 6 }} data-testid="restricted-legend">
-      <strong>{t('restricted.drones')}</strong>
+      <div className="chips" role="group" aria-label={t('restricted.kindLabel')}>
+        {KINDS.map((k) => (
+          <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => onKind(k)} data-testid={`restricted-kind-${k}`}>
+            {t(`restricted.${k}`)}
+          </button>
+        ))}
+      </div>
       <ul className="incl-legend">
-        <li>
-          <span className="incl-swatch restricted-red" aria-hidden />
-          {t('restricted.legendRed')}
-        </li>
+        {kind === 'drones' && (
+          <li>
+            <span className="incl-swatch restricted-red" aria-hidden />
+            {t('restricted.legendRed')}
+          </li>
+        )}
         <li>
           <span className="incl-swatch restricted-yellow" aria-hidden />
-          {t('restricted.legendYellow')}
+          {t(kind === 'drones' ? 'restricted.legendYellow' : 'restricted.antennaLegendYellow')}
         </li>
       </ul>
       <p className="hint" style={{ margin: 0 }}>
-        {t('restricted.legend')} {t('restricted.notOfficial')} {airspaceCredit(packs)}
+        {t(kind === 'drones' ? 'restricted.legend' : 'restricted.antennaLegend')} {t('restricted.notOfficial')} {airspaceCredit(packs)}
       </p>
     </div>
   );

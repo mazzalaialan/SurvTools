@@ -9,6 +9,10 @@ import { distanceMeters } from '@/core/geo/geo';
  *   círculo sale del punto de referencia del aeródromo: es aproximado);
  * - helipuertos: prohibido a menos de 1 NM y hasta 150 ft entre 1 y 2 NM (RAAC 100.17 c, Res. ANAC 312/2026);
  * - áreas de Parques Nacionales: uso recreativo prohibido (Res. APN 9/2021); un área sin norma encontrada iría en amarillo «a consultar»;
+ * Subcapa «Antenas» (etapa 3): torres, antenas y tendidos «poco visibles» necesitan autorización de la ANAC a 3000 m del borde
+ * interior de las superficies de aproximación y despegue de un aeródromo (RAAC 77.405 a.1.vi y a.2.v; no rige en los de las Fuerzas
+ * Armadas, 77.001) y a 250 m en un helipuerto (77.415 a.1.iv). Círculo desde el punto del aeródromo: aproximado. En todo el país, un
+ * objeto de 45 m o más necesita autorización (77.105 a.2): va en la leyenda.
  * - zonas prohibidas, restringidas y peligrosas de la AIP (ENR 5.1, etapa 2): los drones no operan ahí (RAAC 100.17 e). Solo las que
  *   empiezan en el suelo o hasta 400 ft: las de más arriba no tocan a un dron.
  * Todo orientativo y no oficial (GEN 0.1 de la AIP). Aeródromos: tools/airspace-data/build.mjs (Madhel de la ANAC).
@@ -69,6 +73,9 @@ export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace
 const NM = 1852;
 /** Radios de la subcapa, en metros. */
 export const DRONE_RADII = { ad: 5000, hp1: NM, hp2: 2 * NM } as const;
+/** Radios de la subcapa Antenas (RAAC 77), en metros. */
+export const ANTENNA_RADII = { ad: 3000, hp: 250 } as const;
+export type RestrictedKind = 'drones' | 'antennas';
 
 /** Norma de Parques Nacionales (Argentina) sobre drones. */
 export const APN_DRONE_RULE = {
@@ -78,7 +85,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'aip';
+  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'aip' | 'antAd' | 'antHp';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -137,6 +144,21 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: [ring] },
       properties: { z: 'aip', level: 'red', name: z.n, code: z.id, aip: z.t, limits: [z.lower, z.upper].filter(Boolean).join(' – '), remarks: z.remarks, approx: !!z.approx },
+    });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+/** Subcapa Antenas: 3 km en cada aeródromo civil (público o privado) y 250 m en cada helipuerto, en amarillo (con autorización). */
+export function antennaZones(packs: AirspacePack[]): FeatureCollection<Polygon | MultiPolygon, DroneZoneProps> {
+  const features: DroneFeature[] = [];
+  for (const a of packs.flatMap((p) => p.aerodromes)) {
+    if (a.m) continue;
+    const hp = a.t === 'hp';
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, hp ? ANTENNA_RADII.hp : ANTENNA_RADII.ad, hp ? 32 : 64)] },
+      properties: { z: hp ? 'antHp' : 'antAd', level: 'yellow', name: a.n, code: a.icao ?? a.id },
     });
   }
   return { type: 'FeatureCollection', features };

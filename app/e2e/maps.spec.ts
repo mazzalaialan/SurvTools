@@ -1106,6 +1106,11 @@ test('mapas offline: zonas restringidas para drones (aeródromo controlado) con 
   await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-restricted.png` });
   await card.getByRole('button', { name: 'Cerrar' }).click();
   await expect(card).toHaveCount(0);
+  // Subcapa Antenas: el mismo punto cae en los 3 km de la RAAC 77.
+  await page.getByTestId('restricted-kind-antennas').click();
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(card).toContainText('77.405', { timeout: 10_000 });
+  await expect(page.getByTestId('restricted-legend')).toContainText('45 m');
 });
 
 test('mapas offline: zonas restringidas para drones, zona prohibida de la AIP (SAP 3) con sus límites y observaciones', async ({ page, context }) => {

@@ -51,7 +51,8 @@ import { crimeCellById, crimeLayer, loadCrime, type CrimeCellProps, type CrimePa
 import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { loadPopular, popularLayer, resetPopular, type PopularPack, type PopularProps } from './popular';
 import { PopularCard, PopularLegend } from './PopularCard';
-import { droneZones, loadAirspace, type AirspacePack, type DroneZoneProps } from './airspace';
+import { antennaZones, droneZones, loadAirspace, type AirspacePack, type DroneZoneProps } from './airspace';
+import type { ParksData } from '@/modules/emergency/data';
 import { RestrictedCard, RestrictedLegend } from './RestrictedCard';
 import { loadParksAR } from '@/modules/emergency/data';
 import { PharmacyCard, PharmacyLegend } from './PharmacyCard';
@@ -154,7 +155,7 @@ export function MapsPage() {
   const [pickedPopular, setPickedPopular] = useState<PopularProps | null>(null);
   // Zonas restringidas (aeródromos de la ANAC, ~60 KB, con los datos de Argentina, y los parques nacionales): se leen al prender la capa.
   const [airspacePacks, setAirspacePacks] = useState<AirspacePack[]>([]);
-  const [restrictedGeo, setRestrictedGeo] = useState<ReturnType<typeof droneZones> | null>(null);
+  const [airspaceParks, setAirspaceParks] = useState<ParksData | null>(null);
   const [restrictedLoaded, setRestrictedLoaded] = useState(false);
   const [pickedRestricted, setPickedRestricted] = useState<DroneZoneProps | null>(null);
   // Farmacias de turno (pendiente 22, etapa 5): calendarios de la app y listas «solo hoy» del servidor, al prender la capa.
@@ -496,10 +497,16 @@ export function MapsPage() {
     if (restrictedLoaded) return;
     void Promise.all([loadAirspace(), loadParksAR().catch(() => null)]).then(([packs, parks]) => {
       setAirspacePacks(packs);
-      setRestrictedGeo(packs.length || parks ? droneZones(packs, parks) : null);
+      setAirspaceParks(parks);
       setRestrictedLoaded(true);
     });
   }, [layers.restricted, restrictedLoaded]);
+  const restrictedKind = useSettings((s) => s.settings.mapRestrictedKind);
+  const restrictedGeo = useMemo(
+    () => (!restrictedLoaded ? null : restrictedKind === 'antennas' ? antennaZones(airspacePacks) : airspacePacks.length || airspaceParks ? droneZones(airspacePacks, airspaceParks) : null),
+    [restrictedLoaded, restrictedKind, airspacePacks, airspaceParks],
+  );
+  const restrictedLegend = <RestrictedLegend kind={restrictedKind} onKind={(k) => { setPickedRestricted(null); void update({ mapRestrictedKind: k }); }} packs={airspacePacks} loaded={restrictedLoaded} />;
   const restrictedCard = (testId: string) =>
     pickedRestricted && layers.restricted && <RestrictedCard zone={pickedRestricted} packs={airspacePacks} onClose={() => setPickedRestricted(null)} testId={testId} />;
   useEffect(() => {
@@ -1000,7 +1007,7 @@ export function MapsPage() {
               {layers.geology && <GeologyLegend />}
               {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
               {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
-              {layers.restricted && <RestrictedLegend packs={airspacePacks} loaded={restrictedLoaded} />}
+              {layers.restricted && restrictedLegend}
             </div>
           )}
         </div>
@@ -1070,7 +1077,7 @@ export function MapsPage() {
         {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
         {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
         {layers.popular && <PopularLegend packs={popularPacks} loaded={popularLoaded} />}
-        {layers.restricted && <RestrictedLegend packs={airspacePacks} loaded={restrictedLoaded} />}
+        {layers.restricted && restrictedLegend}
         {layers.pharmacies && <PharmacyLegend count={pharmacyGeo.features.length} cities={dutyNows.length} unplaced={dutyUnplaced(dutyNows)} loaded={dutyLoaded} osm={osm24Shown} />}
         {layers.trails && (
           <p className="hint" style={{ margin: 0 }} data-testid="trails-credit">

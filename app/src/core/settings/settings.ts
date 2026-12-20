@@ -112,6 +112,8 @@ export interface Settings {
   mapLayers: MapLayers;
   /** Qué muestra la capa de delitos: los violentos (homicidios, lesiones, robos con arma) o los de la calle (robos sin arma y hurtos). */
   mapCrimeKind: 'violent' | 'street' | 'homicide';
+  /** Subcapa de «Zonas restringidas» que se muestra (pendiente 32). */
+  mapRestrictedKind: 'drones' | 'antennas';
   /** Línea de nieve puesta a mano para la capa de avalanchas (m); `null` = la estima la app con la isoterma de 0 °C. */
   snowlineManual: number | null;
   /** Altura de la nieve a usar cuando no hay isoterma para la zona (sin conexión y sin pronóstico guardado cerca). */
@@ -400,6 +402,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mapSource: 'auto',
   mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true, crime: false, popular: false, pharmacies: false, restricted: false },
   mapCrimeKind: 'violent',
+  mapRestrictedKind: 'drones',
   snowlineManual: null,
   snowlineFallback: 1500,
   trackFollowView: 'drawing',

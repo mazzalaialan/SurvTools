@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceNearby, circle, droneZones, withoutAirportTwins, type AirspacePack } from './airspace';
+import { airspaceNearby, antennaZones, circle, droneZones, withoutAirportTwins, type AirspacePack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -28,6 +28,14 @@ describe('zonas restringidas: drones', () => {
     const zones = droneZones([pack], parks).features.map((f) => f.properties);
     expect(zones.map((z) => `${z.z}:${z.level}:${z.name}`)).toEqual(['park:red:Parque Nacional Lanín', 'ad:yellow:Rosario', 'hp2:yellow:Tigre / Nordelta', 'hp1:red:Tigre / Nordelta']);
     expect(zones[0]!.url).toMatch(/^https:\/\/argentina\.gob\.ar\//);
+  });
+
+  it('antenas: 3 km en los aeródromos civiles (también privados) y 250 m en los helipuertos; los militares no', () => {
+    const mil = { id: 'ESC', n: 'Escuela de Aviación Militar', lat: -31.4, lon: -64.3, t: 'ad' as const, c: 1 as const, m: 1 as const };
+    const zones = antennaZones([{ ...pack, aerodromes: [...pack.aerodromes, mil] }]).features;
+    expect(zones.map((f) => `${f.properties.z}:${f.properties.code}`)).toEqual(['antAd:SAAR', 'antAd:ACB', 'antHp:HNB']);
+    const [lon, lat] = zones[2]!.geometry.coordinates[0]![0] as [number, number];
+    expect(Math.abs(distanceMeters({ lat: -34.4, lon: -58.64 }, { lat, lon }) - 250)).toBeLessThan(5);
   });
 
   it('zonas de la AIP: en rojo solo las que empiezan en el suelo (o hasta 400 ft), con límites y observaciones', () => {
