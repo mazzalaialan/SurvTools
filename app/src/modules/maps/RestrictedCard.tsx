@@ -7,9 +7,10 @@ import { formatDistance } from '@/core/units/units';
 import { airspaceCredit, antennaNear, droneZones, loadAirspace, loadMilitary, militaryZones, zonesAt, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
 
 const KINDS: RestrictedKind[] = ['drones', 'antennas', 'military'];
-const MILITARY_Z = ['milNm', 'mil', 'prison'];
+const MILITARY_Z = ['milNm', 'mil', 'prison', 'sec'];
 /** Crédito de OpenStreetMap de la subcapa Militares, con la fecha del extracto. */
-const militaryCredit = (packs: MilitaryPack[]) => packs.map((p) => `${p.source.name} (${p.source.license}, ${p.source.date}), ${p.source.url}`).join('; ');
+const militaryCredit = (packs: MilitaryPack[]) =>
+  packs.map((p) => `${p.source.name} (${p.source.license}, ${p.source.date}), ${p.source.url}${p.spfSource ? `; ${p.spfSource.name} (${p.spfSource.license}, ${p.spfSource.date})` : ''}`).join('; ');
 
 /** Ficha de una zona restringida tocada: qué regla rige ahí, la norma y el aviso de que es orientativo y no oficial (GEN 0.1). */
 export function RestrictedCard({ zone, packs, military = [], onClose, testId = 'map-restricted' }: { zone: DroneZoneProps; packs: AirspacePack[]; military?: MilitaryPack[]; onClose: () => void; testId?: string }) {

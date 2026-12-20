@@ -51,6 +51,24 @@ for (const z of ZONES) {
   zones[z.id] = ring.map(([x, y]) => [r5(x), r5(y)]);
   console.log(`${z.id}: ${ring.length} puntos`);
 }
+// Zonas cuyo límite oeste es el límite FIR MENDOZA/SANTIAGO, que la ENR 2.1 define como el límite internacional con Chile: se
+// toma la frontera de OSM (admin_level=2) entre los dos paralelos. Hoy, la SAR 114 «Cordillera de la Totora»: desde la frontera en
+// 31°04' S hasta 31°26' S 69°28' W, hasta la frontera en 31°37' S y por la frontera al norte hasta el primer punto.
+const BORDER_ZONES = [{ id: 'SAR 114', north: -(31 + 4 / 60), south: -(31 + 37 / 60), east: [-(69 + 28 / 60), -(31 + 26 / 60)] }];
+for (const z of BORDER_ZONES) {
+  const cut = join(work, 'bcut.osm.pbf');
+  execFileSync('osmium', ['extract', '-O', '-b', [-72, z.south - 0.2, -68, z.north + 0.2].join(','), '-o', cut, PBF], { stdio: 'inherit' });
+  execFileSync('osmium', ['tags-filter', '-O', '-o', join(work, 'border.osm.pbf'), cut, 'w/admin_level=2'], { stdio: 'inherit' });
+  execFileSync('osmium', ['export', '-O', '-f', 'geojson', '--geometry-types=linestring', '-o', join(work, 'border.geojson'), join(work, 'border.osm.pbf')], { stdio: 'inherit' });
+  sql(`SELECT ST_Intersection(ST_LineMerge(ST_Union(geometry)), BuildMbr(-72, ${z.south}, -68, ${z.north}, 4326)) AS geometry FROM border`, join(work, 'bline.geojson'), join(work, 'border.geojson'));
+  const g = JSON.parse(readFileSync(join(work, 'bline.geojson'), 'utf8')).features[0]?.geometry;
+  // Un solo tramo de frontera entre los dos paralelos; si no, OSM cambió y no se inventa el borde.
+  if (g?.type !== 'LineString') throw new Error(`${z.id}: la frontera entre ${z.north} y ${z.south} no es un solo tramo (${g?.type})`);
+  const line = g.coordinates[0][1] < g.coordinates.at(-1)[1] ? g.coordinates : [...g.coordinates].reverse(); // de sur a norte
+  const ring = [line.at(-1), z.east, ...line];
+  zones[z.id] = simplified([[ring]], 0.001, 0)[0][0].map(([x, y]) => [r5(x), r5(y)]);
+  console.log(`${z.id}: ${zones[z.id].length} puntos`);
+}
 // Áreas provinciales: todas las áreas protegidas del país y se eligen por operador o nombre (provincial.mjs).
 execFileSync('osmium', ['tags-filter', '-O', '-o', join(work, 'pa.osm.pbf'), PBF, 'wr/boundary=protected_area'], { stdio: 'inherit' });
 execFileSync('osmium', ['export', '-O', '-f', 'geojsonseq', '--geometry-types=polygon', '-o', join(work, 'pa.geojsonseq'), join(work, 'pa.osm.pbf')], { stdio: 'inherit' });
@@ -62,8 +80,11 @@ for (const line of readFileSync(join(work, 'pa.geojsonseq'), 'utf8').split('\n')
   const rule = provincialRule(f.properties);
   if (!rule) continue;
   const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-  // ~30 m: alcanza para tocarla en el mapa; solo el borde exterior.
-  const area = simplified(polys.map((p) => [p[0]]), 0.0003, 0).map((p) => [p[0].map(([x, y]) => [r5(x), r5(y)])]);
+  // ~30 m: alcanza para tocarla en el mapa; solo el borde exterior. Las franjas angostas (el Paisaje Protegido Camino Colonia La
+  // Luisa son ~17 m a lo largo del camino) desaparecen al simplificar: esas van tal cual.
+  const outer = polys.map((p) => [p[0]]);
+  const kept = simplified(outer, 0.0003, 0);
+  const area = (kept.length ? kept : outer).map((p) => [p[0].map(([x, y]) => [r5(x), r5(y)])]);
   if (area.length) areas.push({ n: f.properties.name, rule, area });
 }
 if (!areas.some((a) => a.rule === 'rn') || !areas.some((a) => a.rule === 'aconcagua')) throw new Error(`áreas provinciales incompletas (${areas.length}): ¿cambió OSM?`);

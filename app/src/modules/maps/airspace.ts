@@ -90,8 +90,8 @@ export type RestrictedKind = 'drones' | 'antennas' | 'military';
  */
 export interface MilitaryInstallation {
   n: string | null;
-  k: 'mil' | 'prison';
-  /** Tipo de OSM: military (landuse), barracks, base, airfield, naval_base, office, range, danger_area… o prison. */
+  k: 'mil' | 'prison' | 'sec';
+  /** Tipo de OSM: military (landuse), barracks, base, airfield, naval_base, office, range, danger_area…, prison, o la fuerza de seguridad (gna, pna, psa). */
   t: string;
   o?: string;
   /** Punto [lon, lat] (se dibuja un círculo chico) o polígonos (anillos exteriores). */
@@ -102,6 +102,8 @@ export interface MilitaryPack {
   country: string;
   generatedAt: string;
   source: { name: string; url: string; license: string; date: string };
+  /** Cárceles federales que faltan en OSM, de las fichas del SPF. */
+  spfSource?: { name: string; license: string; date: string };
   bufferM: number;
   installations: MilitaryInstallation[];
   /** La franja de 1 NM, ya unida: polígonos [borde, …huecos]. */
@@ -128,7 +130,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'adU' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison';
+  z: 'ad' | 'adU' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison' | 'sec';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -254,7 +256,7 @@ export function zonesAt(fc: FeatureCollection<Polygon | MultiPolygon, DroneZoneP
   const hits = fc.features
     .filter((f) => inPark({ area: (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) as [number, number][][][] }, lat, lon))
     .map((f) => f.properties);
-  const inside = hits.some((z) => z.z === 'mil' || z.z === 'prison');
+  const inside = hits.some((z) => z.z === 'mil' || z.z === 'prison' || z.z === 'sec');
   const seen = new Set<string>();
   return hits
     .filter((z) => !(inside && z.z === 'milNm'))

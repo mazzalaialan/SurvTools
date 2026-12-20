@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceCredit, airspaceNearby, antennaNear, zonesAt, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
+import { airspaceCredit, airspaceNearby, antennaNear, zonesAt, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack, type MilitaryPack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -45,6 +45,24 @@ describe('zonas restringidas: drones', () => {
     expect(rn.every((z) => z.level === 'red' && z.url?.includes('rionegro.gov.ar'))).toBe(true);
     expect(rn.map((z) => z.name)).toContain('Área Natural Protegida Punta Bermeja - La Lobería');
     expect(zones.find((z) => z.name === 'Parque Provincial Aconcagua')).toMatchObject({ z: 'provAuth', level: 'yellow' });
+  });
+
+  it('paquete real: SAR 114 con la frontera de OSM (límite FIR) pero desde FL 245, fuera de la capa de drones; La Luisa (franja angosta) entra', () => {
+    const real = JSON.parse(readFileSync('public/data/airspace-AR.json', 'utf8')) as AirspacePack;
+    const sar = real.zones?.find((z) => z.id === 'SAR 114');
+    expect(sar).toMatchObject({ osm: 1, approx: 1, lower: 'FL 245' });
+    expect(sar?.ring?.length).toBeGreaterThan(20);
+    expect(droneZones([real], null).features.some((f) => f.properties.code === 'SAR 114')).toBe(false);
+    expect(zonesAt(droneZones([real], null), -40.177865, -64.260465).map((z) => z.name)).toContain('Paisaje Protegido Camino Colonia La Luisa');
+  });
+
+  it('paquete real militar: Gendarmería, Prefectura y PSA como fuerzas de seguridad, Devoto, y las cárceles del SPF con su crédito', () => {
+    const real = JSON.parse(readFileSync('public/data/military-AR.json', 'utf8')) as MilitaryPack;
+    const types = new Set(real.installations.filter((i) => i.k === 'sec').map((i) => i.t));
+    expect([...types].sort()).toEqual(['gna', 'pna', 'psa']);
+    expect(real.installations.some((i) => i.k === 'prison' && /Complejo Penitenciario Federal de la Ciudad/.test(i.n ?? ''))).toBe(true);
+    expect(real.spfSource?.license).toBe('CC BY 4.0');
+    expect(real.installations.some((i) => i.o === 'Servicio Penitenciario Federal' && i.pt)).toBe(true);
   });
 
   // Desde la Res. ANAC 330/2026 la Parte 77 se refiere a los aeródromos de uso público: los privados y los militares no.

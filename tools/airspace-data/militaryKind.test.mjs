@@ -13,3 +13,13 @@ test('militares: entran predios, cuarteles, polígonos y cárceles; no lo abando
   assert.equal(militaryKind({ amenity: 'prison', 'disused:amenity': 'prison' }), null);
   assert.equal(militaryKind({ amenity: 'police' }), null);
 });
+
+test('fuerzas de seguridad federales y cárceles cargadas como policía; las comisarías no', () => {
+  assert.deepEqual(militaryKind({ amenity: 'police', name: 'Gendarmería Nacional - Escuadrón 28' }), { k: 'sec', t: 'gna' });
+  assert.deepEqual(militaryKind({ amenity: 'police', name: 'Destacamento Canal Nuevo', operator: 'Prefectura Naval Argentina' }), { k: 'sec', t: 'pna' });
+  assert.deepEqual(militaryKind({ amenity: 'police', name: 'Guardia PSA' }), { k: 'sec', t: 'psa' });
+  assert.deepEqual(militaryKind({ amenity: 'police', name: 'Cárcel de Urdampilleta' }), { k: 'prison', t: 'prison' });
+  assert.equal(militaryKind({ amenity: 'police', name: 'Comisaría 3ra' }), null);
+  assert.equal(militaryKind({ office: 'government', name: 'Gendarmería Nacional' }), null);
+  assert.equal(militaryKind({ office: 'government', name: 'Fiscalía Penal Nº7' }), null);
+});
