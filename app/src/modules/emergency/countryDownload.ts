@@ -20,16 +20,16 @@ import { popularFile } from '@/modules/maps/popular';
  * Los archivos son los mismos que baja `prefetchCountry` (country.ts).
  */
 
-/** Senderos y accidentes geográficos (OSM) de las zonas del país (maps/packAreas.ts) que tienen paquete. */
+/** Senderos, vías de tren (el grupo: «va en tren») y accidentes geográficos (OSM) de las zonas del país (maps/packAreas.ts) que tienen paquete. */
 export function areaPackFiles(country: Country): string[] {
   const areas = areasOf(country, useSettings.getState().settings.brSectors);
   // Brasil sin sectores elegidos no baja nada propio (tampoco los pasos).
   const passes = areas.length > 0 ? Object.keys(PASS_FILES).filter((f) => PASS_FILES[f]!.includes(country)) : [];
-  return [...areas.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]), ...passes].filter((f) => fileBytes(f) > 0);
+  return [...areas.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`, `rails-${a}.json`]), ...passes].filter((f) => fileBytes(f) > 0);
 }
 
 /** Senderos y accidentes geográficos de un sector de Brasil (van y se borran con el sector). */
-export const sectorPackFiles = (id: BrSector): string[] => [`trails-BR-${id}.json`, `geo-BR-${id}.json`].filter((f) => fileBytes(f) > 0);
+export const sectorPackFiles = (id: BrSector): string[] => [`trails-BR-${id}.json`, `geo-BR-${id}.json`, `rails-BR-${id}.json`].filter((f) => fileBytes(f) > 0);
 
 /** Los archivos de `public/data/` que usa un país (los que se guardan en el dispositivo). */
 export function countryFiles(country: Country): string[] {

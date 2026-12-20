@@ -39,6 +39,8 @@ final class GroupPlaces {
     }
 
     private final List<Place> all = new ArrayList<>();
+    /** Vías de tren y subte (líneas `l` de la web, tools/osm-index/rails.mjs): cada tramo, [lat × 1e5, lon × 1e5, …]. */
+    private final List<int[]> rails = new ArrayList<>();
     /** El país elegido en la app (línea `h\tAR` del texto de la web): fuera de él, la llegada dice la ciudad y el país. */
     String home = "";
     private static GroupPlaces cached;
@@ -49,6 +51,18 @@ final class GroupPlaces {
             String[] f = line.split("\t");
             if (f.length == 2 && f[0].equals("h")) {
                 g.home = f[1];
+                continue;
+            }
+            if (f.length == 2 && f[0].equals("l")) {
+                String[] v = f[1].split(",");
+                if (v.length < 4 || v.length % 2 != 0) continue;
+                int[] pts = new int[v.length];
+                try {
+                    for (int i = 0; i < v.length; i++) pts[i] = Integer.parseInt(v[i]);
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+                g.rails.add(pts);
                 continue;
             }
             if (f.length < 3 || f[0].length() != 1) continue;
@@ -136,6 +150,27 @@ final class GroupPlaces {
             }
         }
         return best;
+    }
+
+    /**
+     * ¿Hay una vía a menos de maxM metros? Recorre todos los tramos (Argentina y Chile: unos 40.000 puntos), con un descarte rápido por caja.
+     * shortcut: lineal, una vez por posición (cada 30 s en un vehículo); si Brasil entero pesa, una grilla por celdas.
+     */
+    boolean nearRail(double lat, double lon, double maxM) {
+        int la = (int) Math.round(lat * 1e5), lo = (int) Math.round(lon * 1e5);
+        double k = Math.cos(Math.toRadians(lat));
+        int dLat = (int) Math.ceil(maxM / 1.1132), dLon = (int) Math.ceil(maxM / (1.1132 * Math.max(k, 0.01)));
+        for (int[] l : rails)
+            for (int i = 0; i + 3 < l.length; i += 2) {
+                int a0 = l[i], o0 = l[i + 1], a1 = l[i + 2], o1 = l[i + 3];
+                if (la < Math.min(a0, a1) - dLat || la > Math.max(a0, a1) + dLat || lo < Math.min(o0, o1) - dLon || lo > Math.max(o0, o1) + dLon) continue;
+                // Distancia al segmento en metros (plano local; 1e-5 grados ≈ 1,1132 m).
+                double bx = (o1 - o0) * k * 1.1132, by = (a1 - a0) * 1.1132, px = (lo - o0) * k * 1.1132, py = (la - a0) * 1.1132;
+                double len2 = bx * bx + by * by;
+                double t = len2 == 0 ? 0 : Math.max(0, Math.min(1, (px * bx + py * by) / len2));
+                if (Math.hypot(px - t * bx, py - t * by) <= maxM) return true;
+            }
+        return false;
     }
 
     boolean isEmpty() {

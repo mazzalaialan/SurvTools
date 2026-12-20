@@ -28,6 +28,10 @@ describe('lugares para los avisos de llegada', () => {
     ]);
   });
 
+  it('las vías, una línea por tramo con sus enteros', () => {
+    expect(arrivalPlacesText('AR', [], null, null, [{ generatedAt: 'x', lines: [[-3459000, -5837000, -3460000, -5837000]] }])).toBe('h\tAR\nl\t-3459000,-5837000,-3460000,-5837000');
+  });
+
   it('sin archivos de servicios, solo las localidades', () => {
     expect(arrivalPlacesText('CL', [{ lat: 1, lon: 2, label: 'X' }], null, null)).toBe('h\tCL\nt\t1\t2\tX');
   });

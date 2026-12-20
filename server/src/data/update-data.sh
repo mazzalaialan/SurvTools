@@ -84,8 +84,8 @@ step emergency-AR.json /repo/tools/emergency-data/build.mjs
 # Pasos internacionales de Argentina (Ministerio de Seguridad Nacional, CC BY 4.0): rellenan los que OSM no marca como paso (buscador del mapa).
 step passes-AR.json /repo/tools/emergency-data/passes-ar.mjs
 
-# Senderos y accidentes geográficos del buscador (cerros, pasos, glaciares, lagos; OpenStreetMap, ODbL): los arma tools/osm-index/countries.sh desde el extracto de Sudamérica (server/src/maps/update-maps.sh).
-for f in $(for a in AR CL UY BO PE PY BR-sul BR-sudeste BR-centro-oeste BR-nordeste BR-norte; do printf "trails-%s.json geo-%s.json " "$a" "$a"; done); do
+# Senderos, vías de tren y subte (el grupo: «va en tren») y accidentes geográficos del buscador (cerros, pasos, glaciares, lagos; OpenStreetMap, ODbL): los arma tools/osm-index/countries.sh desde el extracto de Sudamérica (server/src/maps/update-maps.sh).
+for f in $(for a in AR CL UY BO PE PY BR-sul BR-sudeste BR-centro-oeste BR-nordeste BR-norte; do printf "trails-%s.json geo-%s.json rails-%s.json " "$a" "$a" "$a"; done); do
   src="$REPO/deploy/osm/countries/$f"
   echo "-- $f"
   if [ ! -s "$src" ]; then echo "   sin recorte de OpenStreetMap: queda el anterior"; continue; fi

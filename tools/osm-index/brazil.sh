@@ -77,6 +77,7 @@ if [ -n "$PBF" ]; then
   osm tags-filter tg.pbf w/highway=path,footway,track,steps,bridleway -o trails-walk.pbf --overwrite
   osm tags-filter trails-walk.pbf w/sac_scale w/trail_visibility -o trails-mtn.pbf --overwrite
   osm merge trails-rel.pbf trails-path.pbf trails-mtn.pbf -o trails.pbf --overwrite
+  osm tags-filter "/in/$N" w/railway=rail,light_rail,subway,narrow_gauge -o rails.pbf --overwrite
   osm tags-filter tg.pbf nwr/natural=peak,volcano,saddle,glacier,water nwr/mountain_pass=yes -o geo-all.pbf --overwrite
   osm tags-filter geo-all.pbf nwr/name -o geo.pbf --overwrite
   docker run --rm -v "$WORK:/w" alpine:3.20 sh -c 'rm -f /w/tg.pbf /w/trails-rel.pbf /w/trails-path.pbf /w/trails-walk.pbf /w/trails-mtn.pbf /w/geo-all.pbf'
@@ -115,6 +116,13 @@ if [ -f "$WORK/trails.pbf" ] && [ -f "$WORK/geo.pbf" ]; then
   osm export geo-sector.pbf -f geojsonseq --add-unique-id=type_id -o - | jsnode /t/features.mjs "$CODE" "$(echo "$TS" | cut -c1-10)" > "$OUT/geo-$CODE.json.new"
   mv "$OUT/geo-$CODE.json.new" "$OUT/geo-$CODE.json"
 fi
+# Vías de tren y subte (rails.mjs), si se prepararon (extractos de antes del 2026-12-19 no).
+if [ -f "$WORK/rails.pbf" ]; then
+  osm extract -p border.geojson rails.pbf -o rails-sector.pbf --overwrite
+  osm add-locations-to-ways rails-sector.pbf -o rails-loc.pbf --overwrite
+  osm cat rails-loc.pbf -t way -f opl,locations_on_ways=true -o - | jsnode /t/rails.mjs "$CODE" "$(echo "$TS" | cut -c1-10)" > "$OUT/rails-$CODE.json.new"
+  mv "$OUT/rails-$CODE.json.new" "$OUT/rails-$CODE.json"
+fi
 # Se borran los intermedios (root de Docker: con un contenedor); quedan places-, meta-, border- y borders-raw- de cada sector.
-docker run --rm -v "$WORK:/w" alpine:3.20 sh -c 'rm -rf /w/places-sector.pbf /w/borders-all.pbf /w/border.geojson /w/places.pbf /w/states.* /w/borders.pbf /w/trails*.pbf /w/geo*.pbf'
+docker run --rm -v "$WORK:/w" alpine:3.20 sh -c 'rm -rf /w/places-sector.pbf /w/borders-all.pbf /w/border.geojson /w/places.pbf /w/states.* /w/borders.pbf /w/trails*.pbf /w/geo*.pbf /w/rails*.pbf'
 echo "listo: $(wc -l < "$OUT/places-$CODE.jsonl") lugares en $OUT/places-$CODE.jsonl"

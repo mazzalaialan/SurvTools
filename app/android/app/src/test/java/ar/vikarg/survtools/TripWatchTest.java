@@ -261,4 +261,34 @@ public class TripWatchTest {
         w.onRailFix(-34.6090, -58.3714, 25, T0 + 3 * MIN, PLACES);
         assertEquals(0, w.railMode(T0 + 30 * MIN)); // adentro sin GPS: no llegó de otro lado
     }
+
+    /** Tren: una vía recta de norte a sur por la longitud -58.50 (Mitre imaginario) en un paquete aparte. */
+    private static final GroupPlaces RAILS = GroupPlaces.parse("l\t-3450000,-5850000,-3470000,-5850000");
+
+    @Test
+    public void trenEnUnVehiculoPegadoALaVia() {
+        TripWatch w = new TripWatch();
+        w.onVehicle(true, T0);
+        w.onRailFix(-34.55, -58.5002, 10, T0 + MIN, RAILS); // ~18 m
+        w.onRailFix(-34.56, -58.5003, 10, T0 + 2 * MIN, RAILS);
+        assertEquals(0, w.railMode(T0 + 2 * MIN)); // dos no alcanzan
+        w.onRailFix(-34.57, -58.5001, 10, T0 + 3 * MIN, RAILS);
+        assertEquals(GroupInbox.ON_TRAIN, w.railMode(T0 + 3 * MIN));
+        w.onRailFix(-34.58, -58.51, 10, T0 + 4 * MIN, RAILS); // ~900 m: una fuera, todavía 3 de 4 no llega al 80 %
+        assertEquals(0, w.railMode(T0 + 4 * MIN));
+        w.onRailFix(-34.59, -58.5001, 10, T0 + 5 * MIN, RAILS);
+        assertEquals(GroupInbox.ON_TRAIN, w.railMode(T0 + 5 * MIN)); // 4 de 5
+        TripWatch r = TripWatch.load(w.save());
+        assertEquals(w.save(), r.save());
+        assertEquals(GroupInbox.ON_TRAIN, r.railMode(T0 + 5 * MIN));
+        w.onVehicle(false, T0 + 6 * MIN); // bajó
+        assertEquals(0, w.railMode(T0 + 6 * MIN));
+    }
+
+    @Test
+    public void caminandoAlLadoDeLaViaNoEsTren() {
+        TripWatch w = new TripWatch();
+        for (int i = 1; i <= 5; i++) w.onRailFix(-34.55 - i * 0.001, -58.5002, 10, T0 + i * MIN, RAILS);
+        assertEquals(0, w.railMode(T0 + 5 * MIN));
+    }
 }

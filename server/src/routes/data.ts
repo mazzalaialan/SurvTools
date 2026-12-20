@@ -51,9 +51,9 @@ export const DATA_FILES = new Set([
   'parks-PY.json',
   'parks-UY.json',
   ...SERVICE_CATEGORIES.flatMap((c) => SERVICE_COUNTRIES.map((cc) => `${c}-${cc}.json`)),
-  // Senderos y cerros, volcanes, pasos, glaciares y lagos de OpenStreetMap (buscador del mapa), por país y por sector de Brasil: los arma
+  // Senderos, vías de tren y subte (el grupo detecta quién va en tren) y cerros, volcanes, pasos, glaciares y lagos de OpenStreetMap (buscador del mapa), por país y por sector de Brasil: los arma
   // update-maps.sh (countries.sh y brazil.sh); la app trae una copia y usa esta si es más nueva.
-  ...SERVICE_COUNTRIES.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`]),
+  ...SERVICE_COUNTRIES.flatMap((a) => [`trails-${a}.json`, `geo-${a}.json`, `rails-${a}.json`]),
   // Pasos internacionales oficiales de Argentina (Ministerio de Seguridad Nacional, CC BY 4.0): tools/emergency-data/passes-ar.mjs.
   'passes-AR.json',
   // Catálogos de Radio AM/FM (Radio Browser y los registros oficiales de emisoras): tools/radio-data/build.mjs.

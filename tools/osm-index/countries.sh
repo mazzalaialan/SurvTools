@@ -36,6 +36,9 @@ osm tags-filter "/in/$SRC_NAME" \
 echo "filtrando las áreas protegidas"
 osm tags-filter "/in/$SRC_NAME" nwr/boundary=protected_area,national_park nwr/leisure=nature_reserve -o parks.pbf --overwrite
 
+echo "filtrando las vías de tren y subte (rails.mjs: el grupo sabe si alguien va en tren)"
+osm tags-filter "/in/$SRC_NAME" w/railway=rail,light_rail,subway,narrow_gauge -o rails.pbf --overwrite
+
 echo "filtrando los senderos"
 # Rutas de senderismo, todos los path (trails.mjs elige los que tienen nombre o se conectan con un sendero) y senderos de montaña
 # (sac_scale o trail_visibility). tags-filter suma
@@ -84,6 +87,10 @@ for cc in $COUNTRIES; do
   osm add-locations-to-ways "trails-$cc.pbf" -o "trails-loc-$cc.pbf" --overwrite
   osm cat "trails-loc-$cc.pbf" -t way -t relation -f opl,locations_on_ways=true -o - | jsnode /t/trails.mjs "$cc" "$OSM_DATE" > "$OUT/trails-$cc.json.new"
   mv "$OUT/trails-$cc.json.new" "$OUT/trails-$cc.json"
+  osm extract -p "$cc.geojson" rails.pbf -o "rails-$cc.pbf" --overwrite
+  osm add-locations-to-ways "rails-$cc.pbf" -o "rails-loc-$cc.pbf" --overwrite
+  osm cat "rails-loc-$cc.pbf" -t way -f opl,locations_on_ways=true -o - | jsnode /t/rails.mjs "$cc" "$OSM_DATE" > "$OUT/rails-$cc.json.new"
+  mv "$OUT/rails-$cc.json.new" "$OUT/rails-$cc.json"
   # Cerros, pasos, glaciares y lagos con nombre del país (buscador del mapa, pendiente 20 b); `smart` completa los lagos de la frontera.
   osm extract -p "$cc.geojson" -s smart geo.pbf -o "geo-$cc.pbf" --overwrite
   osm export "geo-$cc.pbf" -f geojsonseq --add-unique-id=type_id -o - | jsnode /t/features.mjs "$cc" "$OSM_DATE" > "$OUT/geo-$cc.json.new"

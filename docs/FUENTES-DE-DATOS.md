@@ -280,6 +280,11 @@ Capa «Alertas biológicas», subcapa «Dengue y otras (mosquitos)»: un mosquit
 - **Licencia:** ODbL. Crédito «© colaboradores de OpenStreetMap (ODbL)» en la leyenda, la ficha y Ajustes; los paquetes `trails-*.json` son una base derivada y se ofrecen bajo ODbL.
 - **No hay capa oficial descargable** (APN, IGN, CONAF): investigación en `docs/investigaciones/senderos.md`. «Operador público» es lo que dice OSM, no un dato oficial.
 
+## Vías de tren y subte (el grupo: «va en tren»): OpenStreetMap, desde el 2026-12-19
+
+- **Fuente:** el mismo extracto de Geofabrik que los senderos (Argentina y Chile del 2026-12-05 en la primera versión), con osmium: `railway=rail`, `light_rail`, `subway` y `narrow_gauge`, sin desvíos ni playas (`service=yard`, `siding`, `spur`, `crossover`), recortado por la frontera y simplificado a ~15 m. Herramienta: `tools/osm-index/rails.mjs` (la llaman `countries.sh` y `brazil.sh`). AR 9.065 tramos (547 KB, 190 KB comprimido), CL 2.486 (209 KB). Los demás países y Brasil salen en la próxima regeneración del servidor.
+- **Licencia:** ODbL. No se muestra: lo usa el servicio del grupo para saber si alguien va en tren (`TripWatch.java`). Los paquetes `rails-*.json` son una base derivada y se ofrecen bajo ODbL, con el crédito «© colaboradores de OpenStreetMap».
+
 ## Calles y cruces del buscador: OpenStreetMap (descarga opcional por provincia)
 
 - **Fuente:** el extracto de Sudamérica, con `tools/osm-index/streets.sh` (calles con nombre y cruces, recortados por las relaciones `admin_level=4` con código ISO 3166-2). Argentina y Chile desde el 2026-12-06; Uruguay, Paraguay, Bolivia, Perú y Brasil (por estado) desde el 2026-12-07 (extracto del 2026-11-03). Los sirve solo el servidor (`/api/data`), no vienen con la app.
