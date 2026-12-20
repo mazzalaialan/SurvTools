@@ -1,17 +1,20 @@
 import { useTranslation } from 'react-i18next';
 import { Ban, X } from 'lucide-react';
-import { airspaceCredit, type AirspacePack, type DroneZoneProps, type RestrictedKind } from './airspace';
+import { airspaceCredit, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
 
-const KINDS: RestrictedKind[] = ['drones', 'antennas'];
+const KINDS: RestrictedKind[] = ['drones', 'antennas', 'military'];
+const MILITARY_Z = ['milNm', 'mil', 'prison'];
+/** Crédito de OpenStreetMap de la subcapa Militares, con la fecha del extracto. */
+const militaryCredit = (packs: MilitaryPack[]) => packs.map((p) => `${p.source.name} (${p.source.license}, ${p.source.date}), ${p.source.url}`).join('; ');
 
 /** Ficha de una zona restringida tocada: qué regla rige ahí, la norma y el aviso de que es orientativo y no oficial (GEN 0.1). */
-export function RestrictedCard({ zone, packs, onClose, testId = 'map-restricted' }: { zone: DroneZoneProps; packs: AirspacePack[]; onClose: () => void; testId?: string }) {
+export function RestrictedCard({ zone, packs, military = [], onClose, testId = 'map-restricted' }: { zone: DroneZoneProps; packs: AirspacePack[]; military?: MilitaryPack[]; onClose: () => void; testId?: string }) {
   const { t } = useTranslation();
   return (
     <section className="card stack" style={{ gap: 4 }} data-testid={testId}>
       <div className="row-between">
         <strong>
-          <Ban size={16} aria-hidden /> {zone.name}
+          <Ban size={16} aria-hidden /> {zone.name || t(zone.z === 'milNm' ? 'restricted.milNmTitle' : 'restricted.unnamed')}
           {zone.code ? ` (${zone.code})` : ''}
         </strong>
         <button className="icon-btn" type="button" onClick={onClose} aria-label={t('common.close')}>
@@ -21,6 +24,7 @@ export function RestrictedCard({ zone, packs, onClose, testId = 'map-restricted'
       <p style={{ margin: 0 }}>
         <strong>{t(`restricted.level.${zone.level}`)}</strong> {zone.aip ? t('restricted.zone.aip', { type: t(`restricted.aipType.${zone.aip}`) }) : t(`restricted.zone.${zone.z}`)}
       </p>
+      {zone.milType && <p style={{ margin: 0 }}>{t(`restricted.milType.${zone.milType}`, { defaultValue: zone.milType })}</p>}
       {zone.limits && <p style={{ margin: 0 }}>{t('restricted.limits', { limits: zone.limits })}</p>}
       {zone.remarks && <p className="hint" style={{ margin: 0 }}>{t('restricted.remarks', { text: zone.remarks })}</p>}
       {zone.approx && <p className="hint" style={{ margin: 0 }}>{t('restricted.approx')}</p>}
@@ -36,14 +40,14 @@ export function RestrictedCard({ zone, packs, onClose, testId = 'map-restricted'
         </p>
       )}
       <p className="hint" style={{ margin: 0 }}>
-        {t('restricted.notOfficial')} {zone.z === 'park' ? '' : airspaceCredit(packs)}
+        {MILITARY_Z.includes(zone.z) ? `${t('restricted.militaryNote')} ${militaryCredit(military)}` : `${t('restricted.notOfficial')} ${zone.z === 'park' ? '' : airspaceCredit(packs)}`}
       </p>
     </section>
   );
 }
 
 /** Leyenda de la capa: qué subcapa mostrar, sus colores, el aviso «no oficial» y el crédito a la ANAC. */
-export function RestrictedLegend({ kind, onKind, packs, loaded }: { kind: RestrictedKind; onKind: (k: RestrictedKind) => void; packs: AirspacePack[]; loaded: boolean }) {
+export function RestrictedLegend({ kind, onKind, packs, military = [], loaded }: { kind: RestrictedKind; onKind: (k: RestrictedKind) => void; packs: AirspacePack[]; military?: MilitaryPack[]; loaded: boolean }) {
   const { t } = useTranslation();
   if (loaded && !packs.length) return <p className="hint" style={{ margin: 0 }} data-testid="restricted-legend">{t('restricted.none')}</p>;
   return (
@@ -56,19 +60,23 @@ export function RestrictedLegend({ kind, onKind, packs, loaded }: { kind: Restri
         ))}
       </div>
       <ul className="incl-legend">
-        {kind === 'drones' && (
+        {kind !== 'antennas' && (
           <li>
             <span className="incl-swatch restricted-red" aria-hidden />
-            {t('restricted.legendRed')}
+            {t(kind === 'drones' ? 'restricted.legendRed' : 'restricted.militaryLegendRed')}
           </li>
         )}
-        <li>
-          <span className="incl-swatch restricted-yellow" aria-hidden />
-          {t(kind === 'drones' ? 'restricted.legendYellow' : 'restricted.antennaLegendYellow')}
-        </li>
+        {kind !== 'military' && (
+          <li>
+            <span className="incl-swatch restricted-yellow" aria-hidden />
+            {t(kind === 'drones' ? 'restricted.legendYellow' : 'restricted.antennaLegendYellow')}
+          </li>
+        )}
       </ul>
       <p className="hint" style={{ margin: 0 }}>
-        {t(kind === 'drones' ? 'restricted.legend' : 'restricted.antennaLegend')} {t('restricted.notOfficial')} {airspaceCredit(packs)}
+        {kind === 'military'
+          ? `${t('restricted.militaryLegend')} ${t('restricted.militaryNote')} ${militaryCredit(military)}`
+          : `${t(kind === 'drones' ? 'restricted.legend' : 'restricted.antennaLegend')} ${t('restricted.notOfficial')} ${airspaceCredit(packs)}`}
       </p>
     </div>
   );

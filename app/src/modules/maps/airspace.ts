@@ -75,7 +75,32 @@ const NM = 1852;
 export const DRONE_RADII = { ad: 5000, hp1: NM, hp2: 2 * NM } as const;
 /** Radios de la subcapa Antenas (RAAC 77), en metros. */
 export const ANTENNA_RADII = { ad: 3000, hp: 250 } as const;
-export type RestrictedKind = 'drones' | 'antennas';
+export type RestrictedKind = 'drones' | 'antennas' | 'military';
+
+/**
+ * Subcapa «Militares» (etapa 4): instalaciones de las Fuerzas Armadas y unidades penitenciarias de OpenStreetMap (tools/airspace-data/
+ * military.mjs, ODbL) y la franja de 1 NM donde los drones no operan (RAAC 100.17 g). No hay lista oficial abierta: es parcial.
+ */
+export interface MilitaryInstallation {
+  n: string | null;
+  k: 'mil' | 'prison';
+  /** Tipo de OSM: military (landuse), barracks, base, airfield, naval_base, office, range, danger_area… o prison. */
+  t: string;
+  o?: string;
+  /** Punto [lon, lat] (se dibuja un círculo chico) o polígonos (anillos exteriores). */
+  pt?: [number, number];
+  polys?: [number, number][][];
+}
+export interface MilitaryPack {
+  country: string;
+  generatedAt: string;
+  source: { name: string; url: string; license: string; date: string };
+  bufferM: number;
+  installations: MilitaryInstallation[];
+  /** La franja de 1 NM, ya unida: polígonos [borde, …huecos]. */
+  buffer: [number, number][][][];
+}
+export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json' };
 
 /** Norma de Parques Nacionales (Argentina) sobre drones. */
 export const APN_DRONE_RULE = {
@@ -85,7 +110,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'aip' | 'antAd' | 'antHp';
+  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -98,6 +123,8 @@ export interface DroneZoneProps {
   limits?: string;
   remarks?: string;
   approx?: boolean;
+  /** Instalación de OSM: su tipo (para la ficha). */
+  milType?: string;
 }
 
 /** Círculo geodésico aproximado (64 lados) de `r` metros alrededor de un punto, como anillo [lon, lat] cerrado. */
@@ -162,6 +189,31 @@ export function antennaZones(packs: AirspacePack[]): FeatureCollection<Polygon |
     });
   }
   return { type: 'FeatureCollection', features };
+}
+
+/** Subcapa Militares: la franja de 1 NM y encima cada instalación (los puntos, como un círculo de 120 m), todo en rojo. */
+export function militaryZones(packs: MilitaryPack[]): FeatureCollection<Polygon | MultiPolygon, DroneZoneProps> {
+  const features: DroneFeature[] = [];
+  for (const p of packs) {
+    if (p.buffer.length) features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: p.buffer }, properties: { z: 'milNm', level: 'red', name: '' } });
+  }
+  for (const i of packs.flatMap((p) => p.installations)) {
+    const coordinates = i.pt ? [[circle(i.pt[1], i.pt[0], 120, 24)]] : (i.polys ?? []).map((r) => [r]);
+    if (!coordinates.length) continue;
+    features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates }, properties: { z: i.k, level: 'red', name: i.n ?? '', milType: i.t, ...(i.o ? { code: i.o } : {}) } });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+let militaryPending: Promise<MilitaryPack[]> | null = null;
+/** Las instalaciones de OSM (Argentina, ~300 KB): con los datos del país o leídas de la app. */
+export function loadMilitary(): Promise<MilitaryPack[]> {
+  militaryPending ??= Promise.all(Object.values(MILITARY_FILES_BY_COUNTRY).map((f) => loadDataFile<MilitaryPack>(f).catch(() => null))).then((packs) => {
+    const ok = packs.filter((p): p is MilitaryPack => !!p);
+    if (!ok.length) militaryPending = null;
+    return ok;
+  });
+  return militaryPending;
 }
 
 let pending: Promise<AirspacePack[]> | null = null;

@@ -1140,6 +1140,33 @@ test('mapas offline: zonas restringidas para drones, zona prohibida de la AIP (S
   await expect(card).toContainText('Planta de enriquecimiento de Uranio');
 });
 
+test('mapas offline: zonas restringidas, subcapa Militares (Campo de Mayo) con la regla de 1 NM y OpenStreetMap', async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // El GPS en el medio de Campo de Mayo (guarnición, polígono de OpenStreetMap del paquete real de tools/airspace-data/military.mjs).
+  await context.setGeolocation({ latitude: -34.535, longitude: -58.65 });
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  await page.getByRole('button', { name: 'Zonas restringidas', exact: true }).click();
+  await page.getByTestId('restricted-kind-military').click();
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-restricted', /^\d{3,}$/, { timeout: 30_000 });
+  await expect(page.getByTestId('restricted-legend')).toContainText('OpenStreetMap');
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  const card = page.getByTestId('map-restricted');
+  await expect(card).toContainText('RAAC 100.17 g', { timeout: 10_000 });
+  await expect(card).toContainText('no una lista oficial');
+  await page.screenshot({ path: `e2e-results/screens/desktop-maps-military.png` });
+});
+
 test('mapas offline: barrios populares del país que se mira (Uruguay con el país en Argentina)', async ({ page, context }) => {
   test.setTimeout(120_000);
   await mockMaps(page);

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceNearby, antennaZones, circle, droneZones, withoutAirportTwins, type AirspacePack } from './airspace';
+import { airspaceNearby, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -36,6 +36,24 @@ describe('zonas restringidas: drones', () => {
     expect(zones.map((f) => `${f.properties.z}:${f.properties.code}`)).toEqual(['antAd:SAAR', 'antAd:ACB', 'antHp:HNB']);
     const [lon, lat] = zones[2]!.geometry.coordinates[0]![0] as [number, number];
     expect(Math.abs(distanceMeters({ lat: -34.4, lon: -58.64 }, { lat, lon }) - 250)).toBeLessThan(5);
+  });
+
+  it('militares: la franja de 1 NM abajo y cada instalación encima, todo en rojo; los puntos como un círculo chico', () => {
+    const zones = militaryZones([
+      {
+        country: 'AR',
+        generatedAt: '2026-12-20',
+        source: { name: 'OSM', url: '', license: 'ODbL', date: '2026-12-06' },
+        bufferM: 1852,
+        installations: [
+          { n: 'Campo de Mayo', k: 'mil', t: 'garrison', polys: [[[-58.7, -34.57], [-58.6, -34.57], [-58.6, -34.5], [-58.7, -34.57]]] },
+          { n: null, k: 'prison', t: 'prison', pt: [-58.5, -34.6] },
+        ],
+        buffer: [[[[-58.72, -34.59], [-58.58, -34.59], [-58.58, -34.48], [-58.72, -34.59]]]],
+      },
+    ]).features;
+    expect(zones.map((f) => `${f.properties.z}:${f.properties.level}:${f.properties.milType ?? ''}`)).toEqual(['milNm:red:', 'mil:red:garrison', 'prison:red:prison']);
+    expect(zones[2]!.geometry.type).toBe('MultiPolygon');
   });
 
   it('zonas de la AIP: en rojo solo las que empiezan en el suelo (o hasta 400 ft), con límites y observaciones', () => {

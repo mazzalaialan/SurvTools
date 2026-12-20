@@ -51,7 +51,7 @@ import { crimeCellById, crimeLayer, loadCrime, type CrimeCellProps, type CrimePa
 import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { loadPopular, popularLayer, resetPopular, type PopularPack, type PopularProps } from './popular';
 import { PopularCard, PopularLegend } from './PopularCard';
-import { antennaZones, droneZones, loadAirspace, type AirspacePack, type DroneZoneProps } from './airspace';
+import { antennaZones, droneZones, loadAirspace, loadMilitary, militaryZones, type AirspacePack, type DroneZoneProps, type MilitaryPack } from './airspace';
 import type { ParksData } from '@/modules/emergency/data';
 import { RestrictedCard, RestrictedLegend } from './RestrictedCard';
 import { loadParksAR } from '@/modules/emergency/data';
@@ -156,6 +156,7 @@ export function MapsPage() {
   // Zonas restringidas (aeródromos de la ANAC, ~60 KB, con los datos de Argentina, y los parques nacionales): se leen al prender la capa.
   const [airspacePacks, setAirspacePacks] = useState<AirspacePack[]>([]);
   const [airspaceParks, setAirspaceParks] = useState<ParksData | null>(null);
+  const [militaryPacks, setMilitaryPacks] = useState<MilitaryPack[]>([]);
   const [restrictedLoaded, setRestrictedLoaded] = useState(false);
   const [pickedRestricted, setPickedRestricted] = useState<DroneZoneProps | null>(null);
   // Farmacias de turno (pendiente 22, etapa 5): calendarios de la app y listas «solo hoy» del servidor, al prender la capa.
@@ -495,20 +496,30 @@ export function MapsPage() {
       return;
     }
     if (restrictedLoaded) return;
-    void Promise.all([loadAirspace(), loadParksAR().catch(() => null)]).then(([packs, parks]) => {
+    void Promise.all([loadAirspace(), loadParksAR().catch(() => null), loadMilitary()]).then(([packs, parks, military]) => {
       setAirspacePacks(packs);
+      setMilitaryPacks(military);
       setAirspaceParks(parks);
       setRestrictedLoaded(true);
     });
   }, [layers.restricted, restrictedLoaded]);
   const restrictedKind = useSettings((s) => s.settings.mapRestrictedKind);
   const restrictedGeo = useMemo(
-    () => (!restrictedLoaded ? null : restrictedKind === 'antennas' ? antennaZones(airspacePacks) : airspacePacks.length || airspaceParks ? droneZones(airspacePacks, airspaceParks) : null),
-    [restrictedLoaded, restrictedKind, airspacePacks, airspaceParks],
+    () =>
+      !restrictedLoaded
+        ? null
+        : restrictedKind === 'antennas'
+          ? antennaZones(airspacePacks)
+          : restrictedKind === 'military'
+            ? militaryZones(militaryPacks)
+            : airspacePacks.length || airspaceParks
+              ? droneZones(airspacePacks, airspaceParks)
+              : null,
+    [restrictedLoaded, restrictedKind, airspacePacks, airspaceParks, militaryPacks],
   );
-  const restrictedLegend = <RestrictedLegend kind={restrictedKind} onKind={(k) => { setPickedRestricted(null); void update({ mapRestrictedKind: k }); }} packs={airspacePacks} loaded={restrictedLoaded} />;
+  const restrictedLegend = <RestrictedLegend military={militaryPacks} kind={restrictedKind} onKind={(k) => { setPickedRestricted(null); void update({ mapRestrictedKind: k }); }} packs={airspacePacks} loaded={restrictedLoaded} />;
   const restrictedCard = (testId: string) =>
-    pickedRestricted && layers.restricted && <RestrictedCard zone={pickedRestricted} packs={airspacePacks} onClose={() => setPickedRestricted(null)} testId={testId} />;
+    pickedRestricted && layers.restricted && <RestrictedCard zone={pickedRestricted} packs={airspacePacks} military={militaryPacks} onClose={() => setPickedRestricted(null)} testId={testId} />;
   useEffect(() => {
     if (!layers.popular) setPickedPopular(null);
   }, [layers.popular]);
