@@ -77,6 +77,7 @@ export function RestrictedLegend({ kind, onKind, packs, military = [], loaded }:
           </li>
         )}
       </ul>
+      {kind === 'drones' && <DroneRules />}
       <p className="hint" style={{ margin: 0 }}>
         {kind === 'military'
           ? `${t('restricted.militaryLegend')} ${t('restricted.militaryNote')} ${militaryCredit(military)}`
@@ -163,5 +164,41 @@ export function DroneNotice({ lat, lon }: { lat: number; lon: number }) {
         {t('restricted.droneNotice.hint')} {t('restricted.notOfficial')}
       </p>
     </section>
+  );
+}
+
+/** Normas de las reglas generales: RAAC 100 (Res. ANAC 550/2025) con su enmienda 1 (Res. ANAC 312/2026), en el Boletín Oficial. */
+const DRONE_RULES_SOURCES = [
+  { name: 'Res. ANAC 550/2025 (RAAC 100)', url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/329510/20250808' },
+  { name: 'Res. ANAC 312/2026 (enmienda 1)', url: 'https://www.boletinoficial.gob.ar/detalleAviso/primera/342275/20260522' },
+];
+
+/**
+ * Reglas de drones que valen en todo el país y no se dibujan (a la vista, 122 m, gente, alta tensión, registro…), plegadas en la
+ * leyenda de la subcapa Drones. Texto de la RAAC 100 leído el 2026-12-20 (docs/investigaciones/espacio-aereo.md).
+ */
+export function DroneRules() {
+  const { t } = useTranslation();
+  return (
+    <details data-testid="drone-rules">
+      <summary>{t('restricted.rules.title')}</summary>
+      <ul className="stack" style={{ gap: 4, margin: '6px 0', paddingInlineStart: 18 }}>
+        {(t('restricted.rules.items', { returnObjects: true }) as string[]).map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
+      <p className="hint" style={{ margin: 0 }}>
+        {t('restricted.rules.source')}{' '}
+        {DRONE_RULES_SOURCES.map((s, i) => (
+          <span key={s.url}>
+            {i > 0 && ', '}
+            <a href={s.url} target="_blank" rel="noreferrer">
+              {s.name}
+            </a>
+          </span>
+        ))}
+        .
+      </p>
+    </details>
   );
 }
