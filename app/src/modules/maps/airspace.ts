@@ -8,7 +8,9 @@ import { distanceMeters } from '@/core/geo/geo';
  * - aeródromos controlados: círculo de 5 km con 43 m de altura máxima (RAAC 100.15 g; la regla cuenta desde los umbrales de pista y el
  *   círculo sale del punto de referencia del aeródromo: es aproximado);
  * - helipuertos: prohibido a menos de 1 NM y hasta 150 ft entre 1 y 2 NM (RAAC 100.17 c, Res. ANAC 312/2026);
- * - áreas de Parques Nacionales: uso recreativo prohibido (Res. APN 9/2021); un área sin norma encontrada iría en amarillo «a consultar».
+ * - áreas de Parques Nacionales: uso recreativo prohibido (Res. APN 9/2021); un área sin norma encontrada iría en amarillo «a consultar»;
+ * - zonas prohibidas, restringidas y peligrosas de la AIP (ENR 5.1, etapa 2): los drones no operan ahí (RAAC 100.17 e). Solo las que
+ *   empiezan en el suelo o hasta 400 ft: las de más arriba no tocan a un dron.
  * Todo orientativo y no oficial (GEN 0.1 de la AIP). Aeródromos: tools/airspace-data/build.mjs (Madhel de la ANAC).
  */
 
@@ -30,12 +32,36 @@ export interface Aerodrome {
   a?: 1;
 }
 
+/** Zona P/R/D de la ENR 5.1 (tools/airspace-data/enr51.mjs). */
+export interface AipZone {
+  /** «SAP 3», «SAR 10», «SAD 60». */
+  id: string;
+  t: 'P' | 'R' | 'D';
+  n: string;
+  upper: string | null;
+  lower: string | null;
+  /** Altura inferior en pies sobre el terreno (100000: un nivel de vuelo); null si no se pudo leer. */
+  lowerFt: number | null;
+  /** [lon, lat, metros] o anillo [lon, lat]. */
+  circle?: [number, number, number];
+  ring?: [number, number][];
+  /** El borde sigue una costa, avenida, arco u otra zona que acá se une en línea recta. */
+  approx?: 1;
+  /** Observaciones de la AIP, en castellano (horario, quién autoriza). */
+  remarks: string;
+}
+
+/** Más alto que esto (pies sobre el terreno), la zona no toca a un dron (400 ft = 122 m, el techo de la categoría abierta). */
+export const DRONE_CEILING_FT = 400;
+
 export interface AirspacePack {
   country: string;
   generatedAt: string;
   source: { name: string; url: string; license: string; date: string };
   heliSource?: { name: string; url: string; license: string; date: string };
   aerodromes: Aerodrome[];
+  enr51?: { name: string; url: string; license: string; date: string };
+  zones?: AipZone[];
 }
 
 export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json' };
@@ -52,7 +78,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'hp1' | 'hp2' | 'park';
+  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'aip';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -60,6 +86,11 @@ export interface DroneZoneProps {
   /** Norma del área protegida (nombre y enlace), si la hay. */
   rule?: string;
   url?: string;
+  /** Zona de la AIP: tipo, límites («GND – 3000 FT»), observaciones y si el borde es aproximado. */
+  aip?: 'P' | 'R' | 'D';
+  limits?: string;
+  remarks?: string;
+  approx?: boolean;
 }
 
 /** Círculo geodésico aproximado (64 lados) de `r` metros alrededor de un punto, como anillo [lon, lat] cerrado. */
@@ -97,6 +128,17 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
       features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, DRONE_RADII.ad)] }, properties: { z: 'ad', level: 'yellow', name: a.n, code } });
     }
   }
+  // Las de la AIP al final: se dibujan encima de los círculos y los parques.
+  for (const z of packs.flatMap((p) => p.zones ?? [])) {
+    if (z.lowerFt !== null && z.lowerFt > DRONE_CEILING_FT) continue;
+    const ring = z.circle ? circle(z.circle[1], z.circle[0], z.circle[2]) : z.ring;
+    if (!ring) continue;
+    features.push({
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [ring] },
+      properties: { z: 'aip', level: 'red', name: z.n, code: z.id, aip: z.t, limits: [z.lower, z.upper].filter(Boolean).join(' – '), remarks: z.remarks, approx: !!z.approx },
+    });
+  }
   return { type: 'FeatureCollection', features };
 }
 
@@ -114,7 +156,7 @@ export function loadAirspace(): Promise<AirspacePack[]> {
 /** Crédito de la ANAC (y de Transporte, que dice cuáles son helipuertos). */
 export function airspaceCredit(packs: AirspacePack[]): string {
   return packs
-    .flatMap((p) => [p.source, p.heliSource].filter((s): s is NonNullable<typeof s> => !!s))
+    .flatMap((p) => [p.source, p.heliSource, p.enr51].filter((s): s is NonNullable<typeof s> => !!s))
     .map((s) => `${s.name} (${s.license}, ${s.date}), ${s.url}`)
     .join('; ');
 }

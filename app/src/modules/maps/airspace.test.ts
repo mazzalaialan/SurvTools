@@ -30,6 +30,20 @@ describe('zonas restringidas: drones', () => {
     expect(zones[0]!.url).toMatch(/^https:\/\/argentina\.gob\.ar\//);
   });
 
+  it('zonas de la AIP: en rojo solo las que empiezan en el suelo (o hasta 400 ft), con límites y observaciones', () => {
+    const withZones: AirspacePack = {
+      ...pack,
+      aerodromes: [],
+      zones: [
+        { id: 'SAP 4', t: 'P', n: 'TERMOELÉCTRICA', upper: '3000 FT', lower: 'GND', lowerFt: 0, circle: [-60.28, -33.45, 800], remarks: 'Prohibido el sobrevuelo.' },
+        { id: 'SAR 7', t: 'R', n: 'CACHARI', upper: 'UNL', lower: '2000 FTAGL', lowerFt: 2000, ring: [[-59, -36], [-59.5, -36], [-59.5, -36.5], [-59, -36]], remarks: '' },
+        { id: 'SAR 1', t: 'R', n: 'CAPITAL FEDERAL', upper: 'FL 95', lower: 'GND', lowerFt: 0, ring: [[-58.46, -34.53], [-58.3, -34.65], [-58.45, -34.7], [-58.46, -34.53]], approx: 1, remarks: 'Zona densamente poblada.' },
+      ],
+    };
+    const zones = droneZones([withZones], null).features.map((f) => f.properties);
+    expect(zones.map((z) => `${z.code}:${z.level}:${z.limits}:${z.approx}`)).toEqual(['SAP 4:red:GND – 3000 FT:false', 'SAR 1:red:GND – FL 95:true']);
+  });
+
   it('Cercanos: aeródromos y helipuertos van a su opción y reemplazan al aeropuerto de OSM del mismo lugar', () => {
     const anac = airspaceNearby([pack], -32.9, -60.78);
     expect(anac.map((p) => transportIdOf(p.detail))).toEqual(['airport', 'airport', 'heliport']);
@@ -45,5 +59,12 @@ describe('zonas restringidas: drones', () => {
     expect(real.aerodromes.filter((a) => a.c).length).toBeGreaterThan(40);
     expect(real.aerodromes.filter((a) => a.t === 'hp').length).toBeGreaterThan(80);
     expect(real.aerodromes.find((a) => a.icao === 'SAEZ')?.c).toBe(1);
+    // ENR 5.1: unas 80 zonas, cada una con círculo o anillo cerrado dentro de la Argentina.
+    expect(real.zones!.length).toBeGreaterThan(70);
+    for (const z of real.zones!) {
+      const pts = z.circle ? [z.circle] : z.ring!;
+      expect(pts.length).toBeGreaterThan(0);
+      for (const [lon, lat] of pts) expect(lon > -74 && lon < -53 && lat > -56 && lat < -21).toBe(true);
+    }
   });
 });

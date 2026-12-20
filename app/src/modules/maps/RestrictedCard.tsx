@@ -17,8 +17,11 @@ export function RestrictedCard({ zone, packs, onClose, testId = 'map-restricted'
         </button>
       </div>
       <p style={{ margin: 0 }}>
-        <strong>{t(`restricted.level.${zone.level}`)}</strong> {t(`restricted.zone.${zone.z}`)}
+        <strong>{t(`restricted.level.${zone.level}`)}</strong> {zone.aip ? t('restricted.zone.aip', { type: t(`restricted.aipType.${zone.aip}`) }) : t(`restricted.zone.${zone.z}`)}
       </p>
+      {zone.limits && <p style={{ margin: 0 }}>{t('restricted.limits', { limits: zone.limits })}</p>}
+      {zone.remarks && <p className="hint" style={{ margin: 0 }}>{t('restricted.remarks', { text: zone.remarks })}</p>}
+      {zone.approx && <p className="hint" style={{ margin: 0 }}>{t('restricted.approx')}</p>}
       {zone.rule && (
         <p className="hint" style={{ margin: 0 }}>
           {zone.url ? (

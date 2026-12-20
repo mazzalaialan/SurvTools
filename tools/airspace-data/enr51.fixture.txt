@@ -1,0 +1,21 @@
+                              1                                         2                                       3
+  SAP 03 SAN CARLOS DE BARILOCHE
+                                                                                      Prohibido el sobrevuelo. Permanente.
+  Desde 410759S-0705404W, 410759S-0704804W, 411359S-                                  Planta de enriquecimiento de Uranio.
+                                                                    3000 FT
+  0704804W, 411359S-0705404W hasta 410759S-0705404W.
+                                                                     GND
+                                                                                      Overflight prohibited.Permanent.
+  From 410759S-0705404W, 410759S-0704804W, 411359S-                                   Uranium enrichment plant.
+  0704804W, 411359S-0705404W to 410759S-0705404W.
+
+  SAP 04 TERMOELÉCTRICA RÍO ENERGY S.R.L.                                             Prohibido el sobrevuelo. Permanente.
+                                                                                      Central termoeléctrica. Turbulencia por
+  Círculo de 800 metros de radio con centro en 332716.47S-                            emisión de gases.
+                                                                    3000 FT
+  0601655.99W.
+                                                                     GND
+                                                                                      Overflight prohibited.Permanent.
+  Circle of 800 meters of radius with center in 332716.47S-                           Thermoelectric Power Plant. Turbulence due
+  0601655.99W                                                                         to gas emission.
+
