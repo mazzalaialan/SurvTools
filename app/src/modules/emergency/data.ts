@@ -227,7 +227,7 @@ function inRing(ring: [number, number][], lon: number, lat: number): boolean {
   return inside;
 }
 
-export function inPark(park: Park, lat: number, lon: number): boolean {
+export function inPark(park: Pick<Park, 'area'>, lat: number, lon: number): boolean {
   return park.area.some(([outer, ...holes]) => !!outer && inRing(outer, lon, lat) && !holes.some((h) => inRing(h, lon, lat)));
 }
 

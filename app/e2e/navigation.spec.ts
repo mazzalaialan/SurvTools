@@ -589,6 +589,13 @@ test('Waypoint: a menos de 3 km de un aeródromo público aparece el aviso de an
   await expect(notice).toContainText('SAAR');
   await expect(notice).toContainText('RAAC 77.405');
   await expect(notice).toContainText('ANAC');
+  // El mismo punto está a menos de 5 km de un aeródromo controlado: aviso de drones con la regla de los 43 m.
+  const drones = page.getByTestId('drone-notice');
+  await expect(drones).toContainText('Drones', { timeout: 15_000 });
+  await expect(drones).toContainText('SAAR');
+  await expect(drones).toContainText('43 m');
+  await drones.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'e2e-results/screens/desktop-waypoint-drones.png' });
 });
 
 test('Navegación: bahías cercanas de la Armada de Chile (Valparaíso) con el pronóstico de día y de noche', async ({ page, context }) => {

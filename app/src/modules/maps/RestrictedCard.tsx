@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { loadParksAR, type ParksData } from '@/modules/emergency/data';
 import { useTranslation } from 'react-i18next';
-import { Ban, RadioTower, X } from 'lucide-react';
+import { Ban, Plane, RadioTower, X } from 'lucide-react';
 import { useSettings } from '@/core/settings/settings';
 import { formatDistance } from '@/core/units/units';
-import { airspaceCredit, antennaNear, loadAirspace, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
+import { airspaceCredit, antennaNear, droneZones, loadAirspace, loadMilitary, militaryZones, zonesAt, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
 
 const KINDS: RestrictedKind[] = ['drones', 'antennas', 'military'];
 const MILITARY_Z = ['milNm', 'mil', 'prison'];
@@ -113,6 +114,53 @@ export function AntennaNotice({ lat, lon }: { lat: number; lon: number }) {
       </p>
       <p className="hint" style={{ margin: 0 }}>
         {t('restricted.notOfficial')} {airspaceCredit(packs)}
+      </p>
+    </section>
+  );
+}
+
+/** Texto de la regla de una zona, como en la ficha del mapa. */
+function zoneText(t: (k: string, o?: Record<string, string>) => string, z: DroneZoneProps): string {
+  return z.aip ? t('restricted.zone.aip', { type: t(`restricted.aipType.${z.aip}`) }) : t(`restricted.zone.${z.z}`);
+}
+
+/**
+ * Aviso en la ficha de un waypoint: en qué zonas de drones cae el punto (aeródromos, helipuertos, AIP, parques, militares), con la
+ * regla de cada una. Sin zonas, no se muestra nada. Mismos datos que la capa «Zonas restringidas».
+ */
+export function DroneNotice({ lat, lon }: { lat: number; lon: number }) {
+  const { t } = useTranslation();
+  const [data, setData] = useState<{ packs: AirspacePack[]; parks: ParksData | null; military: MilitaryPack[] } | null>(null);
+  useEffect(() => {
+    void Promise.all([loadAirspace(), loadParksAR().catch(() => null), loadMilitary()]).then(
+      ([packs, parks, military]) => setData({ packs, parks, military }),
+      () => undefined,
+    );
+  }, []);
+  const zones = useMemo(() => {
+    if (!data) return [];
+    const fc = droneZones(data.packs, data.parks);
+    fc.features.push(...militaryZones(data.military).features);
+    return zonesAt(fc, lat, lon);
+  }, [data, lat, lon]);
+  if (!zones.length || !data) return null;
+  return (
+    <section className="card stack" style={{ gap: 4 }} data-testid="drone-notice">
+      <strong>
+        <Plane size={16} aria-hidden /> {t('restricted.droneNotice.title')}
+      </strong>
+      <ul className="stack" style={{ gap: 4, margin: 0, paddingInlineStart: 18 }}>
+        {zones.slice(0, 4).map((z) => (
+          <li key={`${z.z}:${z.code ?? ''}:${z.name}`}>
+            <strong>{t(`restricted.level.${z.level}`)}</strong> {z.name || t('restricted.milNmTitle')}
+            {z.code ? ` (${z.code})` : ''}: {zoneText(t, z)}
+            {z.limits ? ` ${t('restricted.limits', { limits: z.limits })}` : ''}
+          </li>
+        ))}
+      </ul>
+      {zones.length > 4 && <p className="hint" style={{ margin: 0 }}>{t('restricted.droneNotice.more', { n: String(zones.length - 4) })}</p>}
+      <p className="hint" style={{ margin: 0 }}>
+        {t('restricted.droneNotice.hint')} {t('restricted.notOfficial')}
       </p>
     </section>
   );

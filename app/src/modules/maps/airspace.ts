@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { loadDataFile } from '@/modules/emergency/dataFile';
-import type { NearbyPlace, ParksData } from '@/modules/emergency/data';
+import { inPark, type NearbyPlace, type ParksData } from '@/modules/emergency/data';
 import { distanceMeters } from '@/core/geo/geo';
 
 /**
@@ -244,6 +244,25 @@ export function antennaNear(packs: AirspacePack[], lat: number, lon: number): { 
     if (m <= (a.t === 'hp' ? ANTENNA_RADII.hp : ANTENNA_RADII.ad) && (!best || m < best.m)) best = { a, m };
   }
   return best;
+}
+
+/**
+ * Zonas de drones que contienen un punto (aviso en la ficha del waypoint): las de droneZones y militaryZones juntas, primero las
+ * rojas, sin repetir. La franja de 1 NM no se repite si el punto ya está dentro de la instalación.
+ */
+export function zonesAt(fc: FeatureCollection<Polygon | MultiPolygon, DroneZoneProps>, lat: number, lon: number): DroneZoneProps[] {
+  const hits = fc.features
+    .filter((f) => inPark({ area: (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) as [number, number][][][] }, lat, lon))
+    .map((f) => f.properties);
+  const inside = hits.some((z) => z.z === 'mil' || z.z === 'prison');
+  const seen = new Set<string>();
+  return hits
+    .filter((z) => !(inside && z.z === 'milNm'))
+    .filter((z) => {
+      const k = `${z.z}:${z.code ?? ''}:${z.name}`;
+      return !seen.has(k) && !!seen.add(k);
+    })
+    .sort((a, b) => (a.level === b.level ? 0 : a.level === 'red' ? -1 : 1));
 }
 
 let militaryPending: Promise<MilitaryPack[]> | null = null;

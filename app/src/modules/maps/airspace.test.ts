@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceCredit, airspaceNearby, antennaNear, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
+import { airspaceCredit, airspaceNearby, antennaNear, zonesAt, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -65,6 +65,21 @@ describe('zonas restringidas: drones', () => {
     expect(antennaNear([publicPack], -33.27, -60.57)).toBeNull();
     expect(antennaNear([publicPack], -34.4, -58.642)).toBeNull();
     expect(antennaNear([pack], -36, -62)).toBeNull();
+  });
+
+  it('zonas en un punto: rojas primero, sin la franja de 1 NM si ya está adentro de la instalación; lejos, ninguna', () => {
+    const fc = droneZones([pack], null);
+    expect(zonesAt(fc, -34.4, -58.64).map((z) => z.z)).toEqual(['hp1']);
+    expect(zonesAt(fc, -34.4, -58.665).map((z) => z.z)).toEqual(['hp2']);
+    expect(zonesAt(fc, -32.91, -60.79).map((z) => `${z.z}:${z.code}`)).toEqual(['ad:SAAR']);
+    expect(zonesAt(fc, -36, -62)).toEqual([]);
+    const mil = militaryZones([
+      { country: 'AR', generatedAt: '', source: { name: '', url: '', license: '', date: '' }, bufferM: 1852,
+        installations: [{ n: 'Cuartel', k: 'mil', t: 'barracks', polys: [[[-60, -30], [-59.99, -30], [-59.99, -29.99], [-60, -29.99], [-60, -30]]] }],
+        buffer: [[[[-60.03, -30.03], [-59.96, -30.03], [-59.96, -29.96], [-60.03, -29.96], [-60.03, -30.03]]]] },
+    ]);
+    expect(zonesAt(mil, -29.995, -59.995).map((z) => z.z)).toEqual(['mil']);
+    expect(zonesAt(mil, -30.02, -60.02).map((z) => z.z)).toEqual(['milNm']);
   });
 
   it('militares: la franja de 1 NM abajo y cada instalación encima, todo en rojo; los puntos como un círculo chico', () => {
