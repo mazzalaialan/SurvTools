@@ -175,3 +175,26 @@ describe('satélite: NASA primero, NOAA de respaldo y nada de imágenes de más 
     expect(noaa).toContain('TIME=2026-11-16T21%3A00%3A00Z');
   });
 });
+
+describe('alcance de los radares', () => {
+  it('el borde de la cobertura: los píxeles cubiertos junto a uno sin radar, sin contar el borde de la tesela', async () => {
+    const { coverageEdge } = await import('./images');
+    // 4×1: cubierto, cubierto, sin radar, sin radar.
+    const rgba = new Uint8ClampedArray([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 255]);
+    expect([...coverageEdge(rgba, 4, 1)]).toEqual([0, 1, 1, 0]);
+    // Todo cubierto: sin borde (la cobertura sigue en la tesela de al lado).
+    expect([...coverageEdge(new Uint8ClampedArray(16), 4, 1)]).toEqual([0, 0, 0, 0]);
+  });
+
+  it('dos radares que se pisan: la parte de cada círculo que cae dentro del otro no se dibuja', async () => {
+    const { rangeOutline } = await import('./MapCanvas');
+    const one = rangeOutline([{ lon: -58.5, lat: -34.8, km: 240 }]);
+    expect(one).toHaveLength(96);
+    const two = rangeOutline([
+      { lon: -58.5, lat: -34.8, km: 240 },
+      { lon: -60.5, lat: -31.8, km: 240 },
+    ]);
+    expect(two.length).toBeGreaterThan(96);
+    expect(two.length).toBeLessThan(192);
+  });
+});

@@ -1838,7 +1838,7 @@
     "noaa": "Nuvens muito altas e frias (tempestade); satélite de reserva, 1 imagem por hora"
    },
    "satRain": "Chuva estimada: 1 mm/h azul-claro, mais de 40 mm/h vermelho",
-   "radar": "Chuva observada: azul fraca, verde e amarelo moderada, vermelho e violeta forte",
+   "radar": "Chuva observada: azul fraca, verde e amarelo moderada, vermelho e violeta forte. Contorno laranja: alcance dos radares",
    "quake": {
     "m6": "Magnitude 6 ou mais: muito forte",
     "m5": "Magnitude 5 a 5,9: forte",
@@ -1881,7 +1881,7 @@
    "satelliteNoaa": "Satélite infravermelho de reserva (NOAA, mosaico global): as cores marcam nuvens muito altas e frias, as de tempestade. Uma imagem por hora, com 2 a 3 horas de atraso, a cerca de 3 km.",
    "satellite": "Satélite infravermelho GOES‑19: as cores marcam nuvens muito altas e frias, as de tempestade (NASA, a cada 10 min, ~45 min de atraso)",
    "satRain": "Chuva estimada pelo servidor próprio, de azul-claro (1 mm/h) a vermelho (mais de 40 mm/h). Onde chega um radar argentino, vem do radar: só o eco verde, amarelo, laranja e vermelho (o azul e o azul-claro são descartados, porque ali está quase todo o ruído). Onde o radar não vê nada, e fora do seu alcance, do infravermelho do GOES-19, a cada 10 min: é calculada com a temperatura do topo das nuvens, então nuvens altas muito frias podem marcar chuva que não cai e a chuva de nuvens baixas não aparece. É orientativa",
-   "radar": "Radar de chuva: o que choveu nas últimas 2 horas, observado. Na Argentina, com o servidor próprio, os radares do SINARAME e do SMN (uma imagem a cada 10 minutos com cerca de 20 minutos de atraso, até 240 km de cada radar); no resto, RainViewer (na Argentina só cobre o nordeste). Cores conforme a intensidade (dBZ): de azul (fraca) a verde, amarelo e vermelho (forte), e violeta ou branco (possível granizo). Onde não há cor, não há eco, ou esse lugar está fora do alcance dos radares. É observação, não previsão, e é orientativa: o radar não vê a chuva muito perto do solo nem além do seu alcance",
+   "radar": "Radar de chuva: o que choveu nas últimas 2 horas, observado. Na Argentina, com o servidor próprio, os radares do SINARAME e do SMN (uma imagem a cada 10 minutos com cerca de 20 minutos de atraso, até 240 km de cada radar); no resto, RainViewer (na Argentina só cobre o nordeste). Cores conforme a intensidade (dBZ): de azul (fraca) a verde, amarelo e vermelho (forte), e violeta ou branco (possível granizo). O contorno laranja marca o alcance dos radares: dentro dele, onde não há cor não há eco (não chove); fora não há radar e não se sabe. É observação, não previsão, e é orientativa: o radar não vê a chuva muito perto do solo nem além do seu alcance",
    "earthquakes": "Terremotos de magnitude 2,5 ou mais da última semana (USGS): a cor e o tamanho mostram a magnitude (vermelho, 6 ou mais; laranja, 5; amarelo, 4; verde, menos de 4)",
    "tsunami": "Tsunami (PTWC): epicentro com ondas e chegadas estimadas (losangos), na cor da ameaça (amarelo, ondas de 0,3 a 1 m; laranja, de 1 a 3 m; vermelho, mais de 3 m)",
    "volcanoes": "Vulcões ativos nos últimos 10.000 anos (Smithsonian); em laranja, os que entraram em erupção desde 1900. Com os alertas oficiais ligados, os que têm alerta técnico do OAVV (Argentina) ou do CENVUL (Peru) aparecem maiores, em amarelo, laranja ou vermelho",

@@ -230,6 +230,8 @@ export async function fetchRadarFrames(): Promise<RadarFrames> {
 
 /** Esquema de color 2 (universal), suavizado y nieve aparte. */
 export const radarTileUrl = (host: string, path: string, z: number, x: number, y: number) => `${host}${path}/256/${z}/${x}/${y}/2/1_1.png`;
+/** Cobertura de los radares de RainViewer: una máscara, transparente donde hay radar y negra donde no (se dibuja solo el borde, images.ts). */
+export const radarCoverageUrl = (host: string, z: number, x: number, y: number) => `${host}/v2/coverage/0/256/${z}/${x}/${y}/0/0_0.png`;
 
 // ---------- Sismos (USGS) ----------
 
@@ -324,6 +326,9 @@ export async function fetchRainMap(serverUrl: string): Promise<RainMap> {
 export interface SinarameRadar {
   id: string;
   name: string;
+  /** Dónde está el radar (para dibujar su alcance). */
+  lat: number;
+  lon: number;
   bounds: { west: number; east: number; south: number; north: number };
   /** De la más vieja a la más nueva; `url` ya es la dirección completa de la imagen. */
   frames: { at: Date; url: string }[];
@@ -331,6 +336,8 @@ export interface SinarameRadar {
 
 export interface SinarameData {
   attribution: string;
+  /** Alcance de cada radar en km (el servidor dice 240). */
+  rangeKm: number;
   radars: SinarameRadar[];
 }
 
@@ -340,12 +347,22 @@ export async function fetchSinarame(serverUrl: string, ids: string[]): Promise<S
   const data = await getJson<{
     enabled?: boolean;
     attribution?: string;
-    radars?: { id: string; name: string; bounds: SinarameRadar['bounds']; frames: { at: string; url: string }[] }[];
+    rangeKm?: number;
+    radars?: { id: string; name: string; lat?: number; lon?: number; bounds: SinarameRadar['bounds']; frames: { at: string; url: string }[] }[];
   }>(`${base}/api/radar?ids=${ids.join(',')}`, 'sinarame');
   if (!data.enabled || !data.radars) throw new MapSourceError('sinarame');
   return {
     attribution: data.attribution ?? '',
-    radars: data.radars.map((r) => ({ id: r.id, name: r.name, bounds: r.bounds, frames: r.frames.map((f) => ({ at: new Date(f.at), url: `${base}${f.url}` })) })),
+    rangeKm: typeof data.rangeKm === 'number' && data.rangeKm > 0 ? data.rangeKm : 240,
+    // Servidores de antes de la 0.183.0 sin lat ni lon: el centro del cuadrado.
+    radars: data.radars.map((r) => ({
+      id: r.id,
+      name: r.name,
+      lat: r.lat ?? (r.bounds.south + r.bounds.north) / 2,
+      lon: r.lon ?? (r.bounds.west + r.bounds.east) / 2,
+      bounds: r.bounds,
+      frames: r.frames.map((f) => ({ at: new Date(f.at), url: `${base}${f.url}` })),
+    })),
   };
 }
 

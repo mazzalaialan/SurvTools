@@ -13,7 +13,7 @@ import { FullscreenStage } from '@/ui/FullscreenStage';
 import { FsMapTools } from './FsMapTools';
 import { frameMs, nextSpeed, speedLabel } from './animationSpeed';
 import { loadGeoData, loadWorldBorders, type GeoData, type WorldBorders } from './geo';
-import { imageSettled, preload } from './images';
+import { coverageOutline, imageSettled, preload } from './images';
 import { MapCanvas, type MapFeature, type Overlay } from './MapCanvas';
 import { useNavLayers } from './navLayers';
 import { inpeSummary, onlyHigh, useFires } from './fires';
@@ -53,6 +53,7 @@ import {
   isoMinute,
   latestSatellite,
   RADAR_MAX_ZOOM,
+  radarCoverageUrl,
   radarTileUrl,
   readMapCache,
   satelliteUrl,
@@ -96,6 +97,7 @@ export function WeatherMapPage() {
   const quickRef = useSettings((s) => s.settings.weatherMapQuickRef);
   const speed = useSettings((s) => s.settings.weatherMapSpeed);
   const zoneValue = useSettings((s) => s.settings.weatherMapValue);
+  const theme = useSettings((s) => s.settings.theme);
   const ozoneMode = useSettings((s) => s.settings.weatherMapOzone);
   const fireHighOnly = useSettings((s) => s.settings.fireHighOnly);
   const bioLayers = useSettings((s) => s.settings.bioLayers);
@@ -451,7 +453,7 @@ export function WeatherMapPage() {
     if (!showSinarame || !online || sinaSites) return;
     let cancelled = false;
     fetchSinarame(serverUrl, []).then(
-      (d) => !cancelled && (setSinaSites(d.radars), setSinarame((cur) => cur ?? { attribution: d.attribution, radars: [] })),
+      (d) => !cancelled && (setSinaSites(d.radars), setSinarame((cur) => cur ?? { attribution: d.attribution, rangeKm: d.rangeKm, radars: [] })),
       () => !cancelled && fail('sinarame', true),
     );
     return () => {
@@ -530,6 +532,30 @@ export function WeatherMapPage() {
     }
   }, [request]);
   const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  // Alcance de los radares en naranja, para saber si donde no hay color no llueve o no hay radar: el borde de la cobertura de RainViewer
+  // (teselas) y, con servidor propio, los círculos de los radares argentinos (los dibuja MapCanvas).
+  const [coverage, setCoverage] = useState<Overlay[]>([]);
+  useEffect(() => {
+    if (!layers.radar || !radar || !online) {
+      setCoverage([]);
+      return;
+    }
+    let cancelled = false;
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--scale-5').trim();
+    void Promise.all(
+      radarTiles.map(async (tile) => {
+        const url = await coverageOutline(radarCoverageUrl(radar.host, tile.z, tile.x, tile.y), color).catch(() => null);
+        return url && (await preload(url)) ? { url, bbox: tileBBox(tile.x, tile.y, tile.z), opacity: 0.9 } : null;
+      }),
+    ).then((list) => !cancelled && setCoverage(list.filter((o) => o !== null)));
+    return () => {
+      cancelled = true;
+    };
+  }, [layers.radar, radar, radarTiles, online, theme]);
+  const radarRanges = useMemo(
+    () => (layers.radar && sinaSites ? sinaSites.map((r) => ({ lon: r.lon, lat: r.lat, km: sinarame?.rangeKm ?? 240 })) : null),
+    [layers.radar, sinaSites, sinarame?.rangeKm],
+  );
   const sinaRadars = useMemo(() => (showSinarame && sinarame ? sinarame.radars.filter((r) => r.frames.length > 0) : []), [showSinarame, sinarame]);
   const sinaLen = sinaRadars.reduce((n, r) => Math.max(n, r.frames.length), 0);
   const frameCount = Math.max(satTimes?.length ?? 1, radar?.frames.length ?? 1, sinaLen || 1);
@@ -603,7 +629,7 @@ export function WeatherMapPage() {
     return () => clearInterval(timer);
   }, [playing, frameCount, speed]);
 
-  const overlays: Overlay[] = frameOverlays(frame);
+  const overlays: Overlay[] = [...frameOverlays(frame), ...coverage];
   if (showSatRain && rainMap?.image) {
     // Debajo del radar (que donde hay es más preciso) y encima del satélite.
     const sw = toMercator(rainMap.bounds.west, rainMap.bounds.south);
@@ -713,6 +739,7 @@ export function WeatherMapPage() {
             view={view}
             onView={handleView}
             overlays={overlays}
+            radarRanges={radarRanges}
             zones={layers.regionWeather ? (zones?.items ?? null) : null}
             zoneValue={zoneValue}
             quakes={layers.earthquakes ? (quakes?.items ?? null) : null}

@@ -77,6 +77,8 @@ interface Props {
   view: View | null;
   onView: (view: View, size: Size) => void;
   overlays: Overlay[];
+  /** Radares argentinos (SINARAME): se dibuja en naranja el borde de lo que cubren entre todos. */
+  radarRanges?: { lon: number; lat: number; km: number }[] | null;
   zones: ZoneWeather[] | null;
   zoneValue: WeatherMapValue;
   quakes: Quake[] | null;
@@ -256,6 +258,30 @@ export function lightningVisible(cellKey: number, tick: number): boolean {
 }
 
 /** Radio en px de un círculo de `km` alrededor de una latitud (Mercator estira hacia los polos). */
+/**
+ * Borde de la unión de varios círculos (km alrededor de un punto): tramos [lon1, lat1, lon2, lat2] de cada círculo que no caen dentro de otro.
+ * 96 tramos por círculo (a 240 km, unos 16 km cada uno). Distancias planas: alcanza para unos cientos de km.
+ */
+export function rangeOutline(circles: { lon: number; lat: number; km: number }[], steps = 96): [number, number, number, number][] {
+  const KM_LAT = 111.32;
+  const kmLon = (lat: number) => KM_LAT * Math.cos((lat * Math.PI) / 180);
+  const inside = (lon: number, lat: number, skip: number) =>
+    circles.some((o, j) => j !== skip && Math.hypot((lon - o.lon) * kmLon(o.lat), (lat - o.lat) * KM_LAT) < o.km);
+  const out: [number, number, number, number][] = [];
+  circles.forEach((c, i) => {
+    const at = (k: number): [number, number] => {
+      const t = (k / steps) * Math.PI * 2;
+      return [c.lon + (c.km * Math.cos(t)) / kmLon(c.lat), c.lat + (c.km * Math.sin(t)) / KM_LAT];
+    };
+    for (let k = 0; k < steps; k++) {
+      const [x1, y1] = at(k);
+      const [x2, y2] = at(k + 1);
+      if (!inside((x1 + x2) / 2, (y1 + y2) / 2, i)) out.push([x1, y1, x2, y2]);
+    }
+  });
+  return out;
+}
+
 export function kmToPx(km: number, lat: number, scale: number): number {
   return ((km * 1000) / Math.cos((lat * Math.PI) / 180)) * scale;
 }
@@ -649,6 +675,22 @@ function draw(el: HTMLCanvasElement, size: Size, view: View, p: Props, tick: num
     ctx.drawImage(img, tl.x, tl.y, w, h);
   }
   ctx.globalAlpha = 1;
+
+  // Alcance de los radares: solo el borde de la unión de los círculos (donde dos se pisan, la línea de adentro no se dibuja).
+  if (p.radarRanges?.length) {
+    ctx.strokeStyle = c.s5!;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.9;
+    for (const seg of rangeOutline(p.radarRanges)) {
+      const a = proj(seg[0], seg[1]);
+      const b = proj(seg[2], seg[3]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
 
   // Límites encima de las imágenes, para no perder la referencia: provincias de un
   // color y, encima, fronteras y costas de los países de otro, más marcadas.
