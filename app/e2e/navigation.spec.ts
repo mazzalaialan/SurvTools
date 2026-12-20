@@ -573,7 +573,7 @@ test('Waypoint: en su detalle se ve el río más cercano con su nivel, estado y 
   await expect(page.getByTestId('rivers-card')).toContainText('Rosario', { timeout: 15_000 });
 });
 
-test('Waypoint: a menos de 3 km de un aeródromo civil aparece el aviso de antenas (RAAC 77) con la distancia y la ANAC', async ({ page, context }) => {
+test('Waypoint: a menos de 3 km de un aeródromo público aparece el aviso de antenas (RAAC 77) con la distancia y la ANAC', async ({ page, context }) => {
   await mockOpenMeteo(page);
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: -34.6, longitude: -58.4, accuracy: 20 });

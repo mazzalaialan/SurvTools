@@ -10,8 +10,8 @@ import { distanceMeters } from '@/core/geo/geo';
  * - helipuertos: prohibido a menos de 1 NM y hasta 150 ft entre 1 y 2 NM (RAAC 100.17 c, Res. ANAC 312/2026);
  * - áreas de Parques Nacionales: uso recreativo prohibido (Res. APN 9/2021); un área sin norma encontrada iría en amarillo «a consultar»;
  * Subcapa «Antenas» (etapa 3): torres, antenas y tendidos «poco visibles» necesitan autorización de la ANAC a 3000 m del borde
- * interior de las superficies de aproximación y despegue de un aeródromo (RAAC 77.405 a.1.vi y a.2.v; no rige en los de las Fuerzas
- * Armadas, 77.001) y a 250 m en un helipuerto (77.415 a.1.iv). Círculo desde el punto del aeródromo: aproximado. En todo el país, un
+ * interior de las superficies de aproximación y despegue de un aeródromo (RAAC 77.405 a.1.vi y a.2.v) y a 250 m en un helipuerto
+ * (77.415 a.1.iv). Solo los de uso público: la Res. ANAC 330/2026 sacó «o privados» del 77.001 b.4. Círculo desde el punto del aeródromo: aproximado. En todo el país, un
  * objeto de 45 m o más necesita autorización (77.105 a.2): va en la leyenda.
  * - zonas prohibidas, restringidas y peligrosas de la AIP (ENR 5.1, etapa 2): los drones no operan ahí (RAAC 100.17 e). Solo las que
  *   empiezan en el suelo o hasta 400 ft: las de más arriba no tocan a un dron.
@@ -78,7 +78,8 @@ export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace
 
 const NM = 1852;
 /** Radios de la subcapa, en metros. */
-export const DRONE_RADII = { ad: 5000, hp1: NM, hp2: 2 * NM } as const;
+/** adU: aeródromos no controlados, 3 km aproximados de las superficies de aproximación y despegue (RAAC 100.17 a). */
+export const DRONE_RADII = { ad: 5000, adU: 3000, hp1: NM, hp2: 2 * NM } as const;
 /** Radios de la subcapa Antenas (RAAC 77), en metros. */
 export const ANTENNA_RADII = { ad: 3000, hp: 250 } as const;
 export type RestrictedKind = 'drones' | 'antennas' | 'military';
@@ -127,7 +128,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison';
+  z: 'ad' | 'adU' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -180,8 +181,11 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
       const inner = circle(a.lat, a.lon, DRONE_RADII.hp1);
       features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, DRONE_RADII.hp2), [...inner].reverse()] }, properties: { z: 'hp2', level: 'yellow', name: a.n, code } });
       features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [inner] }, properties: { z: 'hp1', level: 'red', name: a.n, code } });
-    } else if (a.c) {
-      features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, DRONE_RADII.ad)] }, properties: { z: 'ad', level: 'yellow', name: a.n, code } });
+    } else {
+      // Controlado: 43 m a 5 km (100.15 g). Cualquier otro: no volar en sus superficies de aproximación y despegue sin coordinar con el
+      // aeródromo (100.17 a); sin las cabeceras en el Madhel, 3 km alrededor del punto, aproximado.
+      const z = a.c ? 'ad' : 'adU';
+      features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, DRONE_RADII[z])] }, properties: { z, level: 'yellow', name: a.n, code } });
     }
   }
   // Las de la AIP al final: se dibujan encima de los círculos y los parques.
@@ -202,7 +206,8 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
 export function antennaZones(packs: AirspacePack[]): FeatureCollection<Polygon | MultiPolygon, DroneZoneProps> {
   const features: DroneFeature[] = [];
   for (const a of packs.flatMap((p) => p.aerodromes)) {
-    if (a.m) continue;
+    // Desde la Res. ANAC 330/2026 (77.001 b.4), la Parte 77 se refiere a los aeródromos abiertos al uso público (antes, «o privados»).
+    if (!a.p) continue;
     const hp = a.t === 'hp';
     features.push({
       type: 'Feature',
@@ -234,7 +239,7 @@ export function militaryZones(packs: MilitaryPack[]): FeatureCollection<Polygon 
 export function antennaNear(packs: AirspacePack[], lat: number, lon: number): { a: Aerodrome; m: number } | null {
   let best: { a: Aerodrome; m: number } | null = null;
   for (const a of packs.flatMap((p) => p.aerodromes)) {
-    if (a.m) continue;
+    if (!a.p) continue;
     const m = distanceMeters({ lat, lon }, a);
     if (m <= (a.t === 'hp' ? ANTENNA_RADII.hp : ANTENNA_RADII.ad) && (!best || m < best.m)) best = { a, m };
   }

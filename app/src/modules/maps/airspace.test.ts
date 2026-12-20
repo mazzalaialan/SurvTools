@@ -23,10 +23,10 @@ describe('zonas restringidas: drones', () => {
     for (const [lon, lat] of ring) expect(Math.abs(distanceMeters({ lat: -32.9, lon: -60.78 }, { lat, lon }) - 5000)).toBeLessThan(40);
   });
 
-  it('5 km en los controlados, 1 y 2 NM en los helipuertos, nada en los no controlados; parques en rojo', () => {
+  it('5 km en los controlados, 3 km en los no controlados (100.17 a), 1 y 2 NM en los helipuertos; parques en rojo', () => {
     const parks = { source: '', parks: [{ name: 'Parque Nacional Lanín', url: '', address: '', phone: '', phones: '', lat: -40, lon: -71, area: [[[[-71, -40], [-71.1, -40], [-71.1, -40.1], [-71, -40]]]] as [number, number][][][] }] };
     const zones = droneZones([pack], parks).features.map((f) => f.properties);
-    expect(zones.map((z) => `${z.z}:${z.level}:${z.name}`)).toEqual(['park:red:Parque Nacional Lanín', 'ad:yellow:Rosario', 'hp2:yellow:Tigre / Nordelta', 'hp1:red:Tigre / Nordelta']);
+    expect(zones.map((z) => `${z.z}:${z.level}:${z.name}`)).toEqual(['park:red:Parque Nacional Lanín', 'ad:yellow:Rosario', 'adU:yellow:Coronel Bogado', 'hp2:yellow:Tigre / Nordelta', 'hp1:red:Tigre / Nordelta']);
     expect(zones[0]!.url).toMatch(/^https:\/\/argentina\.gob\.ar\//);
   });
 
@@ -47,18 +47,23 @@ describe('zonas restringidas: drones', () => {
     expect(zones.find((z) => z.name === 'Parque Provincial Aconcagua')).toMatchObject({ z: 'provAuth', level: 'yellow' });
   });
 
-  it('antenas: 3 km en los aeródromos civiles (también privados) y 250 m en los helipuertos; los militares no', () => {
+  // Desde la Res. ANAC 330/2026 la Parte 77 se refiere a los aeródromos de uso público: los privados y los militares no.
+  const publicPack = { ...pack, aerodromes: [...pack.aerodromes, { id: 'HPU', n: 'Helipuerto público', lat: -34.5, lon: -58.5, t: 'hp' as const, p: 1 as const }] };
+  it('antenas: 3 km en los aeródromos públicos y 250 m en los helipuertos públicos; privados y militares no', () => {
     const mil = { id: 'ESC', n: 'Escuela de Aviación Militar', lat: -31.4, lon: -64.3, t: 'ad' as const, c: 1 as const, m: 1 as const };
-    const zones = antennaZones([{ ...pack, aerodromes: [...pack.aerodromes, mil] }]).features;
-    expect(zones.map((f) => `${f.properties.z}:${f.properties.code}`)).toEqual(['antAd:SAAR', 'antAd:ACB', 'antHp:HNB']);
-    const [lon, lat] = zones[2]!.geometry.coordinates[0]![0] as [number, number];
-    expect(Math.abs(distanceMeters({ lat: -34.4, lon: -58.64 }, { lat, lon }) - 250)).toBeLessThan(5);
+    const zones = antennaZones([{ ...publicPack, aerodromes: [...publicPack.aerodromes, mil] }]).features;
+    expect(zones.map((f) => `${f.properties.z}:${f.properties.code}`)).toEqual(['antAd:SAAR', 'antHp:HPU']);
+    const [lon, lat] = zones[1]!.geometry.coordinates[0]![0] as [number, number];
+    expect(Math.abs(distanceMeters({ lat: -34.5, lon: -58.5 }, { lat, lon }) - 250)).toBeLessThan(5);
   });
 
-  it('aviso de antenas en un punto: el más cercano dentro de 3 km (aeródromo) o 250 m (helipuerto); lejos, nada', () => {
-    expect(antennaNear([pack], -32.91, -60.79)?.a.icao).toBe('SAAR');
-    expect(antennaNear([pack], -34.4, -58.642)?.a.id).toBe('HNB');
-    expect(antennaNear([pack], -34.4, -58.66)).toBeNull();
+  it('aviso de antenas en un punto: el público más cercano dentro de 3 km (aeródromo) o 250 m (helipuerto); lejos o privado, nada', () => {
+    expect(antennaNear([publicPack], -32.91, -60.79)?.a.icao).toBe('SAAR');
+    expect(antennaNear([publicPack], -34.5, -58.502)?.a.id).toBe('HPU');
+    expect(antennaNear([publicPack], -34.5, -58.52)).toBeNull();
+    // Privados: sin aviso (Coronel Bogado, el helipuerto de Nordelta).
+    expect(antennaNear([publicPack], -33.27, -60.57)).toBeNull();
+    expect(antennaNear([publicPack], -34.4, -58.642)).toBeNull();
     expect(antennaNear([pack], -36, -62)).toBeNull();
   });
 
