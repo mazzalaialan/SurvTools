@@ -63,6 +63,8 @@ const SELECTION_KINDS: Record<Selection, ContactKind[]> = {
   airport: ['transport'],
   busTerminal: ['transport'],
   ferryTerminal: ['transport'],
+  train: ['transport'],
+  subway: ['transport'],
 };
 /** Categoría de los archivos de servicios de una selección (null: servicios de emergencia). */
 const serviceOf = (sel: Selection): ServiceCategory | null => (isTransportId(sel) ? 'transport' : sel in CATEGORY_KIND ? (sel as ServiceCategory) : null);

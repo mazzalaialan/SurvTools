@@ -46,6 +46,10 @@ function pointOf(g) {
  * Categorías de «Buscar cercanos»: las mismas etiquetas que app/src/modules/emergency/osm.ts (`osmKind`, `SERVICE_SELECTORS` y
  * `NAUTICAL_SELECTORS`). `core` es lo que se pide siempre (policía, bomberos, salud, Defensa Civil); el resto, solo al elegir esa categoría.
  */
+/** Estación o apeadero de tren con nombre, o boca de subte (como app/src/modules/emergency/osm.ts); sin las abandonadas. */
+const isRailStop = (t) =>
+  !t.disused && !t.abandoned && t['railway:historic'] === undefined && (((t.railway === 'station' || t.railway === 'halt') && !!t.name) || t.railway === 'subway_entrance');
+
 function placeCats(t) {
   const cats = [];
   const a = t.amenity;
@@ -60,7 +64,7 @@ function placeCats(t) {
   if (t.tourism === 'alpine_hut' || t.tourism === 'wilderness_hut' || (a === 'shelter' && /^(basic_hut|lean_to|rock_shelter|weather_shelter)$/.test(t.shelter_type ?? ''))) cats.push('shelter');
   if (a === 'atm' || (a === 'bank' && t.atm === 'yes')) cats.push('atm');
   if (/^(weapons|hunting|fishing)$/.test(t.shop ?? '') || t.leisure === 'shooting_ground' || t.sport === 'shooting') cats.push('hunting');
-  if ((t.aeroway === 'aerodrome' && (t.iata || t.icao) && t['aerodrome:type'] !== 'military') || ((a === 'bus_station' || a === 'ferry_terminal') && t.name)) cats.push('transport');
+  if ((t.aeroway === 'aerodrome' && (t.iata || t.icao) && t['aerodrome:type'] !== 'military') || ((a === 'bus_station' || a === 'ferry_terminal') && t.name) || isRailStop(t)) cats.push('transport');
   if (
     t.waterway === 'fuel' || (a === 'fuel' && (t.boat === 'yes' || t.marine === 'yes')) || t.leisure === 'marina' || t.leisure === 'slipway' ||
     a === 'boat_storage' || a === 'boat_rental' || /^(boat|boat_repair|ship_chandler)$/.test(t.shop ?? '') || t.craft === 'boatbuilder' ||

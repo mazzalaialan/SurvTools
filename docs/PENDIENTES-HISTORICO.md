@@ -1,5 +1,10 @@
 # Pendientes de VikArg: histórico
 
+## Tren y subte (punto 31, 2026-12-19)
+
+- **Etapa 1 (hecha):** Cercanos → Transporte con «Estaciones de tren» (`railway=station|halt` con nombre, sin abandonadas) y «Subte» (bocas `railway=subway_entrance` y estaciones `station=subway`). Mismo criterio en `tools/services-data/build.mjs`, `app/src/modules/emergency/osm.ts` (Overpass en vivo y servidor) y `tools/osm-index/import.mjs`; filtros de osmium en `countries.sh`, `build.sh` y `brazil.sh` (falta regenerar los extractos y Brasil). Los avisos de llegada no usan estaciones ni bocas. Argentina: 1.458 estaciones de tren, 352 bocas y 90 estaciones de subte (transport-AR pasa de 115 a 267 KB). Paraguay trae 2 «bocas» que son errores de OSM.
+- **Etapa 2 (plan):** modos de viaje nuevos `train` (4) y `subway` (5) en la posición (`wire.ts`, `GroupInbox.java`): hoy un modo mayor que 3 hace descartar el mensaje entero, así que todos tienen que tener la APK nueva (o mandar «vehículo» a quien no la tenga). Paquete de vías por país (OSM `railway=rail|subway|light_rail`, simplificado, por zona como los senderos), pasado al servicio como `GroupPlaces`. Tren: `inVehicle` y la mayoría de las últimas posiciones a menos de ~40 m de una vía. Subte: la última posición buena a menos de ~150 m de una boca o estación de subte, después sin GPS (o con precisión mala), y reaparece cerca de otra; mientras tanto se manda la última posición con modo subte. Ícono y texto en la ficha del compañero y en el mapa. Pruebas en Java (`TripWatchTest`) y probarlo en el Motorola en el subte y en un tren.
+
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
 
 ## RELEVO hasta el 2026-12-15 (sacado de PENDIENTES el 2026-12-16; todo publicado hasta la 0.177.0)

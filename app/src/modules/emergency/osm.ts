@@ -95,6 +95,12 @@ export function nauticalType(tags: Record<string, string>): string {
   return NAUTICAL_LABEL.mooring;
 }
 
+/** Estación o apeadero de tren con nombre, o boca de subte; sin las abandonadas (igual que tools/services-data/build.mjs). */
+export function isRailStop(tags: Record<string, string>): boolean {
+  if (tags.disused || tags.abandoned || tags['railway:historic'] !== undefined) return false;
+  return ((tags.railway === 'station' || tags.railway === 'halt') && !!tags.name) || tags.railway === 'subway_entrance';
+}
+
 export function osmKind(tags: Record<string, string>): ContactKind | null {
   if (tags.amenity === 'police') return 'police';
   if (tags.amenity === 'fire_station') return 'fire';
@@ -109,7 +115,7 @@ export function osmKind(tags: Record<string, string>): ContactKind | null {
   if (tags.tourism === 'alpine_hut' || tags.tourism === 'wilderness_hut' || tags.amenity === 'shelter') return 'shelter';
   if (tags.amenity === 'atm' || tags.amenity === 'bank') return 'atm';
   if (/^(weapons|hunting|fishing)$/.test(tags.shop ?? '') || tags.leisure === 'shooting_ground' || tags.sport === 'shooting') return 'hunting';
-  if (tags.aeroway === 'aerodrome' || tags.amenity === 'bus_station' || tags.amenity === 'ferry_terminal') return 'transport';
+  if (tags.aeroway === 'aerodrome' || tags.amenity === 'bus_station' || tags.amenity === 'ferry_terminal' || isRailStop(tags)) return 'transport';
   if (tags.amenity === 'hospital') return 'hospital';
   if (tags.amenity === 'clinic' || tags.amenity === 'doctors' || tags.emergency === 'ambulance_station') return 'medical';
   if (/defensa civil|protecci[oó]n civil/i.test(tags.name ?? '')) return 'civilDefense';
@@ -162,7 +168,11 @@ export const SERVICE_SELECTORS: Record<ServiceCategory, string[]> = {
   nautical: NAUTICAL_SELECTORS,
   hunting: ['nwr["shop"="weapons"]', 'nwr["shop"="hunting"]', 'nwr["shop"="fishing"]', 'nwr["leisure"="shooting_ground"]', 'nwr["sport"="shooting"]'],
   // Aeródromos con código (sin código son pistas privadas o de estancia) y terminales de ómnibus con nombre.
-  transport: ['nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]', 'nwr["amenity"="ferry_terminal"]["name"]'],
+  // Y estaciones de tren y subte, apeaderos y bocas de subte.
+  transport: [
+    'nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]', 'nwr["amenity"="ferry_terminal"]["name"]',
+    'nwr["railway"~"^(station|halt)$"]["name"]', 'node["railway"="subway_entrance"]',
+  ],
 };
 
 /** Tipo que se muestra de un servicio (como en los archivos sin conexión): bandera, red del cajero, clase de refugio o de agua. */
@@ -179,19 +189,23 @@ export function serviceDetail(kind: ContactKind, tags: Record<string, string>): 
   return tags.brand ?? tags.operator ?? '';
 }
 
-/** «Aeropuerto EZE» (código IATA, o el OACI), «Terminal de ferry» o «Terminal de ómnibus». Igual que tools/services-data/build.mjs. */
+/** «Aeropuerto EZE» (código IATA, o el OACI), «Terminal de ferry», «Estación de tren», «Boca de subte», «Estación de subte» o «Terminal de ómnibus». Igual que tools/services-data/build.mjs. */
 export function transportType(tags: Record<string, string>): string {
   if (tags.amenity === 'ferry_terminal') return 'Terminal de ferry';
+  if (tags.railway === 'subway_entrance') return 'Boca de subte';
+  // El subte (y el metro de Santiago o Lima) va como «station=subway»; el premetro y los tranvías, como tren ligero, cuentan como tren.
+  if (tags.railway === 'station' || tags.railway === 'halt') return tags.station === 'subway' ? 'Estación de subte' : 'Estación de tren';
   if (tags.aeroway !== 'aerodrome') return 'Terminal de ómnibus';
   const code = tags.iata ?? tags.icao;
   return code ? `Aeropuerto ${code}` : 'Aeropuerto';
 }
 
 /** Las opciones de Transporte en Buscar cercanos (todas del archivo `transport`, se separan por el tipo que muestra cada lugar). */
-export const TRANSPORT_IDS = ['airport', 'busTerminal', 'ferryTerminal'] as const;
+export const TRANSPORT_IDS = ['airport', 'busTerminal', 'ferryTerminal', 'train', 'subway'] as const;
 export type TransportId = (typeof TRANSPORT_IDS)[number];
 export const isTransportId = (s: string): s is TransportId => (TRANSPORT_IDS as readonly string[]).includes(s);
-export const transportIdOf = (detail: string): TransportId => (detail.startsWith('Aeropuerto') ? 'airport' : detail === 'Terminal de ferry' ? 'ferryTerminal' : 'busTerminal');
+export const transportIdOf = (detail: string): TransportId =>
+  detail.startsWith('Aeropuerto') ? 'airport' : detail === 'Terminal de ferry' ? 'ferryTerminal' : detail === 'Estación de tren' ? 'train' : /subte$/.test(detail) ? 'subway' : 'busTerminal';
 
 /** Aclaración de un servicio: dónde está el desfibrilador; altura y capacidad de un refugio. */
 function serviceNote(kind: ContactKind, tags: Record<string, string>): string {

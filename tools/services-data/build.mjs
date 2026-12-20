@@ -14,7 +14,9 @@
  * - hunting (caza, pesca y tiro): armerías (`shop=weapons`), casas de caza y de pesca (`shop=hunting`, `shop=fishing`) y polígonos de tiro
  *   (`leisure=shooting_ground`, `sport=shooting`).
  * - transport: aeropuertos (`aeroway=aerodrome` con código IATA u OACI, sin los militares; `code` lleva el código) y terminales de ómnibus
- *   (`amenity=bus_station` con nombre) y de ferry (`amenity=ferry_terminal` con nombre). Los usan también los avisos de llegada del modo grupo.
+ *   (`amenity=bus_station` con nombre) y de ferry (`amenity=ferry_terminal` con nombre), estaciones y apeaderos de tren con nombre
+ *   (`railway=station|halt`; las de subte, `station=subway`) y bocas de subte (`railway=subway_entrance`). Los avisos de llegada del modo
+ *   grupo usan solo las terminales de ómnibus y de ferry.
  *
  * Fuentes: OpenStreetMap (ODbL), vía Overpass. Estaciones de servicio de
  * Argentina: la base es el listado oficial de la Secretaría de Energía (precios
@@ -214,9 +216,23 @@ export const CATEGORIES = {
     type: (t) => (t.leisure === 'shooting_ground' || t.sport === 'shooting' ? 'Polígono de tiro' : t.shop === 'weapons' ? 'Armería' : t.shop === 'fishing' ? 'Pesca' : 'Caza y pesca'),
   },
   transport: {
-    selectors: ['nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]', 'nwr["amenity"="ferry_terminal"]["name"]'],
-    keep: (t) => !!t.name && t['aerodrome:type'] !== 'military' && t.military !== 'airfield',
-    type: (t) => (t.amenity === 'ferry_terminal' ? 'Terminal de ferry' : t.aeroway !== 'aerodrome' ? 'Terminal de ómnibus' : t.iata || t.icao ? `Aeropuerto ${t.iata ?? t.icao}` : 'Aeropuerto'),
+    selectors: [
+      'nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]', 'nwr["amenity"="ferry_terminal"]["name"]',
+      'nwr["railway"="station"]["name"]', 'nwr["railway"="halt"]["name"]', 'node["railway"="subway_entrance"]',
+    ],
+    // Las bocas de subte van aunque no tengan nombre (la app muestra «Boca de subte»); las estaciones abandonadas, no.
+    keep: (t) =>
+      t.railway === 'subway_entrance' || t.railway === 'station' || t.railway === 'halt'
+        ? !t.disused && !t.abandoned && t['railway:historic'] === undefined
+        : !!t.name && t['aerodrome:type'] !== 'military' && t.military !== 'airfield',
+    type: (t) =>
+      t.amenity === 'ferry_terminal'
+        ? 'Terminal de ferry'
+        : t.railway === 'subway_entrance'
+          ? 'Boca de subte'
+          : t.railway === 'station' || t.railway === 'halt'
+            ? t.station === 'subway' ? 'Estación de subte' : 'Estación de tren'
+            : t.aeroway !== 'aerodrome' ? 'Terminal de ómnibus' : t.iata || t.icao ? `Aeropuerto ${t.iata ?? t.icao}` : 'Aeropuerto',
   },
   atm: {
     selectors: ['nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]'],

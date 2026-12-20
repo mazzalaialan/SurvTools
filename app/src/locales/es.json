@@ -632,7 +632,7 @@
     "nauticalTypes": { "fuel": "Combustible", "marina": "Marinas", "slipway": "Rampas", "storage": "Guarderías", "rental": "Alquiler", "shop": "Talleres", "mooring": "Amarras", "pier": "Muelles" },
     "nauticalNone": "Elegí al menos un tipo de arriba para ver resultados.",
     "fuels": { "gasoline": "Nafta", "diesel": "Gasoil", "cng": "GNC", "lpg": "GLP" },
-    "subfilters": { "airport": "Aeropuertos", "busTerminal": "Terminales de ómnibus", "ferryTerminal": "Terminales de ferry", "care": "Hospitales y centros de atención", "pharmacy": "Farmacias", "aed": "Desfibriladores (DEA)", "vet": "Veterinarias", "fuel": "Estaciones de servicio", "tyres": "Gomerías", "repair": "Talleres mecánicos" },
+    "subfilters": { "airport": "Aeropuertos", "busTerminal": "Terminales de ómnibus", "ferryTerminal": "Terminales de ferry", "train": "Estaciones de tren", "subway": "Subte (bocas y estaciones)", "care": "Hospitales y centros de atención", "pharmacy": "Farmacias", "aed": "Desfibriladores (DEA)", "vet": "Veterinarias", "fuel": "Estaciones de servicio", "tyres": "Gomerías", "repair": "Talleres mecánicos" },
     "viewOnMap": "Ver en el mapa",
     "viewList": "Ver como lista",
     "howToGetThere": "Cómo llegar",

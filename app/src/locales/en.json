@@ -632,7 +632,7 @@
     "nauticalTypes": { "fuel": "Fuel", "marina": "Marinas", "slipway": "Ramps", "storage": "Boat storage", "rental": "Rentals", "shop": "Repair shops", "mooring": "Moorings", "pier": "Piers" },
     "nauticalNone": "Pick at least one type above to see results.",
     "fuels": { "gasoline": "Gasoline", "diesel": "Diesel", "cng": "CNG", "lpg": "LPG" },
-    "subfilters": { "airport": "Airports", "busTerminal": "Bus terminals", "ferryTerminal": "Ferry terminals", "care": "Hospitals and clinics", "pharmacy": "Pharmacies", "aed": "Defibrillators (AED)", "vet": "Vets", "fuel": "Gas stations", "tyres": "Tire shops", "repair": "Car repair" },
+    "subfilters": { "airport": "Airports", "busTerminal": "Bus terminals", "ferryTerminal": "Ferry terminals", "train": "Train stations", "subway": "Subway (entrances and stations)", "care": "Hospitals and clinics", "pharmacy": "Pharmacies", "aed": "Defibrillators (AED)", "vet": "Vets", "fuel": "Gas stations", "tyres": "Tire shops", "repair": "Car repair" },
     "viewOnMap": "View on map",
     "viewList": "View as list",
     "howToGetThere": "How to get there",

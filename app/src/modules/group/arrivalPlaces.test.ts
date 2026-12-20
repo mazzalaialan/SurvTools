@@ -13,6 +13,8 @@ describe('lugares para los avisos de llegada', () => {
         { name: 'Aeropuerto Internacional Ministro Pistarini', lat: -34.817, lon: -58.54, code: 'EZE' },
         { name: 'Terminal de Ómnibus Mendoza', lat: -32.895, lon: -68.831 },
         { name: 'Buquebus', lat: -34.6, lon: -58.36, type: 'Terminal de ferry' },
+        { name: 'Retiro', lat: -34.59, lon: -58.37, type: 'Estación de tren' },
+        { name: '', lat: -34.6, lon: -58.38, type: 'Boca de subte' },
       ]),
       service('fuel', [{ name: 'YPF', lat: -34.6, lon: -58.64 }]),
     );

@@ -16,7 +16,8 @@ export function arrivalPlacesText(country: string, towns: PlaceMatch[], transpor
   // Los aeropuertos no van: el servicio usa la lista mundial que trae la APK (con el país, para «aterrizó en España»).
   for (const p of transport?.places ?? []) {
     if (p.type === 'Terminal de ferry') lines.push(`p\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
-    else if (!p.code) lines.push(`b\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
+    // Solo las terminales de ómnibus: las estaciones de tren y de subte no son una llegada de viaje largo (todavía).
+    else if (!p.code && !/^(Estación|Boca) de/.test(p.type ?? '')) lines.push(`b\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
   }
   for (const p of fuel?.places ?? []) lines.push(`f\t${p.lat}\t${p.lon}`);
   return lines.join('\n');

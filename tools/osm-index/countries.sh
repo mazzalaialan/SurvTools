@@ -30,7 +30,7 @@ echo "filtrando los lugares"
 osm tags-filter "/in/$SRC_NAME" \
   nwr/amenity=fire_station,police,hospital,clinic,ranger_station,doctors,pharmacy,fuel,veterinary,drinking_water,water_point,boat_storage,boat_rental,atm,bank,shelter \
   nwr/healthcare=hospital,clinic,centre,pharmacy nwr/emergency=defibrillator nwr/shop=tyres,car_repair,boat,boat_repair,ship_chandler,weapons,hunting,fishing \
-  nwr/man_made=water_tap,pier nwr/natural=spring nwr/tourism=alpine_hut,wilderness_hut nwr/waterway=fuel nwr/leisure=marina,slipway,shooting_ground nwr/sport=shooting nwr/aeroway=aerodrome nwr/amenity=bus_station,ferry_terminal \
+  nwr/man_made=water_tap,pier nwr/natural=spring nwr/tourism=alpine_hut,wilderness_hut nwr/waterway=fuel nwr/leisure=marina,slipway,shooting_ground nwr/sport=shooting nwr/aeroway=aerodrome nwr/amenity=bus_station,ferry_terminal nwr/railway=station,halt,subway_entrance \
   nwr/craft=boatbuilder nwr/mooring nwr/seamark:type=mooring -o places.pbf --overwrite
 
 echo "filtrando las áreas protegidas"

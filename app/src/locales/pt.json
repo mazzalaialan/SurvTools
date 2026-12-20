@@ -1182,7 +1182,7 @@
    "cng": "GNV",
    "lpg": "GLP"
   },
-  "subfilters": { "airport": "Aeroportos", "busTerminal": "Rodoviárias", "ferryTerminal": "Terminais de balsa",
+  "subfilters": { "airport": "Aeroportos", "busTerminal": "Rodoviárias", "ferryTerminal": "Terminais de balsa", "train": "Estações de trem", "subway": "Metrô (entradas e estações)",
    "care": "Hospitais e centros de atendimento",
    "pharmacy": "Farmácias",
    "aed": "Desfibriladores (DEA)",
