@@ -11,10 +11,14 @@ import { loadDataFile } from '@/modules/emergency/dataFile';
  * vive poca gente y pasa muchísima, y la tasa por residente lo exagera.
  */
 
-/** Por país: van con los datos del país (countryDownload.ts). Montevideo por barrio y seccional (tools/crime-data/uruguay.mjs). */
+/**
+ * Por país: van con los datos del país (countryDownload.ts). Montevideo por barrio y seccional (tools/crime-data/uruguay.mjs). Brasil, por
+ * sector (`BR-<sector>`, con los archivos del sector en sectors.ts): el estado de Rio de Janeiro por área de delegacia (tools/crime-data/rio.mjs).
+ */
 export const CRIME_FILES_BY_COUNTRY: Record<string, string[]> = {
   AR: ['crime-AR-CABA.json', 'crime-AR-HD.json'],
   UY: ['crime-UY-MVD.json', 'crime-UY-HD.json'],
+  'BR-sudeste': ['crime-BR-RJ.json'],
 };
 export const CRIME_FILES = Object.values(CRIME_FILES_BY_COUNTRY).flat();
 
@@ -53,7 +57,7 @@ export interface CrimePack {
    */
   zones?: CrimeZone[];
   /** Qué son las zonas, para la leyenda. */
-  zoneUnit?: 'barrio' | 'seccional';
+  zoneUnit?: 'barrio' | 'seccional' | 'delegacia';
   /** Barrio de la Ciudad, o departamento y provincia en el paquete del país. */
   barrios: string[];
   /** [q, r, una cuenta por grupo de `kinds`, índice del barrio]; 0 = menos de `minCount`. */

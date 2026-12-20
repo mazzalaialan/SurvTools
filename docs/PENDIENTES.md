@@ -11,6 +11,7 @@
 - **Pesca, Tucumán:** ríos vedados desde el 16/12 (Res. 573/2026, cargada); Escaba con alerta sanitaria por algas (no está en la app).
 - **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027).
 - **Navegación (punto 10):** ya estaba hecho desde el 2026-11-14 (pronóstico y caudales del INA en `f03eed3c`, `b3f1fd51` y `bd11d6e0`; marea con viento en `40bf47b1`). Sale de la lista; la prueba en el teléfono sigue en el 8.
+- **Zonas peligrosas (18):** estado de Rio de Janeiro por área de delegacia (137, ISP-RJ), sin publicar; `crime-BR-RJ.json` va con el sector sudeste.
 - **Otros países (punto 15):** cerrado; la radio pública de Bolivia no tiene fuente oficial (motivo en `cobertura-por-pais.md`, se retoma si aparece).
 - **Servidor:** `gdacs`, `glofas`, `openmeteo-air` y `cyano-montevideo` fallan una vez en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
@@ -49,7 +50,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
-18. **Zonas peligrosas:** CABA, homicidios de Argentina (SNIC) y Montevideo (publicado en la 0.182.0). **Se puede hacer ya:** Rio de Janeiro por municipio (ISP-RJ, CSV sin licencia declarada, se usa con crédito; las zonas CISP necesitan límites, sin verificar). Chile: volver a probar el CEAD con navegador automatizado (el 403 fue antes de la decisión del 2026-12-11); la ENUSC del INE es CC BY-SA (decide el dueño). Robos y hurtos fuera de CABA esperan los pedidos (`pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
+18. **Zonas peligrosas:** CABA, homicidios de Argentina (SNIC), Montevideo (publicado en la 0.182.0) y Rio de Janeiro por área de delegacia (2026-12-20, sin publicar). Chile: volver a probar el CEAD con navegador automatizado (el 403 fue antes de la decisión del 2026-12-11); la ENUSC del INE es CC BY-SA (decide el dueño). Robos y hurtos fuera de CABA esperan los pedidos (`pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
 
 ## Cómo mantener este archivo
 

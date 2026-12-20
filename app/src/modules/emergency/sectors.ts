@@ -1,6 +1,7 @@
 import { SERVICE_CATEGORIES } from './services';
 import sizes from './data-sizes.json';
 import type { BrSector } from '@/core/settings/settings';
+import { CRIME_FILES_BY_COUNTRY } from '@/modules/maps/crime';
 
 /**
  * Brasil es enorme: sus datos sin conexión (localidades, servicios, parques) se bajan por SECTOR, las cinco macrorregiones del IBGE, y cada persona
@@ -21,7 +22,9 @@ export const BR_SECTOR_IDS: BrSector[] = BR_SECTORS.map((s) => s.id);
 export function sectorFiles(id: BrSector): string[] {
   // Una categoría nueva (caza y pesca, 2026-12-14) llega a Brasil con el armado mensual del servidor (brazil.sh): hasta entonces no se pide.
   const services = SERVICE_CATEGORIES.map((c) => `${c}-BR-${id}.json`).filter((f) => (sizes as Record<string, number>)[f]);
-  return [`BR-${id}.json`, ...services, `parks-BR-${id}.json`, `popular-BR-${id}.json`];
+  // Delitos por zona del sector (hoy el estado de Rio de Janeiro, en el sudeste).
+  const crime = (CRIME_FILES_BY_COUNTRY[`BR-${id}`] ?? []).filter((f) => (sizes as Record<string, number>)[f]);
+  return [`BR-${id}.json`, ...services, `parks-BR-${id}.json`, `popular-BR-${id}.json`, ...crime];
 }
 
 /** Sector al que pertenece un estado (`PR`, `BR-PR` o `BR-PR` de Natural Earth), o null. */

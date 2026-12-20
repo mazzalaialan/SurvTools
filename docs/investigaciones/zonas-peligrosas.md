@@ -197,6 +197,11 @@ Se bajan por país a pedido (como los demás paquetes), no se incluyen en la ins
 - **Barrios con licencia:** el INE los publica con superficie y población del Censo 2023 (resuelve lo «no verificado» de arriba). La copia de IDE Uruguay (`covid_restringido`) pide usuario.
 - **Resto de Uruguay, sin hacer:** por seccional fuera de Montevideo pasaría lo del SNIC por departamento (se pintaría la seccional urbana de cada ciudad). Si se quiere, hace falta la población por seccional.
 
+## Rio de Janeiro (etapa 3, hecha el 2026-12-20)
+
+- **Hecho:** el estado por área de delegacia (CISP, 137), con los tres grupos (violentos, en la calle y homicidios CVLI), 2023-2025. Las estadísticas del ISP son ODC-PDDL en el portal del estado y los límites de 2019 están en KML (eran el «no verificado» de arriba). `tools/crime-data/rio.mjs` → `crime-BR-RJ.json` (273 KB), con el sector sudeste; detalle en `docs/FUENTES-DE-DATOS.md`.
+- **Sin hacer:** el resto de Brasil (SINESP por municipio, sin acceso desde acá) y Chile (CEAD: reintentar con navegador automatizado).
+
 ## Barrios populares (villas y asentamientos): fuentes, consultadas el 2026-12-07
 
 Pedido del dueño: ver las villas marcadas para no meterse. Propuesta: una capa aparte, con el **nombre y la clasificación oficiales**, sin rotularlas como «peligrosas» (lo que es peligroso lo dice la capa de delitos).

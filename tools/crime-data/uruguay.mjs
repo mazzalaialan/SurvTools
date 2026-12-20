@@ -67,7 +67,7 @@ async function fetchOnce([url, name]) {
   return path;
 }
 
-const ogr = (src) => JSON.parse(execFileSync('ogr2ogr', ['-f', 'GeoJSON', '-t_srs', 'EPSG:4326', '/vsistdout/', src], { maxBuffer: 1 << 30 }).toString());
+export const ogr = (src) => JSON.parse(execFileSync('ogr2ogr', ['-f', 'GeoJSON', '-t_srs', 'EPSG:4326', '/vsistdout/', src], { maxBuffer: 1 << 30 }).toString());
 
 /** «PASO DE LA ARENA» → «Paso de la Arena». */
 export function titleCase(s) {
@@ -87,9 +87,9 @@ function outerRings(g) {
 }
 
 /** Anillos simplificados y planos [lon, lat, …]; se descartan los que quedan en menos de 4 puntos (islotes). */
-const flatRings = (g) =>
+export const flatRings = (g, tolerance = TOLERANCE) =>
   outerRings(g)
-    .map((r) => simplify(r.map((p) => [p[0], p[1]]), TOLERANCE))
+    .map((r) => simplify(r.map((p) => [p[0], p[1]]), tolerance))
     .filter((r) => r.length >= 4)
     .map((r) => r.flatMap(([lon, lat]) => [r5(lon), r5(lat)]));
 

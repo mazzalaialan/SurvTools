@@ -28,6 +28,11 @@ describe('sectores de Brasil', () => {
     expect(files.filter((f) => /^[a-z]+-BR-sul\.json$/.test(f))).toHaveLength(12);
   });
 
+  it('los delitos de Rio de Janeiro van con el sudeste y con ningún otro sector', () => {
+    expect(sectorFiles('sudeste')).toContain('crime-BR-RJ.json');
+    for (const id of BR_SECTOR_IDS.filter((x) => x !== 'sudeste')) expect(sectorFiles(id).some((f) => f.startsWith('crime-'))).toBe(false);
+  });
+
   it('sectorOfState y sectorAt ubican un estado y un punto', () => {
     expect(sectorOfState('BR-RS')).toBe('sul');
     expect(sectorOfState('SP')).toBe('sudeste');

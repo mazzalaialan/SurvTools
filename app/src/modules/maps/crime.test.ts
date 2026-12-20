@@ -150,3 +150,27 @@ describe('Montevideo por barrio y seccional (zonas, sin hexágonos)', () => {
     expect(s.n).toBe(f.properties.other);
   });
 });
+
+describe('Estado de Rio de Janeiro por área de delegacia (tools/crime-data/rio.mjs)', () => {
+  const rj = JSON.parse(readFileSync(new URL('../../../public/data/crime-BR-RJ.json', import.meta.url), 'utf8')) as CrimePack;
+  const painted = (k: 'violent' | 'street' | 'homicide') => crimeLayer([rj], k)!.features.map((f) => f.properties.barrio ?? '');
+
+  it('137 áreas con los tres grupos, sin cuentas chicas ni datos de eventos', () => {
+    expect(rj.kinds).toEqual(['violent', 'street', 'homicide']);
+    expect(rj.zoneUnit).toBe('delegacia');
+    expect(rj.zones).toHaveLength(137);
+    for (const z of rj.zones!) {
+      expect(Object.keys(z).sort()).toEqual(['km2', 'n', 'name', 'rings']);
+      expect(z.n).toHaveLength(3);
+      for (const n of z.n) expect(n === 0 || n >= rj.minCount).toBe(true);
+    }
+  });
+
+  it('pinta una parte (contra el vecino promedio, no contra el estado, que es casi todo campo): el Centro, y la zona norte en homicidios', () => {
+    for (const k of ['violent', 'street', 'homicide'] as const) expect(painted(k).length).toBeLessThan(40);
+    expect(painted('violent').some((n) => n.includes('(1ª DP)'))).toBe(true);
+    expect(painted('homicide').some((n) => n.includes('Pavuna'))).toBe(true);
+    // Con tres grupos la ficha no cruza con «el otro»: no hay uno solo.
+    expect(crimeCells(rj, 'homicide').features[0]!.properties.other).toBeNull();
+  });
+});

@@ -34,7 +34,7 @@ const DATASET = 'https://datos.gob.ar/dataset/seguridad-homicidios-dolosos-siste
 const MIN_COUNT = 5;
 
 /** Una línea de CSV con comas y comillas dobles ("" adentro de un campo entre comillas). */
-export function parseCsvLine(line) {
+export function parseCsvLine(line, sep = ',') {
   const out = [];
   let cur = '';
   let quoted = false;
@@ -45,7 +45,7 @@ export function parseCsvLine(line) {
       else if (ch === '"') quoted = false;
       else cur += ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === ',') out.push(cur), (cur = '');
+    else if (ch === sep) out.push(cur), (cur = '');
     else cur += ch;
   }
   out.push(cur.replace(/\r$/, ''));
