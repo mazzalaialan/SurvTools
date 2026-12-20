@@ -1,5 +1,5 @@
-import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { UnofficialNotice } from './Notice';
 import { useSettings, type Country } from '@/core/settings/settings';
 
 /**
@@ -18,7 +18,8 @@ const OTHER: Partial<Record<Country, { org: string; url: string }>> = {
   PY: { org: 'Dirección de Meteorología e Hidrología (DMH)', url: 'https://www.meteorologia.gov.py' },
 };
 
-export function OfficialWeatherNotice() {
+/** `dismissible`: en Clima y en el mapa del clima se puede ocultar (uno solo para las dos pantallas); en «Acerca de» y Licencias queda fijo. */
+export function OfficialWeatherNotice({ dismissible = false }: { dismissible?: boolean }) {
   const { t } = useTranslation();
   const country = useSettings((s) => s.settings.country);
   const other = OTHER[country];
@@ -29,14 +30,11 @@ export function OfficialWeatherNotice() {
         ? [t('legal.other', { org: other.org }), t('legal.otherLink', { org: other.org }), other.url]
         : [t('legal.smn'), t('legal.smnLink'), 'https://www.smn.gob.ar/alertas'];
   return (
-    <p className="notice-unofficial" role="note" data-testid="official-weather-notice">
-      <AlertTriangle size={18} aria-hidden className="notice-unofficial-icon" />
-      <span>
+    <UnofficialNotice id={dismissible ? 'legal.weather' : undefined} testId="official-weather-notice">
       {text}{' '}
       <a href={url} target="_blank" rel="noreferrer">
         {link}
       </a>
-      </span>
-    </p>
+    </UnofficialNotice>
   );
 }

@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -290,7 +291,7 @@ export function KitBuilderPage() {
 
       <section className="card stack">
         <h2 className="section-title" style={{ margin: 0 }}>{t('kitBuilder.sources')}</h2>
-        <p className="hint" style={{ margin: 0 }}>{t('kitBuilder.disclaimer')}</p>
+        <Notice id="kitBuilder.disclaimer">{t('kitBuilder.disclaimer')}</Notice>
         <ul className="hint" style={{ margin: 0, paddingLeft: '1.2rem' }}>
           {SOURCES.map((s) => (
             <li key={s.es}>{s[lang]}</li>

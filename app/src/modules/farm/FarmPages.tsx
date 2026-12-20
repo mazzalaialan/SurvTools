@@ -1,3 +1,4 @@
+import { UnofficialNotice } from '@/ui/Notice';
 import { useMemo, useState } from 'react';
 import { GalleryButton } from '@/ui/PhotoGallery';
 import { useTranslation } from 'react-i18next';
@@ -51,17 +52,14 @@ const GROUPS = ['aves', 'conejos', 'rumiantes', 'cerdos', 'equinos', 'camelidos'
 
 const nameOf = (sp: FarmSpecies, lang: string) => (lang.startsWith('en') ? sp.name.en : lang.startsWith('pt') ? sp.name.pt : undefined) ?? sp.name.es;
 
-/** Aviso fijo (no se oculta): es orientativo, manda la norma vigente y ante un animal enfermo, el veterinario. */
+/** Aviso: es orientativo, manda la norma vigente y ante un animal enfermo, el veterinario. Se puede dar por leído. */
 export function FarmNotice() {
   const { t } = useTranslation();
   return (
     // El mismo aviso compacto que Fauna y Pesca (revisión en el celular, 2026-11-30: cada sección tenía uno distinto).
-    <p className="notice-unofficial" role="note" data-testid="farm-notice">
-      <AlertTriangle size={18} aria-hidden className="notice-unofficial-icon" />
-      <span>
-        <strong>{t('farm.noticeTitle')}</strong> {t('farm.notice', { date: farm.date })}
-      </span>
-    </p>
+    <UnofficialNotice id="farm.notice" testId="farm-notice">
+      <strong>{t('farm.noticeTitle')}</strong> {t('farm.notice', { date: farm.date })}
+    </UnofficialNotice>
   );
 }
 

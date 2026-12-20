@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -30,14 +31,10 @@ function Unconfirmed() {
   return <span className="fauna-regulated">{t('farm.unconfirmed')}</span>;
 }
 
-/** Aviso fijo arriba: solo control agroecológico, y qué hacer si es una plaga de denuncia. */
+/** Aviso arriba: solo control agroecológico, y qué hacer si es una plaga de denuncia. Se puede dar por leído. */
 function PestsNotice() {
   const { t } = useTranslation();
-  return (
-    <p className="hint" style={{ margin: 0 }}>
-      {t('garden.pests.notice')}
-    </p>
-  );
+  return <Notice id="garden.pests.notice">{t('garden.pests.notice')}</Notice>;
 }
 
 /** Lista de plagas y enfermedades, con buscador y filtro por tipo; `?crop=` filtra por cultivo. */

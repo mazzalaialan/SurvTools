@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Minus, Pause, Play, Plus } from 'lucide-react';
@@ -154,7 +155,7 @@ export function MetronomePage() {
             ))}
           </tbody>
         </table>
-        <p className="hint" style={{ margin: 0 }}>{t('metronome.breathingNote')}</p>
+        <Notice id="metronome.breathingNote">{t('metronome.breathingNote')}</Notice>
       </section>
 
       <section className="card stack">

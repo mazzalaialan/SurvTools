@@ -656,7 +656,7 @@ export function WeatherMapPage() {
           <RefreshCw size={18} />
         </button>
       </div>
-      <OfficialWeatherNotice />
+      <OfficialWeatherNotice dismissible />
 
       {!online && <p className="hint" role="status">{t('weatherMap.offline')}</p>}
       {layers.satellite && satStale && (

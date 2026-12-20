@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMedical } from '@/modules/firstAid/medicalStore';
@@ -133,7 +134,7 @@ function ZonesTool() {
       ) : (
         <p className="hint" style={{ margin: 0 }}>{t('tools.zones.needs')}</p>
       )}
-      <p className="hint" style={{ margin: 0 }}>{t('tools.zones.note')}</p>
+      <Notice id="tools.zones.note">{t('tools.zones.note')}</Notice>
     </section>
   );
 }

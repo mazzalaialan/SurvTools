@@ -2364,6 +2364,10 @@ a.module-card:active {
   display: flex;
   flex-direction: column;
 }
+/* «Entendido, ocultar» en el aviso de Navegación: del ancho del texto, no de toda la columna. */
+.update-text > .notice-dismiss {
+  align-self: flex-start;
+}
 
 /* Carteles con texto y botones (país, mapa, paquete, fotos): en el celular el texto ocupa la fila y los botones bajan a la de abajo, a la
    derecha; antes los botones lo aplastaban en una columna angosta (Motorola, 2026-12-17). En pantallas anchas, todo en una fila. */

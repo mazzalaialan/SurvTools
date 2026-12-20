@@ -1,9 +1,10 @@
+import { UnofficialNotice } from '@/ui/Notice';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PackImg } from '@/ui/PackImg';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { usePlacePicker } from '@/modules/waypoints/PlacePicker';
-import { AlertTriangle, Bug, Images, Loader2, PawPrint, Skull } from 'lucide-react';
+import { Bug, Images, Loader2, PawPrint, Skull } from 'lucide-react';
 import { GalleryButton, PhotoGallery, type GalleryItem } from '@/ui/PhotoGallery';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
 import { formatBytes } from '@/modules/emergency/countryDownload';
@@ -126,17 +127,14 @@ export function Gate({ children }: { children: (data: FaunaData) => ReactNode })
   return <>{children(state.data)}</>;
 }
 
-/** Aviso fijo: la información es orientativa, manda la norma vigente. */
+/** Aviso: la información es orientativa, manda la norma vigente. Se puede dar por leído. */
 function Notice({ data, health = false }: { data: FaunaData; health?: boolean }) {
   const { t } = useFaunaT();
   const help = useCountryHelp();
   return (
-    <p className="notice-unofficial" role="note" data-testid="fauna-notice">
-      <AlertTriangle size={18} aria-hidden className="notice-unofficial-icon" />
-      <span>
-        <strong>{t('fauna.noticeTitle')}</strong> {t(health ? 'fauna.noticeHealth' : 'fauna.notice', { date: data.generatedAt.slice(0, 10), help: help.help })}
-      </span>
-    </p>
+    <UnofficialNotice id={health ? 'fauna.noticeHealth' : 'fauna.notice'} testId="fauna-notice">
+      <strong>{t('fauna.noticeTitle')}</strong> {t(health ? 'fauna.noticeHealth' : 'fauna.notice', { date: data.generatedAt.slice(0, 10), help: help.help })}
+    </UnofficialNotice>
   );
 }
 
@@ -1119,10 +1117,7 @@ function ZoneSpecies({ data, prov, dept, lang }: { data: FaunaData; prov: string
   const row = (sp: FaunaSpecies) => <SpeciesCard key={sp.id} sp={sp} lang={lang} where={whereOf(sp)} />;
   return (
     <>
-      <p className="notice-unofficial" role="note">
-        <AlertTriangle size={18} aria-hidden className="notice-unofficial-icon" />
-        <span>{t('fauna.zone.notice')}</span>
-      </p>
+      <UnofficialNotice id="fauna.zone.notice">{t('fauna.zone.notice')}</UnofficialNotice>
       <section className="card stack" role="status" data-testid="fauna-zone-summary">
         {!list.length && <p className="muted">{t('fauna.zone.noneAround', { dept })}</p>}
         {!scopeDept && list.length > 0 && (

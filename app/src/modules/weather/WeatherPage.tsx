@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OfficialWeatherNotice } from '@/ui/OfficialWeatherNotice';
@@ -100,7 +101,7 @@ export function WeatherPage() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('modules.weather.title')}</h1>
-      <OfficialWeatherNotice />
+      <OfficialWeatherNotice dismissible />
       {picker}
 
       {key && (
@@ -145,7 +146,7 @@ export function WeatherPage() {
                   </li>
                 ))}
               </ul>
-              <p className="hint" style={{ margin: 0 }}>{t('weather.warningsNote')}</p>
+              <Notice id="weather.warningsNote">{t('weather.warningsNote')}</Notice>
             </section>
           )}
 
@@ -232,7 +233,7 @@ function NextRain({ now, slots, system }: { now: string; slots: RainSlot[]; syst
           </li>
         ))}
       </ol>
-      <p className="hint" style={{ margin: 0 }}>{t('rainAlerts.modelNote')}</p>
+      <Notice id="rainAlerts.modelNote">{t('rainAlerts.modelNote')}</Notice>
     </section>
   );
 }

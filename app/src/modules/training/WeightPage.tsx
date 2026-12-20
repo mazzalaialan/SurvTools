@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -131,7 +132,7 @@ export function WeightPage() {
             {imc !== null && adult && ` · ${t(`weight.bmiCategory.${bmiCategory(imc)}`)}`}
           </strong>
           {imc === null && <p className="hint" style={{ margin: 0 }}>{t('weight.bmiNeedsHeight')}</p>}
-          <p className="hint" style={{ margin: 0 }}>{t('weight.bmiNote')}</p>
+          <Notice id="weight.bmiNote">{t('weight.bmiNote')}</Notice>
         </div>
         <table className="bmi-table" data-testid="bmi-table">
           <caption>{t('weight.bmiTable.title')}</caption>

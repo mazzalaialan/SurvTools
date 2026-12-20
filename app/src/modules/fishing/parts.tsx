@@ -1,5 +1,6 @@
+import { UnofficialNotice } from '@/ui/Notice';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AlertTriangle, Fish, Loader2, Mail, Phone } from 'lucide-react';
+import { Fish, Loader2, Mail, Phone } from 'lucide-react';
 import { useSettings } from '@/core/settings/settings';
 import { formatBytes } from '@/modules/emergency/countryDownload';
 import { useCountryPackStore } from '@/modules/emergency/useCountryPacks';
@@ -130,15 +131,12 @@ export function GroupHint({ text }: { text?: string }) {
   );
 }
 
-/** Aviso fijo: los datos son informativos y hay que consultar el reglamento vigente. */
-/** Aviso de que es orientativo; con `sourceId`, enlaza la norma de ese tramo o región (cada provincia tiene la suya). */
+/** Aviso de que es orientativo; con `sourceId`, enlaza la norma de ese tramo o región (cada provincia tiene la suya) y queda fijo; sin enlace se puede dar por leído. */
 export function RulesNotice({ data, pageRef, sourceId }: { data: FishData; pageRef?: string; sourceId?: string }) {
   const { t } = useTranslation();
   const src = sourceId ? data.sources.find((x) => x.id === sourceId) : undefined;
   return (
-    <p className="notice-unofficial" role="note" data-testid="fish-notice">
-      <AlertTriangle size={18} aria-hidden className="notice-unofficial-icon" />
-      <span>
+    <UnofficialNotice id={src || pageRef ? undefined : 'fishing.notice'} testId="fish-notice">
       <strong>{t('fishing.noticeTitle')}</strong> {t('fishing.notice', { season: data.seasonLabel ?? '', date: data.generatedAt.slice(0, 10) })}{' '}
       {pageRef && `${t('fishing.sourceOf', { ref: pageRef })}: `}
       {src && (
@@ -146,8 +144,7 @@ export function RulesNotice({ data, pageRef, sourceId }: { data: FishData; pageR
           {src.name}
         </a>
       )}
-      </span>
-    </p>
+    </UnofficialNotice>
   );
 }
 

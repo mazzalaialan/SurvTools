@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
@@ -163,7 +164,7 @@ export function KitCompare({ kit }: { kit: Location }) {
             </>
           )}
           {message && <p className="hint" role="status" style={{ margin: 0 }} data-testid="kc-message">{message}</p>}
-          <p className="hint" style={{ margin: 0 }}>{t('kitBuilder.disclaimer')}</p>
+          <Notice id="kitBuilder.disclaimer">{t('kitBuilder.disclaimer')}</Notice>
         </>
       )}
     </section>

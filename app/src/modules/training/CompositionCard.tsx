@@ -1,3 +1,4 @@
+import { Notice } from '@/ui/Notice';
 import { useTranslation } from 'react-i18next';
 import type { MedicalProfile, WeightEntry } from '@/core/model/types';
 import { ageAt, COMP_AGE, estimateComposition, type BodySex } from './bodyComp';
@@ -58,7 +59,7 @@ export function CompositionCard({ list, me, heightCm, onSex }: { list: WeightEnt
           )}
         </>
       )}
-      <p className="hint" style={{ margin: 0 }}>{t('bodyComp.note')}</p>
+      <Notice id="bodyComp.note">{t('bodyComp.note')}</Notice>
     </section>
   );
 }
