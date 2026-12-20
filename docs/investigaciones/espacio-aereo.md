@@ -209,3 +209,12 @@ Columnas: `local;oaci;iata;tipo;denominacion;coordenadas;latitud;longitud;elev;u
 
 ## Archivos descargados (no copiados al repositorio)
 En `~/vikarg-airspace-work/`: `aer.csv`, `mad_list.json`, `mad_ros.json`, `enr_5_1.pdf/.txt` (vigente), `enr_5_1n.pdf/.txt` (AIRAC 1/2027), `enr_2_1.pdf/.txt`, `enr_5_2.*`, `enr_5_4.*`, `enr_5_6.*`, `saar.pdf/.txt`, `anx312.pdf/.txt`, `raac100.pdf/.txt`, `p77.pdf/.txt`, `gen01.pdf/.txt`.
+
+## Decisión del dueño (2026-12-20): áreas protegidas en la subcapa Drones
+
+- La ANAC ya no prohíbe volar sobre parques y áreas protegidas (Res. 312/2026), pero eso no lo permite: depende de quien administra el área.
+- **Se consulta** la normativa de Parques Nacionales (APN) y la de cada parque o área.
+- **Sin normativa encontrada:** el área va en **amarillo, «a consultar»**, con un aviso de que hay que consultar el reglamento del área antes de volar.
+- **Con prohibición confirmada** (de la APN o del parque mismo): el área va en **rojo, «prohibido»**, citando la norma (número, fecha y enlace).
+- Si un área cae dentro de una zona P/R/D de la ENR 5.1, manda la AIP (prohibida o restringida por la ANAC, 100.17 e).
+- Lo que sume a Cercanos va dentro de categorías que ya existan, como opciones, sin sumar categorías nuevas (por ejemplo, Transporte → Aeropuertos y una opción «Helipuertos»).

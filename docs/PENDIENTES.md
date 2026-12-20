@@ -52,7 +52,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
 18. **Zonas peligrosas:** CABA, homicidios de Argentina (SNIC), Montevideo (publicado en la 0.182.0) y Rio de Janeiro por área de delegacia (0.183.0). Chile: volver a probar el CEAD con navegador automatizado (el 403 fue antes de la decisión del 2026-12-11); la ENUSC del INE es CC BY-SA (decide el dueño). Robos y hurtos fuera de CABA esperan los pedidos (`pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
 
-32. **Zonas restringidas (capa nueva):** subcapas Drones, Antenas y Militares en el mapa sin conexión, más el aviso de antenas en el waypoint. Investigado el 2026-12-20, sin empezar (`docs/investigaciones/espacio-aereo.md`).
+32. **Zonas restringidas (capa nueva):** subcapas Drones, Antenas y Militares en el mapa sin conexión, más el aviso de antenas en el waypoint; lo que sirva va también a Cercanos como opciones de categorías existentes; parques: amarillo «a consultar» o rojo si se confirma la prohibición (decisiones del dueño al final del informe). Investigado el 2026-12-20, sin empezar (`docs/investigaciones/espacio-aereo.md`).
 
 ## Cómo mantener este archivo
 
