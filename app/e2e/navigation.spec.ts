@@ -555,6 +555,8 @@ test('Waypoint: en su detalle se ve el río más cercano con su nivel, estado y 
   await page.goto(urls['Casa Córdoba']!);
   await expect(page.getByRole('heading', { name: 'Casa Córdoba' })).toBeVisible();
   await expect(page.getByTestId('nearest-river')).toHaveCount(0);
+  // Lejos de aeródromos (el helipuerto más cercano está a 1,6 km): sin aviso de antenas.
+  await expect(page.getByTestId('antenna-notice')).toHaveCount(0);
 
   await page.goto(urls['Muelle Rosario']!);
   const card = page.getByTestId('nearest-river');
@@ -569,6 +571,24 @@ test('Waypoint: en su detalle se ve el río más cercano con su nivel, estado y 
   await card.getByRole('link', { name: 'Ver todo en Navegación' }).click();
   await expect(page.locator('#place-coords')).toHaveValue('-32.95000, -60.64000');
   await expect(page.getByTestId('rivers-card')).toContainText('Rosario', { timeout: 15_000 });
+});
+
+test('Waypoint: a menos de 3 km de un aeródromo civil aparece el aviso de antenas (RAAC 77) con la distancia y la ANAC', async ({ page, context }) => {
+  await mockOpenMeteo(page);
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -34.6, longitude: -58.4, accuracy: 20 });
+  await start(page);
+  // A ~900 m del punto del aeropuerto de Rosario (SAAR, paquete real airspace-AR.json).
+  await page.goto('/#/orientation/waypoints/new');
+  await page.getByLabel('Nombre').fill('Campo junto al aeropuerto');
+  await page.getByLabel('Coordenadas').fill('-32.9100, -60.7900');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('heading', { name: 'Campo junto al aeropuerto' })).toBeVisible();
+  const notice = page.getByTestId('antenna-notice');
+  await expect(notice).toContainText('necesita autorización', { timeout: 15_000 });
+  await expect(notice).toContainText('SAAR');
+  await expect(notice).toContainText('RAAC 77.405');
+  await expect(notice).toContainText('ANAC');
 });
 
 test('Navegación: bahías cercanas de la Armada de Chile (Valparaíso) con el pronóstico de día y de noche', async ({ page, context }) => {

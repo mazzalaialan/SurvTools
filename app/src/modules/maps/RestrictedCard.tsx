@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Ban, X } from 'lucide-react';
-import { airspaceCredit, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
+import { Ban, RadioTower, X } from 'lucide-react';
+import { useSettings } from '@/core/settings/settings';
+import { formatDistance } from '@/core/units/units';
+import { airspaceCredit, antennaNear, loadAirspace, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
 
 const KINDS: RestrictedKind[] = ['drones', 'antennas', 'military'];
 const MILITARY_Z = ['milNm', 'mil', 'prison'];
@@ -79,5 +82,38 @@ export function RestrictedLegend({ kind, onKind, packs, military = [], loaded }:
           : `${t(kind === 'drones' ? 'restricted.legend' : 'restricted.antennaLegend')} ${t('restricted.notOfficial')} ${airspaceCredit(packs)}`}
       </p>
     </div>
+  );
+}
+
+/**
+ * Aviso en la ficha de un waypoint: si cae a menos de 3 km de un aeródromo civil o a 250 m de un helipuerto, levantar ahí una torre,
+ * antena o tendido necesita autorización de la ANAC (RAAC 77). Fuera de esos radios no se muestra nada.
+ */
+export function AntennaNotice({ lat, lon }: { lat: number; lon: number }) {
+  const { t, i18n } = useTranslation();
+  const units = useSettings((s) => s.settings.units);
+  const [packs, setPacks] = useState<AirspacePack[]>([]);
+  useEffect(() => {
+    void loadAirspace().then(setPacks, () => undefined);
+  }, []);
+  const near = antennaNear(packs, lat, lon);
+  if (!near) return null;
+  const hp = near.a.t === 'hp';
+  return (
+    <section className="card stack" style={{ gap: 4 }} data-testid="antenna-notice">
+      <strong>
+        <RadioTower size={16} aria-hidden /> {t('restricted.antennaNotice.title')}
+      </strong>
+      <p style={{ margin: 0 }}>
+        {t(hp ? 'restricted.antennaNotice.hp' : 'restricted.antennaNotice.ad', {
+          dist: formatDistance(near.m, units, i18n.language),
+          name: near.a.n,
+          code: near.a.icao ?? near.a.id,
+        })}
+      </p>
+      <p className="hint" style={{ margin: 0 }}>
+        {t('restricted.notOfficial')} {airspaceCredit(packs)}
+      </p>
+    </section>
   );
 }

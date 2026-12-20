@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceNearby, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
+import { airspaceNearby, antennaNear, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -36,6 +36,13 @@ describe('zonas restringidas: drones', () => {
     expect(zones.map((f) => `${f.properties.z}:${f.properties.code}`)).toEqual(['antAd:SAAR', 'antAd:ACB', 'antHp:HNB']);
     const [lon, lat] = zones[2]!.geometry.coordinates[0]![0] as [number, number];
     expect(Math.abs(distanceMeters({ lat: -34.4, lon: -58.64 }, { lat, lon }) - 250)).toBeLessThan(5);
+  });
+
+  it('aviso de antenas en un punto: el más cercano dentro de 3 km (aeródromo) o 250 m (helipuerto); lejos, nada', () => {
+    expect(antennaNear([pack], -32.91, -60.79)?.a.icao).toBe('SAAR');
+    expect(antennaNear([pack], -34.4, -58.642)?.a.id).toBe('HNB');
+    expect(antennaNear([pack], -34.4, -58.66)).toBeNull();
+    expect(antennaNear([pack], -36, -62)).toBeNull();
   });
 
   it('militares: la franja de 1 NM abajo y cada instalación encima, todo en rojo; los puntos como un círculo chico', () => {

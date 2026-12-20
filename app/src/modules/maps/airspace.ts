@@ -205,6 +205,20 @@ export function militaryZones(packs: MilitaryPack[]): FeatureCollection<Polygon 
   return { type: 'FeatureCollection', features };
 }
 
+/**
+ * Aviso de antenas para un punto (ficha del waypoint): el aeródromo civil a menos de 3 km o el helipuerto a menos de 250 m más cercano
+ * (mismos radios que la subcapa Antenas), con la distancia en metros; null si no hay ninguno.
+ */
+export function antennaNear(packs: AirspacePack[], lat: number, lon: number): { a: Aerodrome; m: number } | null {
+  let best: { a: Aerodrome; m: number } | null = null;
+  for (const a of packs.flatMap((p) => p.aerodromes)) {
+    if (a.m) continue;
+    const m = distanceMeters({ lat, lon }, a);
+    if (m <= (a.t === 'hp' ? ANTENNA_RADII.hp : ANTENNA_RADII.ad) && (!best || m < best.m)) best = { a, m };
+  }
+  return best;
+}
+
 let militaryPending: Promise<MilitaryPack[]> | null = null;
 /** Las instalaciones de OSM (Argentina, ~300 KB): con los datos del país o leídas de la app. */
 export function loadMilitary(): Promise<MilitaryPack[]> {
