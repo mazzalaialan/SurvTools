@@ -388,7 +388,10 @@ public class GroupLinkService extends Service {
             } catch (SecurityException ignored) {
                 return;
             }
-            if (best != null && System.currentTimeMillis() - best.getTime() <= FIX_MAX_AGE_MS) sendBeacon(best);
+            // En el subte no hay GPS: sigue saliendo la última posición (la de la boca) mientras dure el viaje.
+            long now = System.currentTimeMillis();
+            long maxAge = trip.railMode(now) == GroupInbox.ON_SUBWAY ? TripWatch.SUBWAY_MAX_MS : FIX_MAX_AGE_MS;
+            if (best != null && now - best.getTime() <= maxAge) sendBeacon(best);
         }
     };
 
@@ -404,9 +407,13 @@ public class GroupLinkService extends Service {
     private void sendBeacon(Location l) {
         if (!prefs().getBoolean("share", true)) return; // se apagó mientras se esperaba al GPS
         long now = System.currentTimeMillis() / 1000;
+        GroupPlaces places = GroupPlaces.load(this);
+        trip.onRailFix(l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime(), places);
         sendPosition(l, GroupInbox.BEACON, now);
-        if (!prefs().getBoolean("arrivals", true)) return;
-        TripWatch.Arrival a = trip.onFix(l.getLatitude(), l.getLongitude(), l.getTime(), GroupPlaces.load(this));
+        int rail = trip.railMode(System.currentTimeMillis());
+        // Tren o subte: aparte de la posición (que dice «vehículo»), para que las APK de antes no la descarten. Contador impar: no choca con el de la llegada.
+        if (rail != 0) sendSealed(GroupInbox.TRANSIT, 0x80000000L + (now & 0x3fffffffL) * 2 + 1, now, new byte[] {(byte) rail});
+        TripWatch.Arrival a = prefs().getBoolean("arrivals", true) ? trip.onFix(l.getLatitude(), l.getLongitude(), l.getTime(), places) : null;
         saveTrip();
         if (a != null) sendArrival(a);
     }
@@ -432,12 +439,16 @@ public class GroupLinkService extends Service {
     }
 
     private void sendArrival(TripWatch.Arrival a) {
-        SharedPreferences p = prefs();
         long now = System.currentTimeMillis() / 1000;
+        sendSealed(GroupInbox.ARRIVAL, 0x80000000L + (now & 0x3fffffffL) * 2, now, a.body());
+    }
+
+    private void sendSealed(int type, long counter, long now, byte[] body) {
+        SharedPreferences p = prefs();
         try {
             byte[] key = Base64.decode(p.getString("key", ""), Base64.NO_WRAP);
             byte[] hello = Base64.decode(p.getString("hello", ""), Base64.NO_WRAP);
-            GroupLink.send(GroupInbox.seal(key, hello, GroupInbox.ARRIVAL, 0x80000000L + (now & 0x3fffffffL) * 2, now, a.body(), iv()));
+            GroupLink.send(GroupInbox.seal(key, hello, type, counter, now, body, iv()));
         } catch (Exception ignored) {
             // sin clave o sin «hola»: el grupo nunca arrancó del todo
         }
@@ -453,7 +464,7 @@ public class GroupLinkService extends Service {
         BatteryManager bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
         int battery = bm == null ? -1 : bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
         // Más de 60 m/s (216 km/h) solo en avión; si no, lo que dice la actividad (barco: TripWatch, entre dos terminales de ferry).
-        int mode = l.hasSpeed() && l.getSpeed() >= 60 ? GroupInbox.IN_PLANE : trip.onBoat() ? GroupInbox.ON_BOAT : inVehicle ? GroupInbox.IN_VEHICLE : GroupInbox.ON_FOOT;
+        int mode = l.hasSpeed() && l.getSpeed() >= 60 ? GroupInbox.IN_PLANE : trip.onBoat() ? GroupInbox.ON_BOAT : inVehicle || trip.railMode(System.currentTimeMillis()) != 0 ? GroupInbox.IN_VEHICLE : GroupInbox.ON_FOOT;
         byte[] body = GroupInbox.positionBody(l.getLatitude(), l.getLongitude(), l.hasAltitude() ? l.getAltitude() : null, l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime() / 1000, battery, mode);
         try {
             GroupLink.send(GroupInbox.seal(key, hello, type, counter, now, body, iv()));
@@ -595,7 +606,7 @@ public class GroupLinkService extends Service {
             p.edit().putString("member:" + o.origin, o.text()).apply();
             return;
         }
-        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || o.type == GroupInbox.ACK || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
+        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || o.type == GroupInbox.TRANSIT || o.type == GroupInbox.ACK || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
         // También lo que llega con la web abierta: lo guardado que trae un compañero al reconectarse no tiene que volver a avisar lo ya visto.
         Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));
         if (!seen.add(o.id())) return;

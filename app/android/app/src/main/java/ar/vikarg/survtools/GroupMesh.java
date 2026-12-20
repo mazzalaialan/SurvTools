@@ -61,10 +61,10 @@ final class GroupMesh {
         store.clear();
     }
 
-    /** Guarda un paquete nuevo. Del «hola» y de la posición periódica de cada compañero vale solo el último. */
+    /** Guarda un paquete nuevo. Del «hola», de la posición periódica y del tren o subte de cada compañero vale solo el último. */
     synchronized void keep(byte[] p, long nowSec) {
         int type = GroupInbox.type(p);
-        if (type == GroupInbox.HELLO || type == GroupInbox.BEACON)
+        if (type == GroupInbox.HELLO || type == GroupInbox.BEACON || type == GroupInbox.TRANSIT)
             store.removeIf(s -> GroupInbox.type(s) == type && Arrays.equals(Arrays.copyOfRange(s, 6, 14), Arrays.copyOfRange(p, 6, 14)));
         store.add(p);
         prune(nowSec);

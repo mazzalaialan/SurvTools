@@ -24,7 +24,7 @@ final class GroupInbox {
     static final int HEADER = 27;
     private static final int IV = 12;
     private static final int TAG = 16;
-    static final int TEXT = 1, ALERT = 2, POSITION = 3, QUICK = 4, HELLO = 5, ACK = 8, BEACON = 9, ARRIVAL = 10;
+    static final int TEXT = 1, ALERT = 2, POSITION = 3, QUICK = 4, HELLO = 5, ACK = 8, BEACON = 9, ARRIVAL = 10, TRANSIT = 11;
     static final int OK = 1, STOP_HERE = 2, NEED_HELP = 3, COMING_BACK = 4, CALLED_EMERGENCY = 5, CALLED_HEALTH = 6, CALLED_FIRE = 7, IMPACT = 8;
     /** Tope de paquetes guardados (200 B cada uno como mucho): con más, se descartan los más viejos. */
     static final int MAX_STORED = 500;
@@ -98,6 +98,8 @@ final class GroupInbox {
     /** Cuerpo de una posición (17 B), igual que encodeBody de wire.ts: grados × 1e5, altura (-32768 = sin dato), precisión, hora y batería. */
     /** Cómo se mueve (byte 17 de una posición, solo si no es a pie: así los de la 0.178.0, que esperan 17 B, siguen leyendo las demás). */
     static final int ON_FOOT = 0, IN_VEHICLE = 1, IN_PLANE = 2, ON_BOAT = 3;
+    /** Solo en TRANSIT (un byte), nunca en la posición: las APK de antes descartan la posición con un modo mayor que 3 (wire.ts). */
+    static final int ON_TRAIN = 4, ON_SUBWAY = 5;
 
     static byte[] positionBody(double lat, double lon, Double alt, double accuracy, long time, int battery) {
         return positionBody(lat, lon, alt, accuracy, time, battery, ON_FOOT);
@@ -132,9 +134,9 @@ final class GroupInbox {
         write(c, keepLast(lines, MAX_STORED));
     }
 
-    /** La posición periódica nueva reemplaza a la guardada del mismo compañero (el origen va en claro en la cabecera). */
+    /** La posición periódica (o el tren o subte) nueva reemplaza a la guardada del mismo compañero (el origen va en claro en la cabecera). */
     static boolean replaces(byte[] fresh, byte[] stored) {
-        return type(fresh) == BEACON && type(stored) == BEACON && Arrays.equals(Arrays.copyOfRange(fresh, 6, 14), Arrays.copyOfRange(stored, 6, 14));
+        return (type(fresh) == BEACON || type(fresh) == TRANSIT) && type(stored) == type(fresh) && Arrays.equals(Arrays.copyOfRange(fresh, 6, 14), Arrays.copyOfRange(stored, 6, 14));
     }
 
     /** Lo guardado, en el orden en que llegó; el archivo queda vacío. */

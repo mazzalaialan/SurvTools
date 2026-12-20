@@ -5,6 +5,7 @@ import type { FeatureCollection } from 'geojson';
 import { TRACK_PALETTE } from '@/modules/maps/trackSelect';
 import { groupDb, useGroupVersion } from './active';
 import { memberLabels, type PositionRow } from './session';
+import { TravelMode } from './wire';
 
 /**
  * Compañeros en el mapa (celular a celular, etapa 3; diseño en docs/investigaciones/celular-a-celular.md §5): la última posición de
@@ -17,6 +18,8 @@ export interface Mate extends PositionRow {
 
 /** Después de esto el punto queda gris: puede estar en otro lado. */
 export const STALE_S = 30 * 60;
+/** El tren o el subte vale si el último transit es de hace menos de esto (sale con cada posición: cada 30 s en un vehículo, cada 3 min si no). */
+const RAIL_S = 7 * 60;
 /** Radio de la Tierra × 2π / 512 px (teselas de 512): metros por píxel en el ecuador con zoom 0. */
 const M_PER_PX_Z0 = 40_075_016.686 / 512;
 
@@ -38,6 +41,11 @@ export function ageText(t: TFunction, seconds: number): string {
   return min < 1 ? t('group.mate.now') : min < 60 ? t('group.mate.minutes', { count: min }) : t('group.mate.hours', { count: Math.floor(min / 60) });
 }
 
+/** Cómo se mueve: tren o subte si la posición dice «vehículo» y el transit sigue llegando; si no, lo de la posición (0: a pie o no se sabe). */
+export function mateMode(m: Pick<Mate, 'mode' | 'rail' | 'railAt'>, now: number): TravelMode {
+  return m.mode === TravelMode.vehicle && m.rail && now - (m.railAt ?? 0) < RAIL_S ? m.rail : (m.mode ?? TravelMode.onFoot);
+}
+
 /** Puntos (con el círculo de precisión) y rastros para la capa del mapa. */
 export function matesGeo(mates: Mate[], now: number, t: TFunction): FeatureCollection {
   return {
@@ -53,8 +61,8 @@ export function matesGeo(mates: Mate[], now: number, t: TFunction): FeatureColle
           color: m.color,
           stale: now - m.time > STALE_S,
           initials: initials(m.label),
-          // Auto, avión o barco (0: a pie o no se sabe): el mapa dibuja el ícono en vez de las iniciales.
-          mode: m.mode ?? 0,
+          // Auto, avión, barco, tren o subte (0: a pie o no se sabe): el mapa dibuja el ícono en vez de las iniciales.
+          mode: mateMode(m, now),
           label: `${m.label} · ${ageText(t, now - m.time)}`,
           // Precisión en píxeles con zoom 0; el mapa la escala con el zoom.
           acc0: m.accuracy / (M_PER_PX_Z0 * Math.cos((m.lat * Math.PI) / 180)),

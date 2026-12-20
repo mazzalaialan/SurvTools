@@ -7,7 +7,8 @@ import { groupLink } from './nearby';
 /**
  * Lugares que necesita el servicio nativo para los avisos de llegada (viajes, etapa 2): con la app cerrada no hay JS, así que se le pasa
  * una lista compacta del país actual y él busca el más cercano (GroupPlaces.java). Una línea por lugar, separada por tabuladores:
- * `t lat lon nombre` (localidad, «Hurlingham, Buenos Aires»), `b lat lon nombre` (terminal de ómnibus), `p lat lon nombre` (terminal de ferry) y `f lat lon` (estación de servicio: una parada ahí no es una llegada).
+ * `t lat lon nombre` (localidad, «Hurlingham, Buenos Aires»), `b lat lon nombre` (terminal de ómnibus), `p lat lon nombre` (terminal de ferry), `f lat lon` (estación de servicio: una parada ahí no es una llegada) y `s lat lon` (boca o estación
+ * de subte: para saber si va en subte, TripWatch.onRailFix).
  */
 export function arrivalPlacesText(country: string, towns: PlaceMatch[], transport: ServiceData | null, fuel: ServiceData | null): string {
   const clean = (s: string) => s.replace(/[\t\n\r]+/g, ' ').trim();
@@ -16,6 +17,7 @@ export function arrivalPlacesText(country: string, towns: PlaceMatch[], transpor
   // Los aeropuertos no van: el servicio usa la lista mundial que trae la APK (con el país, para «aterrizó en España»).
   for (const p of transport?.places ?? []) {
     if (p.type === 'Terminal de ferry') lines.push(`p\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
+    else if (p.type === 'Boca de subte' || p.type === 'Estación de subte') lines.push(`s\t${p.lat}\t${p.lon}`);
     // Solo las terminales de ómnibus: las estaciones de tren y de subte no son una llegada de viaje largo (todavía).
     else if (!p.code && !/^(Estación|Boca) de/.test(p.type ?? '')) lines.push(`b\t${p.lat}\t${p.lon}\t${clean(p.name)}`);
   }
@@ -31,7 +33,8 @@ export async function syncArrivalPlaces(): Promise<void> {
     const quiet = <T>(p: Promise<T>) => p.catch(() => null);
     const [data, transport, fuel] = await Promise.all([loadCountryData(country), quiet(loadService('transport', country)), quiet(loadService('fuel', country))]);
     const towns = data.places.towns();
-    const key = [country, country === 'BR' ? brSectors.join(',') : '', towns.length, transport?.generatedAt ?? '', fuel?.generatedAt ?? ''].join('|');
+    // «s2»: desde que van las bocas de subte (0.182.0); obliga a mandar la lista de nuevo aunque los paquetes no hayan cambiado.
+    const key = ['s2', country, country === 'BR' ? brSectors.join(',') : '', towns.length, transport?.generatedAt ?? '', fuel?.generatedAt ?? ''].join('|');
     if ((await groupLink.placesKey()).key === key) return;
     await groupLink.setPlaces({ key, text: arrivalPlacesText(country, towns, transport, fuel) });
   } catch {

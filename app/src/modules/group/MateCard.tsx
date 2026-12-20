@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Navigation, Users, X } from 'lucide-react';
 import { bearingDeg, cardinalOf, distanceMeters, type LatLon } from '@/core/geo/geo';
 import { formatDistance } from '@/modules/emergency/parts';
-import { ageText, STALE_S, type Mate } from './mates';
+import { ageText, mateMode, STALE_S, type Mate } from './mates';
 
 const MOVING_KMH = 10;
 const SPEED_MAX_AGE_S = 5 * 60;
@@ -12,7 +12,9 @@ const SPEED_MAX_AGE_S = 5 * 60;
 export function MateCard({ mate, now, here, onClose, onCenter, testId = 'map-mate' }: { mate: Mate; now: number; here: LatLon | null; onClose: () => void; onCenter: () => void; testId?: string }) {
   const { t, i18n } = useTranslation();
   const at = new Date(mate.time * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
+  const mode = mateMode(mate, now);
   const details = [
+    mode > 0 && t(`group.mate.mode.${mode}`),
     `±${Math.round(mate.accuracy)} m`,
     mate.alt != null && t('group.mate.altitude', { meters: Math.round(mate.alt) }),
     mate.battery != null && t('group.mate.battery', { percent: mate.battery }),

@@ -21,9 +21,11 @@ export const DEFAULT_TTL = 3;
  * Tipos de mensaje. Reservados para guardar y reenviar con resumen y pedido (§3.6, cuando haga falta por LoRa): 6 resumen, 7 pedido.
  * position acompaña a «Necesito ayuda» y va a la lista; beacon es la posición periódica (etapa 3): solo actualiza el mapa de compañeros.
  * ack (etapa 4) confirma que un mensaje llegó: «lo recibieron N de M». arrival lo manda solo el servicio nativo al llegar de un viaje
- * (TripWatch.java): un lugar («Hurlingham, Buenos Aires») o un vuelo (de y a, códigos de aeropuerto).
+ * (TripWatch.java): un lugar («Hurlingham, Buenos Aires») o un vuelo (de y a, códigos de aeropuerto). transit (0.182.0) acompaña a cada
+ * posición mientras va en tren o en subte: la posición sigue diciendo «vehículo», porque las APK de antes descartan la posición entera
+ * con un modo que no conocen; un tipo desconocido, en cambio, lo ignoran sin perder nada (decisión del dueño, 2026-12-19).
  */
-export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9, arrival: 10 } as const;
+export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9, arrival: 10, transit: 11 } as const;
 export type MsgType = (typeof MsgType)[keyof typeof MsgType];
 
 /**
@@ -65,8 +67,8 @@ export interface Position {
   mode?: TravelMode;
 }
 
-/** Byte 17 de una posición; a pie no se manda (17 B, como la 0.178.0). Igual que GroupInbox.java. */
-export const TravelMode = { onFoot: 0, vehicle: 1, plane: 2, boat: 3 } as const;
+/** Byte 17 de una posición; a pie no se manda (17 B, como la 0.178.0). Igual que GroupInbox.java. Tren y subte nunca van en la posición: van en transit. */
+export const TravelMode = { onFoot: 0, vehicle: 1, plane: 2, boat: 3, train: 4, subway: 5 } as const;
 export type TravelMode = (typeof TravelMode)[keyof typeof TravelMode];
 
 export type Body =
@@ -78,6 +80,8 @@ export type Body =
   | { type: typeof MsgType.hello; name: string }
   /** El mensaje que llegó: su origen (8 B) y su contador. */
   | { type: typeof MsgType.ack; origin: Uint8Array; counter: number }
+  /** Va en tren o en subte (un byte, 4 o 5): vale para la posición de ese compañero con modo «vehículo». */
+  | { type: typeof MsgType.transit; mode: typeof TravelMode.train | typeof TravelMode.subway }
   /** Llegada de un viaje: a un lugar de la app (place), a una ciudad del mundo (place y country) o un vuelo (from, to). */
   | { type: typeof MsgType.arrival; place: string; country?: string; boat?: true }
   | { type: typeof MsgType.arrival; from: string; to: string }
@@ -192,6 +196,8 @@ export function encodeBody(b: Body): Uint8Array {
       out.set(text, 1);
       return out;
     }
+    case MsgType.transit:
+      return Uint8Array.of(b.mode);
     case MsgType.ack: {
       const out = new Uint8Array(ACK_SIZE);
       out.set(b.origin.subarray(0, 8));
@@ -244,6 +250,8 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
         if (d[0] !== ARRIVAL_LANDED || !/^[A-Z]{2}$/.test(b)) return null;
         return city ? { type, airport: a, country: b, city } : { type, airport: a, country: b };
       }
+      case MsgType.transit:
+        return d.length === 1 && (d[0] === TravelMode.train || d[0] === TravelMode.subway) ? { type, mode: d[0] } : null;
       case MsgType.ack:
         return d.length === ACK_SIZE ? { type, origin: d.slice(0, 8), counter: v.getUint32(8) } : null;
     }

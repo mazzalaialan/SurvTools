@@ -23,6 +23,7 @@ describe('lugares para los avisos de llegada', () => {
       't\t-34.59\t-58.637\tHurlingham, Buenos Aires',
       'b\t-32.895\t-68.831\tTerminal de Ómnibus Mendoza',
       'p\t-34.6\t-58.36\tBuquebus',
+      's\t-34.6\t-58.38',
       'f\t-34.6\t-58.64',
     ]);
   });

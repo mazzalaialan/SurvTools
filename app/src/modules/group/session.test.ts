@@ -113,6 +113,11 @@ describe('sesión del grupo', () => {
     expect(p).toMatchObject({ lat: -41.001, lon: -71, alt: 900, battery: 80, time: 1_799_999_600, trail: [[-71, -41], [-71, -41.001]] });
     expect(await db.messages.count()).toBe(0);
     expect((await loadGroup(db))?.unread ?? 0).toBe(0);
+    // En subte: el aviso aparte se guarda con la posición, no va a la lista y sobrevive a la posición siguiente.
+    await s.receive(await sealPacket(keys, { type: MsgType.transit, origin, counter: 0x80000001, created: 1_799_999_650, expires: 0, ttl: 3 }, { type: MsgType.transit, mode: 5 }));
+    await s.receive(await beacon(1_799_999_700, 1_799_999_700, -41.002));
+    expect(await db.positions.get('0707070707070707')).toMatchObject({ rail: 5, railAt: 1_799_999_650, lat: -41.002 });
+    expect(await db.messages.count()).toBe(0);
     // La posición de «Necesito ayuda» también mueve el punto, y además va a la lista.
     const help = await sealPacket(keys, { type: MsgType.position, origin, counter: 5, created: 1_800_000_000, expires: 0, ttl: 3 }, { type: MsgType.position, lat: -40, lon: -70, alt: null, accuracy: 5, time: 1_800_000_000, battery: null });
     await s.receive(help);

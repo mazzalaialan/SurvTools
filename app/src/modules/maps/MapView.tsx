@@ -358,7 +358,7 @@ function crossImage(): { width: number; height: number; data: Uint8Array } {
   return { width: size, height: size, data };
 }
 /** Tu posición al manejar: un auto visto desde arriba, con la trompa hacia arriba (el mapa gira con el rumbo, así que apunta hacia donde vas). */
-/** Íconos de los compañeros que van en auto, avión o barco (los trazos de Lucide, ISC): blancos, dentro de su punto de color. */
+/** Íconos de los compañeros que van en auto, avión, barco, tren o subte (los trazos de Lucide, ISC): blancos, dentro de su punto de color. */
 const MODE_PATHS: Record<string, string[]> = {
   'mate-mode-1': [
     'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2',
@@ -374,6 +374,9 @@ const MODE_PATHS: Record<string, string[]> = {
     'M19.38 19A11.6 11.6 0 0021 13l-8.188-3.639a2 2 0 00-1.624 0L3 13.001a11.6 11.6 0 002.81 7.76',
     'M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1',
   ],
+  // Tren y subte (TrainFront y TrainFrontTunnel de Lucide).
+  'mate-mode-4': ['M8 3.1V7a4 4 0 0 0 8 0V3.1', 'm9 15-1-1', 'm15 15 1-1', 'M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z', 'm8 19-2 3', 'm16 19 2 3'],
+  'mate-mode-5': ['M2 22V12a10 10 0 1 1 20 0v10', 'M15 6.8v1.4a3 2.8 0 1 1-6 0V6.8', 'M10 15h.01', 'M14 15h.01', 'M10 19a4 4 0 0 1-4-4v-3a6 6 0 1 1 12 0v3a4 4 0 0 1-4 4Z', 'm9 19-2 3', 'm15 19 2 3'],
 };
 function modeImage(paths: string[], color: string): ImageData | null {
   const size = 28, cv = document.createElement('canvas');

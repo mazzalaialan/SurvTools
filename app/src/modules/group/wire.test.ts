@@ -10,6 +10,7 @@ import {
   isUrgent,
   MAX_PACKET,
   MsgType,
+  TravelMode,
   QuickCode,
   utf8Clip,
   type Body,
@@ -31,6 +32,11 @@ const packetSize = (b: Body) => HEADER_SIZE + CIPHER_OVERHEAD + encodeBody(b).le
 
 describe('formato de los mensajes del grupo', () => {
   it('llegada de un viaje: lugar o vuelo, con los mismos bytes que TripWatch.java', () => {
+    expect(roundTrip({ type: MsgType.transit, mode: TravelMode.subway })).toEqual({ type: MsgType.transit, mode: 5 });
+    expect(decodeBody(MsgType.transit, Uint8Array.of(1))).toBeNull(); // «vehículo» va en la posición, no acá
+    expect(decodeBody(MsgType.transit, Uint8Array.of(4, 0))).toBeNull();
+    // Tren y subte nunca van en la posición: las APK de antes la descartarían entera.
+    expect(decodeBody(MsgType.beacon, Uint8Array.of(...new Uint8Array(17), 4))).toBeNull();
     expect(roundTrip({ type: MsgType.arrival, place: 'Hurlingham, Buenos Aires' })).toEqual({ type: MsgType.arrival, place: 'Hurlingham, Buenos Aires' });
     expect(roundTrip({ type: MsgType.arrival, from: 'EZE', to: 'MDZ' })).toEqual({ type: MsgType.arrival, from: 'EZE', to: 'MDZ' });
     expect([...encodeBody({ type: MsgType.arrival, from: 'EZE', to: 'MDZ' })]).toEqual([2, ...new TextEncoder().encode('EZE\nMDZ')]);

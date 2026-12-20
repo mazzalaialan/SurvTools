@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TFunction } from 'i18next';
-import { ageText, initials, mateColor, matesGeo, STALE_S, type Mate } from './mates';
+import { ageText, initials, mateColor, mateMode, matesGeo, STALE_S, type Mate } from './mates';
 
 const t = ((k: string, o?: { count?: number }) => `${k}:${o?.count ?? ''}`) as unknown as TFunction;
 const mate = (origin: string, time: number, trail: [number, number][] = []): Mate => ({ origin, label: 'Juan Pérez', color: mateColor(origin), lat: -41, lon: -71, alt: null, accuracy: 20, time, battery: null, trail });
@@ -16,6 +16,14 @@ describe('compañeros en el mapa', () => {
     expect(ageText(t, 30)).toBe('group.mate.now:');
     expect(ageText(t, 4 * 60)).toBe('group.mate.minutes:4');
     expect(ageText(t, 125 * 60)).toBe('group.mate.hours:2');
+  });
+
+  it('tren o subte solo si la posición dice «vehículo» y el aviso es reciente', () => {
+    const now = 1_800_000_000;
+    expect(mateMode({ mode: 1, rail: 5, railAt: now - 60 }, now)).toBe(5);
+    expect(mateMode({ mode: 1, rail: 4, railAt: now - 8 * 60 }, now)).toBe(1); // dejó de llegar: bajó del tren
+    expect(mateMode({ rail: 5, railAt: now - 60 }, now)).toBe(0); // la posición dice a pie
+    expect(mateMode({ mode: 3 }, now)).toBe(3);
   });
 
   it('el color es siempre el mismo para cada teléfono', () => {

@@ -20,7 +20,9 @@ public class TripWatchTest {
             "f\t-33.3001\t-66.3301",
             "p\t-34.6\t-58.36\tBuquebus Dársena Norte",
             "p\t-34.475\t-57.84\tPuerto de Colonia",
-            "p\t-34.425\t-58.575\tEstación Fluvial Tigre")).withAirports(String.join("\n",
+            "p\t-34.425\t-58.575\tEstación Fluvial Tigre",
+            "s\t-34.6087\t-58.3711",
+            "s\t-34.5918\t-58.3746")).withAirports(String.join("\n",
             "-34.8222\t-58.5358\tEZE\tAR",
             "40.4934\t-3.5722\tMAD\tES\tMadrid",
             "-33.3903\t-70.7947\tSCL\tCL")).withCities(String.join("\n",
@@ -223,5 +225,40 @@ public class TripWatchTest {
         TripWatch r = TripWatch.load(w.save());
         assertEquals(w.save(), r.save());
         assertNotNull(r.onFix(-34.476, -57.841, T0 + 75 * MIN, PLACES));
+    }
+
+    /** Subte: Plaza de Mayo (-34.6087, -58.3711) y Retiro (-34.5918, -58.3746), a unos 1,9 km. */
+    @Test
+    public void subteSinGpsDespuesDeLlegarAUnaBoca() {
+        TripWatch w = new TripWatch();
+        w.onRailFix(-34.6120, -58.3740, 10, T0, PLACES); // por la calle, a ~450 m
+        w.onRailFix(-34.6088, -58.3712, 15, T0 + 4 * MIN, PLACES); // en la boca
+        assertEquals(0, w.railMode(T0 + 5 * MIN));
+        w.onRailFix(-34.62, -58.39, 1500, T0 + 5 * MIN, PLACES); // la red celular: no cuenta
+        w.onRailFix(-34.6088, -58.3712, 15, T0 + 4 * MIN, PLACES); // la última conocida, repetida
+        assertEquals(GroupInbox.ON_SUBWAY, w.railMode(T0 + 6 * MIN));
+        TripWatch r = TripWatch.load(w.save());
+        assertEquals(w.save(), r.save());
+        assertEquals(GroupInbox.ON_SUBWAY, r.railMode(T0 + 6 * MIN));
+        assertEquals(0, w.railMode(T0 + 4 * MIN + 91 * MIN)); // ningún viaje en subte dura tanto
+        w.onRailFix(-34.6000, -58.3900, 8, T0 + 20 * MIN, PLACES); // salió a la calle, lejos de las bocas
+        assertEquals(0, w.railMode(T0 + 25 * MIN));
+    }
+
+    @Test
+    public void subteReapareceEnOtraEstacion() {
+        TripWatch w = new TripWatch();
+        w.onRailFix(-34.6120, -58.3740, 10, T0, PLACES);
+        w.onRailFix(-34.6088, -58.3712, 15, T0 + 3 * MIN, PLACES);
+        w.onRailFix(-34.5919, -58.3747, 20, T0 + 4 * MIN, PLACES); // wifi de la estación Retiro, sin hueco
+        assertEquals(GroupInbox.ON_SUBWAY, w.railMode(T0 + 4 * MIN));
+    }
+
+    @Test
+    public void enCasaAlLadoDeUnaBocaNoEsSubte() {
+        TripWatch w = new TripWatch();
+        w.onRailFix(-34.6090, -58.3713, 25, T0, PLACES);
+        w.onRailFix(-34.6090, -58.3714, 25, T0 + 3 * MIN, PLACES);
+        assertEquals(0, w.railMode(T0 + 30 * MIN)); // adentro sin GPS: no llegó de otro lado
     }
 }

@@ -15,7 +15,7 @@ import java.util.List;
  */
 final class GroupPlaces {
     static final String FILE = "group-places.txt";
-    static final char TOWN = 't', AIRPORT = 'a', TERMINAL = 'b', FUEL = 'f', CITY = 'c', FERRY = 'p';
+    static final char TOWN = 't', AIRPORT = 'a', TERMINAL = 'b', FUEL = 'f', CITY = 'c', FERRY = 'p', SUBWAY = 's';
 
     static final class Place {
         final char kind;

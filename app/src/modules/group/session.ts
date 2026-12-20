@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import { distanceMeters } from '@/core/geo/geo';
 import { dayName, deriveKeys, newOrigin, newSecret, openPacket, sealPacket, type GroupKeys } from './cipher';
 import { FROM_INBOX, type Transport, type Unsubscribe } from './transport';
-import { DEFAULT_TTL, isUrgent, MsgType, type Body, type Position } from './wire';
+import { DEFAULT_TTL, isUrgent, MsgType, type Body, type Position, type TravelMode } from './wire';
 
 /**
  * Modo grupo, etapa 1 (docs/investigaciones/celular-a-celular.md §5): el grupo activo, sus miembros y sus mensajes, y la sesión que los
@@ -79,6 +79,9 @@ export interface PositionRow extends Position {
   trail: [number, number][];
   /** km/h entre esta posición y la anterior (si están a 5 s a 10 min una de otra); en un vehículo salen cada 30 s. */
   speed?: number;
+  /** Último transit: tren o subte, y cuándo salió (segundos Unix). Vale mientras la posición diga «vehículo» y siga llegando (mates.ts). */
+  rail?: typeof TravelMode.train | typeof TravelMode.subway;
+  railAt?: number;
 }
 
 /** Velocidad en km/h entre dos posiciones, o undefined si están muy juntas o muy separadas en el tiempo para que valga. */
@@ -240,7 +243,11 @@ export class GroupSession {
     if (origin === hex(group.origin) || (header.expires && header.expires < this.now())) return;
     const seenAt = this.now();
     if (body.type === MsgType.position || body.type === MsgType.beacon) await this.savePosition(origin, body);
-    if (body.type === MsgType.beacon) {
+    if (body.type === MsgType.transit) {
+      // Sin posición guardada todavía no hay a quién marcarle el tren: llega con la próxima vuelta.
+      await this.db.positions.update(origin, { rail: body.mode, railAt: header.created });
+      await this.db.members.update(origin, { seenAt });
+    } else if (body.type === MsgType.beacon) {
       // La posición periódica solo mueve el punto del mapa: no va a la lista ni cuenta como nuevo.
       await this.db.members.update(origin, { seenAt });
     } else if (body.type === MsgType.ack) {
@@ -288,7 +295,7 @@ export class GroupSession {
       const old = await this.db.positions.get(origin);
       if (old && old.time >= time) return;
       const speed = old ? speedKmh(old, p) : undefined;
-      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }), ...(mode && { mode }) });
+      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }), ...(mode && { mode }), ...(old?.rail && { rail: old.rail, railAt: old.railAt }) });
     });
   }
 }

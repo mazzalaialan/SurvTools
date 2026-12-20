@@ -31,6 +31,14 @@ final class TripWatch {
     /** Hasta dónde se busca una ciudad del mundo (de más de 5.000 habitantes) para nombrar la llegada. */
     static final double CITY_M = 50_000;
 
+    /**
+     * Subte (punto 31, etapa 2): llegó a una boca o estación de subte (a menos de SUBWAY_M, con un GPS de GOOD_FIX_M o mejor) viniendo de
+     * otro lado (la posición buena anterior, a más de SUBWAY_M y de hace menos de 15 min: en casa al lado de una boca no cuenta) y después
+     * no hay otra posición buena por SUBWAY_GAP_MS, o reaparece cerca de otra boca a más de SUBWAY_HOP_M. Termina con una posición buena lejos de las bocas.
+     */
+    static final double SUBWAY_M = 150, SUBWAY_HOP_M = 500, GOOD_FIX_M = 60;
+    static final long SUBWAY_GAP_MS = 2 * 60_000L, SUBWAY_MAX_MS = 90 * 60_000L, SUBWAY_ARRIVE_MS = 15 * 60_000L;
+
     /** Lo que hay que avisar: un lugar («Hurlingham, Buenos Aires», «Terminal de Ómnibus Mendoza») o un vuelo (de, a). */
     static final class Arrival {
         final int kind;
@@ -71,6 +79,12 @@ final class TripWatch {
     double ferryLat, ferryLon;
     long ferryAt;
     String boatPoints = "";
+
+    /** La última posición buena (con un GPS de GOOD_FIX_M o mejor) y, si cae en el subte, la boca: posición y hora (0 = no está en el subte). */
+    double goodLat, goodLon, subwayLat, subwayLon;
+    long goodAt, subwayAt;
+    /** Reapareció cerca de otra boca: viajó en subte aunque no hubo hueco sin GPS. */
+    boolean subwayHop;
 
     void onVehicle(boolean in, long now) {
         inVehicle = in;
@@ -114,6 +128,34 @@ final class TripWatch {
             return flight;
         }
         return check(time, places);
+    }
+
+    /** Una posición con su precisión (m), para el subte. Las malas (red celular) y las repetidas (la última conocida) no cambian nada. */
+    void onRailFix(double lat, double lon, double accuracy, long time, GroupPlaces places) {
+        if (accuracy <= 0 || accuracy > GOOD_FIX_M || time <= goodAt) return;
+        GroupPlaces.Place s = places.nearest(GroupPlaces.SUBWAY, lat, lon, SUBWAY_M);
+        if (s == null) {
+            subwayAt = 0;
+            subwayHop = false;
+        } else if (subwayAt > 0) {
+            if (GroupPlaces.meters(lat, lon, subwayLat, subwayLon) > SUBWAY_HOP_M) subwayHop = true;
+            subwayLat = lat;
+            subwayLon = lon;
+            subwayAt = time;
+        } else if (goodAt > 0 && time - goodAt <= SUBWAY_ARRIVE_MS && GroupPlaces.meters(lat, lon, goodLat, goodLon) > SUBWAY_M) {
+            subwayLat = lat;
+            subwayLon = lon;
+            subwayAt = time;
+        }
+        goodLat = lat;
+        goodLon = lon;
+        goodAt = time;
+    }
+
+    /** ¿Va en tren o en subte? GroupInbox.ON_SUBWAY o 0 (el tren llega con el paquete de vías, etapa 2b). */
+    int railMode(long now) {
+        if (subwayAt == 0 || now - subwayAt > SUBWAY_MAX_MS) return 0;
+        return subwayHop || now - subwayAt >= SUBWAY_GAP_MS ? GroupInbox.ON_SUBWAY : 0;
     }
 
     /** ¿Ya se puede dar por llegado? Se llama con cada posición y con un temporizador. */
@@ -213,13 +255,14 @@ final class TripWatch {
     String save() {
         return String.join("|", inVehicle ? "1" : "0", Long.toString(tripStart), Long.toString(exitAt), Double.toString(exitLat), Double.toString(exitLon),
                 airport.replace("|", ""), Double.toString(airportLat), Double.toString(airportLon), Long.toString(airportAt), airportCountry.replace("|", ""),
-                ferry.replace("|", ""), Double.toString(ferryLat), Double.toString(ferryLon), Long.toString(ferryAt), boatPoints);
+                ferry.replace("|", ""), Double.toString(ferryLat), Double.toString(ferryLon), Long.toString(ferryAt), boatPoints,
+                Double.toString(goodLat), Double.toString(goodLon), Long.toString(goodAt), Double.toString(subwayLat), Double.toString(subwayLon), Long.toString(subwayAt), subwayHop ? "1" : "0");
     }
 
     static TripWatch load(String s) {
         TripWatch t = new TripWatch();
         String[] f = s == null ? new String[0] : s.split("\\|", -1);
-        if (f.length != 9 && f.length != 10 && f.length != 15) return t; // 9: antes del país del aeropuerto; 10: antes del barco
+        if (f.length != 9 && f.length != 10 && f.length != 15 && f.length != 22) return t; // 9: antes del país del aeropuerto; 10: antes del barco; 15: antes del subte
         try {
             t.inVehicle = f[0].equals("1");
             t.tripStart = Long.parseLong(f[1]);
@@ -231,12 +274,21 @@ final class TripWatch {
             t.airportLon = Double.parseDouble(f[7]);
             t.airportAt = Long.parseLong(f[8]);
             t.airportCountry = f.length >= 10 ? f[9] : "";
-            if (f.length == 15) {
+            if (f.length >= 15) {
                 t.ferry = f[10];
                 t.ferryLat = Double.parseDouble(f[11]);
                 t.ferryLon = Double.parseDouble(f[12]);
                 t.ferryAt = Long.parseLong(f[13]);
                 t.boatPoints = f[14];
+            }
+            if (f.length == 22) {
+                t.goodLat = Double.parseDouble(f[15]);
+                t.goodLon = Double.parseDouble(f[16]);
+                t.goodAt = Long.parseLong(f[17]);
+                t.subwayLat = Double.parseDouble(f[18]);
+                t.subwayLon = Double.parseDouble(f[19]);
+                t.subwayAt = Long.parseLong(f[20]);
+                t.subwayHop = f[21].equals("1");
             }
         } catch (NumberFormatException e) {
             return new TripWatch();
