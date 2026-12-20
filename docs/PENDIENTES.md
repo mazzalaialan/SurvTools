@@ -51,7 +51,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
 18. **Zonas peligrosas:** CABA, homicidios de Argentina (SNIC), Montevideo (publicado en la 0.182.0) y Rio de Janeiro por área de delegacia (0.183.0). Chile: volver a probar el CEAD con navegador automatizado (el 403 fue antes de la decisión del 2026-12-11); la ENUSC del INE es CC BY-SA (decide el dueño). Robos y hurtos fuera de CABA esperan los pedidos (`pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
 
-32. **Zonas restringidas:** etapas 1 (Drones) y 2 (zonas P/R/D de la ENR 5.1) hechas. **Sigue:** subcapas Antenas y Militares, aviso de antenas en el waypoint, SAR 64 Córdoba (sin coordenadas), áreas provinciales (Río Negro, Aconcagua) y confirmar con el detalle del Madhel cuáles son helipuertos. «Zonas restringidas» del histórico.
+32. **Zonas restringidas:** etapas 1 (Drones) y 2 (zonas P/R/D de la ENR 5.1) hechas. **Sigue:** subcapas Antenas y Militares, aviso de antenas en el waypoint, SAR 64 Córdoba (sin coordenadas), áreas provinciales (Río Negro, Aconcagua) confirmar con el detalle del Madhel cuáles son helipuertos y **NOTAM en el servidor** (tarea cada 30-60 min, copia con fecha en la app; antes, investigar la fuente: campo `notam` del Madhel y ais.anac.gob.ar/notam). «Zonas restringidas» del histórico.
 
 ## Cómo mantener este archivo
 
