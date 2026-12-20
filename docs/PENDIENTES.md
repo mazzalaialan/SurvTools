@@ -36,6 +36,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 23. **Apicultura en Granja:** hecha y publicada (etapas 1 a 4, pasada de UX). Falta verla en el Motorola y correrle la e2e completa. Afuera por decisión: floración, otros países, lista de acaricidas, cera y propóleos. «Granja: apicultura».
 24. **Rutas en auto:** etapas 1 a 5 hechas y publicadas; cámara quieta parado y mirando la calle de la ruta (`2fac9d16`, sin publicar) (las autopistas no cuentan al esquivar barrios, decisión del dueño). Falta probar manejando de verdad (pantalla completa en dos pasos, «Ir al inicio, auto» en montaña) y medir memoria al unir varias provincias; tiempos medidos en «Rutas en auto: velocidad y actualización».
 13. **Celular a celular sin señal:** etapas 0 a 4b hechas (detalle y qué probar en `docs/investigaciones/celular-a-celular.md` §7 a §12). **Sigue:** desplegar el servidor (relevo), APK nueva, probar las etapas 3, 4 y 4b, el aviso al llamar a emergencias y la detección de caídas (§13) en los teléfonos (la fila de la malla necesita 3), alcance en campo abierto y la reconexión con la app cerrada. Al terminar, «Olvidar» el Motorola en el Bluetooth del Redmi.
+31. **Tren y subte:** etapas 1 y 2 hechas (estaciones en Cercanos; el grupo ve «en subte» y «en tren» con el mensaje transit aparte, las APK viejas ven «vehículo»). Vías solo de AR y CL en la app; los demás y Brasil, con la regeneración del servidor (`countries.sh`/`brazil.sh`, desplegar). **Falta:** probar en el Motorola en el subte y en un tren y ajustar umbrales. «Tren y subte» del histórico.
 
 **Con fecha o esperando a alguien:**
 2. **Alertas biológicas:** el **lunes 21/12/2026** revisar que vuelvan las playas de Rio Grande do Sul (FEPAM) y la capa de Paraná (IAT). El 18/12 al mediodía no estaban: el IAT seguía con la temporada 2025-26 y FEPAM no había publicado el boletín. Ojo: el sitio de FEPAM rechaza a curl («Request Rejected»); para leerlo hace falta el navegador automatizado o encontrar el PDF por otro lado.
@@ -49,8 +50,6 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** hechos el 2026-12-18 las guardias de BR, CL y PE para «¿ciudad o zona agreste?» (`667086cc`) y las obras sociales de BO, PE, PY y BR (`6c88a91f`); las serpientes ya estaban (`969628cf`). Queda la radio pública de Bolivia: sin sitio oficial que funcione, solo agregadores (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA, homicidios de Argentina (SNIC, hexágonos) y, desde el 2026-12-18, Montevideo por barrio y seccional (sin publicar). Faltan Rio de Janeiro y Chile (el resto de Uruguay, sin población por seccional); robos y hurtos fuera de CABA esperan los pedidos (borradores en `docs/investigaciones/pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
-
-31. **Tren y subte:** etapas 1 y 2 hechas (estaciones en Cercanos; el grupo ve «en subte» y «en tren» con el mensaje transit aparte, las APK viejas ven «vehículo»). Vías solo de AR y CL en la app; los demás y Brasil, con la regeneración del servidor (`countries.sh`/`brazil.sh`, desplegar). **Falta:** probar en el Motorola en el subte y en un tren y ajustar umbrales. «Tren y subte» del histórico.
 
 ## Cómo mantener este archivo
 
