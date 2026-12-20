@@ -1,0 +1,62 @@
+import { useTranslation } from 'react-i18next';
+import { Ban, X } from 'lucide-react';
+import { airspaceCredit, type AirspacePack, type DroneZoneProps } from './airspace';
+
+/** Ficha de una zona restringida tocada: qué regla rige ahí, la norma y el aviso de que es orientativo y no oficial (GEN 0.1). */
+export function RestrictedCard({ zone, packs, onClose, testId = 'map-restricted' }: { zone: DroneZoneProps; packs: AirspacePack[]; onClose: () => void; testId?: string }) {
+  const { t } = useTranslation();
+  return (
+    <section className="card stack" style={{ gap: 4 }} data-testid={testId}>
+      <div className="row-between">
+        <strong>
+          <Ban size={16} aria-hidden /> {zone.name}
+          {zone.code ? ` (${zone.code})` : ''}
+        </strong>
+        <button className="icon-btn" type="button" onClick={onClose} aria-label={t('common.close')}>
+          <X size={18} />
+        </button>
+      </div>
+      <p style={{ margin: 0 }}>
+        <strong>{t(`restricted.level.${zone.level}`)}</strong> {t(`restricted.zone.${zone.z}`)}
+      </p>
+      {zone.rule && (
+        <p className="hint" style={{ margin: 0 }}>
+          {zone.url ? (
+            <a href={zone.url} target="_blank" rel="noreferrer">
+              {zone.rule}
+            </a>
+          ) : (
+            zone.rule
+          )}
+        </p>
+      )}
+      <p className="hint" style={{ margin: 0 }}>
+        {t('restricted.notOfficial')} {zone.z === 'park' ? '' : airspaceCredit(packs)}
+      </p>
+    </section>
+  );
+}
+
+/** Leyenda de la capa: subcapa Drones, los dos colores, el aviso «no oficial» y el crédito a la ANAC. */
+export function RestrictedLegend({ packs, loaded }: { packs: AirspacePack[]; loaded: boolean }) {
+  const { t } = useTranslation();
+  if (loaded && !packs.length) return <p className="hint" style={{ margin: 0 }} data-testid="restricted-legend">{t('restricted.none')}</p>;
+  return (
+    <div className="stack" style={{ gap: 6 }} data-testid="restricted-legend">
+      <strong>{t('restricted.drones')}</strong>
+      <ul className="incl-legend">
+        <li>
+          <span className="incl-swatch restricted-red" aria-hidden />
+          {t('restricted.legendRed')}
+        </li>
+        <li>
+          <span className="incl-swatch restricted-yellow" aria-hidden />
+          {t('restricted.legendYellow')}
+        </li>
+      </ul>
+      <p className="hint" style={{ margin: 0 }}>
+        {t('restricted.legend')} {t('restricted.notOfficial')} {airspaceCredit(packs)}
+      </p>
+    </div>
+  );
+}

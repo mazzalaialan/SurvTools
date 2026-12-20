@@ -1075,6 +1075,39 @@ test('mapas offline: farmacias de turno en el mapa, con su ficha, la fuente y c�
   await expect(page.getByTestId('map-pharmacy-other')).toHaveAttribute('href', /^geo:-32\.\d{6},-60\.\d{6}\?q=-32\.\d{6},-60\.\d{6}\(.+\)$/);
 });
 
+test('mapas offline: zonas restringidas para drones (aeródromo controlado) con su ficha, el aviso no oficial y la ANAC', async ({ page, context }, testInfo) => {
+  test.setTimeout(120_000);
+  await mockMaps(page);
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+  // El GPS en el aeropuerto de Rosario (SAAR, controlado): el centro del mapa cae en su círculo de 5 km. Paquete real de tools/airspace-data.
+  await context.setGeolocation({ latitude: -32.91, longitude: -60.79 });
+  await page.goto('/#/orientation/maps');
+  await expect(page.getByTestId('map-center')).toHaveText(/zoom 12$/, { timeout: 15_000 });
+  const layer = page.getByRole('button', { name: 'Zonas restringidas', exact: true });
+  await expect(layer).toHaveAttribute('aria-pressed', 'false');
+  await layer.click();
+  await expect(page.getByTestId('offline-map')).toHaveAttribute('data-restricted', /^\d{3,}$/, { timeout: 30_000 });
+  await expect(page.getByTestId('restricted-legend')).toContainText('Madhel');
+  await expect(page.getByTestId('restricted-legend')).toContainText('GEN 0.1');
+  const canvas = page.getByTestId('offline-map').locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  const card = page.getByTestId('map-restricted');
+  await expect(card).toContainText('SAAR', { timeout: 10_000 });
+  await expect(card).toContainText('43 m');
+  await expect(card).toContainText('no es información aeronáutica oficial');
+  await expect(card).toContainText('ANAC');
+  await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-restricted.png` });
+  await card.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(card).toHaveCount(0);
+});
+
 test('mapas offline: barrios populares del país que se mira (Uruguay con el país en Argentina)', async ({ page, context }) => {
   test.setTimeout(120_000);
   await mockMaps(page);

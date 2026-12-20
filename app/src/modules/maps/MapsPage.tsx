@@ -51,6 +51,9 @@ import { crimeCellById, crimeLayer, loadCrime, type CrimeCellProps, type CrimePa
 import { CrimeCard, CrimeLegend } from './CrimeCard';
 import { loadPopular, popularLayer, resetPopular, type PopularPack, type PopularProps } from './popular';
 import { PopularCard, PopularLegend } from './PopularCard';
+import { droneZones, loadAirspace, type AirspacePack, type DroneZoneProps } from './airspace';
+import { RestrictedCard, RestrictedLegend } from './RestrictedCard';
+import { loadParksAR } from '@/modules/emergency/data';
 import { PharmacyCard, PharmacyLegend } from './PharmacyCard';
 import { loadService } from '@/modules/emergency/services';
 import type { Place } from '@/modules/emergency/data';
@@ -65,9 +68,9 @@ import { MateCard } from '@/modules/group/MateCard';
 const RADII = [2, 5, 10, 20, 50, 100, 200];
 /** Países con calendarios de farmacias de turno en esta copia de la app (hoy, Argentina): sin ninguno, la capa no se ofrece. */
 const DUTY_COUNTRIES = COUNTRIES.filter(hasDuty);
-const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'crime', 'popular', ...(DUTY_COUNTRIES.length ? (['pharmacies'] as const) : []), 'trails', 'mine', 'tracks'];
+const LAYER_KEYS: (keyof MapLayers)[] = ['hillshade', 'contours', 'slope', 'ecoregions', 'geology', 'crime', 'popular', 'restricted', ...(DUTY_COUNTRIES.length ? (['pharmacies'] as const) : []), 'trails', 'mine', 'tracks'];
 /** Capas del menú de pantalla completa que no se pisan con nada: conviven con cualquiera de las otras. */
-const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails', 'popular', ...(DUTY_COUNTRIES.length ? (['pharmacies'] as const) : [])];
+const FS_TOGETHER_LAYERS: (keyof MapLayers)[] = ['hillshade', 'contours', 'trails', 'popular', 'restricted', ...(DUTY_COUNTRIES.length ? (['pharmacies'] as const) : [])];
 const SLOPE_ZONES = ['low', 'caution', 'avalanche', 'steep', 'extreme'] as const;
 /** Vista que muestra un track entero (centro y zoom según lo que ocupa). */
 function trackView(tr: { segments: [number, number, number | null, number?][][] }): ViewState | null {
@@ -149,6 +152,11 @@ export function MapsPage() {
   const [popularPacks, setPopularPacks] = useState<PopularPack[]>([]);
   const [popularLoaded, setPopularLoaded] = useState(false);
   const [pickedPopular, setPickedPopular] = useState<PopularProps | null>(null);
+  // Zonas restringidas (aeródromos de la ANAC, ~60 KB, con los datos de Argentina, y los parques nacionales): se leen al prender la capa.
+  const [airspacePacks, setAirspacePacks] = useState<AirspacePack[]>([]);
+  const [restrictedGeo, setRestrictedGeo] = useState<ReturnType<typeof droneZones> | null>(null);
+  const [restrictedLoaded, setRestrictedLoaded] = useState(false);
+  const [pickedRestricted, setPickedRestricted] = useState<DroneZoneProps | null>(null);
   // Farmacias de turno (pendiente 22, etapa 5): calendarios de la app y listas «solo hoy» del servidor, al prender la capa.
   const [dutySchemes, setDutySchemes] = useState<DutyScheme[]>([]);
   const [dutyTodaySchemes, setDutyTodaySchemes] = useState<DutyScheme[]>([]);
@@ -480,6 +488,20 @@ export function MapsPage() {
     };
   }, [layers.popular, popularLoaded, popularLat, popularLon]);
   const popularGeo = useMemo(() => popularLayer(popularPacks), [popularPacks]);
+  useEffect(() => {
+    if (!layers.restricted) {
+      setPickedRestricted(null);
+      return;
+    }
+    if (restrictedLoaded) return;
+    void Promise.all([loadAirspace(), loadParksAR().catch(() => null)]).then(([packs, parks]) => {
+      setAirspacePacks(packs);
+      setRestrictedGeo(packs.length || parks ? droneZones(packs, parks) : null);
+      setRestrictedLoaded(true);
+    });
+  }, [layers.restricted, restrictedLoaded]);
+  const restrictedCard = (testId: string) =>
+    pickedRestricted && layers.restricted && <RestrictedCard zone={pickedRestricted} packs={airspacePacks} onClose={() => setPickedRestricted(null)} testId={testId} />;
   useEffect(() => {
     if (!layers.popular) setPickedPopular(null);
   }, [layers.popular]);
@@ -856,6 +878,7 @@ export function MapsPage() {
               </div>
             )}
             {pickedPopular && layers.popular && <div className="maps-area-overlay">{popularCard('fs-map-popular')}</div>}
+            {pickedRestricted && layers.restricted && <div className="maps-area-overlay">{restrictedCard('fs-map-restricted')}</div>}
             {pickedPharmacy && layers.pharmacies && <div className="maps-area-overlay">{pharmacyCard('fs-map-pharmacy')}</div>}
             {mate && <div className="maps-area-overlay">{mateCard('fs-map-mate')}</div>}
             {crimeCell && layers.crime && <div className="maps-area-overlay">{crimeCard('fs-map-crime')}</div>}
@@ -893,10 +916,18 @@ export function MapsPage() {
           crime={layers.crime ? crimeGeo : null}
           onCrimePick={(p) => {
             setPickedPopular(null);
+            setPickedRestricted(null);
             setPickedCrime(p as unknown as CrimeCellProps);
+          }}
+          restricted={layers.restricted ? restrictedGeo : null}
+          onRestrictedPick={(p) => {
+            setPickedCrime(null);
+            setPickedPopular(null);
+            setPickedRestricted(p as unknown as DroneZoneProps);
           }}
           popular={layers.popular ? popularGeo : null}
           onPopularPick={(p) => {
+            setPickedRestricted(null);
             setPickedCrime(null);
             setPickedPopular(p as unknown as PopularProps);
           }}
@@ -908,6 +939,7 @@ export function MapsPage() {
             if (!f) return;
             setPickedCrime(null);
             setPickedPopular(null);
+            setPickedRestricted(null);
             setPickedTrail(null);
             setPickedPharmacy({ props: f.properties, lat: f.geometry.coordinates[1]!, lon: f.geometry.coordinates[0]! });
           }}
@@ -915,6 +947,7 @@ export function MapsPage() {
           onMatePick={(o) => {
             setPickedCrime(null);
             setPickedPopular(null);
+            setPickedRestricted(null);
             setPickedTrail(null);
             setPickedPharmacy(null);
             setPickedMate(o);
@@ -967,6 +1000,7 @@ export function MapsPage() {
               {layers.geology && <GeologyLegend />}
               {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
               {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
+              {layers.restricted && <RestrictedLegend packs={airspacePacks} loaded={restrictedLoaded} />}
             </div>
           )}
         </div>
@@ -993,6 +1027,7 @@ export function MapsPage() {
 
       {crimeCard('map-crime')}
       {popularCard('map-popular')}
+      {restrictedCard('map-restricted')}
       {pharmacyCard('map-pharmacy')}
       {mateCard('map-mate')}
       {mates.length > 0 && !mate && (
@@ -1035,6 +1070,7 @@ export function MapsPage() {
         {layers.ecoregions && <EcoregionLegend items={ecoLegend} />}
         {layers.crime && <CrimeLegend kind={crimeKind} onKind={(k) => void update({ mapCrimeKind: k })} packs={crimePacks} loaded={crimeLoaded} />}
         {layers.popular && <PopularLegend packs={popularPacks} loaded={popularLoaded} />}
+        {layers.restricted && <RestrictedLegend packs={airspacePacks} loaded={restrictedLoaded} />}
         {layers.pharmacies && <PharmacyLegend count={pharmacyGeo.features.length} cities={dutyNows.length} unplaced={dutyUnplaced(dutyNows)} loaded={dutyLoaded} osm={osm24Shown} />}
         {layers.trails && (
           <p className="hint" style={{ margin: 0 }} data-testid="trails-credit">

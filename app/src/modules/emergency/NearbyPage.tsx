@@ -11,6 +11,7 @@ import { CATEGORY_KIND, loadService, SERVICE_KINDS, serviceNearby, type ServiceC
 
 const EMPTY_DATA: EmergencyData = { sources: { fire: '', police: '', health: '', radio: '' }, fire: [], police: [], health: [], radio: [] };
 import { useSettings } from '@/core/settings/settings';
+import { airspaceNearby, loadAirspace, withoutAirportTwins, type AirspacePack } from '@/modules/maps/airspace';
 import { fetchOsmNearby, isTransportId, TRANSPORT_IDS, transportIdOf, type TransportId } from './osm';
 import { NAUTICAL_IDS, nauticalIdOf, type NauticalId } from './nautical';
 import { formatDistance, KindIcon, MapLink, OsmReportLink, ParkRadioList, PhoneActions } from './parts';
@@ -61,6 +62,7 @@ const SELECTION_KINDS: Record<Selection, ContactKind[]> = {
   nautical: ['nautical'],
   hunting: ['hunting'],
   airport: ['transport'],
+  heliport: ['transport'],
   busTerminal: ['transport'],
   ferryTerminal: ['transport'],
   train: ['transport'],
@@ -211,17 +213,31 @@ export function NearbyPage() {
     // `searchKey` resume el lugar redondeado y el radio: el GPS se mueve en metros.
   }, [searchKey, attempt]);
 
+  // Aeropuertos y helipuertos de la ANAC (Argentina; ver maps/airspace.ts): solo con esas dos opciones de Transporte.
+  const [airspace, setAirspace] = useState<AirspacePack[]>([]);
+  const wantsAirspace = selection === 'airport' || selection === 'heliport';
+  useEffect(() => {
+    if (!wantsAirspace) return;
+    let cancelled = false;
+    void loadAirspace().then((packs) => !cancelled && setAirspace(packs.filter((p) => (near as string[]).includes(p.country))));
+    return () => {
+      cancelled = true;
+    };
+  }, [wantsAirspace, nearKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Todo lo conocido, sin límite de distancia (los datos oficiales vienen en la app).
   const everything = useMemo(() => {
     if (!data || !place) return [];
     // Cada país por su cuenta: el cartel «Oficial» u «OpenStreetMap» depende del archivo de cada uno.
+    const anac = wantsAirspace ? airspaceNearby(airspace, place.lat, place.lon) : [];
     const known = [
       ...[data, ...dataNear].flatMap((d) => officialNearby(d, place.lat, place.lon, Infinity)),
-      ...[serviceData, ...serviceNear].flatMap((d) => (d ? serviceNearby(d, place.lat, place.lon) : [])),
+      ...anac,
+      ...withoutAirportTwins([serviceData, ...serviceNear].flatMap((d) => (d ? serviceNearby(d, place.lat, place.lon) : [])), anac),
     ];
-    const merged = mergeNearby(known, osm?.key === searchKey ? osm.items : []);
+    const merged = mergeNearby(known, withoutAirportTwins(osm?.key === searchKey ? osm.items : [], anac));
     return parks ? withParks(merged, parks, place.lat, place.lon).sort((a, b) => a.distance - b.distance) : merged;
-  }, [data, dataNear, serviceData, serviceNear, parks, place?.lat, place?.lon, osm, searchKey]);
+  }, [data, dataNear, serviceData, serviceNear, parks, place?.lat, place?.lon, osm, searchKey, wantsAirspace, airspace]);
   const results = radiusKm === 0 ? nearestPerKind(everything, NEAREST_PER_KIND) : everything.filter((p) => p.distance <= radiusKm * 1000);
   const shown = results.filter((r) => matches(r.kind) && typeOn(r));
   // Nada en el rango: igual se muestra lo más cercano de cada tipo, aunque esté lejos.

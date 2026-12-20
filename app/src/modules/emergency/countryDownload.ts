@@ -1,3 +1,4 @@
+import { AIRSPACE_FILES_BY_COUNTRY } from '@/modules/maps/airspace';
 import { COUNTRIES, useSettings, type BrSector, type Country } from '@/core/settings/settings';
 import { PACK_PHOTO_DIRS, pendingPhotos, photosZip, removePackPhotos, syncPackPhotos, type PackPhotoDir, type WantedPhotos } from '@/core/storage/packPhotos';
 import { sectorFiles } from './sectors';
@@ -60,6 +61,9 @@ export function countryFiles(country: Country): string[] {
   files.push(...areaPackFiles(country));
   // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): la Ciudad de Buenos Aires y los homicidios de Argentina; Montevideo.
   files.push(...(CRIME_FILES_BY_COUNTRY[country] ?? []).filter((f) => fileBytes(f) > 0));
+  // Aeródromos y helipuertos de la ANAC (zonas restringidas para drones y Cercanos; ver modules/maps/airspace.ts).
+  const airspace = AIRSPACE_FILES_BY_COUNTRY[country];
+  if (airspace && fileBytes(airspace) > 0) files.push(airspace);
   // Barrios populares del país (ver modules/maps/popular.ts): cada uno con su paquete.
   if (fileBytes(popularFile(country)) > 0) files.push(popularFile(country));
   if (country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY') files.push(`parks-${country}.json`);

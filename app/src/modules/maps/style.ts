@@ -76,6 +76,8 @@ export interface MapLayersOn {
   popular?: boolean;
   /** Farmacias de turno y de 24 horas (ver `dutyLayer` en pharmacyDuty.ts). */
   pharmacies?: boolean;
+  /** Zonas restringidas para drones (ver airspace.ts). */
+  restricted?: boolean;
 }
 
 /** Teselas de la capa de pendiente para una línea de nieve y un sotavento. */

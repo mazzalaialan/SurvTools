@@ -201,11 +201,11 @@ export function transportType(tags: Record<string, string>): string {
 }
 
 /** Las opciones de Transporte en Buscar cercanos (todas del archivo `transport`, se separan por el tipo que muestra cada lugar). */
-export const TRANSPORT_IDS = ['airport', 'busTerminal', 'ferryTerminal', 'train', 'subway'] as const;
+export const TRANSPORT_IDS = ['airport', 'heliport', 'busTerminal', 'ferryTerminal', 'train', 'subway'] as const;
 export type TransportId = (typeof TRANSPORT_IDS)[number];
 export const isTransportId = (s: string): s is TransportId => (TRANSPORT_IDS as readonly string[]).includes(s);
 export const transportIdOf = (detail: string): TransportId =>
-  detail.startsWith('Aeropuerto') ? 'airport' : detail === 'Terminal de ferry' ? 'ferryTerminal' : detail === 'Estación de tren' ? 'train' : /subte$/.test(detail) ? 'subway' : 'busTerminal';
+  /^Aer(opuerto|ódromo)/.test(detail) ? 'airport' : detail === 'Helipuerto' ? 'heliport' : detail === 'Terminal de ferry' ? 'ferryTerminal' : detail === 'Estación de tren' ? 'train' : /subte$/.test(detail) ? 'subway' : 'busTerminal';
 
 /** Aclaración de un servicio: dónde está el desfibrilador; altura y capacidad de un refugio. */
 function serviceNote(kind: ContactKind, tags: Record<string, string>): string {

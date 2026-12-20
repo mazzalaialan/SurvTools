@@ -275,6 +275,8 @@ export interface MapLayers {
   popular: boolean;
   /** Farmacias de turno ahora y las de 24 horas, de los calendarios de los Colegios (pendiente 22, etapa 5). Puntos: se suma a las demás. */
   pharmacies: boolean;
+  /** Zonas restringidas (pendiente 32): hoy la subcapa Drones de Argentina (aeródromos, helipuertos y áreas protegidas). Se suma a las demás. */
+  restricted: boolean;
 }
 
 /** Capas del Mapa de Meteorología. Las que usan internet solo se descargan si están prendidas. */
@@ -396,7 +398,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fireHighOnly: false,
   bioLayers: { cyano: true, fecal: true, vector: true },
   mapSource: 'auto',
-  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true, crime: false, popular: false, pharmacies: false },
+  mapLayers: { hillshade: true, contours: true, mine: true, tracks: true, slope: false, windLoad: true, cornices: true, terrain3d: false, ecoregions: false, geology: false, trails: true, crime: false, popular: false, pharmacies: false, restricted: false },
   mapCrimeKind: 'violent',
   snowlineManual: null,
   snowlineFallback: 1500,

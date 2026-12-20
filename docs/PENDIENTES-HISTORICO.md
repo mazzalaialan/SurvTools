@@ -1,5 +1,10 @@
 # Pendientes de VikArg: histórico
 
+## Zonas restringidas (punto 32, 2026-12-20)
+
+- **Etapa 1 (hecha): Drones, Argentina.** `tools/airspace-data/build.mjs` (+ `madhel.mjs` y su prueba) arma `app/public/data/airspace-AR.json` (58 KB, 637 lugares: 55 controlados, 108 helipuertos; sin cerrados ni inhabilitados) con la lista del Madhel de la ANAC; los helipuertos salen del CSV de Transporte (CC BY 4.0, 2022) o del nombre, porque la lista no trae el tipo (la ficha de cada uno trae `type`, sin verificar sus valores: la API no respondía). Va con los datos del país. Mapa: capa `restricted` (`airspace.ts`, `RestrictedCard.tsx`, `MapView`, `MapsPage`), se suma a las demás; círculo de 5 km (amarillo, 43 m) en los controlados, anillo de 1 a 2 NM (amarillo, 150 ft) y círculo de 1 NM (rojo) en los helipuertos, Parques Nacionales en rojo (Res. APN D N° 9/2021: uso recreativo prohibido en todas sus áreas; informe en `~/vikarg-airspace-work/apn-drones.md`). Ficha con la regla, la norma, el aviso GEN 0.1 y el crédito. Cercanos: opción «Helipuertos» en Transporte; aeródromos y helipuertos de la ANAC como oficiales y sin el aeropuerto de OSM a menos de 3 km. Crédito en Licencias y en `FUENTES-DE-DATOS.md`. Pruebas: `airspace.test.ts`, `countryDownload.test.ts`, `madhel.test.mjs` y e2e «zonas restringidas para drones» en `maps.spec.ts` (pasó en escritorio).
+- **Afuera de la etapa 1:** zonas P/R/D de la ENR 5.1 (PDF a parsear), CTR/TMA, áreas protegidas provinciales (no hay polígonos en la app), el amarillo «a consultar» queda listo en el código pero hoy no lo usa ningún área.
+
 ## Tren y subte (punto 31, 2026-12-19)
 
 - **Etapa 1 (hecha):** Cercanos → Transporte con «Estaciones de tren» (`railway=station|halt` con nombre, sin abandonadas) y «Subte» (bocas `railway=subway_entrance` y estaciones `station=subway`). Mismo criterio en `tools/services-data/build.mjs`, `app/src/modules/emergency/osm.ts` (Overpass en vivo y servidor) y `tools/osm-index/import.mjs`; filtros de osmium en `countries.sh`, `build.sh` y `brazil.sh` (falta regenerar los extractos y Brasil). Los avisos de llegada no usan estaciones ni bocas. Argentina: 1.458 estaciones de tren, 352 bocas y 90 estaciones de subte (transport-AR pasa de 115 a 267 KB). Paraguay trae 2 «bocas» que son errores de OSM.
@@ -8,6 +13,11 @@
 - **Etapa 2 (plan original):** modos de viaje nuevos `train` (4) y `subway` (5) en la posición (`wire.ts`, `GroupInbox.java`): hoy un modo mayor que 3 hace descartar el mensaje entero, así que todos tienen que tener la APK nueva (o mandar «vehículo» a quien no la tenga). Paquete de vías por país (OSM `railway=rail|subway|light_rail`, simplificado, por zona como los senderos), pasado al servicio como `GroupPlaces`. Tren: `inVehicle` y la mayoría de las últimas posiciones a menos de ~40 m de una vía. Subte: la última posición buena a menos de ~150 m de una boca o estación de subte, después sin GPS (o con precisión mala), y reaparece cerca de otra; mientras tanto se manda la última posición con modo subte. Ícono y texto en la ficha del compañero y en el mapa. Pruebas en Java (`TripWatchTest`) y probarlo en el Motorola en el subte y en un tren.
 
 Bloques viejos sacados de `docs/PENDIENTES.md` el 2026-12-02 para que cada sesión lea menos (decisión del dueño). El estado vigente está en el RELEVO de `docs/PENDIENTES.md`; lo de acá sirve para buscar el detalle de algo ya hecho o una idea abierta vieja. No es la lista de pendientes.
+
+## RELEVO del 2026-12-19 (sacado el 2026-12-20)
+
+- **Navegación (punto 10):** ya estaba hecho desde el 2026-11-14 (pronóstico y caudales del INA en `f03eed3c`, `b3f1fd51` y `bd11d6e0`; marea con viento en `40bf47b1`). Sale de la lista; la prueba en el teléfono sigue en el 8.
+- **Otros países (punto 15):** cerrado; la radio pública de Bolivia no tiene fuente oficial (motivo en `cobertura-por-pais.md`, se retoma si aparece).
 
 ## RELEVO hasta el 2026-12-15 (sacado de PENDIENTES el 2026-12-16; todo publicado hasta la 0.177.0)
 

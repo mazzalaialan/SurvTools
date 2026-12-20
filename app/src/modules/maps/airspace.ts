@@ -1,0 +1,148 @@
+import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import { loadDataFile } from '@/modules/emergency/dataFile';
+import type { NearbyPlace, ParksData } from '@/modules/emergency/data';
+import { distanceMeters } from '@/core/geo/geo';
+
+/**
+ * Capa «Zonas restringidas» del mapa (pendiente 32; docs/investigaciones/espacio-aereo.md), subcapa «Drones» (etapa 1, Argentina):
+ * - aeródromos controlados: círculo de 5 km con 43 m de altura máxima (RAAC 100.15 g; la regla cuenta desde los umbrales de pista y el
+ *   círculo sale del punto de referencia del aeródromo: es aproximado);
+ * - helipuertos: prohibido a menos de 1 NM y hasta 150 ft entre 1 y 2 NM (RAAC 100.17 c, Res. ANAC 312/2026);
+ * - áreas de Parques Nacionales: uso recreativo prohibido (Res. APN 9/2021); un área sin norma encontrada iría en amarillo «a consultar».
+ * Todo orientativo y no oficial (GEN 0.1 de la AIP). Aeródromos: tools/airspace-data/build.mjs (Madhel de la ANAC).
+ */
+
+export interface Aerodrome {
+  /** Identificador local de la ANAC (ROS, AER…). */
+  id: string;
+  n: string;
+  lat: number;
+  lon: number;
+  /** ad: aeródromo; hp: helipuerto. */
+  t: 'ad' | 'hp';
+  icao?: string;
+  /** Controlado (con servicio de control de tránsito aéreo). */
+  c?: 1;
+  /** Público (si no, privado). */
+  p?: 1;
+  m?: 1;
+  /** Uso agroaéreo. */
+  a?: 1;
+}
+
+export interface AirspacePack {
+  country: string;
+  generatedAt: string;
+  source: { name: string; url: string; license: string; date: string };
+  heliSource?: { name: string; url: string; license: string; date: string };
+  aerodromes: Aerodrome[];
+}
+
+export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json' };
+
+const NM = 1852;
+/** Radios de la subcapa, en metros. */
+export const DRONE_RADII = { ad: 5000, hp1: NM, hp2: 2 * NM } as const;
+
+/** Norma de Parques Nacionales (Argentina) sobre drones. */
+export const APN_DRONE_RULE = {
+  name: 'Res. APN D N° 9/2021 (Reglamento para el uso de VANT/drones en áreas protegidas de la APN), 20/01/2021',
+  url: 'https://argentina.gob.ar/sites/default/files/anexo_res._d_ndeg_9-2021_reglamento_vant_drone_if-2020-90042230-apn-dncapnac.pdf',
+};
+
+/** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
+export interface DroneZoneProps {
+  z: 'ad' | 'hp1' | 'hp2' | 'park';
+  level: 'red' | 'yellow';
+  name: string;
+  /** Código OACI o local, para la ficha. */
+  code?: string;
+  /** Norma del área protegida (nombre y enlace), si la hay. */
+  rule?: string;
+  url?: string;
+}
+
+/** Círculo geodésico aproximado (64 lados) de `r` metros alrededor de un punto, como anillo [lon, lat] cerrado. */
+export function circle(lat: number, lon: number, r: number, sides = 64): [number, number][] {
+  const dLat = r / 111_320;
+  const dLon = r / (111_320 * Math.cos((lat * Math.PI) / 180));
+  const ring: [number, number][] = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (2 * Math.PI * i) / sides;
+    ring.push([Math.round((lon + dLon * Math.cos(a)) * 1e6) / 1e6, Math.round((lat + dLat * Math.sin(a)) * 1e6) / 1e6]);
+  }
+  ring.push(ring[0]!);
+  return ring;
+}
+
+type DroneFeature = Feature<Polygon | MultiPolygon, DroneZoneProps>;
+
+/**
+ * Las zonas de la subcapa Drones. Los helipuertos van como anillo (2 NM con hueco de 1 NM) más el círculo de 1 NM, así los colores no
+ * se pisan. Los parques: los de la APN (Argentina) en rojo.
+ */
+export function droneZones(packs: AirspacePack[], parks: ParksData | null): FeatureCollection<Polygon | MultiPolygon, DroneZoneProps> {
+  const features: DroneFeature[] = [];
+  for (const park of parks?.parks ?? []) {
+    if (!park.area.length) continue;
+    features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: park.area }, properties: { z: 'park', level: 'red', name: park.name, rule: APN_DRONE_RULE.name, url: APN_DRONE_RULE.url } });
+  }
+  for (const a of packs.flatMap((p) => p.aerodromes)) {
+    const code = a.icao ?? a.id;
+    if (a.t === 'hp') {
+      const inner = circle(a.lat, a.lon, DRONE_RADII.hp1);
+      features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, DRONE_RADII.hp2), [...inner].reverse()] }, properties: { z: 'hp2', level: 'yellow', name: a.n, code } });
+      features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [inner] }, properties: { z: 'hp1', level: 'red', name: a.n, code } });
+    } else if (a.c) {
+      features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, DRONE_RADII.ad)] }, properties: { z: 'ad', level: 'yellow', name: a.n, code } });
+    }
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+let pending: Promise<AirspacePack[]> | null = null;
+/** Los paquetes de aeródromos (Argentina, ~60 KB): guardados con los datos del país o leídos de la app. Vacío sin conexión y sin bajar. */
+export function loadAirspace(): Promise<AirspacePack[]> {
+  pending ??= Promise.all(Object.values(AIRSPACE_FILES_BY_COUNTRY).map((f) => loadDataFile<AirspacePack>(f).catch(() => null))).then((packs) => {
+    const ok = packs.filter((p): p is AirspacePack => !!p);
+    if (!ok.length) pending = null;
+    return ok;
+  });
+  return pending;
+}
+
+/** Crédito de la ANAC (y de Transporte, que dice cuáles son helipuertos). */
+export function airspaceCredit(packs: AirspacePack[]): string {
+  return packs
+    .flatMap((p) => [p.source, p.heliSource].filter((s): s is NonNullable<typeof s> => !!s))
+    .map((s) => `${s.name} (${s.license}, ${s.date}), ${s.url}`)
+    .join('; ');
+}
+
+/**
+ * Aeródromos y helipuertos de la ANAC para Cercanos (Transporte → Aeropuertos y Helipuertos), como lugares oficiales: «Aeródromo SAAR»
+ * o «Helipuerto», con la condición en la nota (como los tipos de los demás archivos de servicios, en castellano).
+ */
+export function airspaceNearby(packs: AirspacePack[], lat: number, lon: number): NearbyPlace[] {
+  return packs.flatMap((p) =>
+    p.aerodromes.map((a) => ({
+      key: `anac-${p.country}-${a.id}`,
+      kind: 'transport' as const,
+      name: a.n,
+      phone: '',
+      address: '',
+      lat: a.lat,
+      lon: a.lon,
+      distance: distanceMeters({ lat, lon }, a),
+      source: 'official' as const,
+      detail: a.t === 'hp' ? 'Helipuerto' : `Aeródromo ${a.icao ?? a.id}`,
+      note: [a.p ? 'Público' : 'Privado', a.c ? 'controlado' : 'no controlado', a.m && 'militar', a.a && 'uso agroaéreo'].filter(Boolean).join(', '),
+    })),
+  );
+}
+
+/** Los aeropuertos de OpenStreetMap a menos de 3 km de uno de la ANAC son el mismo (el punto de OSM suele caer en el medio del predio). */
+export function withoutAirportTwins(places: NearbyPlace[], anac: NearbyPlace[]): NearbyPlace[] {
+  if (!anac.length) return places;
+  return places.filter((p) => p.kind !== 'transport' || !p.detail.startsWith('Aeropuerto') || !anac.some((a) => distanceMeters(a, p) < 3000));
+}

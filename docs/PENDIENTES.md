@@ -2,8 +2,9 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-19, 0.182.0)
+## RELEVO (2026-12-20, 0.183.0)
 
+- **Zonas restringidas (punto 32), etapa 1 hecha, sin publicar:** capa «Zonas restringidas» → Drones en el mapa (5 km de 55 aeródromos controlados, 1 y 2 NM de 108 helipuertos, Parques Nacionales en rojo por la Res. APN 9/2021) y «Helipuertos» en Cercanos → Transporte, con la ANAC (Madhel) en Aeropuertos. `tools/airspace-data/`. La API del Madhel dejó de responder a la tarde: el paquete salió de la lista bajada antes.
 - **Última publicada: 0.183.0** (2026-12-20): release con APK, servidor desplegado y sano (sin instalar en el Motorola). Trae el alcance de los radares en el mapa del clima y Delitos del estado de Rio de Janeiro. Antes, 0.182.0 (2026-12-19): «en subte» y «en tren», avisos que se ocultan, delitos de Montevideo, estaciones en Cercanos. `rails-*.json` y `trails-*.json` dan 404 en el servidor hasta la próxima regeneración de mapas (la app usa su copia). Avisos de actualización de la 0.168.0 en adelante sin mandar.
 - **Pruebas que fallan de a ratos:** la de `group/session.test.ts` (trabó el deploy de la 0.183.0) era un error real, arreglado sin publicar: dos copias del mismo paquete recibidas a la vez se avisaban y contaban doble; ahora se reciben de a una. Queda la e2e «barrios populares… con su ficha y la fuente», que falló una vez por tiempos.
 - **Radio AM/FM (0.180.0 y 0.181.0):** reproductor nativo (segundo plano, emisoras http, La 100 andando), frecuencia del dial de los registros oficiales (BR, PE, CL, UY, PY) y lista propia (AR, BO), filtro «Con dial». El servidor regenera los catálogos el 3 y el 17 de cada mes (`update-data.sh`, primera vuelta el **2027-01-03**: mirar `deploy/data-packs/update.log`). Pedidos a ENACOM (TAD) y ATT en borrador, sin enviar: `docs/investigaciones/pedidos-emisoras.md`.
@@ -11,8 +12,6 @@
 - **Viajes y celular a celular (punto 13):** publicados en la 0.178.0 y 0.179.0, sin probar en los teléfonos (`celular-a-celular.md` §9 a §14).
 - **Pesca, Tucumán:** ríos vedados desde el 16/12 (Res. 573/2026, cargada); Escaba con alerta sanitaria por algas (no está en la app).
 - **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027).
-- **Navegación (punto 10):** ya estaba hecho desde el 2026-11-14 (pronóstico y caudales del INA en `f03eed3c`, `b3f1fd51` y `bd11d6e0`; marea con viento en `40bf47b1`). Sale de la lista; la prueba en el teléfono sigue en el 8.
-- **Otros países (punto 15):** cerrado; la radio pública de Bolivia no tiene fuente oficial (motivo en `cobertura-por-pais.md`, se retoma si aparece).
 - **Servidor:** `gdacs`, `glofas`, `openmeteo-air` y `cyano-montevideo` fallan una vez en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. Antes, sacar los archivos sin seguimiento de `app/test-results/` y `app/e2e-results/`.
@@ -52,7 +51,7 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
 18. **Zonas peligrosas:** CABA, homicidios de Argentina (SNIC), Montevideo (publicado en la 0.182.0) y Rio de Janeiro por área de delegacia (0.183.0). Chile: volver a probar el CEAD con navegador automatizado (el 403 fue antes de la decisión del 2026-12-11); la ENUSC del INE es CC BY-SA (decide el dueño). Robos y hurtos fuera de CABA esperan los pedidos (`pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
 
-32. **Zonas restringidas (capa nueva):** subcapas Drones, Antenas y Militares en el mapa sin conexión, más el aviso de antenas en el waypoint; lo que sirva va también a Cercanos como opciones de categorías existentes; parques: amarillo «a consultar» o rojo si se confirma la prohibición (decisiones del dueño al final del informe). Investigado el 2026-12-20, sin empezar (`docs/investigaciones/espacio-aereo.md`).
+32. **Zonas restringidas:** etapa 1 (Drones, Argentina) hecha. **Sigue:** zonas P/R/D de la ENR 5.1, subcapas Antenas y Militares, aviso de antenas en el waypoint, áreas provinciales (Río Negro prohíbe, Aconcagua pide permiso: falta el polígono) y confirmar con el detalle del Madhel cuáles son helipuertos. «Zonas restringidas» del histórico.
 
 ## Cómo mantener este archivo
 

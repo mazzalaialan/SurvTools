@@ -12,7 +12,7 @@ interface ThirdParty {
   text: string;
 }
 
-const CREDITS = ['map', 'elevation', 'weather', 'parks', 'garden', 'knots', 'library', 'travel', 'radio'] as const;
+const CREDITS = ['map', 'elevation', 'weather', 'parks', 'garden', 'knots', 'library', 'travel', 'radio', 'airspace'] as const;
 
 /**
  * Licencias y créditos: la licencia de la app con el enlace al código (GPL-3.0-or-later),

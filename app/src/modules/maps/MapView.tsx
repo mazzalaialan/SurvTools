@@ -122,6 +122,10 @@ interface Props {
   popular?: FeatureCollection | null;
   /** Toque dentro de un barrio popular; si no hay ninguno, sigue con los delitos y `onPick`. */
   onPopularPick?: (props: Record<string, unknown>) => void;
+  /** Zonas restringidas para drones (capa opcional, ver airspace.ts): círculos de aeródromos y helipuertos y áreas protegidas. */
+  restricted?: FeatureCollection | null;
+  /** Toque dentro de una zona restringida (la de más arriba); si no hay ninguna, sigue con barrios, delitos y `onPick`. */
+  onRestrictedPick?: (props: Record<string, unknown>) => void;
   /** Farmacias de turno ahora y de 24 horas (capa opcional, ver `dutyLayer` en pharmacyDuty.ts). */
   pharmacies?: FeatureCollection | null;
   /** Toque sobre una farmacia (la más cercana a 16 px del dedo); va antes que senderos, barrios y delitos. */
@@ -343,6 +347,20 @@ function ensurePopularLayers(map: MlMap, c: MapColors, p: Props) {
 }
 
 /**
+ * Zonas restringidas (drones): relleno suave y borde, rojo donde está prohibido y amarillo (el color de aviso del tema) donde hay que
+ * consultar o hay límite de altura. Se suma a las demás capas, debajo de los edificios.
+ */
+export const RESTRICTED_LAYERS = ['restricted-fill', 'restricted-line'];
+function ensureRestrictedLayers(map: MlMap, c: MapColors, p: Props) {
+  if (!p.layers.restricted || !p.restricted || map.getLayer('restricted-fill')) return;
+  if (!map.getSource('restricted')) map.addSource('restricted', { type: 'geojson', data: p.restricted, tolerance: 0.5 });
+  const before = map.getLayer('building') ? 'building' : undefined;
+  const color = ['match', ['get', 'level'], 'red', c.danger, c.warn] as unknown as string;
+  map.addLayer({ id: 'restricted-fill', type: 'fill', source: 'restricted', paint: { 'fill-color': color, 'fill-opacity': 0.18 } }, before);
+  map.addLayer({ id: 'restricted-line', type: 'line', source: 'restricted', paint: { 'line-color': color, 'line-width': 1.4, 'line-opacity': 0.85 } }, before);
+}
+
+/**
  * Farmacias de turno: círculo verde con una cruz (de turno ahora) o azul (abiertas las 24 horas), con el nombre de cerca. Va arriba
  * de todo (son puntos chicos que no tapan nada) y se ve desde lejos: son pocas, una o dos por localidad.
  */
@@ -514,6 +532,7 @@ function ensureAreaLayers(map: MlMap, c: MapColors, p: Props) {
   ensureTrailLayers(map, c, p);
   ensureCrimeLayers(map, c, p);
   ensurePopularLayers(map, c, p);
+  ensureRestrictedLayers(map, c, p);
   ensurePharmacyLayers(map, c, p);
   const d = data(p);
   if (p.layers.ecoregions && !map.getLayer('ecoregion-fill')) {
@@ -917,6 +936,12 @@ export function MapView(props: Props) {
         const hit = m.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['trail-lines'] })[0];
         if (hit?.properties) return latest.current.onTrailPick(hit.properties);
       }
+      if (latest.current.onRestrictedPick && m.getLayer('restricted-fill') && latest.current.layers.restricted) {
+        // Donde se superponen, la más estricta (roja) primero.
+        const hits = m.queryRenderedFeatures(e.point, { layers: ['restricted-fill'] });
+        const hit = hits.find((f) => f.properties?.level === 'red') ?? hits[0];
+        if (hit?.properties) return latest.current.onRestrictedPick(hit.properties);
+      }
       if (latest.current.onPopularPick && m.getLayer('popular-fill') && latest.current.layers.popular) {
         const hit = m.queryRenderedFeatures(e.point, { layers: ['popular-fill'] })[0];
         if (hit?.properties) return latest.current.onPopularPick(hit.properties);
@@ -967,6 +992,7 @@ export function MapView(props: Props) {
     for (const id of TRAIL_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.trails ? 'visible' : 'none');
     for (const id of POPULAR_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.popular ? 'visible' : 'none');
     for (const id of PHARMACY_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.pharmacies ? 'visible' : 'none');
+    for (const id of RESTRICTED_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.restricted ? 'visible' : 'none');
     for (const id of CRIME_LAYERS) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.crime ? 'visible' : 'none');
     for (const id of ['ecoregion-fill', 'ecoregion-line', 'ecoregion-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.ecoregions ? 'visible' : 'none');
     for (const id of ['hillshade']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.hillshade ? 'visible' : 'none');
@@ -974,7 +1000,7 @@ export function MapView(props: Props) {
     for (const id of ['contour-lines', 'contour-labels']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.layers.contours ? 'visible' : 'none');
     for (const id of ['mine-routes', 'mine-waypoints', 'mine-waypoint-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showMine ? 'visible' : 'none');
     for (const id of ['track-lines', 'track-points', 'track-point-names']) if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', props.showTracks ? 'visible' : 'none');
-  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.layers.crime, !!props.crime, props.layers.popular, !!props.popular, props.layers.pharmacies, !!props.pharmacies, props.showMine, props.showTracks]);
+  }, [props.layers.hillshade, props.layers.contours, props.layers.slope, props.layers.ecoregions, props.layers.geology, props.layers.trails, !!props.trails, props.layers.crime, !!props.crime, props.layers.popular, !!props.popular, props.layers.pharmacies, !!props.pharmacies, props.layers.restricted, !!props.restricted, props.showMine, props.showTracks]);
 
   // Senderos: solo cuando cambia el paquete (se bajó o se borró un país).
   useEffect(() => {
@@ -999,6 +1025,14 @@ export function MapView(props: Props) {
     (m.getSource('popular') as GeoJSONSource | undefined)?.setData(props.popular ?? EMPTY);
     container.current?.setAttribute('data-popular', String(props.popular?.features.length ?? 0));
   }, [props.popular]);
+
+  // Zonas restringidas: cuando se leyeron los paquetes.
+  useEffect(() => {
+    container.current?.setAttribute('data-restricted', String(props.restricted?.features.length ?? 0));
+    const m = map.current;
+    if (!m || !styleReady.current) return;
+    (m.getSource('restricted') as GeoJSONSource | undefined)?.setData(props.restricted ?? EMPTY);
+  }, [props.restricted]);
 
   // Farmacias de turno: cuando se leyeron los calendarios o cambió el turno.
   useEffect(() => {
