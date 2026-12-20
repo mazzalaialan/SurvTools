@@ -10,6 +10,7 @@
 - **Viajes y celular a celular (punto 13):** publicados en la 0.178.0 y 0.179.0, sin probar en los teléfonos (`celular-a-celular.md` §9 a §14).
 - **Pesca, Tucumán:** ríos vedados desde el 16/12 (Res. 573/2026, cargada); Escaba con alerta sanitaria por algas (no está en la app).
 - **Farmacias:** Rosario y San Luis vencen el **2026-12-31** (bajar los de 2027).
+- **Navegación (punto 10):** ya estaba hecho desde el 2026-11-14 (pronóstico y caudales del INA en `f03eed3c`, `b3f1fd51` y `bd11d6e0`; marea con viento en `40bf47b1`). Sale de la lista; la prueba en el teléfono sigue en el 8.
 - **Servidor:** `gdacs`, `glofas`, `openmeteo-air` y `cyano-montevideo` fallan una vez en cada reinicio de producción; `cyano-pba` caída en el origen desde el 2026-12-05.
 - **Guardia pausada:** `.claude/hooks/guardia.pausada` (local); borrarlo la reactiva.
 - **Para publicar:** después de la release, `cd app && bash scripts/publish-apk.sh`. Antes, sacar los archivos sin seguimiento de `app/test-results/` y `app/e2e-results/`.
@@ -47,7 +48,6 @@ Cada punto dice qué es y qué falta. Entre comillas, el título para buscar el 
 **Trabajo por hacer en el código o los datos:**
 4. **Nudos:** revisar un trabajo guardado a medias (`git stash`: dinámico, mula, cornamusa), rehacer bien la silla de bombero, dibujar los pasos del ocho de dos gazas y las ataduras diagonal y de frapeo. «PRIMERA TAREA al reiniciarse».
 9. **Datos sueltos:** caza de Formosa (Disp. 28/2012) sin norma nueva ni confirmación (falta el pedido al organismo, `fauna/faltantes-2026-11-29/pedidos.md` §4).
-10. **Ideas de Navegación:** pronóstico de altura de ríos del INA, caudales y marea del Río de la Plata con viento.
 15. **Otros países:** hechos el 2026-12-18 las guardias de BR, CL y PE para «¿ciudad o zona agreste?» (`667086cc`) y las obras sociales de BO, PE, PY y BR (`6c88a91f`); las serpientes ya estaban (`969628cf`). Queda la radio pública de Bolivia: sin sitio oficial que funcione, solo agregadores (`cobertura-por-pais.md`).
 18. **Zonas peligrosas:** CABA, homicidios de Argentina (SNIC, hexágonos) y, desde el 2026-12-18, Montevideo por barrio y seccional (sin publicar). Faltan Rio de Janeiro y Chile (el resto de Uruguay, sin población por seccional); robos y hurtos fuera de CABA esperan los pedidos (borradores en `docs/investigaciones/pedidos-delitos.md`, sin enviar) (`zonas-peligrosas.md`).
 
