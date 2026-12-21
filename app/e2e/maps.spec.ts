@@ -1181,6 +1181,15 @@ test('mapas offline: zonas restringidas, subcapa Militares (Campo de Mayo) con l
   await expect(card).toContainText('RAAC 100.17 g', { timeout: 10_000 });
   await expect(card).toContainText('no una lista oficial');
   await page.screenshot({ path: `e2e-results/screens/desktop-maps-military.png` });
+  // Solo en la franja de 1 NM (unida): la ficha dice de qué instalación sale (Escuadrón Hurlingham de Gendarmería, a unos 980 m).
+  await card.getByRole('button', { name: 'Cerrar' }).click();
+  await context.setGeolocation({ latitude: -34.6, longitude: -58.67 });
+  await page.locator('.maps-locate').click();
+  await expect(page.getByTestId('map-center')).toHaveText(/34°36′00\.0″ S 58°40′12\.0″ O/, { timeout: 15_000 });
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(card).toContainText('Cerca de una instalación militar, de seguridad o penitenciaria', { timeout: 10_000 });
+  await expect(page.getByTestId('mil-near')).toContainText('Escuadrón Hurlingham (Gendarmería Nacional)');
+  await page.screenshot({ path: `e2e-results/screens/desktop-maps-military-near.png` });
 });
 
 test('mapas offline: barrios populares del país que se mira (Uruguay con el país en Argentina)', async ({ page, context }) => {

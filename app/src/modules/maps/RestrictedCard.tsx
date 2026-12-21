@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Ban, Plane, RadioTower, X } from 'lucide-react';
 import { useSettings } from '@/core/settings/settings';
 import { formatDistance } from '@/core/units/units';
-import { airspaceCredit, antennaNear, droneZones, loadAirspace, loadMilitary, militaryZones, zonesAt, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
+import { airspaceCredit, antennaNear, droneZones, loadAirspace, loadMilitary, militaryNear, militaryZones, zonesAt, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
 
 const KINDS: RestrictedKind[] = ['drones', 'antennas', 'military'];
 const MILITARY_Z = ['milNm', 'mil', 'prison', 'sec'];
@@ -29,6 +29,7 @@ export function RestrictedCard({ zone, packs, military = [], onClose, testId = '
       <p style={{ margin: 0 }}>
         <strong>{t(`restricted.level.${zone.level}`)}</strong> {zone.aip ? t('restricted.zone.aip', { type: t(`restricted.aipType.${zone.aip}`) }) : t(`restricted.zone.${zone.z}`)}
       </p>
+      {zone.z === 'milNm' && zone.at && <p style={{ margin: 0 }}><MilNear military={military} {...zone.at} /></p>}
       {zone.milType && <p style={{ margin: 0 }}>{t(`restricted.milType.${zone.milType}`, { defaultValue: zone.milType })}</p>}
       {zone.limits && <p style={{ margin: 0 }}>{t('restricted.limits', { limits: zone.limits })}</p>}
       {zone.remarks && <p className="hint" style={{ margin: 0 }}>{t('restricted.remarks', { text: zone.remarks })}</p>}
@@ -122,6 +123,23 @@ export function AntennaNotice({ lat, lon }: { lat: number; lon: number }) {
 }
 
 /** Texto de la regla de una zona, como en la ficha del mapa. */
+/** De qué instalación sale la franja de 1 NM en ese punto: la más cercana, con su tipo y la distancia. */
+function MilNear({ military, lat, lon }: { military: MilitaryPack[]; lat: number; lon: number }) {
+  const { t, i18n } = useTranslation();
+  const units = useSettings((s) => s.settings.units);
+  const near = militaryNear(military, lat, lon);
+  if (!near) return null;
+  return (
+    <span data-testid="mil-near">
+      {t('restricted.milNear', {
+        name: near.i.n ?? t('restricted.unnamed'),
+        type: t(`restricted.milType.${near.i.t}`, { defaultValue: near.i.t }),
+        dist: formatDistance(near.m, units, i18n.language),
+      })}
+    </span>
+  );
+}
+
 function zoneText(t: (k: string, o?: Record<string, string>) => string, z: DroneZoneProps): string {
   return z.aip ? t('restricted.zone.aip', { type: t(`restricted.aipType.${z.aip}`) }) : t(`restricted.zone.${z.z}`);
 }
@@ -157,6 +175,12 @@ export function DroneNotice({ lat, lon }: { lat: number; lon: number }) {
             <strong>{t(`restricted.level.${z.level}`)}</strong> {z.name || t('restricted.milNmTitle')}
             {z.code ? ` (${z.code})` : ''}: {zoneText(t, z)}
             {z.limits ? ` ${t('restricted.limits', { limits: z.limits })}` : ''}
+            {z.z === 'milNm' && (
+              <>
+                {' '}
+                <MilNear military={data.military} lat={lat} lon={lon} />
+              </>
+            )}
           </li>
         ))}
       </ul>

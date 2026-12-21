@@ -125,7 +125,7 @@ interface Props {
   /** Zonas restringidas para drones (capa opcional, ver airspace.ts): círculos de aeródromos y helipuertos y áreas protegidas. */
   restricted?: FeatureCollection | null;
   /** Toque dentro de una zona restringida (la de más arriba); si no hay ninguna, sigue con barrios, delitos y `onPick`. */
-  onRestrictedPick?: (props: Record<string, unknown>) => void;
+  onRestrictedPick?: (props: Record<string, unknown>, at: { lat: number; lon: number }) => void;
   /** Farmacias de turno ahora y de 24 horas (capa opcional, ver `dutyLayer` en pharmacyDuty.ts). */
   pharmacies?: FeatureCollection | null;
   /** Toque sobre una farmacia (la más cercana a 16 px del dedo); va antes que senderos, barrios y delitos. */
@@ -940,7 +940,7 @@ export function MapView(props: Props) {
         // Donde se superponen, la más estricta (roja) primero.
         const hits = m.queryRenderedFeatures(e.point, { layers: ['restricted-fill'] });
         const hit = hits.find((f) => f.properties?.level === 'red') ?? hits[0];
-        if (hit?.properties) return latest.current.onRestrictedPick(hit.properties);
+        if (hit?.properties) return latest.current.onRestrictedPick(hit.properties, { lat: e.lngLat.lat, lon: e.lngLat.lng });
       }
       if (latest.current.onPopularPick && m.getLayer('popular-fill') && latest.current.layers.popular) {
         const hit = m.queryRenderedFeatures(e.point, { layers: ['popular-fill'] })[0];

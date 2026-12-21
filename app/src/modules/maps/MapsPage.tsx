@@ -938,10 +938,10 @@ export function MapsPage() {
             setPickedCrime(p as unknown as CrimeCellProps);
           }}
           restricted={layers.restricted ? restrictedGeo : null}
-          onRestrictedPick={(p) => {
+          onRestrictedPick={(p, at) => {
             setPickedCrime(null);
             setPickedPopular(null);
-            setPickedRestricted(p as unknown as DroneZoneProps);
+            setPickedRestricted({ ...(p as unknown as DroneZoneProps), at });
           }}
           popular={layers.popular ? popularGeo : null}
           onPopularPick={(p) => {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceCredit, airspaceNearby, antennaNear, zonesAt, antennaZones, circle, droneZones, militaryZones, withoutAirportTwins, type AirspacePack, type MilitaryPack } from './airspace';
+import { airspaceCredit, airspaceNearby, antennaNear, zonesAt, antennaZones, circle, droneZones, militaryNear, militaryZones, withoutAirportTwins, type AirspacePack, type MilitaryPack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -116,6 +116,26 @@ describe('zonas restringidas: drones', () => {
     ]).features;
     expect(zones.map((f) => `${f.properties.z}:${f.properties.level}:${f.properties.milType ?? ''}`)).toEqual(['milNm:red:', 'mil:red:garrison', 'prison:red:prison']);
     expect(zones[2]!.geometry.type).toBe('MultiPolygon');
+  });
+
+  it('franja de 1 NM: la instalación más cercana, con la distancia al borde (0 adentro) o al punto; lejos, ninguna', () => {
+    const mil: MilitaryPack = {
+      country: 'AR',
+      generatedAt: '2026-12-20',
+      source: { name: 'OSM', url: '', license: 'ODbL', date: '2026-12-06' },
+      bufferM: 1852,
+      installations: [
+        { n: 'Cuartel', k: 'mil', t: 'barracks', polys: [[[-60, -30], [-59.99, -30], [-59.99, -29.99], [-60, -29.99], [-60, -30]]] },
+        { n: 'Gendarmería', k: 'sec', t: 'gna', pt: [-59.97, -30] },
+      ],
+      buffer: [],
+    };
+    // 0,001° al sur del borde sur del cuartel: unos 110 m.
+    expect(militaryNear([mil], -30.001, -59.995)).toMatchObject({ i: { n: 'Cuartel' } });
+    expect(militaryNear([mil], -30.001, -59.995)!.m).toBeCloseTo(110.6, 0);
+    expect(militaryNear([mil], -29.995, -59.995)!.m).toBe(0);
+    expect(militaryNear([mil], -30, -59.971)).toMatchObject({ i: { t: 'gna' } });
+    expect(militaryNear([mil], -31, -60)).toBeNull();
   });
 
   it('zonas de la AIP: en rojo solo las que empiezan en el suelo (o hasta 400 ft), con límites y observaciones', () => {

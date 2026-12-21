@@ -146,6 +146,8 @@ export interface DroneZoneProps {
   osm?: boolean;
   /** Instalación de OSM: su tipo (para la ficha). */
   milType?: string;
+  /** Dónde se tocó el mapa (lo agrega MapsPage): para buscar la instalación más cercana en la franja de 1 NM. */
+  at?: { lat: number; lon: number };
 }
 
 /** Círculo geodésico aproximado (64 lados) de `r` metros alrededor de un punto, como anillo [lon, lat] cerrado. */
@@ -232,6 +234,31 @@ export function militaryZones(packs: MilitaryPack[]): FeatureCollection<Polygon 
     features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates }, properties: { z: i.k, level: 'red', name: i.n ?? '', milType: i.t, ...(i.o ? { code: i.o } : {}) } });
   }
   return { type: 'FeatureCollection', features };
+}
+
+/**
+ * La instalación militar, de seguridad o penitenciaria más cercana a un punto, con la distancia en metros al borde (0 adentro) o al
+ * punto: la franja de 1 NM es una sola figura unida y no dice de cuál sale. null si no hay ninguna a menos de 1 NM (y un poco más).
+ */
+export function militaryNear(packs: MilitaryPack[], lat: number, lon: number): { i: MilitaryInstallation; m: number } | null {
+  const kx = 111_320 * Math.cos((lat * Math.PI) / 180);
+  const ky = 110_574;
+  // Metros en un plano local alrededor del punto: alcanza para distancias de pocos kilómetros.
+  const xy = ([x, y]: [number, number]): [number, number] => [(x - lon) * kx, (y - lat) * ky];
+  const toSegment = ([ax, ay]: [number, number], [bx, by]: [number, number]) => {
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = dx || dy ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy))) : 0;
+    return Math.hypot(ax + t * dx, ay + t * dy);
+  };
+  let best: { i: MilitaryInstallation; m: number } | null = null;
+  for (const i of packs.flatMap((p) => p.installations)) {
+    let m: number;
+    if (i.pt) m = Math.hypot(...xy(i.pt));
+    else if (inPark({ area: (i.polys ?? []).map((r) => [r]) }, lat, lon)) m = 0;
+    else m = Math.min(...(i.polys ?? []).flatMap((r) => r.slice(1).map((p, k) => toSegment(xy(r[k]!), xy(p)))));
+    if (m <= 2 * NM && (!best || m < best.m)) best = { i, m };
+  }
+  return best;
 }
 
 /**
