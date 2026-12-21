@@ -11,7 +11,7 @@
  * `npm run data-sizes` en app/.
  *
  * Otros países (sin fuerzas de seguridad ni cárceles del SPF, que son de la Argentina): con su extracto, el código y la distancia de su
- * norma, p. ej. Bolivia, 2 km del perímetro (DGAC BR-0004/26, 100.040 a.10): `military.mjs bolivia-latest.osm.pbf BO 2000`.
+ * norma, p. ej. Bolivia, 2 km del perímetro (DGAC BR-0004/26, 100.040 a.10): `military.mjs bolivia-latest.osm.pbf BO 2000`; Uruguay, 0 (sobrevuelo prohibido, sin franja).
  *
  * Uso: node tools/airspace-data/military.mjs [argentina-latest.osm.pbf] [AR] [1852]   (por omisión, el extracto de los senderos)
  */
@@ -74,10 +74,14 @@ const src = join(WORK, 'mil-src.geojson');
 const buf = join(WORK, 'mil-buffer.geojson');
 writeFileSync(src, JSON.stringify({ type: 'FeatureCollection', features: forBuffer }));
 const sql = `SELECT ST_SimplifyPreserveTopology(ST_Union(ST_Transform(ST_Buffer(ST_Transform(geometry, 3857), ${NM} / cos(radians(ST_Y(ST_Centroid(geometry))))), 4326)), 0.0004) AS geometry FROM "mil-src"`;
-rmSync(buf, { force: true }); // el GeoJSON de GDAL no se sobrescribe (DeleteLayer no soportado)
-execFileSync('ogr2ogr', ['-f', 'GeoJSON', '-dialect', 'sqlite', '-sql', sql, buf, src], { stdio: 'inherit' });
-const g = JSON.parse(readFileSync(buf, 'utf8')).features[0].geometry;
-const bufferPolys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((poly) => poly.map((ring) => ring.map(([x, y]) => [r5(x), r5(y)])));
+let bufferPolys = [];
+// Distancia 0 (Uruguay: se prohíbe sobrevolar, sin franja): solo las instalaciones.
+if (NM > 0) {
+  rmSync(buf, { force: true }); // el GeoJSON de GDAL no se sobrescribe (DeleteLayer no soportado)
+  execFileSync('ogr2ogr', ['-f', 'GeoJSON', '-dialect', 'sqlite', '-sql', sql, buf, src], { stdio: 'inherit' });
+  const g = JSON.parse(readFileSync(buf, 'utf8')).features[0].geometry;
+  bufferPolys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((poly) => poly.map((ring) => ring.map(([x, y]) => [r5(x), r5(y)])));
+}
 
 const extract = statSync(PBF).mtime.toISOString().slice(0, 10);
 const pack = {

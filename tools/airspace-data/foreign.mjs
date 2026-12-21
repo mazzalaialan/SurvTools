@@ -12,8 +12,12 @@
  * - PY: DINAC, Res. 1049/2026, SUP AIP A03/C03 2026: zonas prohibidas (rojo) y restringidas (amarillo, hasta 150 m) del suplemento
  *   (pySup.mjs), con su institución.
  *
+ * - UY: DINACIA, Res. 291/2014: sin autorización, nada en las zonas prohibidas o restringidas ni en la «zona de tráfico» de los
+ *   aeródromos (sin distancia). Zonas P de la AIP ENR 5.1 (uyEnr51.mjs), en rojo; en amarillo, como referencia, las 5 NM (9 km) que la
+ *   ENR 5.5 (nota 4) fija para las actividades aerodeportivas alrededor de 11 aeropuertos (centro: el predio de OSM). Las unidades
+ *   militares («SU P General», sobrevuelo prohibido, sin distancia) van en military-UY.json (`military.mjs uruguay-latest.osm.pbf UY 0`).
  * Después: `npm run data-sizes` en app/.
- * Uso: node tools/airspace-data/foreign.mjs BO bolivia-latest.osm.pbf | PE peru-latest.osm.pbf | PY pysup.txt
+ * Uso: node tools/airspace-data/foreign.mjs BO bolivia-latest.osm.pbf | PE peru-latest.osm.pbf | PY pysup.txt | UY enr5.txt uruguay-latest.osm.pbf
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -21,6 +25,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parsePySup } from './pySup.mjs';
+import { parseUyEnr51 } from './uyEnr51.mjs';
 
 const [CC, input] = process.argv.slice(2);
 const OUT = fileURLToPath(new URL(`../../app/public/data/airspace-${CC}.json`, import.meta.url));
@@ -68,6 +73,25 @@ if (CC === 'BO') {
     source: { name: 'MTC Perú, DGAC, NTC 001-2015 (RD 501-2015-MTC/12), 8 e.19', url: 'https://cdn.www.gob.pe/uploads/document/file/390602/NTC__RPAS__texto_.pdf', license: 'sin licencia declarada, con crédito', date: '2015-12-28' },
     osmSource: osmSource(input),
     circles: ads.map((a) => ({ k: 'ad', l: 'r', n: a.n, ...(a.c && { c: a.c }), lat: a.lat, lon: a.lon, r: 4000 })),
+  };
+} else if (CC === 'UY') {
+  // Nota 4 de la ENR 5.5 (actividades aerodeportivas, AIRAC AMDT 03): no es la norma de drones, se muestra como referencia.
+  const AD55 = ['SUMU', 'SUAA', 'SULS', 'SUCA', 'SUPU', 'SUSO', 'SUAG', 'SUTB', 'SUMO', 'SUDU', 'SURV'];
+  const pbf = process.argv[4];
+  const ads = osmAerodromes(pbf).filter((a) => AD55.includes(a.c));
+  const missing = AD55.filter((c) => !ads.some((a) => a.c === c));
+  if (missing.length) throw new Error(`UY: faltan en OSM ${missing}`);
+  const zones = parseUyEnr51(readFileSync(input, 'utf8'));
+  if (zones.length < 30) throw new Error(`UY: muy pocas zonas P (${zones.length})`);
+  // Dos nombres vienen en inglés en la AIP.
+  const es = { 'Coronilla Island': 'Isla de la Coronilla', 'Refinery and Alcohol': 'Refinería y alcoholes (ANCAP)' };
+  pack = {
+    source: { name: 'DINACIA Uruguay, Res. 291/2014 y AIP Uruguay, ENR 5.1 y 5.5 (AIRAC AIP AMDT 03)', url: 'https://dinacia.gub.uy/sites/default/files/aip/2026-08/Enr5%20eng.pdf', license: 'sin licencia declarada, con crédito', date: '2026-08-06' },
+    osmSource: osmSource(pbf),
+    circles: [
+      ...ads.map((a) => ({ k: 'ad', l: 'y', n: a.n, c: a.c, lat: a.lat, lon: a.lon, r: 9000 })),
+      ...zones.map((z) => ({ k: 'P', l: 'r', n: es[z.n] ?? z.n, c: z.id, i: z.res, h: z.h, lat: z.lat, lon: z.lon, r: z.r })),
+    ],
   };
 } else if (CC === 'PY') {
   const zones = parsePySup(readFileSync(input, 'utf8'));

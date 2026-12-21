@@ -93,7 +93,7 @@ export interface ForeignCircle {
   r0?: number;
 }
 
-export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', PE: 'airspace-PE.json', PY: 'airspace-PY.json' };
+export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', PE: 'airspace-PE.json', PY: 'airspace-PY.json', UY: 'airspace-UY.json' };
 
 const NM = 1852;
 /** Radios de la subcapa, en metros. */
@@ -128,7 +128,7 @@ export interface MilitaryPack {
   /** La franja de 1 NM, ya unida: polígonos [borde, …huecos]. */
   buffer: [number, number][][][];
 }
-export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json', BO: 'military-BO.json' };
+export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json', BO: 'military-BO.json', UY: 'military-UY.json' };
 
 /** Norma de Parques Nacionales (Argentina) sobre drones. */
 /**

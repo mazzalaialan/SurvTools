@@ -154,6 +154,13 @@ describe('zonas restringidas: drones', () => {
     const pe = droneZones([JSON.parse(readFileSync('public/data/airspace-PE.json', 'utf8')) as AirspacePack], null);
     expect(zonesAt(pe, -12.0194, -77.1179)).toContainEqual(expect.objectContaining({ fk: 'PE.ad', level: 'red', code: 'SPJC' }));
     expect(zonesAt(pe, -12.0194, -77.1179 - 5000 / 108_900)).toHaveLength(0);
+    // Uruguay: la Torre Ejecutiva (SU P41) en rojo dentro de los 9 km de referencia de Carrasco (SUMU), en amarillo.
+    const uy = droneZones([JSON.parse(readFileSync('public/data/airspace-UY.json', 'utf8')) as AirspacePack], null);
+    expect(zonesAt(uy, -34.9072, -56.2)).toContainEqual(expect.objectContaining({ fk: 'UY.P', level: 'red', code: 'SU P41', limits: '450 m' }));
+    expect(zonesAt(uy, -34.8384, -56.0308)).toContainEqual(expect.objectContaining({ fk: 'UY.ad', level: 'yellow', code: 'SUMU' }));
+    const milUy = JSON.parse(readFileSync('public/data/military-UY.json', 'utf8')) as MilitaryPack;
+    expect(milUy.buffer).toHaveLength(0);
+    expect(militaryZones([milUy]).features.every((f) => f.properties.fk === 'UY.mil')).toBe(true);
     const mil = JSON.parse(readFileSync('public/data/military-BO.json', 'utf8')) as MilitaryPack;
     expect(mil.bufferM).toBe(2000);
     expect(militaryZones([mil]).features.every((f) => f.properties.fk === 'BO.milNm' || f.properties.fk === 'BO.mil')).toBe(true);
