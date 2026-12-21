@@ -18,3 +18,11 @@ export function runwayBox(pts, ext, half) {
   const at = (s, w) => [r5(a[0] + (ux * s - uy * w) / kx), r5(a[1] + (uy * s + ux * w) / ky)];
   return [at(-ext, -half), at(len + ext, -half), at(len + ext, half), at(-ext, half), at(-ext, -half)];
 }
+
+/** Cabeceras de una pista dibujada como rectángulo (4 esquinas y la de cierre): los puntos medios de los dos lados cortos. */
+export function runwayEnds(ring) {
+  const [a, b, c, d] = ring;
+  const d2 = (p, q) => ((p[0] - q[0]) * Math.cos((p[1] * Math.PI) / 180)) ** 2 + (p[1] - q[1]) ** 2;
+  const mid = (p, q) => [r5((p[0] + q[0]) / 2), r5((p[1] + q[1]) / 2)];
+  return d2(a, b) < d2(b, c) ? [...mid(a, b), ...mid(c, d)] : [...mid(b, c), ...mid(d, a)];
+}

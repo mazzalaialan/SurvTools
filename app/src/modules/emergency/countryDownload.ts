@@ -41,9 +41,11 @@ export function countryFiles(country: Country): string[] {
   const withGeology = geology && fileBytes(geology) > 0 && availablePacks().some((p) => p.file === geology) ? [geology] : [];
   // Brasil se baja por sectores: sus archivos son los de los sectores que se eligieron (ver sectors.ts). La geología es una sola para
   // todo el país (Macrostrat 1:5.000.000, 0,9 MB) y va con el primer sector que se elija.
+  // Zonas restringidas para drones (ver modules/maps/airspace.ts): un archivo por país, también en Brasil.
+  const airspace = [AIRSPACE_FILES_BY_COUNTRY[country], MILITARY_FILES_BY_COUNTRY[country]].filter((f): f is string => !!f && fileBytes(f) > 0);
   if (country === 'BR') {
     const sectors = useSettings.getState().settings.brSectors;
-    return [...files, ...sectors.flatMap(sectorFiles), ...areaPackFiles(country), ...(sectors.length ? withGeology : [])];
+    return [...files, ...sectors.flatMap(sectorFiles), ...areaPackFiles(country), ...(sectors.length ? withGeology : []), ...airspace];
   }
   if (country !== 'AR') files.push(`${country}.json`);
   files.push(...withGeology);
@@ -61,8 +63,7 @@ export function countryFiles(country: Country): string[] {
   files.push(...areaPackFiles(country));
   // Delitos por zona (pendiente 18; ver modules/maps/crime.ts): la Ciudad de Buenos Aires y los homicidios de Argentina; Montevideo.
   files.push(...(CRIME_FILES_BY_COUNTRY[country] ?? []).filter((f) => fileBytes(f) > 0));
-  // Aeródromos y helipuertos de la ANAC (zonas restringidas para drones y Cercanos; ver modules/maps/airspace.ts).
-  for (const f of [AIRSPACE_FILES_BY_COUNTRY[country], MILITARY_FILES_BY_COUNTRY[country]]) if (f && fileBytes(f) > 0) files.push(f);
+  files.push(...airspace);
   // Barrios populares del país (ver modules/maps/popular.ts): cada uno con su paquete.
   if (fileBytes(popularFile(country)) > 0) files.push(popularFile(country));
   if (country === 'BO' || country === 'PE' || country === 'PY' || country === 'UY') files.push(`parks-${country}.json`);

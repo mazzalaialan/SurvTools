@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { loadDataFile } from '@/modules/emergency/dataFile';
+import { useSettings } from '@/core/settings/settings';
 import { inPark, type NearbyPlace, type ParksData } from '@/modules/emergency/data';
 import { distanceMeters } from '@/core/geo/geo';
 
@@ -74,12 +75,18 @@ export interface AirspacePack {
   zones?: AipZone[];
   /** Otros países: los círculos ya calculados con la regla de su norma (tools/airspace-data/foreign.mjs). */
   circles?: ForeignCircle[];
+  /**
+   * Brasil (ICA 100-40): las figuras de cada clase de sitio (k), de adentro hacia afuera; cada una tapa a la anterior (hueco). r es la
+   * distancia a la pista (o al punto) y R la de los sectores de aproximación de ±20° en las cabeceras (solo si el sitio trae seg).
+   */
+  frz?: Record<string, { k: string; l: 'r' | 'y'; r: number; R?: number }[]>;
 }
 
 /**
  * Círculo de la norma de otro país: k es la regla (texto `restricted.foreign.<PAÍS>.<k>`), l el color (r rojo, y amarillo), c el
  * código, i la institución a cargo, h la altura de la zona en metros; r0, el radio de adentro si es un anillo. Con ring (Chile: el
- * rectángulo de una pista), la zona es ese polígono [lon, lat] y no lleva centro ni radio.
+ * rectángulo de una pista), la zona es ese polígono [lon, lat] y no lleva centro ni radio. Con seg (Brasil: las cabeceras de la pista,
+ * [lon, lat, lon, lat]) o sin r, las figuras salen de `frz` del paquete.
  */
 export interface ForeignCircle {
   k: string;
@@ -93,9 +100,46 @@ export interface ForeignCircle {
   r?: number;
   r0?: number;
   ring?: [number, number][];
+  seg?: [number, number, number, number];
 }
 
-export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', CL: 'airspace-CL.json', PE: 'airspace-PE.json', PY: 'airspace-PY.json', UY: 'airspace-UY.json' };
+const HALF_WEDGE = (20 * Math.PI) / 180;
+/**
+ * Figura FRZ de una pista (ICA 100-40, figura 2): todo lo que está a menos de r metros de la pista y, en cada cabecera, el sector de ±20°
+ * sobre la prolongación del eje hasta R. Plano local (equirectangular), como circle().
+ */
+export function frzShape(seg: [number, number, number, number], r: number, R = r): [number, number][] {
+  const [x1, y1, x2, y2] = seg;
+  const kx = 111_320 * Math.cos((y1 * Math.PI) / 180);
+  const ky = 111_320;
+  const dx = (x2 - x1) * kx;
+  const dy = (y2 - y1) * ky;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const ring: [number, number][] = [];
+  const at = (px: number, py: number, d: number, a: number, sx: number, sy: number) => {
+    // Desde (px, py) en metros, a distancia d y ángulo a respecto de la dirección (sx, sy).
+    const ex = sx * Math.cos(a) - sy * Math.sin(a);
+    const ey = sy * Math.cos(a) + sx * Math.sin(a);
+    ring.push([Math.round((x1 + (px + d * ex) / kx) * 1e6) / 1e6, Math.round((y1 + (py + d * ey) / ky) * 1e6) / 1e6]);
+  };
+  const arc = (px: number, py: number, d: number, from: number, to: number, sx: number, sy: number, steps: number) => {
+    for (let i = 0; i <= steps; i++) at(px, py, d, from + ((to - from) * i) / steps, sx, sy);
+  };
+  // Cabecera B (hacia u) y después A (hacia -u), cada una de +90° a -90°: los lados largos quedan como las rectas entre las dos.
+  for (const [px, py, sx, sy] of [[len * ux, len * uy, ux, uy], [0, 0, -ux, -uy]] as const) {
+    if (R > r) {
+      arc(px, py, r, Math.PI / 2, HALF_WEDGE, sx, sy, 6);
+      arc(px, py, R, HALF_WEDGE, -HALF_WEDGE, sx, sy, 6);
+      arc(px, py, r, -HALF_WEDGE, -Math.PI / 2, sx, sy, 6);
+    } else arc(px, py, r, Math.PI / 2, -Math.PI / 2, sx, sy, 16);
+  }
+  ring.push(ring[0]!);
+  return ring;
+}
+
+export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', BR: 'airspace-BR.json', CL: 'airspace-CL.json', PE: 'airspace-PE.json', PY: 'airspace-PY.json', UY: 'airspace-UY.json' };
 
 const NM = 1852;
 /** Radios de la subcapa, en metros. */
@@ -217,6 +261,17 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
   }
   for (const p of packs) {
     for (const c of p.circles ?? []) {
+      const frz = p.frz?.[c.k];
+      if (frz) {
+        // Cada figura de la tabla, con la anterior como hueco (la de adentro ya está dibujada con su color).
+        // 24 lados (error de ~15 m en 1740 m): Brasil son miles de círculos y con 64 la capa pasaba de 30 MB.
+        const shape = (f: { r: number; R?: number }) => (c.seg ? frzShape(c.seg, f.r, f.R) : circle(c.lat!, c.lon!, f.r, 24));
+        frz.forEach((f, i) => {
+          const coordinates = i ? [shape(f), [...shape(frz[i - 1]!)].reverse()] : [shape(f)];
+          features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates }, properties: { z: 'fx', fk: `${p.country}.${f.k}`, level: f.l === 'r' ? 'red' : 'yellow', name: c.n, ...(c.c && { code: c.c }) } });
+        });
+        continue;
+      }
       const outer = c.ring ?? circle(c.lat!, c.lon!, c.r!);
       features.push({
         type: 'Feature',
@@ -331,10 +386,17 @@ export function zonesAt(fc: FeatureCollection<Polygon | MultiPolygon, DroneZoneP
     .sort((a, b) => (a.level === b.level ? 0 : a.level === 'red' ? -1 : 1));
 }
 
+/** Solo se cargan las zonas del país activo (Ajustes): todas juntas pesaban de más en el mapa (Brasil solo, ~8 MB de figuras). */
+const activeCountry = () => useSettings.getState().settings.country;
+const filesFor = (byCountry: Record<string, string>, country: string) => (byCountry[country] ? [byCountry[country]] : []);
+let militaryCountry = '';
+let airspaceCountry = '';
+
 let militaryPending: Promise<MilitaryPack[]> | null = null;
 /** Las instalaciones de OSM (Argentina, ~300 KB): con los datos del país o leídas de la app. */
 export function loadMilitary(): Promise<MilitaryPack[]> {
-  militaryPending ??= Promise.all(Object.values(MILITARY_FILES_BY_COUNTRY).map((f) => loadDataFile<MilitaryPack>(f).catch(() => null))).then((packs) => {
+  if (militaryCountry !== activeCountry()) [militaryCountry, militaryPending] = [activeCountry(), null];
+  militaryPending ??= Promise.all(filesFor(MILITARY_FILES_BY_COUNTRY, militaryCountry).map((f) => loadDataFile<MilitaryPack>(f).catch(() => null))).then((packs) => {
     const ok = packs.filter((p): p is MilitaryPack => !!p);
     if (!ok.length) militaryPending = null;
     return ok;
@@ -345,7 +407,8 @@ export function loadMilitary(): Promise<MilitaryPack[]> {
 let pending: Promise<AirspacePack[]> | null = null;
 /** Los paquetes de aeródromos (Argentina, ~60 KB): guardados con los datos del país o leídos de la app. Vacío sin conexión y sin bajar. */
 export function loadAirspace(): Promise<AirspacePack[]> {
-  pending ??= Promise.all(Object.values(AIRSPACE_FILES_BY_COUNTRY).map((f) => loadDataFile<AirspacePack>(f).catch(() => null))).then((packs) => {
+  if (airspaceCountry !== activeCountry()) [airspaceCountry, pending] = [activeCountry(), null];
+  pending ??= Promise.all(filesFor(AIRSPACE_FILES_BY_COUNTRY, airspaceCountry).map((f) => loadDataFile<AirspacePack>(f).catch(() => null))).then((packs) => {
     const ok = packs.filter((p): p is AirspacePack => !!p);
     if (!ok.length) pending = null;
     return ok;

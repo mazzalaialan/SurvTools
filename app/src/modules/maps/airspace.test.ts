@@ -164,6 +164,17 @@ describe('zonas restringidas: drones', () => {
     // Chile: el rectángulo de una pista de Pudahuel (SCEL).
     const cl = droneZones([JSON.parse(readFileSync('public/data/airspace-CL.json', 'utf8')) as AirspacePack], null);
     expect(zonesAt(cl, -33.393, -70.7858)).toContainEqual(expect.objectContaining({ fk: 'CL.rwy', level: 'red', code: 'SCEL' }));
+    // Brasil: Guarulhos (SBGR) con su pista; en el centro, rojo; a 3 km de costado, amarillo (techo); a 3 km sobre el eje, rojo (sector).
+    const br = droneZones([JSON.parse(readFileSync('public/data/airspace-BR.json', 'utf8')) as AirspacePack], null);
+    const gr = (JSON.parse(readFileSync('public/data/airspace-BR.json', 'utf8')) as AirspacePack).circles!.find((c) => c.c === 'SBGR' && c.seg)!;
+    const [x1, y1, x2, y2] = gr.seg!;
+    const len = Math.hypot((x2 - x1) * Math.cos((y1 * Math.PI) / 180), y2 - y1);
+    const [ex, ey] = [(x2 - x1) / len, (y2 - y1) / len];
+    const along = 3000 / 111_320;
+    expect(zonesAt(br, (y1 + y2) / 2, (x1 + x2) / 2)[0]).toMatchObject({ fk: 'BR.ad', level: 'red', code: 'SBGR' });
+    expect(zonesAt(br, y2 + ey * along, x2 + ex * along)).toContainEqual(expect.objectContaining({ fk: 'BR.ad', code: 'SBGR' }));
+    // Al costado (perpendicular al eje, desde el centro de la pista): fuera del sector, solo el anillo con techo.
+    expect(zonesAt(br, (y1 + y2) / 2 + ex * along, (x1 + x2) / 2 - ey * along).filter((z) => z.code === 'SBGR').map((z) => z.fk)).toEqual(['BR.adLim']);
     const mil = JSON.parse(readFileSync('public/data/military-BO.json', 'utf8')) as MilitaryPack;
     expect(mil.bufferM).toBe(2000);
     expect(militaryZones([mil]).features.every((f) => f.properties.fk === 'BO.milNm' || f.properties.fk === 'BO.mil')).toBe(true);

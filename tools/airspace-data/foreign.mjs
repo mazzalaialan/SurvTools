@@ -20,8 +20,13 @@
  *   aeródromos (sin distancia). Zonas P de la AIP ENR 5.1 (uyEnr51.mjs), en rojo; en amarillo, como referencia, las 5 NM (9 km) que la
  *   ENR 5.5 (nota 4) fija para las actividades aerodeportivas alrededor de 11 aeropuertos (centro: el predio de OSM). Las unidades
  *   militares («SU P General», sobrevuelo prohibido, sin distancia) van en military-UY.json (`military.mjs uruguay-latest.osm.pbf UY 0`).
+ * - BR: DECEA, ICA 100-40 (vigente desde el 01-07-2026), art. 14 y 15, columna de la operación recreativa: FRZ de aeropuertos (ZEA,
+ *   medida desde la pista: 0 ft hasta 1740 m, y en los sectores de aproximación de ±20°, ZAD, hasta 3550 m) y de helipuertos (0 ft
+ *   hasta 1740 m), en rojo; con techo (100 a 300 ft) hasta 3570 m y 6320 m, en amarillo. Con las capas del WFS de GeoAISWEB
+ *   (airport, heliport, runway_v2, eac_p, eac_r; carpeta con esos .json). La app arma las figuras con la tabla `frz` del paquete y las
+ *   cabeceras de cada pista (`seg`); sin pista, y en los helipuertos, solo el círculo rojo desde el punto. Zonas P (rojo) y R (amarillo) que empiezan a 400 ft o menos.
  * Después: `npm run data-sizes` en app/.
- * Uso: node tools/airspace-data/foreign.mjs BO bolivia-latest.osm.pbf | CL chile-latest.osm.pbf | PE peru-latest.osm.pbf | PY pysup.txt | UY enr5.txt uruguay-latest.osm.pbf
+ * Uso: node tools/airspace-data/foreign.mjs BO bolivia-latest.osm.pbf | CL chile-latest.osm.pbf | PE peru-latest.osm.pbf | PY pysup.txt | UY enr5.txt uruguay-latest.osm.pbf | BR carpeta-del-wfs
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -30,7 +35,8 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parsePySup } from './pySup.mjs';
 import { parseUyEnr51 } from './uyEnr51.mjs';
-import { runwayBox } from './runway.mjs';
+import { runwayBox, runwayEnds } from './runway.mjs';
+import { simplified } from '../lib/osm-geo.mjs';
 
 const [CC, input] = process.argv.slice(2);
 const OUT = fileURLToPath(new URL(`../../app/public/data/airspace-${CC}.json`, import.meta.url));
@@ -96,6 +102,42 @@ if (CC === 'BO') {
       const a = near(ring[0]);
       return { k: 'rwy', l: 'r', n: a?.n ?? '', ...(a?.c && { c: a.c }), ...(t.ref && { i: `pista ${t.ref}` }), ring };
     }),
+  };
+} else if (CC === 'BR') {
+  const layer = (name) => JSON.parse(readFileSync(join(input, `${name}.json`), 'utf8')).features;
+  const ads = layer('airport');
+  const hps = layer('heliport');
+  const rwys = layer('runway_v2').filter((f) => f.geometry?.coordinates?.[0]?.length === 5 && f.properties.abandoned !== 'YES');
+  if (ads.length < 4000 || hps.length < 1500 || rwys.length < 900) throw new Error(`BR: faltan datos (${ads.length}, ${hps.length}, ${rwys.length})`);
+  const byPk = new Map(ads.map((f) => [f.properties.airport_pk, f.properties]));
+  const site = (p) => ({ n: p.nome ?? '', ...(p.localidade_id && { c: p.localidade_id }) });
+  const withRunway = new Set();
+  const runwayItems = rwys.flatMap((f) => {
+    const ad = byPk.get(f.properties.airport_pk);
+    if (!ad) return [];
+    withRunway.add(ad.airport_pk);
+    return [{ k: 'ad', ...site(ad), seg: runwayEnds(f.geometry.coordinates[0]) }];
+  });
+  const point = (f) => ({ lat: r5(f.geometry.coordinates.flat(Infinity)[1]), lon: r5(f.geometry.coordinates.flat(Infinity)[0]) });
+  const ft = (v, uom) => (uom === 'FL' ? v * 100 : uom === 'GND' ? 0 : v);
+  const zones = [...layer('eac_p'), ...layer('eac_r')].filter((f) => f.geometry?.type === 'Polygon' && ft(f.properties.lowerlimit, f.properties.uom_llimit) <= 400);
+  pack = {
+    source: { name: 'DECEA, ICA 100-40 (Portaria DECEA 2.094/DNOR8, vigente desde 2026-07-01) y GeoAISWEB (airport, heliport, runway_v2, eac_p, eac_r)', url: 'https://geoaisweb.decea.mil.br/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities', license: 'sin licencia declarada, con crédito', date: statSync(join(input, 'airport.json')).mtime.toISOString().slice(0, 10) },
+    frz: {
+      ad: [{ k: 'ad', l: 'r', r: 1740, R: 3550 }, { k: 'adLim', l: 'y', r: 3570, R: 6320 }],
+      // Sin pista en los datos (y en los helipuertos), solo el rojo: con el anillo de techo la capa pasaba de 15 MB; el techo va en el texto.
+      adPt: [{ k: 'adPt', l: 'r', r: 1740 }],
+      hp: [{ k: 'hp', l: 'r', r: 1740 }],
+    },
+    circles: [
+      ...runwayItems,
+      ...ads.filter((f) => !withRunway.has(f.properties.airport_pk)).map((f) => ({ k: 'adPt', ...site(f.properties), ...point(f) })),
+      ...hps.map((f) => ({ k: 'hp', ...site(f.properties), ...point(f) })),
+      ...zones.map((f) => {
+        const p = f.properties;
+        return { k: p.tipo, l: p.tipo === 'P' ? 'r' : 'y', n: p.nome ?? '', c: p.id, ...(p.uom_ulimit === 'FT' && { h: Math.round(p.upperlimit * 0.3048) }), ring: simplified([[f.geometry.coordinates[0]]], 0.0002, 0)[0]?.[0] ?? f.geometry.coordinates[0] }; // ~20 m: los círculos vienen con 300 puntos
+      }),
+    ],
   };
 } else if (CC === 'PE') {
   const ads = osmAerodromes(input);
