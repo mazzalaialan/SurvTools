@@ -93,7 +93,7 @@ export interface ForeignCircle {
   r0?: number;
 }
 
-export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', PY: 'airspace-PY.json' };
+export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', PE: 'airspace-PE.json', PY: 'airspace-PY.json' };
 
 const NM = 1852;
 /** Radios de la subcapa, en metros. */

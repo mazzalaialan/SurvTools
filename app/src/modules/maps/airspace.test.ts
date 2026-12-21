@@ -150,6 +150,10 @@ describe('zonas restringidas: drones', () => {
     // Silvio Pettirossi (SGAS): zona restringida de 8,5 km; el Palacio de López, prohibida.
     expect(zonesAt(fc, -25.24, -57.519).map((z) => z.fk)).toContain('PY.R');
     expect(zonesAt(fc, -25.2871, -57.6549)).toContainEqual(expect.objectContaining({ fk: 'PY.P', remarks: 'PODER JUDICIAL', limits: '1500 m' }));
+    // Perú: 4 km del Jorge Chávez (SPJC) en rojo; a 5 km mar adentro, nada.
+    const pe = droneZones([JSON.parse(readFileSync('public/data/airspace-PE.json', 'utf8')) as AirspacePack], null);
+    expect(zonesAt(pe, -12.0194, -77.1179)).toContainEqual(expect.objectContaining({ fk: 'PE.ad', level: 'red', code: 'SPJC' }));
+    expect(zonesAt(pe, -12.0194, -77.1179 - 5000 / 108_900)).toHaveLength(0);
     const mil = JSON.parse(readFileSync('public/data/military-BO.json', 'utf8')) as MilitaryPack;
     expect(mil.bufferM).toBe(2000);
     expect(militaryZones([mil]).features.every((f) => f.properties.fk === 'BO.milNm' || f.properties.fk === 'BO.mil')).toBe(true);

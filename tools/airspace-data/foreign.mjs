@@ -7,10 +7,13 @@
  * - BO: DGAC Bolivia, Boletín Reglamentario DGAC-0108/2026 (BR-0004/26), 100.040 a.11: prohibido a menos de 9 km del punto de
  *   referencia (ARP) de un aeródromo; entre 6 y 9 km, con autorización previa de la DGAC y hasta 61 m. Aeródromos de OSM (ODbL): el
  *   centro del predio hace de ARP. Las instalaciones (2 km) van en military-BO.json (military.mjs).
+ * - PE: MTC-DGAC, NTC 001-2015 (RD 501-2015-MTC/12), 8 e.19: a menos de 4 km de un aeródromo no se opera (no distingue controlados);
+ *   el DS 012-2026-MTC todavía no rige para la categoría abierta (hasta que salga la NTC nueva). Aeródromos de OSM, como BO.
  * - PY: DINAC, Res. 1049/2026, SUP AIP A03/C03 2026: zonas prohibidas (rojo) y restringidas (amarillo, hasta 150 m) del suplemento
  *   (pySup.mjs), con su institución.
  *
- * Uso: node tools/airspace-data/foreign.mjs BO bolivia-latest.osm.pbf | PY pysup.txt
+ * Después: `npm run data-sizes` en app/.
+ * Uso: node tools/airspace-data/foreign.mjs BO bolivia-latest.osm.pbf | PE peru-latest.osm.pbf | PY pysup.txt
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -36,7 +39,8 @@ function osmAerodromes(pbf) {
     const text = line.replace(/^\x1e/, '').trim();
     if (!text) continue;
     const { geometry: g, properties: t } = JSON.parse(text);
-    if (t.disused || t.abandoned || t['disused:aeroway'] || !['Point', 'Polygon', 'MultiPolygon'].includes(g.type)) continue;
+    // tags-filter también trae los nodos de los contornos (con etiquetas sueltas, como ref): solo los que son aeródromo.
+    if (t.aeroway !== 'aerodrome' || t.disused || t.abandoned || t['disused:aeroway'] || !['Point', 'Polygon', 'MultiPolygon'].includes(g.type)) continue;
     const pts = g.type === 'Point' ? [g.coordinates] : (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flatMap((p) => p[0]);
     const xs = pts.map((p) => p[0]);
     const ys = pts.map((p) => p[1]);
@@ -56,6 +60,14 @@ if (CC === 'BO') {
       { k: 'adAuth', l: 'y', n: a.n, ...(a.c && { c: a.c }), lat: a.lat, lon: a.lon, r: 9000, r0: 6000 },
       { k: 'ad', l: 'r', n: a.n, ...(a.c && { c: a.c }), lat: a.lat, lon: a.lon, r: 6000 },
     ]),
+  };
+} else if (CC === 'PE') {
+  const ads = osmAerodromes(input);
+  if (ads.length < 50) throw new Error(`PE: muy pocos aeródromos (${ads.length})`);
+  pack = {
+    source: { name: 'MTC Perú, DGAC, NTC 001-2015 (RD 501-2015-MTC/12), 8 e.19', url: 'https://cdn.www.gob.pe/uploads/document/file/390602/NTC__RPAS__texto_.pdf', license: 'sin licencia declarada, con crédito', date: '2015-12-28' },
+    osmSource: osmSource(input),
+    circles: ads.map((a) => ({ k: 'ad', l: 'r', n: a.n, ...(a.c && { c: a.c }), lat: a.lat, lon: a.lon, r: 4000 })),
   };
 } else if (CC === 'PY') {
   const zones = parsePySup(readFileSync(input, 'utf8'));

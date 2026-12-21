@@ -10,8 +10,8 @@ describe('descarga de los datos de un país', () => {
     expect(pe).toContain('parks-PE.json');
     expect(pe).toContain('fuel-PE.json');
     expect(pe).not.toContain('repeaters-CL.json');
-    // Sin contar la geología (y con los barrios populares, los senderos y los cerros) (el paquete de cada país se suma solo cuando existe su archivo).
-    expect(pe.filter((f) => !f.startsWith('geology-')).length).toBe(1 + SERVICE_CATEGORIES.length + 1 + 1 + 1 + 2 + 3);
+    // Sin contar la geología (y con los barrios populares, los senderos, los cerros y las zonas para drones) (el paquete de cada país se suma solo cuando existe su archivo).
+    expect(pe.filter((f) => !f.startsWith('geology-')).length).toBe(1 + SERVICE_CATEGORIES.length + 1 + 1 + 1 + 2 + 3 + 1);
     expect(pe).toEqual(expect.arrayContaining(['trails-PE.json', 'geo-PE.json', 'passes-CL.json', 'passes-BR.json', 'passes-PE.json']));
     expect(pe).not.toContain('passes-AR.json');
     expect(pe).not.toContain('trails-CL.json');
