@@ -150,6 +150,7 @@ describe('FIT: deporte y actividad', () => {
   it('traduce el deporte del reloj a la actividad de VikArg', () => {
     expect(kindFromFit(1, 0)).toBe('run');
     expect(kindFromFit(1, 1)).toBe('treadmill');
+    expect([kindFromFit(2, 6), kindFromFit(10, 43), kindFromFit(10, 44), kindFromFit(10, 20), kindFromFit(10, 0)]).toEqual(['indoorBike', 'yoga', 'pilates', 'functional', null]);
     expect(kindFromFit(11, 0)).toBe('walk');
     expect(kindFromFit(17, 0)).toBe('trek');
     expect(kindFromFit(2, 8)).toBe('mtb');

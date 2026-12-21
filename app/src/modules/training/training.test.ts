@@ -20,13 +20,13 @@ import { analyzeRecording, formatClock, formatPace } from './stats';
 
 describe('actividades', () => {
   it('cada actividad tiene su grupo y las de bajo techo no usan GPS', () => {
-    expect(ACTIVITY_KINDS).toHaveLength(16);
+    expect(ACTIVITY_KINDS).toHaveLength(21);
     for (const k of ACTIVITY_KINDS) expect(ACTIVITIES[k].kind).toBe(k);
-    expect(kindsOf('indoor')).toEqual(['treadmill', 'elliptical', 'stairClimber']);
+    expect(kindsOf('indoor')).toEqual(['treadmill', 'elliptical', 'stairClimber', 'indoorBike', 'functional', 'pilates', 'yoga', 'crossfit']);
     expect(kindsOf('rowing')).toEqual(['kayak', 'canoe', 'rowboat', 'sup', 'rafting']);
     expect(kindsOf('cycling')).toHaveLength(5);
     expect(GROUPS.flatMap(kindsOf).sort()).toEqual([...ACTIVITY_KINDS].sort());
-    expect(ACTIVITY_KINDS.filter((k) => !ACTIVITIES[k].gps)).toEqual(['treadmill', 'elliptical', 'stairClimber']);
+    expect(ACTIVITY_KINDS.filter((k) => !ACTIVITIES[k].gps)).toEqual(['treadmill', 'elliptical', 'stairClimber', 'indoorBike', 'functional', 'pilates', 'yoga', 'crossfit']);
     // A pie, ritmo; en bici y remo, velocidad.
     expect(ACTIVITIES.trek.measure).toBe('pace');
     expect(ACTIVITIES.kayak.measure).toBe('speed');
@@ -84,6 +84,8 @@ describe('calorías', () => {
     expect(mod).toBe(350);
     expect(hard).toBeGreaterThan(mod);
     expect(calories({ kind: 'stairClimber', weightKg: 70, movingS: 1800, distanceM: 0 })).toBe(315); // 9 MET × 70 × 0,5 h
+    // Bajo techo nuevos, una hora a 70 kg y esfuerzo moderado: el MET del Compendio por el peso.
+    expect(['indoorBike', 'functional', 'pilates', 'yoga', 'crossfit'].map((kind) => calories({ kind: kind as 'yoga', weightKg: 70, movingS: 3600, distanceM: 0 }))).toEqual([490, 301, 210, 175, 560]);
   });
 });
 

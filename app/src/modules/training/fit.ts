@@ -203,11 +203,13 @@ export function kindFromFit(sport: number | null | undefined, sub: number | null
     case 16:
       return 'trek';
     case 2:
-      return sub === 8 || sub === 9 ? 'mtb' : sub === 46 ? 'gravel' : 'roadBike';
+      return sub === 6 ? 'indoorBike' : sub === 8 || sub === 9 ? 'mtb' : sub === 46 ? 'gravel' : 'roadBike';
     case 21:
       return 'ebike';
     case 4:
       return sub === 15 ? 'elliptical' : sub === 16 ? 'stairClimber' : sub === 1 ? 'treadmill' : null;
+    case 10: // training: fuerza y cardio (funcional), yoga, pilates
+      return sub === 43 ? 'yoga' : sub === 44 ? 'pilates' : sub === 20 || sub === 26 ? 'functional' : null;
     case 15:
       return 'rowboat';
     case 41:

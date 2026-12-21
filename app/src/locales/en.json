@@ -2121,7 +2121,12 @@
       "ebike": "E-bike",
       "treadmill": "Treadmill",
       "elliptical": "Elliptical",
-      "stairClimber": "Stair climber"
+      "stairClimber": "Stair climber",
+      "indoorBike": "Indoor bike",
+      "functional": "Functional training",
+      "pilates": "Pilates",
+      "yoga": "Yoga",
+      "crossfit": "CrossFit"
     },
     "kindHint": {
       "walk": "With GPS: route on the map, distance, pace, climb and calories.",
@@ -2139,7 +2144,12 @@
       "ebike": "With GPS. Calories are lower: the motor helps.",
       "treadmill": "No GPS: enter the time, the distance on the treadmill and the incline.",
       "elliptical": "No GPS: enter the time and how hard it was.",
-      "stairClimber": "No GPS: enter the time and how hard it was."
+      "stairClimber": "No GPS: enter the time and how hard it was.",
+      "indoorBike": "No GPS: enter the time and how hard it was.",
+      "functional": "No GPS: enter the time and how hard it was.",
+      "pilates": "No GPS: enter the time and how hard it was.",
+      "yoga": "No GPS: enter the time and how hard it was.",
+      "crossfit": "No GPS: enter the time and how hard it was."
     },
     "pack": "Pack or load (kg, optional)",
     "noWeight": "Calories are not calculated without your weight.",

@@ -75,7 +75,7 @@ export function WorkoutEditPage() {
       weightKg: kg,
       packKg: kind === 'trek' ? num(pack) : null,
       inclinePct: kind === 'treadmill' ? num(incline) : null,
-      intensity: kind === 'elliptical' || kind === 'stairClimber' ? intensity : null,
+      intensity: def.group === 'indoor' && kind !== 'treadmill' ? intensity : null,
       notes,
     });
     // El peso con el que se registró va a la ficha propia (la crea si no hay), como pidió el dueño.
@@ -134,7 +134,7 @@ export function WorkoutEditPage() {
             <input id="m-incline" className="input" inputMode="decimal" value={incline} onChange={(e) => setIncline(e.target.value)} placeholder="0" />
           </div>
         )}
-        {(kind === 'elliptical' || kind === 'stairClimber') && (
+        {def.group === 'indoor' && kind !== 'treadmill' && (
           <div className="field">
             <label htmlFor="m-intensity">{t('training.intensity.label')}</label>
             <select id="m-intensity" className="select" value={intensity} onChange={(e) => setIntensity(e.target.value as typeof intensity)}>

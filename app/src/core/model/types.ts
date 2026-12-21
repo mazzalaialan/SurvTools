@@ -345,7 +345,7 @@ export type WorkoutKind =
   | 'walk' | 'run' | 'trek'
   | 'kayak' | 'canoe' | 'rowboat' | 'sup' | 'rafting'
   | 'roadBike' | 'mtb' | 'gravel' | 'cityBike' | 'ebike'
-  | 'treadmill' | 'elliptical' | 'stairClimber';
+  | 'treadmill' | 'elliptical' | 'stairClimber' | 'indoorBike' | 'functional' | 'pilates' | 'yoga' | 'crossfit';
 
 /** Vehículo de un recorrido grabado en modo «Conducir» (ver modules/tracks/drive.ts). */
 export type VehicleKind = 'car' | 'motorcycle' | 'fourByFour' | 'truck' | 'other';

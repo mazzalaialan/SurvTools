@@ -55,7 +55,19 @@ const ROWING_TIERS: Record<'kayak' | 'canoe' | 'rowboat' | 'sup' | 'rafting', Ti
   sup: [[3, 3], [5, 6], [Infinity, 8]],
   rafting: [[Infinity, 5]],
 };
-const INDOOR_MET: Record<'elliptical' | 'stairClimber', number> = { elliptical: 5, stairClimber: 9 };
+/**
+ * Bajo techo, a esfuerzo moderado (Compendio de Actividades Físicas, Ainsworth 2011): bicicleta fija 101-160 W, 7; funcional
+ * (entrenamiento en circuito, moderado), 4,3; pilates, 3; yoga hatha, 2,5; CrossFit (circuito vigoroso con pesas y poca pausa), 8.
+ */
+const INDOOR_MET: Record<'elliptical' | 'stairClimber' | 'indoorBike' | 'functional' | 'pilates' | 'yoga' | 'crossfit', number> = {
+  elliptical: 5,
+  stairClimber: 9,
+  indoorBike: 7,
+  functional: 4.3,
+  pilates: 3,
+  yoga: 2.5,
+  crossfit: 8,
+};
 const INTENSITY_FACTOR: Record<Intensity, number> = { light: 0.8, moderate: 1, vigorous: 1.4 };
 
 /** A pie: ACSM, con la pendiente. Hasta 7 km/h se usa la ecuación de caminar; más rápido, la de correr (y correr despacio, la de caminar). */
@@ -93,7 +105,7 @@ export function calories(input: EnergyInput): number {
     const met = tier(ROWING_TIERS[input.kind as keyof typeof ROWING_TIERS], kmh);
     return Math.round(met * weightKg * hours);
   }
-  // Elíptica y escalador.
-  const met = INDOOR_MET[input.kind as 'elliptical' | 'stairClimber'] * INTENSITY_FACTOR[input.intensity ?? 'moderate'];
+  // Los demás bajo techo: por tiempo y qué tan fuerte fue.
+  const met = INDOOR_MET[input.kind as keyof typeof INDOOR_MET] * INTENSITY_FACTOR[input.intensity ?? 'moderate'];
   return Math.round(met * weightKg * hours);
 }

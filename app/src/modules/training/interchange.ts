@@ -121,6 +121,11 @@ export function kindFromSport(s: string | null | undefined): WorkoutKind | null 
   if (v === 'standuppaddling' || v === 'sup') return 'sup';
   if (v === 'rafting') return 'rafting';
   if (v === 'elliptical') return 'elliptical';
+  if (v === 'virtualride' || v === 'indoorcycling' || v === 'spinning') return 'indoorBike';
+  if (v === 'yoga') return 'yoga';
+  if (v === 'pilates') return 'pilates';
+  if (v === 'crossfit') return 'crossfit';
+  if (v === 'weighttraining' || v === 'workout' || v === 'hiit' || v === 'strengthtraining') return 'functional';
   return null;
 }
 

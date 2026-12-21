@@ -2,8 +2,10 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-20, 0.183.0)
+## RELEVO (2026-12-21, 0.183.0)
 
+- **Entrenamiento bajo techo (sin publicar):** bicicleta fija, funcional, pilates, yoga y CrossFit, por tiempo e intensidad (MET del Compendio), con importación FIT y TCX.
+- **Zonas restringidas de los otros 5 países (sin publicar):** Perú, Uruguay, Chile y Brasil sumados a Bolivia y Paraguay; el mapa carga solo las del país activo. Falta la e2e del lote.
 - **Zonas restringidas (punto 32), etapas 1 a 4 hechas, sin publicar:** capa «Zonas restringidas» con las subcapas Drones (aeródromos controlados, helipuertos, Parques Nacionales y zonas P/R/D de la ENR 5.1), Antenas (RAAC 77) y Militares (OSM, 1 NM), «Helipuertos» en Cercanos y aviso de antenas en la ficha del waypoint. `tools/airspace-data/`. **El 21/01/2027 cambia la ENR 5.1** (AIRAC 1/2027): regenerar con el enlace nuevo.
 - **Última publicada: 0.183.0** (2026-12-20): release con APK, servidor desplegado y sano (sin instalar en el Motorola). Trae el alcance de los radares en el mapa del clima y Delitos del estado de Rio de Janeiro. Antes, 0.182.0 (2026-12-19): «en subte» y «en tren», avisos que se ocultan, delitos de Montevideo, estaciones en Cercanos. `rails-*.json` y `trails-*.json` dan 404 en el servidor hasta la próxima regeneración de mapas (la app usa su copia). Avisos de actualización de la 0.168.0 en adelante sin mandar.
 - **Pruebas que fallan de a ratos:** la de `group/session.test.ts` (trabó el deploy de la 0.183.0) era un error real, arreglado sin publicar: dos copias del mismo paquete recibidas a la vez se avisaban y contaban doble; ahora se reciben de a una. Queda la e2e «barrios populares… con su ficha y la fuente», que falló una vez por tiempos.

@@ -105,8 +105,8 @@ export function parseSharedOuting(raw: unknown): SharedOuting | null {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const KIND_NAMES: Record<'es' | 'en', Record<string, string>> = {
-  es: { walk: 'Caminata', run: 'Correr', trek: 'Trekking', kayak: 'Kayak', canoe: 'Canoa', rowboat: 'Bote a remo', sup: 'Paddle surf', rafting: 'Rafting', roadBike: 'Ciclismo de ruta', mtb: 'Mountain bike', gravel: 'Gravel', cityBike: 'Bici urbana', ebike: 'Bici eléctrica', treadmill: 'Cinta', elliptical: 'Elíptica', stairClimber: 'Escalador' },
-  en: { walk: 'Walk', run: 'Run', trek: 'Trekking', kayak: 'Kayak', canoe: 'Canoe', rowboat: 'Rowing boat', sup: 'Stand-up paddle', rafting: 'Rafting', roadBike: 'Road cycling', mtb: 'Mountain bike', gravel: 'Gravel', cityBike: 'City bike', ebike: 'E-bike', treadmill: 'Treadmill', elliptical: 'Elliptical', stairClimber: 'Stair climber' },
+  es: { walk: 'Caminata', run: 'Correr', trek: 'Trekking', kayak: 'Kayak', canoe: 'Canoa', rowboat: 'Bote a remo', sup: 'Paddle surf', rafting: 'Rafting', roadBike: 'Ciclismo de ruta', mtb: 'Mountain bike', gravel: 'Gravel', cityBike: 'Bici urbana', ebike: 'Bici eléctrica', treadmill: 'Cinta', elliptical: 'Elíptica', stairClimber: 'Escalador', indoorBike: 'Bicicleta fija', functional: 'Funcional', pilates: 'Pilates', yoga: 'Yoga', crossfit: 'CrossFit' },
+  en: { walk: 'Walk', run: 'Run', trek: 'Trekking', kayak: 'Kayak', canoe: 'Canoe', rowboat: 'Rowing boat', sup: 'Stand-up paddle', rafting: 'Rafting', roadBike: 'Road cycling', mtb: 'Mountain bike', gravel: 'Gravel', cityBike: 'City bike', ebike: 'E-bike', treadmill: 'Treadmill', elliptical: 'Elliptical', stairClimber: 'Stair climber', indoorBike: 'Indoor bike', functional: 'Functional training', pilates: 'Pilates', yoga: 'Yoga', crossfit: 'CrossFit' },
 };
 
 const TEXT = {

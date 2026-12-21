@@ -1,6 +1,7 @@
 /**
  * Actividades del Entrenamiento: las que se graban con el GPS (a pie, remo,
- * ciclismo) y las que se hacen bajo techo (cinta, elíptica, escalador), que se
+ * ciclismo) y las que se hacen bajo techo (cinta, elíptica, escalador, bicicleta
+ * fija, funcional, pilates, yoga y CrossFit), que se
  * cargan a mano o con el cronómetro.
  */
 
@@ -25,6 +26,11 @@ export const ACTIVITY_KINDS = [
   'treadmill',
   'elliptical',
   'stairClimber',
+  'indoorBike',
+  'functional',
+  'pilates',
+  'yoga',
+  'crossfit',
 ] as const satisfies readonly WorkoutKind[];
 export type ActivityKind = WorkoutKind;
 
@@ -54,6 +60,11 @@ export const ACTIVITIES: Record<ActivityKind, ActivityDef> = {
   treadmill: { kind: 'treadmill', group: 'indoor', gps: false, measure: 'pace' },
   elliptical: { kind: 'elliptical', group: 'indoor', gps: false, measure: 'speed' },
   stairClimber: { kind: 'stairClimber', group: 'indoor', gps: false, measure: 'speed' },
+  indoorBike: { kind: 'indoorBike', group: 'indoor', gps: false, measure: 'speed' },
+  functional: { kind: 'functional', group: 'indoor', gps: false, measure: 'speed' },
+  pilates: { kind: 'pilates', group: 'indoor', gps: false, measure: 'speed' },
+  yoga: { kind: 'yoga', group: 'indoor', gps: false, measure: 'speed' },
+  crossfit: { kind: 'crossfit', group: 'indoor', gps: false, measure: 'speed' },
 };
 
 export const GROUPS: ActivityGroup[] = ['foot', 'rowing', 'cycling', 'indoor'];

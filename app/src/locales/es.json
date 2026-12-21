@@ -2121,7 +2121,12 @@
       "ebike": "Bici eléctrica",
       "treadmill": "Cinta",
       "elliptical": "Elíptica",
-      "stairClimber": "Escalador"
+      "stairClimber": "Escalador",
+      "indoorBike": "Bicicleta fija",
+      "functional": "Funcional",
+      "pilates": "Pilates",
+      "yoga": "Yoga",
+      "crossfit": "CrossFit"
     },
     "kindHint": {
       "walk": "Con el GPS: recorrido en el mapa, distancia, ritmo, desnivel y calorías.",
@@ -2139,7 +2144,12 @@
       "ebike": "Con el GPS. Las calorías son menores: el motor ayuda.",
       "treadmill": "Sin GPS: cargás el tiempo, la distancia que marca la cinta y la inclinación.",
       "elliptical": "Sin GPS: cargás el tiempo y qué tan fuerte fue.",
-      "stairClimber": "Sin GPS: cargás el tiempo y qué tan fuerte fue."
+      "stairClimber": "Sin GPS: cargás el tiempo y qué tan fuerte fue.",
+      "indoorBike": "Sin GPS: cargás el tiempo y qué tan fuerte fue.",
+      "functional": "Sin GPS: cargás el tiempo y qué tan fuerte fue.",
+      "pilates": "Sin GPS: cargás el tiempo y qué tan fuerte fue.",
+      "yoga": "Sin GPS: cargás el tiempo y qué tan fuerte fue.",
+      "crossfit": "Sin GPS: cargás el tiempo y qué tan fuerte fue."
     },
     "pack": "Mochila o carga (kg, opcional)",
     "noWeight": "Sin tu peso no se calculan las calorías.",
