@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Ban, Plane, RadioTower, X } from 'lucide-react';
 import { useSettings } from '@/core/settings/settings';
 import { formatDistance } from '@/core/units/units';
-import { airspaceCredit, antennaNear, droneZones, loadAirspace, loadMilitary, militaryNear, militaryZones, zonesAt, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
+import { airspaceCredit, antennaNear, antennaZones, droneZones, loadAirspace, loadMilitary, militaryNear, militaryZones, navaidNear, zonesAt, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
 
 const KINDS: RestrictedKind[] = ['drones', 'antennas', 'military'];
 const MILITARY_Z = ['milNm', 'mil', 'prison', 'sec'];
@@ -15,6 +15,8 @@ const militaryCredit = (packs: MilitaryPack[]) =>
 /** Ficha de una zona restringida tocada: qué regla rige ahí, la norma y el aviso de que es orientativo y no oficial (GEN 0.1). */
 export function RestrictedCard({ zone, packs, military = [], onClose, testId = 'map-restricted' }: { zone: DroneZoneProps; packs: AirspacePack[]; military?: MilitaryPack[]; onClose: () => void; testId?: string }) {
   const { t } = useTranslation();
+  // Antenas: una radioayuda suele estar dentro del círculo del aeropuerto; se muestran todas las reglas del punto, no solo la de arriba.
+  const also = zone.z.startsWith('ant') && zone.at ? zonesAt(antennaZones(packs), zone.at.lat, zone.at.lon).filter((z) => z.z !== zone.z || z.code !== zone.code) : [];
   return (
     <section className="card stack" style={{ gap: 4 }} data-testid={testId}>
       <div className="row-between">
@@ -29,6 +31,11 @@ export function RestrictedCard({ zone, packs, military = [], onClose, testId = '
       <p style={{ margin: 0 }}>
         <strong>{t(`restricted.level.${zone.level}`)}</strong> {zoneText(t, zone)}
       </p>
+      {also.map((z) => (
+        <p key={`${z.z}:${z.code}:${z.name}`} style={{ margin: 0 }}>
+          <strong>{z.name}{z.code ? ` (${z.code})` : ''}:</strong> {zoneText(t, z)}
+        </p>
+      ))}
       {zone.z === 'milNm' && zone.at && <p style={{ margin: 0 }}><MilNear military={military} {...zone.at} /></p>}
       {zone.milType && <p style={{ margin: 0 }}>{t(`restricted.milType.${zone.milType}`, { defaultValue: zone.milType })}</p>}
       {zone.limits && <p style={{ margin: 0 }}>{t('restricted.limits', { limits: zone.limits })}</p>}
@@ -102,18 +109,23 @@ export function AntennaNotice({ lat, lon }: { lat: number; lon: number }) {
     void loadAirspace().then(setPacks, () => undefined);
   }, []);
   const near = antennaNear(packs, lat, lon);
-  if (!near) return null;
-  const dist = formatDistance(near.m, units, i18n.language);
+  const nav = navaidNear(packs, lat, lon);
+  if (!near && !nav) return null;
   return (
     <section className="card stack" style={{ gap: 4 }} data-testid="antenna-notice">
       <strong>
         <RadioTower size={16} aria-hidden /> {t('restricted.antennaNotice.title')}
       </strong>
-      <p style={{ margin: 0 }}>
-        {'nav' in near
-          ? t('restricted.antennaNotice.nav', { dist, name: near.nav.n, type: near.nav.t, code: near.nav.id })
-          : t(near.a.t === 'hp' ? 'restricted.antennaNotice.hp' : 'restricted.antennaNotice.ad', { dist, name: near.a.n, code: near.a.icao ?? near.a.id })}
-      </p>
+      {near && (
+        <p style={{ margin: 0 }}>
+          {t(near.a.t === 'hp' ? 'restricted.antennaNotice.hp' : 'restricted.antennaNotice.ad', {
+            dist: formatDistance(near.m, units, i18n.language),
+            name: near.a.n,
+            code: near.a.icao ?? near.a.id,
+          })}
+        </p>
+      )}
+      {nav && <p style={{ margin: 0 }}>{t('restricted.antennaNotice.nav', { dist: formatDistance(nav.m, units, i18n.language), name: nav.nav.n, type: nav.nav.t, code: nav.nav.id })}</p>}
       <p className="hint" style={{ margin: 0 }}>
         {t('restricted.notOfficial')} {airspaceCredit(packs)}
       </p>

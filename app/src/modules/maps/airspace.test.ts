@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanceMeters } from '@/core/geo/geo';
-import { airspaceCredit, airspaceNearby, antennaNear, zonesAt, antennaZones, circle, droneZones, militaryNear, militaryZones, withoutAirportTwins, type AirspacePack, type MilitaryPack } from './airspace';
+import { airspaceCredit, airspaceNearby, antennaNear, zonesAt, antennaZones, circle, droneZones, militaryNear, militaryZones, navaidNear, withoutAirportTwins, type AirspacePack, type MilitaryPack } from './airspace';
 import { transportIdOf } from '@/modules/emergency/osm';
 import type { NearbyPlace } from '@/modules/emergency/data';
 
@@ -89,8 +89,8 @@ describe('zonas restringidas: drones', () => {
     const vor = { id: 'EZE', n: 'Ezeiza', t: 'VOR-DME', lat: -34.8, lon: -58.5 };
     const withNav = { ...pack, aerodromes: [], navaids: [vor] };
     expect(antennaZones([withNav]).features.map((f) => `${f.properties.z}:${f.properties.code}`)).toEqual(['antNav:EZE']);
-    expect(antennaNear([withNav], -34.8, -58.509)).toMatchObject({ nav: { id: 'EZE' } });
-    expect(antennaNear([withNav], -34.8, -58.52)).toBeNull();
+    expect(navaidNear([withNav], -34.8, -58.509)).toMatchObject({ nav: { id: 'EZE' } });
+    expect(navaidNear([withNav], -34.8, -58.52)).toBeNull();
     const ar = JSON.parse(readFileSync('public/data/airspace-AR.json', 'utf8')) as AirspacePack;
     expect(ar.navaids!.length).toBeGreaterThan(100);
   });

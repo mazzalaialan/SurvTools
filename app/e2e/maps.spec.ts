@@ -1117,6 +1117,8 @@ test('mapas offline: zonas restringidas para drones (aeródromo controlado) con 
   await page.getByTestId('restricted-kind-antennas').click();
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(card).toContainText('77.405', { timeout: 10_000 });
+  // El VOR de Rosario está dentro del aeropuerto: se ven las dos reglas.
+  await expect(card).toContainText('77.110');
   await expect(page.getByTestId('restricted-legend')).toContainText('45 m');
 });
 

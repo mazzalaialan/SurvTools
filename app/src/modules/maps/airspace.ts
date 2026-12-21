@@ -370,15 +370,21 @@ export function militaryNear(packs: MilitaryPack[], lat: number, lon: number): {
 
 /**
  * Aviso de antenas para un punto (ficha del waypoint): el aeródromo civil a menos de 3 km o el helipuerto a menos de 250 m más cercano
- * o la radioayuda a menos de 1000 m (mismos radios que la subcapa Antenas), con la distancia en metros; null si no hay ninguno.
+ * (mismos radios que la subcapa Antenas), con la distancia en metros; null si no hay ninguno.
  */
-export function antennaNear(packs: AirspacePack[], lat: number, lon: number): { a: Aerodrome; m: number } | { nav: Navaid; m: number } | null {
-  let best: { a: Aerodrome; m: number } | { nav: Navaid; m: number } | null = null;
+export function antennaNear(packs: AirspacePack[], lat: number, lon: number): { a: Aerodrome; m: number } | null {
+  let best: { a: Aerodrome; m: number } | null = null;
   for (const a of packs.flatMap((p) => p.aerodromes)) {
     if (!a.p) continue;
     const m = distanceMeters({ lat, lon }, a);
     if (m <= (a.t === 'hp' ? ANTENNA_RADII.hp : ANTENNA_RADII.ad) && (!best || m < best.m)) best = { a, m };
   }
+  return best;
+}
+
+/** La radioayuda más cercana a menos de 1000 m. Aparte de antennaNear: suelen estar dentro del aeropuerto y rigen las dos reglas. */
+export function navaidNear(packs: AirspacePack[], lat: number, lon: number): { nav: Navaid; m: number } | null {
+  let best: { nav: Navaid; m: number } | null = null;
   for (const nav of packs.flatMap((p) => p.navaids ?? [])) {
     const m = distanceMeters({ lat, lon }, nav);
     if (m <= ANTENNA_RADII.nav && (!best || m < best.m)) best = { nav, m };
