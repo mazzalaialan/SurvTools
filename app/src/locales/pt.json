@@ -1204,7 +1204,7 @@
   "found_other": "{{count}} lugares encontrados",
   "needPlace": "Escolha um lugar: sua localização, um waypoint ou coordenadas.",
   "nearestAny": "O mais próximo (sem limite)",
-  "nothingWithin": "Não há nada a menos de {{km}} km. O mais próximo de cada tipo:",
+  "listCut": "Aparecem os {{shown}} mais próximos de {{total}} no raio. No mapa estão todos.", "nothingWithin": "Não há nada a menos de {{km}} km. O mais próximo de cada tipo:",
   "nothingNear": "Nada foi encontrado nesse raio. Tente um maior.",
   "source": {
    "official": "Oficial",
@@ -4404,7 +4404,7 @@
    },
    "parks": {
     "name": "Parques, rádio e serviços",
-    "text": "Administração de Parques Nacionais e IGN (CC BY 4.0), CONAF, SERNANP, SERNAP, Ministério do Ambiente do Uruguai (SNAP), MADES do Paraguai e Cadastro Nacional de Unidades de Conservação do Brasil (CNUC, MMA, CC BY); repetidoras e listas oficiais de cada país; serviços próximos dos órgãos oficiais e do OpenStreetMap; postos de combustível da Secretaria de Energia da Argentina (datos.energia.gob.ar, CC BY 4.0); estabelecimentos de saúde da SUSALUD (RENIPRESS) e emissoras da Radio Nacional do IRTP, do Peru (datosabiertos.gob.pe, ODC-By); estabelecimentos de saúde do CNES (Ministério da Saúde do Brasil); delegacias e centros de saúde do Ministério do Interior e da ASSE do Uruguai; transmissões das rádios públicas de cada país, com o crédito na tela de Rádio."
+    "text": "Administração de Parques Nacionais e IGN (CC BY 4.0), CONAF, SERNANP, SERNAP, Ministério do Ambiente do Uruguai (SNAP), MADES do Paraguai e Cadastro Nacional de Unidades de Conservação do Brasil (CNUC, MMA, CC BY); repetidoras e listas oficiais de cada país; serviços próximos dos órgãos oficiais e do OpenStreetMap; postos de combustível da Secretaria de Energia da Argentina (datos.energia.gob.ar, CC BY 4.0); entradas do metrô de Buenos Aires da SBASE (Buenos Aires Data, CC BY 2.5 AR); estabelecimentos de saúde da SUSALUD (RENIPRESS) e emissoras da Radio Nacional do IRTP, do Peru (datosabiertos.gob.pe, ODC-By); estabelecimentos de saúde do CNES (Ministério da Saúde do Brasil); delegacias e centros de saúde do Ministério do Interior e da ASSE do Uruguai; transmissões das rádios públicas de cada país, com o crédito na tela de Rádio."
    },
    "garden": {
     "name": "Horta",

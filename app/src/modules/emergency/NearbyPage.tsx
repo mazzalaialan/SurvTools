@@ -70,7 +70,7 @@ const SELECTION_KINDS: Record<Selection, ContactKind[]> = {
 };
 /** Categoría de los archivos de servicios de una selección (null: servicios de emergencia). */
 const serviceOf = (sel: Selection): ServiceCategory | null => (isTransportId(sel) ? 'transport' : sel in CATEGORY_KIND ? (sel as ServiceCategory) : null);
-/** Más que esto no se lee en el celular: con un filtro se ven los de cada tipo. */
+/** Más que esto no se lee en el celular (la lista): el mapa muestra todos los del radio. */
 const MAX_SHOWN = 60;
 
 export function NearbyPage() {
@@ -242,7 +242,8 @@ export function NearbyPage() {
   const shown = results.filter((r) => matches(r.kind) && typeOn(r));
   // Nada en el rango: igual se muestra lo más cercano de cada tipo, aunque esté lejos.
   const fallback = radiusKm !== 0 && shown.length === 0 ? nearestPerKind(everything.filter((r) => matches(r.kind) && typeOn(r)), 1) : [];
-  const visible = (fallback.length ? fallback : shown).slice(0, MAX_SHOWN);
+  const inRange = fallback.length ? fallback : shown;
+  const visible = inRange.slice(0, MAX_SHOWN);
 
   // La tarjeta de farmacias: las de turno, las de las listas de 24 horas y las abiertas las 24 horas según OpenStreetMap (sin radio
   // elegido, hasta 15 km), todas juntas por distancia. Con «Solo 24 horas», sin las de turno.
@@ -392,9 +393,15 @@ export function NearbyPage() {
         {onMap ? (
           <Suspense fallback={null}>
             {/* Se vuelve a armar si cambian los resultados, para encuadrarlos a todos. */}
-            <NearbyMap key={`${searchKey},${selection},${visible.length},${dutyOnMap.length}`} places={[...visible, ...dutyOnMap]} here={place} />
+            <NearbyMap key={`${searchKey},${selection},${inRange.length},${dutyOnMap.length}`} places={[...inRange, ...dutyOnMap]} here={place} />
           </Suspense>
         ) : (
+        <>
+        {inRange.length > visible.length && (
+          <p className="hint" data-testid="nearby-cut" style={{ margin: 0 }}>
+            {t('emergency.listCut', { shown: visible.length, total: inRange.length })}
+          </p>
+        )}
         <ul className="list contact-list" data-testid="nearby-list">
           {visible.map((p) => (
             <li key={p.key} className="contact-row">
@@ -433,6 +440,7 @@ export function NearbyPage() {
             </li>
           ))}
         </ul>
+        </>
         )}
         </>
       )}

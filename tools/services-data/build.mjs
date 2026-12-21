@@ -318,10 +318,36 @@ function withOsm(official, osm) {
   return out;
 }
 
+/** Bocas de subte de la Ciudad de Buenos Aires (SBASE, Buenos Aires Data, CC BY 2.5 AR; el archivo es de 2019). */
+const BA_SUBWAY = 'https://cdn.buenosaires.gob.ar/datosabiertos/datasets/sbase/bocas-subte/bocas-de-subte.csv';
+/** CSV con comillas (las observaciones traen comas). */
+const csvRows = (text) =>
+  text.trim().split(/\r?\n/).map((line) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)].map((m) => m[1].replace(/^"|"$/g, '').replace(/""/g, '"')).slice(0, -1));
+const titleCase = (s) => s.toLowerCase().replace(/(^|[\s.-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+
+/**
+ * Las bocas de subte de CABA que OpenStreetMap no tiene (sin una boca de OSM a menos de 60 m): del listado oficial, con la línea y la
+ * estación. OSM trae casi todas (352 de 379 en 2026-12); las demás de OSM quedan con `osm: true`.
+ */
+async function withBaSubway(osm) {
+  const res = await fetch(BA_SUBWAY);
+  if (!res.ok) throw new Error(`bocas de subte de BA: HTTP ${res.status}`);
+  const [head, ...rows] = csvRows(await res.text());
+  const col = (n) => head.indexOf(n);
+  const bocas = osm.filter((p) => p.type === 'Boca de subte');
+  const missing = rows
+    .map((r) => ({ name: `Línea ${r[col('linea')]} · ${titleCase(r[col('estacion')])}`, lat: r5(+r[col('lat')]), lon: r5(+r[col('long')]), type: 'Boca de subte' }))
+    .filter((b) => Number.isFinite(b.lat) && !bocas.some((o) => meters(o, b) < 60));
+  if (rows.length < 300) throw new Error(`bocas de subte de BA: muy pocas (${rows.length})`);
+  console.log(`bocas de subte de BA: ${rows.length} oficiales, ${missing.length} que faltaban en OSM`);
+  return [...osm.map((p) => ({ ...p, osm: true })), ...missing];
+}
+
 async function build(cc, category) {
   const osm = await osmPlaces(cc, category);
   const official = cc === 'AR' && category === 'fuel' ? await arOfficial() : null;
-  const places = official ? withOsm(official, osm) : osm;
+  const baSubway = cc === 'AR' && category === 'transport';
+  const places = official ? withOsm(official, osm) : baSubway ? await withBaSubway(osm) : osm;
   // Una respuesta cortada de Overpass trae de menos: con las estaciones (que siempre hay muchas) se nota.
   if (category === 'fuel' && places.length < MIN_FUEL[cc]) throw new Error(`${cc}: muy pocas estaciones (${places.length}); probá de nuevo más tarde`);
   const brMeta = cc.startsWith('BR-') ? localMeta(cc) : null;
@@ -331,10 +357,12 @@ async function build(cc, category) {
     category,
     generatedAt: new Date().toISOString().slice(0, 10),
     // Sin listado oficial, todos vienen de OpenStreetMap.
-    ...(official ? {} : { osm: true }),
+    ...(official || baSubway ? {} : { osm: true }),
     source: official
       ? 'Secretaría de Energía, precios vigentes en surtidor (datos.energia.gob.ar, CC BY 4.0); las que faltan: © colaboradores de OpenStreetMap (ODbL)'
-      : brMeta
+      : baSubway
+        ? '© colaboradores de OpenStreetMap (ODbL); bocas de subte de CABA que faltan en OSM: SBASE, Buenos Aires Data (data.buenosaires.gob.ar, CC BY 2.5 AR, 2019)'
+        : brMeta
         ? `© colaboradores de OpenStreetMap (ODbL), extracto de Geofabrik del ${brMeta.extractDate}. Cubre solo el sector ${brMeta.coverage}, no todo Brasil`
         : '© colaboradores de OpenStreetMap (ODbL)',
     ...(brMeta && { coverage: brMeta.coverage, extractDate: brMeta.extractDate }),
