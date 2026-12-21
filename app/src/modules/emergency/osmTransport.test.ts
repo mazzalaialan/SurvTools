@@ -18,6 +18,14 @@ describe('transporte: trenes y subte', () => {
     }
   });
 
+  it('aeródromos sin código y helipuertos (los archivos de los otros países): opción Aeropuertos y Helipuertos', () => {
+    expect(transportType({ aeroway: 'aerodrome', name: 'Aeródromo Pucón' })).toBe('Aeródromo');
+    expect(transportIdOf('Aeródromo')).toBe('airport');
+    expect(transportType({ aeroway: 'heliport' })).toBe('Helipuerto');
+    expect(transportType({ aeroway: 'helipad', name: 'Hospital' })).toBe('Helipuerto');
+    expect(transportIdOf('Helipuerto')).toBe('heliport');
+  });
+
   it('sin las abandonadas ni las estaciones sin nombre', () => {
     expect(isRailStop({ railway: 'station', name: 'Vieja', disused: 'yes' })).toBe(false);
     expect(isRailStop({ railway: 'station' })).toBe(false);

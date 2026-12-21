@@ -189,15 +189,16 @@ export function serviceDetail(kind: ContactKind, tags: Record<string, string>): 
   return tags.brand ?? tags.operator ?? '';
 }
 
-/** «Aeropuerto EZE» (código IATA, o el OACI), «Terminal de ferry», «Estación de tren», «Boca de subte», «Estación de subte» o «Terminal de ómnibus». Igual que tools/services-data/build.mjs. */
+/** «Aeropuerto EZE» (código IATA, o el OACI), «Aeródromo» (sin código), «Helipuerto», «Terminal de ferry», «Estación de tren», «Boca de subte», «Estación de subte» o «Terminal de ómnibus». Igual que tools/services-data/build.mjs. */
 export function transportType(tags: Record<string, string>): string {
   if (tags.amenity === 'ferry_terminal') return 'Terminal de ferry';
   if (tags.railway === 'subway_entrance') return 'Boca de subte';
   // El subte (y el metro de Santiago o Lima) va como «station=subway»; el premetro y los tranvías, como tren ligero, cuentan como tren.
   if (tags.railway === 'station' || tags.railway === 'halt') return tags.station === 'subway' ? 'Estación de subte' : 'Estación de tren';
+  if (tags.aeroway === 'heliport' || tags.aeroway === 'helipad') return 'Helipuerto';
   if (tags.aeroway !== 'aerodrome') return 'Terminal de ómnibus';
   const code = tags.iata ?? tags.icao;
-  return code ? `Aeropuerto ${code}` : 'Aeropuerto';
+  return code ? `Aeropuerto ${code}` : 'Aeródromo';
 }
 
 /** Las opciones de Transporte en Buscar cercanos (todas del archivo `transport`, se separan por el tipo que muestra cada lugar). */

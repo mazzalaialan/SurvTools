@@ -216,15 +216,22 @@ export const CATEGORIES = {
     type: (t) => (t.leisure === 'shooting_ground' || t.sport === 'shooting' ? 'Polígono de tiro' : t.shop === 'weapons' ? 'Armería' : t.shop === 'fishing' ? 'Pesca' : 'Caza y pesca'),
   },
   transport: {
+    // Aeródromos sin código y helipuertos: en la Argentina salen del Madhel de la ANAC (airspace-AR.json, con más datos); en los demás
+    // países, de OSM (los aeródromos, con nombre).
     selectors: [
-      'nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["amenity"="bus_station"]["name"]', 'nwr["amenity"="ferry_terminal"]["name"]',
+      'nwr["aeroway"="aerodrome"]["iata"]', 'nwr["aeroway"="aerodrome"]["icao"]', 'nwr["aeroway"="aerodrome"]["name"]', 'nwr["aeroway"="heliport"]',
+      // En OSM casi todos los helipuertos son `helipad` (la plataforma); sin nombre suelen estar dentro de un aeropuerto o en una plataforma.
+      'nwr["aeroway"="helipad"]["name"]',
+      'nwr["amenity"="bus_station"]["name"]', 'nwr["amenity"="ferry_terminal"]["name"]',
       'nwr["railway"="station"]["name"]', 'nwr["railway"="halt"]["name"]', 'node["railway"="subway_entrance"]',
     ],
     // Las bocas de subte van aunque no tengan nombre (la app muestra «Boca de subte»); las estaciones abandonadas, no.
-    keep: (t) =>
+    keep: (t, cc) =>
       t.railway === 'subway_entrance' || t.railway === 'station' || t.railway === 'halt'
         ? !t.disused && !t.abandoned && t['railway:historic'] === undefined
-        : !!t.name && t['aerodrome:type'] !== 'military' && t.military !== 'airfield',
+        : t.aeroway === 'heliport' || t.aeroway === 'helipad' || (t.aeroway === 'aerodrome' && !t.iata && !t.icao)
+          ? cc !== 'AR' && !t.disused && !t.abandoned && t['aerodrome:type'] !== 'military' && t.military !== 'airfield' && (t.aeroway === 'heliport' || !!t.name)
+          : !!t.name && t['aerodrome:type'] !== 'military' && t.military !== 'airfield',
     type: (t) =>
       t.amenity === 'ferry_terminal'
         ? 'Terminal de ferry'
@@ -232,7 +239,9 @@ export const CATEGORIES = {
           ? 'Boca de subte'
           : t.railway === 'station' || t.railway === 'halt'
             ? t.station === 'subway' ? 'Estación de subte' : 'Estación de tren'
-            : t.aeroway !== 'aerodrome' ? 'Terminal de ómnibus' : t.iata || t.icao ? `Aeropuerto ${t.iata ?? t.icao}` : 'Aeropuerto',
+            : t.aeroway === 'heliport' || t.aeroway === 'helipad'
+              ? 'Helipuerto'
+              : t.aeroway !== 'aerodrome' ? 'Terminal de ómnibus' : t.iata || t.icao ? `Aeropuerto ${t.iata ?? t.icao}` : 'Aeródromo',
   },
   atm: {
     selectors: ['nwr["amenity"="atm"]', 'nwr["amenity"="bank"]["atm"="yes"]'],
