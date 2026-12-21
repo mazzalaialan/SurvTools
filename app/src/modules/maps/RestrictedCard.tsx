@@ -103,18 +103,16 @@ export function AntennaNotice({ lat, lon }: { lat: number; lon: number }) {
   }, []);
   const near = antennaNear(packs, lat, lon);
   if (!near) return null;
-  const hp = near.a.t === 'hp';
+  const dist = formatDistance(near.m, units, i18n.language);
   return (
     <section className="card stack" style={{ gap: 4 }} data-testid="antenna-notice">
       <strong>
         <RadioTower size={16} aria-hidden /> {t('restricted.antennaNotice.title')}
       </strong>
       <p style={{ margin: 0 }}>
-        {t(hp ? 'restricted.antennaNotice.hp' : 'restricted.antennaNotice.ad', {
-          dist: formatDistance(near.m, units, i18n.language),
-          name: near.a.n,
-          code: near.a.icao ?? near.a.id,
-        })}
+        {'nav' in near
+          ? t('restricted.antennaNotice.nav', { dist, name: near.nav.n, type: near.nav.t, code: near.nav.id })
+          : t(near.a.t === 'hp' ? 'restricted.antennaNotice.hp' : 'restricted.antennaNotice.ad', { dist, name: near.a.n, code: near.a.icao ?? near.a.id })}
       </p>
       <p className="hint" style={{ margin: 0 }}>
         {t('restricted.notOfficial')} {airspaceCredit(packs)}

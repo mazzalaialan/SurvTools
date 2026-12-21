@@ -61,6 +61,9 @@ const pack = {
   areas: outlines.areas ?? [],
   ...(zones.some((z) => z.osm) || outlines.areas?.length ? { osmSource: outlines.source } : {}),
 };
+// Las radioayudas (navaids.mjs) se suman aparte: se conservan las que ya tenía el archivo.
+const previous = JSON.parse(await readFile(OUT, 'utf8').catch(() => '{}'));
+if (previous.navaids) Object.assign(pack, { navaids: previous.navaids, navaidSource: previous.navaidSource });
 await writeFile(OUT, JSON.stringify(pack) + '\n');
 console.log(`airspace-AR.json: ${aerodromes.length} (controlados ${count((a) => a.c)}, helipuertos ${count((a) => a.t === 'hp')}); ENR 5.1 ${amdt.amdt}: ${zones.length} zonas (${zones.filter((z) => z.lowerFt !== null && z.lowerFt <= 400).length} desde el suelo)`);
 

@@ -37,6 +37,15 @@ export interface Aerodrome {
   a?: 1;
 }
 
+/** Radioayuda (VOR, VOR-DME, NDB) para la subcapa Antenas (tools/airspace-data/navaids.mjs). */
+export interface Navaid {
+  id: string;
+  n: string;
+  t: string;
+  lat: number;
+  lon: number;
+}
+
 /** Zona P/R/D de la ENR 5.1 (tools/airspace-data/enr51.mjs). */
 export interface AipZone {
   /** «SAP 3», «SAR 10», «SAD 60». */
@@ -67,6 +76,8 @@ export interface AirspacePack {
   source: { name: string; url: string; license: string; date: string };
   heliSource?: { name: string; url: string; license: string; date: string };
   aerodromes: Aerodrome[];
+  navaids?: Navaid[];
+  navaidSource?: { name: string; url: string; license: string; date: string };
   enr51?: { name: string; url: string; license: string; date: string };
   /** Áreas protegidas provinciales con regla propia de drones (tools/airspace-data/outlines.mjs, de OSM). */
   areas?: { n: string; rule: keyof typeof PROVINCIAL_DRONE_RULES; area: [number, number][][][] }[];
@@ -146,7 +157,7 @@ const NM = 1852;
 /** adU: aeródromos no controlados, 3 km aproximados de las superficies de aproximación y despegue (RAAC 100.17 a). */
 export const DRONE_RADII = { ad: 5000, adU: 3000, hp1: NM, hp2: 2 * NM } as const;
 /** Radios de la subcapa Antenas (RAAC 77), en metros. */
-export const ANTENNA_RADII = { ad: 3000, hp: 250 } as const;
+export const ANTENNA_RADII = { ad: 3000, hp: 250, nav: 1000 } as const;
 export type RestrictedKind = 'drones' | 'antennas' | 'military';
 
 /**
@@ -195,7 +206,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'adU' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison' | 'sec' | 'fx';
+  z: 'ad' | 'adU' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'antNav' | 'milNm' | 'mil' | 'prison' | 'sec' | 'fx';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -307,6 +318,10 @@ export function antennaZones(packs: AirspacePack[]): FeatureCollection<Polygon |
       properties: { z: hp ? 'antHp' : 'antAd', level: 'yellow', name: a.n, code: a.icao ?? a.id },
     });
   }
+  // Radioayudas: 1000 m alrededor (RAAC 77.110 a.1).
+  for (const v of packs.flatMap((p) => p.navaids ?? [])) {
+    features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(v.lat, v.lon, ANTENNA_RADII.nav, 32)] }, properties: { z: 'antNav', level: 'yellow', name: `${v.n} (${v.t})`, code: v.id } });
+  }
   return { type: 'FeatureCollection', features };
 }
 
@@ -355,14 +370,18 @@ export function militaryNear(packs: MilitaryPack[], lat: number, lon: number): {
 
 /**
  * Aviso de antenas para un punto (ficha del waypoint): el aeródromo civil a menos de 3 km o el helipuerto a menos de 250 m más cercano
- * (mismos radios que la subcapa Antenas), con la distancia en metros; null si no hay ninguno.
+ * o la radioayuda a menos de 1000 m (mismos radios que la subcapa Antenas), con la distancia en metros; null si no hay ninguno.
  */
-export function antennaNear(packs: AirspacePack[], lat: number, lon: number): { a: Aerodrome; m: number } | null {
-  let best: { a: Aerodrome; m: number } | null = null;
+export function antennaNear(packs: AirspacePack[], lat: number, lon: number): { a: Aerodrome; m: number } | { nav: Navaid; m: number } | null {
+  let best: { a: Aerodrome; m: number } | { nav: Navaid; m: number } | null = null;
   for (const a of packs.flatMap((p) => p.aerodromes)) {
     if (!a.p) continue;
     const m = distanceMeters({ lat, lon }, a);
     if (m <= (a.t === 'hp' ? ANTENNA_RADII.hp : ANTENNA_RADII.ad) && (!best || m < best.m)) best = { a, m };
+  }
+  for (const nav of packs.flatMap((p) => p.navaids ?? [])) {
+    const m = distanceMeters({ lat, lon }, nav);
+    if (m <= ANTENNA_RADII.nav && (!best || m < best.m)) best = { nav, m };
   }
   return best;
 }
@@ -419,7 +438,7 @@ export function loadAirspace(): Promise<AirspacePack[]> {
 /** Crédito de la ANAC (y de Transporte, que dice cuáles son helipuertos). */
 export function airspaceCredit(packs: AirspacePack[]): string {
   return packs
-    .flatMap((p) => [p.source, p.heliSource, p.enr51, p.osmSource].filter((s): s is NonNullable<typeof s> => !!s))
+    .flatMap((p) => [p.source, p.heliSource, p.enr51, p.osmSource, p.navaidSource].filter((s): s is NonNullable<typeof s> => !!s))
     .map((s) => `${s.name} (${s.license}, ${s.date}), ${s.url}`)
     .join('; ');
 }

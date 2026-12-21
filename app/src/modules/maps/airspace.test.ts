@@ -76,13 +76,23 @@ describe('zonas restringidas: drones', () => {
   });
 
   it('aviso de antenas en un punto: el público más cercano dentro de 3 km (aeródromo) o 250 m (helipuerto); lejos o privado, nada', () => {
-    expect(antennaNear([publicPack], -32.91, -60.79)?.a.icao).toBe('SAAR');
-    expect(antennaNear([publicPack], -34.5, -58.502)?.a.id).toBe('HPU');
+    expect(antennaNear([publicPack], -32.91, -60.79)).toMatchObject({ a: { icao: 'SAAR' } });
+    expect(antennaNear([publicPack], -34.5, -58.502)).toMatchObject({ a: { id: 'HPU' } });
     expect(antennaNear([publicPack], -34.5, -58.52)).toBeNull();
     // Privados: sin aviso (Coronel Bogado, el helipuerto de Nordelta).
     expect(antennaNear([publicPack], -33.27, -60.57)).toBeNull();
     expect(antennaNear([publicPack], -34.4, -58.642)).toBeNull();
     expect(antennaNear([pack], -36, -62)).toBeNull();
+  });
+
+  it('radioayudas: círculo de 1000 m en Antenas y aviso a menos de 1000 m (RAAC 77.110)', () => {
+    const vor = { id: 'EZE', n: 'Ezeiza', t: 'VOR-DME', lat: -34.8, lon: -58.5 };
+    const withNav = { ...pack, aerodromes: [], navaids: [vor] };
+    expect(antennaZones([withNav]).features.map((f) => `${f.properties.z}:${f.properties.code}`)).toEqual(['antNav:EZE']);
+    expect(antennaNear([withNav], -34.8, -58.509)).toMatchObject({ nav: { id: 'EZE' } });
+    expect(antennaNear([withNav], -34.8, -58.52)).toBeNull();
+    const ar = JSON.parse(readFileSync('public/data/airspace-AR.json', 'utf8')) as AirspacePack;
+    expect(ar.navaids!.length).toBeGreaterThan(100);
   });
 
   it('zonas en un punto: rojas primero, sin la franja de 1 NM si ya está adentro de la instalación; lejos, ninguna', () => {
