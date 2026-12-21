@@ -1101,6 +1101,7 @@ test('mapas offline: zonas restringidas para drones (aeródromo controlado) con 
   await expect(rules).toContainText('122 m');
   await expect(rules).toContainText('Registro Nacional de Aeronaves');
   await expect(rules.getByRole('link', { name: /Res\. ANAC 312\/2026/ })).toBeVisible();
+  await page.getByTestId('restricted-legend').screenshot({ path: `e2e-results/screens/${testInfo.project.name}-maps-drone-rules.png` });
   const canvas = page.getByTestId('offline-map').locator('canvas');
   const box = (await canvas.boundingBox())!;
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
