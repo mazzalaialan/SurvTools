@@ -1,7 +1,7 @@
 /**
  * Lectura de la lista de aeródromos y helipuertos del Madhel de la ANAC (https://datos.anac.gob.ar/madhel/api/v2/airports/, sin clave).
  * La lista trae el punto y un nombre con todo junto: «ROSARIO / ISLAS MALVINAS - (ROS / SAAR) - DRCE - PÚBLICO CONTROLADO INTERNACIONAL».
- * No dice si es helipuerto: se toma del CSV «lista-aeropuertos» de datos.transporte.gob.ar (CC BY 4.0, campo `tipo`) o del nombre.
+ * No dice si es helipuerto: se toma del CSV «lista-aeropuertos» de datos.transporte.gob.ar (CC BY 4.0, campo `tipo`) o del nombre (los «elevados» son helipuertos).
  */
 
 const TITLE_LOWER = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'en', 'a']);
@@ -30,7 +30,7 @@ export function parseAirport(row, heliIds = new Set()) {
   const codes = full.match(/\(\s*([A-Z0-9]{3,4})(?:\s*\/\s*([A-Z]{4}))?\s*\)/);
   const name = titleCase(full.split(/\s*-?\s*\(/)[0].trim());
   const after = full.slice(codes ? full.indexOf(codes[0]) + codes[0].length : 0);
-  const out = { id, n: name, lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, t: heliIds.has(id) || /HELI|\bHLP\b/.test(full) ? 'hp' : 'ad' };
+  const out = { id, n: name, lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, t: heliIds.has(id) || /HELI|\bHLP\b|\bELEVADO\b/.test(full) ? 'hp' : 'ad' };
   if (codes?.[2]) out.icao = codes[2];
   if (/CONTROLADO/.test(after) && !/NO CONTROLADO/.test(after)) out.c = 1;
   if (/P[ÚU]BLICO/.test(after)) out.p = 1;

@@ -1095,6 +1095,7 @@ test('mapas offline: zonas restringidas para drones (aeródromo controlado) con 
   await expect(page.getByTestId('offline-map')).toHaveAttribute('data-restricted', /^\d{3,}$/, { timeout: 30_000 });
   await expect(page.getByTestId('restricted-legend')).toContainText('Madhel');
   await expect(page.getByTestId('restricted-legend')).toContainText('GEN 0.1');
+  await expect(page.getByTestId('restricted-notam')).toHaveAttribute('href', 'https://ais.anac.gob.ar/notam');
   // Reglas generales (RAAC 100), plegadas en la leyenda.
   const rules = page.getByTestId('drone-rules');
   await rules.locator('summary').click();

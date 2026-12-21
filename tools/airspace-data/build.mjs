@@ -28,6 +28,8 @@ const MADHEL = 'https://datos.anac.gob.ar/madhel/api/v2/airports/?format=json';
 const CSV = 'https://datos.transporte.gob.ar/dataset/62b3fe5f-ffe6-4d8f-9d59-bfabe75d1ee8/resource/eb54e49e-9a5a-4614-91f4-526c650d0105/download/aeropuertos_detalle.csv';
 /** ENR 5.1 vigente (AMDT AIRAC 1/2026, 11 de junio de 2026). Al cambiar la enmienda, poner acá el enlace nuevo del índice de la AIP. */
 const ENR51 = 'https://ais.anac.gob.ar/descarga/aip-69e0f3e44be60';
+/** Helipuertos que no dicen serlo ni en el Madhel ni en el CSV: Lanari, `heliport` en OurAirports (dominio público, 2026-12-21). */
+const EXTRA_HELI = ['HAL'];
 const OUT = fileURLToPath(new URL('../../app/public/data/airspace-AR.json', import.meta.url));
 
 const [listFile, csvFile, enrFile] = process.argv.slice(2);
@@ -43,6 +45,7 @@ const enrText = enrFile ? await readFile(enrFile, 'utf8') : await enrFromPdf();
 const outlines = JSON.parse(await readFile(fileURLToPath(new URL('./outlines-AR.json', import.meta.url)), 'utf8'));
 const zones = packZones(enrText, outlines.zones);
 const amdt = amendment(enrText);
+for (const id of EXTRA_HELI) heliIds.add(id);
 if (zones.length < 60 || !amdt) throw new Error(`ENR 5.1: ${zones.length} zonas, enmienda ${amdt?.amdt}: ¿cambió el formato?`);
 const rows = list.results ?? list;
 const aerodromes = rows.map((r) => parseAirport(r, heliIds)).filter(Boolean).sort((a, b) => a.id.localeCompare(b.id));

@@ -23,6 +23,7 @@ test('madhel: no controlado, agroaéreo, militar y guiones largos', () => {
 test('madhel: helipuertos por el CSV o el nombre; cerrados e inhabilitados afuera', () => {
   assert.equal(parseAirport(row('TIGRE / NORDELTA - (HNB) - DRCE - PRIVADO NO CONTROLADO', 'HNB'), new Set(['HNB'])).t, 'hp');
   assert.equal(parseAirport(row('ALPA CORRAL / HELIPUERTO JUAN Y LUCI - (HAC) - DRNO - PRIVADO NO CONTROLADO', 'HAC')).t, 'hp');
+  assert.equal(parseAirport(row('NEUQUÉN / SAN AGUSTÍN - (HSA) - DRCE – PRIVADO NO CONTROLADO - ELEVADO DE USO SANITARIO', 'HSA')).t, 'hp');
   assert.equal(parseAirport(row('BAHÍA BLANCA / HELIPUERTO PBB - (HBP) - DRCE - PRIVADO NO CONTROLADO [** HLP CERRADO (CLSD) **]', 'HBP')), null);
   assert.equal(parseAirport(row('INHABILITADO', 'XXX')), null);
   assert.deepEqual([...heliIdsFromCsv('﻿local;oaci;tipo\n"HNB";"";"Helipuerto"\n"ROS";"SAAR";"Aeródromo"\n')], ['HNB']);

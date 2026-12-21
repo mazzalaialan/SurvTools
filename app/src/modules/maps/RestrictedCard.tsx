@@ -7,6 +7,8 @@ import { formatDistance } from '@/core/units/units';
 import { airspaceCredit, antennaNear, antennaZones, droneZones, loadAirspace, loadMilitary, militaryNear, militaryZones, navaidNear, zonesAt, type AirspacePack, type DroneZoneProps, type MilitaryPack, type RestrictedKind } from './airspace';
 
 const KINDS: RestrictedKind[] = ['drones', 'antennas', 'military'];
+/** Consulta oficial de NOTAM: cambian a diario, así que se enlazan en vez de guardarse. */
+const NOTAM_URL = 'https://ais.anac.gob.ar/notam';
 const MILITARY_Z = ['milNm', 'mil', 'prison', 'sec'];
 /** Crédito de OpenStreetMap de la subcapa Militares, con la fecha del extracto. */
 const militaryCredit = (packs: MilitaryPack[]) =>
@@ -87,6 +89,14 @@ export function RestrictedLegend({ kind, onKind, packs, military = [], loaded }:
         )}
       </ul>
       {kind === 'drones' && <DroneRules />}
+      {kind === 'drones' && packs.some((p) => p.country === 'AR') && (
+        <p className="hint" style={{ margin: 0 }}>
+          {t('restricted.notam')}{' '}
+          <a href={NOTAM_URL} target="_blank" rel="noreferrer" data-testid="restricted-notam">
+            {t('restricted.notamLink')}
+          </a>
+        </p>
+      )}
       {kind !== 'antennas' && <p className="hint" style={{ margin: 0 }}>{t('restricted.foreignHint')}</p>}
       <p className="hint" style={{ margin: 0 }}>
         {kind === 'military'
