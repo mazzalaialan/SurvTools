@@ -177,6 +177,9 @@ describe('zonas restringidas: drones', () => {
     expect(zonesAt(br, (y1 + y2) / 2 + ex * along, (x1 + x2) / 2 - ey * along).filter((z) => z.code === 'SBGR').map((z) => z.fk)).toEqual(['BR.adLim']);
     const mil = JSON.parse(readFileSync('public/data/military-BO.json', 'utf8')) as MilitaryPack;
     expect(mil.bufferM).toBe(2000);
+    // Bases y unidades de policía (no los módulos ni las estaciones).
+    expect(mil.installations.filter((i) => i.t === 'policeBase').length).toBeGreaterThan(20);
+    expect(mil.installations.some((i) => i.t === 'policeBase' && /^(m[oó]dulo|estaci[oó]n)/i.test(i.n ?? ''))).toBe(false);
     expect(militaryZones([mil]).features.every((f) => f.properties.fk === 'BO.milNm' || f.properties.fk === 'BO.mil')).toBe(true);
   });
 

@@ -36,14 +36,20 @@ execFileSync('osmium', ['tags-filter', '-O', '-o', filtered, PBF, 'nwr/landuse=m
 execFileSync('osmium', ['export', '-O', '-f', 'geojsonseq', '-o', seq, filtered], { stdio: 'inherit' });
 
 const r5 = (n) => Math.round(n * 1e5) / 1e5;
+/**
+ * Bolivia (DGAC BR-0004/26, 100.040 a.10: «bases militares o de policía»): de la policía, solo lo que por nombre es base o unidad. Los
+ * módulos, estaciones integrales (EPI), retenes y puestos son cientos y con 2 km taparían ciudades enteras.
+ */
+const BO_POLICE_BASE = /\b(base|comando|batall[oó]n|regimiento|escuadr[oó]n|umopar|felcn|utop|academia|anapol|escuela|cuartel|unidad t[aá]ctica)\b/i;
+const boPoliceBase = (p) => CC === 'BO' && p.amenity === 'police' && BO_POLICE_BASE.test(p.name ?? '') && !/^estaci[oó]n policial/i.test(p.name ?? '');
 const installations = [];
 const forBuffer = [];
 for (const line of readFileSync(seq, 'utf8').split('\n')) {
   const text = line.replace(/^\x1e/, '').trim();
   if (!text) continue;
   const f = JSON.parse(text);
-  const k = militaryKind(f.properties);
-  if (!k || (CC !== 'AR' && k.k === 'sec') || !['Point', 'Polygon', 'MultiPolygon'].includes(f.geometry.type)) continue;
+  const k = militaryKind(f.properties) ?? (boPoliceBase(f.properties) ? { k: 'sec', t: 'policeBase' } : null);
+  if (!k || (CC !== 'AR' && k.k === 'sec' && k.t !== 'policeBase') || !['Point', 'Polygon', 'MultiPolygon'].includes(f.geometry.type)) continue;
   const p = f.properties;
   const item = { n: p.name ?? p.official_name ?? null, k: k.k, t: k.t, ...(p.operator ? { o: p.operator } : {}) };
   if (f.geometry.type === 'Point') item.pt = f.geometry.coordinates.map(r5);
