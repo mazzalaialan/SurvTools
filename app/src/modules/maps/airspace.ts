@@ -72,9 +72,28 @@ export interface AirspacePack {
   /** Crédito de OpenStreetMap si alguna zona usa un contorno de OSM. */
   osmSource?: { name: string; url: string; license: string; date: string };
   zones?: AipZone[];
+  /** Otros países: los círculos ya calculados con la regla de su norma (tools/airspace-data/foreign.mjs). */
+  circles?: ForeignCircle[];
 }
 
-export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json' };
+/**
+ * Círculo de la norma de otro país: k es la regla (texto `restricted.foreign.<PAÍS>.<k>`), l el color (r rojo, y amarillo), c el
+ * código, i la institución a cargo, h la altura de la zona en metros; r0, el radio de adentro si es un anillo.
+ */
+export interface ForeignCircle {
+  k: string;
+  l: 'r' | 'y';
+  n: string;
+  c?: string;
+  i?: string;
+  h?: number;
+  lat: number;
+  lon: number;
+  r: number;
+  r0?: number;
+}
+
+export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', PY: 'airspace-PY.json' };
 
 const NM = 1852;
 /** Radios de la subcapa, en metros. */
@@ -109,7 +128,7 @@ export interface MilitaryPack {
   /** La franja de 1 NM, ya unida: polígonos [borde, …huecos]. */
   buffer: [number, number][][][];
 }
-export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json' };
+export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json', BO: 'military-BO.json' };
 
 /** Norma de Parques Nacionales (Argentina) sobre drones. */
 /**
@@ -130,7 +149,7 @@ export const APN_DRONE_RULE = {
 
 /** z: ad = 5 km de un aeródromo controlado; hp1 / hp2 = 1 y 2 NM de un helipuerto; park = área protegida. level: red o yellow. */
 export interface DroneZoneProps {
-  z: 'ad' | 'adU' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison' | 'sec';
+  z: 'ad' | 'adU' | 'hp1' | 'hp2' | 'park' | 'provBan' | 'provAuth' | 'aip' | 'antAd' | 'antHp' | 'milNm' | 'mil' | 'prison' | 'sec' | 'fx';
   level: 'red' | 'yellow';
   name: string;
   /** Código OACI o local, para la ficha. */
@@ -146,6 +165,8 @@ export interface DroneZoneProps {
   osm?: boolean;
   /** Instalación de OSM: su tipo (para la ficha). */
   milType?: string;
+  /** Regla de otro país (`restricted.foreign.<fk>`, p. ej. «BO.ad»): reemplaza al texto argentino de z. */
+  fk?: string;
   /** Dónde se tocó el mapa (lo agrega MapsPage): para buscar la instalación más cercana en la franja de 1 NM. */
   at?: { lat: number; lon: number };
 }
@@ -192,6 +213,16 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
       features.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [circle(a.lat, a.lon, DRONE_RADII[z])] }, properties: { z, level: 'yellow', name: a.n, code } });
     }
   }
+  for (const p of packs) {
+    for (const c of p.circles ?? []) {
+      const outer = circle(c.lat, c.lon, c.r);
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Polygon', coordinates: c.r0 ? [outer, [...circle(c.lat, c.lon, c.r0)].reverse()] : [outer] },
+        properties: { z: 'fx', fk: `${p.country}.${c.k}`, level: c.l === 'r' ? 'red' : 'yellow', name: c.n, ...(c.c && { code: c.c }), ...(c.i && { remarks: c.i }), ...(c.h && { limits: `${c.h} m` }) },
+      });
+    }
+  }
   // Las de la AIP al final: se dibujan encima de los círculos y los parques.
   for (const z of packs.flatMap((p) => p.zones ?? [])) {
     if (z.lowerFt !== null && z.lowerFt > DRONE_CEILING_FT) continue;
@@ -225,13 +256,17 @@ export function antennaZones(packs: AirspacePack[]): FeatureCollection<Polygon |
 /** Subcapa Militares: la franja de 1 NM y encima cada instalación (los puntos, como un círculo de 120 m), todo en rojo. */
 export function militaryZones(packs: MilitaryPack[]): FeatureCollection<Polygon | MultiPolygon, DroneZoneProps> {
   const features: DroneFeature[] = [];
+  // Otros países: la regla (y la distancia) de su norma, con su texto.
+  const fk = (p: MilitaryPack, z: string) => (p.country === 'AR' ? {} : { fk: `${p.country}.${z === 'milNm' ? 'milNm' : 'mil'}` });
   for (const p of packs) {
-    if (p.buffer.length) features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: p.buffer }, properties: { z: 'milNm', level: 'red', name: '' } });
+    if (p.buffer.length) features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: p.buffer }, properties: { z: 'milNm', level: 'red', name: '', ...fk(p, 'milNm') } });
   }
-  for (const i of packs.flatMap((p) => p.installations)) {
-    const coordinates = i.pt ? [[circle(i.pt[1], i.pt[0], 120, 24)]] : (i.polys ?? []).map((r) => [r]);
-    if (!coordinates.length) continue;
-    features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates }, properties: { z: i.k, level: 'red', name: i.n ?? '', milType: i.t, ...(i.o ? { code: i.o } : {}) } });
+  for (const p of packs) {
+    for (const i of p.installations) {
+      const coordinates = i.pt ? [[circle(i.pt[1], i.pt[0], 120, 24)]] : (i.polys ?? []).map((r) => [r]);
+      if (!coordinates.length) continue;
+      features.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates }, properties: { z: i.k, level: 'red', name: i.n ?? '', milType: i.t, ...(i.o ? { code: i.o } : {}), ...fk(p, i.k) } });
+    }
   }
   return { type: 'FeatureCollection', features };
 }

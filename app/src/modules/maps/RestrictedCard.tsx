@@ -27,7 +27,7 @@ export function RestrictedCard({ zone, packs, military = [], onClose, testId = '
         </button>
       </div>
       <p style={{ margin: 0 }}>
-        <strong>{t(`restricted.level.${zone.level}`)}</strong> {zone.aip ? t('restricted.zone.aip', { type: t(`restricted.aipType.${zone.aip}`) }) : t(`restricted.zone.${zone.z}`)}
+        <strong>{t(`restricted.level.${zone.level}`)}</strong> {zoneText(t, zone)}
       </p>
       {zone.z === 'milNm' && zone.at && <p style={{ margin: 0 }}><MilNear military={military} {...zone.at} /></p>}
       {zone.milType && <p style={{ margin: 0 }}>{t(`restricted.milType.${zone.milType}`, { defaultValue: zone.milType })}</p>}
@@ -80,6 +80,7 @@ export function RestrictedLegend({ kind, onKind, packs, military = [], loaded }:
         )}
       </ul>
       {kind === 'drones' && <DroneRules />}
+      {kind !== 'antennas' && <p className="hint" style={{ margin: 0 }}>{t('restricted.foreignHint')}</p>}
       <p className="hint" style={{ margin: 0 }}>
         {kind === 'military'
           ? `${t('restricted.militaryLegend')} ${t('restricted.militaryNote')} ${militaryCredit(military)}`
@@ -141,6 +142,7 @@ function MilNear({ military, lat, lon }: { military: MilitaryPack[]; lat: number
 }
 
 function zoneText(t: (k: string, o?: Record<string, string>) => string, z: DroneZoneProps): string {
+  if (z.fk) return t(`restricted.foreign.${z.fk}`);
   return z.aip ? t('restricted.zone.aip', { type: t(`restricted.aipType.${z.aip}`) }) : t(`restricted.zone.${z.z}`);
 }
 

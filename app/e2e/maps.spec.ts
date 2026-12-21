@@ -1147,9 +1147,12 @@ test(`mapas offline: zonas restringidas para drones, ${z.id} con su regla`, asyn
   await expect(page.getByTestId('restricted-legend')).toContainText('ENR 5.1');
   const canvas = page.getByTestId('offline-map').locator('canvas');
   const box = (await canvas.boundingBox())!;
-  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   const card = page.getByTestId('map-restricted');
-  await expect(card).toContainText(z.id, { timeout: 10_000 });
+  // Los datos llegan antes de que el mapa termine de dibujar todos los círculos (con los de Bolivia y Paraguay, más): se toca de nuevo.
+  await expect(async () => {
+    await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+    await expect(card).toContainText(z.id, { timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(card).toContainText(z.kind);
   await expect(card).toContainText(z.limits);
   await expect(card).toContainText(z.text);

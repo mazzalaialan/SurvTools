@@ -7,10 +7,13 @@
  * (policía, no fuerza de seguridad) ni búnkeres o pistas de obstáculos. Las cárceles federales que faltan en OSM salen de las fichas
  * del Servicio Penitenciario Federal (spf-AR.json: el pin de cada ficha de argentina.gob.ar, CC BY 4.0, 2026-12-20).
  *
- * Necesita osmium y GDAL (ogr2ogr con el dialecto SQLite, para ensanchar y unir). Salida: app/public/data/military-AR.json; después
+ * Necesita osmium y GDAL (ogr2ogr con el dialecto SQLite, para ensanchar y unir). Salida: app/public/data/military-<PAÍS>.json; después
  * `npm run data-sizes` en app/.
  *
- * Uso: node tools/airspace-data/military.mjs [argentina-latest.osm.pbf]   (por omisión, el extracto de los senderos)
+ * Otros países (sin fuerzas de seguridad ni cárceles del SPF, que son de la Argentina): con su extracto, el código y la distancia de su
+ * norma, p. ej. Bolivia, 2 km del perímetro (DGAC BR-0004/26, 100.040 a.10): `military.mjs bolivia-latest.osm.pbf BO 2000`.
+ *
+ * Uso: node tools/airspace-data/military.mjs [argentina-latest.osm.pbf] [AR] [1852]   (por omisión, el extracto de los senderos)
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -22,12 +25,13 @@ import { simplified } from '../lib/osm-geo.mjs';
 
 const PBF = process.argv[2] ?? join(homedir(), 'vikarg-trails-work', 'argentina-latest.osm.pbf');
 const WORK = join(homedir(), 'vikarg-airspace-work', 'osm');
-const OUT = fileURLToPath(new URL('../../app/public/data/military-AR.json', import.meta.url));
-const NM = 1852;
+const CC = process.argv[3] ?? 'AR';
+const OUT = fileURLToPath(new URL(`../../app/public/data/military-${CC}.json`, import.meta.url));
+const NM = Number(process.argv[4] ?? 1852);
 mkdirSync(WORK, { recursive: true });
 
-const filtered = join(WORK, 'mil.osm.pbf');
-const seq = join(WORK, 'mil.geojsonseq');
+const filtered = join(WORK, `mil-${CC}.osm.pbf`);
+const seq = join(WORK, `mil-${CC}.geojsonseq`);
 execFileSync('osmium', ['tags-filter', '-O', '-o', filtered, PBF, 'nwr/landuse=military', 'nwr/military', 'nwr/amenity=prison', 'nwr/amenity=police', 'nwr/office=government'], { stdio: 'inherit' });
 execFileSync('osmium', ['export', '-O', '-f', 'geojsonseq', '-o', seq, filtered], { stdio: 'inherit' });
 
@@ -39,7 +43,7 @@ for (const line of readFileSync(seq, 'utf8').split('\n')) {
   if (!text) continue;
   const f = JSON.parse(text);
   const k = militaryKind(f.properties);
-  if (!k || !['Point', 'Polygon', 'MultiPolygon'].includes(f.geometry.type)) continue;
+  if (!k || (CC !== 'AR' && k.k === 'sec') || !['Point', 'Polygon', 'MultiPolygon'].includes(f.geometry.type)) continue;
   const p = f.properties;
   const item = { n: p.name ?? p.official_name ?? null, k: k.k, t: k.t, ...(p.operator ? { o: p.operator } : {}) };
   if (f.geometry.type === 'Point') item.pt = f.geometry.coordinates.map(r5);
@@ -54,7 +58,7 @@ for (const line of readFileSync(seq, 'utf8').split('\n')) {
 }
 
 // Cárceles federales que OSM no tiene (Devoto, por ejemplo): el pin de la ficha del SPF, si no hay ya una cárcel de OSM a menos de 1,5 km.
-const spf = JSON.parse(readFileSync(new URL('./spf-AR.json', import.meta.url), 'utf8'));
+const spf = CC === 'AR' ? JSON.parse(readFileSync(new URL('./spf-AR.json', import.meta.url), 'utf8')) : { units: [] };
 const near = (a, b) => Math.hypot((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180), a[1] - b[1]) * 111_320 < 1500;
 const prisonPts = installations.filter((i) => i.k === 'prison').flatMap((i) => (i.pt ? [i.pt] : i.polys.flat()));
 let fromSpf = 0;
@@ -77,15 +81,15 @@ const bufferPolys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map
 
 const extract = statSync(PBF).mtime.toISOString().slice(0, 10);
 const pack = {
-  country: 'AR',
+  country: CC,
   generatedAt: new Date().toISOString().slice(0, 10),
   source: { name: '© colaboradores de OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', license: 'ODbL', date: extract },
-  spfSource: spf.source,
+  ...(spf.source && { spfSource: spf.source }),
   bufferM: NM,
   installations,
   buffer: bufferPolys,
 };
-if (installations.length < 500) throw new Error(`muy pocas instalaciones (${installations.length}): ¿cambió el extracto?`);
+if (installations.length < (CC === 'AR' ? 500 : 10)) throw new Error(`muy pocas instalaciones (${installations.length}): ¿cambió el extracto?`);
 writeFileSync(OUT, JSON.stringify(pack) + '\n');
 const count = (k) => installations.filter((i) => i.k === k).length;
-console.log(`military-AR.json: ${installations.length} instalaciones (militares ${count('mil')}, penitenciarias ${count('prison')}, ${fromSpf} del SPF, fuerzas de seguridad ${count('sec')}), franja en ${bufferPolys.length} polígonos, extracto del ${extract}`);
+console.log(`military-${CC}.json: ${installations.length} instalaciones (militares ${count('mil')}, penitenciarias ${count('prison')}, ${fromSpf} del SPF, fuerzas de seguridad ${count('sec')}), franja en ${bufferPolys.length} polígonos, extracto del ${extract}`);

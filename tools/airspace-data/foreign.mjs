@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+/**
+ * Zonas para drones de países que no son la Argentina (pendiente 32, otros países): cada paquete `airspace-<PAÍS>.json` trae los
+ * círculos ya calculados con la regla de su norma (`circles`), y la app solo los dibuja con el texto de ese país
+ * (`restricted.foreign.<PAÍS>.<k>`). Investigación de las normas: ~/vikarg-airspace-work/drones-paises.md (2026-12-21).
+ *
+ * - BO: DGAC Bolivia, Boletín Reglamentario DGAC-0108/2026 (BR-0004/26), 100.040 a.11: prohibido a menos de 9 km del punto de
+ *   referencia (ARP) de un aeródromo; entre 6 y 9 km, con autorización previa de la DGAC y hasta 61 m. Aeródromos de OSM (ODbL): el
+ *   centro del predio hace de ARP. Las instalaciones (2 km) van en military-BO.json (military.mjs).
+ * - PY: DINAC, Res. 1049/2026, SUP AIP A03/C03 2026: zonas prohibidas (rojo) y restringidas (amarillo, hasta 150 m) del suplemento
+ *   (pySup.mjs), con su institución.
+ *
+ * Uso: node tools/airspace-data/foreign.mjs BO bolivia-latest.osm.pbf | PY pysup.txt
+ */
+import { execFileSync } from 'node:child_process';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { parsePySup } from './pySup.mjs';
+
+const [CC, input] = process.argv.slice(2);
+const OUT = fileURLToPath(new URL(`../../app/public/data/airspace-${CC}.json`, import.meta.url));
+const today = new Date().toISOString().slice(0, 10);
+const r5 = (n) => Math.round(n * 1e5) / 1e5;
+const osmSource = (pbf) => ({ name: '© colaboradores de OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', license: 'ODbL', date: statSync(pbf).mtime.toISOString().slice(0, 10) });
+
+/** Aeródromos de OSM (sin los cerrados), con el centro del predio. */
+function osmAerodromes(pbf) {
+  const f = join(tmpdir(), `ad-${CC}.osm.pbf`);
+  const seq = join(tmpdir(), `ad-${CC}.geojsonseq`);
+  execFileSync('osmium', ['tags-filter', '-O', '-o', f, pbf, 'nwr/aeroway=aerodrome'], { stdio: 'inherit' });
+  execFileSync('osmium', ['export', '-O', '-f', 'geojsonseq', '-o', seq, f], { stdio: 'inherit' });
+  const out = [];
+  for (const line of readFileSync(seq, 'utf8').split('\n')) {
+    const text = line.replace(/^\x1e/, '').trim();
+    if (!text) continue;
+    const { geometry: g, properties: t } = JSON.parse(text);
+    if (t.disused || t.abandoned || t['disused:aeroway'] || !['Point', 'Polygon', 'MultiPolygon'].includes(g.type)) continue;
+    const pts = g.type === 'Point' ? [g.coordinates] : (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flatMap((p) => p[0]);
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    out.push({ n: t.name ?? '', c: t.icao ?? t.iata ?? t['ref'] ?? undefined, lat: r5((Math.min(...ys) + Math.max(...ys)) / 2), lon: r5((Math.min(...xs) + Math.max(...xs)) / 2) });
+  }
+  return out;
+}
+
+let pack;
+if (CC === 'BO') {
+  const ads = osmAerodromes(input);
+  if (ads.length < 30) throw new Error(`BO: muy pocos aeródromos (${ads.length})`);
+  pack = {
+    source: { name: 'DGAC Bolivia, Boletín Reglamentario DGAC-0108/2026 (BR-0004/26), 100.040', url: 'https://www.dgac.gob.bo/wp-content/uploads/2026/08/BR-108-2026_Uso-y-Operacion-de-Sistemas-de-Aeronaves-no-Tripuladas-UAS..._compressed.pdf', license: 'sin licencia declarada, con crédito', date: '2026-08-13' },
+    osmSource: osmSource(input),
+    circles: ads.flatMap((a) => [
+      { k: 'adAuth', l: 'y', n: a.n, ...(a.c && { c: a.c }), lat: a.lat, lon: a.lon, r: 9000, r0: 6000 },
+      { k: 'ad', l: 'r', n: a.n, ...(a.c && { c: a.c }), lat: a.lat, lon: a.lon, r: 6000 },
+    ]),
+  };
+} else if (CC === 'PY') {
+  const zones = parsePySup(readFileSync(input, 'utf8'));
+  if (zones.length < 250) throw new Error(`PY: muy pocas zonas (${zones.length})`);
+  pack = {
+    source: { name: 'DINAC Paraguay, Res. 1049/2026, Suplemento AIP A03/C03 2026', url: 'https://www.dinac.gov.py/v3/index.php/dinac/direcciones/direccion-de-aeronautica/item/download/3688_1b1e6743374cb4d24dcb972843484237', license: 'sin licencia declarada, con crédito', date: '2026-07-22' },
+    circles: zones.map((z) => ({ k: z.t, l: z.t === 'P' ? 'r' : 'y', n: z.n, c: `SG${z.t}-RPA/S ${z.id}`, i: z.inst, h: z.h, lat: z.lat, lon: z.lon, r: z.r })),
+  };
+} else throw new Error(`país sin regla: ${CC}`);
+
+writeFileSync(OUT, JSON.stringify({ country: CC, generatedAt: today, ...pack, aerodromes: [] }) + '\n');
+console.log(`airspace-${CC}.json: ${pack.circles.length} círculos`);

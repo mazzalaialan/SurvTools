@@ -138,6 +138,23 @@ describe('zonas restringidas: drones', () => {
     expect(militaryNear([mil], -31, -60)).toBeNull();
   });
 
+  it('otros países: los círculos de su norma con su texto (Bolivia: 6 km rojo y anillo de 6 a 9 km amarillo; Paraguay: zonas de la DINAC)', () => {
+    const bo = JSON.parse(readFileSync('public/data/airspace-BO.json', 'utf8')) as AirspacePack;
+    const py = JSON.parse(readFileSync('public/data/airspace-PY.json', 'utf8')) as AirspacePack;
+    const fc = droneZones([bo, py], null);
+    // Aeropuerto de El Alto (SLLP).
+    const lp = zonesAt(fc, -16.5133, -68.1923);
+    expect(lp[0]).toMatchObject({ z: 'fx', fk: 'BO.ad', level: 'red' });
+    const ring = fc.features.find((f) => f.properties.fk === 'BO.adAuth')!;
+    expect(ring.geometry.coordinates).toHaveLength(2);
+    // Silvio Pettirossi (SGAS): zona restringida de 8,5 km; el Palacio de López, prohibida.
+    expect(zonesAt(fc, -25.24, -57.519).map((z) => z.fk)).toContain('PY.R');
+    expect(zonesAt(fc, -25.2871, -57.6549)).toContainEqual(expect.objectContaining({ fk: 'PY.P', remarks: 'PODER JUDICIAL', limits: '1500 m' }));
+    const mil = JSON.parse(readFileSync('public/data/military-BO.json', 'utf8')) as MilitaryPack;
+    expect(mil.bufferM).toBe(2000);
+    expect(militaryZones([mil]).features.every((f) => f.properties.fk === 'BO.milNm' || f.properties.fk === 'BO.mil')).toBe(true);
+  });
+
   it('zonas de la AIP: en rojo solo las que empiezan en el suelo (o hasta 400 ft), con límites y observaciones', () => {
     const withZones: AirspacePack = {
       ...pack,
