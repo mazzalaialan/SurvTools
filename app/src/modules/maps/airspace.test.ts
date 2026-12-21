@@ -161,6 +161,9 @@ describe('zonas restringidas: drones', () => {
     const milUy = JSON.parse(readFileSync('public/data/military-UY.json', 'utf8')) as MilitaryPack;
     expect(milUy.buffer).toHaveLength(0);
     expect(militaryZones([milUy]).features.every((f) => f.properties.fk === 'UY.mil')).toBe(true);
+    // Chile: el rectángulo de una pista de Pudahuel (SCEL).
+    const cl = droneZones([JSON.parse(readFileSync('public/data/airspace-CL.json', 'utf8')) as AirspacePack], null);
+    expect(zonesAt(cl, -33.393, -70.7858)).toContainEqual(expect.objectContaining({ fk: 'CL.rwy', level: 'red', code: 'SCEL' }));
     const mil = JSON.parse(readFileSync('public/data/military-BO.json', 'utf8')) as MilitaryPack;
     expect(mil.bufferM).toBe(2000);
     expect(militaryZones([mil]).features.every((f) => f.properties.fk === 'BO.milNm' || f.properties.fk === 'BO.mil')).toBe(true);

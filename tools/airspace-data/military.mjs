@@ -11,7 +11,7 @@
  * `npm run data-sizes` en app/.
  *
  * Otros países (sin fuerzas de seguridad ni cárceles del SPF, que son de la Argentina): con su extracto, el código y la distancia de su
- * norma, p. ej. Bolivia, 2 km del perímetro (DGAC BR-0004/26, 100.040 a.10): `military.mjs bolivia-latest.osm.pbf BO 2000`; Uruguay, 0 (sobrevuelo prohibido, sin franja).
+ * norma, p. ej. Bolivia, 2 km del perímetro (DGAC BR-0004/26, 100.040 a.10): `military.mjs bolivia-latest.osm.pbf BO 2000`; Uruguay y Chile, 0 (sobrevuelo prohibido, sin franja).
  *
  * Uso: node tools/airspace-data/military.mjs [argentina-latest.osm.pbf] [AR] [1852]   (por omisión, el extracto de los senderos)
  */

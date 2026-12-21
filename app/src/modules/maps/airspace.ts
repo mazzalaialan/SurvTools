@@ -78,7 +78,8 @@ export interface AirspacePack {
 
 /**
  * Círculo de la norma de otro país: k es la regla (texto `restricted.foreign.<PAÍS>.<k>`), l el color (r rojo, y amarillo), c el
- * código, i la institución a cargo, h la altura de la zona en metros; r0, el radio de adentro si es un anillo.
+ * código, i la institución a cargo, h la altura de la zona en metros; r0, el radio de adentro si es un anillo. Con ring (Chile: el
+ * rectángulo de una pista), la zona es ese polígono [lon, lat] y no lleva centro ni radio.
  */
 export interface ForeignCircle {
   k: string;
@@ -87,13 +88,14 @@ export interface ForeignCircle {
   c?: string;
   i?: string;
   h?: number;
-  lat: number;
-  lon: number;
-  r: number;
+  lat?: number;
+  lon?: number;
+  r?: number;
   r0?: number;
+  ring?: [number, number][];
 }
 
-export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', PE: 'airspace-PE.json', PY: 'airspace-PY.json', UY: 'airspace-UY.json' };
+export const AIRSPACE_FILES_BY_COUNTRY: Record<string, string> = { AR: 'airspace-AR.json', BO: 'airspace-BO.json', CL: 'airspace-CL.json', PE: 'airspace-PE.json', PY: 'airspace-PY.json', UY: 'airspace-UY.json' };
 
 const NM = 1852;
 /** Radios de la subcapa, en metros. */
@@ -128,7 +130,7 @@ export interface MilitaryPack {
   /** La franja de 1 NM, ya unida: polígonos [borde, …huecos]. */
   buffer: [number, number][][][];
 }
-export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json', BO: 'military-BO.json', UY: 'military-UY.json' };
+export const MILITARY_FILES_BY_COUNTRY: Record<string, string> = { AR: 'military-AR.json', BO: 'military-BO.json', CL: 'military-CL.json', UY: 'military-UY.json' };
 
 /** Norma de Parques Nacionales (Argentina) sobre drones. */
 /**
@@ -215,10 +217,10 @@ export function droneZones(packs: AirspacePack[], parks: ParksData | null): Feat
   }
   for (const p of packs) {
     for (const c of p.circles ?? []) {
-      const outer = circle(c.lat, c.lon, c.r);
+      const outer = c.ring ?? circle(c.lat!, c.lon!, c.r!);
       features.push({
         type: 'Feature',
-        geometry: { type: 'Polygon', coordinates: c.r0 ? [outer, [...circle(c.lat, c.lon, c.r0)].reverse()] : [outer] },
+        geometry: { type: 'Polygon', coordinates: c.r0 ? [outer, [...circle(c.lat!, c.lon!, c.r0)].reverse()] : [outer] },
         properties: { z: 'fx', fk: `${p.country}.${c.k}`, level: c.l === 'r' ? 'red' : 'yellow', name: c.n, ...(c.c && { code: c.c }), ...(c.i && { remarks: c.i }), ...(c.h && { limits: `${c.h} m` }) },
       });
     }
