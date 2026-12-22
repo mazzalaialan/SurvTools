@@ -251,8 +251,8 @@ export function parseNearby(elements: OsmElement[], lat: number, lon: number): N
       detail: service ? serviceDetail(kind, tags) : (tags.healthcare ?? tags.amenity ?? tags.emergency ?? ''),
       ...(fuels.length > 0 && { fuels }),
       ...(note && { note: note.slice(0, 160) }),
-      // Farmacias abiertas siempre según OpenStreetMap (`opening_hours=24/7`).
-      ...(kind === 'pharmacy' && is24h(tags.opening_hours) && { h24: true }),
+      // Farmacias y veterinarias abiertas siempre según OpenStreetMap (`opening_hours=24/7`).
+      ...((kind === 'pharmacy' || kind === 'vet') && is24h(tags.opening_hours) && { h24: true }),
     });
   }
   return out;

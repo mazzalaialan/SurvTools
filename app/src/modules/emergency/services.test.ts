@@ -34,6 +34,16 @@ describe('servicios (estaciones, farmacias, agua, refugios…)', () => {
     // La guardada sin marca toma la de la consulta en vivo.
     const [merged] = mergeNearby([{ ...stored[0]!, h24: undefined }], [live[0]!]);
     expect(merged?.h24).toBe(true);
+    // Las veterinarias también; los demás lugares, no.
+    const other = parseNearby(
+      [
+        { type: 'node', id: 3, lat: -34.6, lon: -58.4, tags: { amenity: 'veterinary', name: 'Guardia', opening_hours: '24/7' } },
+        { type: 'node', id: 4, lat: -34.6, lon: -58.4, tags: { amenity: 'fuel', name: 'Estación', opening_hours: '24/7' } },
+      ],
+      -34.6,
+      -58.4,
+    );
+    expect(other.map((p) => [p.kind, p.h24 ?? false])).toEqual([['vet', true], ['fuel', false]]);
   });
 
   it('OpenStreetMap: cada etiqueta da su tipo, y las estaciones sus combustibles', () => {
