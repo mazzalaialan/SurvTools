@@ -98,7 +98,9 @@ export function NearbyPage() {
   // En Náutica, además, solo los tipos elegidos (uno que no se reconoce se deja).
   // «Solo 24 horas» (con el filtro de farmacias): las de OpenStreetMap marcadas 24/7 y, en la tarjeta de turno, las listas de 24 h.
   const [only24, setOnly24] = useState(false);
-  const h24On = (p: NearbyPlace) => selection !== 'pharmacy' || !only24 || !!p.h24;
+  // «Solo abiertas las 24 horas»: farmacias y veterinarias (las que tienen `h24`).
+  const has24 = selection === 'pharmacy' || selection === 'vet';
+  const h24On = (p: NearbyPlace) => !has24 || !only24 || !!p.h24;
   // En Transporte, solo el tipo elegido (aeropuertos, terminales de ómnibus o de ferry): vienen todos del mismo archivo.
   const transportOn = (p: NearbyPlace) => !isTransportId(selection) || p.kind !== 'transport' || transportIdOf(p.detail) === selection;
   const typeOn = (p: NearbyPlace) => h24On(p) && transportOn(p) && (selection !== 'nautical' || p.kind !== 'nautical' || ((id) => id === null || nauticalOn.has(id))(nauticalIdOf(p.detail)));
@@ -345,7 +347,7 @@ export function NearbyPage() {
           ))}
         </div>
       )}
-      {selection === 'pharmacy' && (
+      {has24 && (
         <div className="chips nearby-subfilters" role="group" aria-label={t('emergency.only24Label')}>
           <button type="button" className="chip" aria-pressed={only24} onClick={() => setOnly24((v) => !v)} data-testid="nearby-only24">
             {t('emergency.only24')}

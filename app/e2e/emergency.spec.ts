@@ -432,6 +432,13 @@ test('buscar cercanos: Salud y Vehículos con sus opciones, estaciones de servic
   await page.getByRole('button', { name: 'Salud', exact: true }).click();
   await expect(subfilters.getByRole('button')).toHaveText(['Hospitales y centros de atención', 'Farmacias', 'Desfibriladores (DEA)', 'Veterinarias']);
   await expect(subfilters.getByRole('button', { name: 'Hospitales y centros de atención' })).toHaveAttribute('aria-pressed', 'true');
+  // Farmacias y veterinarias tienen «Solo abiertas las 24 horas»: el hospital veterinario de Bariloche no lo es y se va.
+  await expect(page.getByTestId('nearby-only24')).toHaveCount(0);
+  await subfilters.getByRole('button', { name: 'Veterinarias' }).click();
+  await expect(list.getByText('Hospital Veterinario Patagonico')).toBeVisible();
+  await page.getByTestId('nearby-only24').click();
+  await expect(list.getByText('Hospital Veterinario Patagonico')).toHaveCount(0);
+  await page.getByTestId('nearby-only24').click();
   // Vehículos: arranca en estaciones de servicio; tiene gomerías y talleres.
   await page.getByRole('button', { name: 'Vehículos', exact: true }).click();
   await expect(subfilters.getByRole('button')).toHaveText(['Estaciones de servicio', 'Gomerías', 'Talleres mecánicos']);
