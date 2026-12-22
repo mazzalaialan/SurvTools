@@ -3219,7 +3219,7 @@ a.module-card:active {
 }
 
 .med-line-text {
-  flex: 1;
+  flex: 1 1 9rem; /* como .list-main: si el teléfono no entra al lado, baja abajo */
   min-width: 0;
 }
 
