@@ -647,11 +647,8 @@ export function MapsPage() {
 
   const mb = (bytes: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: bytes < 10 * 1024 * 1024 ? 1 : 0 }).format(bytes / 1024 / 1024);
   const setLayer = (key: keyof MapLayers, on: boolean) => void update({ mapLayers: withLayer(layers, key, on) });
-  // En pantalla completa el menú de capas (con la leyenda) tapa buena parte del mapa: se cierra solo al elegir una capa (pedido del dueño, 2026-12-03).
-  const pickFsLayer = (key: keyof MapLayers) => {
-    setLayer(key, !layers[key]);
-    setLayersOpen(false);
-  };
+  // El menú de capas de pantalla completa queda abierto al elegir una (pedido del dueño, 2026-12-22; antes se cerraba solo): se cierra con su botón.
+  const pickFsLayer = (key: keyof MapLayers) => setLayer(key, !layers[key]);
 
   function openPanel() {
     setMessage(null);

@@ -612,14 +612,14 @@ test('mapas offline: la capa de ecorregiones dice en cuál está el centro del m
   await expect(page.getByTestId('fs-area-info')).toHaveCount(0);
   await page.getByTestId('offline-map').locator('canvas').click({ position: { x: 400, y: 260 } });
   await expect(page.getByTestId('fs-area-info')).toContainText('Pampa húmeda');
-  // Elegir una capa cierra el menú solo (tapa buena parte del mapa); para mirar el estado se vuelve a abrir.
+  // Elegir una capa deja el menú abierto (pedido del dueño, 2026-12-22); se cierra con su botón.
   const fsMenu = async () => {
     if ((await page.getByTestId('fs-layers-btn').getAttribute('aria-expanded')) !== 'true') await page.getByTestId('fs-layers-btn').click();
   };
   const fsPick = async (key: string) => {
     await fsMenu();
     await page.getByTestId(`fs-layer-${key}`).click();
-    await expect(page.getByTestId(`fs-layer-${key}`)).toHaveCount(0);
+    await expect(page.getByTestId(`fs-layer-${key}`)).toBeVisible();
   };
   const fsPressed = async (key: string, on: boolean) => {
     await fsMenu();
@@ -648,6 +648,7 @@ test('mapas offline: la capa de ecorregiones dice en cuál está el centro del m
   await expect(page.getByTestId('fs-slope-legend')).toHaveCount(0);
   await fsPressed('ecoregions', false);
   await fsPick('ecoregions');
+  await page.getByTestId('fs-layers-btn').click(); // el menú quedó abierto: se cierra para tocar el mapa
   await page.getByTestId('offline-map').locator('canvas').click({ position: { x: 480, y: 300 } });
   await expect(page.getByTestId('fs-area-info')).toContainText('Pampa húmeda');
   await page.getByRole('button', { name: 'Salir de pantalla completa' }).click();
