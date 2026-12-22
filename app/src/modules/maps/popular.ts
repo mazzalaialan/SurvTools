@@ -71,21 +71,22 @@ export function popularFilesNear(lat: number, lon: number): string[] {
 export async function loadPopular(center?: { lat: number; lon: number }): Promise<PopularPack[]> {
   const mine = popularFile(useSettings.getState().settings.country);
   const near = new Set(center ? popularFilesNear(center.lat, center.lon) : []);
-  await Promise.all(
+  // Cada archivo devuelve su propia lectura: si `resetPopular` vacía la lista mientras tanto (al terminar de bajar el país, justo después
+  // de crear la bóveda), leer `loaded` al final daba cero barrios y el mapa decía «bajalos desde Emergencias» (e2e que fallaba de a ratos).
+  const packs = await Promise.all(
     POPULAR_FILES.map(async (f) => {
-      if (loaded.has(f)) return;
+      const cur = loaded.get(f);
+      if (cur) return cur;
       const stored = await hasDataFile(f);
-      if (!stored && f !== mine && !near.has(f)) return;
-      loaded.set(
-        f,
-        (stored || f === mine ? loadDataFile<PopularPack>(f) : peekDataFile<PopularPack>(f)).catch(() => {
-          loaded.delete(f);
-          return null;
-        }),
-      );
+      if (!stored && f !== mine && !near.has(f)) return null;
+      const read = (stored || f === mine ? loadDataFile<PopularPack>(f) : peekDataFile<PopularPack>(f)).catch(() => {
+        loaded.delete(f);
+        return null;
+      });
+      loaded.set(f, read);
+      return read;
     }),
   );
-  const packs = await Promise.all(loaded.values());
   return packs.filter((p): p is PopularPack => !!p);
 }
 
