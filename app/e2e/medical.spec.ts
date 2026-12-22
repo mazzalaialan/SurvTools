@@ -292,3 +292,57 @@ test('las personas de las fichas aparecen en contactos de emergencia, con parent
   await expect(page.getByText('Escritura de la casa')).toHaveCount(0);
   await expect(page.getByText('Carnet de vacunas')).toBeVisible();
 });
+
+test('ficha de mascota: raza, chip, grupo, peso y vencimientos que avisan en Alertas', async ({ page }, testInfo) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 22, 12));
+  await page.goto('/');
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Repetir contraseña').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Crear bóveda' }).click();
+  await page.getByLabel('Ya la anoté en un lugar seguro').check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('link', { name: 'Inicio' })).toBeVisible();
+
+  await page.goto('/#/first-aid/medical/new');
+  await page.getByRole('button', { name: 'Mascota' }).click();
+  await page.getByLabel('Nombre', { exact: true }).fill('Mora');
+  await page.getByLabel('Raza').fill('Mestiza');
+  await page.getByLabel('Sexo').selectOption({ label: 'Hembra' });
+  await page.getByLabel('¿Tiene chip?').selectOption({ label: 'Sí' });
+  await page.getByLabel('Número del chip').fill('032000123456789');
+  await expect(page.getByText('Conviene averiguarlo antes de una urgencia')).toBeVisible();
+  await page.getByLabel('Grupo sanguíneo').fill('DEA 1 positivo');
+  await page.getByLabel('Peso (kg)').fill('18.4');
+  await expect(page.getByText('Pesado el 22/12/2026.')).toBeVisible();
+  await page.getByLabel('Alergias').fill('Penicilina');
+  // Antirrábica de hace un año: vence en 8 días. Desparasitación de agosto: vencida (cada 3 meses). Pipeta con fecha a mano.
+  await page.getByLabel('Última vacuna antirrábica').fill('2025-12-30');
+  await expect(page.getByTestId('pet-care-rabies-status')).toHaveText('Vence el 30/12/2026');
+  await expect(page.getByTestId('pet-care-rabies')).toContainText('sugerida: cada 12 meses');
+  await page.getByLabel('Última desparasitación').fill('2026-08-01');
+  await expect(page.getByTestId('pet-care-deworming-status')).toHaveText('Vencida el 1/11/2026');
+  await page.getByLabel('Desparasitación: qué se le dio').fill('Interna, comprimido');
+  await page.getByLabel('Última pipeta antipulgas').fill('2026-12-01');
+  await page.getByTestId('pet-care-flea').getByLabel('Próxima').fill('2027-06-01');
+  await expect(page.getByTestId('pet-care-flea-status')).toHaveText('Al día');
+  await page.screenshot({ path: `e2e-results/screens/${testInfo.project.name}-medical-pet.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page).toHaveURL(/medical\/[0-9a-f-]{36}$/);
+
+  // Al volver a abrirla queda todo, y la fecha de la pipeta es la cargada a mano.
+  await page.reload();
+  await page.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
+  await expect(page.getByLabel('Número del chip')).toHaveValue('032000123456789');
+  await expect(page.getByLabel('Peso (kg)')).toHaveValue('18.4');
+  await expect(page.getByTestId('pet-care-flea').getByLabel('Próxima')).toHaveValue('2027-06-01');
+
+  await page.goto('/#/first-aid/medical');
+  await expect(page.getByTestId('pet-care-line')).toHaveText('Vencida: desparasitación · Vence pronto: antirrábica');
+  await expect(page.getByText('Perro · Mestiza')).toBeVisible();
+  await page.goto('/#/');
+  await expect(page.getByTestId('pet-care-due')).toContainText('Desparasitación de Mora');
+  await expect(page.getByTestId('pet-care-due')).toContainText('Antirrábica de Mora');
+  await page.goto('/#/inventory/alerts');
+  await expect(page.getByRole('heading', { name: 'Mascotas: vacunas y cuidados por vencer' })).toBeVisible();
+});

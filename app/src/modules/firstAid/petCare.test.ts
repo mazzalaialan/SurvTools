@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { MedicalProfile } from '@/core/model/types';
 import { emptyPetHealth, emptyProfile } from './medicalStore';
-import { careDue, careStatus, PET_CARE, petCareDue } from './petCare';
+import { capitalized, careDue, careStatus, PET_CARE, petCareAlertRows, petCareDue } from './petCare';
 
 const [rabies, , deworming, flea] = PET_CARE;
 
@@ -28,5 +28,11 @@ describe('petCare', () => {
     const persona: MedicalProfile = { ...emptyProfile(), name: 'Ana' };
     const due = petCareDue([mora, persona], '2026-12-22');
     expect(due.map((d) => [d.item.key, d.daysLeft])).toEqual([['deworming', -51], ['rabies', 8]]);
+  });
+
+  it('filas de notificación: cada fecha, con aviso 14 días antes', () => {
+    const mora: MedicalProfile = { ...emptyProfile(), kind: 'pet', name: 'Mora', pet: { ...emptyPetHealth(), lastRabiesVaccine: '2025-12-30' } };
+    const rows = petCareAlertRows([mora], (p, item) => capitalized(`${item.key} de ${p.name}`));
+    expect(rows).toEqual([{ lotId: `pet:${mora.id}:rabies`, itemName: 'Rabies de Mora', kind: 'expiry', dueDate: '2026-12-30', notifyFrom: '2026-12-16' }]);
   });
 });

@@ -1,5 +1,6 @@
+import type { AlertIndexRow } from '@/core/db/db';
 import type { IsoDay, MedicalProfile, PetHealth } from '@/core/model/types';
-import { addMonths, daysBetween } from '@/modules/inventory/domain/dates';
+import { addDays, addMonths, daysBetween } from '@/modules/inventory/domain/dates';
 
 /**
  * Vencimientos de los cuidados de una mascota: la próxima fecha es la que cargó la persona o, si no, la sugerida a partir de la última
@@ -61,3 +62,19 @@ export function petCareDue(profiles: Iterable<MedicalProfile>, today: IsoDay): P
   }
   return rows.sort((a, b) => a.daysLeft - b.daysLeft);
 }
+
+/** Filas del índice de notificaciones: cada próxima fecha cargada o sugerida, con aviso desde 14 días antes. */
+export function petCareAlertRows(profiles: Iterable<MedicalProfile>, label: (profile: MedicalProfile, item: PetCareItem) => string): AlertIndexRow[] {
+  const rows: AlertIndexRow[] = [];
+  for (const profile of profiles) {
+    if (profile.kind !== 'pet' || !profile.pet || profile.deletedAt) continue;
+    for (const item of PET_CARE) {
+      const dueDate = careDue(profile.pet, item);
+      if (dueDate) rows.push({ lotId: `pet:${profile.id}:${item.key}`, itemName: label(profile, item).slice(0, 200), kind: 'expiry', dueDate, notifyFrom: addDays(dueDate, -PET_CARE_LEAD_DAYS) });
+    }
+  }
+  return rows;
+}
+
+/** «Antirrábica de Mora»: el nombre del cuidado va en minúscula en el medio de una frase; al principio, con mayúscula. */
+export const capitalized = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);

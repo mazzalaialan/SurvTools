@@ -6,6 +6,8 @@ import { newEntity, touch } from '@/core/model/entity';
 import i18n from 'i18next';
 import type { Attachment, HealthInsurance, Id, MedicalProfile, PetHealth } from '@/core/model/types';
 import { isUnlocked, onSessionChange } from '@/core/security/session';
+import { registerAlertSource, useInventory } from '@/modules/inventory/store';
+import { capitalized, petCareAlertRows } from './petCare';
 
 interface MedicalState {
   loaded: boolean;
@@ -99,6 +101,15 @@ export const useMedical = create<MedicalState>((set, get) => ({
     set({ photos });
   },
 }));
+
+/** Vencimientos de vacunas y cuidados de las mascotas en el índice de alertas (y las notificaciones), 14 días antes. */
+registerAlertSource(() => {
+  const { loaded, profiles } = useMedical.getState();
+  return loaded ? petCareAlertRows(profiles.values(), (p, item) => capitalized(i18n.t('medical.pet.careOf', { care: i18n.t(`medical.pet.care.${item.key}`), name: p.name }))) : [];
+});
+useMedical.subscribe((state, prev) => {
+  if (state.loaded && (state.profiles !== prev.profiles || !prev.loaded)) void useInventory.getState().refreshAlertIndex();
+});
 
 onSessionChange(() => {
   if (isUnlocked()) {

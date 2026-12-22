@@ -671,6 +671,7 @@
    },
    "lastDeworming": "Última vermifugação",
    "lastFleaTreatment": "Última pipeta antipulgas",
+   "careOf": "{{care}} de {{name}}",
    "care": {"rabies": "antirrábica", "species": "vacina da espécie", "deworming": "vermífugo", "flea": "antipulgas"},
    "careOverdue": "Vencida: {{list}}",
    "careSoon": "Vence logo: {{list}}",
@@ -3741,6 +3742,7 @@
   "lotsTitle": "Vencimentos e capacidade",
   "shortagesTitle": "Abaixo do estoque mínimo",
   "recommendationsTitle": "Faltantes segundo as suas recomendações",
+  "petCareTitle": "Pets: vacinas e cuidados a vencer",
   "documentsTitle": "Documentos prestes a vencer"
  },
  "locations": {

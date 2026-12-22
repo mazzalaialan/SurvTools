@@ -337,6 +337,7 @@
       },
       "lastDeworming": "Last deworming",
       "lastFleaTreatment": "Last flea treatment",
+      "careOf": "{{name}}: {{care}}",
       "care": {"rabies": "rabies vaccine", "species": "species vaccine", "deworming": "deworming", "flea": "flea control"},
       "careOverdue": "Overdue: {{list}}",
       "careSoon": "Due soon: {{list}}",
@@ -2414,6 +2415,7 @@
     "lotsTitle": "Expiry and capacity",
     "shortagesTitle": "Below minimum stock",
     "recommendationsTitle": "Short of your recommendations",
+    "petCareTitle": "Pets: vaccines and care due",
     "documentsTitle": "Documents expiring soon"
   },
   "locations": {
