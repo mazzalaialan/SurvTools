@@ -122,9 +122,11 @@ export const useInventory = create<InventoryState>((set, get) => {
     const shortages = stockShortages([...stockMins.values()], lotList, locList);
     for (const r of minStockAlertRows(shortages, lotList, locList, items, today)) rows.push({ ...r, kind: 'minStock', dueDate: null });
     for (const source of alertSources) rows.push(...source());
-    await db.transaction('rw', db.alertIndex, async () => {
-      await db.alertIndex.clear();
-      await db.alertIndex.bulkPut(rows);
+    // La misma base en toda la transacción: en las pruebas `db` se cambia entre una y otra, y si cambia en el medio falla.
+    const base = db;
+    await base.transaction('rw', base.alertIndex, async () => {
+      await base.alertIndex.clear();
+      await base.alertIndex.bulkPut(rows);
     });
     alertIndexListeners.forEach((l) => l());
   }
