@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { HeartPulse, PawPrint, Plus, TriangleAlert } from 'lucide-react';
-import type { Attachment } from '@/core/model/types';
+import type { Attachment, MedicalProfile } from '@/core/model/types';
+import { petCareDue } from './petCare';
 import { today } from '@/modules/inventory/domain/dates';
 import { useBlobUrl } from '@/ui/useBlobUrl';
 import { ageOn, monthsSince, useMedical } from './medicalStore';
@@ -16,6 +17,21 @@ function Avatar({ photo, pet }: { photo: Attachment | undefined; pet: boolean })
   ) : (
     <span className="avatar avatar-empty">
       <Icon size={22} aria-hidden />
+    </span>
+  );
+}
+
+/** Lo que está vencido o vence en 14 días de una mascota («Vencida: antirrábica · Vence pronto: pipeta»). */
+function CareLine({ profile, today }: { profile: MedicalProfile; today: string }) {
+  const { t } = useTranslation();
+  const due = petCareDue([profile], today);
+  if (!due.length) return null;
+  const names = (rows: typeof due) => rows.map((d) => t(`medical.pet.care.${d.item.key}`)).join(', ');
+  const overdue = due.filter((d) => d.daysLeft < 0);
+  const soon = due.filter((d) => d.daysLeft >= 0);
+  return (
+    <span className="list-sub allergy" data-testid="pet-care-line">
+      <TriangleAlert size={14} aria-hidden /> {[overdue.length ? t('medical.pet.careOverdue', { list: names(overdue) }) : '', soon.length ? t('medical.pet.careSoon', { list: names(soon) }) : ''].filter(Boolean).join(' · ')}
     </span>
   );
 }
@@ -51,6 +67,7 @@ export function MedicalPage() {
             const species = p.pet ? (p.pet.species === 'other' && p.pet.speciesOther ? p.pet.speciesOther : t(`medical.pet.speciesOptions.${p.pet.species}`)) : null;
             const facts = [
               species,
+              p.pet?.breed || null,
               p.relationship || null,
               p.birthDate ? t('medical.age', { count: ageOn(p.birthDate, todayStr) }) : null,
               p.pet?.lastRabiesVaccine ? t('medical.pet.rabiesShort', { ago: monthsLabel(p.pet.lastRabiesVaccine) }) : null,
@@ -65,6 +82,7 @@ export function MedicalPage() {
                   <span className="list-main">
                     <span className="list-title">{p.name}</span>
                     {facts.length > 0 && <span className="list-sub">{facts.join(' · ')}</span>}
+                    {p.pet && <CareLine profile={p} today={todayStr} />}
                     {p.allergies.trim() && (
                       <span className="list-sub allergy">
                         <TriangleAlert size={14} aria-hidden /> {t('medical.allergyShort', { text: p.allergies.trim() })}

@@ -174,6 +174,7 @@ function metersBetween(a: { lat: number; lon: number }, b: { lat: number; lon: n
 }
 
 const PET_DATES =['lastRabiesVaccine', 'lastSpeciesVaccine', 'lastDeworming', 'lastFleaTreatment'] as const;
+const PET_FILL = ['breed', 'microchip', 'microchipNumber', 'dewormingProduct', 'fleaProduct', 'nextRabiesVaccine', 'nextSpeciesVaccine', 'nextDeworming', 'nextFleaTreatment', 'weightDate'] as const;
 
 /** ¿Es la misma persona? Mismo nombre y especie, y la fecha de nacimiento no se contradice. */
 function samePerson(a: MedicalProfile, b: MedicalProfile): boolean {
@@ -321,6 +322,13 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
       for (const k of PET_DATES) {
         if (p.pet[k] && (!pet[k] || p.pet[k]! > pet[k]!)) {
           pet[k] = p.pet[k];
+          additions++;
+        }
+      }
+      // Raza, chip, productos y próximas fechas (desde 0.189): se completan si acá están vacíos, sin preguntar.
+      for (const k of PET_FILL) {
+        if (p.pet[k] != null && p.pet[k] !== '' && (pet[k] == null || pet[k] === '')) {
+          pet[k] = p.pet[k] as never;
           additions++;
         }
       }

@@ -312,6 +312,19 @@ export interface PetHealth {
   /** `null` = no se sabe. */
   neutered: boolean | null;
   lastFleaTreatment: IsoDay | null;
+  /** Desde 0.189: raza, chip, fecha del peso (el peso va en `weightKg` de la ficha), producto de cada cuidado y la próxima fecha de cada uno
+   * (`null` = la sugerida: la última más 12 meses en las vacunas, 3 en la desparasitación y 1 en la pipeta; ver petCare.ts). */
+  breed?: string;
+  /** `null` = no se sabe. */
+  microchip?: boolean | null;
+  microchipNumber?: string;
+  weightDate?: IsoDay | null;
+  dewormingProduct?: string;
+  fleaProduct?: string;
+  nextRabiesVaccine?: IsoDay | null;
+  nextSpeciesVaccine?: IsoDay | null;
+  nextDeworming?: IsoDay | null;
+  nextFleaTreatment?: IsoDay | null;
 }
 
 /** Mapa de tabla → tipo de entidad. Agregar una entidad = agregarla acá y en db.ts. */

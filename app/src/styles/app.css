@@ -970,6 +970,11 @@ button.list-row:hover {
   border: 1px solid var(--warn);
 }
 
+.pill-ok {
+  color: var(--ok);
+  border: 1px solid var(--ok);
+}
+
 /* Fácil (huerta): contorno en --ok como --warn y --danger; antes, hexadecimales fijos que no se ponían rojos de noche. */
 .pill-free {
   color: var(--ok);

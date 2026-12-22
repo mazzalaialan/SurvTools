@@ -10,6 +10,7 @@ import type { Doctor, EmergencyContact, EmergencyContactRef, HealthInsurance, Me
 import { today } from '@/modules/inventory/domain/dates';
 import { Segmented } from '@/ui/Segmented';
 import { SinglePhoto } from '@/ui/SinglePhoto';
+import { careDue, careStatus, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
 import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
 import { COMMON_INSURERS } from './insurers';
@@ -305,11 +306,22 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
     const toSave: MedicalProfile = {
       ...draft,
       name: draft.name.trim(),
-      pet: isPet ? { ...pet, speciesOther: pet.species === 'other' ? pet.speciesOther.trim() : '' } : null,
-      bloodType: isPet ? '' : draft.bloodType,
-      weightKg: isPet ? null : (draft.weightKg ?? null),
+      pet: isPet
+        ? {
+            ...pet,
+            speciesOther: pet.species === 'other' ? pet.speciesOther.trim() : '',
+            breed: (pet.breed ?? '').trim(),
+            microchipNumber: pet.microchip ? (pet.microchipNumber ?? '').trim() : '',
+            dewormingProduct: (pet.dewormingProduct ?? '').trim(),
+            fleaProduct: (pet.fleaProduct ?? '').trim(),
+            weightDate: draft.weightKg ? (pet.weightDate ?? null) : null,
+          }
+        : null,
+      // En mascotas también: grupo, peso (para la dosis de un remedio) y sexo (para reconocerla si se pierde).
+      bloodType: isPet ? draft.bloodType.trim() : draft.bloodType,
+      weightKg: draft.weightKg ?? null,
       heightCm: isPet ? null : (draft.heightCm ?? null),
-      sex: isPet ? null : (draft.sex ?? null),
+      sex: draft.sex ?? null,
       relationship: isPet ? '' : (draft.relationship ?? '').trim(),
       phone: isPet ? '' : (draft.phone ?? '').trim(),
       isMe: isMe,
@@ -366,13 +378,52 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
     </div>
   );
   const todayStr = today();
-  const petDate = (key: 'lastRabiesVaccine' | 'lastSpeciesVaccine' | 'lastDeworming' | 'lastFleaTreatment', labelText: string) => (
-    <div className="field">
-      <label htmlFor={key}>{labelText}</label>
-      <input id={key} className="input" type="date" max={todayStr} value={pet[key] ?? ''} onChange={(e) => setPet({ [key]: e.target.value || null })} />
-      {pet[key] && <p className="hint" style={{ margin: 0 }}>{ago(pet[key]!)}</p>}
-    </div>
-  );
+  const dayFmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'numeric', year: 'numeric' });
+  // Cada cuidado: la última vez, el producto (desparasitación y pipeta) y la próxima, sugerida o cargada a mano, con su estado.
+  const careRow = (item: PetCareItem, labelText: string, product?: 'dewormingProduct' | 'fleaProduct') => {
+    const due = careDue(pet, item);
+    const status = due ? careStatus(due, todayStr) : null;
+    return (
+      <div className="stack pet-care" style={{ gap: 4 }} data-testid={`pet-care-${item.key}`}>
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor={item.last}>{labelText}</label>
+            <input id={item.last} className="input" type="date" max={todayStr} value={pet[item.last] ?? ''} onChange={(e) => setPet({ [item.last]: e.target.value || null })} />
+            {pet[item.last] && <p className="hint" style={{ margin: 0 }}>{ago(pet[item.last]!)}</p>}
+          </div>
+          <div className="field">
+            <label htmlFor={item.next}>{t('medical.pet.next')}</label>
+            <input
+              id={item.next}
+              className="input"
+              type="date"
+              value={due ?? ''}
+              onChange={(e) => setPet({ [item.next]: e.target.value && e.target.value !== suggestedDue(pet, item) ? e.target.value : null })}
+            />
+            {due && (
+              <p className="hint" style={{ margin: 0 }}>
+                <span className={`pill ${status === 'overdue' ? 'pill-danger' : status === 'soon' ? 'pill-warn' : 'pill-ok'}`} data-testid={`pet-care-${item.key}-status`}>
+                  {status === 'overdue' ? t('medical.pet.overdue', { date: dayFmt(due) }) : status === 'soon' ? t('medical.pet.dueOn', { date: dayFmt(due) }) : t('medical.pet.upToDate')}
+                </span>{' '}
+                {due === suggestedDue(pet, item) && t('medical.pet.suggested', { count: item.months })}
+              </p>
+            )}
+          </div>
+        </div>
+        {product && (
+          <div className="field">
+            <label htmlFor={product}>{t(`medical.pet.${product}`)}</label>
+            <input id={product} className="input" list={`${product}-options`} value={pet[product] ?? ''} onChange={(e) => setPet({ [product]: e.target.value })} placeholder={t(`medical.pet.${product}Placeholder`)} />
+            <datalist id={`${product}-options`}>
+              {(t(`medical.pet.${product}Options`, { returnObjects: true }) as string[]).map((o) => (
+                <option key={o} value={o} />
+              ))}
+            </datalist>
+          </div>
+        )}
+      </div>
+    );
+  };
   const ago = (day: string) => {
     const months = monthsSince(day, todayStr);
     return months === 0 ? t('medical.pet.thisMonth') : t('medical.pet.monthsAgo', { count: months });
@@ -454,6 +505,37 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                   <input id="species-other" className="input" value={pet.speciesOther} onChange={(e) => setPet({ speciesOther: e.target.value })} placeholder={t('medical.pet.speciesOtherPlaceholder')} />
                 </div>
               )}
+              <div className="field">
+                <label htmlFor="breed">{t('medical.pet.breed')}</label>
+                <input id="breed" className="input" value={pet.breed ?? ''} onChange={(e) => setPet({ breed: e.target.value })} placeholder={t('medical.pet.breedPlaceholder')} />
+              </div>
+              <div className="field">
+                <label htmlFor="pet-sex">{t('medical.sex')}</label>
+                <select id="pet-sex" className="select" value={draft.sex ?? ''} onChange={(e) => set({ sex: e.target.value === 'm' || e.target.value === 'f' ? e.target.value : null })}>
+                  <option value="">{t('medical.unknown')}</option>
+                  <option value="f">{t('medical.pet.female')}</option>
+                  <option value="m">{t('medical.pet.male')}</option>
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="microchip">{t('medical.pet.microchip')}</label>
+                <select
+                  id="microchip"
+                  className="select"
+                  value={pet.microchip == null ? '' : pet.microchip ? 'yes' : 'no'}
+                  onChange={(e) => setPet({ microchip: e.target.value === '' ? null : e.target.value === 'yes' })}
+                >
+                  <option value="">{t('medical.unknown')}</option>
+                  <option value="yes">{t('medical.pet.yes')}</option>
+                  <option value="no">{t('medical.pet.no')}</option>
+                </select>
+              </div>
+              {pet.microchip && (
+                <div className="field">
+                  <label htmlFor="microchip-number">{t('medical.pet.microchipNumber')}</label>
+                  <input id="microchip-number" className="input" inputMode="numeric" value={pet.microchipNumber ?? ''} onChange={(e) => setPet({ microchipNumber: e.target.value })} />
+                </div>
+              )}
             </div>
           )}
           <div className="grid-2">
@@ -461,6 +543,18 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
               <label htmlFor="birth">{t('medical.birthDate')}</label>
               <input id="birth" className="input" type="date" value={draft.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value || null })} />
             </div>
+            {isPet && (
+              <div className="field">
+                <label htmlFor="blood">{t('medical.bloodType')}</label>
+                <input id="blood" className="input" list="pet-blood-options" value={draft.bloodType} onChange={(e) => set({ bloodType: e.target.value })} placeholder={t('medical.unknown')} />
+                <datalist id="pet-blood-options">
+                  {(t(`medical.pet.bloodOptions.${pet.species}`, { returnObjects: true }) as string[]).map((b) => (
+                    <option key={b} value={b} />
+                  ))}
+                </datalist>
+                {!draft.bloodType.trim() && <p className="hint" style={{ margin: 0 }}>{t('medical.pet.bloodHint')}</p>}
+              </div>
+            )}
             {!isPet && (
               <div className="field">
                 <label htmlFor="blood">{t('medical.bloodType')}</label>
@@ -490,6 +584,29 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                 onChange={(e) => set({ weightKg: e.target.value === '' ? null : Number(e.target.value) })}
               />
               <p className="hint" style={{ margin: 0 }}>{t('medical.weightHint')}</p>
+            </div>
+          )}
+          {isPet && (
+            <div className="field">
+              <label htmlFor="weight">{t('medical.weightKg')}</label>
+              <input
+                id="weight"
+                className="input"
+                type="number"
+                inputMode="decimal"
+                min={0.01}
+                max={150}
+                step={0.01}
+                value={draft.weightKg ?? ''}
+                onChange={(e) => {
+                  set({ weightKg: e.target.value === '' ? null : Number(e.target.value) });
+                  setPet({ weightDate: e.target.value === '' ? null : todayStr });
+                }}
+              />
+              <p className="hint" style={{ margin: 0 }}>
+                {pet.weightDate && draft.weightKg ? `${t('medical.pet.weighedOn', { date: dayFmt(pet.weightDate) })} ` : ''}
+                {t('medical.pet.weightHint')}
+              </p>
             </div>
           )}
           {!isPet && (
@@ -540,12 +657,11 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
         {isPet && (
           <section className="card stack" aria-labelledby="pet-health-title">
             <h2 id="pet-health-title" className="section-title" style={{ margin: 0 }}>{t('medical.pet.healthTitle')}</h2>
-            <div className="grid-2">
-              {petDate('lastRabiesVaccine', t('medical.pet.lastRabiesVaccine'))}
-              {petDate('lastSpeciesVaccine', t(`medical.pet.lastSpeciesVaccine.${pet.species}`))}
-              {petDate('lastDeworming', t('medical.pet.lastDeworming'))}
-              {petDate('lastFleaTreatment', t('medical.pet.lastFleaTreatment'))}
-            </div>
+            {careRow(PET_CARE[0], t('medical.pet.lastRabiesVaccine'))}
+            {careRow(PET_CARE[1], t(`medical.pet.lastSpeciesVaccine.${pet.species}`))}
+            {careRow(PET_CARE[2], t('medical.pet.lastDeworming'), 'dewormingProduct')}
+            {careRow(PET_CARE[3], t('medical.pet.lastFleaTreatment'), 'fleaProduct')}
+            <p className="hint" style={{ margin: 0 }}>{t('medical.pet.careHint')}</p>
             <div className="field">
               <label htmlFor="neutered">{t('medical.pet.neutered')}</label>
               <select
