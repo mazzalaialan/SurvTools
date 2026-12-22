@@ -45,7 +45,8 @@ import { hasLocal, localMeta, osmByCountry } from '../lib/osm-local.mjs';
 // (actualización mensual, server/src/data/update-data.sh).
 const OUT_DIR = process.env.VIKARG_DATA_OUT ? `${process.env.VIKARG_DATA_OUT.replace(/\/$/, '')}/` : fileURLToPath(new URL('../../app/public/data/', import.meta.url));
 const UA = 'VikArg-Prepping-Tools-build/1.0 (https://github.com/mazzalaialan/SurvTools)';
-const AR_PACKAGE = 'http://datos.energia.gob.ar/api/3/action/package_show?id=1c181390-5045-475e-94dc-410429be4b17';
+// Por el nombre del conjunto, no por su id: en diciembre de 2026 lo volvieron a crear con otro id y el viejo da 404.
+const AR_PACKAGE = 'https://datos.energia.gob.ar/api/3/action/package_show?id=precios-en-surtidor';
 /** Estaciones que no informan precios hace más de esto: se consideran cerradas. */
 const MAX_AGE_MONTHS = 24;
 export const BR_SECTORS = ['sul', 'sudeste', 'centro-oeste', 'nordeste', 'norte'];
@@ -99,7 +100,9 @@ const FUEL_ORDER = ['gasoline', 'diesel', 'cng', 'lpg'];
 
 async function arOfficial() {
   const pkg = await (await fetch(AR_PACKAGE, { headers: { 'User-Agent': UA } })).json();
-  const res = pkg.result.resources.find((r) => /vigentes/i.test(r.name) && /csv/i.test(r.format));
+  if (!pkg.success) throw new Error(`Secretaría de Energía: ${pkg.error?.message ?? 'sin el conjunto de precios'}`);
+  // Los precios vigentes: el CSV que no es el histórico (antes se llamaba «… vigentes», ahora «Precios en Surtidor - Resolución 314/2016»).
+  const res = pkg.result.resources.find((r) => /csv/i.test(r.format) && !/hist/i.test(r.name));
   if (!res) throw new Error('No se encontró el CSV de precios vigentes de la Secretaría de Energía');
   const resp = await fetch(res.url, { headers: { 'User-Agent': UA } });
   if (!resp.ok) throw new Error(`Secretaría de Energía: ${resp.status}`);
