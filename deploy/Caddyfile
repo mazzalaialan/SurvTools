@@ -8,3 +8,16 @@
 	}
 	reverse_proxy vikarg:8080
 }
+
+# Mascoteando (~/Mascoteando/deploy): otro proyecto en la misma máquina, en su propio contenedor.
+mascoteando.ddns.net {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+	}
+	reverse_proxy mascoteando-mascoteando-1:8095
+}
