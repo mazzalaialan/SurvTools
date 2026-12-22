@@ -872,6 +872,7 @@ input[type='range'] {
 
 .list-row {
   display: flex;
+  flex-wrap: wrap; /* si lo de la derecha no entra, baja abajo en vez de dejar el texto en una columna angosta */
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -929,7 +930,8 @@ button.list-row:hover {
 }
 
 .list-main {
-  flex: 1;
+  /* Base de 9rem: con menos ancho, las acciones de al lado bajan (si la fila se parte) y el texto no queda en una columna de una palabra. */
+  flex: 1 1 9rem;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -2758,6 +2760,7 @@ a.module-card:active {
   bottom: 36px;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: flex-start;
   padding: 10px 12px;
@@ -3083,13 +3086,10 @@ a.module-card:active {
   flex-wrap: wrap;
 }
 
-.contact-row .list-main {
-  flex: 1 1 170px;
-  min-width: 0;
-}
-
 .contact-row .contact-actions,
-.contact-row > .phone-actions {
+.contact-row > .phone-actions,
+.nearby-map-card > .contact-actions,
+.list-row > .list-main + * {
   margin-left: auto;
 }
 .contact-row[data-off='true'] {
@@ -7027,11 +7027,6 @@ button.country-pack-del {
   padding: var(--sp-3) 0;
   gap: var(--sp-2) var(--sp-3);
   align-items: flex-start; /* filas altas (parques con varias frecuencias): el ícono queda arriba, junto al nombre */
-}
-
-.contact-row .list-main {
-  /* Base chica: el botón de llamada de un número corto entra al lado del texto en 390 px; uno largo baja abajo. */
-  flex: 1 1 7rem;
 }
 
 .contact-row .contact-actions,
