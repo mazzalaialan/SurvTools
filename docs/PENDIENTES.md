@@ -2,8 +2,9 @@
 
 > **Para arrancar una sesión se lee solo este archivo y `git log --oneline -15`.** No se lee el histórico ni se verifica cada pendiente contra el código: se verifica **solo el que elija el dueño**, cuando se empieza a trabajar en él. Este archivo tiene que quedar **por debajo de ~8 KB** (unos 2.500 tokens). El porqué y las cuentas están en `docs/COLABORAR.md` §9.
 
-## RELEVO (2026-12-21, 0.186.0)
+## RELEVO (2026-12-22, 0.187.0)
 
+- **0.187.0 (2026-12-22):** fichas con un botón al lado (cercanos en el mapa, filas de lista, teléfonos de la obra social): si el botón no entra, baja abajo y el texto ya no queda en una columna angosta. El menú de capas del mapa offline a pantalla completa queda abierto al elegir una capa (el del mapa meteorológico ya lo hacía).
 - **0.186.0 (2026-12-21):** Lanari y San Agustín como helipuertos y enlace a los NOTAM de la ANAC en la leyenda de Drones. **Correo a la ANAC enviado el 2026-12-21** (habilitar la IP, ritmo de consulta y uso de los NOTAM): en espera de respuesta; mientras tanto, no se la consulta.
 - **0.185.0 (2026-12-21):** entrenamiento bajo techo (bicicleta fija, funcional, pilates, yoga y CrossFit) y zonas restringidas de los otros seis países, con bases de policía de Bolivia y radioayudas; el mapa carga solo las del país activo. Falta mirar las figuras de Brasil a ojo.
 - **Error viejo encontrado, sin arreglar:** al cambiar el radio de una zona descargada, `zoneForecast.ts` (guarda el pronóstico en segundo plano) puede pisar el radio nuevo con el anterior: `add` de `maps/store.ts` recién actualiza el estado después de guardar. Raro; hizo fallar una vez la e2e «descargar una zona».
