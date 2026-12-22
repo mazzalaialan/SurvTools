@@ -323,6 +323,7 @@
   "medical": {"sex": "Sexo", "sexUnset": "Sin indicar", "sexHint": "Opcional: lo usa la composición corporal estimada de Entrenamiento > Peso.", 
     "kind": "Ficha de",
     "kinds": { "person": "Persona", "pet": "Mascota" },
+    "pdf": {"button": "Imprimir en PDF", "title": "Ficha médica de {{name}}", "titlePet": "Ficha de salud de {{name}}", "data": "Datos", "made": "Hecha el {{date}}", "footer": "Datos cargados por la persona en la app {{app}}. No reemplaza la historia clínica ni la consulta con un médico o veterinario.", "ready_one": "PDF listo (1 hoja).", "ready_other": "PDF listo ({{count}} hojas).", "failed": "No se pudo armar el PDF. Probá de nuevo."},
     "pet": {
       "species": "Especie",
       "speciesOptions": { "dog": "Perro", "cat": "Gato", "other": "Otra" },

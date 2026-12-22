@@ -4,6 +4,7 @@
 
 ## RELEVO (2026-12-22, 0.188.0)
 
+- **Ficha médica, sin publicar (2026-12-22):** mascotas con raza, sexo, chip, grupo sanguíneo, peso con fecha, producto de desparasitación y antipulgas, y próxima fecha de cada cuidado (sugerida: vacunas 12 meses, desparasitación 3, pipeta 1; editable) con estado y aviso 14 días antes en Inicio, Alertas y notificaciones (`petCare.ts`). **PDF de la ficha** de personas y mascotas (`medicalSheet.ts`, `medicalPdf.ts`), con foto y alergias arriba. Ideas tomadas del diseño de Mascoteando; importar de ahí es el punto 33.
 - **0.188.0 (2026-12-22):** barrios populares: el mapa ya no se queda sin barrios si la descarga del país termina mientras los lee (era la e2e que fallaba de a ratos). E2e completa 257/257.
 - **0.187.0 (2026-12-22):** fichas con un botón al lado (cercanos en el mapa, filas de lista, teléfonos de la obra social): si el botón no entra, baja abajo y el texto ya no queda en una columna angosta. El menú de capas del mapa offline a pantalla completa queda abierto al elegir una capa (el del mapa meteorológico ya lo hacía).
 - **0.186.0 (2026-12-21):** Lanari y San Agustín como helipuertos y enlace a los NOTAM de la ANAC en la leyenda de Drones. **Correo a la ANAC enviado el 2026-12-21** (habilitar la IP, ritmo de consulta y uso de los NOTAM): en espera de respuesta; mientras tanto, no se la consulta.

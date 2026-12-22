@@ -653,6 +653,7 @@
    "person": "Pessoa",
    "pet": "Animal de estimação"
   },
+  "pdf": {"button": "Imprimir em PDF", "title": "Ficha médica de {{name}}", "titlePet": "Ficha de saúde de {{name}}", "data": "Dados", "made": "Feita em {{date}}", "footer": "Dados inseridos pela pessoa no app {{app}}. Não substitui o prontuário nem a consulta com um médico ou veterinário.", "ready_one": "PDF pronto (1 folha).", "ready_other": "PDF pronto ({{count}} folhas).", "failed": "Não foi possível gerar o PDF. Tente de novo."},
   "pet": {
    "species": "Espécie",
    "speciesOptions": {

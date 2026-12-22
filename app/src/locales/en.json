@@ -323,6 +323,7 @@
   "medical": {"sex": "Sex", "sexUnset": "Not specified", "sexHint": "Optional: used by the estimated body composition in Training > Weight.", 
     "kind": "Record for",
     "kinds": { "person": "Person", "pet": "Pet" },
+    "pdf": {"button": "Print to PDF", "title": "Medical record of {{name}}", "titlePet": "Health record of {{name}}", "data": "Details", "made": "Made on {{date}}", "footer": "Data entered by the user in the {{app}} app. It does not replace the medical record or a visit to a doctor or vet.", "ready_one": "PDF ready (1 page).", "ready_other": "PDF ready ({{count}} pages).", "failed": "Could not make the PDF. Try again."},
     "pet": {
       "species": "Species",
       "speciesOptions": { "dog": "Dog", "cat": "Cat", "other": "Other" },

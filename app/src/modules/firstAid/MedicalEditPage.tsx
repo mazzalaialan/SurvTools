@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, FileText, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, FileText, Pencil, Plus, Printer, Trash2, X } from 'lucide-react';
 import { useDocuments } from '@/modules/documents/store';
 import { emptyContact } from '@/modules/emergency/ContactEditPage';
 import { PhoneActions } from '@/modules/emergency/parts';
@@ -10,6 +10,7 @@ import type { Doctor, EmergencyContact, EmergencyContactRef, HealthInsurance, Me
 import { today } from '@/modules/inventory/domain/dates';
 import { Segmented } from '@/ui/Segmented';
 import { SinglePhoto } from '@/ui/SinglePhoto';
+import { exportMedicalPdf } from './medicalExport';
 import { careDue, careStatus, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
 import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
@@ -378,6 +379,16 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
     </div>
   );
   const todayStr = today();
+  const photo = useMedical((s) => (stored ? s.photos.get(stored.id) : undefined));
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState<string | null>(null);
+  async function printPdf() {
+    setPdfBusy(true);
+    setPdfMessage(null);
+    const profile: MedicalProfile = { ...draft, name: draft.name.trim(), pet: isPet ? pet : null };
+    setPdfMessage(await exportMedicalPdf(profile, photo, { t, language: i18n.language, today: todayStr, profiles: allProfiles, liveDoctor }));
+    setPdfBusy(false);
+  }
   const dayFmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'numeric', year: 'numeric' });
   // Cada cuidado: la última vez, el producto (desparasitación y pipeta) y la próxima, sugerida o cargada a mano, con su estado.
   const careRow = (item: PetCareItem, labelText: string, product?: 'dewormingProduct' | 'fleaProduct') => {
@@ -434,7 +445,12 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
       <UndoToastHost />
       <div className="page-head">
         <h1 className="page-title" style={{ flex: 1 }}>{stored ? stored.name : t('medical.new')}</h1>
+        {/* Lo que está en pantalla (aunque no se haya guardado todavía), para llevarla al veterinario, al médico o a un viaje. */}
+        <button className="btn" type="button" onClick={() => void printPdf()} disabled={pdfBusy || !draft.name.trim()} data-testid="medical-pdf">
+          <Printer size={18} aria-hidden /> {t('medical.pdf.button')}
+        </button>
       </div>
+      {pdfMessage && <p className="hint" role="status" data-testid="medical-pdf-status">{pdfMessage}</p>}
 
       {stored ? <ProfilePhoto profileId={stored.id} name={stored.name} /> : <p className="hint">{t('medical.photoAfterSave')}</p>}
 

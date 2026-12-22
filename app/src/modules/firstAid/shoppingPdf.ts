@@ -72,11 +72,10 @@ export function paginate(groups: ShoppingGroup[], capacity: number, rowHeight: (
   return pages;
 }
 
-type Ctx = CanvasRenderingContext2D;
 const font = (size: number, bold = false, italic = false) => `${italic ? 'italic ' : ''}${bold ? '700 ' : ''}${mm(size)}px ${PDF_FONT}`;
 
 /** Parte un texto en renglones que entran en `width` (px); el último se corta con «…» si pasa de `maxLines`. */
-function wrap(ctx: Ctx, s: string, width: number, maxLines: number): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, s: string, width: number, maxLines: number): string[] {
   const words = s.split(/\s+/);
   const lines: string[] = [];
   let cur = '';
