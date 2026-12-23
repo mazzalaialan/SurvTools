@@ -11,7 +11,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 const PASSWORD = 'prueba-segura-123';
-const SERVER = 'https://valhallarust2.ddns.net';
+const SERVER = 'https://survtools.ddns.net';
 
 // Ventana más chica: el mapa se dibuja sin placa de video y menos píxeles es bastante más rápido.
 test.use({ geolocation: { latitude: -34.6037, longitude: -58.3816 }, permissions: ['geolocation'], viewport: { width: 960, height: 640 } });

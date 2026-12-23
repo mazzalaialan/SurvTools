@@ -1,4 +1,5 @@
 import { db } from '@/core/db/db';
+import { renamedServer } from '@/core/settings/serverName';
 
 /**
  * Estado de notificaciones en `meta`, en claro: lo leen el service worker
@@ -30,7 +31,9 @@ const KEY = NOTIFICATIONS_KEY;
 const EMPTY: NotificationState = { lastLocalNotifiedDay: null, push: null, localPlan: [], pendingDeletes: [] };
 
 export async function readNotificationState(): Promise<NotificationState> {
-  return { ...EMPTY, ...((await db.meta.get(KEY))?.value as Partial<NotificationState> | undefined) };
+  const state: NotificationState = { ...EMPTY, ...((await db.meta.get(KEY))?.value as Partial<NotificationState> | undefined) };
+  // La cuenta en el servidor de siempre, con su nombre nuevo: si no, al cambiar el nombre se daría de alta otra vez.
+  return state.push ? { ...state, push: { ...state.push, serverUrl: renamedServer(state.push.serverUrl) } } : state;
 }
 
 export async function updateNotificationState(changes: Partial<NotificationState>): Promise<NotificationState> {

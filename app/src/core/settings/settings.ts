@@ -356,7 +356,8 @@ export const languageFrom = (lang: string | null | undefined): Language => {
 export const detectLanguage = (): Language => languageFrom(globalThis.navigator?.language);
 
 /** Servidor VikArg que viene cargado (se puede cambiar o vaciar en Ajustes). */
-export const DEFAULT_SERVER_URL = 'https://valhallarust2.ddns.net';
+import { DEFAULT_SERVER_URL, renamedServer } from './serverName';
+export { DEFAULT_SERVER_URL, OLD_SERVER_URL } from './serverName';
 
 export const DEFAULT_SETTINGS: Settings = {
   language: detectLanguage(),
@@ -482,6 +483,8 @@ export const useSettings = create<SettingsState>((set, get) => ({
         // Quien ya tenía la app sin servidor recibe el que viene cargado, una sola vez:
         // si después lo vacía a propósito, queda vacío.
         ...(stored && !stored.serverDefaulted && !stored.serverUrl ? { serverUrl: DEFAULT_SERVER_URL } : {}),
+        // El servidor de siempre con su nombre nuevo; otro servidor cargado a mano no se toca.
+        ...(stored?.serverUrl ? { serverUrl: renamedServer(stored.serverUrl) } : {}),
         serverDefaulted: true,
         firstUseAt: stored?.firstUseAt ?? new Date().toISOString(),
       },

@@ -1,7 +1,7 @@
 // Rutas en auto: una lista de zonas guardada vieja se renueva al abrir Ajustes, sin esperar a la vez siguiente (se veía solo AMBA).
 import { expect, test } from '@playwright/test';
 import { openContinent } from './countryPicker';
-const SERVER = 'https://valhallarust2.ddns.net';
+const SERVER = 'https://survtools.ddns.net';
 // También con la misma fecha (pasó en la 0.174.0: la lista de AMBA sola y la de 25 zonas eran las dos del 2026-12-14).
 for (const sameDay of [false, true])
 test(`rutas en auto: la lista de zonas guardada se renueva con la del servidor${sameDay ? ' (misma fecha)' : ''}`, async ({ page, context }) => {

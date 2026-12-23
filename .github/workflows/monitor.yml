@@ -20,7 +20,7 @@ jobs:
         run: |
           # Tres intentos espaciados: un reinicio por despliegue tarda menos de un minuto y no tiene que avisar.
           for i in 1 2 3; do
-            if curl -fsS -m 20 https://valhallarust2.ddns.net/api/health | grep -q '"ok":true'; then echo "ok"; exit 0; fi
+            if curl -fsS -m 20 https://survtools.ddns.net/api/health | grep -q '"ok":true'; then echo "ok"; exit 0; fi
             echo "intento $i falló"; sleep 60
           done
           echo "::error::El servidor de producción no responde ok en /api/health"

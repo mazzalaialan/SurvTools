@@ -74,7 +74,7 @@ test('notificaciones sin servidor', async ({ page, context }) => {
   await page.goto('/#/settings?conexiones=1');
   // Viene cargado el servidor por defecto; vaciado, queda sin servidor.
   const server = page.getByLabel('Servidor VikArg');
-  await expect(server).toHaveValue('https://valhallarust2.ddns.net');
+  await expect(server).toHaveValue('https://survtools.ddns.net');
   await page.getByRole('button', { name: 'Desbloquear para modificar' }).first().click();
   await server.fill('');
   await server.locator('xpath=ancestor::form').getByRole('button', { name: 'Guardar' }).click();

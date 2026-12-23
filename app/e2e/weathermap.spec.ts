@@ -317,7 +317,7 @@ test('mapa de tiempo: capas de Navegación (ríos con sus niveles, y mareas) con
   // Pronóstico del INA de Rosario (alerta en 5,00 m): sube hasta 5,2 m al cuarto día.
   await context.route('https://alerta.ina.gob.ar/a5/sim/calibrados/289/**', inaRunRoute(34, [4.4, 4.6, 4.9, 5.2, 5.1, 4.8]));
   // Uruguay (CARU y DINAGUA) lo lee el servidor propio: una estación del Río Negro, lejos de las del INA.
-  await context.route('https://valhallarust2.ddns.net/api/rivers/uy', (route) =>
+  await context.route('https://survtools.ddns.net/api/rivers/uy', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
@@ -328,13 +328,13 @@ test('mapa de tiempo: capas de Navegación (ríos con sus niveles, y mareas) con
     }),
   );
   // Bolivia (SENAMHI): el reporte diario y la planilla del pronóstico, que lee el servidor propio. Villamontes (sur de Bolivia, dentro de la vista) sale en la planilla con amenaza naranja.
-  await context.route('https://valhallarust2.ddns.net/api/rivers/bo', (route) =>
+  await context.route('https://survtools.ddns.net/api/rivers/bo', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: { reportDate: '2026-11-12', fetchedAt: Date.now(), url: 'https://senamhi.gob.bo/x.pdf', stale: false, readings: [{ station: 'VILLAMONTES', river: 'PILCOMAYO', prevDate: '2026-11-11', prevCm: 300, lastDate: '2026-11-12', lastCm: 310, zeroCm: null, trend: 'rising' }] },
     }),
   );
-  await context.route('https://valhallarust2.ddns.net/api/rivers/bo/extra', (route) =>
+  await context.route('https://survtools.ddns.net/api/rivers/bo/extra', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
@@ -426,7 +426,7 @@ test('mapa de tiempo: capa de oleaje (franja pegada a la costa, ficha con el per
     return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: cells });
   });
   // Mareógrafo de Antofagasta (servidor propio, simulado): una marea de 12,4 h.
-  await context.route('https://valhallarust2.ddns.net/api/ioc/*', (route) => {
+  await context.route('https://survtools.ddns.net/api/ioc/*', (route) => {
     const now = Date.now();
     const points = Array.from({ length: 180 }, (_, i) => {
       const ms = now - (179 - i) * 600_000;
@@ -870,7 +870,7 @@ test('mapa de tiempo: alertas biológicas, cianobacterias amarillas, naranjas o 
   const old = new Date(Date.now() - 40 * 86_400_000).toISOString().slice(0, 10);
   const st = (points: object[]) => ({ source: 's', viewer: 'v', fetchedAt: new Date().toISOString(), modifiedAt: null, points });
   // Forma real de /api/cyano (server/src/cyano/pba.ts y montevideo.ts).
-  await context.route('https://valhallarust2.ddns.net/api/cyano', (route) =>
+  await context.route('https://survtools.ddns.net/api/cyano', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {

@@ -256,7 +256,7 @@ test('Navegación: el aviso de INUMET no aparece lejos del Río de la Plata (Pue
 test('Navegación: ríos y lago Titicaca de Bolivia (SENAMHI) con la fecha de cada lectura y el aviso de lectura vieja', async ({ page, context }, testInfo) => {
   await mockOpenMeteo(page);
   // El servidor propio responde (simulado) con el reporte leído del PDF del SENAMHI.
-  await context.route('https://valhallarust2.ddns.net/api/rivers/bo', (route) =>
+  await context.route('https://survtools.ddns.net/api/rivers/bo', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
@@ -273,7 +273,7 @@ test('Navegación: ríos y lago Titicaca de Bolivia (SENAMHI) con la fecha de ca
     }),
   );
   // Resumen del pronóstico hidrológico y boletín del lago (servidor propio, simulado con el texto real del SENAMHI del 13 y del 6 de noviembre).
-  await context.route('https://valhallarust2.ddns.net/api/rivers/bo/extra', (route) =>
+  await context.route('https://survtools.ddns.net/api/rivers/bo/extra', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
@@ -357,7 +357,7 @@ test('Navegación: mareógrafo medido del IOC sobre la marea calculada (Antofaga
   await mockOpenMeteo(page);
   // El servidor propio responde (simulado) con 30 horas de lecturas cada 10 minutos: una marea de 12,4 h y 0,8 m de amplitud.
   let asked = '';
-  await context.route('https://valhallarust2.ddns.net/api/ioc/*', (route) => {
+  await context.route('https://survtools.ddns.net/api/ioc/*', (route) => {
     asked = route.request().url();
     const now = Date.now();
     const points = Array.from({ length: 180 }, (_, i) => {
@@ -387,7 +387,7 @@ test('Navegación: mareógrafo medido del IOC sobre la marea calculada (Antofaga
 });
 
 test('Navegación: sin mareógrafo medido cerca (Puerto Madryn sí, Buenos Aires no) no aparece la línea medida', async ({ page, context }) => {
-  await context.route('https://valhallarust2.ddns.net/api/ioc/*', (route) => route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, json: { error: 'disabled' } }));
+  await context.route('https://survtools.ddns.net/api/ioc/*', (route) => route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, json: { error: 'disabled' } }));
   await context.grantPermissions(['geolocation']);
   // Buenos Aires: sin mareógrafo en el catálogo; Madryn: lo hay pero el servidor lo tiene apagado (sin clave).
   await context.setGeolocation({ latitude: -34.6, longitude: -58.4, accuracy: 20 });
@@ -625,7 +625,7 @@ test('Navegación: ríos de Uruguay (CARU y DINAGUA) cerca de Paysandú, con la 
   await mockOpenMeteo(page);
   const now = Date.now();
   // Servidor propio simulado: CARU (Paysandú, puerto y automática) y DINAGUA (Paso de los Toros, a ~110 km de Paysandú).
-  await context.route('https://valhallarust2.ddns.net/api/rivers/uy', (route) =>
+  await context.route('https://survtools.ddns.net/api/rivers/uy', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
@@ -684,7 +684,7 @@ test('Navegación: cianobacterias cerca de Quilmes (cianosemáforo de la PBA), a
   const [y, m, d] = day.split('-');
   const txt = (s: string) => `${d}/${m}/${y!.slice(2)}. ${s}`;
   // Forma real de /api/cyano (server/src/cyano/pba.ts), con dos puntos de la muestra del 2026-11-26 y uno lejos.
-  await context.route('https://valhallarust2.ddns.net/api/cyano', (route) =>
+  await context.route('https://survtools.ddns.net/api/cyano', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
@@ -738,7 +738,7 @@ test('Navegación: cianobacterias en las playas de Montevideo (estadío de la In
   const day = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
   const [y, m, d] = day.split('-');
   const st = (points: object[]) => ({ source: 's', viewer: 'v', fetchedAt: new Date().toISOString(), modifiedAt: null, points });
-  await context.route('https://valhallarust2.ddns.net/api/cyano', (route) =>
+  await context.route('https://survtools.ddns.net/api/cyano', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
