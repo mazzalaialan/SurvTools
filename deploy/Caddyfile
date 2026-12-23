@@ -1,6 +1,7 @@
 # Sin mail: Let's Encrypt lo acepta y Caddy renueva el certificado solo
 # (el mail solo sirve para avisos de vencimiento si la renovación fallara).
-{$DOMAIN} {
+# DOMAIN_ALIASES: otros nombres del mismo servidor (por ejemplo el viejo, que siguen usando las apps instaladas antes del cambio).
+{$DOMAIN} {$DOMAIN_ALIASES} {
 	encode gzip
 	# Los backups de transferencia pueden pesar decenas de MB.
 	request_body {
