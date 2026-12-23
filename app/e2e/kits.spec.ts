@@ -155,7 +155,13 @@ test('asistente «Armar botiquín»: crea el botiquín con los mínimos y despu�
   const missingBox = page.getByTestId('kit-missing');
   await expect(missingBox).toContainText('Guantes de nitrilo');
   await expect(missingBox.getByTestId('km-share')).toBeVisible();
-  const [download] = await Promise.all([page.waitForEvent('download'), missingBox.getByTestId('km-pdf').click()]);
+  // Se arma y después se abre en una pestaña (sin pasar por «Compartir»), se comparte o se baja.
+  await missingBox.getByTestId('km-pdf').click();
+  const [viewer] = await Promise.all([page.waitForEvent('popup'), missingBox.getByTestId('km-pdf-open').click()]);
+  expect(viewer.url()).toMatch(/^blob:/);
+  await viewer.close();
+  await expect(missingBox.getByTestId('km-pdf-share')).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), missingBox.getByTestId('km-pdf-download').click()]);
   expect(download.suggestedFilename()).toMatch(/^Lista-de-compras-IFAK-de-la-mochila.*\.pdf$/);
   const bytes = readFileSync((await download.path())!);
   expect(bytes.subarray(0, 8).toString('latin1')).toBe('%PDF-1.4');

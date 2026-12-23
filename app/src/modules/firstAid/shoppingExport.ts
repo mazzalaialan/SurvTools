@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { deliverFile } from '@/ui/files';
+import type { PdfFile } from '@/ui/PdfActions';
 import { unitFor } from './kitTemplates';
 import { makeShoppingPdf, type ShoppingGroup } from './shoppingPdf';
 
@@ -80,8 +80,8 @@ export async function shareShoppingText(entries: ShopEntry[], ctx: ShoppingConte
   return null;
 }
 
-/** Arma el PDF A4 con el logo y la frase de la app y lo entrega (compartir o descargar). Devuelve el aviso para mostrar. */
-export async function exportShoppingPdf(entries: ShopEntry[], ctx: ShoppingContext): Promise<string | null> {
+/** Arma el PDF A4 con el logo y la frase de la app; `null` si no se pudo. Abrirlo, compartirlo o bajarlo lo elige la persona (`PdfActions`). */
+export async function buildShoppingPdf(entries: ShopEntry[], ctx: ShoppingContext): Promise<PdfFile | null> {
   const { t, language, kitName } = ctx;
   try {
     const date = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
@@ -102,10 +102,8 @@ export async function exportShoppingPdf(entries: ShopEntry[], ctx: ShoppingConte
       title,
     );
     const name = `${title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'lista'}.pdf`;
-    await deliverFile(pdf as Uint8Array<ArrayBuffer>, name, 'application/pdf');
-    return t('kitCompare.pdfReady', { count: pages });
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') return null;
-    return t('kitCompare.pdfFailed');
+    return { pdf: pdf as Uint8Array<ArrayBuffer>, name, pages };
+  } catch {
+    return null;
   }
 }

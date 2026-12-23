@@ -50,8 +50,12 @@ test('ficha médica con alergias y medicación', async ({ page }, testInfo) => {
   await sharp({ create: { width: 900, height: 1200, channels: 3, background: { r: 180, g: 140, b: 120 } } }).png().toFile(photoPath);
   await page.getByTestId('person-photo-file').setInputFiles(photoPath);
   await expect(page.getByRole('img', { name: 'Ana' })).toBeVisible();
-  // Ficha en PDF, con la foto.
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('medical-pdf').click()]);
+  // Ficha en PDF, con la foto: se arma y después se abre en una pestaña, se comparte o se baja.
+  await page.getByTestId('medical-pdf').click();
+  const [viewer] = await Promise.all([page.waitForEvent('popup'), page.getByTestId('medical-pdf-open').click()]);
+  expect(viewer.url()).toMatch(/^blob:/);
+  await viewer.close();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('medical-pdf-download').click()]);
   expect(download.suggestedFilename()).toBe('Ficha-médica-de-Ana.pdf');
   const pdf = readFileSync(await download.path());
   const start = pdf.indexOf(Buffer.from([0xff, 0xd8, 0xff]));
@@ -347,7 +351,8 @@ test('ficha de mascota: raza, chip, grupo, peso y vencimientos que avisan en Ale
   await expect(page.getByTestId('pet-care-flea').getByLabel('Próxima')).toHaveValue('2027-06-01');
 
   // La ficha en PDF: una hoja A4 (cada hoja va como JPEG adentro; la primera se guarda para mirarla).
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('medical-pdf').click()]);
+  await page.getByTestId('medical-pdf').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('medical-pdf-download').click()]);
   expect(download.suggestedFilename()).toBe('Ficha-de-salud-de-Mora.pdf');
   const pdf = readFileSync(await download.path());
   expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');

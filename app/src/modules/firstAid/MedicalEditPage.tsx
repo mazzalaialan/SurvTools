@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, FileText, Pencil, Plus, Printer, Trash2, X } from 'lucide-react';
@@ -10,7 +10,8 @@ import type { Doctor, EmergencyContact, EmergencyContactRef, HealthInsurance, Me
 import { today } from '@/modules/inventory/domain/dates';
 import { Segmented } from '@/ui/Segmented';
 import { SinglePhoto } from '@/ui/SinglePhoto';
-import { exportMedicalPdf } from './medicalExport';
+import { buildMedicalPdf } from './medicalExport';
+import { PdfActions, type PdfFile } from '@/ui/PdfActions';
 import { careDue, careStatus, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
 import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
@@ -382,11 +383,16 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
   const photo = useMedical((s) => (stored ? s.photos.get(stored.id) : undefined));
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfMessage, setPdfMessage] = useState<string | null>(null);
+  const [pdfResult, setPdfResult] = useState<PdfFile | null>(null);
+  // Si se cambia algo de la ficha, el PDF armado ya no es el de la pantalla.
+  useEffect(() => setPdfResult(null), [draft]);
   async function printPdf() {
     setPdfBusy(true);
     setPdfMessage(null);
     const profile: MedicalProfile = { ...draft, name: draft.name.trim(), pet: isPet ? pet : null };
-    setPdfMessage(await exportMedicalPdf(profile, photo, { t, language: i18n.language, today: todayStr, profiles: allProfiles, liveDoctor }));
+    const result = await buildMedicalPdf(profile, photo, { t, language: i18n.language, today: todayStr, profiles: allProfiles, liveDoctor });
+    setPdfResult(result);
+    setPdfMessage(result ? t('medical.pdf.ready', { count: result.pages }) : t('medical.pdf.failed'));
     setPdfBusy(false);
   }
   const dayFmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'numeric', year: 'numeric' });
@@ -451,6 +457,9 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
         </button>
       </div>
       {pdfMessage && <p className="hint" role="status" data-testid="medical-pdf-status">{pdfMessage}</p>}
+      {pdfResult && (
+        <PdfActions file={pdfResult} onMessage={setPdfMessage} testId="medical-pdf" />
+      )}
 
       {stored ? <ProfilePhoto profileId={stored.id} name={stored.name} /> : <p className="hint">{t('medical.photoAfterSave')}</p>}
 

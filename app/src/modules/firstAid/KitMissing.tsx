@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Check, FileText, Share2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -14,7 +14,8 @@ import { confirmAction } from '@/ui/confirm';
 import { Dialog } from '@/ui/Dialog';
 import { addDismissed, dismissKey, removeDismissed } from './kitDismissed';
 import { lotsOutsideKits, moveToKit, quantityOf as lotsQuantity, sourcePlaces } from './kitStock';
-import { exportShoppingPdf, shareShoppingText, type ShopEntry } from './shoppingExport';
+import { buildShoppingPdf, shareShoppingText, type ShopEntry } from './shoppingExport';
+import { PdfActions, type PdfFile } from '@/ui/PdfActions';
 import { CATALOG, GROUP_NAMES, GROUPS, matchesCatalog, unitFor } from './kitTemplates';
 
 /**
@@ -31,6 +32,7 @@ export function KitMissing({ kit, shortages }: { kit: Location; shortages: Stock
   /** Último aviso y, si se puede, cómo deshacerlo (se muestra arriba, cerca de lo que se tocó). */
   const [notice, setNotice] = useState<{ text: string; undo?: () => Promise<void> } | null>(null);
   const setMessage = (text: string | null) => setNotice(text ? { text } : null);
+  const [pdf, setPdf] = useState<PdfFile | null>(null);
   const fmt = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 });
 
   const entries: ShopEntry[] = shortages.flatMap(({ stockMin, current }) => {
@@ -41,6 +43,9 @@ export function KitMissing({ kit, shortages }: { kit: Location; shortages: Stock
     const group = id ? CATALOG[id]!.group : null;
     return [{ name: item.name, unit: unitText(item.unit, t('items.units')), need: stockMin.minQuantity, have: current, groupName: group ? GROUP_NAMES[group][lang] : t('kitMissing.other'), groupOrder: group ? GROUPS.indexOf(group) : 99 }];
   });
+  // Si la lista cambia, el PDF armado ya no es el de la pantalla.
+  const entriesKey = JSON.stringify(entries);
+  useEffect(() => setPdf(null), [entriesKey]);
   const ctx = () => ({ t, language: i18n.language, kitName: kit.name, detail: t('kitMissing.detail') });
 
   /** Lo que ya tenés guardado fuera de los botiquines (placard, estante, auto) se pasa a este botiquín, con su vencimiento. */
@@ -120,8 +125,20 @@ export function KitMissing({ kit, shortages }: { kit: Location; shortages: Stock
       </ul>
       <div className="km-share-grid">
         <button className="btn" type="button" onClick={async () => setMessage(await shareShoppingText(entries, ctx()))} data-testid="km-share"><Share2 size={18} aria-hidden /> {t('kitMissing.share')}</button>
-        <button className="btn" type="button" onClick={async () => setMessage(await exportShoppingPdf(entries, ctx()))} data-testid="km-pdf"><FileText size={18} aria-hidden /> {t('kitMissing.pdf')}</button>
+        <button
+          className="btn"
+          type="button"
+          onClick={async () => {
+            const file = await buildShoppingPdf(entries, ctx());
+            setPdf(file);
+            setMessage(file ? t('kitCompare.pdfReady', { count: file.pages }) : t('kitCompare.pdfFailed'));
+          }}
+          data-testid="km-pdf"
+        >
+          <FileText size={18} aria-hidden /> {t('kitMissing.pdf')}
+        </button>
       </div>
+      {pdf && <PdfActions file={pdf} onMessage={setMessage} testId="km-pdf" />}
       {buying && <BoughtDialog onBought={(lotId) => setNotice({ text: t('kitMissing.boughtDone', { name: items.get(buying.stockMin.itemId)?.name ?? '' }), undo: async () => void (await deleteLot(lotId)) })} kit={kit} shortage={buying} item={items.get(buying.stockMin.itemId)!} hasExpiry={effectiveConfig(items.get(buying.stockMin.itemId)!, categories.get(items.get(buying.stockMin.itemId)!.categoryId)).controlType === 'expiryDate'} onClose={() => setBuying(null)} />}
     </section>
   );

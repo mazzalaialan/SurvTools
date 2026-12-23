@@ -10,7 +10,8 @@ import { useInventory } from '@/modules/inventory/store';
 import { kitLots } from './kits';
 import { IntField } from './IntField';
 import { clearDismissed, dismissedOf, onDismissedChange } from './kitDismissed';
-import { exportShoppingPdf, shareShoppingText, type ShopEntry } from './shoppingExport';
+import { buildShoppingPdf, shareShoppingText, type ShopEntry } from './shoppingExport';
+import { PdfActions, type PdfFile } from '@/ui/PdfActions';
 import { buildList, GROUP_NAMES, GROUPS, LEVELS, unitFor, matchesCatalog, scenarioById, SCENARIOS, type Level } from './kitTemplates';
 
 /** Escenario con el que se compara de entrada, según el tipo del botiquín. */
@@ -33,6 +34,7 @@ export function KitCompare({ kit }: { kit: Location }) {
   const [people, setPeople] = useState(scenario.people);
   const [days, setDays] = useState(scenario.days);
   const [message, setMessage] = useState<string | null>(null);
+  const [pdf, setPdf] = useState<PdfFile | null>(null);
   /** Lo que se dijo «no lo necesito» en este botiquín: no se pide. */
   const [dismissed, setDismissed] = useState<string[]>([]);
   useEffect(() => {
@@ -75,10 +77,15 @@ export function KitCompare({ kit }: { kit: Location }) {
     completeNames: ok.map((r) => r.item.name[lang]),
   });
   const share = async () => setMessage(await shareShoppingText(entries, shopCtx()));
+  // Si la lista cambia, el PDF armado ya no es el de la pantalla.
+  const entriesKey = JSON.stringify(entries);
+  useEffect(() => setPdf(null), [entriesKey]);
   /** La lista de lo que falta en una o más hojas A4, con el logo y la frase de la app (shoppingPdf.ts). */
   const exportPdf = async () => {
     setMessage(null);
-    setMessage(await exportShoppingPdf(entries, shopCtx()));
+    const file = await buildShoppingPdf(entries, shopCtx());
+    setPdf(file);
+    setMessage(file ? t('kitCompare.pdfReady', { count: file.pages }) : t('kitCompare.pdfFailed'));
   };
 
   async function setMins() {
@@ -164,6 +171,7 @@ export function KitCompare({ kit }: { kit: Location }) {
             </>
           )}
           {message && <p className="hint" role="status" style={{ margin: 0 }} data-testid="kc-message">{message}</p>}
+          {pdf && <PdfActions file={pdf} onMessage={setMessage} testId="kc-pdf" />}
           <Notice id="kitBuilder.disclaimer">{t('kitBuilder.disclaimer')}</Notice>
         </>
       )}
