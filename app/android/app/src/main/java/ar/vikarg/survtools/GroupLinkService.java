@@ -75,6 +75,10 @@ public class GroupLinkService extends Service {
     private static final long BEACON_EVERY_MS = 3 * 60_000;
     /** En un vehículo (VehicleReceiver) se avanza ~1 km por minuto: la posición sale más seguido. */
     private static final long BEACON_VEHICLE_MS = 30_000;
+    /** Alguien mira el mapa de compañeros (WATCH, wire.ts): la posición sale cada 15 s mientras siga llegando, y 90 s después. */
+    private static final long BEACON_FAST_MS = 15_000;
+    private static final long FAST_FOR_MS = 90_000;
+    private long fastUntil;
     private boolean inVehicle;
     /** Avisos de llegada (TripWatch): el estado del viaje queda guardado, Android puede reiniciar el servicio en medio de un viaje. */
     private TripWatch trip = new TripWatch();
@@ -88,7 +92,7 @@ public class GroupLinkService extends Service {
         @Override
         public void run() {
             requestBeacon();
-            handler.postDelayed(this, inVehicle ? BEACON_VEHICLE_MS : BEACON_EVERY_MS);
+            handler.postDelayed(this, beaconDelay());
         }
     };
     private LocationListener pendingFix;
@@ -181,7 +185,18 @@ public class GroupLinkService extends Service {
     private void restartBeacons(boolean now) {
         handler.removeCallbacks(beaconTick);
         if (now) handler.post(beaconTick);
-        else if (connected > 0 || GroupRelay.isOn()) handler.postDelayed(beaconTick, inVehicle ? BEACON_VEHICLE_MS : BEACON_EVERY_MS);
+        else if (connected > 0 || GroupRelay.isOn()) handler.postDelayed(beaconTick, beaconDelay());
+    }
+
+    private long beaconDelay() {
+        return System.currentTimeMillis() < fastUntil ? BEACON_FAST_MS : inVehicle ? BEACON_VEHICLE_MS : BEACON_EVERY_MS;
+    }
+
+    /** Llegó un «mirando el mapa»: si no estaba en el ritmo rápido, la posición sale ya y después cada 15 s. */
+    private void onWatch() {
+        boolean wasFast = System.currentTimeMillis() < fastUntil;
+        fastUntil = System.currentTimeMillis() + FAST_FOR_MS;
+        if (!wasFast) restartBeacons(true);
     }
 
     /** Subió o bajó de un vehículo: la posición sale enseguida y después con el ritmo nuevo. */
@@ -604,6 +619,10 @@ public class GroupLinkService extends Service {
         if (o == null) return;
         if (o.type == GroupInbox.HELLO) {
             p.edit().putString("member:" + o.origin, o.text()).apply();
+            return;
+        }
+        if (o.type == GroupInbox.WATCH) {
+            if (o.expires == 0 || o.expires >= System.currentTimeMillis() / 1000) onWatch();
             return;
         }
         if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || o.type == GroupInbox.TRANSIT || o.type == GroupInbox.ACK || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;

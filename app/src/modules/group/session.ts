@@ -13,6 +13,9 @@ import { DEFAULT_TTL, isUrgent, MsgType, type Body, type Position, type TravelMo
  * shortcut: el secreto del grupo queda en claro en el almacenamiento de la app; cifrarlo con la bóveda si hiciera falta.
  */
 
+/** Lo que vale un «mirando el mapa»: se repite cada minuto mientras el mapa está a la vista. */
+export const WATCH_S = 90;
+
 export interface GroupRow {
   key: 'active';
   name: string;
@@ -155,6 +158,8 @@ export class GroupSession {
   private inbox: Promise<unknown> = Promise.resolve();
   /** Cada mensaje nuevo recibido (no los «hola»): para la notificación. drained: llegó con la app cerrada y ya se notificó. */
   onIncoming?: (m: MessageRow, drained: boolean) => void;
+  /** Alguien del grupo está mirando el mapa de compañeros (MsgType.watch). */
+  onWatch?: () => void;
 
   constructor(
     readonly db: GroupDb,
@@ -223,8 +228,8 @@ export class GroupSession {
     const counter = group.counter + 1;
     await this.db.group.update('active', { counter });
     const created = this.now();
-    const control = body.type === MsgType.hello || body.type === MsgType.ack;
-    const expires = created + (control ? DAY : KEEP);
+    const control = body.type === MsgType.hello || body.type === MsgType.ack || body.type === MsgType.watch;
+    const expires = created + (body.type === MsgType.watch ? WATCH_S : control ? DAY : KEEP);
     const packet = await sealPacket(this.keys, { type: body.type, origin: group.origin, counter, created, expires, ttl: DEFAULT_TTL }, body);
     // La posición periódica propia no va a la lista, como la recibida.
     if (!control && body.type !== MsgType.beacon) {
@@ -272,6 +277,9 @@ export class GroupSession {
         .modify((m) => {
           if (!m.ackedBy?.includes(origin)) m.ackedBy = [...(m.ackedBy ?? []), origin];
         });
+    } else if (body.type === MsgType.watch) {
+      await this.db.members.update(origin, { seenAt });
+      this.onWatch?.();
     } else if (body.type === MsgType.hello) {
       // Lo que se perdió en un corte lo reenvía el lado nativo al reconectarse (GroupMesh, guardar y reenviar).
       await this.db.members.put({ origin, name: body.name, seenAt });

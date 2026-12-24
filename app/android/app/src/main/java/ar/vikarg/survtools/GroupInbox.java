@@ -24,7 +24,7 @@ final class GroupInbox {
     static final int HEADER = 27;
     private static final int IV = 12;
     private static final int TAG = 16;
-    static final int TEXT = 1, ALERT = 2, POSITION = 3, QUICK = 4, HELLO = 5, ACK = 8, BEACON = 9, ARRIVAL = 10, TRANSIT = 11;
+    static final int TEXT = 1, ALERT = 2, POSITION = 3, QUICK = 4, HELLO = 5, ACK = 8, BEACON = 9, ARRIVAL = 10, TRANSIT = 11, WATCH = 12;
     static final int OK = 1, STOP_HERE = 2, NEED_HELP = 3, COMING_BACK = 4, CALLED_EMERGENCY = 5, CALLED_HEALTH = 6, CALLED_FIRE = 7, IMPACT = 8;
     /** Tope de paquetes guardados (200 B cada uno como mucho): con más, se descartan los más viejos. */
     static final int MAX_STORED = 500;
@@ -136,7 +136,7 @@ final class GroupInbox {
 
     /** La posición periódica (o el tren o subte) nueva reemplaza a la guardada del mismo compañero (el origen va en claro en la cabecera). */
     static boolean replaces(byte[] fresh, byte[] stored) {
-        return (type(fresh) == BEACON || type(fresh) == TRANSIT) && type(stored) == type(fresh) && Arrays.equals(Arrays.copyOfRange(fresh, 6, 14), Arrays.copyOfRange(stored, 6, 14));
+        return (type(fresh) == BEACON || type(fresh) == TRANSIT || type(fresh) == WATCH) && type(stored) == type(fresh) && Arrays.equals(Arrays.copyOfRange(fresh, 6, 14), Arrays.copyOfRange(stored, 6, 14));
     }
 
     /** Lo guardado, en el orden en que llegó; el archivo queda vacío. */

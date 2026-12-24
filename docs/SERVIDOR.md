@@ -423,7 +423,7 @@ El detalle de geología de Chile (cartas 1:100.000 y 1:250.000, casi todas del n
 | `RATE_ADDRESS_PER_MIN` | 60 | Altura de calle, `/api/address/*` (cada consulta va a Georef en nombre del servidor) |
 | `RATE_OSM_PER_MIN` | 300 | Base de calles, `/api/osm/*` |
 | `RATE_RADAR_PER_MIN` | 120 | Radares, `/api/radar` |
-| `RATE_GROUP_RELAY_PER_MIN` | 120 | Relevo del modo grupo, `/api/group-relay/*` (cada teléfono con señal consulta unas 2 veces por minuto y sube lo nuevo) |
+| `RATE_GROUP_RELAY_PER_MIN` | 120 | Relevo del modo grupo, `/api/group-relay/*` (cada teléfono con señal deja un pedido esperando hasta que llega algo, `wait`, y sube lo nuevo; con el mapa de compañeros abierto, cada uno manda la posición cada 15 s: en un grupo de 10, unos 40 pedidos por minuto) |
 | `RATE_TRANSFER_UPLOADS_PER_HOUR` | 4 | Subidas de backups de transferencia por hora (`POST /api/transfers`, hasta 50 MB cada una): más de 4 desde la misma IP se considera abuso. Una persona que migra sus datos usa 1; si varias personas comparten IP (una escuela), subirlo |
 | `TRANSFER_STORE_MAX_MB` | 1024 | Tope de lo que se guarda de transferencias a la vez; al llegar, `503 storage-full` (se vacían solas a las 24 h o al entregarse) |
 

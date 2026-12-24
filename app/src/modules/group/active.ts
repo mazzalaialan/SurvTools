@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { i18n } from '@/core/i18n/i18n';
 import { useSettings } from '@/core/settings/settings';
 import { currentPosition, lastKnownPosition, type GeoFix } from '@/core/geo/useGeolocation';
@@ -6,7 +6,7 @@ import { canShowLocal, notificationBackend } from '@/core/notifications/backend'
 import { groupLink, NearbyTransport } from './nearby';
 import { RelayTransport } from './relay';
 import { syncArrivalPlaces } from './arrivalPlaces';
-import { GroupDb, GroupSession, leaveGroup, loadGroup, type GroupRow, type MessageRow } from './session';
+import { GroupDb, GroupSession, leaveGroup, loadGroup, WATCH_S, type GroupRow, type MessageRow } from './session';
 import { countryName, GROUP_PATH, messageText, QUICK_KEY } from './text';
 import { isHelp, isUrgent, MsgType, QuickCode } from './wire';
 
@@ -40,6 +40,11 @@ export async function startGroup(): Promise<void> {
   session = s;
   s.subscribe(bump);
   s.onIncoming = (m, drained) => void incoming(m, drained);
+  s.onWatch = () => {
+    const wasFast = Date.now() < fastUntil;
+    fastUntil = Date.now() + WATCH_S * 1000;
+    if (!wasFast && webBeacon !== undefined && session === s) startWebBeacon(s); // sale enseguida y sigue cada 15 s
+  };
   await s.start();
   // El servicio guarda la elección de antes: puede ser de otro grupo.
   void groupLink?.setShareLocation({ share: g?.shareLocation !== false }).catch(() => undefined);
@@ -53,16 +58,19 @@ export async function startGroup(): Promise<void> {
   bump();
 }
 
-/** Como BEACON_EVERY_MS de GroupLinkService.java. */
+/** Como BEACON_EVERY_MS y BEACON_FAST_MS de GroupLinkService.java. */
 const WEB_BEACON_MS = 3 * 60_000;
-let webBeacon: ReturnType<typeof setInterval> | undefined;
+const FAST_BEACON_MS = 15_000;
+let webBeacon: ReturnType<typeof setTimeout> | undefined;
+/** Hasta cuándo alguien mira el mapa de compañeros (MsgType.watch): la posición sale cada 15 s. */
+let fastUntil = 0;
 
 /**
  * En la web la posición sale cada 3 min solo con la página a la vista: el navegador no da el GPS en segundo plano (eso lo hace la APK).
  * Arranca con una enseguida; sin permiso o sin GPS no sale nada.
  */
 function startWebBeacon(s: GroupSession) {
-  clearInterval(webBeacon);
+  clearTimeout(webBeacon);
   const tick = async () => {
     if (document.visibilityState !== 'visible' || session !== s) return;
     if ((await loadGroup(groupDb))?.shareLocation === false) return;
@@ -70,7 +78,13 @@ function startWebBeacon(s: GroupSession) {
     if (f && session === s)
       await s.send({ type: MsgType.beacon, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null }).catch(() => 0);
   };
-  webBeacon = setInterval(() => void tick(), WEB_BEACON_MS);
+  const next = () => {
+    webBeacon = setTimeout(() => {
+      next();
+      void tick();
+    }, Date.now() < fastUntil ? FAST_BEACON_MS : WEB_BEACON_MS);
+  };
+  next();
   document.addEventListener('visibilitychange', onVisible); // el mismo listener no se suma dos veces
   void tick();
 }
@@ -83,8 +97,9 @@ function onVisible() {
 export async function stopGroup(): Promise<void> {
   const s = session;
   session = null;
-  clearInterval(webBeacon);
+  clearTimeout(webBeacon);
   webBeacon = undefined;
+  fastUntil = 0;
   await s?.stop();
 }
 
@@ -130,6 +145,29 @@ export async function sendQuick(code: QuickCode): Promise<void> {
   if (last && Date.now() - last.timestamp <= LAST_POSITION_MAX_AGE_MS) void sendPosition(last);
   const fresh = await currentPosition().catch(() => null);
   if (fresh && fresh.timestamp !== last?.timestamp) void sendPosition(fresh);
+}
+
+/** Cada cuánto se repite el «mirando el mapa» (vale WATCH_S). */
+const WATCH_EVERY_MS = 60_000;
+
+/**
+ * Mientras el mapa de compañeros está a la vista (on), le pide al grupo que mande la posición cada 15 s; al cerrarlo, o con la pantalla
+ * apagada, deja de pedir y en 90 s todos vuelven al ritmo de siempre. Va por Nearby y por internet, como cualquier mensaje.
+ */
+export function useWatchMates(on: boolean): void {
+  useEffect(() => {
+    if (!on) return;
+    const ask = () => {
+      if (document.visibilityState === 'visible') void session?.send({ type: MsgType.watch }).catch(() => 0);
+    };
+    ask();
+    const id = setInterval(ask, WATCH_EVERY_MS);
+    document.addEventListener('visibilitychange', ask);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', ask);
+    };
+  }, [on]);
 }
 
 /** La dirección del relevo por internet (etapa 4b); vacía si el grupo no lo usa o no hay servidor en Ajustes. */

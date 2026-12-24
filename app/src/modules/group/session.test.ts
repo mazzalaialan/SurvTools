@@ -85,6 +85,12 @@ describe('sesión del grupo', () => {
     await a.send({ type: MsgType.beacon, lat: -41.5, lon: -71.5, alt: null, accuracy: 8, time: 1, battery: null });
     await until(async () => (await dbB.positions.toArray()).some((p) => p.lat === -41.5));
     expect([await dbA.messages.count(), await dbB.messages.count()]).toEqual(listed);
+    // «Mirando el mapa»: avisa al otro y no va a ninguna lista.
+    let watched = 0;
+    b.onWatch = () => watched++;
+    await a.send({ type: MsgType.watch });
+    await until(async () => watched === 1);
+    expect([await dbA.messages.count(), await dbB.messages.count()]).toEqual(listed);
   });
 
   it('lo que llegó con la app cerrada se guarda y cuenta, marcado como ya notificado', async () => {

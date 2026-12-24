@@ -63,6 +63,7 @@ import { osmLink, trackFromTrail } from './trailTrack';
 import type { Feature, MultiLineString } from 'geojson';
 import { TrackTimeline } from '@/modules/tracks/TrackTimeline';
 import { matesGeo, useMates } from '@/modules/group/mates';
+import { useWatchMates } from '@/modules/group/active';
 import { MateCard } from '@/modules/group/MateCard';
 
 // 100 y 200 km solo entran en el límite del servidor propio.
@@ -169,6 +170,8 @@ export function MapsPage() {
   // Compañeros del modo grupo (etapa 3): su última posición, la ficha del tocado y encuadrarlos a todos (con uno mismo).
   const { mates, now: matesNow } = useMates();
   const matesFc = useMemo(() => matesGeo(mates, matesNow, t), [mates, matesNow, t]);
+  // Con compañeros en el mapa, el grupo manda la posición cada 15 s mientras se mire.
+  useWatchMates(mates.length > 0);
   const [pickedMate, setPickedMate] = useState<string | null>(null);
   const mate = mates.find((m) => m.origin === pickedMate);
   const centerMates = () => {

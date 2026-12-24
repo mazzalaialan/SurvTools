@@ -173,6 +173,13 @@ public class GroupMeshTest {
         assertEquals(2, ByteBuffer.wrap(kept.get(0)).getInt(14)); // el «hola» nuevo del 1
         assertEquals(0, m.stored(NOW + 86_402).size()); // al otro día ya no queda nada
 
+        // «Mirando el mapa»: vale el último de cada uno y a los 90 s vence.
+        GroupMesh w = new GroupMesh();
+        w.keep(packet(GroupInbox.WATCH, 1, 10, NOW, NOW + 90, 3), NOW);
+        w.keep(packet(GroupInbox.WATCH, 1, 11, NOW + 60, NOW + 150, 3), NOW + 60);
+        assertEquals(1, w.stored(NOW + 60).size());
+        assertEquals(0, w.stored(NOW + 151).size());
+
         for (int i = 0; i < GroupMesh.STORE_MAX + 10; i++) m.keep(packet(GroupInbox.TEXT, 3, i, NOW, 0, 3), NOW);
         assertEquals(GroupMesh.STORE_MAX, m.stored(NOW).size());
     }

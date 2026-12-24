@@ -24,8 +24,9 @@ export const DEFAULT_TTL = 3;
  * (TripWatch.java): un lugar («Hurlingham, Buenos Aires») o un vuelo (de y a, códigos de aeropuerto). transit (0.182.0) acompaña a cada
  * posición mientras va en tren o en subte: la posición sigue diciendo «vehículo», porque las APK de antes descartan la posición entera
  * con un modo que no conocen; un tipo desconocido, en cambio, lo ignoran sin perder nada (decisión del dueño, 2026-12-19).
+ * watch (control, un byte) dice «alguien está mirando el mapa de compañeros»: mientras llegue, todos mandan la posición cada 15 s.
  */
-export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9, arrival: 10, transit: 11 } as const;
+export const MsgType = { text: 1, alert: 2, position: 3, quick: 4, hello: 5, ack: 8, beacon: 9, arrival: 10, transit: 11, watch: 12 } as const;
 export type MsgType = (typeof MsgType)[keyof typeof MsgType];
 
 /**
@@ -82,6 +83,7 @@ export type Body =
   | { type: typeof MsgType.ack; origin: Uint8Array; counter: number }
   /** Va en tren o en subte (un byte, 4 o 5): vale para la posición de ese compañero con modo «vehículo». */
   | { type: typeof MsgType.transit; mode: typeof TravelMode.train | typeof TravelMode.subway }
+  | { type: typeof MsgType.watch }
   /** Llegada de un viaje: a un lugar de la app (place), a una ciudad del mundo (place y country) o un vuelo (from, to). */
   | { type: typeof MsgType.arrival; place: string; country?: string; boat?: true }
   | { type: typeof MsgType.arrival; from: string; to: string }
@@ -198,6 +200,8 @@ export function encodeBody(b: Body): Uint8Array {
     }
     case MsgType.transit:
       return Uint8Array.of(b.mode);
+    case MsgType.watch:
+      return Uint8Array.of(1); // un byte: el relevo no acepta cuerpos vacíos
     case MsgType.ack: {
       const out = new Uint8Array(ACK_SIZE);
       out.set(b.origin.subarray(0, 8));
@@ -230,6 +234,8 @@ export function decodeBody(type: MsgType, d: Uint8Array): Body | null {
         const alt = v.getInt16(8);
         return { type, lat, lon, alt: alt === NO_ALT ? null : alt, accuracy: v.getUint16(10), time: v.getUint32(12), battery: bat === NO_BATTERY ? null : bat, ...(mode ? { mode: mode as TravelMode } : {}) };
       }
+      case MsgType.watch:
+        return d.length === 1 ? { type } : null;
       case MsgType.quick:
         return d.length === 1 && QUICK.has(v.getUint8(0)) ? { type, code: v.getUint8(0) as QuickCode } : null;
       case MsgType.hello:

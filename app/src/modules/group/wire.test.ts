@@ -35,6 +35,8 @@ describe('formato de los mensajes del grupo', () => {
     expect(roundTrip({ type: MsgType.transit, mode: TravelMode.subway })).toEqual({ type: MsgType.transit, mode: 5 });
     expect(decodeBody(MsgType.transit, Uint8Array.of(1))).toBeNull(); // «vehículo» va en la posición, no acá
     expect(decodeBody(MsgType.transit, Uint8Array.of(4, 0))).toBeNull();
+    expect(roundTrip({ type: MsgType.watch })).toEqual({ type: MsgType.watch });
+    expect(decodeBody(MsgType.watch, new Uint8Array(0))).toBeNull();
     // Tren y subte nunca van en la posición: las APK de antes la descartarían entera.
     expect(decodeBody(MsgType.beacon, Uint8Array.of(...new Uint8Array(17), 4))).toBeNull();
     expect(roundTrip({ type: MsgType.arrival, place: 'Hurlingham, Buenos Aires' })).toEqual({ type: MsgType.arrival, place: 'Hurlingham, Buenos Aires' });
