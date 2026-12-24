@@ -453,10 +453,20 @@ input[type='range'] {
   background: var(--border);
 }
 
+/* Ancho del contenido y de las barras de arriba: en una PC a pantalla completa (1920) se aprovecha más, con más tarjetas por fila. */
+:root {
+  --content-max: 1100px;
+}
+@media (min-width: 1500px) {
+  :root {
+    --content-max: 1440px;
+  }
+}
+
 .content {
   flex: 1;
   width: 100%;
-  max-width: 1100px;
+  max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--sp-4) var(--sp-4) 96px;
 }
@@ -2353,7 +2363,7 @@ a.module-card:active {
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 1100px;
+  max-width: var(--content-max);
   width: 100%;
   margin: 0 auto;
   padding: 4px 4px 4px 12px;
@@ -4061,7 +4071,7 @@ a.module-card:active {
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 1100px;
+  max-width: var(--content-max);
   width: calc(100% - 32px);
   margin: 8px auto 0;
   padding: 4px 4px 4px 12px;
@@ -4103,7 +4113,7 @@ a.module-card:active {
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 1100px;
+  max-width: var(--content-max);
   width: calc(100% - 32px);
   min-height: 44px;
   margin: 6px auto 0;
@@ -4356,7 +4366,7 @@ a.module-card:active {
 }
 
 .rec-notice {
-  max-width: 1100px;
+  max-width: var(--content-max);
   width: calc(100% - 32px);
   margin: 8px auto 0;
   color: var(--text-muted);
@@ -5778,7 +5788,7 @@ a.module-card:active {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  max-width: 1100px;
+  max-width: var(--content-max);
   width: calc(100% - 32px);
   margin: 8px auto 0;
   padding: 8px 12px;
