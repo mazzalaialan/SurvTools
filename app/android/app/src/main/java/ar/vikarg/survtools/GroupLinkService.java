@@ -32,6 +32,7 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Base64;
 import androidx.core.app.NotificationCompat;
+import java.nio.ByteBuffer;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -131,7 +132,7 @@ public class GroupLinkService extends Service {
         SharedPreferences.Editor e = p.edit();
         if (!key.equals(p.getString("key", ""))) {
             // Otro grupo: lo guardado y los nombres del anterior no sirven.
-            for (String k : p.getAll().keySet()) if (k.startsWith("member:")) e.remove(k);
+            for (String k : p.getAll().keySet()) if (k.startsWith("member:") || k.startsWith("place:")) e.remove(k);
             e.remove("seen").remove("hello");
             GroupInbox.clear(c);
             GroupLink.forgetStore(c);
@@ -449,6 +450,50 @@ public class GroupLinkService extends Service {
         if (a != null) sendArrival(a);
     }
 
+    /**
+     * Mis waypoints para «Alan llegó a Casa» con la app cerrada (GroupMyPlaces); apagados, se borran: son lugares privados (la casa) y
+     * acá no van cifrados como en la bóveda, solo en el almacenamiento privado de la app.
+     */
+    static void setMyPlaces(Context c, String text, boolean on) {
+        SharedPreferences.Editor e = c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("placeAlerts", on);
+        if (on) e.putString("myPlaces", text);
+        else e.remove("myPlaces");
+        e.apply();
+    }
+
+    /**
+     * Una posición nueva de un compañero: ¿llegó a uno de mis waypoints o se fue? El estado de cada uno queda guardado («place:origen»,
+     * vacío = en ninguno; sin la clave = todavía no se lo miró, y la primera vez no avisa). Con la web abierta avisa ella (places.ts).
+     */
+    private void checkMyPlace(GroupInbox.Opened o, boolean webOpen) {
+        SharedPreferences p = prefs();
+        String text = p.getString("myPlaces", null);
+        if (text == null || o.body.length < 8) return;
+        ByteBuffer b = ByteBuffer.wrap(o.body);
+        double lat = b.getInt(0) / 1e5, lon = b.getInt(4) / 1e5;
+        GroupMyPlaces mine = GroupMyPlaces.parse(text);
+        String key = "place:" + o.origin;
+        boolean checked = p.contains(key);
+        String prevId = p.getString(key, "");
+        GroupMyPlaces.Place now = mine.placeFor(lat, lon, prevId.isEmpty() ? null : prevId);
+        String nowId = now == null ? "" : now.id;
+        if (checked && nowId.equals(prevId)) return;
+        p.edit().putString(key, nowId).apply();
+        if (!checked || webOpen || !p.getBoolean("placeAlerts", true)) return;
+        String name = p.getString("member:" + o.origin, getString(R.string.group_someone));
+        GroupMyPlaces.Place prev = mine.byId(prevId);
+        String title = now != null ? getString(R.string.group_notify_place_arrived, name, now.name)
+                : getString(R.string.group_notify_place_left, name, prev != null ? prev.name : "");
+        String tag = "group-place-" + o.origin;
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL + GROUP_URL)).setComponent(new ComponentName(this, MainActivity.class));
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent tap = PendingIntent.getActivity(this, tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(tag, 0, new NotificationCompat.Builder(this, CHANNEL_MESSAGES).setSmallIcon(R.drawable.ic_stat_vikarg)
+                .setContentTitle(title).setContentText(getString(R.string.group_notify_message, p.getString("group", "")))
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(tap).setAutoCancel(true).build());
+    }
+
     /** Avisos de llegada del grupo (prendidos por defecto); se guarda y vale con la app cerrada. */
     static void setArrivals(Context c, boolean on) {
         c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("arrivals", on).apply();
@@ -641,6 +686,7 @@ public class GroupLinkService extends Service {
             if (o.expires == 0 || o.expires >= System.currentTimeMillis() / 1000) onWatch();
             return;
         }
+        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON) checkMyPlace(o, webOpen);
         if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || o.type == GroupInbox.TRANSIT || o.type == GroupInbox.ACK || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
         // También lo que llega con la web abierta: lo guardado que trae un compañero al reconectarse no tiene que volver a avisar lo ya visto.
         Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));

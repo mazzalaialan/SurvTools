@@ -175,7 +175,7 @@ export class GroupSession {
   /** Alguien del grupo está mirando el mapa de compañeros (MsgType.watch). */
   onWatch?: () => void;
   /** Se guardó una posición nueva de un compañero (no las viejas que llegan tarde). */
-  onPosition?: (origin: string) => void;
+  onPosition?: (origin: string, drained: boolean) => void;
 
   constructor(
     readonly db: GroupDb,
@@ -275,7 +275,7 @@ export class GroupSession {
     const origin = hex(header.origin);
     if (origin === hex(group.origin) || (header.expires && header.expires < this.now())) return;
     const seenAt = this.now();
-    if ((body.type === MsgType.position || body.type === MsgType.beacon) && (await this.savePosition(origin, body))) this.onPosition?.(origin);
+    if ((body.type === MsgType.position || body.type === MsgType.beacon) && (await this.savePosition(origin, body))) this.onPosition?.(origin, drained);
     if (body.type === MsgType.transit) {
       // Sin posición guardada todavía no hay a quién marcarle el tren: llega con la próxima vuelta.
       await this.db.positions.update(origin, { rail: body.mode, railAt: header.created });

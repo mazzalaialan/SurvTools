@@ -13,6 +13,8 @@
     <string name="group_someone">Someone in the group</string>
     <string name="group_notify_message">Group %1$s</string>
     <string name="group_notify_alert">Alert from %1$s</string>
+    <string name="group_notify_place_arrived">%1$s arrived at %2$s</string>
+    <string name="group_notify_place_left">%1$s left %2$s</string>
     <string name="group_notify_arrived">%1$s arrived at %2$s</string>
     <string name="group_notify_flight">%1$s flew from %2$s to %3$s</string>
     <string name="group_notify_boat">%1$s arrived by boat at %2$s</string>

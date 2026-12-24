@@ -42,7 +42,7 @@ export async function startGroup(): Promise<void> {
   session = s;
   s.subscribe(bump);
   s.onIncoming = (m, drained) => void incoming(m, drained);
-  s.onPosition = (origin) => void checkPlace(s, origin);
+  s.onPosition = (origin, drained) => void checkPlace(s, origin, drained);
   s.onWatch = () => {
     const wasFast = Date.now() < fastUntil;
     fastUntil = Date.now() + WATCH_S * 1000;
@@ -55,6 +55,7 @@ export async function startGroup(): Promise<void> {
   void groupLink?.setImpactDetection({ on: !!g?.detectImpact }).catch(() => undefined);
   void syncArrivalPlaces();
   void applyArrivals(g?.arrivals !== false);
+  void syncMyPlaces();
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   if (!groupLink && relay) startWebBeacon(s);
@@ -199,15 +200,35 @@ export async function setRelay(relay: boolean): Promise<void> {
 /** Avisos de llegada y salida de los compañeros a mis waypoints; no corta la conexión. */
 export async function setPlaceAlerts(on: boolean): Promise<void> {
   await groupDb.group.update('active', { placeAlerts: on });
+  await syncMyPlaces();
   bump();
 }
+
+/**
+ * En la APK, le pasa mis waypoints al servicio para avisar con la app cerrada (GroupMyPlaces.java); con los avisos apagados, los borra
+ * de ahí. Con la bóveda cerrada no hay waypoints: queda la lista de antes.
+ */
+async function syncMyPlaces(): Promise<void> {
+  if (!groupLink) return;
+  const on = (await loadGroup(groupDb))?.placeAlerts !== false;
+  const { loaded, waypoints } = useWaypoints.getState();
+  if (on && !loaded) return;
+  const clean = (s: string) => s.replace(/[\t\n\r]+/g, ' ').trim();
+  const text = [...waypoints.values()].map((w) => `${w.id}\t${w.lat}\t${w.lon}\t${clean(w.name)}`).join('\n');
+  await groupLink.setMyPlaces({ text, on }).catch(() => undefined);
+}
+
+// Al abrir la bóveda o cambiar un waypoint, el servicio recibe la lista nueva.
+useWaypoints.subscribe((st, prev) => {
+  if (session && (st.waypoints !== prev.waypoints || st.loaded !== prev.loaded)) void syncMyPlaces();
+});
 
 /**
  * ¿El compañero llegó a uno de mis waypoints o se fue? Se anota en su posición («está en Casa») y, con los avisos prendidos, sale
  * «Alan llegó a Casa» o «Alan se fue de Casa». La primera posición de cada uno solo se anota: no es una llegada. Con la bóveda cerrada
  * no hay waypoints y no se mira (si no, parecería que todos se fueron).
  */
-async function checkPlace(s: GroupSession, origin: string) {
+async function checkPlace(s: GroupSession, origin: string, drained: boolean) {
   const { loaded, waypoints } = useWaypoints.getState();
   if (!loaded || session !== s) return;
   const row = await groupDb.positions.get(origin);
@@ -218,7 +239,8 @@ async function checkPlace(s: GroupSession, origin: string) {
   await groupDb.positions.update(origin, { placeId: place?.id, placeName: place?.name, placeChecked: true });
   bump();
   const g = await loadGroup(groupDb);
-  if (!event || g?.placeAlerts === false || !canShowLocal()) return;
+  // Lo que llegó con la app cerrada ya lo avisó el servicio nativo (checkMyPlace): acá solo se anota.
+  if (!event || drained || g?.placeAlerts === false || !canShowLocal()) return;
   const t = i18n.t.bind(i18n);
   const name = (await groupDb.members.get(origin))?.name ?? t('group.someone');
   // Si pasó de un lugar a otro sin salir (dos waypoints cerca), avisa la llegada al nuevo.

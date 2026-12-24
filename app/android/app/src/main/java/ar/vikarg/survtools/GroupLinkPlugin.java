@@ -284,6 +284,13 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** Mis waypoints (text, de group/active.ts) y si avisar cuando un compañero llega o se va (on); apagado, se borran. */
+    @PluginMethod
+    public void setMyPlaces(PluginCall call) {
+        GroupLinkService.setMyPlaces(getContext(), call.getString("text", ""), Boolean.TRUE.equals(call.getBoolean("on", true)));
+        call.resolve();
+    }
+
     /** on: avisar al grupo al llegar de un viaje (se guarda: vale con la app cerrada). */
     @PluginMethod
     public void setArrivals(PluginCall call) {
