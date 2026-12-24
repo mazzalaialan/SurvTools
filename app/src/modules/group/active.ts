@@ -49,12 +49,42 @@ export async function startGroup(): Promise<void> {
   void applyArrivals(g?.arrivals !== false);
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
+  if (!groupLink && relay) startWebBeacon(s);
   bump();
+}
+
+/** Como BEACON_EVERY_MS de GroupLinkService.java. */
+const WEB_BEACON_MS = 3 * 60_000;
+let webBeacon: ReturnType<typeof setInterval> | undefined;
+
+/**
+ * En la web la posición sale cada 3 min solo con la página a la vista: el navegador no da el GPS en segundo plano (eso lo hace la APK).
+ * Arranca con una enseguida; sin permiso o sin GPS no sale nada.
+ */
+function startWebBeacon(s: GroupSession) {
+  clearInterval(webBeacon);
+  const tick = async () => {
+    if (document.visibilityState !== 'visible' || session !== s) return;
+    if ((await loadGroup(groupDb))?.shareLocation === false) return;
+    const f = await currentPosition().catch(() => null);
+    if (f && session === s)
+      await s.send({ type: MsgType.beacon, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null }).catch(() => 0);
+  };
+  webBeacon = setInterval(() => void tick(), WEB_BEACON_MS);
+  document.addEventListener('visibilitychange', onVisible); // el mismo listener no se suma dos veces
+  void tick();
+}
+
+// Al volver a la página, la posición sale enseguida (con la pantalla apagada no salió ninguna).
+function onVisible() {
+  if (session && webBeacon !== undefined && document.visibilityState === 'visible') startWebBeacon(session);
 }
 
 export async function stopGroup(): Promise<void> {
   const s = session;
   session = null;
+  clearInterval(webBeacon);
+  webBeacon = undefined;
   await s?.stop();
 }
 
@@ -77,6 +107,7 @@ export async function setGroupPaused(paused: boolean): Promise<void> {
 export async function setShareLocation(share: boolean): Promise<void> {
   await groupDb.group.update('active', { shareLocation: share });
   await groupLink?.setShareLocation({ share }).catch(() => undefined);
+  if (share && session && webBeacon !== undefined) startWebBeacon(session);
   bump();
 }
 

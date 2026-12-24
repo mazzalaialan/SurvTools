@@ -80,6 +80,11 @@ describe('sesión del grupo', () => {
     await a.send({ type: MsgType.alert, text: 'Tormenta', eventAt: 0, loud: false });
     await until(async () => seen.length === 2);
     expect(await loadGroup(dbB)).toMatchObject({ unread: 2, unreadUrgent: true });
+    // La posición periódica que manda la web mueve el punto del otro y no va a ninguna de las dos listas.
+    const listed = [await dbA.messages.count(), await dbB.messages.count()];
+    await a.send({ type: MsgType.beacon, lat: -41.5, lon: -71.5, alt: null, accuracy: 8, time: 1, battery: null });
+    await until(async () => (await dbB.positions.toArray()).some((p) => p.lat === -41.5));
+    expect([await dbA.messages.count(), await dbB.messages.count()]).toEqual(listed);
   });
 
   it('lo que llegó con la app cerrada se guarda y cuenta, marcado como ya notificado', async () => {

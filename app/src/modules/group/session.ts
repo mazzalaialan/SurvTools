@@ -226,7 +226,8 @@ export class GroupSession {
     const control = body.type === MsgType.hello || body.type === MsgType.ack;
     const expires = created + (control ? DAY : KEEP);
     const packet = await sealPacket(this.keys, { type: body.type, origin: group.origin, counter, created, expires, ttl: DEFAULT_TTL }, body);
-    if (!control) {
+    // La posición periódica propia no va a la lista, como la recibida.
+    if (!control && body.type !== MsgType.beacon) {
       await this.db.messages.put({ id: `${hex(group.origin)}:${counter}`, origin: hex(group.origin), body, created, expires, mine: true });
       this.changed();
     }
