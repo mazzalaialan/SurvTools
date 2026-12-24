@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { Navigation, Users, X } from 'lucide-react';
 import { bearingDeg, cardinalOf, distanceMeters, type LatLon } from '@/core/geo/geo';
 import { formatDistance } from '@/modules/emergency/parts';
-import { ageText, mateMode, STALE_S, type Mate } from './mates';
+import { useWaypoints } from '@/modules/waypoints/store';
+import { ageText, hereText, mateMode, placeName, STALE_S, type Mate } from './mates';
 
 const MOVING_KMH = 10;
 const SPEED_MAX_AGE_S = 5 * 60;
@@ -13,6 +14,8 @@ export function MateCard({ mate, now, here, onClose, onCenter, testId = 'map-mat
   const { t, i18n } = useTranslation();
   const at = new Date(mate.time * 1000).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   const mode = mateMode(mate, now);
+  const waypoints = useWaypoints((s) => s.waypoints);
+  const stay = hereText(t, mate, now, placeName(mate, waypoints));
   const details = [
     mode > 0 && t(`group.mate.mode.${mode}`),
     `±${Math.round(mate.accuracy)} m`,
@@ -37,6 +40,11 @@ export function MateCard({ mate, now, here, onClose, onCenter, testId = 'map-mat
         {t('group.mate.seen', { ago: ageText(t, now - mate.time), time: at })}
         {now - mate.time > STALE_S && ` ${t('group.mate.stale')}`}
       </p>
+      {stay && (
+        <p style={{ margin: 0 }} data-testid={`${testId}-here`}>
+          <strong>{stay}</strong>
+        </p>
+      )}
       {moving && (
         <p style={{ margin: 0 }} data-testid={`${testId}-speed`}>
           <strong>{t('group.mate.speed', { kmh: Math.round(mate.speed!) })}</strong>

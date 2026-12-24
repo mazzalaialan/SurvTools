@@ -180,7 +180,7 @@ test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia
     });
     const tx = db.transaction(['members', 'positions'], 'readwrite');
     tx.objectStore('members').put({ origin: '0707070707070707', name: 'Alan', seenAt: now });
-    tx.objectStore('positions').put({ origin: '0707070707070707', lat: -41.1335, lon: -71.3103, alt: 1400, accuracy: 15, time: now - 4 * 60, battery: 72, trail: [[-71.31, -41.13], [-71.3103, -41.1335]] });
+    tx.objectStore('positions').put({ origin: '0707070707070707', lat: -41.1335, lon: -71.3103, alt: 1400, accuracy: 15, time: now - 4 * 60, battery: 72, trail: [[-71.31, -41.13], [-71.3103, -41.1335]], since: now - 7 * 3600 - 60, sinceLat: -41.1335, sinceLon: -71.3103 });
     await new Promise((ok) => (tx.oncomplete = ok));
     db.close();
   });
@@ -200,6 +200,7 @@ test('compañeros en el mapa: el punto, «Ver a todos», la ficha con «Ir hacia
   const card = page.getByTestId('map-mate');
   await expect(card).toContainText('Alan');
   await expect(card.getByTestId('map-mate-when')).toContainText('hace 4 min');
+  await expect(card.getByTestId('map-mate-here')).toHaveText('Alan está aquí desde hace 7 horas');
   await expect(card).toContainText('1400 m de altura · batería 72 %');
   await page.screenshot({ path: 'test-results/group-mates-map.png' });
   await card.getByTestId('map-mate-go').click();

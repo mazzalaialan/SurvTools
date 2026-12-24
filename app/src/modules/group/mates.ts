@@ -41,13 +41,32 @@ export function ageText(t: TFunction, seconds: number): string {
   return min < 1 ? t('group.mate.now') : min < 60 ? t('group.mate.minutes', { count: min }) : t('group.mate.hours', { count: Math.floor(min / 60) });
 }
 
+/** Desde esto se muestra «está aquí desde hace…»: antes es una parada cualquiera. */
+export const HERE_MIN_S = 15 * 60;
+
+/** «Alan está aquí desde hace 7 horas»; null si se está moviendo o lleva menos de 15 min en el lugar. */
+export function hereText(t: TFunction, m: Pick<Mate, 'label' | 'since' | 'time'>, now: number, place?: string): string | null {
+  const name = m.label;
+  // Quieto no manda (solo una cada 20 min): mientras el punto no esté gris, sigue ahí hasta ahora.
+  const s = m.since === undefined ? 0 : (now - m.time <= STALE_S ? now : m.time) - m.since;
+  // En uno de mis waypoints: «Alan está en Casa», y desde cuándo si ya pasaron 15 min.
+  const key = place ? 'group.mate.at' : 'group.mate.here';
+  if (s < HERE_MIN_S) return place ? t('group.mate.atPlace', { name, place }) : null;
+  return s < 3600 ? t(`${key}Minutes`, { name, place, count: Math.floor(s / 60) }) : s < 86_400 ? t(`${key}Hours`, { name, place, count: Math.floor(s / 3600) }) : t(`${key}Days`, { name, place, count: Math.floor(s / 86_400) });
+}
+
+/** El nombre del waypoint propio en el que está (el actual, si se renombró); undefined si no está en ninguno. */
+export function placeName(m: Pick<Mate, 'placeId' | 'placeName'>, waypoints: Map<string, { name: string }>): string | undefined {
+  return m.placeId ? (waypoints.get(m.placeId)?.name ?? m.placeName) : undefined;
+}
+
 /** Cómo se mueve: tren o subte si la posición dice «vehículo» y el transit sigue llegando; si no, lo de la posición (0: a pie o no se sabe). */
 export function mateMode(m: Pick<Mate, 'mode' | 'rail' | 'railAt'>, now: number): TravelMode {
   return m.mode === TravelMode.vehicle && m.rail && now - (m.railAt ?? 0) < RAIL_S ? m.rail : (m.mode ?? TravelMode.onFoot);
 }
 
 /** Puntos (con el círculo de precisión) y rastros para la capa del mapa. */
-export function matesGeo(mates: Mate[], now: number, t: TFunction): FeatureCollection {
+export function matesGeo(mates: Mate[], now: number, t: TFunction, places: Map<string, { name: string }> = new Map()): FeatureCollection {
   return {
     type: 'FeatureCollection',
     features: [
@@ -63,7 +82,7 @@ export function matesGeo(mates: Mate[], now: number, t: TFunction): FeatureColle
           initials: initials(m.label),
           // Auto, avión, barco, tren o subte (0: a pie o no se sabe): el mapa dibuja el ícono en vez de las iniciales.
           mode: mateMode(m, now),
-          label: `${m.label} · ${ageText(t, now - m.time)}`,
+          label: [m.label, placeName(m, places), ageText(t, now - m.time)].filter(Boolean).join(' · '),
           // Precisión en píxeles con zoom 0; el mapa la escala con el zoom.
           acc0: m.accuracy / (M_PER_PX_Z0 * Math.cos((m.lat * Math.PI) / 180)),
         },

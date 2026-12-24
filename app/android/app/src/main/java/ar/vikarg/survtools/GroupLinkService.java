@@ -79,6 +79,13 @@ public class GroupLinkService extends Service {
     private static final long BEACON_FAST_MS = 15_000;
     private static final long FAST_FOR_MS = 90_000;
     private long fastUntil;
+    /** Moverse menos que esto (o que la precisión) es quedarse en el lugar: no se manda (STILL_M de session.ts); una cada 20 min igual. */
+    private static final float STILL_M = 100;
+    private static final long STILL_KEEPALIVE_MS = 20 * 60_000;
+    private Location lastSent;
+    private long lastSentAt;
+    /** La próxima sale aunque no se haya movido: alguien nuevo cerca, el relevo que arranca o alguien mirando el mapa. */
+    private boolean forceNext = true;
     private boolean inVehicle;
     /** Avisos de llegada (TripWatch): el estado del viaje queda guardado, Android puede reiniciar el servicio en medio de un viaje. */
     private TripWatch trip = new TripWatch();
@@ -184,6 +191,7 @@ public class GroupLinkService extends Service {
     /** La posición periódica: ahora (now) o en 3 minutos, mientras haya alguien conectado por Nearby o el relevo esté andando. */
     private void restartBeacons(boolean now) {
         handler.removeCallbacks(beaconTick);
+        if (now) forceNext = true;
         if (now) handler.post(beaconTick);
         else if (connected > 0 || GroupRelay.isOn()) handler.postDelayed(beaconTick, beaconDelay());
     }
@@ -424,8 +432,16 @@ public class GroupLinkService extends Service {
         long now = System.currentTimeMillis() / 1000;
         GroupPlaces places = GroupPlaces.load(this);
         trip.onRailFix(l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime(), places);
-        sendPosition(l, GroupInbox.BEACON, now);
         int rail = trip.railMode(System.currentTimeMillis());
+        // Quieto a pie (menos de 100 m de la última mandada): no sale; el grupo ve «está aquí desde…». En un vehículo, tren o subte, siempre.
+        boolean still = !forceNext && !inVehicle && rail == 0 && lastSent != null && lastSent.distanceTo(l) <= Math.max(STILL_M, l.hasAccuracy() ? l.getAccuracy() : 0)
+                && System.currentTimeMillis() - lastSentAt < STILL_KEEPALIVE_MS;
+        if (!still) {
+            sendPosition(l, GroupInbox.BEACON, now);
+            lastSent = l;
+            lastSentAt = System.currentTimeMillis();
+            forceNext = false;
+        }
         // Tren o subte: aparte de la posición (que dice «vehículo»), para que las APK de antes no la descarten. Contador impar: no choca con el de la llegada.
         if (rail != 0) sendSealed(GroupInbox.TRANSIT, 0x80000000L + (now & 0x3fffffffL) * 2 + 1, now, new byte[] {(byte) rail});
         TripWatch.Arrival a = prefs().getBoolean("arrivals", true) ? trip.onFix(l.getLatitude(), l.getLongitude(), l.getTime(), places) : null;

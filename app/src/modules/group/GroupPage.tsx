@@ -8,7 +8,7 @@ import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setArrivals, setDetectImpact, setGroupPaused, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setArrivals, setDetectImpact, setGroupPaused, setPlaceAlerts, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { useMates } from './mates';
@@ -202,6 +202,7 @@ function ActiveGroup({ view }: { view: View }) {
   const internet = group.relay !== false;
   const detecting = !!group.detectImpact;
   const arrivals = group.arrivals !== false;
+  const placeAlerts = group.placeAlerts !== false;
   const serverUrl = useSettings((s) => s.settings.serverUrl)?.trim();
   const status = paused ? t('group.paused') : !groupLink ? t(internet && serverUrl ? 'group.webRelay' : 'group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
@@ -258,6 +259,12 @@ function ActiveGroup({ view }: { view: View }) {
         </button>
         <p className="hint" style={{ margin: 0 }} data-testid="group-internet-hint">
           {t(!internet ? 'group.internetOffHint' : serverUrl ? 'group.internetHint' : 'group.internetNoServer')}
+        </p>
+        <button type="button" className="btn group-alert-toggle" aria-pressed={placeAlerts} onClick={() => void setPlaceAlerts(!placeAlerts)} data-testid="group-place-alerts">
+          <MapPin size={18} aria-hidden /> {t(placeAlerts ? 'group.placeAlertsOn' : 'group.placeAlertsOff')}
+        </button>
+        <p className="hint" style={{ margin: 0 }} data-testid="group-place-alerts-hint">
+          {t(placeAlerts ? 'group.placeAlertsOnHint' : 'group.placeAlertsOffHint')}
         </p>
         {groupLink && (
           <>

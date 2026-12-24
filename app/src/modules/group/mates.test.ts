@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TFunction } from 'i18next';
-import { ageText, initials, mateColor, mateMode, matesGeo, STALE_S, type Mate } from './mates';
+import { ageText, hereText, initials, mateColor, mateMode, matesGeo, STALE_S, type Mate } from './mates';
 
 const t = ((k: string, o?: { count?: number }) => `${k}:${o?.count ?? ''}`) as unknown as TFunction;
 const mate = (origin: string, time: number, trail: [number, number][] = []): Mate => ({ origin, label: 'Juan Pérez', color: mateColor(origin), lat: -41, lon: -71, alt: null, accuracy: 20, time, battery: null, trail });
@@ -24,6 +24,19 @@ describe('compañeros en el mapa', () => {
     expect(mateMode({ mode: 1, rail: 4, railAt: now - 8 * 60 }, now)).toBe(1); // dejó de llegar: bajó del tren
     expect(mateMode({ rail: 5, railAt: now - 60 }, now)).toBe(0); // la posición dice a pie
     expect(mateMode({ mode: 3 }, now)).toBe(3);
+  });
+
+  it('«está aquí desde hace…»: desde 15 min en el lugar, contado hasta ahora mientras el punto no esté gris', () => {
+    const m = { ...mate('a', 10_000), since: 10_000 - 7 * 3600 };
+    expect(hereText(t, m, 10_000 + 600)).toBe('group.mate.hereHours:7');
+    expect(hereText(t, { ...m, since: 10_000 - 600 }, 10_000)).toBeNull(); // 10 min: una parada
+    expect(hereText(t, { ...m, since: 10_000 - 20 * 60 }, 10_000)).toBe('group.mate.hereMinutes:20');
+    expect(hereText(t, m, 10_000 + STALE_S + 1)).toBe('group.mate.hereHours:7'); // gris: hasta la última posición
+    expect(hereText(t, { ...m, since: 10_000 - 2 * 86_400 }, 10_000)).toBe('group.mate.hereDays:2');
+    expect(hereText(t, mate('a', 10_000), 10_000)).toBeNull();
+    // En uno de mis waypoints: el nombre, también recién llegado.
+    expect(hereText(t, { ...m, since: 10_000 - 60 }, 10_000, 'Casa')).toBe('group.mate.atPlace:');
+    expect(hereText(t, m, 10_000, 'Casa')).toBe('group.mate.atHours:7');
   });
 
   it('el color es siempre el mismo para cada teléfono', () => {

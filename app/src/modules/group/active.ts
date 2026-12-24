@@ -6,7 +6,9 @@ import { canShowLocal, notificationBackend } from '@/core/notifications/backend'
 import { groupLink, NearbyTransport } from './nearby';
 import { RelayTransport } from './relay';
 import { syncArrivalPlaces } from './arrivalPlaces';
-import { GroupDb, GroupSession, leaveGroup, loadGroup, WATCH_S, type GroupRow, type MessageRow } from './session';
+import { placeEvent, placeFor } from './places';
+import { useWaypoints } from '@/modules/waypoints/store';
+import { GroupDb, GroupSession, leaveGroup, loadGroup, sameSpot, WATCH_S, type GroupRow, type MessageRow } from './session';
 import { countryName, GROUP_PATH, messageText, QUICK_KEY } from './text';
 import { isHelp, isUrgent, MsgType, QuickCode } from './wire';
 
@@ -40,6 +42,7 @@ export async function startGroup(): Promise<void> {
   session = s;
   s.subscribe(bump);
   s.onIncoming = (m, drained) => void incoming(m, drained);
+  s.onPosition = (origin) => void checkPlace(s, origin);
   s.onWatch = () => {
     const wasFast = Date.now() < fastUntil;
     fastUntil = Date.now() + WATCH_S * 1000;
@@ -64,6 +67,10 @@ const FAST_BEACON_MS = 15_000;
 let webBeacon: ReturnType<typeof setTimeout> | undefined;
 /** Hasta cuándo alguien mira el mapa de compañeros (MsgType.watch): la posición sale cada 15 s. */
 let fastUntil = 0;
+/** Quieto en el lugar, igual sale una cada tanto: antes de los 30 min el punto de los demás queda gris (STALE_S). */
+const STILL_KEEPALIVE_MS = 20 * 60_000;
+/** La última posición mandada; null = la próxima sale aunque no se haya movido (al arrancar, volver a la página o pedirla alguien). */
+let lastSent: { lat: number; lon: number; at: number } | null = null;
 
 /**
  * En la web la posición sale cada 3 min solo con la página a la vista: el navegador no da el GPS en segundo plano (eso lo hace la APK).
@@ -71,12 +78,16 @@ let fastUntil = 0;
  */
 function startWebBeacon(s: GroupSession) {
   clearTimeout(webBeacon);
+  lastSent = null;
   const tick = async () => {
     if (document.visibilityState !== 'visible' || session !== s) return;
     if ((await loadGroup(groupDb))?.shareLocation === false) return;
     const f = await currentPosition().catch(() => null);
-    if (f && session === s)
-      await s.send({ type: MsgType.beacon, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null }).catch(() => 0);
+    if (!f || session !== s) return;
+    // Quieto (menos de 100 m): no hace falta mandarla; los demás ven «está aquí desde…».
+    if (lastSent && sameSpot(lastSent, f, f.accuracy) && Date.now() - lastSent.at < STILL_KEEPALIVE_MS) return;
+    lastSent = { lat: f.lat, lon: f.lon, at: Date.now() };
+    await s.send({ type: MsgType.beacon, lat: f.lat, lon: f.lon, alt: f.alt, accuracy: f.accuracy, time: Math.round(f.timestamp / 1000), battery: null }).catch(() => 0);
   };
   const next = () => {
     webBeacon = setTimeout(() => {
@@ -183,6 +194,38 @@ export async function setRelay(relay: boolean): Promise<void> {
   if (groupLink) await groupLink.setRelay({ url: relayUrl(g) }).catch(() => undefined);
   else if (g && !g.paused) await startGroup(); // en la web, internet es el transporte
   bump();
+}
+
+/** Avisos de llegada y salida de los compañeros a mis waypoints; no corta la conexión. */
+export async function setPlaceAlerts(on: boolean): Promise<void> {
+  await groupDb.group.update('active', { placeAlerts: on });
+  bump();
+}
+
+/**
+ * ¿El compañero llegó a uno de mis waypoints o se fue? Se anota en su posición («está en Casa») y, con los avisos prendidos, sale
+ * «Alan llegó a Casa» o «Alan se fue de Casa». La primera posición de cada uno solo se anota: no es una llegada. Con la bóveda cerrada
+ * no hay waypoints y no se mira (si no, parecería que todos se fueron).
+ */
+async function checkPlace(s: GroupSession, origin: string) {
+  const { loaded, waypoints } = useWaypoints.getState();
+  if (!loaded || session !== s) return;
+  const row = await groupDb.positions.get(origin);
+  if (!row) return;
+  const place = placeFor(row, row.placeId, waypoints.values());
+  const event = placeEvent(row, place);
+  if (row.placeChecked && !event) return;
+  await groupDb.positions.update(origin, { placeId: place?.id, placeName: place?.name, placeChecked: true });
+  bump();
+  const g = await loadGroup(groupDb);
+  if (!event || g?.placeAlerts === false || !canShowLocal()) return;
+  const t = i18n.t.bind(i18n);
+  const name = (await groupDb.members.get(origin))?.name ?? t('group.someone');
+  // Si pasó de un lugar a otro sin salir (dos waypoints cerca), avisa la llegada al nuevo.
+  const title = event === 'arrived' && place ? t('group.notify.placeArrived', { name, place: place.name }) : t('group.notify.placeLeft', { name, place: waypoints.get(row.placeId!)?.name ?? row.placeName ?? '' });
+  await notificationBackend()
+    .showLocal({ title, body: t('group.notify.message', { group: g?.name ?? '' }), tag: `group-place-${origin}`, url: `#${GROUP_PATH}` })
+    .catch(() => undefined);
 }
 
 /** Detectar caídas y choques en este teléfono (solo la APK); no corta la conexión. */

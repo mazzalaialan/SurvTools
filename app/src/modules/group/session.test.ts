@@ -143,6 +143,13 @@ describe('sesión del grupo', () => {
     await s.receive(await beacon(1_799_999_700, 1_799_999_700, -41.002));
     expect(await db.positions.get('0707070707070707')).toMatchObject({ rail: 5, railAt: 1_799_999_650, lat: -41.002 });
     expect(await db.messages.count()).toBe(0);
+    // Quieto (menos de 100 m del lugar donde llegó): «desde» no cambia; al moverse más, arranca de nuevo.
+    // (las de arriba están a 111 m una de otra: cada una es un lugar nuevo)
+    expect((await db.positions.get('0707070707070707'))?.since).toBe(1_799_999_700);
+    await s.receive(await beacon(1_799_999_750, 1_799_999_750, -41.0025)); // 55 m
+    expect((await db.positions.get('0707070707070707'))).toMatchObject({ since: 1_799_999_700, lat: -41.0025 });
+    await s.receive(await beacon(1_799_999_800, 1_799_999_800, -41.01));
+    expect((await db.positions.get('0707070707070707'))?.since).toBe(1_799_999_800);
     // La posición de «Necesito ayuda» también mueve el punto, y además va a la lista.
     const help = await sealPacket(keys, { type: MsgType.position, origin, counter: 5, created: 1_800_000_000, expires: 0, ttl: 3 }, { type: MsgType.position, lat: -40, lon: -70, alt: null, accuracy: 5, time: 1_800_000_000, battery: null });
     await s.receive(help);

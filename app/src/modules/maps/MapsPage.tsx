@@ -169,7 +169,7 @@ export function MapsPage() {
   const [pickedPharmacy, setPickedPharmacy] = useState<{ props: DutyPointProps; lat: number; lon: number } | null>(null);
   // Compañeros del modo grupo (etapa 3): su última posición, la ficha del tocado y encuadrarlos a todos (con uno mismo).
   const { mates, now: matesNow } = useMates();
-  const matesFc = useMemo(() => matesGeo(mates, matesNow, t), [mates, matesNow, t]);
+  const matesFc = useMemo(() => matesGeo(mates, matesNow, t, waypointMap), [mates, matesNow, t, waypointMap]);
   // Con compañeros en el mapa, el grupo manda la posición cada 15 s mientras se mire.
   useWatchMates(mates.length > 0);
   const [pickedMate, setPickedMate] = useState<string | null>(null);

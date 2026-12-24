@@ -41,6 +41,8 @@ export interface GroupRow {
   detectImpact?: boolean;
   /** Avisar al grupo al llegar de un vuelo o de un viaje largo (solo la APK); prendido salvo `false`. */
   arrivals?: boolean;
+  /** Avisarme cuando un compañero llega a uno de mis waypoints o se va (places.ts); prendido salvo `false`. */
+  placeAlerts?: boolean;
 }
 
 export interface MemberRow {
@@ -85,7 +87,19 @@ export interface PositionRow extends Position {
   /** Último transit: tren o subte, y cuándo salió (segundos Unix). Vale mientras la posición diga «vehículo» y siga llegando (mates.ts). */
   rail?: typeof TravelMode.train | typeof TravelMode.subway;
   railAt?: number;
+  /** Desde cuándo está en el mismo lugar (segundos Unix) y ese lugar: la primera posición a menos de STILL_M de la actual. */
+  since?: number;
+  sinceLat?: number;
+  sinceLon?: number;
+  /** El waypoint propio en el que está (places.ts), con su nombre de cuando llegó; checked: ya se miró una vez (la primera no avisa). */
+  placeId?: string;
+  placeName?: string;
+  placeChecked?: boolean;
 }
+
+/** Moverse menos que esto (o que la precisión, si es peor) es quedarse en el lugar: no se manda la posición (GroupLinkService.STILL_M). */
+export const STILL_M = 100;
+export const sameSpot = (a: { lat: number; lon: number }, b: { lat: number; lon: number }, accuracy: number) => distanceMeters(a, b) <= Math.max(STILL_M, accuracy);
 
 /** Velocidad en km/h entre dos posiciones, o undefined si están muy juntas o muy separadas en el tiempo para que valga. */
 export function speedKmh(a: Pick<Position, 'lat' | 'lon' | 'time'>, b: Pick<Position, 'lat' | 'lon' | 'time'>): number | undefined {
@@ -160,6 +174,8 @@ export class GroupSession {
   onIncoming?: (m: MessageRow, drained: boolean) => void;
   /** Alguien del grupo está mirando el mapa de compañeros (MsgType.watch). */
   onWatch?: () => void;
+  /** Se guardó una posición nueva de un compañero (no las viejas que llegan tarde). */
+  onPosition?: (origin: string) => void;
 
   constructor(
     readonly db: GroupDb,
@@ -259,7 +275,7 @@ export class GroupSession {
     const origin = hex(header.origin);
     if (origin === hex(group.origin) || (header.expires && header.expires < this.now())) return;
     const seenAt = this.now();
-    if (body.type === MsgType.position || body.type === MsgType.beacon) await this.savePosition(origin, body);
+    if ((body.type === MsgType.position || body.type === MsgType.beacon) && (await this.savePosition(origin, body))) this.onPosition?.(origin);
     if (body.type === MsgType.transit) {
       // Sin posición guardada todavía no hay a quién marcarle el tren: llega con la próxima vuelta.
       await this.db.positions.update(origin, { rail: body.mode, railAt: header.created });
@@ -309,13 +325,16 @@ export class GroupSession {
   }
 
   /** Guarda la posición si es más nueva que la que había (llegan repetidas y desordenadas al reenviarse). */
-  private async savePosition(origin: string, p: Position): Promise<void> {
+  private async savePosition(origin: string, p: Position): Promise<boolean> {
     const { lat, lon, alt, accuracy, time, battery, mode } = p;
-    await this.db.transaction('rw', this.db.positions, async () => {
+    return this.db.transaction('rw', this.db.positions, async () => {
       const old = await this.db.positions.get(origin);
-      if (old && old.time >= time) return;
+      if (old && old.time >= time) return false;
       const speed = old ? speedKmh(old, p) : undefined;
-      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }), ...(mode && { mode }), ...(old?.rail && { rail: old.rail, railAt: old.railAt }) });
+      const still = old?.since !== undefined && sameSpot({ lat: old.sinceLat!, lon: old.sinceLon! }, p, accuracy);
+      const since = still ? { since: old.since, sinceLat: old.sinceLat, sinceLon: old.sinceLon } : { since: time, sinceLat: lat, sinceLon: lon };
+      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }), ...(mode && { mode }), ...(old?.rail && { rail: old.rail, railAt: old.railAt }), ...since, ...(old?.placeChecked && { placeId: old.placeId, placeName: old.placeName, placeChecked: true }) });
+      return true;
     });
   }
 }
