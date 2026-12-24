@@ -24,7 +24,7 @@ describe('relevo por internet', () => {
     let online = true;
     const fetcher = (async (url: string, init?: RequestInit) => {
       if (!online) throw new TypeError('Failed to fetch');
-      const [, room, after] = /group-relay\/([0-9a-f]{32})(?:\?after=(\d+))?$/.exec(url)!;
+      const [, room, after] = /group-relay\/([0-9a-f]{32})(?:\?after=(\d+))?(?:&wait=\d+)?$/.exec(url)!;
       const list = rooms.get(room!) ?? [];
       rooms.set(room!, list);
       if (init?.method === 'POST') list.push(...(JSON.parse(String(init.body)) as { packets: string[] }).packets);
@@ -52,5 +52,25 @@ describe('relevo por internet', () => {
     await tb.tick();
     await ta.tick();
     await expect.poll(async () => (await dbA.messages.toArray())[0]?.ackedBy?.length).toBe(1);
+  });
+
+  it('aviso al instante: si el servidor sostiene el pedido (held), la vuelta siguiente sale enseguida; si no, espera 30 s', async () => {
+    const gets: string[] = [];
+    let held = true;
+    const fetcher = (async (url: string) => {
+      gets.push(url);
+      return new Response(JSON.stringify({ packets: [], last: 0, ...(held && url.includes('wait=') && { held: true }) }));
+    }) as typeof fetch;
+    const t = new RelayTransport('https://s/api/group-relay', fetcher);
+    await t.start('g', [], { key: new Uint8Array(32), group: 'g' });
+    await expect.poll(() => gets.filter((u) => u.includes('&wait=50')).length).toBeGreaterThan(3);
+    held = false; // un servidor viejo: no espera, y la app no lo bombardea
+    await new Promise((r) => setTimeout(r, 30));
+    const n = gets.length;
+    await new Promise((r) => setTimeout(r, 100));
+    expect(gets.length).toBe(n);
+    await t.stop();
+    // Solo la sala de hoy espera; la de ayer se mira sin esperar.
+    expect(gets.filter((u) => u.includes('wait=')).length * 2).toBe(gets.length);
   });
 });

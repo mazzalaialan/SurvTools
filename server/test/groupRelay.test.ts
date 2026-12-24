@@ -44,6 +44,40 @@ describe('relevo del modo grupo', () => {
     assert.equal((await app.inject({ method: 'GET', url: `/api/group-relay/${ROOM}?after=-1` })).statusCode, 400);
   });
 
+  it('aviso al instante: con wait el pedido espera hasta que llega algo a la sala, o hasta el tope', async () => {
+    const app = await buildApp(loadConfig({ DATA_DIR: ':memory:' }), openDb(':memory:'), push, false);
+    const waiting = app.inject({ method: 'GET', url: `/api/group-relay/${ROOM}?after=0&wait=50` });
+    await new Promise((r) => setTimeout(r, 50));
+    const t0 = Date.now();
+    await app.inject({ method: 'POST', url: `/api/group-relay/${ROOM}`, payload: { packets: [packet(1, 1).toString('base64')] } });
+    const got = (await waiting).json();
+    assert.ok(Date.now() - t0 < 1000);
+    assert.equal(got.packets.length, 1);
+    assert.equal(got.held, true);
+    // Lo que ya estaba sale enseguida; sin wait no dice held (un cliente nuevo sabe así que el servidor es viejo).
+    assert.equal((await app.inject({ method: 'GET', url: `/api/group-relay/${ROOM}?after=0&wait=50` })).json().held, true);
+    assert.equal((await app.inject({ method: 'GET', url: `/api/group-relay/${ROOM}?after=0` })).json().held, undefined);
+    assert.equal((await app.inject({ method: 'GET', url: `/api/group-relay/${ROOM}?wait=x` })).statusCode, 400);
+  });
+
+  it('una espera sin novedades termina al tope o cuando se corta el pedido', async () => {
+    const store = createRelayStore();
+    const t0 = Date.now();
+    assert.equal(await store.wait(ROOM, 30), true);
+    assert.ok(Date.now() - t0 >= 25);
+    const cut = new AbortController();
+    const w = store.wait(ROOM, 60_000, cut.signal);
+    cut.abort();
+    assert.equal(await w, true);
+    // Otra sala no despierta a esta.
+    let woke = false;
+    const other = store.wait(ROOM, 40).then(() => (woke = true));
+    store.add('cd'.repeat(16), [packet(1, 1)]);
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(woke, false);
+    await other;
+  });
+
   it('borra a las 6 horas y, si el servidor se reinició, entrega desde el principio', () => {
     let t = 1_000_000;
     const store = createRelayStore(() => t);

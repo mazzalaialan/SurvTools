@@ -7,6 +7,9 @@ import type { FastifyInstance } from 'fastify';
  *
  * Lo que el servidor sí ve: el nombre de la sala del día, la cabecera en claro de cada paquete (origen al azar, contador, horas), los
  * horarios y la IP. Todo en memoria: un reinicio lo borra (los teléfonos guardan lo vigente y lo vuelven a subir), sin tocar la base.
+ *
+ * Aviso al instante (long polling): con `?wait=50`, si no hay nada nuevo el pedido queda abierto hasta que llegue algo a la sala o pasen
+ * esos segundos, y la respuesta dice `held: true`. Sin `wait`, o un servidor viejo, responde enseguida y la app vuelve a su consulta periódica.
  */
 
 /** Cuánto se guarda un paquete. */
@@ -19,6 +22,9 @@ const MAX_PER_GET = 200;
 const MIN_PACKET = 56;
 const MAX_PACKET = 200;
 const ROOM = /^[0-9a-f]{32}$/;
+/** Lo más que se deja esperar un pedido, y cuántos pueden esperar a la vez (más allá responde enseguida, sin `held`). */
+export const MAX_WAIT_S = 55;
+const MAX_WAITERS = 5000;
 
 interface Item {
   seq: number;
@@ -28,6 +34,8 @@ interface Item {
 
 export function createRelayStore(now: () => number = Date.now) {
   const rooms = new Map<string, { items: Item[]; ids: Set<string> }>();
+  const waiters = new Map<string, Set<() => void>>();
+  let waiting = 0;
   let seq = 0;
 
   function prune(t: number) {
@@ -58,7 +66,30 @@ export function createRelayStore(now: () => number = Date.now) {
         room.items.push({ seq: ++seq, packet: p.toString('base64'), at: t });
       }
       while (room.items.length > MAX_PER_ROOM) room.ids.delete(idOf(Buffer.from(room.items.shift()!.packet, 'base64')));
+      waiters.get(name)?.forEach((wake) => wake());
       return true;
+    },
+    /**
+     * Espera a que llegue algo a la sala, hasta `ms` o hasta `signal` (el pedido se cortó). false si ya esperan demasiados (no espera).
+     */
+    wait(name: string, ms: number, signal?: AbortSignal): Promise<boolean> {
+      if (waiting >= MAX_WAITERS || signal?.aborted) return Promise.resolve(false);
+      waiting++;
+      return new Promise((resolve) => {
+        const set = waiters.get(name) ?? new Set();
+        waiters.set(name, set);
+        const done = () => {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', done);
+          set.delete(done);
+          if (!set.size) waiters.delete(name);
+          waiting--;
+          resolve(true);
+        };
+        const timer = setTimeout(done, ms);
+        set.add(done);
+        signal?.addEventListener('abort', done);
+      });
     },
     /** Lo llegado después de `after` (el último `seq` que vio quien pide), del más viejo al más nuevo. */
     since(name: string, after: number): { packets: string[]; last: number } {
@@ -84,9 +115,15 @@ export function groupRelayRoutes(app: FastifyInstance, store = createRelayStore(
     return { ok: true };
   });
 
-  app.get<{ Params: { room: string }; Querystring: { after?: string } }>('/api/group-relay/:room', async (req, reply) => {
+  app.get<{ Params: { room: string }; Querystring: { after?: string; wait?: string } }>('/api/group-relay/:room', async (req, reply) => {
     const after = Number(req.query.after ?? 0);
-    if (!ROOM.test(req.params.room) || !Number.isSafeInteger(after) || after < 0) return reply.code(400).send({ error: 'bad-request' });
-    return store.since(req.params.room, after);
+    const wait = Math.min(Number(req.query.wait ?? 0), MAX_WAIT_S);
+    if (!ROOM.test(req.params.room) || !Number.isSafeInteger(after) || after < 0 || !(wait >= 0)) return reply.code(400).send({ error: 'bad-request' });
+    const now = store.since(req.params.room, after);
+    if (!wait || now.packets.length) return wait ? { ...now, held: true } : now;
+    const gone = new AbortController();
+    reply.raw.on('close', () => gone.abort());
+    if (!(await store.wait(req.params.room, wait * 1000, gone.signal))) return now;
+    return { ...store.since(req.params.room, after), held: true };
   });
 }
