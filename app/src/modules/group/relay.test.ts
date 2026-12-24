@@ -70,7 +70,7 @@ describe('relevo por internet', () => {
     await new Promise((r) => setTimeout(r, 100));
     expect(gets.length).toBe(n);
     await t.stop();
-    // Solo la sala de hoy espera; la de ayer se mira sin esperar.
-    expect(gets.filter((u) => u.includes('wait=')).length * 2).toBe(gets.length);
+    // Solo la sala de hoy espera; la de ayer se mira sin esperar y una vez por minuto, no en cada vuelta.
+    expect(gets.length - gets.filter((u) => u.includes('wait=')).length).toBe(1);
   });
 });

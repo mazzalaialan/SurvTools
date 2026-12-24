@@ -27,6 +27,8 @@ export class RelayTransport implements Transport {
   /** Corta la vuelta en curso (la espera en el servidor y la pausa entre vueltas). */
   private running: AbortController | null = null;
   private after = new Map<string, number>();
+  /** La sala de ayer (relojes, medianoche) se mira como mucho una vez por minuto: con el aviso al instante, cada novedad despierta otra vuelta. */
+  private yesterdayAt = -Infinity;
   /** Lo que no se pudo subir (sin señal): se reintenta en cada vuelta. */
   private pending: string[] = [];
   private cbs = new Set<(packet: Uint8Array, from: string) => void>();
@@ -90,6 +92,10 @@ export class RelayTransport implements Transport {
     let held = false;
     for (const day of [today - 1, today]) {
       if (!this.key) return false;
+      if (day !== today && wait) {
+        if (this.now() - this.yesterdayAt < 60_000) continue;
+        this.yesterdayAt = this.now();
+      }
       const room = await relayRoom(this.key, day);
       const w = day === today ? wait : 0;
       try {

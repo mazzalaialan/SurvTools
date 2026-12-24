@@ -51,6 +51,8 @@ final class GroupRelay {
     /** El hilo que baja; cada start lo cambia y el viejo termina solo al volver de su pedido (stop corta la conexión). */
     private static volatile Thread poller;
     private static volatile HttpURLConnection waiting;
+    /** La sala de ayer se mira como mucho una vez por minuto (cada novedad despierta otra vuelta). */
+    private static long yesterdayAt;
     private static String base = "";
     private static byte[] key;
 
@@ -112,6 +114,7 @@ final class GroupRelay {
             up.clear();
         }
         after.clear();
+        yesterdayAt = 0;
     }
 
     /** Un paquete nuevo de la malla: sale enseguida si hay señal (un pedido de ayuda no espera al minuto). */
@@ -150,6 +153,10 @@ final class GroupRelay {
         boolean held = false;
         for (long day : new long[] { today() - 1, today() }) {
             if (poller != me) return true;
+            if (day != today()) {
+                if (System.currentTimeMillis() - yesterdayAt < EVERY_S * 1000) continue;
+                yesterdayAt = System.currentTimeMillis();
+            }
             try {
                 String room = room(key, day);
                 Long last = after.get(room);
