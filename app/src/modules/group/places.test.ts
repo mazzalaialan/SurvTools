@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Waypoint } from '@/core/model/types';
-import { placeEvent, placeFor } from './places';
+import { nearEvent, placeEvent, placeFor } from './places';
 
 const wp = (id: string, lat: number, lon: number) => ({ id, name: id, lat, lon }) as Waypoint;
 const casa = wp('casa', -34.6, -58.4);
@@ -25,5 +25,15 @@ describe('lugares propios de los compañeros', () => {
     expect(placeEvent({ placeChecked: true, placeId: 'casa' }, null)).toBe('left');
     expect(placeEvent({ placeChecked: true, placeId: 'casa' }, club)).toBe('arrived');
     expect(placeEvent({ placeChecked: true }, null)).toBeNull();
+  });
+
+  it('cerca de un compañero: avisa al acercarse a 300 m y otra vez solo después de alejarse a más de 500 m', () => {
+    expect(nearEvent(undefined, 50)).toEqual({ near: true, notify: false }); // salieron juntos
+    expect(nearEvent(true, 400)).toEqual({ near: true, notify: false });
+    expect(nearEvent(true, 600)).toEqual({ near: false, notify: false });
+    expect(nearEvent(false, 400)).toEqual({ near: false, notify: false });
+    expect(nearEvent(false, 290)).toEqual({ near: true, notify: true });
+    expect(nearEvent(true, 100)).toEqual({ near: true, notify: false });
+    expect(nearEvent(undefined, 400)).toEqual({ near: false, notify: false });
   });
 });

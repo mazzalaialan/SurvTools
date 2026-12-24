@@ -61,6 +61,16 @@ final class GroupMyPlaces {
         return best;
     }
 
+    /** Cerca de un compañero, como nearEvent de places.ts: a 300 m avisa, y otra vez recién después de pasar los 500 m. */
+    static final double NEAR_M = 300, FAR_M = 500;
+
+    /** {cerca, avisar}; prev null = la primera vez que se lo ve (si salieron juntos, no es un encuentro). */
+    static boolean[] nearEvent(Boolean prev, double meters) {
+        if (meters <= NEAR_M) return new boolean[] {true, Boolean.FALSE.equals(prev)};
+        if (meters > FAR_M || prev == null) return new boolean[] {false, false};
+        return new boolean[] {prev, false};
+    }
+
     /** Haversine, como distanceMeters de geo.ts (sin Android: se prueba con JUnit). */
     static double meters(double lat1, double lon1, double lat2, double lon2) {
         double r = 6_371_008.8, dLat = Math.toRadians(lat2 - lat1), dLon = Math.toRadians(lon2 - lon1);

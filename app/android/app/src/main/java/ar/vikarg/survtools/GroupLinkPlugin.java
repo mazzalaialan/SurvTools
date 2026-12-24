@@ -291,6 +291,13 @@ public class GroupLinkPlugin extends Plugin {
         call.resolve();
     }
 
+    /** on: avisarme cuando quedo a menos de 300 m de un compañero (se guarda: vale con la app cerrada). */
+    @PluginMethod
+    public void setNearAlerts(PluginCall call) {
+        GroupLinkService.setNearAlerts(getContext(), Boolean.TRUE.equals(call.getBoolean("on", true)));
+        call.resolve();
+    }
+
     /** on: avisar al grupo al llegar de un viaje (se guarda: vale con la app cerrada). */
     @PluginMethod
     public void setArrivals(PluginCall call) {

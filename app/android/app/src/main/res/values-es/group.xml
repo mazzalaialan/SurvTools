@@ -13,6 +13,7 @@
     <string name="group_someone">Alguien del grupo</string>
     <string name="group_notify_message">Grupo %1$s</string>
     <string name="group_notify_alert">Aviso de %1$s</string>
+    <string name="group_notify_near">Estás cerca de %1$s (a %2$d m)</string>
     <string name="group_notify_place_arrived">%1$s llegó a %2$s</string>
     <string name="group_notify_place_left">%1$s se fue de %2$s</string>
     <string name="group_notify_arrived">%1$s llegó a %2$s</string>

@@ -24,3 +24,16 @@ export function placeEvent(prev: { placeId?: string; placeChecked?: boolean }, p
   if (!prev.placeChecked || place?.id === prev.placeId) return null;
   return place ? 'arrived' : 'left';
 }
+
+/** Cerca de un compañero: a 300 m o menos avisa; vuelve a avisar recién después de alejarse a más de 500 m (NearWatch en GroupLinkService). */
+export const NEAR_M = 300;
+export const FAR_M = 500;
+/** Más vieja que esto, una posición (propia o del compañero) no sirve para decir que están cerca. */
+export const NEAR_MAX_AGE_S = 10 * 60;
+
+/** El estado nuevo y si hay que avisar. Sin estado (la primera vez que se lo ve) no avisa: si salieron juntos, no es un encuentro. */
+export function nearEvent(prev: boolean | undefined, meters: number): { near: boolean; notify: boolean } {
+  if (meters <= NEAR_M) return { near: true, notify: prev === false };
+  if (meters > FAR_M || prev === undefined) return { near: false, notify: false };
+  return { near: prev, notify: false };
+}

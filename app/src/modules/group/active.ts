@@ -6,7 +6,8 @@ import { canShowLocal, notificationBackend } from '@/core/notifications/backend'
 import { groupLink, NearbyTransport } from './nearby';
 import { RelayTransport } from './relay';
 import { syncArrivalPlaces } from './arrivalPlaces';
-import { placeEvent, placeFor } from './places';
+import { distanceMeters } from '@/core/geo/geo';
+import { NEAR_MAX_AGE_S, nearEvent, placeEvent, placeFor } from './places';
 import { useWaypoints } from '@/modules/waypoints/store';
 import { GroupDb, GroupSession, leaveGroup, loadGroup, sameSpot, WATCH_S, type GroupRow, type MessageRow } from './session';
 import { countryName, GROUP_PATH, messageText, QUICK_KEY } from './text';
@@ -42,7 +43,10 @@ export async function startGroup(): Promise<void> {
   session = s;
   s.subscribe(bump);
   s.onIncoming = (m, drained) => void incoming(m, drained);
-  s.onPosition = (origin, drained) => void checkPlace(s, origin, drained);
+  s.onPosition = (origin, drained) => {
+    void checkPlace(s, origin, drained);
+    void checkNear(s, origin, drained);
+  };
   s.onWatch = () => {
     const wasFast = Date.now() < fastUntil;
     fastUntil = Date.now() + WATCH_S * 1000;
@@ -56,6 +60,7 @@ export async function startGroup(): Promise<void> {
   void syncArrivalPlaces();
   void applyArrivals(g?.arrivals !== false);
   void syncMyPlaces();
+  void groupLink?.setNearAlerts({ on: g?.nearAlerts !== false }).catch(() => undefined);
   unread = g?.unread ?? 0;
   unreadUrgent = !!g?.unreadUrgent;
   if (!groupLink && relay) startWebBeacon(s);
@@ -68,6 +73,8 @@ const FAST_BEACON_MS = 15_000;
 let webBeacon: ReturnType<typeof setTimeout> | undefined;
 /** Hasta cuándo alguien mira el mapa de compañeros (MsgType.watch): la posición sale cada 15 s. */
 let fastUntil = 0;
+/** La última posición propia que dio el GPS (se haya mandado o no), para «estás cerca de…» en la web. */
+let myFix: { lat: number; lon: number; time: number } | null = null;
 /** Quieto en el lugar, igual sale una cada tanto: antes de los 30 min el punto de los demás queda gris (STALE_S). */
 const STILL_KEEPALIVE_MS = 20 * 60_000;
 /** La última posición mandada; null = la próxima sale aunque no se haya movido (al arrancar, volver a la página o pedirla alguien). */
@@ -85,6 +92,8 @@ function startWebBeacon(s: GroupSession) {
     if ((await loadGroup(groupDb))?.shareLocation === false) return;
     const f = await currentPosition().catch(() => null);
     if (!f || session !== s) return;
+    myFix = { lat: f.lat, lon: f.lon, time: Math.round(f.timestamp / 1000) };
+    for (const p of await groupDb.positions.toArray()) void checkNear(s, p.origin, false);
     // Quieto (menos de 100 m): no hace falta mandarla; los demás ven «está aquí desde…».
     if (lastSent && sameSpot(lastSent, f, f.accuracy) && Date.now() - lastSent.at < STILL_KEEPALIVE_MS) return;
     lastSent = { lat: f.lat, lon: f.lon, at: Date.now() };
@@ -112,6 +121,7 @@ export async function stopGroup(): Promise<void> {
   clearTimeout(webBeacon);
   webBeacon = undefined;
   fastUntil = 0;
+  myFix = null;
   await s?.stop();
 }
 
@@ -202,6 +212,34 @@ export async function setPlaceAlerts(on: boolean): Promise<void> {
   await groupDb.group.update('active', { placeAlerts: on });
   await syncMyPlaces();
   bump();
+}
+
+/** Avisos de «estás cerca de…»; en la APK los da el servicio (también con la app cerrada). */
+export async function setNearAlerts(on: boolean): Promise<void> {
+  await groupDb.group.update('active', { nearAlerts: on });
+  await groupLink?.setNearAlerts({ on }).catch(() => undefined);
+  bump();
+}
+
+/**
+ * ¿Quedé a menos de 300 m de un compañero? Solo en la web sin la APK (en la APK lo mira el servicio con su propio GPS, NearWatch).
+ * Las dos posiciones tienen que ser de los últimos 10 min.
+ */
+async function checkNear(s: GroupSession, origin: string, drained: boolean) {
+  if (groupLink || !myFix || session !== s) return;
+  const row = await groupDb.positions.get(origin);
+  const now = Date.now() / 1000;
+  if (!row || now - row.time > NEAR_MAX_AGE_S || now - myFix.time > NEAR_MAX_AGE_S) return;
+  const meters = distanceMeters(myFix, row);
+  const { near, notify } = nearEvent(row.near, meters);
+  if (near !== row.near) await groupDb.positions.update(origin, { near });
+  const g = await loadGroup(groupDb);
+  if (!notify || drained || g?.nearAlerts === false || !canShowLocal()) return;
+  const t = i18n.t.bind(i18n);
+  const name = (await groupDb.members.get(origin))?.name ?? t('group.someone');
+  await notificationBackend()
+    .showLocal({ title: t('group.notify.near', { name, meters: Math.round(meters / 10) * 10 }), body: t('group.notify.message', { group: g?.name ?? '' }), tag: `group-near-${origin}`, url: `#${GROUP_PATH}` })
+    .catch(() => undefined);
 }
 
 /**

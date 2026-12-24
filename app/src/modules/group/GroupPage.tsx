@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useSettings } from '@/core/settings/settings';
 import { useTranslation } from 'react-i18next';
-import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, WifiOff, Activity, Plane, Map as MapIcon } from 'lucide-react';
+import { Check, Eye, EyeOff, Globe, MapPin, MapPinOff, Pause, Play, ScanLine, Send, Siren, TriangleAlert, UserPlus, Users, WifiOff, Activity, Plane, Map as MapIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BarcodeScanner } from '@/ui/BarcodeScanner';
 import { QrCode } from '@/ui/QrCode';
 import { confirmAction } from '@/ui/confirm';
 import { CopyButton } from '@/modules/emergency/parts';
 import { codeToSecret, inviteQr, parseInviteQr, secretToCode } from './cipher';
-import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setArrivals, setDetectImpact, setGroupPaused, setPlaceAlerts, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
+import { currentSession, exitGroup, groupDb, hideMessages, markGroupRead, markUrgentSeen, resumeGroup, sendQuick, setArrivals, setDetectImpact, setGroupPaused, setNearAlerts, setPlaceAlerts, setRelay, setShareLocation, startGroup, useGroupVersion } from './active';
 import { messageText, QUICK_KEY } from './text';
 import { BatteryCard } from './BatteryCard';
 import { useMates } from './mates';
@@ -203,6 +203,7 @@ function ActiveGroup({ view }: { view: View }) {
   const detecting = !!group.detectImpact;
   const arrivals = group.arrivals !== false;
   const placeAlerts = group.placeAlerts !== false;
+  const nearAlerts = group.nearAlerts !== false;
   const serverUrl = useSettings((s) => s.settings.serverUrl)?.trim();
   const status = paused ? t('group.paused') : !groupLink ? t(internet && serverUrl ? 'group.webRelay' : 'group.webOnly') : session?.error ? t('group.notRunning', { error: session.error }) : t('group.nearby', { count: peers });
   const code = secretToCode(group.secret);
@@ -265,6 +266,12 @@ function ActiveGroup({ view }: { view: View }) {
         </button>
         <p className="hint" style={{ margin: 0 }} data-testid="group-place-alerts-hint">
           {t(placeAlerts ? 'group.placeAlertsOnHint' : 'group.placeAlertsOffHint')}
+        </p>
+        <button type="button" className="btn group-alert-toggle" aria-pressed={nearAlerts} onClick={() => void setNearAlerts(!nearAlerts)} data-testid="group-near-alerts">
+          <Users size={18} aria-hidden /> {t(nearAlerts ? 'group.nearAlertsOn' : 'group.nearAlertsOff')}
+        </button>
+        <p className="hint" style={{ margin: 0 }} data-testid="group-near-alerts-hint">
+          {t(!nearAlerts ? 'group.nearAlertsOffHint' : sharing ? 'group.nearAlertsOnHint' : 'group.nearAlertsNeedLocation')}
         </p>
         {groupLink && (
           <>

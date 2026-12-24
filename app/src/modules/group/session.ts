@@ -43,6 +43,8 @@ export interface GroupRow {
   arrivals?: boolean;
   /** Avisarme cuando un compañero llega a uno de mis waypoints o se va (places.ts); prendido salvo `false`. */
   placeAlerts?: boolean;
+  /** Avisarme cuando estoy a menos de 300 m de un compañero (places.ts, nearEvent); prendido salvo `false`. */
+  nearAlerts?: boolean;
 }
 
 export interface MemberRow {
@@ -95,6 +97,8 @@ export interface PositionRow extends Position {
   placeId?: string;
   placeName?: string;
   placeChecked?: boolean;
+  /** Si está cerca mío (nearEvent); sin dato: todavía no se miró. Solo en la web sin la APK: en la APK lo lleva el servicio. */
+  near?: boolean;
 }
 
 /** Moverse menos que esto (o que la precisión, si es peor) es quedarse en el lugar: no se manda la posición (GroupLinkService.STILL_M). */
@@ -333,7 +337,7 @@ export class GroupSession {
       const speed = old ? speedKmh(old, p) : undefined;
       const still = old?.since !== undefined && sameSpot({ lat: old.sinceLat!, lon: old.sinceLon! }, p, accuracy);
       const since = still ? { since: old.since, sinceLat: old.sinceLat, sinceLon: old.sinceLon } : { since: time, sinceLat: lat, sinceLon: lon };
-      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }), ...(mode && { mode }), ...(old?.rail && { rail: old.rail, railAt: old.railAt }), ...since, ...(old?.placeChecked && { placeId: old.placeId, placeName: old.placeName, placeChecked: true }) });
+      await this.db.positions.put({ origin, lat, lon, alt, accuracy, time, battery, trail: [...(old?.trail ?? []), [lon, lat] as [number, number]].slice(-TRAIL), ...(speed !== undefined && { speed }), ...(mode && { mode }), ...(old?.rail && { rail: old.rail, railAt: old.railAt }), ...since, ...(old?.placeChecked && { placeId: old.placeId, placeName: old.placeName, placeChecked: true }), ...(old?.near !== undefined && { near: old.near }) });
       return true;
     });
   }

@@ -21,4 +21,14 @@ public class GroupMyPlacesTest {
         assertEquals("club", mine.placeFor(-34.6, -58.399, null).id);
         assertEquals("Casa", mine.byId("casa").name);
     }
+
+    @Test
+    public void cercaDeUnCompanero() {
+        org.junit.Assert.assertArrayEquals(new boolean[] {true, false}, GroupMyPlaces.nearEvent(null, 50)); // salieron juntos
+        org.junit.Assert.assertArrayEquals(new boolean[] {true, false}, GroupMyPlaces.nearEvent(true, 400));
+        org.junit.Assert.assertArrayEquals(new boolean[] {false, false}, GroupMyPlaces.nearEvent(true, 600));
+        org.junit.Assert.assertArrayEquals(new boolean[] {false, false}, GroupMyPlaces.nearEvent(false, 400));
+        org.junit.Assert.assertArrayEquals(new boolean[] {true, true}, GroupMyPlaces.nearEvent(false, 290));
+        org.junit.Assert.assertArrayEquals(new boolean[] {false, false}, GroupMyPlaces.nearEvent(null, 400));
+    }
 }

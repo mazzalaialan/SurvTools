@@ -132,7 +132,7 @@ public class GroupLinkService extends Service {
         SharedPreferences.Editor e = p.edit();
         if (!key.equals(p.getString("key", ""))) {
             // Otro grupo: lo guardado y los nombres del anterior no sirven.
-            for (String k : p.getAll().keySet()) if (k.startsWith("member:") || k.startsWith("place:")) e.remove(k);
+            for (String k : p.getAll().keySet()) if (k.startsWith("member:") || k.startsWith("place:") || k.startsWith("near:")) e.remove(k);
             e.remove("seen").remove("hello");
             GroupInbox.clear(c);
             GroupLink.forgetStore(c);
@@ -433,6 +433,8 @@ public class GroupLinkService extends Service {
         long now = System.currentTimeMillis() / 1000;
         GroupPlaces places = GroupPlaces.load(this);
         trip.onRailFix(l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 0, l.getTime(), places);
+        myFix = l;
+        for (String origin : new ArrayList<>(mateFix.keySet())) checkNear(origin);
         int rail = trip.railMode(System.currentTimeMillis());
         // Quieto a pie (menos de 100 m de la última mandada): no sale; el grupo ve «está aquí desde…». En un vehículo, tren o subte, siempre.
         boolean still = !forceNext && !inVehicle && rail == 0 && lastSent != null && lastSent.distanceTo(l) <= Math.max(STILL_M, l.hasAccuracy() ? l.getAccuracy() : 0)
@@ -465,6 +467,45 @@ public class GroupLinkService extends Service {
      * Una posición nueva de un compañero: ¿llegó a uno de mis waypoints o se fue? El estado de cada uno queda guardado («place:origen»,
      * vacío = en ninguno; sin la clave = todavía no se lo miró, y la primera vez no avisa). Con la web abierta avisa ella (places.ts).
      */
+    /** Más vieja que esto, una posición (propia o del compañero) no sirve para decir que están cerca. */
+    private static final long NEAR_MAX_AGE_MS = 10 * 60_000;
+    /** La última posición de cada compañero (lat, lon, hora en ms) y la propia, para «estás cerca de…». */
+    private final java.util.HashMap<String, double[]> mateFix = new java.util.HashMap<>();
+    private Location myFix;
+
+    static void setNearAlerts(Context c, boolean on) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("nearAlerts", on).apply();
+    }
+
+    /**
+     * ¿Quedé a menos de 300 m de este compañero? Con cada posición suya y con cada GPS propio (aunque quieto no se mande). El estado va en
+     * «near:origen» y avisa aunque la web esté abierta: en la APK lo da siempre el servicio.
+     */
+    private void checkNear(String origin) {
+        double[] m = mateFix.get(origin);
+        long now = System.currentTimeMillis();
+        if (m == null || myFix == null || now - (long) m[2] > NEAR_MAX_AGE_MS || now - myFix.getTime() > NEAR_MAX_AGE_MS) return;
+        double meters = GroupMyPlaces.meters(myFix.getLatitude(), myFix.getLongitude(), m[0], m[1]);
+        SharedPreferences p = prefs();
+        String key = "near:" + origin;
+        boolean[] ev = GroupMyPlaces.nearEvent(p.contains(key) ? p.getBoolean(key, false) : null, meters);
+        p.edit().putBoolean(key, ev[0]).apply();
+        if (!ev[1] || !p.getBoolean("nearAlerts", true)) return;
+        String name = p.getString("member:" + origin, getString(R.string.group_someone));
+        notifyGroup("group-near-" + origin, getString(R.string.group_notify_near, name, Math.round(meters / 10) * 10));
+    }
+
+    /** Una notificación común del grupo («Grupo Cumbre»), que abre la pantalla Grupo. */
+    private void notifyGroup(String tag, String title) {
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL + GROUP_URL)).setComponent(new ComponentName(this, MainActivity.class));
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent tap = PendingIntent.getActivity(this, tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(tag, 0, new NotificationCompat.Builder(this, CHANNEL_MESSAGES).setSmallIcon(R.drawable.ic_stat_vikarg)
+                .setContentTitle(title).setContentText(getString(R.string.group_notify_message, prefs().getString("group", "")))
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(tap).setAutoCancel(true).build());
+    }
+
     private void checkMyPlace(GroupInbox.Opened o, boolean webOpen) {
         SharedPreferences p = prefs();
         String text = p.getString("myPlaces", null);
@@ -484,14 +525,7 @@ public class GroupLinkService extends Service {
         GroupMyPlaces.Place prev = mine.byId(prevId);
         String title = now != null ? getString(R.string.group_notify_place_arrived, name, now.name)
                 : getString(R.string.group_notify_place_left, name, prev != null ? prev.name : "");
-        String tag = "group-place-" + o.origin;
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(APP_URL + GROUP_URL)).setComponent(new ComponentName(this, MainActivity.class));
-        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent tap = PendingIntent.getActivity(this, tag.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(tag, 0, new NotificationCompat.Builder(this, CHANNEL_MESSAGES).setSmallIcon(R.drawable.ic_stat_vikarg)
-                .setContentTitle(title).setContentText(getString(R.string.group_notify_message, p.getString("group", "")))
-                .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(tap).setAutoCancel(true).build());
+        notifyGroup("group-place-" + o.origin, title);
     }
 
     /** Avisos de llegada del grupo (prendidos por defecto); se guarda y vale con la app cerrada. */
@@ -686,7 +720,16 @@ public class GroupLinkService extends Service {
             if (o.expires == 0 || o.expires >= System.currentTimeMillis() / 1000) onWatch();
             return;
         }
-        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON) checkMyPlace(o, webOpen);
+        if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON) {
+            checkMyPlace(o, webOpen);
+            if (o.body.length >= 16) {
+                ByteBuffer b = ByteBuffer.wrap(o.body);
+                double[] prev = mateFix.get(o.origin);
+                long at = (b.getInt(12) & 0xffffffffL) * 1000;
+                if (prev == null || at > prev[2]) mateFix.put(o.origin, new double[] {b.getInt(0) / 1e5, b.getInt(4) / 1e5, at});
+                checkNear(o.origin);
+            }
+        }
         if (o.type == GroupInbox.POSITION || o.type == GroupInbox.BEACON || o.type == GroupInbox.TRANSIT || o.type == GroupInbox.ACK || (o.expires > 0 && o.expires < System.currentTimeMillis() / 1000)) return;
         // También lo que llega con la web abierta: lo guardado que trae un compañero al reconectarse no tiene que volver a avisar lo ya visto.
         Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));
