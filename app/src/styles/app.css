@@ -4192,6 +4192,11 @@ a.module-card:active {
   gap: 8px;
   max-height: 40vh;
   overflow-y: auto;
+  /* Recuadro: la conversación se distingue de los botones de alrededor. */
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 10px);
+  background: var(--bg);
 }
 
 .group-msg {
@@ -4202,12 +4207,15 @@ a.module-card:active {
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius, 10px);
+  background: var(--surface-2);
 }
 
+/* Los propios, teñidos con el color de la app: se ve de un vistazo quién dijo qué. */
 .group-msg.mine {
   margin-right: 0;
   margin-left: auto;
-  background: var(--surface-2);
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
 }
 
 .group-msg.is-alert {
