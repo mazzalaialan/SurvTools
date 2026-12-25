@@ -43,4 +43,13 @@ test('elegir en el mapa: un punto tocado completa las coordenadas (waypoint y lu
   await page.mouse.click(b2.x + b2.width / 2, b2.y + b2.height / 2);
   await d2.getByRole('button', { name: 'Usar este punto' }).click();
   await expect(page.getByLabel('Coordenadas')).toHaveValue(/^-?\d+\.\d{6}, -?\d+\.\d{6}$/);
+
+  // También se busca el lugar (localidad, calle, waypoint), sin conexión: el punto queda en lo encontrado.
+  await page.getByRole('button', { name: 'Elegir en el mapa' }).click();
+  const d3 = page.getByRole('dialog', { name: 'Elegir en el mapa' });
+  await d3.getByTestId('map-pick-search-input').fill('chalten');
+  await d3.getByTestId('map-pick-search-item').first().click({ timeout: 15_000 });
+  await expect(d3.getByTestId('map-pick-hint')).toHaveText(/^49°.*S 72°.*O$/);
+  await d3.getByRole('button', { name: 'Usar este punto' }).click();
+  await expect(page.getByLabel('Coordenadas')).toHaveValue(/^-49\.\d+, -72\.\d+$/);
 });
