@@ -22,3 +22,13 @@ mascoteando.app mascoteando.ddns.net {
 	}
 	reverse_proxy mascoteando-mascoteando-1:8095
 }
+
+# Medicando (~/Medicando/deploy): otro proyecto en la misma máquina, en su propio contenedor.
+medicando.ddns.net {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+	}
+	reverse_proxy medicando-medicando-1:8096
+}
