@@ -15,6 +15,7 @@ import { PdfActions, type PdfFile } from '@/ui/PdfActions';
 import { careDue, careStatus, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
 import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
+import { OfficialInsurerPhones } from './OfficialInsurerPhones';
 import { COMMON_INSURERS } from './insurers';
 import { doctorLabel, medLine, phoneIn } from './medText';
 import { confirmAction } from '@/ui/confirm';
@@ -965,6 +966,8 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                 }}
               />
             )}
+            {/* Una fila vacía (la que trae el editor para empezar) no es un teléfono cargado: se saca al sumar los oficiales. */}
+            <OfficialInsurerPhones name={insurance.name} phones={insPhones} onAdd={(phones) => setInsurance({ phones: phones.filter((p) => p.number.trim()) })} />
           </section>
         )}
 

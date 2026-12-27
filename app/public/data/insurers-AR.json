@@ -1,0 +1,919 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-26",
+  "insurers": [
+    {
+      "id": "pami",
+      "name": "PAMI",
+      "aliases": [
+        "INSSJP"
+      ],
+      "website": "https://www.pami.org.ar/",
+      "phones": [
+        {
+          "id": "pami-emergencias",
+          "kind": "emergency",
+          "label": "Urgencia o emergencia",
+          "number": "139",
+          "dial": "139",
+          "area": "Área metropolitana de Buenos Aires (AMBA) y UGL Rosario",
+          "plan": null,
+          "hours": null,
+          "source": "https://www.pami.org.ar/emergencias",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "pami-atencion",
+          "kind": "member",
+          "label": "Atención telefónica (consultas, sugerencias y reclamos)",
+          "number": "138",
+          "dial": "138",
+          "area": null,
+          "plan": null,
+          "hours": "Todo el país, las 24 horas, los 365 días del año",
+          "source": "https://www.pami.org.ar/contacto",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "ioma",
+      "name": "IOMA",
+      "aliases": [],
+      "website": "https://www.ioma.gba.gob.ar/",
+      "phones": [
+        {
+          "id": "ioma-emergencias",
+          "kind": "emergency",
+          "label": "Por riesgo de vida o urgencias (ambulancias)",
+          "number": "0800-333-1128",
+          "dial": "08003331128",
+          "area": "Provincia de Buenos Aires y CABA",
+          "plan": null,
+          "hours": "Las 24 horas, todos los días del año",
+          "source": "https://www.ioma.gba.gob.ar/index.php/servicio-de-ambulancias-gratuito/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "ioma-urgencias",
+          "kind": "urgent",
+          "label": "Urgencias y visita al domicilio en Mar del Plata",
+          "number": "0810-222-1175",
+          "dial": "08102221175",
+          "area": "Mar del Plata (afiliados que residan o estén de vacaciones)",
+          "plan": null,
+          "hours": "Las 24 horas",
+          "source": "https://www.ioma.gba.gob.ar/index.php/servicio-de-ambulancias-gratuito/",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "osde",
+      "name": "OSDE",
+      "aliases": [],
+      "website": "https://www.osde.com.ar/",
+      "phones": [
+        {
+          "id": "osde-emergencias",
+          "kind": "emergency",
+          "label": "Riesgo de vida",
+          "number": "0810 666 1111",
+          "dial": "08106661111",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.osde.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osde-urgencias",
+          "kind": "urgent",
+          "label": "Asistencia médica (coordinación de urgencias)",
+          "number": "0810 888 7788",
+          "dial": "08108887788",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.osde.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osde-urgencias-2",
+          "kind": "urgent",
+          "label": "Asistencia médica",
+          "number": "0810 999 6300",
+          "dial": "08109996300",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.osde.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osde-atencion",
+          "kind": "member",
+          "label": "Atención al socio",
+          "number": "0810 555 6733",
+          "dial": "08105556733",
+          "area": null,
+          "plan": null,
+          "hours": "Lunes a viernes de 9 a 20 h",
+          "source": "https://www.osde.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osde-atencion-2",
+          "kind": "member",
+          "label": "Atención al socio",
+          "number": "0800 555 6733",
+          "dial": "08005556733",
+          "area": null,
+          "plan": null,
+          "hours": "Lunes a viernes de 9 a 20 h",
+          "source": "https://www.osde.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "swiss-medical",
+      "name": "Swiss Medical",
+      "aliases": [],
+      "website": "https://www.swissmedical.com.ar/",
+      "phones": [
+        {
+          "id": "swiss-medical-emergencias",
+          "kind": "emergency",
+          "label": "Urgencias y emergencias médicas",
+          "number": "0800-777-7800",
+          "dial": "08007777800",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.swissmedical.com.ar/prepagaclientes/telefonos",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "swiss-medical-atencion",
+          "kind": "member",
+          "label": "Información general",
+          "number": "0800-555-7000",
+          "dial": "08005557000",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.swissmedical.com.ar/prepagaclientes/telefonos",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "swiss-medical-turnos",
+          "kind": "appointments",
+          "label": "Turnos",
+          "number": "0810-333-8876",
+          "dial": "08103338876",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.swissmedical.com.ar/prepagaclientes/telefonos",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "galeno",
+      "name": "Galeno",
+      "aliases": [],
+      "website": "https://www.galeno.com.ar/",
+      "phones": [
+        {
+          "id": "galeno-emergencias",
+          "kind": "emergency",
+          "label": "Riesgo de vida",
+          "number": "011 4321-3888",
+          "dial": "01143213888",
+          "area": "CABA y GBA",
+          "plan": null,
+          "hours": null,
+          "source": "https://www.galeno.com.ar/telefonos/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "galeno-emergencias-2",
+          "kind": "emergency",
+          "label": "Riesgo de vida",
+          "number": "0810-999-8743",
+          "dial": "08109998743",
+          "area": "Interior del país",
+          "plan": null,
+          "hours": null,
+          "source": "https://www.galeno.com.ar/telefonos/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "galeno-urgencias",
+          "kind": "urgent",
+          "label": "Urgencias y emergencias médicas a más de 100 km de la residencia",
+          "number": "0810-333-4253",
+          "dial": "08103334253",
+          "area": "A más de 100 km del lugar de residencia",
+          "plan": null,
+          "hours": null,
+          "source": "https://www.galeno.com.ar/telefonos/",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "medife",
+      "name": "Medifé",
+      "aliases": [],
+      "website": "https://www.medife.com.ar/",
+      "phones": [
+        {
+          "id": "medife-emergencias",
+          "kind": "emergency",
+          "label": "Urgencias y emergencias",
+          "number": "0800-333-0075",
+          "dial": "08003330075",
+          "area": null,
+          "plan": null,
+          "hours": "Las 24 horas, los 365 días del año",
+          "source": "https://www.medife.com.ar/guiamedica/urgencias",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "medife-atencion",
+          "kind": "member",
+          "label": "Centro de ayuda (teléfono)",
+          "number": "0800 333 2700",
+          "dial": "08003332700",
+          "area": null,
+          "plan": null,
+          "hours": "Todos los días, las 24 h",
+          "source": "https://medife.com.ar/centro-de-ayuda",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "omint",
+      "name": "OMINT",
+      "aliases": [],
+      "website": "https://www.omint.com.ar/",
+      "phones": [
+        {
+          "id": "omint-emergencias",
+          "kind": "emergency",
+          "label": "Emergencias",
+          "number": "0800 888 66468",
+          "dial": "08008886646",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.omint.com.ar/PlanDeSalud/CanalesAtencion",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "omint-atencion",
+          "kind": "member",
+          "label": "Atención por teléfono",
+          "number": "0810-999-3876",
+          "dial": "08109993876",
+          "area": null,
+          "plan": null,
+          "hours": "Lunes a viernes de 8 a 20 (días hábiles)",
+          "source": "https://www.omint.com.ar/PlanDeSalud/CanalesAtencion",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "omint-atencion-2",
+          "kind": "member",
+          "label": "Atención por teléfono",
+          "number": "0800-777-6246",
+          "dial": "08007776246",
+          "area": null,
+          "plan": null,
+          "hours": "Lunes a viernes de 8 a 20 (días hábiles)",
+          "source": "https://www.omint.com.ar/PlanDeSalud/CanalesAtencion",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "sancor-salud",
+      "name": "Sancor Salud",
+      "aliases": [],
+      "website": "https://sancorsalud.com.ar/",
+      "phones": [
+        {
+          "id": "sancor-salud-emergencias",
+          "kind": "emergency",
+          "label": "Emergencias / Médico a domicilio",
+          "number": "0800 8888 733",
+          "dial": "08008888733",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://sancorsalud.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "sancor-salud-atencion",
+          "kind": "member",
+          "label": "Asociados",
+          "number": "0810 444 72583",
+          "dial": "08104447258",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://sancorsalud.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "accord-salud",
+      "name": "Accord Salud",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "prevencion-salud",
+      "name": "Prevención Salud",
+      "aliases": [],
+      "website": "https://www.prevencionsalud.com.ar/",
+      "phones": [
+        {
+          "id": "prevencion-salud-emergencias",
+          "kind": "emergency",
+          "label": "Emergencias",
+          "number": "0800 444 0000",
+          "dial": "08004440000",
+          "area": null,
+          "plan": null,
+          "hours": "Todos los días, las 24 h",
+          "source": "https://www.prevencionsalud.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "prevencion-salud-atencion",
+          "kind": "member",
+          "label": "Consultas generales",
+          "number": "0810 888 0010",
+          "dial": "08108880010",
+          "area": null,
+          "plan": null,
+          "hours": "Lunes a viernes de 8 a 20 h",
+          "source": "https://www.prevencionsalud.com.ar/contacto",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "federada-salud",
+      "name": "Federada Salud",
+      "aliases": [],
+      "website": "https://federada.com/",
+      "phones": [
+        {
+          "id": "federada-salud-emergencias",
+          "kind": "emergency",
+          "label": "Riesgo de vida (Emergencias S. A.)",
+          "number": "0810 444 0911",
+          "dial": "08104440911",
+          "area": "Ciudad Autónoma de Buenos Aires",
+          "plan": null,
+          "hours": null,
+          "source": "https://federada.com/urgencias-y-emergencias/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "federada-salud-atencion",
+          "kind": "member",
+          "label": "Atención al asociado",
+          "number": "0800 888 7624",
+          "dial": "08008887624",
+          "area": null,
+          "plan": null,
+          "hours": "Días hábiles de 8 a 18 h; guardia sábados, domingos y feriados de 9 a 15 h",
+          "source": "https://federada.com/contacto/",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "avalian",
+      "name": "Avalian",
+      "aliases": [],
+      "website": "https://avalian.com/",
+      "phones": [
+        {
+          "id": "avalian-emergencias",
+          "kind": "emergency",
+          "label": "Emergencias",
+          "number": "0800 555 5556",
+          "dial": "08005555556",
+          "area": "Todo el país (derivado al prestador más cercano)",
+          "plan": null,
+          "hours": "Las 24 horas",
+          "source": "https://avalian.com/emergencias",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "avalian-atencion",
+          "kind": "member",
+          "label": "Atención telefónica",
+          "number": "0810 222 72583",
+          "dial": "08102227258",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://avalian.com/contactos",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "medicus",
+      "name": "Medicus",
+      "aliases": [],
+      "website": "https://medicus.com.ar/",
+      "phones": [
+        {
+          "id": "medicus-emergencias",
+          "kind": "emergency",
+          "label": "Riesgo de vida / Emergencias",
+          "number": "0800-999-2064",
+          "dial": "08009992064",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://medicus.com.ar/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "medicus-emergencias-2",
+          "kind": "emergency",
+          "label": "Riesgo de vida / Emergencias",
+          "number": "0800-888-8855",
+          "dial": "08008888855",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://medicus.com.ar/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "medicus-domicilio",
+          "kind": "home",
+          "label": "Atención médica en domicilio (opción 1)",
+          "number": "011 4129-5300",
+          "dial": "01141295300",
+          "area": "CABA y GBA",
+          "plan": null,
+          "hours": "Las 24 h, los 365 días del año",
+          "source": "https://medicus.com.ar/servicios",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "medicus-urgencias",
+          "kind": "urgent",
+          "label": "Urgencias en el interior del país",
+          "number": "0800-345-1298",
+          "dial": "08003451298",
+          "area": "Interior del país",
+          "plan": null,
+          "hours": null,
+          "source": "https://medicus.com.ar/servicios",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "medicus-atencion",
+          "kind": "member",
+          "label": "Centro de atención",
+          "number": "0800-333-7624",
+          "dial": "08003337624",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://medicus.com.ar/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "medicus-turnos",
+          "kind": "appointments",
+          "label": "Central de turnos Centros Medicus",
+          "number": "0800-333-3338",
+          "dial": "08003333338",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://medicus.com.ar/",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "hospital-italiano-plan-de-salud",
+      "name": "Hospital Italiano (Plan de Salud)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "hospital-aleman-plan-medico",
+      "name": "Hospital Alemán (Plan Médico)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "hospital-britanico-plan-de-salud",
+      "name": "Hospital Británico (Plan de Salud)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osecac",
+      "name": "OSECAC",
+      "aliases": [],
+      "website": "https://www.osecac.org.ar/",
+      "phones": [
+        {
+          "id": "osecac-emergencias",
+          "kind": "emergency",
+          "label": "Emergencias",
+          "number": "0810 333 0004",
+          "dial": "08103330004",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.osecac.org.ar/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osecac-atencion",
+          "kind": "member",
+          "label": "Beneficiarios",
+          "number": "0800-666-0400",
+          "dial": "08006660400",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.osecac.org.ar/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osecac-turnos",
+          "kind": "appointments",
+          "label": "Turnos",
+          "number": "0810-999-0101",
+          "dial": "08109990101",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.osecac.org.ar/",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "osprera",
+      "name": "OSPRERA",
+      "aliases": [],
+      "website": "https://www.osprera.org.ar/",
+      "phones": [
+        {
+          "id": "osprera-emergencias",
+          "kind": "emergency",
+          "label": "Riesgo de vida (Emergencias S. A.), línea nacional",
+          "number": "0810 444 0911",
+          "dial": "08104440911",
+          "area": null,
+          "plan": null,
+          "hours": "Las 24 horas, todos los días del año",
+          "source": "https://www.osprera.org.ar/noticias_detalle.php?new=427",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osprera-emergencias-2",
+          "kind": "emergency",
+          "label": "Urgencia médica desde CABA o celulares",
+          "number": "(011) 4323 0423",
+          "dial": "01143230423",
+          "area": "Desde CABA o celulares",
+          "plan": null,
+          "hours": "Las 24 horas, todos los días del año",
+          "source": "https://www.osprera.org.ar/noticias_detalle.php?new=427",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "osprera-atencion",
+          "kind": "member",
+          "label": "Orientación al beneficiario",
+          "number": "0800 777 8725",
+          "dial": "08007778725",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.osprera.org.ar/",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "ospe",
+      "name": "OSPE",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osdepym",
+      "name": "OSDEPYM",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ospacp",
+      "name": "OSPACP",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ospedyc",
+      "name": "OSPEDYC",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osplad",
+      "name": "OSPLAD",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ospjn",
+      "name": "OSPJN",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osfatun",
+      "name": "OSFATUN",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osuomra",
+      "name": "OSUOMRA",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ospecon",
+      "name": "OSPECON",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ospia",
+      "name": "OSPIA",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osmata",
+      "name": "OSMATA",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ospim",
+      "name": "OSPIM",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "union-personal",
+      "name": "Unión Personal",
+      "aliases": [],
+      "website": "https://www.unionpersonal.com.ar/",
+      "phones": [
+        {
+          "id": "union-personal-urgencias",
+          "kind": "urgent",
+          "label": "Urgencias / Visitas médicas",
+          "number": "0800-199-0911",
+          "dial": "08001990911",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.unionpersonal.com.ar/",
+          "checkedAt": "2026-12-26"
+        },
+        {
+          "id": "union-personal-urgencias-2",
+          "kind": "urgent",
+          "label": "Urgencias / Visitas médicas",
+          "number": "0810-222-0085",
+          "dial": "08102220085",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.unionpersonal.com.ar/",
+          "checkedAt": "2026-12-26"
+        }
+      ]
+    },
+    {
+      "id": "luis-pasteur",
+      "name": "Luis Pasteur",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "iosfa",
+      "name": "IOSFA",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "dosuba",
+      "name": "DOSUBA",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "apross-cordoba",
+      "name": "APROSS (Córdoba)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "iapos-santa-fe",
+      "name": "IAPOS (Santa Fe)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "iosper-entre-rios",
+      "name": "IOSPER (Entre Ríos)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osep-mendoza",
+      "name": "OSEP (Mendoza)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "dosep-san-luis",
+      "name": "DOSEP (San Luis)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ips-salta",
+      "name": "IPS (Salta)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "issn-neuquen",
+      "name": "ISSN (Neuquén)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ipross-rio-negro",
+      "name": "IPROSS (Río Negro)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "seros-chubut",
+      "name": "SEROS (Chubut)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "css-santa-cruz",
+      "name": "CSS (Santa Cruz)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osef-tierra-del-fuego",
+      "name": "OSEF (Tierra del Fuego)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ioscor-corrientes",
+      "name": "IOSCOR (Corrientes)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ips-misiones",
+      "name": "IPS (Misiones)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "insssep-chaco",
+      "name": "INSSSEP (Chaco)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "iasep-formosa",
+      "name": "IASEP (Formosa)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "isj-jujuy",
+      "name": "ISJ (Jujuy)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "subsidio-de-salud-tucuman",
+      "name": "Subsidio de Salud (Tucumán)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "osep-catamarca",
+      "name": "OSEP (Catamarca)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "apos-la-rioja",
+      "name": "APOS (La Rioja)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "obra-social-provincia-san-juan",
+      "name": "Obra Social Provincia (San Juan)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "iosep-santiago-del-estero",
+      "name": "IOSEP (Santiago del Estero)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "sempre-la-pampa",
+      "name": "SEMPRE (La Pampa)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    }
+  ]
+}

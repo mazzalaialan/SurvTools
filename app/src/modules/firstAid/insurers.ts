@@ -1,67 +1,35 @@
+import officialAR from '../../../public/data/insurers-AR.json';
+import { insurerKey } from './medicalStore';
+
+export type OfficialPhoneKind = 'emergency' | 'urgent' | 'home' | 'member' | 'appointments' | 'other';
+export interface OfficialPhone {
+  id: string;
+  kind: OfficialPhoneKind;
+  label: string;
+  number: string;
+  dial: string;
+  area: string | null;
+  plan: string | null;
+  hours: string | null;
+  source: string;
+  checkedAt: string;
+}
+export interface OfficialInsurer {
+  id: string;
+  name: string;
+  aliases: string[];
+  website: string | null;
+  phones: OfficialPhone[];
+}
+
 /**
  * Obras sociales, prepagas, Isapres, mutualistas, cajas de salud y planes comunes
  * en los siete países de la app, para elegir el nombre de una lista en vez de escribirlo cada uno a su
  * manera. Se puede escribir cualquier otra: queda guardada y aparece en las demás
  * fichas.
  */
-const ARGENTINA = [
-  'PAMI',
-  'IOMA',
-  'OSDE',
-  'Swiss Medical',
-  'Galeno',
-  'Medifé',
-  'OMINT',
-  'Sancor Salud',
-  'Accord Salud',
-  'Prevención Salud',
-  'Federada Salud',
-  'Avalian',
-  'Medicus',
-  'Hospital Italiano (Plan de Salud)',
-  'Hospital Alemán (Plan Médico)',
-  'Hospital Británico (Plan de Salud)',
-  'OSECAC',
-  'OSPRERA',
-  'OSPE',
-  'OSDEPYM',
-  'OSPACP',
-  'OSPEDYC',
-  'OSPLAD',
-  'OSPJN',
-  'OSFATUN',
-  'OSUOMRA',
-  'OSPECON',
-  'OSPIA',
-  'OSMATA',
-  'OSPIM',
-  'Unión Personal',
-  'Luis Pasteur',
-  'IOSFA',
-  'DOSUBA',
-  'APROSS (Córdoba)',
-  'IAPOS (Santa Fe)',
-  'IOSPER (Entre Ríos)',
-  'OSEP (Mendoza)',
-  'DOSEP (San Luis)',
-  'IPS (Salta)',
-  'ISSN (Neuquén)',
-  'IPROSS (Río Negro)',
-  'SEROS (Chubut)',
-  'CSS (Santa Cruz)',
-  'OSEF (Tierra del Fuego)',
-  'IOSCOR (Corrientes)',
-  'IPS (Misiones)',
-  'INSSSEP (Chaco)',
-  'IASEP (Formosa)',
-  'ISJ (Jujuy)',
-  'Subsidio de Salud (Tucumán)',
-  'OSEP (Catamarca)',
-  'APOS (La Rioja)',
-  'Obra Social Provincia (San Juan)',
-  'IOSEP (Santiago del Estero)',
-  'SEMPRE (La Pampa)',
-];
+// Argentina sale del paquete publicado (app/public/data/insurers-AR.json, también en el servidor): nombres y teléfonos oficiales en un solo lugar.
+const ARGENTINA = officialAR.insurers.map((i) => i.name);
 
 const CHILE = [
   'FONASA (Chile)',
@@ -141,3 +109,12 @@ const BRASIL = [
 ];
 
 export const COMMON_INSURERS: readonly string[] = [...ARGENTINA, ...CHILE, ...URUGUAY, ...BOLIVIA, ...PERU, ...PARAGUAY, ...BRASIL];
+
+const byKey = new Map<string, OfficialInsurer>();
+for (const i of officialAR.insurers as OfficialInsurer[]) for (const n of [i.name, ...i.aliases]) byKey.set(insurerKey(n), i);
+
+/** La entidad argentina con teléfonos oficiales que corresponde al nombre escrito ("osde", "Medife"), o undefined. */
+export function officialInsurer(name: string): OfficialInsurer | undefined {
+  const i = byKey.get(insurerKey(name));
+  return i?.phones.length ? i : undefined;
+}

@@ -878,7 +878,7 @@
    "phoneNumber": "Número do telefone {{n}}",
    "addPhone": "Adicionar telefone",
    "removePhone": "Remover telefone",
-   "editPhones": "Editar telefones",
+   "official": "Telefones oficiais de {{name}}", "officialSource": "Fonte: {{site}}, revisado em {{date}}", "officialAdd": "Adicionar", "officialAdded": "Já está nos seus telefones", "officialAddAll": "Adicionar todos", "officialHint": "Copiados do site oficial de cada entidade. Podem mudar: se algum não atender, confira a fonte ou a sua carteirinha.", "editPhones": "Editar telefones",
    "pick": "Escolher plano de saúde já cadastrado",
    "other": "Outro (cadastrar um novo)",
    "shared": "Compartilhado com {{names}}: o nome e os telefones são os mesmos para todos; o plano e a carteirinha são de cada um."

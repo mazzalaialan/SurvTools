@@ -496,7 +496,7 @@
       "phoneNumber": "Number of phone {{n}}",
       "addPhone": "Add phone",
       "removePhone": "Remove phone",
-      "editPhones": "Edit phones",
+      "official": "Official phone numbers of {{name}}", "officialSource": "Source: {{site}}, checked on {{date}}", "officialAdd": "Add", "officialAdded": "Already in your numbers", "officialAddAll": "Add all", "officialHint": "Copied from each provider's official website. They may change: if one doesn't answer, check the source or your member card.", "editPhones": "Edit phones",
       "pick": "Pick a saved health insurance",
       "other": "Other (add a new one)",
       "shared": "Shared with {{names}}: name and phones are the same for everyone; plan and member number belong to each person."

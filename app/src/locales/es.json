@@ -496,7 +496,7 @@
       "phoneNumber": "Número del teléfono {{n}}",
       "addPhone": "Agregar teléfono",
       "removePhone": "Quitar teléfono",
-      "editPhones": "Editar teléfonos",
+      "official": "Teléfonos oficiales de {{name}}", "officialSource": "Fuente: {{site}}, revisado el {{date}}", "officialAdd": "Agregar", "officialAdded": "Ya está en tus teléfonos", "officialAddAll": "Agregar todos", "officialHint": "Copiados del sitio oficial de cada entidad. Pueden cambiar: si alguno no atiende, fijate en la fuente o en tu credencial.", "editPhones": "Editar teléfonos",
       "pick": "Elegir obra social ya cargada",
       "other": "Otra (cargar una nueva)",
       "shared": "Compartida con {{names}}: el nombre y los teléfonos son los mismos para todos; el plan y la credencial son de cada uno."

@@ -178,6 +178,17 @@ test('las personas de las fichas aparecen en contactos de emergencia, con parent
   await page.getByRole('button', { name: 'Agregar teléfono' }).click();
   await page.getByLabel('Para qué es el teléfono 2').fill('Emergencias');
   await page.getByLabel('Número del teléfono 2').fill('0810-555-1234');
+  // Los teléfonos oficiales de OSDE (vienen con la app), con su fuente: el que ya cargó se marca, los demás se suman sin pisar los suyos.
+  const official = page.getByTestId('official-phone');
+  await expect(page.getByTestId('official-phones')).toContainText('Teléfonos oficiales de OSDE');
+  await expect(official.filter({ hasText: '0810 888 7788' })).toContainText('Ya está en tus teléfonos');
+  await expect(official.filter({ hasText: 'Riesgo de vida' }).getByRole('link', { name: /Fuente: osde\.com\.ar, revisado el \d{2}\/\d{2}\/\d{4}/ })).toHaveAttribute('href', 'https://www.osde.com.ar/contacto');
+  await official.filter({ hasText: '0810 666 1111' }).getByTestId('official-phone-add').click();
+  await expect(page.getByLabel('Número del teléfono 3')).toHaveValue('0810 666 1111');
+  await expect(page.getByLabel('Para qué es el teléfono 3')).toHaveValue('Riesgo de vida');
+  await expect(page.getByLabel('Número del teléfono 1')).toHaveValue('0810-888-7788');
+  await expect(page.getByLabel('Número del teléfono 2')).toHaveValue('0810-555-1234');
+  await page.getByRole('button', { name: 'Quitar teléfono' }).nth(2).click();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Guardado', { exact: true })).toBeVisible();
   // Guardar otra vez sin salir no duplica médicos ni obra social (se cuenta más abajo en Mis contactos).
