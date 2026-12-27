@@ -703,7 +703,14 @@
     },
     {
       "id": "ospim",
-      "name": "OSPIM",
+      "name": "OSPIM (Madereros)",
+      "aliases": [],
+      "website": null,
+      "phones": []
+    },
+    {
+      "id": "ospim-molineros",
+      "name": "OSPIM (Molineros)",
       "aliases": [],
       "website": null,
       "phones": []
