@@ -15,6 +15,7 @@ import { RADAR_LAG_MS, createRadarStore, radarTick } from './radar/sinarame.ts';
 import { collectDutyHistory, type HistoryAttempts } from './pharmacy/history.ts';
 import { collectMonths } from './pharmacy/month.ts';
 import { runDutyWatch } from './pharmacy/watch.ts';
+import { runInsurerWatch } from './insurers/watch.ts';
 import { prepareToday } from './pharmacy/today.ts';
 import { createRainMapStore, RAIN_MAP_ACTIVE_MS, updateRainMap } from './rain/map.ts';
 import { irObserver, withObservedRain } from './rain/observer.ts';
@@ -811,6 +812,21 @@ async function dutyWatchTick() {
 const dutyWatchTimer = config.pharmacyHistory ? setInterval(() => void dutyWatchTick(), 6 * 3_600_000) : undefined;
 // La primera, una hora después de arrancar: antes, las tareas tienen que haber corrido al menos una vez.
 if (config.pharmacyHistory) setTimeout(() => void dutyWatchTick(), 3_600_000);
+// Teléfonos oficiales de obras sociales: una vez por semana se revisa que sigan en su página (insurers/watch.ts); cada 6 h se mira si toca.
+async function insurerWatchTick() {
+  try {
+    const { ran, issues, sent } = await runInsurerWatch(config.dataDir, config.insurersPackUrl!, new Date(), adminMail, {
+      pauseMs: 5000,
+      log: (msg, data) => app.log.warn(data ?? {}, msg),
+    });
+    if (ran) app.log.info({ pendientes: issues.length, aviso: sent }, 'vigilancia de teléfonos de obras sociales');
+  } catch (err) {
+    app.log.error(err, 'falló la vigilancia de teléfonos de obras sociales');
+  }
+}
+const insurerWatchOn = !!config.insurersPackUrl && config.dataDir !== ':memory:';
+const insurerWatchTimer = insurerWatchOn ? setInterval(() => void insurerWatchTick(), 6 * 3_600_000) : undefined;
+if (insurerWatchOn) setTimeout(() => void insurerWatchTick(), 2 * 3_600_000);
 setTimeout(() => void hazardTick(), 30_000);
 setTimeout(() => void spaceTick(), 45_000);
 setTimeout(() => void floodTick(), 90_000);
@@ -850,6 +866,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(dutyHistoryTimer);
     clearInterval(dutyMonthTimer);
     clearInterval(dutyWatchTimer);
+    clearInterval(insurerWatchTimer);
     clearInterval(outingTimer);
     await app.close();
     db.close();

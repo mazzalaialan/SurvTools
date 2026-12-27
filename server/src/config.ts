@@ -56,6 +56,8 @@ export interface Config {
   pharmacyHistory: boolean;
   /** El paquete publicado de calendarios de farmacias de la app, para avisar cuando vence uno (pharmacy/watch.ts). Vacío: no se revisa. */
   pharmacyPackUrl: string | null;
+  /** El paquete publicado de teléfonos de obras sociales, para vigilar que sigan en su página; null = no se vigila. */
+  insurersPackUrl: string | null;
   /** Cada cuántos minutos se busca una imagen nueva de un radar que alguien mira (sale una cada 10). */
   radarRefreshMin: number;
   /** Pausa entre pedidos al servicio de radares, en milisegundos. */
@@ -147,6 +149,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     radarSinarame: (env.RADAR_SINARAME ?? 'true') !== 'false',
     pharmacyHistory: (env.PHARMACY_HISTORY ?? 'true') !== 'false' && (env.DATA_DIR ?? './data') !== ':memory:',
     pharmacyPackUrl: env.PHARMACY_PACK_URL === '' ? null : (env.PHARMACY_PACK_URL?.trim() ?? 'https://mazzalaialan.github.io/SurvTools/data/pharmacy-duty-AR.json'),
+    insurersPackUrl: env.INSURERS_PACK_URL === '' ? null : (env.INSURERS_PACK_URL?.trim() ?? 'https://mazzalaialan.github.io/SurvTools/data/insurers-AR.json'),
     radarRefreshMin: Math.max(5, Number(env.RADAR_REFRESH_MIN ?? 10)),
     radarPauseMs: Math.max(0, Number(env.RADAR_PAUSE_MS ?? 300)),
     radarBaseUrl: env.RADAR_BASE_URL?.trim() || 'https://radares.hidricosargentina.gob.ar',
