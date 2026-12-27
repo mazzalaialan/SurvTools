@@ -62,14 +62,17 @@ export function parseZarateCard(lines: string[]): Card | null {
   return { day, weekday, pharmacies };
 }
 
-/** El nombre del directorio que corresponde al que leyó el OCR (igual sin tildes, o el más parecido si difiere en una o dos letras). */
+/**
+ * El nombre del directorio que corresponde al que leyó el OCR (igual sin tildes, o el más parecido si difiere en pocas letras: dos, o una
+ * de cada cuatro en los largos, como «VAN MARREWDI» por «Van Marrewijk»).
+ */
 export function matchName(ocrName: string, dir: Directory): string | null {
   const f = fold(ocrName);
   if (dir.has(f)) return dir.get(f)!.name;
   let best: { d: number; name: string } | null = null;
   for (const [k, v] of dir) {
     const d = lev(f, k);
-    if (d <= 2 && (!best || d < best.d)) best = { d, name: v.name };
+    if (d <= Math.max(2, Math.floor(k.length / 4)) && (!best || d < best.d)) best = { d, name: v.name };
   }
   return best?.name ?? null;
 }

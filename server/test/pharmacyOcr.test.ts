@@ -51,6 +51,8 @@ describe('farmacias de turno: carteles en imagen (OCR)', () => {
     const dir = parseZarateDirectory(fx('colfarmazarate-index.js').toString('utf8'));
     assert.ok(dir.zarate.size > 20 && dir.lima.size >= 4);
     assert.equal(matchName('GALLATI', dir.zarate), 'Galatti');
+    assert.equal(matchName('VAN MARREWDI', dir.zarate), 'Van Marrewijk');
+    assert.equal(matchName('SIMONETTI', dir.zarate), null);
     assert.equal(pickAddress('Eálix Panola 299', 'Félix Pagola 899'), 'Félix Pagola 899');
     assert.equal(pickAddress('Otra Calle 12', 'Félix Pagola 899'), 'Otra Calle 12');
   });
