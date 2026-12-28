@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "insurers": [
     {
       "id": "pami",
@@ -1060,6 +1060,18 @@
       "website": "https://www.unionpersonal.com.ar/",
       "phones": [
         {
+          "id": "union-personal-riesgo-de-vida",
+          "kind": "emergency",
+          "label": "Riesgo de vida",
+          "number": "0810-555-1100",
+          "dial": "08105551100",
+          "area": null,
+          "plan": null,
+          "hours": null,
+          "source": "https://www.unionpersonal.com.ar/",
+          "checkedAt": "2026-12-28"
+        },
+        {
           "id": "union-personal-urgencias",
           "kind": "urgent",
           "label": "Urgencias / Visitas médicas",
@@ -1069,7 +1081,7 @@
           "plan": null,
           "hours": null,
           "source": "https://www.unionpersonal.com.ar/",
-          "checkedAt": "2026-12-26"
+          "checkedAt": "2026-12-28"
         },
         {
           "id": "union-personal-urgencias-2",
@@ -1081,7 +1093,7 @@
           "plan": null,
           "hours": null,
           "source": "https://www.unionpersonal.com.ar/",
-          "checkedAt": "2026-12-26"
+          "checkedAt": "2026-12-28"
         }
       ]
     },
