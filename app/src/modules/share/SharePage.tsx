@@ -6,6 +6,7 @@ import { MIN_PASSWORD_LENGTH } from '@/core/security/vault';
 import { deliverFile } from '@/ui/files';
 import { BOTH_FIELDS, mergeShare, type Conflict, type LocalData, type MergeDecisions } from './merge';
 import { allergiesText, conditionsText, medLine } from '@/modules/firstAid/medText';
+import { useMedical } from '@/modules/firstAid/medicalStore';
 import { PetsFileSection, petsNoteText } from './PetsFileSection';
 import { fromPetsFile, isPetsFile, PETS_LIMITS, PetsFileError, type PetsNote } from './petsFile';
 import { applyMerge, collectShare, decodeShare, encodeShare, loadLocalData, SHARE_EXTENSION, SHARE_SECTIONS, ShareError, shareFileName, type SharePayload, type ShareSelection } from './package';
@@ -36,7 +37,21 @@ export function SharePage() {
 
 function SendSection() {
   const { t } = useTranslation();
-  const [selection, setSelection] = useState<ShareSelection>({ medical: true, contacts: true, documents: true, inventory: false, waypoints: true, garden: true });
+  // Desde una ficha («Compartir esta ficha», ?ficha=id): solo esa, y las demás secciones apagadas.
+  const only = new URLSearchParams(useLocation().search).get('ficha');
+  const [selection, setSelection] = useState<ShareSelection>(() =>
+    only ? { medical: true, contacts: false, documents: false, inventory: false, waypoints: false, garden: false } : { medical: true, contacts: true, documents: true, inventory: false, waypoints: true, garden: true },
+  );
+  const allProfiles = useMedical((s) => s.profiles);
+  // Personas primero, después mascotas; por nombre.
+  const fichas = useMemo(
+    () => [...allProfiles.values()].filter((p) => !p.deletedAt).sort((a, b) => Number(a.kind === 'pet') - Number(b.kind === 'pet') || a.name.localeCompare(b.name)),
+    [allProfiles],
+  );
+  // Sin tocar: todas (o la de la ficha de la que se vino); las fichas pueden terminar de cargarse después.
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const chosen = new Set(fichas.map((p) => p.id).filter((id) => (picked ? picked.has(id) : !only || id === only)));
+  const sends = SHARE_SECTIONS.some((k) => selection[k] && (k !== 'medical' || chosen.size > 0));
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +66,7 @@ function SendSection() {
     if (password !== repeat) return setError(t('share.passwordMismatch'));
     setBusy(true);
     try {
-      const how = await deliverFile(await encodeShare(await collectShare(selection), password), shareFileName());
+      const how = await deliverFile(await encodeShare(await collectShare(selection, chosen), password), shareFileName());
       setMessage(t(how === 'shared' ? 'share.sent' : 'share.downloaded'));
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError')) throw err;
@@ -71,7 +86,24 @@ function SendSection() {
     <form className="card stack" onSubmit={handleSubmit}>
       <h2 className="section-title" style={{ margin: 0 }}>{t('share.sendTitle')}</h2>
       {SHARE_SECTIONS.map((key) => (
-        <Fragment key={key}>{option(key)}</Fragment>
+        <Fragment key={key}>
+          {option(key)}
+          {key === 'medical' && selection.medical && fichas.length > 0 && (
+            <fieldset className="fieldset stack" style={{ marginLeft: 24 }} data-testid="share-which-profiles">
+              <legend>{t('share.whichProfiles')}</legend>
+              {fichas.map((p) => (
+                <label key={p.id} className="check">
+                  <input
+                    type="checkbox"
+                    checked={chosen.has(p.id)}
+                    onChange={(e) => setPicked(() => (e.target.checked ? new Set(chosen).add(p.id) : new Set([...chosen].filter((x) => x !== p.id))))}
+                  />
+                  {p.name}
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </Fragment>
       ))}
       {selection.inventory && <p className="hint" style={{ margin: 0 }}>{t('share.inventoryHint')}</p>}
       <div className="grid-2">
@@ -88,7 +120,7 @@ function SendSection() {
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="success" role="status">{message}</p>}
       <div className="row-end">
-        <button className="btn btn-primary" type="submit" disabled={busy || !SHARE_SECTIONS.some((k) => selection[k])}>
+        <button className="btn btn-primary" type="submit" disabled={busy || !sends}>
           <Share2 size={18} /> {busy ? t('share.creating') : t('share.create')}
         </button>
       </div>

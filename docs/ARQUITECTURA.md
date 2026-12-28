@@ -328,6 +328,7 @@ Un QR con los datos completos se descartó: un QR guarda ~2,9 KB y un inventario
 
 A diferencia del backup (que reemplaza todo y se abre con la contraseña propia), sirve para pasarle datos a **otra persona con su propia bóveda**, y se **suma** a lo que ya tiene (`modules/share`).
 
+- **Qué fichas van (desde 0.195):** se eligen una por una (por defecto, todas). Desde una ficha, «Compartir esta ficha» abre Compartir con solo esa y las demás secciones apagadas. Un contacto de emergencia que es otra ficha que no va viaja como texto (nombre y teléfono, sin el parentesco); los documentos de una ficha que no va no viajan.
 - **Contenido elegible:** huerta (canteros con su waypoint, siembras y cosechas), fichas médicas (con su foto y sus médicos/veterinarios, que viajan siempre con ellas), el resto de los contactos y los documentos (con fotos). Si no van las fichas, los documentos llegan como generales.
 - **Cifrado:** JSON comprimido (gzip) y cifrado con una DEK nueva envuelta con una **contraseña elegida para el envío** (PBKDF2 + AES-GCM, igual que la bóveda). La contraseña se dice por otro medio.
 - **Mezcla (`merge.ts`, función pura con pruebas):** nunca borra.

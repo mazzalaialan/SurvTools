@@ -2,7 +2,7 @@ import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import { fromB64, sealedFromJson, sealedToJson, toB64, wrappedFromJson, wrappedToJson, type SealedJson, type WrappedJson } from '@/core/backup/backup';
 import { generateDek, open, PBKDF2_ITERATIONS, seal, unwrapDek, wrapDek } from '@/core/crypto/crypto';
 import { blobStore, repos } from '@/core/db/repository';
-import type { Attachment, Category, EmergencyContact, GardenBed, Item, Location, Lot, MedicalProfile, PersonalDocument, Planting, Route, StockMin, Track, Waypoint } from '@/core/model/types';
+import type { Attachment, Category, EmergencyContact, GardenBed, Id, Item, Location, Lot, MedicalProfile, PersonalDocument, Planting, Route, StockMin, Track, Waypoint } from '@/core/model/types';
 import { useGarden } from '@/modules/garden/store';
 import { useDocuments } from '@/modules/documents/store';
 import { useContacts } from '@/modules/emergency/store';
@@ -90,20 +90,40 @@ export class ShareError extends Error {
 }
 
 /** Arma el contenido a compartir según lo elegido. */
-export async function collectShare(selection: ShareSelection): Promise<SharePayload> {
+/** `onlyProfiles`: qué fichas van (si se omite, todas). */
+export async function collectShare(selection: ShareSelection, onlyProfiles?: ReadonlySet<Id>): Promise<SharePayload> {
   const local = await loadLocalData();
-  const sharedProfiles = selection.medical ? local.profiles : [];
-  const profileIds = new Set(sharedProfiles.map((p) => p.id));
+  const chosen = selection.medical ? local.profiles.filter((p) => !onlyProfiles || onlyProfiles.has(p.id)) : [];
+  const profileIds = new Set(chosen.map((p) => p.id));
+  const byId = new Map(local.profiles.map((p) => [p.id, p]));
+  // Un contacto de emergencia que es otra ficha que no va: viaja como texto (nombre y teléfono), para no perderlo.
+  // El parentesco no, porque es con quien manda.
+  const sharedProfiles = chosen.map((p) =>
+    (p.emergencyContacts ?? []).some((c) => c.profileId && !profileIds.has(c.profileId))
+      ? {
+          ...p,
+          emergencyContacts: (p.emergencyContacts ?? []).flatMap((c) => {
+            if (!c.profileId || profileIds.has(c.profileId)) return [c];
+            const other = byId.get(c.profileId);
+            const text = other ? [other.name, other.phone].filter(Boolean).join(' ') : '';
+            return text ? [{ profileId: null, text }] : [];
+          }),
+        }
+      : p,
+  );
   // Los médicos y la obra social de las fichas viajan siempre con ellas; el resto de los contactos, si se eligieron.
   const doctorIds = new Set(
     sharedProfiles.flatMap((p) => [...(p.doctors ?? []).map((d) => d.contactId), p.insurance?.contactId].filter((id): id is string => !!id)),
   );
   const sharedContacts = local.contacts.filter((c) => selection.contacts || doctorIds.has(c.id));
-  const sharedDocuments = (selection.documents ? local.documents : []).map((d) => ({
-    ...d,
-    // Sin las fichas, el documento llega como general.
-    profileId: d.profileId && profileIds.has(d.profileId) ? d.profileId : null,
-  }));
+  const sharedDocuments = (selection.documents ? local.documents : [])
+    // Los documentos de una ficha que no se eligió no viajan (son de esa persona).
+    .filter((d) => !(selection.medical && onlyProfiles && d.profileId && !profileIds.has(d.profileId)))
+    .map((d) => ({
+      ...d,
+      // Sin las fichas, el documento llega como general.
+      profileId: d.profileId && profileIds.has(d.profileId) ? d.profileId : null,
+    }));
   const waypoints = selection.waypoints ? local.waypoints : undefined;
   const waypointIds = new Set((waypoints ?? []).map((w) => w.id));
   const inventory: InventoryShare | undefined = selection.inventory
@@ -136,7 +156,8 @@ export async function collectShare(selection: ShareSelection): Promise<SharePayl
     const bytes = await blobStore.get(a.id);
     if (bytes) blobs[a.id] = toB64(bytes);
   }
-  const me = sharedProfiles.find((p) => p.isMe);
+  // Quién manda: su ficha «Yo», aunque no vaya en el archivo.
+  const me = local.profiles.find((p) => p.isMe && !p.deletedAt);
   return {
     createdAt: new Date().toISOString(),
     from: me?.name ?? null,

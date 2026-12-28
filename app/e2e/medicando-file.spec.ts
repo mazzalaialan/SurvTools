@@ -124,3 +124,49 @@ test('mascota: «día por medio a las 8:00 y 20:00» no se pierde al editar y gu
   await page.getByRole('link', { name: /Mora/ }).click();
   await expect(page.getByTestId('med-line')).toHaveText('Gotas · Día por medio: 8:00 · 20:00');
 });
+
+test('«Compartir esta ficha»: va solo esa, y su contacto de emergencia que es otra ficha llega como texto', async ({ page, browser }, testInfo) => {
+  await createVault(page);
+  // Juan, con teléfono; Rosa, con Juan como contacto de emergencia.
+  await page.goto('/#/first-aid/medical/new');
+  await page.getByLabel('Nombre', { exact: true }).fill('Juan');
+  await page.getByLabel('Parentesco').fill('Hijo');
+  await page.getByLabel('Teléfono', { exact: true }).fill('11 5555-0200');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page).toHaveURL(/medical\/[0-9a-f-]{36}$/);
+  await page.goto('/#/first-aid/medical/new');
+  await page.getByLabel('Nombre', { exact: true }).fill('Rosa');
+  await page.getByRole('button', { name: 'Agregar contacto' }).click();
+  await page.getByLabel('Contacto de emergencia 1').selectOption({ label: 'Juan (Hijo)' });
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page).toHaveURL(/medical\/[0-9a-f-]{36}$/);
+
+  await page.getByTestId('medical-share').click();
+  const which = page.getByTestId('share-which-profiles');
+  await expect(which.getByRole('checkbox', { name: 'Rosa' })).toBeChecked();
+  await expect(which.getByRole('checkbox', { name: 'Juan' })).not.toBeChecked();
+  await expect(page.getByLabel('Contactos (policía, vecinos, frecuencias…)')).not.toBeChecked();
+  await page.getByLabel('Contraseña del envío').fill('envio-familia');
+  await page.getByLabel('Repetir contraseña').fill('envio-familia');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Crear archivo para compartir' }).click();
+  const file = testInfo.outputPath('rosa.vikshare');
+  await (await downloadPromise).saveAs(file);
+
+  const other = await browser.newContext({ ...testInfo.project.use });
+  const ana = await other.newPage();
+  await createVault(ana);
+  await ana.goto('/#/settings/share');
+  await ana.getByTestId('share-file').setInputFiles(file);
+  await ana.getByLabel('Contraseña que te dijo').fill('envio-familia');
+  await ana.getByRole('button', { name: 'Abrir' }).click();
+  const fichas = ana.getByTestId('share-new-profiles');
+  await expect(fichas).toContainText('Rosa');
+  await expect(fichas).not.toContainText('Juan');
+  await ana.getByTestId('share-preview').getByRole('button', { name: 'Guardar' }).click();
+  await expect(ana.getByTestId('share-done')).toBeVisible();
+  await ana.goto('/#/first-aid/medical');
+  await ana.getByRole('link', { name: /Rosa/ }).click();
+  await expect(ana.getByLabel('Nombre y teléfono del contacto 1')).toHaveValue('Juan 11 5555-0200');
+  await other.close();
+});

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, FileText, Pencil, Plus, Printer, Trash2, X } from 'lucide-react';
+import { Check, FileText, Pencil, Plus, Printer, Share2, Trash2, X } from 'lucide-react';
 import { useDocuments } from '@/modules/documents/store';
 import { emptyContact } from '@/modules/emergency/ContactEditPage';
 import { PhoneActions } from '@/modules/emergency/parts';
@@ -496,6 +496,12 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
         <button className="btn" type="button" onClick={() => void printPdf()} disabled={pdfBusy || !draft.name.trim()} data-testid="medical-pdf">
           <Printer size={18} aria-hidden /> {t('medical.pdf.button')}
         </button>
+        {/* La guardada, cifrada en un .vikshare (para otra VikArg o Medicando): Compartir con solo esta ficha elegida. */}
+        {stored && (
+          <Link className="btn" to={`/settings/share?ficha=${stored.id}`} data-testid="medical-share">
+            <Share2 size={18} aria-hidden /> {t('medical.shareThis')}
+          </Link>
+        )}
       </div>
       {pdfMessage && <p className="hint" role="status" data-testid="medical-pdf-status">{pdfMessage}</p>}
       {pdfResult && (
