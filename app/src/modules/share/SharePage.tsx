@@ -6,7 +6,7 @@ import { MIN_PASSWORD_LENGTH } from '@/core/security/vault';
 import { deliverFile } from '@/ui/files';
 import { BOTH_FIELDS, mergeShare, type Conflict, type LocalData, type MergeDecisions } from './merge';
 import { PetsFileSection, petsNoteText } from './PetsFileSection';
-import { fromPetsFile, isPetsFile, PetsFileError, type PetsNote } from './petsFile';
+import { fromPetsFile, isPetsFile, PETS_LIMITS, PetsFileError, type PetsNote } from './petsFile';
 import { applyMerge, collectShare, decodeShare, encodeShare, loadLocalData, SHARE_EXTENSION, SHARE_SECTIONS, ShareError, shareFileName, type SharePayload, type ShareSelection } from './package';
 
 /** Compartir fichas, contactos y documentos con un familiar, y recibir los suyos sin borrar nada. */
@@ -156,7 +156,7 @@ function ReceiveSection() {
                 setFile(f);
                 setPets(false);
                 setError(null);
-                if (f) void f.slice(0, 4096).arrayBuffer().then((b) => setPets(isPetsFile(new Uint8Array(b))));
+                if (f) void (f.size > PETS_LIMITS.fileBytes ? f.slice(0, 4096) : f).arrayBuffer().then((b) => setPets(isPetsFile(new Uint8Array(b))));
               }}
             />
           </div>

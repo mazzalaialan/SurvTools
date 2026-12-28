@@ -221,6 +221,18 @@ describe('archivo de mascotas: importar', () => {
     expect(petCareAlertRows([p], () => '')).toEqual([]);
   });
 
+  it('una fallecida sale sin próximas; un peso sin fecha sale con el día de la ficha; un remedio sin nombre se avisa bien', async () => {
+    const m = mora();
+    m.p.pet = { ...m.p.pet!, deceased: { date: '2026-12-20' }, weightDate: null, weights: [] };
+    m.p.updatedAt = '2026-08-03T10:00:00.000Z';
+    m.p.medications = [];
+    const pet = (await exportOf(m, false)).pets[0]!;
+    expect(pet.records!.filter((r) => !r.done).map((r) => r.title)).toEqual([]);
+    expect(pet.weights).toEqual([{ date: '2026-08-03', kg: 12.4 }]);
+    const { notes } = fromPetsFile(enc({ format: 'mascotas', version: 1, app: 'x', exportedAt: NOW, pets: [{ id: 'x', name: 'Mora', species: 'dog', medications: [{ name: '', times: [] }] }] }), NOW);
+    expect(notes).toEqual([{ kind: 'skipped', pet: 'Mora', what: 'medications', reason: 'no-name' }]);
+  });
+
   it('medicación: cada 48 h, semanal, si hace falta, horarios desparejos, parejos y una frecuencia que no existe', () => {
     const meds = [
       { name: 'A', times: ['09:00'], everyDays: 2 },
@@ -271,6 +283,9 @@ describe('archivo de mascotas: importar', () => {
     expect(code(enc({ format: 'mascotas', version: 2, pets: [] }))).toBe('newer-version');
     expect(code(new Uint8Array(PETS_LIMITS.fileBytes + 1))).toBe('too-big');
     expect(isPetsFile(new TextEncoder().encode('{"format":"vikshare"}'))).toBe(false);
+    // "format" después de las fotos (otro orden de claves): igual se reconoce; un texto que lo nombra, no.
+    expect(isPetsFile(enc({ pets: [{ id: 'x', name: 'Mora', species: 'dog', notes: 'x'.repeat(10_000) }], version: 1, format: 'mascotas' }))).toBe(true);
+    expect(isPetsFile(enc({ format: 'vikshare', data: '{"format":"mascotas"}' }))).toBe(false);
   });
 
   it('datos inválidos o demasiado largos: quedan afuera y se dice, sin recortar ni dejar la mascota a medias', () => {

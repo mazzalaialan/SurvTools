@@ -163,7 +163,9 @@ export async function toPetsFile(input: PetsExportInput): Promise<PetsFile> {
       .filter((v) => v.name || v.phone);
     if (vets.length) out.vets = vets;
     const weights = [...(pet.weights ?? [])];
-    if (p.weightKg && pet.weightDate && !weights.some((w) => w.date === pet.weightDate)) weights.push({ date: pet.weightDate, kg: p.weightKg });
+    // Un peso cargado antes de que existiera su fecha sale con el día en que se guardó la ficha (el formato pide fecha).
+    const weightDate = pet.weightDate ?? p.updatedAt.slice(0, 10);
+    if (p.weightKg && !weights.some((w) => w.date === weightDate)) weights.push({ date: weightDate, kg: p.weightKg });
     if (weights.length) out.weights = weights.sort((a, b) => b.date.localeCompare(a.date));
     const records = exportRecords(pet, input);
     if (records.length) out.records = records;
@@ -214,7 +216,8 @@ function exportRecords(pet: PetHealth, input: PetsExportInput): FileRecord[] {
     const last = pet[item.last];
     const title = careProduct(pet, item.key) || input.careTitle(item.key);
     if (last) add({ kind: careKind(item.key), care: item.key, title, date: last, done: true });
-    const due = careDue(pet, item);
+    // Una fallecida no tiene próximas: la otra app no debe avisar nada.
+    const due = pet.deceased ? null : careDue(pet, item);
     if (due) add({ kind: careKind(item.key), care: item.key, title: input.careTitle(item.key), date: due, done: false, ...(due === suggestedDue(pet, item) && due !== pet[item.next] ? { suggested: true } : {}) });
   }
   for (const h of sortHistory(pet.history ?? [])) {
@@ -265,13 +268,17 @@ export const petsFileName = (date = new Date()) => `mascotas-${date.toISOString(
 export interface PetsImport {
   payload: SharePayload;
   notes: PetsNote[];
-  app: string;
 }
 
-/** ¿Es un archivo de mascotas? Se reconoce por "format", no por el nombre. */
+/**
+ * ¿Es un archivo de mascotas? Se reconoce por "format", no por el nombre, y en todo el archivo: JSON no fija el orden de las
+ * claves y "format" puede venir después de las fotos. Dentro de un texto las comillas van escapadas (\"format\"), así que solo
+ * coincide una clave de verdad; un .vikshare no la tiene.
+ */
 export function isPetsFile(bytes: Uint8Array): boolean {
-  const head = new TextDecoder().decode(bytes.subarray(0, 4096));
-  return /^\s*\{/.test(head) && /"format"\s*:\s*"mascotas"/.test(head);
+  // Uno más grande que el tope se reconoce por el principio, para decir «demasiado grande» y no «dañado».
+  const text = new TextDecoder().decode(bytes.length > PETS_LIMITS.fileBytes ? bytes.subarray(0, 4096) : bytes);
+  return /^\s*\{/.test(text) && /"format"\s*:\s*"mascotas"/.test(text);
 }
 
 export function fromPetsFile(bytes: Uint8Array, now = new Date().toISOString()): PetsImport {
@@ -300,7 +307,7 @@ export function fromPetsFile(bytes: Uint8Array, now = new Date().toISOString()):
     const reason = importPet(x, payload, notes, now, seen);
     if (reason) notes.push({ kind: 'skipped-pet', index, reason });
   });
-  return { payload, notes, app: str(file.app) ? file.app.slice(0, 40) : '' };
+  return { payload, notes };
 }
 
 /** Agrega una mascota al payload; devuelve el motivo si no se puede leer (sin dejarla a medias). */
@@ -470,7 +477,7 @@ function addAttachment(payload: SharePayload, ownerType: Attachment['ownerType']
 
 const KINDS: PetCareKind[] = ['vaccine', 'deworming', 'visit', 'other'];
 const CARES: PetCareKey[] = ['rabies', 'species', 'deworming', 'flea'];
-const GENERIC_TITLES = ['antirrabica', 'vacuna', 'desparasitacion', 'antipulgas', 'pipeta', 'rabies', 'vaccine', 'deworming', 'flea', 'vermifugo', 'antipulgas'];
+const GENERIC_TITLES = ['antirrabica', 'vacuna', 'desparasitacion', 'antipulgas', 'pipeta', 'rabies', 'vaccine', 'deworming', 'flea', 'vermifugo'];
 
 /**
  * Registros → historial y fechas de los avisos: el más nuevo hecho de cada cuidado es la «última» (y su producto); una próxima con
@@ -530,7 +537,7 @@ const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 function importMedication(x: unknown, pet: string, notes: PetsNote[], skip: (what: string, why: string) => void): Medication[] {
   const o = (x ?? {}) as Record<string, unknown>;
   const name = str(o.name) ? o.name.trim() : '';
-  if (!name || name.length > PETS_LIMITS.name) return (skip('medication', 'no-name'), []);
+  if (!name || name.length > PETS_LIMITS.name) return (skip('medications', 'no-name'), []);
   const m: Medication = { name, dose: str(o.dose) && o.dose.length <= PETS_LIMITS.name ? o.dose.trim() : '', schedule: str(o.note) && o.note.length <= PETS_LIMITS.text ? o.note.trim() : '', everyHours: null, firstTime: null };
   if (str(o.id) && /^[\w.:-]{1,100}$/.test(o.id)) m.id = o.id;
   if (isDay(o.from)) m.from = o.from;
