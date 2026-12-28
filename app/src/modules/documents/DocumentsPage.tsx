@@ -13,7 +13,8 @@ import { groupDocuments, ownerLabel, type DocumentGroup } from './owners';
 import { documentPages, useDocuments } from './store';
 
 function Thumb({ page }: { page: Attachment | undefined }) {
-  const url = useBlobUrl(page?.id, page?.mime);
+  // Un PDF no se dibuja como imagen: queda el ícono de documento.
+  const url = useBlobUrl(page?.mime === 'application/pdf' ? undefined : page?.id, page?.mime);
   return url ? (
     <img className="doc-thumb" src={url} alt="" />
   ) : (
