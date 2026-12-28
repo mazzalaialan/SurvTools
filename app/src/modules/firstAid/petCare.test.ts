@@ -50,3 +50,17 @@ describe('mascota fallecida', () => {
     expect(petCareDue([alive], '2026-12-27')).toHaveLength(1);
   });
 });
+
+describe('historial al guardar', () => {
+  it('la «última» anterior y el peso de otro día pasan al historial, sin repetir', async () => {
+    const { keepPrevious } = await import('./petCare');
+    const before = { ...emptyProfile(), kind: 'pet' as const, weightKg: 10, pet: { ...emptyPetHealth(), lastDeworming: '2026-06-01', dewormingProduct: 'Drontal', weightDate: '2026-06-01' } };
+    const after = { ...before, weightKg: 12, pet: { ...before.pet, lastDeworming: '2026-09-01', dewormingProduct: 'Total Full', weightDate: '2026-09-01' } };
+    const saved = keepPrevious(before, after, () => 'Desparasitación');
+    expect(saved.pet!.history).toMatchObject([{ kind: 'deworming', care: 'deworming', title: 'Drontal', date: '2026-06-01' }]);
+    expect(saved.pet!.weights).toEqual([{ date: '2026-06-01', kg: 10 }]);
+    expect(keepPrevious(before, saved, () => '').pet!.history).toHaveLength(1);
+    // Corregir el peso el mismo día no deja el valor equivocado en la lista.
+    expect(keepPrevious(before, { ...before, weightKg: 11 }, () => '').pet!.weights).toEqual([]);
+  });
+});

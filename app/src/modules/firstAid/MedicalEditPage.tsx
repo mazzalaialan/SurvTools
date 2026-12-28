@@ -12,7 +12,8 @@ import { Segmented } from '@/ui/Segmented';
 import { SinglePhoto } from '@/ui/SinglePhoto';
 import { buildMedicalPdf } from './medicalExport';
 import { PdfActions, type PdfFile } from '@/ui/PdfActions';
-import { careDue, careStatus, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
+import { PetHistory } from './PetHistory';
+import { capitalized, careDue, careStatus, keepPrevious, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
 import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
 import { OfficialInsurerPhones } from './OfficialInsurerPhones';
@@ -306,7 +307,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
     const contacts = (draft.emergencyContacts ?? [])
       .map((c) => ({ profileId: c.profileId, text: c.profileId ? '' : c.text.trim() }))
       .filter((c) => c.profileId || c.text);
-    const toSave: MedicalProfile = {
+    const filled: MedicalProfile = {
       ...draft,
       name: draft.name.trim(),
       pet: isPet
@@ -340,6 +341,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
       // Las filas de medicación vacías no se guardan.
       medications: draft.medications
         .map((m) => ({
+          ...m,
           name: m.name.trim(),
           dose: m.dose.trim(),
           schedule: m.schedule.trim(),
@@ -348,6 +350,8 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
         }))
         .filter((m) => m.name),
     };
+    // Mascotas: la «última» fecha y el peso anteriores pasan al historial.
+    const toSave = isPet ? keepPrevious(initial, filled, (item) => capitalized(t(`medical.pet.care.${item.key}`))) : filled;
     await saveProfile(toSave);
     if (isNew) navigate(`/first-aid/medical/${draft.id}`, { replace: true });
     else {
@@ -692,6 +696,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
             {careRow(PET_CARE[2], t('medical.pet.lastDeworming'), 'dewormingProduct')}
             {careRow(PET_CARE[3], t('medical.pet.lastFleaTreatment'), 'fleaProduct')}
             <p className="hint" style={{ margin: 0 }}>{t('medical.pet.careHint')}</p>
+            <PetHistory history={pet.history ?? []} weights={pet.weights ?? []} today={todayStr} dayFmt={dayFmt} onChange={(c) => setPet(c)} />
             <div className="field">
               <label htmlFor="neutered">{t('medical.pet.neutered')}</label>
               <select

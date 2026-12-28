@@ -1,5 +1,6 @@
 import type { AlertIndexRow } from '@/core/db/db';
-import type { IsoDay, MedicalProfile, PetHealth } from '@/core/model/types';
+import { v7 as uuidv7 } from 'uuid';
+import type { IsoDay, MedicalProfile, PetCareKind, PetCareRecord, PetHealth } from '@/core/model/types';
 import { addDays, addMonths, daysBetween } from '@/modules/inventory/domain/dates';
 
 /**
@@ -78,3 +79,31 @@ export function petCareAlertRows(profiles: Iterable<MedicalProfile>, label: (pro
 
 /** «Antirrábica de Mora»: el nombre del cuidado va en minúscula en el medio de una frase; al principio, con mayúscula. */
 export const capitalized = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
+
+/** Tipo de registro del historial para cada cuidado de los avisos. */
+export const careKind = (key: PetCareKey): PetCareKind => (key === 'rabies' || key === 'species' ? 'vaccine' : 'deworming');
+
+/** Producto del cuidado (desparasitación y antipulgas), si hay. */
+export const careProduct = (pet: PetHealth, key: PetCareKey): string => (key === 'deworming' ? (pet.dewormingProduct ?? '') : key === 'flea' ? (pet.fleaProduct ?? '') : '').trim();
+
+/**
+ * Al guardar: si se cargó una «última» más nueva, la anterior pasa al historial (con su producto); si cambió el peso otro día, el peso
+ * anterior pasa a la lista de pesos. Nada se pierde y no se repite lo que ya está.
+ */
+export function keepPrevious(before: MedicalProfile, after: MedicalProfile, title: (item: PetCareItem) => string): MedicalProfile {
+  if (!before.pet || !after.pet) return after;
+  const history: PetCareRecord[] = [...(after.pet.history ?? [])];
+  for (const item of PET_CARE) {
+    const old = before.pet[item.last];
+    const now = after.pet[item.last];
+    if (!old || !now || now <= old || history.some((h) => h.care === item.key && h.date === old)) continue;
+    history.push({ id: uuidv7(), kind: careKind(item.key), care: item.key, title: careProduct(before.pet, item.key) || title(item), date: old, note: '' });
+  }
+  const weights = [...(after.pet.weights ?? [])];
+  const oldDate = before.pet.weightDate;
+  if (before.weightKg && oldDate && after.pet.weightDate !== oldDate && !weights.some((w) => w.date === oldDate)) weights.push({ date: oldDate, kg: before.weightKg });
+  return { ...after, pet: { ...after.pet, history: sortHistory(history), weights: weights.sort((a, b) => b.date.localeCompare(a.date)) } };
+}
+
+/** Lo más nuevo primero. */
+export const sortHistory = (h: PetCareRecord[]) => [...h].sort((a, b) => b.date.localeCompare(a.date));
