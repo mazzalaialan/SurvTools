@@ -12,6 +12,7 @@ import type {
   Item,
   Location,
   Lot,
+  Medication,
   MedicalProfile,
   PersonalDocument,
   PetHealth,
@@ -21,7 +22,7 @@ import type {
   StockMin,
   Waypoint,
 } from '@/core/model/types';
-import { joinText } from '@/core/backup/mergeProfiles';
+import { joinText, sameMedication } from '@/core/backup/mergeProfiles';
 import { careKind, careProduct, mergePetLists, PET_CARE, sameRecord as sameCareRecord } from '@/modules/firstAid/petCare';
 import { birthCompatible, emptyInsurance, emptyPetHealth, insurerKey, normalizeProfile } from '@/modules/firstAid/medicalStore';
 import type { InventoryShare, SharePayload } from './package';
@@ -65,11 +66,15 @@ export type ConflictField = (typeof CONFLICT_FIELDS)[number];
 export const BOTH_FIELDS: readonly ConflictField[] = ['allergies', 'conditions'];
 
 export interface Conflict {
-  /** `${id de la ficha que llega}:${campo}`: lo que se marca en `useTheirs`. */
+  /** `${id de la ficha que llega}:${campo}` (o `:med:${n}`): lo que se marca en `useTheirs`. */
   key: string;
-  field: ConflictField;
+  field: ConflictField | 'medication';
   mine: string;
   theirs: string;
+  /** Alergias o enfermedades: acá dice «no tiene» y llega un texto. Por defecto queda el texto (nunca se pierde una alergia). */
+  none?: true;
+  /** Un remedio con el mismo nombre y otros datos: los dos completos. Por defecto queda el de acá. */
+  meds?: { mine: Medication; theirs: Medication };
 }
 
 export interface MergeDecisions {
@@ -323,6 +328,14 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
         }
         continue;
       }
+      const flag = f === 'allergies' ? 'noAllergies' : f === 'conditions' ? 'noConditions' : null;
+      // Acá dice «no tiene» y llega una alergia: se pregunta; por defecto, la alergia.
+      if (!mine.trim() && flag && l.kind !== 'pet' && l[flag]) {
+        const key = `${p.id}:${f}`;
+        conflicts.push({ key, field: f, mine: '', theirs, none: true });
+        if (!decisions.onlyMine?.has(key)) merged = { ...setField(merged, f, theirs), [flag]: undefined };
+        continue;
+      }
       if (!mine.trim()) {
         merged = setField(merged, f, theirs);
         additions++;
@@ -365,14 +378,37 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
       if (lists.weights?.length || pet.weights) pet.weights = lists.weights;
       merged = { ...merged, pet };
     }
-    // Listas: se suman los que faltan.
-    const meds = [...merged.medications];
-    for (const m of p.medications) {
-      if (!meds.some((x) => norm(x.name) === norm(m.name))) {
-        meds.push(m);
-        additions++;
+    // «No tiene alergias / enfermedades»: se completa solo si acá no hay texto ni marca.
+    if (l.kind !== 'pet') {
+      for (const [f, flag] of [['allergies', 'noAllergies'], ['conditions', 'noConditions']] as const) {
+        if (p[flag] && !p[f].trim() && !merged[f].trim() && !merged[flag]) {
+          merged = { ...merged, [flag]: true };
+          additions++;
+        }
       }
     }
+    // Remedios: uno igual no se toca; uno con el mismo nombre y otros datos se pregunta (por defecto queda el de acá);
+    // los demás se suman. Dos con el mismo nombre en el archivo (mañana y noche) no pierden ninguno.
+    const meds = [...merged.medications];
+    const used = new Set<number>();
+    const pending: Medication[] = [];
+    for (const m of p.medications) {
+      const same = meds.findIndex((x, i) => !used.has(i) && sameMedication(x, m));
+      if (same >= 0) used.add(same);
+      else pending.push(m);
+    }
+    pending.forEach((m, n) => {
+      const other = meds.findIndex((x, i) => !used.has(i) && norm(x.name) === norm(m.name));
+      if (other < 0) {
+        meds.push(m);
+        additions++;
+        return;
+      }
+      used.add(other);
+      const key = `${p.id}:med:${n}`;
+      conflicts.push({ key, field: 'medication', mine: meds[other]!.name, theirs: m.name, meds: { mine: meds[other]!, theirs: m } });
+      if (decisions.useTheirs.has(key)) meds[other] = m;
+    });
     const doctors = [...(merged.doctors ?? [])];
     for (const d of (p.doctors ?? []).map(mapDoctor)) {
       const dup = doctors.some(
@@ -395,6 +431,9 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
       }
     }
     merged = { ...merged, medications: meds, doctors, emergencyContacts: contacts };
+    // Nunca «no tiene» junto a un texto.
+    if (merged.allergies.trim()) merged.noAllergies = undefined;
+    if (merged.conditions.trim()) merged.noConditions = undefined;
     // La obra social compartida que llega: si la ficha propia no tenía, apunta a la misma.
     const insurer = mapInsurer(p.insurance?.contactId);
     if (l.kind !== 'pet' && insurer && !merged.insurance?.contactId && (!merged.insurance?.name.trim() || insurerKey(merged.insurance.name) === insurerKey(p.insurance!.name))) {

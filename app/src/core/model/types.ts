@@ -213,10 +213,17 @@ export interface Medication {
   everyHours?: number | null;
   /** Hora de la primera toma del día ("08:00"); las demás se calculan. */
   firstTime?: string | null;
-  /** Desde 0.195 (mascotas): horarios libres que no caben en everyHours + firstTime ("08:00", "14:00"); si hay, mandan sobre los calculados. */
+  /**
+   * Desde 0.195: horas exactas ("08:00", "13:00", "21:00"), ordenadas y sin repetir; mandan sobre los calculados.
+   * Personas («Horarios exactos», acordado con Medicando, docs/ARQUITECTURA.md §8.3): con `times`, `everyHours` y `firstTime` van en null.
+   * Mascotas («Horarios, si no son parejos»): pueden ir con `everyHours` 48 o 168 (día por medio, semanal).
+   */
   times?: string[];
-  /** Desde 0.195 (mascotas): desde y hasta cuándo. Con `until` pasado, la medicación está terminada. */
+  /** Desde 0.195, solo personas y solo con `times`: días de la semana (0 = domingo … 6 = sábado); vacío o ausente = todos los días. */
+  days?: number[];
+  /** Desde 0.195 (mascotas): desde cuándo. */
   from?: IsoDay | null;
+  /** Desde 0.195: último día, inclusive. Con `until` pasado, el remedio está terminado (no se borra). */
   until?: IsoDay | null;
   /** Id para reconocerla al importar el archivo de mascotas (ausente en las anteriores). */
   id?: Id;
@@ -300,6 +307,9 @@ export interface MedicalProfile extends BaseEntity {
   bloodType: string;
   allergies: string;
   conditions: string;
+  /** Desde 0.195, solo personas: «No tiene alergias conocidas» / «No tiene enfermedades», distinto de «sin cargar». Si hay texto, vale el texto. */
+  noAllergies?: boolean;
+  noConditions?: boolean;
   /** Solo personas: si está embarazada (y la fecha probable de parto, si la sabe). `null` o ausente = no. Se usa para personalizar el botiquín; no sale del dispositivo. */
   pregnancy?: { dueDate: IsoDay | null } | null;
   medications: Medication[];

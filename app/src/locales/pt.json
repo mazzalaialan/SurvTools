@@ -644,7 +644,7 @@
   "unitPlaceholder": "Ex.: unidades",
   "minHint": "Para o app avisar o que falta, defina o estoque mínimo de cada item neste kit na ficha do item."
  },
- "medical": { "medFinished": "Terminada", "medFreeTimes": "Horários (se não forem regulares)", "medFreeTimesPlaceholder": "ex.: 08:00, 14:00", "medFrom": "Desde", "medUntil": "Até", "ageApprox_one": "≈ {{count}} ano", "ageApprox_other": "≈ {{count}} anos",
+ "medical": { "noAllergies": "Não tem alergias conhecidas", "noConditions": "Não tem doenças", "noAllergiesShown": "Não tem alergias conhecidas", "noConditionsShown": "Não tem doenças", "medUntilOn": "até {{date}}", "medUntilOptional": "Até (opcional)", "medExact": "Horários exatos", "medHours": "Horas:", "medHourN": "Hora {{n}}", "medRemoveHour": "Tirar a hora {{n}}", "medAddHour": "Hora", "medExactNeedsTime": "Coloque pelo menos uma hora, ou escolha outra frequência.", "medDays": "Dias", "medDaysHint": "Sem nenhum dia marcado, é todos os dias.", "medFinished": "Encerrados", "medFreeTimes": "Horários (se não forem regulares)", "medFreeTimesPlaceholder": "ex.: 08:00, 14:00", "medFrom": "Desde", "medUntil": "Até", "ageApprox_one": "≈ {{count}} ano", "ageApprox_other": "≈ {{count}} anos",
   "sex": "Sexo",
   "sexUnset": "Não informado",
   "sexHint": "Opcional: usado pela composição corporal estimada em Treino > Peso.",
@@ -4288,7 +4288,7 @@
   "noAdditions": "Não há dados novos para somar.",
   "keepMine": "Manter o meu: {{value}}",
   "useTheirs": "Usar o que chega: {{value}}",
-  "field": {
+  "field": { "medication": "Medicamento «{{name}}»",
    "birthDate": "Data de nascimento",
    "bloodType": "Tipo sanguíneo",
    "allergies": "Alergias",

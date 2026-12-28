@@ -6,7 +6,7 @@ import type { Attachment, Category, EmergencyContact, GardenBed, Item, Location,
 import { useGarden } from '@/modules/garden/store';
 import { useDocuments } from '@/modules/documents/store';
 import { useContacts } from '@/modules/emergency/store';
-import { useMedical } from '@/modules/firstAid/medicalStore';
+import { emptyProfile, normalizeProfile, useMedical } from '@/modules/firstAid/medicalStore';
 import { useInventory } from '@/modules/inventory/store';
 import { useTracks } from '@/modules/tracks/store';
 import { useWaypoints } from '@/modules/waypoints/store';
@@ -20,7 +20,14 @@ import type { LocalData, MergeResult } from './merge';
  */
 
 export const SHARE_FORMAT = 'vikarg-share';
-export const SHARE_VERSION = 1;
+/**
+ * Versión que se sabe leer (1 y 2). La 2 (desde 0.195, acordada con Medicando) trae remedios con horas exactas, días de la semana
+ * o «hasta»: se escribe solo si algún remedio que viaja los usa, así una VikArg vieja pide actualizar en vez de mostrarlo sin horario.
+ */
+export const SHARE_VERSION = 2;
+/** Versión que hay que escribir para este contenido. */
+export const shareVersionFor = (payload: Pick<SharePayload, 'profiles'>): 1 | 2 =>
+  payload.profiles.some((p) => p.medications.some((m) => m.times?.length || m.days?.length || m.until)) ? 2 : 1;
 export const SHARE_EXTENSION = '.vikshare';
 
 /**
@@ -150,7 +157,7 @@ export async function encodeShare(payload: SharePayload, password: string, itera
   const key = await generateDek();
   const file: ShareFile = {
     format: SHARE_FORMAT,
-    version: SHARE_VERSION,
+    version: shareVersionFor(payload),
     key: wrappedToJson(await wrapDek(key, password, iterations)),
     data: sealedToJson(await seal(key, gzipSync(strToU8(JSON.stringify(payload))) as Uint8Array<ArrayBuffer>)),
   };
@@ -173,7 +180,17 @@ export async function decodeShare(bytes: Uint8Array, password: string): Promise<
     throw new ShareError('wrong-password');
   }
   try {
-    return JSON.parse(strFromU8(gunzipSync(await open(key, sealedFromJson(file.data))))) as SharePayload;
+    const payload = JSON.parse(strFromU8(gunzipSync(await open(key, sealedFromJson(file.data))))) as SharePayload;
+    // Lo escribe también Medicando (fichas de personas, con contactos, documentos y fotos que pueden venir vacíos o faltar):
+    // las fichas se completan con los valores por defecto, como al leerlas de la base.
+    return {
+      ...payload,
+      profiles: (payload.profiles ?? []).map((p) => normalizeProfile({ ...emptyProfile(), ...p })),
+      contacts: payload.contacts ?? [],
+      documents: payload.documents ?? [],
+      attachments: payload.attachments ?? [],
+      blobs: payload.blobs ?? {},
+    };
   } catch {
     throw new ShareError('invalid-file');
   }

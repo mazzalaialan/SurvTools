@@ -5,6 +5,7 @@ import { Check, FileUp, Share2 } from 'lucide-react';
 import { MIN_PASSWORD_LENGTH } from '@/core/security/vault';
 import { deliverFile } from '@/ui/files';
 import { BOTH_FIELDS, mergeShare, type Conflict, type LocalData, type MergeDecisions } from './merge';
+import { allergiesText, conditionsText, medLine } from '@/modules/firstAid/medText';
 import { PetsFileSection, petsNoteText } from './PetsFileSection';
 import { fromPetsFile, isPetsFile, PETS_LIMITS, PetsFileError, type PetsNote } from './petsFile';
 import { applyMerge, collectShare, decodeShare, encodeShare, loadLocalData, SHARE_EXTENSION, SHARE_SECTIONS, ShareError, shareFileName, type SharePayload, type ShareSelection } from './package';
@@ -272,7 +273,7 @@ function MergePreview({ payload, local, notes, onCancel, onApplied }: { payload:
                 <ConflictChoice
                   key={c.key}
                   conflict={c}
-                  choice={decisions.useTheirs.has(c.key) ? 'theirs' : BOTH_FIELDS.includes(c.field) && !decisions.onlyMine?.has(c.key) ? 'both' : 'mine'}
+                  choice={choiceOf(c, decisions)}
                   onChange={(v) => {
                     toggle('useTheirs', c.key, v === 'theirs');
                     toggle('onlyMine', c.key, v === 'mine');
@@ -326,18 +327,30 @@ function MergePreview({ payload, local, notes, onCancel, onApplied }: { payload:
   );
 }
 
+const isBoth = (c: Conflict) => (BOTH_FIELDS as readonly string[]).includes(c.field) && !c.none;
+/** Lo elegido en un conflicto: por defecto el propio; alergias y enfermedades, las dos; «no tiene» contra un texto, el texto. */
+function choiceOf(c: Conflict, d: MergeDecisions): 'mine' | 'theirs' | 'both' {
+  if (d.useTheirs.has(c.key)) return 'theirs';
+  if (c.none) return d.onlyMine?.has(c.key) ? 'mine' : 'theirs';
+  return isBoth(c) && !d.onlyMine?.has(c.key) ? 'both' : 'mine';
+}
+
 /** Un dato cargado distinto: el propio (marcado por defecto) o el que llega; en alergias y enfermedades, por defecto los dos. */
 function ConflictChoice({ conflict, choice, onChange }: { conflict: Conflict; choice: 'mine' | 'theirs' | 'both'; onChange: (choice: 'mine' | 'theirs' | 'both') => void }) {
   const { t } = useTranslation();
-  const show = (v: string) => {
+  const show = (v: string, side: 'mine' | 'theirs') => {
+    // Un remedio, completo (dosis, horario, hasta); «no tiene», como se muestra en la ficha.
+    if (conflict.meds) return medLine(conflict.meds[side], t);
+    if (conflict.none && side === 'mine') return conflict.field === 'allergies' ? allergiesText({ kind: 'person', allergies: '', noAllergies: true }, t) : conditionsText({ kind: 'person', conditions: '', noConditions: true }, t);
     if (conflict.field === 'pet.species') return t(`medical.pet.speciesOptions.${v}`);
     if (conflict.field === 'pet.neutered') return t(v === 'true' ? 'medical.pet.yes' : 'medical.pet.no');
     return v;
   };
+  const label = conflict.meds ? t('share.field.medication', { name: conflict.meds.mine.name }) : t(`share.field.${conflict.field.replace('.', '_')}`);
   return (
-    <div className="share-conflict" role="radiogroup" aria-label={t(`share.field.${conflict.field.replace('.', '_')}`)}>
-      <span className="share-conflict-field">{t(`share.field.${conflict.field.replace('.', '_')}`)}</span>
-      {BOTH_FIELDS.includes(conflict.field) && (
+    <div className="share-conflict" role="radiogroup" aria-label={label} data-testid="share-conflict">
+      <span className="share-conflict-field">{label}</span>
+      {isBoth(conflict) && (
         <label className="check">
           <input type="radio" name={conflict.key} checked={choice === 'both'} onChange={() => onChange('both')} />
           {t('share.keepBoth')}
@@ -345,11 +358,11 @@ function ConflictChoice({ conflict, choice, onChange }: { conflict: Conflict; ch
       )}
       <label className="check">
         <input type="radio" name={conflict.key} checked={choice === 'mine'} onChange={() => onChange('mine')} />
-        {t('share.keepMine', { value: show(conflict.mine) })}
+        {t('share.keepMine', { value: show(conflict.mine, 'mine') })}
       </label>
       <label className="check">
         <input type="radio" name={conflict.key} checked={choice === 'theirs'} onChange={() => onChange('theirs')} />
-        {t('share.useTheirs', { value: show(conflict.theirs) })}
+        {t('share.useTheirs', { value: show(conflict.theirs, 'theirs') })}
       </label>
     </div>
   );

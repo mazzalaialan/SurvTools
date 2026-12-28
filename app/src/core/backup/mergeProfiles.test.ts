@@ -45,7 +45,8 @@ describe('fichas médicas al sumar un backup', () => {
     expect(c.heightCm).toBe(178);
     expect(c.weightKg).toBe(80);
     expect(c.allergies).toBe('Penicilina\nAbejas');
-    expect(c.medications.map((m) => m.name)).toEqual(['Losartán', 'Aspirina']);
+    // Mismo nombre y otra dosis: acá no se pregunta, así que quedan los dos (desde 0.195).
+    expect(c.medications.map((m) => `${m.name} ${m.dose}`)).toEqual(['Losartán 50 mg', 'losartan 25 mg', 'Aspirina 100 mg']);
     expect(c.insurance).toMatchObject({ name: 'OSDE', plan: '310', memberNumber: '123' });
     expect(c.updatedAt).toBe(NOW);
     expect(c.isMe).toBe(true);

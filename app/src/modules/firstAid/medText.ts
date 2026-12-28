@@ -1,18 +1,46 @@
 import type { TFunction } from 'i18next';
 import type { Doctor, HealthInsurance, Id, InsurancePhone, Medication, MedicalProfile } from '@/core/model/types';
+import { i18n } from '@/core/i18n/i18n';
 import { medTimes, phoneIn } from './medicalStore';
 
 export { phoneIn };
 
-/** "Cada 8 h: 08:00 · 16:00 · 00:00", "1 vez por día: 08:00", "Solo si hace falta". */
+/** «08:00» → «8:00», como se lee una hora. */
+export const hm = (time: string) => time.replace(/^0(?=\d:)/, '');
+const lang = () => i18n.language || undefined;
+
+/** «lunes y jueves» (0 = domingo), en el idioma de la app. */
+export function weekdaysText(days: number[]): string {
+  const name = new Intl.DateTimeFormat(lang(), { weekday: 'long', timeZone: 'UTC' });
+  // El 1/1/2023 fue domingo.
+  const names = [...new Set(days)].sort((a, b) => a - b).map((d) => name.format(new Date(Date.UTC(2023, 0, 1 + d))));
+  return new Intl.ListFormat(lang(), { type: 'conjunction' }).format(names);
+}
+
+/** "Cada 8 h: 8:00 · 16:00 · 0:00", "8:00 · 13:00 · 21:00", "lunes y jueves: 9:00", "Solo si hace falta", con «hasta el 10/1/2027» si tiene. */
 export function medScheduleText(m: Medication, t: TFunction): string {
-  // Horarios libres (mascotas, desde 0.195): mandan sobre los calculados; la frecuencia se nombra si es de un día o más.
-  if (m.times?.length) return [m.everyHours && m.everyHours >= 24 ? t(`medical.freq.${m.everyHours}`) : '', m.times.join(' · ')].filter(Boolean).join(': ');
+  const until = m.until ? t('medical.medUntilOn', { date: new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m.until}T12:00:00Z`)) }) : '';
+  return [scheduleText(m, t), until].filter(Boolean).join(' · ');
+}
+
+function scheduleText(m: Medication, t: TFunction): string {
+  // Horas exactas (desde 0.195): mandan sobre las calculadas. Personas: con días de la semana; mascotas: con la frecuencia si es de un día o más.
+  if (m.times?.length) {
+    const times = m.times.map(hm).join(' · ');
+    if (m.days?.length && new Set(m.days).size < 7) return `${weekdaysText(m.days)}: ${times}`;
+    return [m.everyHours && m.everyHours >= 24 ? t(`medical.freq.${m.everyHours}`) : '', times].filter(Boolean).join(': ');
+  }
   if (m.everyHours === null || m.everyHours === undefined) return '';
   const times = medTimes(m.everyHours, m.firstTime);
   const freq = t(`medical.freq.${m.everyHours}`);
-  return times.length ? `${freq}: ${times.join(' · ')}` : freq;
+  return times.length ? `${freq}: ${times.map(hm).join(' · ')}` : freq;
 }
+
+/** Alergias para mostrar: el texto; si no hay y es una persona marcada «no tiene», eso. Nunca «no tiene» junto a una alergia. */
+export const allergiesText = (p: Pick<MedicalProfile, 'kind' | 'allergies' | 'noAllergies'>, t: TFunction): string =>
+  p.allergies.trim() || (p.kind !== 'pet' && p.noAllergies ? t('medical.noAllergiesShown') : '');
+export const conditionsText = (p: Pick<MedicalProfile, 'kind' | 'conditions' | 'noConditions'>, t: TFunction): string =>
+  p.conditions.trim() || (p.kind !== 'pet' && p.noConditions ? t('medical.noConditionsShown') : '');
 
 /** Todo en una línea: "Levotiroxina 50 mcg · Cada 8 h: 08:00 · 16:00 · 00:00 · en ayunas". */
 export function medLine(m: Medication, t: TFunction): string {

@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { Doctor, Id, MedicalProfile } from '@/core/model/types';
 import { ageOn, birthLabel, isApproxBirth } from './birth';
-import { doctorLabel, insurancePhones, medFinished, medLine, resolveEmergencyContacts } from './medText';
+import { allergiesText, conditionsText, doctorLabel, insurancePhones, medFinished, medLine, resolveEmergencyContacts } from './medText';
 import { careDue, PET_CARE } from './petCare';
 
 /**
@@ -87,7 +87,7 @@ export function medicalSheet(p: MedicalProfile, ctx: SheetContext): MedicalSheet
   // Medicación: la terminada, aparte; con «desde» y «hasta» si se cargaron.
   const medRow = (m: (typeof p.medications)[number]) => ({
     label: '',
-    value: [medLine(m, t), m.from ? `${t('medical.medFrom')} ${day(m.from)}` : '', m.until ? `${t('medical.medUntil')} ${day(m.until)}` : ''].filter(Boolean).join(' · '),
+    value: [medLine(m, t), m.from ? `${t('medical.medFrom')} ${day(m.from)}` : ''].filter(Boolean).join(' · '),
   });
   const meds = p.medications.filter((m) => m.name.trim());
 
@@ -105,7 +105,9 @@ export function medicalSheet(p: MedicalProfile, ctx: SheetContext): MedicalSheet
 
   const sections: SheetSection[] = [
     { title: t('medical.pdf.data'), rows: data },
-    { title: t('medical.conditions'), rows: row('', p.conditions) },
+    // «No tiene alergias conocidas» no va en el recuadro rojo: es un dato, no un aviso.
+    { title: t('medical.allergies'), rows: p.allergies.trim() ? [] : row('', allergiesText(p, t)) },
+    { title: t('medical.conditions'), rows: row('', conditionsText(p, t)) },
     { title: t('medical.medications'), rows: meds.filter((m) => !medFinished(m, today)).map(medRow) },
     { title: t('medical.medFinished'), rows: meds.filter((m) => medFinished(m, today)).map(medRow) },
     { title: t('medical.pet.healthTitle'), rows: care },

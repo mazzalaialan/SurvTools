@@ -19,7 +19,7 @@ import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelations
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
 import { OfficialInsurerPhones } from './OfficialInsurerPhones';
 import { COMMON_INSURERS } from './insurers';
-import { doctorLabel, medLine, phoneIn } from './medText';
+import { doctorLabel, hm, medLine, phoneIn } from './medText';
 import { confirmAction } from '@/ui/confirm';
 import { UndoToastHost, useUndoToast } from '@/ui/UndoToast';
 
@@ -122,6 +122,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
     set({ medications: draft.medications.map((m, i) => (i === index ? { ...m, ...changes } : m)) });
   // Las ya cargadas se ven en una línea; se abren para editarlas.
   const [openMeds, setOpenMeds] = useState<Set<number>>(() => new Set());
+  const [medError, setMedError] = useState<number | null>(null);
   const addMed = () => {
     setOpenMeds((s) => new Set(s).add(draft.medications.length));
     set({ medications: [...draft.medications, { name: '', dose: '', schedule: '', everyHours: 24, firstTime: null }] });
@@ -246,6 +247,13 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    // «Horarios exactos» sin ninguna hora no se guarda: se abre ese remedio y se avisa.
+    const missing = isPet ? -1 : draft.medications.findIndex((m) => m.name.trim() && m.times !== undefined && !exactTimes(m.times).length);
+    setMedError(missing >= 0 ? missing : null);
+    if (missing >= 0) {
+      setOpenMeds((s) => new Set(s).add(missing));
+      return;
+    }
     // Los vacíos no se guardan. Cada médico queda como contacto compartido: si ya
     // existía se actualizan sus datos (valen para todas las fichas), si no se crea.
     const doctors: Doctor[] = [];
@@ -261,9 +269,18 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
       } else if (existing) {
         if (existing.name !== entry.name || existing.phone !== entry.phone) await saveContact({ ...existing, name: entry.name, phone: entry.phone });
       } else {
-        const created = { ...emptyContact(isPet ? 'vet' : 'doctor'), name: entry.name || entry.phone, phone: entry.phone, specialty: entry.role };
-        await saveContact(created);
-        entry.contactId = created.id;
+        // Sin contacto (escrito a mano, o llegado de otra app con contactId en null): si ya hay uno con el mismo teléfono
+        // (últimos 8 dígitos, como al mezclar) es ese; si no, se crea. Así guardar no repite contactos.
+        const digits = entry.phone.replace(/\D/g, '').slice(-8);
+        const same = digits.length >= 6 ? [...savedContacts.values()].find((c) => (c.kind === 'doctor' || c.kind === 'vet') && c.phone.replace(/\D/g, '').slice(-8) === digits) : undefined;
+        if (same) {
+          entry.contactId = same.id;
+          if (!entry.name) entry.name = same.name;
+        } else {
+          const created = { ...emptyContact(isPet ? 'vet' : 'doctor'), name: entry.name || entry.phone, phone: entry.phone, specialty: entry.role };
+          await saveContact(created);
+          entry.contactId = created.id;
+        }
       }
       doctors.push(entry);
     }
@@ -341,15 +358,23 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
       emergencyContact: contacts.map((c) => (c.profileId ? contactName(c.profileId) : c.text)).join(' / '),
       // Las filas de medicación vacías no se guardan.
       medications: draft.medications
-        .map((m) => ({
-          ...m,
-          name: m.name.trim(),
-          dose: m.dose.trim(),
-          schedule: m.schedule.trim(),
-          everyHours: m.everyHours ?? null,
-          firstTime: m.everyHours ? (m.firstTime ?? null) : null,
-        }))
+        .map((m): Medication => {
+          const base = { ...m, name: m.name.trim(), dose: m.dose.trim(), schedule: m.schedule.trim() };
+          // Personas con horas exactas: mandan las horas (ordenadas, sin repetir) y los días; everyHours y firstTime en null.
+          if (!isPet && m.times !== undefined) {
+            const days = [...new Set(m.days ?? [])].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort((a, b) => a - b);
+            return { ...base, times: exactTimes(m.times), days: days.length && days.length < 7 ? days : undefined, everyHours: null, firstTime: null };
+          }
+          const out: Medication = { ...base, everyHours: m.everyHours ?? null, firstTime: m.everyHours ? (m.firstTime ?? null) : null };
+          // Días sin horas no existen; en personas tampoco horas sueltas fuera de «Horarios exactos».
+          delete out.days;
+          if (!isPet) delete out.times;
+          return out;
+        })
         .filter((m) => m.name),
+      // «No tiene»: solo personas y solo sin texto (si hay texto, vale el texto).
+      noAllergies: !isPet && !draft.allergies.trim() && draft.noAllergies ? true : undefined,
+      noConditions: !isPet && !draft.conditions.trim() && draft.noConditions ? true : undefined,
     };
     // Mascotas: la «última» fecha y el peso anteriores pasan al historial.
     const toSave = isPet ? keepPrevious(initial, filled, (item) => capitalized(t(`medical.pet.care.${item.key}`))) : filled;
@@ -379,12 +404,22 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
     <div className="field">
       <label htmlFor={key}>{label(key)}</label>
       {multiline ? (
-        <textarea id={key} className="input textarea" value={draft[key]} onChange={(e) => set({ [key]: e.target.value })} placeholder={label(`${key}Placeholder`)} />
+        <textarea id={key} className="input textarea" value={draft[key]} onChange={(e) => set({ [key]: e.target.value, ...(NONE_FLAG[key] && e.target.value.trim() ? { [NONE_FLAG[key]]: false } : {}) })} placeholder={label(`${key}Placeholder`)} />
       ) : (
         <input id={key} className="input" value={draft[key]} onChange={(e) => set({ [key]: e.target.value })} placeholder={label(`${key}Placeholder`)} />
       )}
     </div>
   );
+  // «No tiene alergias conocidas»: deshabilitada mientras haya texto; marcarla no borra nada.
+  const noneBox = (key: 'allergies' | 'conditions') => {
+    const flag = NONE_FLAG[key]!;
+    const hasText = !!draft[key].trim();
+    return (
+      <label className="check" data-testid={`medical-${flag}`}>
+        <input type="checkbox" checked={!hasText && !!draft[flag]} disabled={hasText} onChange={(e) => set({ [flag]: e.target.checked })} /> {t(`medical.${flag}`)}
+      </label>
+    );
+  };
   const todayStr = today();
   const photo = useMedical((s) => (stored ? s.photos.get(stored.id) : undefined));
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -672,7 +707,9 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
             </div>
           )}
           {text('allergies')}
+          {!isPet && noneBox('allergies')}
           {text('conditions')}
+          {!isPet && noneBox('conditions')}
           {!isPet && (
             <div className="field" data-testid="pregnancy-field">
               <label className="check">
@@ -734,7 +771,8 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
               {fin && draft.medications.some((m) => medFinished(m, todayStr)) && <h3 className="section-title" style={{ margin: 0, fontSize: '1rem' }}>{t('medical.medFinished')}</h3>}
               {draft.medications.map((m, i) => {
                 if (medFinished(m, todayStr) !== fin) return null;
-                const times = m.times?.length ? m.times : medTimes(m.everyHours, m.firstTime);
+                const exact = !isPet && m.times !== undefined;
+                const times = exact ? [] : m.times?.length ? m.times : medTimes(m.everyHours, m.firstTime);
                 if (!openMeds.has(i) && m.name.trim()) {
                   return (
                     <div key={i} className="med-line" data-testid="med-line">
@@ -762,8 +800,12 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                       <select
                         className="select"
                         aria-label={t('medical.medEvery')}
-                        value={m.everyHours ?? ''}
-                        onChange={(e) => setMed(i, { everyHours: e.target.value === '' ? null : Number(e.target.value) })}
+                        value={exact ? 'times' : (m.everyHours ?? '')}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if (v === 'times') setMed(i, { times: m.times ?? [m.firstTime ?? ''], everyHours: null, firstTime: null });
+                          else setMed(i, { everyHours: v === '' ? null : Number(v), ...(isPet ? {} : { times: undefined, days: undefined }) });
+                        }}
                       >
                         <option value="">{t('medical.medEveryUnset')}</option>
                         {MED_FREQUENCIES.map((h) => (
@@ -771,8 +813,9 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                             {t(`medical.freq.${h}`)}
                           </option>
                         ))}
+                        {!isPet && <option value="times">{t('medical.medExact')}</option>}
                       </select>
-                      {!!m.everyHours && (
+                      {!exact && !!m.everyHours && (
                         <label className="med-first">
                           <span>{t('medical.medFirstTime')}</span>
                           <input className="input" type="time" value={m.firstTime ?? ''} onChange={(e) => setMed(i, { firstTime: e.target.value || null })} />
@@ -781,8 +824,15 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                     </div>
                     {times.length > 0 && (
                       <p className="hint med-times" data-testid="med-times" style={{ margin: 0 }}>
-                        {t('medical.medTimes', { times: times.join(' · ') })}
+                        {t('medical.medTimes', { times: times.map(hm).join(' · ') })}
                       </p>
+                    )}
+                    {exact && <ExactTimes med={m} error={medError === i && !exactTimes(m.times ?? []).length} onChange={(c) => setMed(i, c)} />}
+                    {!isPet && (
+                      <label className="med-first">
+                        <span>{t('medical.medUntilOptional')}</span>
+                        <input className="input" type="date" value={m.until ?? ''} onChange={(e) => setMed(i, { until: e.target.value || null })} />
+                      </label>
                     )}
                     {isPet && (
                       <>
@@ -1074,6 +1124,51 @@ function BirthInput({ value, onChange }: { value: string | null; onChange: (v: s
           style={{ maxWidth: '7rem' }}
         />
       )}
+    </div>
+  );
+}
+
+const NONE_FLAG: Partial<Record<string, 'noAllergies' | 'noConditions'>> = { allergies: 'noAllergies', conditions: 'noConditions' };
+const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** Horas exactas válidas, sin repetir y en orden. */
+const exactTimes = (times: string[]) => [...new Set(times.filter((h) => HM.test(h)))].sort();
+
+/** «Horarios exactos» (personas): varias horas y, si no es todos los días, los días de la semana. */
+function ExactTimes({ med, error, onChange }: { med: Medication; error: boolean; onChange: (c: Partial<Medication>) => void }) {
+  const { t, i18n } = useTranslation();
+  const times = med.times ?? [];
+  const days = med.days ?? [];
+  const dayName = (d: number, weekday: 'short' | 'long') => new Intl.DateTimeFormat(i18n.language, { weekday, timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + d)));
+  return (
+    <div className="stack" style={{ gap: 8 }} data-testid="med-exact">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <span>{t('medical.medHours')}</span>
+        {times.map((h, j) => (
+          <span key={j} style={{ display: 'inline-flex', gap: 2, alignItems: 'center' }}>
+            <input className="input" type="time" style={{ width: '8rem' }} aria-label={t('medical.medHourN', { n: j + 1 })} aria-invalid={error || undefined} value={h} onChange={(e) => onChange({ times: times.map((x, k) => (k === j ? e.target.value : x)) })} />
+            <button type="button" className="icon-btn" aria-label={t('medical.medRemoveHour', { n: j + 1 })} onClick={() => onChange({ times: times.filter((_, k) => k !== j) })}>
+              <X size={16} />
+            </button>
+          </span>
+        ))}
+        <button type="button" className="btn" onClick={() => onChange({ times: [...times, ''] })}>
+          <Plus size={16} /> {t('medical.medAddHour')}
+        </button>
+      </div>
+      {error && (
+        <p className="error" role="alert" style={{ margin: 0 }}>
+          {t('medical.medExactNeedsTime')}
+        </p>
+      )}
+      <fieldset className="fieldset" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, padding: '4px 8px' }}>
+        <legend>{t('medical.medDays')}</legend>
+        {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+          <label key={d} className="check" title={dayName(d, 'long')}>
+            <input type="checkbox" aria-label={dayName(d, 'long')} checked={days.includes(d)} onChange={(e) => onChange({ days: e.target.checked ? [...days, d] : days.filter((x) => x !== d) })} /> {dayName(d, 'short')}
+          </label>
+        ))}
+      </fieldset>
+      <p className="hint" style={{ margin: 0 }}>{t('medical.medDaysHint')}</p>
     </div>
   );
 }

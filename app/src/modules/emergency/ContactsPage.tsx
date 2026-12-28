@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Pencil, Plus, Search, Stethoscope, User } from 'lucide-react';
 import { ageOn, useMedical } from '@/modules/firstAid/medicalStore';
-import { doctorLabel, doctorUses, fichaContacts, insurancePhones, medScheduleText, resolveEmergencyContacts } from '@/modules/firstAid/medText';
+import { allergiesText, conditionsText, doctorLabel, medFinished, doctorUses, fichaContacts, insurancePhones, medScheduleText, resolveEmergencyContacts } from '@/modules/firstAid/medText';
 import { today } from '@/modules/inventory/domain/dates';
 import type { Country } from '@/core/settings/settings';
 import { CountrySwitch } from './CountrySwitch';
@@ -166,11 +166,13 @@ function MyDataSection() {
     );
   }
   const age = me.birthDate ? ageOn(me.birthDate, today()) : null;
+  // Los terminados (con «hasta» pasado) quedan en la ficha, no acá.
+  const currentMeds = me.medications.filter((m) => !medFinished(m, today()));
   const contacts = resolveEmergencyContacts(me, profiles);
   const rows: [string, string][] = [
     [t('medical.bloodType'), me.bloodType],
-    [t('medical.allergies'), me.allergies],
-    [t('medical.conditions'), me.conditions],
+    [t('medical.allergies'), allergiesText(me, t)],
+    [t('medical.conditions'), conditionsText(me, t)],
     [t('medical.pregnancy'), pregnancyText(me, t)],
   ];
   // Obra social compartida: nombre y teléfonos actuales del contacto.
@@ -201,12 +203,12 @@ function MyDataSection() {
               <dd>{value}</dd>
             </Fragment>
           ))}
-        {me.medications.length > 0 && (
+        {currentMeds.length > 0 && (
           <>
             <dt>{t('medical.medications')}</dt>
             <dd>
               <ul className="my-data-meds">
-                {me.medications.map((m, i) => (
+                {currentMeds.map((m, i) => (
                   <li key={i}>
                     <strong>{[m.name, m.dose].filter(Boolean).join(' ')}</strong>
                     {[medScheduleText(m, t), m.schedule].filter(Boolean).map((s) => ` · ${s}`)}

@@ -7,6 +7,7 @@ import { petCareDue } from './petCare';
 import { today } from '@/modules/inventory/domain/dates';
 import { useBlobUrl } from '@/ui/useBlobUrl';
 import { ageOn, birthLabel, isApproxBirth, monthsSince, useMedical } from './medicalStore';
+import { allergiesText } from './medText';
 import { Notice } from '@/ui/Notice';
 
 function Avatar({ photo, pet }: { photo: Attachment | undefined; pet: boolean }) {
@@ -89,10 +90,12 @@ export function MedicalPage() {
                             <span className="list-title">{p.name}</span>
                             {facts.length > 0 && <span className="list-sub">{facts.join(' · ')}</span>}
                             {p.pet && !p.pet.deceased && <CareLine profile={p} today={todayStr} />}
-                            {p.allergies.trim() && (
+                            {p.allergies.trim() ? (
                               <span className="list-sub allergy">
                                 <TriangleAlert size={14} aria-hidden /> {t('medical.allergyShort', { text: p.allergies.trim() })}
                               </span>
+                            ) : (
+                              allergiesText(p, t) && <span className="list-sub" data-testid="medical-no-allergies">{allergiesText(p, t)}</span>
                             )}
                           </span>
                         </Link>

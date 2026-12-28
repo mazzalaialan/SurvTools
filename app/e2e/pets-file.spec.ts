@@ -47,7 +47,7 @@ test('archivo de mascotas: se recibe sin contraseña, se exporta y recibirlo de 
   const history = page.getByTestId('pet-history');
   await expect(history.getByTestId('pet-history-line')).toContainText(['Baño medicado', 'Control anual', 'Antirrábica']);
   await expect(history.getByTestId('pet-weight-line')).toHaveText(['1/6/2026 · 11,8 kg']);
-  await expect(page.getByRole('heading', { name: 'Terminada' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Terminados' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('mascota-historial.png'), fullPage: true });
 
   // Exportar con los estudios: el archivo trae las tres, con sus estudios y sin contraseña.

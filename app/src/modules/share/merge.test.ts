@@ -72,7 +72,9 @@ describe('compartir con un familiar: mezcla', () => {
     });
     const r = mergeShare({ ...empty, profiles: [mine] }, payload({ profiles: [theirs] }), none());
     expect(r.newProfiles).toHaveLength(0);
-    expect(r.matches[0]).toMatchObject({ sameRecord: false, conflicts: [] });
+    expect(r.matches[0]).toMatchObject({ sameRecord: false });
+    // Ibuprofeno con otra dosis: se pregunta (antes se descartaba sin avisar); por defecto queda el de acá.
+    expect(r.matches[0]!.conflicts.map((c) => [c.field, c.meds?.mine.dose, c.meds?.theirs.dose])).toEqual([['medication', '', '200 mg']]);
     const saved = r.writes.profiles[0]!;
     expect(saved.id).toBe(mine.id);
     expect(saved.relationship).toBe('Hermano');

@@ -27,7 +27,7 @@ test('ficha médica con alergias y medicación', async ({ page }, testInfo) => {
   // Cada cuánto y la primera toma: los demás horarios se calculan.
   await page.getByLabel('Cada cuánto').first().selectOption({ label: 'Cada 8 h' });
   await page.getByLabel('Primera toma').first().fill('08:00');
-  await expect(page.getByTestId('med-times').first()).toHaveText('Horarios: 08:00 · 16:00 · 00:00');
+  await expect(page.getByTestId('med-times').first()).toHaveText('Horarios: 8:00 · 16:00 · 0:00');
   await page.getByLabel('Indicaciones').first().fill('en ayunas');
   // Parentesco "Yo": es mi ficha.
   await page.getByLabel('Parentesco').fill('Yo');
@@ -38,7 +38,7 @@ test('ficha médica con alergias y medicación', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page).toHaveURL(/medical\/[0-9a-f-]{36}$/);
   // Ya guardado, cada medicamento en una línea; se abre para editarlo.
-  await expect(page.getByTestId('med-line')).toHaveText('Levotiroxina 50 mcg · Cada 8 h: 08:00 · 16:00 · 00:00 · en ayunas');
+  await expect(page.getByTestId('med-line')).toHaveText('Levotiroxina 50 mcg · Cada 8 h: 8:00 · 16:00 · 0:00 · en ayunas');
   await expect(page.getByRole('group', { name: /Medicamento \d/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Editar Levotiroxina' }).click();
   await expect(page.getByRole('group', { name: 'Medicamento 1' })).toBeVisible();
@@ -75,7 +75,7 @@ test('ficha médica con alergias y medicación', async ({ page }, testInfo) => {
   await expect(me).toContainText('Ana');
   await expect(me).toContainText('0-');
   await expect(me).toContainText('Penicilina');
-  await expect(me).toContainText('Levotiroxina 50 mcg · Cada 8 h: 08:00 · 16:00 · 00:00 · en ayunas');
+  await expect(me).toContainText('Levotiroxina 50 mcg · Cada 8 h: 8:00 · 16:00 · 0:00 · en ayunas');
   await expect(me.getByRole('link', { name: '11 5555-1234' })).toHaveAttribute('href', 'tel:1155551234');
   await expect(page.getByTestId('family-contacts')).toHaveCount(0);
 

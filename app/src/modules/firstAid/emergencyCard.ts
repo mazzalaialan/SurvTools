@@ -8,7 +8,7 @@ import { useVault } from '@/core/security/useVault';
 import { useSettings } from '@/core/settings/settings';
 import { today } from '@/modules/inventory/domain/dates';
 import { ageOn, isMeRelationship, useMedical } from './medicalStore';
-import { doctorLabel, insurancePhones, medLine, resolveEmergencyContacts } from './medText';
+import { allergiesText, conditionsText, doctorLabel, insurancePhones, medFinished, medLine, resolveEmergencyContacts } from './medText';
 
 /**
  * Arma la tarjeta de emergencia (core/security/emergencyCard.ts) con las fichas
@@ -38,10 +38,11 @@ export function buildEmergencyCard(profiles: Map<Id, MedicalProfile>, t: TFuncti
         isMe: isMe(p),
         age: p.birthDate ? ageOn(p.birthDate, day) : null,
         bloodType: p.bloodType,
-        allergies: p.allergies,
-        conditions: p.conditions,
+        allergies: allergiesText(p, t),
+        conditions: conditionsText(p, t),
         pregnancy: pregnancyText(p, t),
-        medications: p.medications.filter((m) => m.name.trim()).map((m) => medLine(m, t)),
+        // Los terminados (con «hasta» pasado) no van en la tarjeta: es lo que toma hoy.
+        medications: p.medications.filter((m) => m.name.trim() && !medFinished(m, day)).map((m) => medLine(m, t)),
         contacts: resolveEmergencyContacts(p, profiles),
         doctors: (p.doctors ?? []).filter((d) => d.name.trim() || d.phone.trim()).map((d) => ({ label: doctorLabel(d), phone: d.phone.trim() || null })),
         insurance: ins ? [ins.name, ins.plan, ins.memberNumber && `N.º ${ins.memberNumber}`].filter(Boolean).join(' · ') : '',

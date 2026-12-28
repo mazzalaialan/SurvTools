@@ -13,7 +13,9 @@ import { v7 as uuidv7 } from 'uuid';
  * - Manda la más nueva (por `updatedAt`); lo que en ella está vacío se completa con la otra.
  * - Alergias, enfermedades, notas y los textos de médico y contacto de respaldo no se pisan: si dicen cosas distintas, quedan las dos
  *   (perder una alergia es peor que leerla dos veces).
- * - Medicamentos, médicos y contactos de emergencia se suman sin repetir (por nombre, contacto o ficha).
+ * - Medicamentos: se suman sin repetir los iguales; dos con el mismo nombre y otros datos (dosis, horario) quedan los dos, porque acá no
+ *   se pregunta (desde 0.195). Médicos y contactos de emergencia se suman sin repetir (por contacto o ficha, o por nombre).
+ * - «No tiene alergias / enfermedades» (desde 0.195): nunca junto a un texto.
  * - Queda el id de la de acá (otras cosas la nombran); los contactos de emergencia que apuntaban a fichas del backup que se juntaron con
  *   una de acá pasan a apuntar a esa.
  */
@@ -30,6 +32,22 @@ const empty = (v: unknown) => v === undefined || v === null || (typeof v === 'st
 
 /** Textos médicos que se juntan en vez de elegir uno. */
 const JOINED: (keyof MedicalProfile)[] = ['allergies', 'conditions', 'notes', 'doctor', 'emergencyContact'];
+
+/** ¿El mismo remedio, con los mismos datos? (Los textos, sin mayúsculas ni espacios de más; las horas y los días, sin orden.) */
+export function sameMedication(a: Medication, b: Medication): boolean {
+  const list = (v: (string | number)[] | undefined) => [...new Set(v ?? [])].map(String).sort().join(',');
+  return (
+    norm(a.name) === norm(b.name) &&
+    norm(a.dose) === norm(b.dose) &&
+    norm(a.schedule) === norm(b.schedule) &&
+    (a.everyHours ?? null) === (b.everyHours ?? null) &&
+    (a.everyHours ? (a.firstTime ?? null) : null) === (b.everyHours ? (b.firstTime ?? null) : null) &&
+    list(a.times) === list(b.times) &&
+    list(a.days) === list(b.days) &&
+    (a.from ?? null) === (b.from ?? null) &&
+    (a.until ?? null) === (b.until ?? null)
+  );
+}
 
 export function joinText(a: string, b: string): string {
   const na = norm(a), nb = norm(b);
@@ -77,7 +95,11 @@ export function combineProfiles(a: MedicalProfile, b: MedicalProfile, keepId: Id
   for (const key of new Set([...Object.keys(other), ...Object.keys(base)]) as Set<keyof MedicalProfile>) {
     const x = base[key], y = other[key];
     if (JOINED.includes(key)) out[key] = joinText(String(x ?? ''), String(y ?? ''));
-    else if (key === 'medications') out[key] = uniqueBy([...((x as Medication[]) ?? []), ...((y as Medication[]) ?? [])], (m) => norm(m.name));
+    else if (key === 'medications') {
+      const meds = [...((x as Medication[]) ?? [])];
+      for (const m of (y as Medication[]) ?? []) if (!meds.some((k) => sameMedication(k, m))) meds.push(m);
+      out[key] = meds;
+    }
     else if (key === 'doctors') out[key] = uniqueBy([...((x as Doctor[]) ?? []), ...((y as Doctor[]) ?? [])], (d) => d.contactId ?? norm(d.name));
     else if (key === 'emergencyContacts') {
       const refs = [...((x as EmergencyContactRef[]) ?? []), ...((y as EmergencyContactRef[]) ?? [])].map((r) => ({ ...r, profileId: r.profileId ? (idMap.get(r.profileId) ?? r.profileId) : null }));
@@ -100,6 +122,8 @@ export function combineProfiles(a: MedicalProfile, b: MedicalProfile, keepId: Id
     else if (key === 'birthDate') out[key] = preciserBirth((x as string | null) ?? null, (y as string | null) ?? null);
     else out[key] = empty(x) ? y : x;
   }
+  if (String(out.allergies ?? '').trim()) delete out.noAllergies;
+  if (String(out.conditions ?? '').trim()) delete out.noConditions;
   return {
     ...(out as unknown as MedicalProfile),
     id: keepId,

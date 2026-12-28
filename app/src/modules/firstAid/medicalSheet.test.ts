@@ -62,8 +62,8 @@ describe('medicalSheet: datos del archivo de mascotas', () => {
     const s = medicalSheet(mora, ctx);
     const by = Object.fromEntries(s.sections.map((x) => [x.title, x.rows]));
     expect(by['medical.pdf.data']).toEqual(expect.arrayContaining([{ label: 'medical.birthDate', value: '3/2022 · medical.ageApprox:4' }, { label: 'medical.pet.deceased', value: 'medical.pet.yes' }]));
-    expect(by['medical.medications']).toEqual([{ label: '', value: 'Fenobarbital · 08:00 · 14:00 · medical.medFrom 1/12/2026' }]);
-    expect(by['medical.medFinished']).toEqual([{ label: '', value: 'Antibiótico · medical.medUntil 10/11/2026' }]);
+    expect(by['medical.medications']).toEqual([{ label: '', value: 'Fenobarbital · 8:00 · 14:00 · medical.medFrom 1/12/2026' }]);
+    expect(by['medical.medFinished']).toEqual([{ label: '', value: 'Antibiótico · medical.medUntilOn' }]);
     expect(by['medical.pet.history.title']).toEqual([{ label: '2/5/2026', value: 'Control · bien' }]);
     expect(by['medical.pet.weights.title']).toEqual([{ label: '2/5/2026', value: '11,5 kg' }]);
   });
