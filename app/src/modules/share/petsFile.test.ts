@@ -165,6 +165,10 @@ describe('archivo de mascotas: importar', () => {
     expect(again.writes.profiles).toHaveLength(0);
     expect(again.writes.documents).toHaveLength(0);
     expect(again.writes.contacts).toHaveLength(0);
+    // Lo importado, exportado de nuevo e importado otra vez: tampoco duplica (los estudios de varias fotos, tampoco).
+    const m2 = { ...mora(), p: local.profiles[0]!, docs: local.documents, attachments: local.attachments };
+    const reexport = await toPetsFile({ pets: [m2.p], contacts: new Map(local.contacts.map((c) => [c.id, c])), documents: m2.docs, attachments: m2.attachments, blob: async () => JPEG, includeStudies: true, today: '2026-12-27', careTitle: () => 'X', freqText: () => '' });
+    expect(mergeShare(local, fromPetsFile(enc(reexport), NOW).payload, none()).writes.documents).toHaveLength(0);
     const renamed = { ...local, profiles: [{ ...local.profiles[0]!, name: 'Morita' }] };
     expect(mergeShare(renamed, fromPetsFile(bytes, NOW).payload, none()).matches[0]!.sameRecord).toBe(true);
   });
@@ -294,5 +298,28 @@ describe('archivo de mascotas: importar', () => {
     expect(f.pets[0]).toMatchObject({ id: old.id, name: 'Firulais', species: 'dog' });
     const r = mergeShare({ ...empty, profiles: [old] }, fromPetsFile(enc(f), NOW).payload, none());
     expect(r.newProfiles).toHaveLength(0);
+  });
+});
+
+describe('archivo de ejemplo (docs/ejemplos/mascotas-ejemplo.json, lo usa también Mascoteando en sus pruebas)', () => {
+  it('se importa entero, sin nada afuera', async () => {
+    const { readFileSync } = await import('node:fs');
+    const bytes = new Uint8Array(readFileSync(new URL('../../../../docs/ejemplos/mascotas-ejemplo.json', import.meta.url)));
+    const { payload, notes } = fromPetsFile(bytes, NOW);
+    expect(notes).toEqual([]);
+    expect(payload.from).toBe('VikArg');
+    const [mora, tambor, pirata] = payload.profiles;
+    expect(mora!.pet).toMatchObject({ lastRabiesVaccine: '2026-03-10', lastDeworming: '2026-10-01', dewormingProduct: 'Drontal', nextDeworming: '2027-01-10', fleaProduct: 'Bravecto' });
+    expect(mora!.medications.map((m) => [m.name, m.everyHours, m.firstTime ?? null, m.times ?? null])).toEqual([
+      ['Fenobarbital', 12, '08:00', null],
+      ['Gotas para los ojos', null, null, ['08:00', '14:00']],
+      ['Antibiótico', 48, '09:00', null],
+      ['Pipeta de refuerzo', 168, null, null],
+      ['Calmante', 0, null, null],
+    ]);
+    expect(payload.documents.map((d) => d.title)).toEqual(['Análisis de sangre', 'Placas']);
+    expect(tambor!.pet).toMatchObject({ species: 'other', speciesOther: 'Conejo', deceased: { date: '2026-08-15' } });
+    expect(pirata!.pet).toMatchObject({ speciesOther: 'Hurón', deceased: { date: null } });
+    expect(pirata!.notes).toBe('Grupo sanguíneo: no se sabe');
   });
 });

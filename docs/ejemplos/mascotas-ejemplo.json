@@ -1,0 +1,234 @@
+{
+ "format": "mascotas",
+ "version": 1,
+ "app": "vikarg",
+ "exportedAt": "2026-12-27T15:00:00.000Z",
+ "pets": [
+  {
+   "id": "0194f0a2-7c1e-7000-8000-000000000001",
+   "name": "Mora",
+   "species": "dog",
+   "breed": "Mestiza",
+   "sex": "female",
+   "birth": "2022-03",
+   "neutered": true,
+   "chip": {
+    "has": true,
+    "number": "981000000000001"
+   },
+   "blood": "DEA 1 negativo",
+   "allergies": "Penicilina",
+   "conditions": "Epilepsia",
+   "notes": "Le teme a la tormenta.",
+   "vets": [
+    {
+     "role": "Cabecera",
+     "name": "Dra. Ana Ejemplo",
+     "phone": "11 5555-0000"
+    },
+    {
+     "role": "Guardia 24 h",
+     "name": "Veterinaria Inventada",
+     "phone": "11 5555-0001"
+    }
+   ],
+   "weights": [
+    {
+     "date": "2026-12-01",
+     "kg": 12.4
+    },
+    {
+     "date": "2026-06-01",
+     "kg": 11.8
+    }
+   ],
+   "records": [
+    {
+     "id": "0194f0a2-7c1e-7000-8000-000000000101",
+     "kind": "vaccine",
+     "care": "rabies",
+     "title": "Antirrábica",
+     "date": "2026-03-10",
+     "done": true,
+     "suggested": false,
+     "time": "10:30",
+     "place": "Veterinaria Inventada",
+     "note": "Lote 123"
+    },
+    {
+     "kind": "vaccine",
+     "care": "rabies",
+     "title": "Antirrábica",
+     "date": "2027-03-10",
+     "done": false,
+     "suggested": true
+    },
+    {
+     "kind": "vaccine",
+     "care": "species",
+     "title": "Séxtuple",
+     "date": "2026-04-02",
+     "done": true
+    },
+    {
+     "kind": "deworming",
+     "care": "deworming",
+     "title": "Drontal",
+     "date": "2026-10-01",
+     "done": true
+    },
+    {
+     "kind": "deworming",
+     "care": "deworming",
+     "title": "Desparasitación",
+     "date": "2027-01-10",
+     "done": false,
+     "suggested": false
+    },
+    {
+     "kind": "deworming",
+     "care": "flea",
+     "title": "Bravecto",
+     "date": "2026-12-01",
+     "done": true
+    },
+    {
+     "kind": "vaccine",
+     "care": "rabies",
+     "title": "Antirrábica",
+     "date": "2025-03-12",
+     "done": true
+    },
+    {
+     "kind": "visit",
+     "title": "Control anual",
+     "date": "2026-05-02",
+     "done": true,
+     "place": "Veterinaria Inventada",
+     "note": "Todo bien"
+    },
+    {
+     "kind": "other",
+     "title": "Baño medicado",
+     "date": "2027-01-20",
+     "done": false
+    }
+   ],
+   "medications": [
+    {
+     "id": "0194f0a2-7c1e-7000-8000-000000000201",
+     "name": "Fenobarbital",
+     "dose": "1/4 de pastilla",
+     "note": "con comida",
+     "from": "2026-12-01",
+     "until": null,
+     "times": [
+      "08:00",
+      "20:00"
+     ],
+     "everyDays": 1,
+     "asNeeded": false
+    },
+    {
+     "name": "Gotas para los ojos",
+     "dose": "1 gota",
+     "times": [
+      "08:00",
+      "14:00"
+     ],
+     "everyDays": 1,
+     "from": "2026-12-20",
+     "until": "2027-01-05"
+    },
+    {
+     "name": "Antibiótico",
+     "dose": "1 comprimido",
+     "times": [
+      "09:00"
+     ],
+     "everyDays": 2,
+     "from": "2026-11-01",
+     "until": "2026-11-10"
+    },
+    {
+     "name": "Pipeta de refuerzo",
+     "times": [],
+     "everyDays": 7
+    },
+    {
+     "name": "Calmante",
+     "dose": "media pastilla",
+     "note": "para las tormentas",
+     "times": [],
+     "asNeeded": true
+    }
+   ],
+   "photo": {
+    "mime": "image/png",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGPYUmEDRwzEcQBQ0haBlnFrVQAAAABJRU5ErkJggg=="
+   },
+   "studies": [
+    {
+     "id": "0194f0a2-7c1e-7000-8000-000000000301",
+     "name": "Análisis de sangre",
+     "date": "2026-11-02",
+     "mime": "application/pdf",
+     "data": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAyMDAgMTAwXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNSAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0OCA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDIwIDUwIFRkIChFc3R1ZGlvIGRlIGVqZW1wbG8pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMTUgMDAwMDAgbiAKMDAwMDAwMDI0MSAwMDAwMCBuIAowMDAwMDAwMzM5IDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNiAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKNDA5CiUlRU9GCg=="
+    },
+    {
+     "id": "0194f0a2-7c1e-7000-8000-000000000302",
+     "name": "Placas (1 de 2)",
+     "date": "2026-10-01",
+     "mime": "image/png",
+     "data": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR4nGMQAQMGCAUABp4A8UKtZ7MAAAAASUVORK5CYII="
+    },
+    {
+     "id": "0194f0a2-7c1e-7000-8000-000000000303",
+     "name": "Placas (2 de 2)",
+     "date": "2026-10-01",
+     "mime": "image/png",
+     "data": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR4nGPQAAMGCAUADS4B4Ro1eMkAAAAASUVORK5CYII="
+    }
+   ]
+  },
+  {
+   "id": "0194f0a2-7c1e-7000-8000-000000000002",
+   "name": "Tambor",
+   "species": "rabbit",
+   "sex": "male",
+   "birth": "2019",
+   "neutered": false,
+   "chip": {
+    "has": false
+   },
+   "deceased": {
+    "date": "2026-08-15"
+   },
+   "weights": [
+    {
+     "date": "2026-01-10",
+     "kg": 2.1
+    }
+   ],
+   "records": [
+    {
+     "kind": "vaccine",
+     "title": "Mixomatosis",
+     "date": "2026-02-01",
+     "done": true
+    }
+   ]
+  },
+  {
+   "id": "0194f0a2-7c1e-7000-8000-000000000003",
+   "name": "Pirata",
+   "species": "other",
+   "speciesOther": "Hurón",
+   "birth": "2024-05-20",
+   "blood": "no se sabe",
+   "deceased": {
+    "date": null
+   }
+  }
+ ]
+}

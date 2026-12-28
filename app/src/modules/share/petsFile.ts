@@ -185,7 +185,8 @@ export async function toPetsFile(input: PetsExportInput): Promise<PetsFile> {
           const mime = bytes && sniffMime(bytes);
           if (!bytes || !mime) continue;
           // Un documento con varias fotos sale como un estudio por foto: «Análisis (1 de 3)».
-          studies.push({ id: pages.length > 1 ? a.id : d.id, name: pages.length > 1 ? `${d.title} (${i + 1} de ${pages.length})` : d.title, date: d.studyDate ?? null, mime, data: toB64(bytes) });
+          // La primera parte lleva el id del documento: al volver, el documento se reconoce y no se duplica.
+          studies.push({ id: i > 0 ? a.id : d.id, name: pages.length > 1 ? `${d.title} (${i + 1} de ${pages.length})` : d.title, date: d.studyDate ?? null, mime, data: toB64(bytes) });
         }
       }
       if (studies.length) out.studies = studies;
