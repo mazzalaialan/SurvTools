@@ -212,14 +212,7 @@ function exportRecords(pet: PetHealth, input: PetsExportInput): FileRecord[] {
     const asRecord: PetCareRecord = { id: r.id ?? '', kind: r.kind, care: r.care, title: r.title, date: r.date, note: r.note ?? '', done: r.done };
     if (!out.some((x) => x.done === r.done && sameRecord({ id: x.id ?? '-', kind: x.kind, care: x.care, title: x.title, date: x.date, note: '' }, asRecord))) out.push(r);
   };
-  for (const item of PET_CARE) {
-    const last = pet[item.last];
-    const title = careProduct(pet, item.key) || input.careTitle(item.key);
-    if (last) add({ kind: careKind(item.key), care: item.key, title, date: last, done: true });
-    // Una fallecida no tiene próximas: la otra app no debe avisar nada.
-    const due = pet.deceased ? null : careDue(pet, item);
-    if (due) add({ kind: careKind(item.key), care: item.key, title: input.careTitle(item.key), date: due, done: false, ...(due === suggestedDue(pet, item) && due !== pet[item.next] ? { suggested: true } : {}) });
-  }
+  // Primero el historial (con su id, título, nota, lugar y hora); después last* y next*, si no están ya ahí.
   for (const h of sortHistory(pet.history ?? [])) {
     add({
       id: h.id,
@@ -233,6 +226,14 @@ function exportRecords(pet: PetHealth, input: PetsExportInput): FileRecord[] {
       ...(h.place ? { place: h.place } : {}),
       ...(h.note ? { note: h.note } : {}),
     });
+  }
+  for (const item of PET_CARE) {
+    const last = pet[item.last];
+    const title = careProduct(pet, item.key) || input.careTitle(item.key);
+    if (last) add({ kind: careKind(item.key), care: item.key, title, date: last, done: true });
+    // Una fallecida no tiene próximas: la otra app no debe avisar nada.
+    const due = pet.deceased ? null : careDue(pet, item);
+    if (due) add({ kind: careKind(item.key), care: item.key, title: input.careTitle(item.key), date: due, done: false, ...(due === suggestedDue(pet, item) && due !== pet[item.next] ? { suggested: true } : {}) });
   }
   return out;
 }
@@ -516,13 +517,11 @@ function importRecords(raw: unknown[], pet: PetHealth, skip: (what: string, why:
       if ((item.key === 'deworming' || item.key === 'flea') && product && !GENERIC_TITLES.includes(fold(product))) pet[item.key === 'deworming' ? 'dewormingProduct' : 'fleaProduct'] = product;
     }
   }
+  // Todos quedan en el historial (también el que es la «última» o la «próxima»), para no perder su título, nota, lugar, hora e id;
+  // en pantalla y en el PDF ese se muestra junto a su cuidado, no dos veces (isCurrentRecord).
   for (const r of records) {
     const item = r.care ? PET_CARE.find((i) => i.key === r.care)! : null;
-    if (item && r.done !== false && pet[item.last] === r.date) continue;
-    if (item && r.done === false && !r.suggested && !pet[item.next] && (!pet[item.last] || r.date > pet[item.last]!)) {
-      pet[item.next] = r.date;
-      continue;
-    }
+    if (item && r.done === false && !r.suggested && !pet[item.next] && (!pet[item.last] || r.date > pet[item.last]!)) pet[item.next] = r.date;
     // Una próxima calculada por la otra app que nadie confirmó: acá la calcula la app sola.
     if (item && r.done === false && r.suggested && !pet[item.next]) continue;
     history.push(r);

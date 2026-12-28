@@ -47,6 +47,10 @@ test('archivo de mascotas: se recibe sin contraseña, se exporta y recibirlo de 
   const history = page.getByTestId('pet-history');
   await expect(history.getByTestId('pet-history-line')).toContainText(['Baño medicado', 'Control anual', 'Antirrábica']);
   await expect(history.getByTestId('pet-weight-line')).toHaveText(['1/6/2026 · 11,8 kg']);
+  // La «última» con su detalle va junto a su cuidado, una sola vez (no repetida en el historial).
+  await expect(page.getByTestId('pet-care-rabies').getByTestId('pet-care-detail')).toHaveText('10:30 · Veterinaria Inventada · Lote 123');
+  await expect(page.getByTestId('pet-care-species').getByTestId('pet-care-detail')).toHaveText('Séxtuple');
+  await expect(history.getByTestId('pet-history-line').filter({ hasText: 'Lote 123' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Terminados' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('mascota-historial.png'), fullPage: true });
 

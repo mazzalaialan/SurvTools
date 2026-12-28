@@ -19,7 +19,7 @@ test('ficha médica con alergias y medicación', async ({ page }, testInfo) => {
   await page.getByLabel('Nombre', { exact: true }).fill('Ana');
   await page.getByLabel('Fecha de nacimiento').fill('1990-05-20');
   await page.getByLabel('Grupo sanguíneo').selectOption('0-');
-  await page.getByLabel('Alergias').fill('Penicilina');
+  await page.getByLabel('Alergias', { exact: true }).fill('Penicilina');
   await page.getByRole('button', { name: 'Agregar medicamento' }).click();
   await page.getByRole('button', { name: 'Agregar medicamento' }).click();
   await page.getByLabel('Medicamento', { exact: true }).first().fill('Levotiroxina');
@@ -338,7 +338,7 @@ test('ficha de mascota: raza, chip, grupo, peso y vencimientos que avisan en Ale
   await page.getByLabel('Grupo sanguíneo').fill('DEA 1 positivo');
   await page.getByLabel('Peso (kg)').fill('18.4');
   await expect(page.getByText('Pesado el 22/12/2026.')).toBeVisible();
-  await page.getByLabel('Alergias').fill('Penicilina');
+  await page.getByLabel('Alergias', { exact: true }).fill('Penicilina');
   // Antirrábica de hace un año: vence en 8 días. Desparasitación de agosto: vencida (cada 3 meses). Pipeta con fecha a mano.
   await page.getByLabel('Última vacuna antirrábica').fill('2025-12-30');
   await expect(page.getByTestId('pet-care-rabies-status')).toHaveText('Vence el 30/12/2026');

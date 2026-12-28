@@ -1,4 +1,5 @@
 import type { AlertIndexRow } from '@/core/db/db';
+import type { TFunction } from 'i18next';
 import { v7 as uuidv7 } from 'uuid';
 import type { IsoDay, MedicalProfile, PetCareKind, PetCareRecord, PetHealth } from '@/core/model/types';
 import { addDays, addMonths, daysBetween } from '@/modules/inventory/domain/dates';
@@ -103,6 +104,26 @@ export function keepPrevious(before: MedicalProfile, after: MedicalProfile, titl
   const oldDate = before.pet.weightDate;
   if (before.weightKg && oldDate && after.pet.weightDate !== oldDate && !weights.some((w) => w.date === oldDate)) weights.push({ date: oldDate, kg: before.weightKg });
   return { ...after, pet: { ...after.pet, history: sortHistory(history), weights: weights.sort((a, b) => b.date.localeCompare(a.date)) } };
+}
+
+/**
+ * ¿Es el registro de la «última» o la «próxima» de su cuidado? (Desde 0.195 quedan en el historial con su título, nota, lugar y hora;
+ * en pantalla y en el PDF se muestran junto a su cuidado, no dos veces.)
+ */
+export function isCurrentRecord(pet: PetHealth, h: PetCareRecord): boolean {
+  const item = h.care ? PET_CARE.find((i) => i.key === h.care) : undefined;
+  if (!item) return false;
+  return h.done === false ? pet[item.next] === h.date : pet[item.last] === h.date;
+}
+
+/** «Antirrábica», o el tipo si no tiene título. */
+export const recordTitle = (h: PetCareRecord, t: TFunction) => h.title || t(h.care ? `medical.pet.care.${h.care}` : `medical.pet.history.kinds.${h.kind}`);
+
+/** Lo que no dice la fila del cuidado: el título si no es el del cuidado ni el producto, la hora, el lugar y la nota. */
+export function recordDetail(h: PetCareRecord, t: TFunction, product?: string): string {
+  const same = (a: string, b?: string) => !!b && normTitle(a) === normTitle(b);
+  const title = h.title && !same(h.title, h.care ? t(`medical.pet.care.${h.care}`) : '') && !same(h.title, product) ? h.title : '';
+  return [title, h.time?.replace(/^0(?=\d:)/, ''), h.place, h.note].filter(Boolean).join(' · ');
 }
 
 /** Lo más nuevo primero. */

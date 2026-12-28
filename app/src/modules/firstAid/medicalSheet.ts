@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import type { Doctor, Id, MedicalProfile } from '@/core/model/types';
 import { ageOn, birthLabel, isApproxBirth } from './birth';
 import { allergiesText, conditionsText, doctorLabel, insurancePhones, medFinished, medLine, resolveEmergencyContacts } from './medText';
-import { careDue, PET_CARE } from './petCare';
+import { careDue, isCurrentRecord, PET_CARE, recordDetail, recordTitle } from './petCare';
 
 /**
  * Contenido de la ficha médica para imprimir (medicalPdf.ts la dibuja): alergias arriba de todo y destacadas, después los datos, la
@@ -73,15 +73,22 @@ export function medicalSheet(p: MedicalProfile, ctx: SheetContext): MedicalSheet
       const last = pet[item.last];
       const due = careDue(pet, item);
       if (!last && !due) continue;
-      const parts = [last ? day(last) : '', products[item.key] ?? '', due ? `${t('medical.pet.next')}: ${day(due)}` : ''].filter(Boolean);
+      // El detalle de la última y de la próxima (título, hora, lugar, nota) va acá, no repetido en el historial.
+      const detail = (done: boolean, date: string | null) => {
+        const h = date ? (pet.history ?? []).find((x) => x.care === item.key && (x.done === false) !== done && x.date === date) : undefined;
+        return h ? recordDetail(h, t, products[item.key]) : '';
+      };
+      const parts = [last ? day(last) : '', products[item.key] ?? '', detail(true, last), due ? `${t('medical.pet.next')}: ${[day(due), detail(false, due)].filter(Boolean).join(' · ')}` : ''].filter(Boolean);
       care.push({ label: labels[item.key]!, value: parts.join(' · ') });
     }
   }
   // Historial (lo más nuevo primero) y pesos anteriores, desde 0.195.
-  const history: SheetRow[] = (pet?.history ?? []).map((h) => ({
-    label: day(h.date),
-    value: [h.title || t(h.care ? `medical.pet.care.${h.care}` : `medical.pet.history.kinds.${h.kind}`), h.done === false ? t('medical.pet.history.upcomingShort') : '', h.note].filter(Boolean).join(' · '),
-  }));
+  const history: SheetRow[] = (pet?.history ?? [])
+    .filter((h) => !isCurrentRecord(pet!, h))
+    .map((h) => ({
+      label: day(h.date),
+      value: [h.time?.replace(/^0(?=\d:)/, ''), recordTitle(h, t), h.done === false ? t('medical.pet.history.upcomingShort') : '', h.place, h.note].filter(Boolean).join(' · '),
+    }));
   const kg = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
   const weights: SheetRow[] = (pet?.weights ?? []).map((w) => ({ label: day(w.date), value: `${kg.format(w.kg)} kg` }));
   // Medicación: la terminada, aparte; con «desde» y «hasta» si se cargaron.

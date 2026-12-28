@@ -310,7 +310,7 @@ test('el asistente se personaliza con las fichas médicas elegidas y los invitad
     await page.getByRole('link', { name: 'Nueva ficha' }).click();
     await page.getByLabel('Nombre', { exact: true }).fill(nombre);
     await page.getByLabel('Fecha de nacimiento').fill(nacimiento);
-    if (alergias) await page.getByLabel('Alergias').fill(alergias);
+    if (alergias) await page.getByLabel('Alergias', { exact: true }).fill(alergias);
     if (condiciones) await page.getByLabel('Enfermedades y condiciones').fill(condiciones);
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page).toHaveURL(/medical\/[0-9a-f-]{36}$/);

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
 import { toB64 } from '@/core/backup/backup';
 import { newEntity } from '@/core/model/entity';
-import type { Attachment, EmergencyContact, MedicalProfile, PersonalDocument } from '@/core/model/types';
+import type { Attachment, EmergencyContact, MedicalProfile, PersonalDocument, PetCareKey } from '@/core/model/types';
 import { emptyPetHealth, emptyProfile, normalizeProfile } from '@/modules/firstAid/medicalStore';
-import { petCareAlertRows, petCareDue } from '@/modules/firstAid/petCare';
+import { isCurrentRecord, petCareAlertRows, petCareDue } from '@/modules/firstAid/petCare';
 import { mergeShare, type LocalData } from './merge';
-import { exportMedication, fromPetsFile, isPetsFile, PETS_LIMITS, PetsFileError, toPetsFile, type PetsFile } from './petsFile';
+import { exportMedication, fromPetsFile, isPetsFile, PETS_LIMITS, PetsFileError, toPetsFile, type FileRecord, type PetsFile } from './petsFile';
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const PDF = new TextEncoder().encode('%PDF-1.4 estudio');
@@ -142,7 +143,8 @@ describe('archivo de mascotas: importar', () => {
     const { history, weights, ...rest } = want.pet!;
     expect(got.pet).toMatchObject({ ...rest, exchangeId: want.id });
     expect(got.pet!.weights).toEqual(weights);
-    expect(got.pet!.history!.map((h) => [h.date, h.kind, h.care ?? null, h.title])).toEqual(history!.map((h) => [h.date, h.kind, h.care ?? null, h.title]).sort((a, b) => String(b[0]).localeCompare(String(a[0]))));
+    // La «última» y la «próxima» quedan también en el historial (con su detalle); sin ellas, el historial es el mismo.
+    expect(got.pet!.history!.filter((h) => !isCurrentRecord(got.pet!, h)).map((h) => [h.date, h.kind, h.care ?? null, h.title])).toEqual(history!.map((h) => [h.date, h.kind, h.care ?? null, h.title]).sort((a, b) => String(b[0]).localeCompare(String(a[0]))));
     expect(got.medications.map((x) => [x.name, x.everyHours, x.firstTime ?? null, x.times ?? null, x.from ?? null, x.until ?? null])).toEqual(
       want.medications.map((x) => [x.name, x.everyHours, x.firstTime ?? null, x.times ?? null, x.from ?? null, x.until ?? null]),
     );
@@ -215,7 +217,7 @@ describe('archivo de mascotas: importar', () => {
     expect(p.pet).toMatchObject({ species: 'other', speciesOther: 'Conejo', deceased: { date: null }, lastRabiesVaccine: '2020-01-01' });
     expect(p.bloodType).toBe('');
     expect(p.notes).toBe('Grupo sanguíneo: raro');
-    expect(p.pet!.history!.map((h) => h.title)).toEqual(['Mixomatosis']);
+    expect(p.pet!.history!.filter((h) => !isCurrentRecord(p.pet!, h)).map((h) => h.title)).toEqual(['Mixomatosis']);
     expect(p.pet!.fleaProduct).toBeFalsy();
     expect(petCareDue([p], '2026-12-27')).toEqual([]);
     expect(petCareAlertRows([p], () => '')).toEqual([]);
@@ -337,4 +339,46 @@ describe('archivo de ejemplo (docs/ejemplos/mascotas-ejemplo.json, lo usa tambi�
     expect(pirata!.pet).toMatchObject({ speciesOther: 'Hurón', deceased: { date: null } });
     expect(pirata!.notes).toBe('Grupo sanguíneo: no se sabe');
   });
+});
+
+describe('ida y vuelta archivo → VikArg → archivo: ningún cuidado pierde título, nota, lugar, hora ni id', () => {
+  const careTitle = (k: string) => ({ rabies: 'Antirrábica', species: 'Vacuna de la especie', deworming: 'Desparasitación', flea: 'Antipulgas' })[k]!;
+  // Las próximas que la otra app calculó y nadie confirmó (`suggested`) no se guardan: acá la app calcula la suya.
+  const keep = (r: FileRecord) => !(r.done === false && r.suggested);
+  const fields = (r: FileRecord) => ({ id: r.id, kind: r.kind, care: r.care, title: r.title, date: r.date, done: r.done, note: r.note, place: r.place, time: r.time });
+  const examples: [string, URL | string][] = [
+    ['el de VikArg', new URL('../../../../docs/ejemplos/mascotas-ejemplo.json', import.meta.url)],
+    ['el de Mascoteando (~/Mascoteando/docs, solo lectura)', `${process.env.HOME}/Mascoteando/docs/ejemplo-mascotas.json`],
+  ];
+  for (const [label, path] of examples) {
+    it.skipIf(!existsSync(path))(label, async () => {
+      const bytes = new Uint8Array(readFileSync(path));
+      const input = JSON.parse(new TextDecoder().decode(bytes)) as PetsFile;
+      const r = mergeShare(empty, fromPetsFile(bytes, NOW).payload, none());
+      const back = await toPetsFile({
+        pets: r.writes.profiles,
+        contacts: new Map(r.writes.contacts.map((c) => [c.id, c])),
+        documents: [],
+        attachments: [],
+        blob: async () => undefined,
+        includeStudies: false,
+        today: '2026-12-27',
+        careTitle: careTitle as (k: PetCareKey) => string,
+        freqText: (h) => `Cada ${h} h`,
+      });
+      for (const pet of input.pets) {
+        const out = back.pets.find((p) => p.id === pet.id)!;
+        const want = (pet.records ?? []).filter(keep).map((x) => fields(x));
+        const got = (out.records ?? []).map((x) => fields(x));
+        for (const w of want) {
+          const match = got.find((g) => g.date === w.date && (g.care ?? null) === (w.care ?? null) && g.done === (w.done !== false) && (w.care || g.title === w.title));
+          expect(match, `${pet.name}: ${w.date} ${w.care ?? w.title}`).toBeDefined();
+          for (const k of ['title', 'note', 'place', 'time', 'kind'] as const) expect(match![k] || undefined, `${pet.name} ${w.date} ${k}`).toBe(w[k] || undefined);
+          if (w.id) expect(match!.id).toBe(w.id);
+        }
+        // Y ninguno sale dos veces.
+        expect(new Set(got.map((g) => `${g.date}|${g.care ?? g.title}|${g.done}`)).size).toBe(got.length);
+      }
+    });
+  }
 });

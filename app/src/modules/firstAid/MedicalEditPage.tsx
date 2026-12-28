@@ -12,9 +12,9 @@ import { Segmented } from '@/ui/Segmented';
 import { SinglePhoto } from '@/ui/SinglePhoto';
 import { buildMedicalPdf } from './medicalExport';
 import { PdfActions, type PdfFile } from '@/ui/PdfActions';
-import { PetHistory } from './PetHistory';
+import { PetHistory, RecordLine } from './PetHistory';
 import { medFinished, parseTimes } from './medText';
-import { capitalized, careDue, careStatus, keepPrevious, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
+import { capitalized, careDue, careStatus, isCurrentRecord, keepPrevious, PET_CARE, recordDetail, suggestedDue, type PetCareItem } from './petCare';
 import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
 import { OfficialInsurerPhones } from './OfficialInsurerPhones';
@@ -479,6 +479,20 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
             </datalist>
           </div>
         )}
+        {/* La «última» y la «próxima» con su detalle (título, hora, lugar, nota): acá, no repetidas en el historial. */}
+        {(pet.history ?? [])
+          .filter((h) => h.care === item.key && isCurrentRecord(pet, h) && recordDetail(h, t, product ? pet[product] : undefined))
+          .map((h) => (
+            <RecordLine
+              key={h.id}
+              record={h}
+              detailOnly
+              product={product ? pet[product] : undefined}
+              dayFmt={dayFmt}
+              onChange={(c) => setPet({ history: (pet.history ?? []).map((x) => (x.id === h.id ? { ...x, ...c } : x)) })}
+              onRemove={() => setPet({ history: (pet.history ?? []).filter((x) => x.id !== h.id) })}
+            />
+          ))}
       </div>
     );
   };
@@ -740,7 +754,7 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
             {careRow(PET_CARE[2], t('medical.pet.lastDeworming'), 'dewormingProduct')}
             {careRow(PET_CARE[3], t('medical.pet.lastFleaTreatment'), 'fleaProduct')}
             <p className="hint" style={{ margin: 0 }}>{t('medical.pet.careHint')}</p>
-            <PetHistory history={pet.history ?? []} weights={pet.weights ?? []} today={todayStr} dayFmt={dayFmt} onChange={(c) => setPet(c)} />
+            <PetHistory history={pet.history ?? []} weights={pet.weights ?? []} today={todayStr} dayFmt={dayFmt} onChange={(c) => setPet(c)} hide={(h) => isCurrentRecord(pet, h)} />
             <div className="field">
               <label htmlFor="neutered">{t('medical.pet.neutered')}</label>
               <select

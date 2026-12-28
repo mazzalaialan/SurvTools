@@ -73,7 +73,7 @@ test('datos de emergencia en la pantalla de bloqueo: solo si se activan, y al d�
   await page.getByRole('link', { name: 'Nueva ficha' }).click();
   await page.getByLabel('Nombre', { exact: true }).fill('Ana');
   await page.getByLabel('Grupo sanguíneo').selectOption('0-');
-  await page.getByLabel('Alergias').fill('Penicilina');
+  await page.getByLabel('Alergias', { exact: true }).fill('Penicilina');
   await page.getByLabel('Parentesco').fill('Yo');
   await page.getByRole('button', { name: 'Agregar contacto' }).click();
   await page.getByLabel('Nombre y teléfono del contacto 1').fill('Juan (hermano) 11 5555-1234');

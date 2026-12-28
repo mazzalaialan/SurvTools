@@ -19,7 +19,7 @@ async function addProfile(page: Page, fields: { name: string; relationship: stri
   await page.getByLabel('Parentesco').fill(fields.relationship);
   await page.getByLabel('Fecha de nacimiento').fill(fields.birth);
   if (fields.blood) await page.getByLabel('Grupo sanguíneo').selectOption(fields.blood);
-  if (fields.allergies) await page.getByLabel('Alergias').fill(fields.allergies);
+  if (fields.allergies) await page.getByLabel('Alergias', { exact: true }).fill(fields.allergies);
 }
 
 async function save(page: Page, name: string) {
@@ -98,7 +98,7 @@ test('compartir con un familiar: se suma sin borrar y se elige qué dato dejar',
   await juan.getByRole('link', { name: /^Tomi/ }).click();
   await expect(juan.getByLabel('Parentesco')).toHaveValue('Hijo');
   await expect(juan.getByLabel('Grupo sanguíneo')).toHaveValue('A+');
-  await expect(juan.getByLabel('Alergias')).toHaveValue('Penicilina');
+  await expect(juan.getByLabel('Alergias', { exact: true })).toHaveValue('Penicilina');
   await expect(juan.getByTestId('doctor-line')).toContainText('Pediatra: Dra. Gómez');
   await expect(juan.getByTestId('doctor-line').getByRole('link', { name: '4777-8888' })).toBeVisible();
   await juan.goto('/#/first-aid/contacts');
