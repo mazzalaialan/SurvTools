@@ -52,7 +52,7 @@ export interface PetCareDue {
 export function petCareDue(profiles: Iterable<MedicalProfile>, today: IsoDay): PetCareDue[] {
   const rows: PetCareDue[] = [];
   for (const profile of profiles) {
-    if (profile.kind !== 'pet' || !profile.pet || profile.deletedAt) continue;
+    if (profile.kind !== 'pet' || !profile.pet || profile.deletedAt || profile.pet.deceased) continue;
     for (const item of PET_CARE) {
       const dueDate = careDue(profile.pet, item);
       if (!dueDate) continue;
@@ -67,7 +67,7 @@ export function petCareDue(profiles: Iterable<MedicalProfile>, today: IsoDay): P
 export function petCareAlertRows(profiles: Iterable<MedicalProfile>, label: (profile: MedicalProfile, item: PetCareItem) => string): AlertIndexRow[] {
   const rows: AlertIndexRow[] = [];
   for (const profile of profiles) {
-    if (profile.kind !== 'pet' || !profile.pet || profile.deletedAt) continue;
+    if (profile.kind !== 'pet' || !profile.pet || profile.deletedAt || profile.pet.deceased) continue;
     for (const item of PET_CARE) {
       const dueDate = careDue(profile.pet, item);
       if (dueDate) rows.push({ lotId: `pet:${profile.id}:${item.key}`, itemName: label(profile, item).slice(0, 200), kind: 'expiry', dueDate, notifyFrom: addDays(dueDate, -PET_CARE_LEAD_DAYS) });

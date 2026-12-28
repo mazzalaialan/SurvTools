@@ -158,6 +158,17 @@ describe('compartir con un familiar: mezcla', () => {
     expect(r.writes.profiles[0]!.pet).toMatchObject({ breed: 'Mestiza', microchip: true, microchipNumber: '123', nextDeworming: '2027-03-01' });
   });
 
+  it('nacimiento aproximado: «2022» y «2022-03-14» son la misma mascota y queda la fecha más precisa, sin preguntar', () => {
+    const base = { species: 'dog' as const, speciesOther: '', lastRabiesVaccine: null, lastSpeciesVaccine: null, lastDeworming: null, neutered: null, lastFleaTreatment: null };
+    const mine = profile({ kind: 'pet', name: 'Mora', birthDate: '2022', pet: base });
+    const r = mergeShare({ ...empty, profiles: [mine] }, payload({ profiles: [profile({ kind: 'pet', name: 'Mora', birthDate: '2022-03-14', pet: base })] }), none());
+    expect(r.newProfiles).toHaveLength(0);
+    expect(r.matches[0]!.conflicts).toEqual([]);
+    expect(r.writes.profiles[0]!.birthDate).toBe('2022-03-14');
+    const other = mergeShare({ ...empty, profiles: [mine] }, payload({ profiles: [profile({ kind: 'pet', name: 'Mora', birthDate: '2021-05', pet: base })] }), none());
+    expect(other.newProfiles).toHaveLength(1);
+  });
+
   it('documentos: se agregan los que faltan, con sus fotos y su dueño reubicado', () => {
     const mine = profile({ name: 'Tomi' });
     const theirs = profile({ name: 'Tomi' });

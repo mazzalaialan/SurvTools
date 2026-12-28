@@ -320,11 +320,11 @@
     "unitPlaceholder": "Ej.: unidades",
     "minHint": "Para que avise lo que falta, poné el stock mínimo de cada artículo en este botiquín desde la ficha del artículo."
   },
-  "medical": {"sex": "Sexo", "sexUnset": "Sin indicar", "sexHint": "Opcional: lo usa la composición corporal estimada de Entrenamiento > Peso.", 
+  "medical": { "ageApprox_one": "≈ {{count}} año", "ageApprox_other": "≈ {{count}} años","sex": "Sexo", "sexUnset": "Sin indicar", "sexHint": "Opcional: lo usa la composición corporal estimada de Entrenamiento > Peso.", 
     "kind": "Ficha de",
     "kinds": { "person": "Persona", "pet": "Mascota" },
     "pdf": {"button": "Imprimir en PDF", "title": "Ficha médica de {{name}}", "titlePet": "Ficha de salud de {{name}}", "data": "Datos", "made": "Hecha el {{date}}", "footer": "Datos cargados por la persona en la app {{app}}. No reemplaza la historia clínica ni la consulta con un médico o veterinario.", "ready_one": "PDF listo (1 hoja).", "ready_other": "PDF listo ({{count}} hojas).", "failed": "No se pudo armar el PDF. Probá de nuevo."},
-    "pet": {
+    "pet": { "deceased": "Falleció", "deceasedDate": "Fecha (si la sabés)", "deceasedOn": "Falleció el {{date}}", "deceasedHint": "La ficha se conserva, aparte de las demás, y ya no avisa de vacunas ni desparasitaciones.", "deceasedList": "Mascotas fallecidas", "birthPrecision": "Qué se sabe del nacimiento", "birthDay": "Fecha exacta", "birthMonth": "Mes y año", "birthYear": "Solo el año",
       "species": "Especie",
       "speciesOptions": { "dog": "Perro", "cat": "Gato", "other": "Otra" },
       "speciesOther": "¿Cuál?",

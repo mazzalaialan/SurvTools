@@ -36,3 +36,17 @@ describe('petCare', () => {
     expect(rows).toEqual([{ lotId: `pet:${mora.id}:rabies`, itemName: 'Rabies de Mora', kind: 'expiry', dueDate: '2026-12-30', notifyFrom: '2026-12-16' }]);
   });
 });
+
+describe('mascota fallecida', () => {
+  it('no da avisos de cuidados', async () => {
+    const { petCareDue, petCareAlertRows } = await import('./petCare');
+    const p = {
+      id: 'x', kind: 'pet', name: 'Mora', deletedAt: null,
+      pet: { species: 'dog', speciesOther: '', lastRabiesVaccine: '2020-01-01', lastSpeciesVaccine: null, lastDeworming: null, neutered: null, lastFleaTreatment: null, deceased: { date: null } },
+    } as unknown as import('@/core/model/types').MedicalProfile;
+    expect(petCareDue([p], '2026-12-27')).toEqual([]);
+    expect(petCareAlertRows([p], () => '')).toEqual([]);
+    const alive = { ...p, pet: { ...p.pet!, deceased: null } };
+    expect(petCareDue([alive], '2026-12-27')).toHaveLength(1);
+  });
+});

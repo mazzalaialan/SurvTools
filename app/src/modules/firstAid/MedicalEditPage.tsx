@@ -567,7 +567,11 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
           <div className="grid-2">
             <div className="field">
               <label htmlFor="birth">{t('medical.birthDate')}</label>
-              <input id="birth" className="input" type="date" value={draft.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value || null })} />
+              {isPet ? (
+                <BirthInput value={draft.birthDate} onChange={(birthDate) => set({ birthDate })} />
+              ) : (
+                <input id="birth" className="input" type="date" value={draft.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value || null })} />
+              )}
             </div>
             {isPet && (
               <div className="field">
@@ -700,6 +704,18 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
                 <option value="yes">{t('medical.pet.yes')}</option>
                 <option value="no">{t('medical.pet.no')}</option>
               </select>
+            </div>
+            <div className="field" data-testid="pet-deceased">
+              <label className="check">
+                <input type="checkbox" checked={!!pet.deceased} onChange={(e) => setPet({ deceased: e.target.checked ? { date: null } : null })} /> {t('medical.pet.deceased')}
+              </label>
+              {pet.deceased && (
+                <>
+                  <label htmlFor="deceased-date">{t('medical.pet.deceasedDate')}</label>
+                  <input id="deceased-date" className="input" type="date" max={todayStr} value={pet.deceased.date ?? ''} onChange={(e) => setPet({ deceased: { date: e.target.value || null } })} />
+                  <p className="hint" style={{ margin: 0 }}>{t('medical.pet.deceasedHint')}</p>
+                </>
+              )}
             </div>
           </section>
         )}
@@ -987,6 +1003,47 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/** Nacimiento de una mascota: fecha completa, mes y año o solo el año (muchas veces no se sabe el día). */
+function BirthInput({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+  const { t } = useTranslation();
+  const [precision, setPrecision] = useState<'day' | 'month' | 'year'>(!value || value.length === 10 ? 'day' : value.length === 7 ? 'month' : 'year');
+  const cut = (v: string | null, p: typeof precision) => (v ? v.slice(0, p === 'day' ? 10 : p === 'month' ? 7 : 4) : null);
+  return (
+    <div className="row" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+      <select
+        className="select"
+        aria-label={t('medical.pet.birthPrecision')}
+        value={precision}
+        onChange={(e) => {
+          const p = e.target.value as typeof precision;
+          setPrecision(p);
+          // Al pasar a menos precisión se recorta; a más, queda lo que había hasta que se complete.
+          if (value && value.length > (p === 'month' ? 7 : 4) && p !== 'day') onChange(cut(value, p));
+        }}
+      >
+        <option value="day">{t('medical.pet.birthDay')}</option>
+        <option value="month">{t('medical.pet.birthMonth')}</option>
+        <option value="year">{t('medical.pet.birthYear')}</option>
+      </select>
+      {precision === 'day' && <input id="birth" className="input" type="date" value={value?.length === 10 ? value : ''} onChange={(e) => onChange(e.target.value || null)} />}
+      {precision === 'month' && <input id="birth" className="input" type="month" value={value?.slice(0, 7).length === 7 ? value.slice(0, 7) : ''} onChange={(e) => onChange(e.target.value || null)} />}
+      {precision === 'year' && (
+        <input
+          id="birth"
+          className="input"
+          type="number"
+          inputMode="numeric"
+          min={1980}
+          max={9999}
+          value={value?.slice(0, 4) ?? ''}
+          onChange={(e) => onChange(/^\d{4}$/.test(e.target.value) ? e.target.value : null)}
+          style={{ maxWidth: '7rem' }}
+        />
+      )}
     </div>
   );
 }

@@ -190,13 +190,6 @@ export function monthsSince(day: string, today: string): number {
   return Math.max(0, (y2! - y1!) * 12 + (m2! - m1!) - (d2! < d1! ? 1 : 0));
 }
 
-/** Edad en años cumplidos a una fecha dada. */
-export function ageOn(birthDate: string, today: string): number {
-  const [by, bm, bd] = birthDate.split('-').map(Number);
-  const [ty, tm, td] = today.split('-').map(Number);
-  return ty! - by! - (tm! < bm! || (tm === bm && td! < bd!) ? 1 : 0);
-}
-
 /** Ficha de persona vacía (la usa el formulario y, con «Yo», el Entrenamiento cuando no hay ficha propia). */
 export function emptyProfile(): MedicalProfile {
   return newEntity<MedicalProfile>({
@@ -221,3 +214,4 @@ export function emptyProfile(): MedicalProfile {
 }
 
 export { phoneIn };
+export { ageOn, birthCompatible, birthLabel, isApproxBirth, preciserBirth } from './birth';

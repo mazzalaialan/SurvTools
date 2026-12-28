@@ -106,6 +106,8 @@ export interface PersonalDocument extends BaseEntity {
   profileId?: Id | null;
   /** Posición elegida por el usuario dentro de su grupo; sin ordenar, van al final por título. */
   order?: number;
+  /** Desde 0.195: fecha del estudio (distinta del vencimiento). */
+  studyDate?: IsoDay | null;
 }
 
 export type DocumentCategory = 'general' | 'medical';
@@ -211,6 +213,13 @@ export interface Medication {
   everyHours?: number | null;
   /** Hora de la primera toma del día ("08:00"); las demás se calculan. */
   firstTime?: string | null;
+  /** Desde 0.195 (mascotas): horarios libres que no caben en everyHours + firstTime ("08:00", "14:00"); si hay, mandan sobre los calculados. */
+  times?: string[];
+  /** Desde 0.195 (mascotas): desde y hasta cuándo. Con `until` pasado, la medicación está terminada. */
+  from?: IsoDay | null;
+  until?: IsoDay | null;
+  /** Id para reconocerla al importar el archivo de mascotas (ausente en las anteriores). */
+  id?: Id;
 }
 
 export type ProfileKind = 'person' | 'pet';
@@ -279,6 +288,7 @@ export interface MedicalProfile extends BaseEntity {
   /** Médicos (en mascotas, veterinarios), desde 0.11.1: antes iban en el texto de `doctor`, que queda como respaldo. */
   doctors?: Doctor[];
   insurance?: HealthInsurance;
+  /** AAAA-MM-DD; desde 0.195 también AAAA o AAAA-MM (nacimiento aproximado, en mascotas). */
   birthDate: IsoDay | null;
   /** Peso en kg, solo personas: lo usa el Entrenamiento para estimar las calorías (desde 0.44). */
   weightKg?: number | null;
@@ -325,6 +335,38 @@ export interface PetHealth {
   nextSpeciesVaccine?: IsoDay | null;
   nextDeworming?: IsoDay | null;
   nextFleaTreatment?: IsoDay | null;
+  /** Desde 0.195: historial de cuidados (las aplicaciones anteriores y las próximas que no caben en next*). last* y next* siguen mandando en los avisos. */
+  history?: PetCareRecord[];
+  /** Desde 0.195: pesos anteriores; el último sigue en `weightKg` + `weightDate` de la ficha. */
+  weights?: PetWeight[];
+  /** Desde 0.195: si falleció (`date` null = sin fecha). Sin avisos de cuidados; la ficha se conserva aparte. */
+  deceased?: { date: IsoDay | null } | null;
+  /** Desde 0.195: id con el que la mascota viaja en el archivo de mascotas (el de la otra app, si vino de ahí). */
+  exchangeId?: string | null;
+}
+
+export type PetCareKind = 'vaccine' | 'deworming' | 'visit' | 'other';
+export type PetCareKey = 'rabies' | 'species' | 'deworming' | 'flea';
+
+export interface PetCareRecord {
+  id: Id;
+  kind: PetCareKind;
+  /** A qué cuidado de los avisos corresponde; ausente si no se sabe. */
+  care?: PetCareKey | null;
+  title: string;
+  date: IsoDay;
+  /** false = fecha próxima (no aplicada todavía). Ausente = hecha. */
+  done?: boolean;
+  /** Próxima calculada por la otra app que nadie confirmó. */
+  suggested?: boolean;
+  time?: string;
+  place?: string;
+  note: string;
+}
+
+export interface PetWeight {
+  date: IsoDay;
+  kg: number;
 }
 
 /** Mapa de tabla → tipo de entidad. Agregar una entidad = agregarla acá y en db.ts. */

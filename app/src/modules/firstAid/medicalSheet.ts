@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { Doctor, Id, MedicalProfile } from '@/core/model/types';
-import { ageOn } from './medicalStore';
+import { ageOn, birthLabel, isApproxBirth } from './birth';
 import { doctorLabel, insurancePhones, medLine, resolveEmergencyContacts } from './medText';
 import { careDue, PET_CARE } from './petCare';
 
@@ -48,12 +48,13 @@ export function medicalSheet(p: MedicalProfile, ctx: SheetContext): MedicalSheet
     ...row(t('medical.pet.species'), species),
     ...row(t('medical.pet.breed'), pet?.breed),
     ...row(t('medical.relationship'), isPet ? '' : p.relationship),
-    ...row(t('medical.birthDate'), p.birthDate ? `${day(p.birthDate)} · ${t('medical.age', { count: ageOn(p.birthDate, today) })}` : ''),
+    ...row(t('medical.birthDate'), p.birthDate ? `${birthLabel(p.birthDate, language)} · ${t(isApproxBirth(p.birthDate) ? 'medical.ageApprox' : 'medical.age', { count: ageOn(p.birthDate, today) })}` : ''),
     ...row(t('medical.sex'), sex),
     ...row(t('medical.bloodType'), p.bloodType),
     ...row(t('medical.weightKg').replace(/\s*\(kg\)$/, ''), weight),
     ...row(t('medical.heightCm').replace(/\s*\(cm\)$/, ''), isPet || !p.heightCm ? '' : `${p.heightCm} cm`),
     ...row(t('medical.pet.neutered'), isPet ? yesNo(pet?.neutered) : ''),
+    ...row(t('medical.pet.deceased'), pet?.deceased ? (pet.deceased.date ? day(pet.deceased.date) : t('medical.pet.yes')) : ''),
     ...row(t('medical.pet.microchip'), isPet ? [yesNo(pet?.microchip), pet?.microchip ? pet.microchipNumber : ''].filter(Boolean).join(' · ') : ''),
     ...row(t('medical.pregnant'), p.pregnancy ? (p.pregnancy.dueDate ? `${t('medical.pet.yes')} · ${day(p.pregnancy.dueDate)}` : t('medical.pet.yes')) : ''),
     ...row(t('medical.phone'), isPet ? '' : p.phone),

@@ -20,7 +20,7 @@ import type {
   StockMin,
   Waypoint,
 } from '@/core/model/types';
-import { emptyInsurance, emptyPetHealth, insurerKey, normalizeProfile } from '@/modules/firstAid/medicalStore';
+import { birthCompatible, emptyInsurance, emptyPetHealth, insurerKey, normalizeProfile } from '@/modules/firstAid/medicalStore';
 import type { InventoryShare, SharePayload } from './package';
 
 /**
@@ -178,7 +178,7 @@ const PET_FILL = ['breed', 'microchip', 'microchipNumber', 'dewormingProduct', '
 
 /** ¿Es la misma persona? Mismo nombre y especie, y la fecha de nacimiento no se contradice. */
 function samePerson(a: MedicalProfile, b: MedicalProfile): boolean {
-  return a.kind === b.kind && norm(a.name) === norm(b.name) && (!a.birthDate || !b.birthDate || a.birthDate === b.birthDate);
+  return a.kind === b.kind && norm(a.name) === norm(b.name) && birthCompatible(a.birthDate, b.birthDate);
 }
 
 export function mergeShare(local: LocalData, incoming: SharePayload, decisions: MergeDecisions): MergeResult {
@@ -302,11 +302,20 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
     let additions = 0;
     const conflicts: Conflict[] = [];
     for (const f of CONFLICT_FIELDS) {
-      if (f.startsWith('pet.') !== (l.kind === 'pet')) continue;
-      if (f.startsWith('insurance.') && l.kind === 'pet') continue;
+      // Los datos de mascota, solo en mascotas; el teléfono y la obra social, solo en personas.
+      if (f.startsWith('pet.') && l.kind !== 'pet') continue;
+      if ((f.startsWith('insurance.') || f === 'phone') && l.kind === 'pet') continue;
       const mine = getField(l, f);
       const theirs = getField(p, f);
       if (!theirs.trim() || norm(mine) === norm(theirs)) continue;
+      // «2022» y «2022-03-14» no se contradicen: queda la más precisa, sin preguntar.
+      if (f === 'birthDate' && birthCompatible(mine, theirs)) {
+        if (theirs.length > mine.length) {
+          merged = setField(merged, f, theirs);
+          additions++;
+        }
+        continue;
+      }
       if (!mine.trim()) {
         merged = setField(merged, f, theirs);
         additions++;

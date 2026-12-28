@@ -1,4 +1,5 @@
 import type { Doctor, EmergencyContactRef, Id, Medication, MedicalProfile } from '@/core/model/types';
+import { birthCompatible, preciserBirth } from '@/modules/firstAid/birth';
 import { withLegacyLists } from '@/modules/firstAid/legacyText';
 
 /**
@@ -59,7 +60,7 @@ export function sameProfile(a: MedicalProfile, b: MedicalProfile): boolean {
   if (a.id === b.id) return true;
   if (a.isMe && b.isMe) return true;
   if (a.kind !== b.kind || !norm(a.name) || norm(a.name) !== norm(b.name)) return false;
-  if (a.birthDate && b.birthDate && a.birthDate !== b.birthDate) return false;
+  if (!birthCompatible(a.birthDate, b.birthDate)) return false;
   if (a.pet && b.pet && a.pet.species !== b.pet.species) return false;
   return true;
 }
@@ -80,6 +81,7 @@ export function combineProfiles(a: MedicalProfile, b: MedicalProfile, keepId: Id
       const refs = [...((x as EmergencyContactRef[]) ?? []), ...((y as EmergencyContactRef[]) ?? [])].map((r) => ({ ...r, profileId: r.profileId ? (idMap.get(r.profileId) ?? r.profileId) : null }));
       out[key] = uniqueBy(refs, (r) => r.profileId ?? norm(r.text)).filter((r) => r.profileId !== keepId);
     } else if (key === 'insurance' || key === 'pet' || key === 'pregnancy') out[key] = fillObject(x, y);
+    else if (key === 'birthDate') out[key] = preciserBirth((x as string | null) ?? null, (y as string | null) ?? null);
     else out[key] = empty(x) ? y : x;
   }
   return {
