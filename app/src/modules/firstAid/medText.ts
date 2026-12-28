@@ -6,6 +6,8 @@ export { phoneIn };
 
 /** "Cada 8 h: 08:00 · 16:00 · 00:00", "1 vez por día: 08:00", "Solo si hace falta". */
 export function medScheduleText(m: Medication, t: TFunction): string {
+  // Horarios libres (mascotas, desde 0.195): mandan sobre los calculados; la frecuencia se nombra si es de un día o más.
+  if (m.times?.length) return [m.everyHours && m.everyHours >= 24 ? t(`medical.freq.${m.everyHours}`) : '', m.times.join(' · ')].filter(Boolean).join(': ');
   if (m.everyHours === null || m.everyHours === undefined) return '';
   const times = medTimes(m.everyHours, m.firstTime);
   const freq = t(`medical.freq.${m.everyHours}`);
@@ -94,4 +96,18 @@ export function fichaContacts(profiles: Map<Id, MedicalProfile>, t: TFunction): 
     for (const c of p.emergencyContacts ?? []) if (!c.profileId && c.text.trim()) add(c.text, phoneIn(c.text), t('emergency.emergencyContactOf', { name: p.name }));
   }
   return [...byPhone.values()];
+}
+
+/** Terminada: tiene «hasta» y ya pasó. */
+export const medFinished = (m: Medication, today: string): boolean => !!m.until && m.until < today;
+
+/** «8, 14:30 y 20:00» → ["08:00", "14:30", "20:00"]: horas válidas, sin repetir y en orden. */
+export function parseTimes(text: string): string[] {
+  const out = new Set<string>();
+  for (const part of text.split(/[^\d:]+/)) {
+    const m = /^(\d{1,2})(?::(\d{2}))?$/.exec(part);
+    if (!m || Number(m[1]) > 23 || Number(m[2] ?? 0) > 59) continue;
+    out.add(`${m[1]!.padStart(2, '0')}:${m[2] ?? '00'}`);
+  }
+  return [...out].sort();
 }

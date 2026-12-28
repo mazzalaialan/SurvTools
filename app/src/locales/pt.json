@@ -644,7 +644,7 @@
   "unitPlaceholder": "Ex.: unidades",
   "minHint": "Para o app avisar o que falta, defina o estoque mínimo de cada item neste kit na ficha do item."
  },
- "medical": { "ageApprox_one": "≈ {{count}} ano", "ageApprox_other": "≈ {{count}} anos",
+ "medical": { "medFinished": "Terminada", "medFreeTimes": "Horários (se não forem regulares)", "medFreeTimesPlaceholder": "ex.: 08:00, 14:00", "medFrom": "Desde", "medUntil": "Até", "ageApprox_one": "≈ {{count}} ano", "ageApprox_other": "≈ {{count}} anos",
   "sex": "Sexo",
   "sexUnset": "Não informado",
   "sexHint": "Opcional: usado pela composição corporal estimada em Treino > Peso.",

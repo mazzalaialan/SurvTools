@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, FileText, Pencil, Plus, Printer, Trash2, X } from 'lucide-react';
@@ -13,6 +13,7 @@ import { SinglePhoto } from '@/ui/SinglePhoto';
 import { buildMedicalPdf } from './medicalExport';
 import { PdfActions, type PdfFile } from '@/ui/PdfActions';
 import { PetHistory } from './PetHistory';
+import { medFinished, parseTimes } from './medText';
 import { capitalized, careDue, careStatus, keepPrevious, PET_CARE, suggestedDue, type PetCareItem } from './petCare';
 import { emptyInsurance, emptyPetHealth, emptyProfile, insurerKey, isMeRelationship, MED_FREQUENCIES, medTimes, monthsSince, useMedical } from './medicalStore';
 import { InsurancePhonesEditor } from './InsurancePhonesEditor';
@@ -728,68 +729,92 @@ function ProfileForm({ stored }: { stored: MedicalProfile | undefined }) {
         <section className="card stack">
           <h2 className="section-title" style={{ margin: 0 }}>{t('medical.medications')}</h2>
           {draft.medications.length === 0 && <p className="hint">{t('medical.noMedications')}</p>}
-          {draft.medications.map((m, i) => {
-            const times = medTimes(m.everyHours, m.firstTime);
-            if (!openMeds.has(i) && m.name.trim()) {
-              return (
-                <div key={i} className="med-line" data-testid="med-line">
-                  <span className="med-line-text">{medLine(m, t)}</span>
-                  <button className="icon-btn" type="button" onClick={() => setOpenMeds((s) => new Set(s).add(i))} aria-label={t('medical.editMedication', { name: m.name })}>
-                    <Pencil size={16} />
-                  </button>
-                  <button className="icon-btn" type="button" onClick={() => removeMed(i)} aria-label={t('medical.removeMedication')} title={t('medical.removeMedication')}>
-                    <X size={16} />
-                  </button>
-                </div>
-              );
-            }
-            return (
-              <fieldset key={i} className="fieldset med-row">
-                <legend>{t('medical.medicationN', { n: i + 1 })}</legend>
-                <div className="med-head">
-                  <input className="input" aria-label={t('medical.medName')} placeholder={t('medical.medName')} value={m.name} onChange={(e) => setMed(i, { name: e.target.value })} />
-                  <input className="input" aria-label={t('medical.medDose')} placeholder={t('medical.medDosePlaceholder')} value={m.dose} onChange={(e) => setMed(i, { dose: e.target.value })} />
-                  <button className="icon-btn" type="button" onClick={() => removeMed(i)} aria-label={t('medical.removeMedication')} title={t('medical.removeMedication')}>
-                    <X size={18} />
-                  </button>
-                </div>
-                <div className="grid-2">
-                  <select
-                    className="select"
-                    aria-label={t('medical.medEvery')}
-                    value={m.everyHours ?? ''}
-                    onChange={(e) => setMed(i, { everyHours: e.target.value === '' ? null : Number(e.target.value) })}
-                  >
-                    <option value="">{t('medical.medEveryUnset')}</option>
-                    {MED_FREQUENCIES.map((h) => (
-                      <option key={h} value={h}>
-                        {t(`medical.freq.${h}`)}
-                      </option>
-                    ))}
-                  </select>
-                  {!!m.everyHours && (
-                    <label className="med-first">
-                      <span>{t('medical.medFirstTime')}</span>
-                      <input className="input" type="time" value={m.firstTime ?? ''} onChange={(e) => setMed(i, { firstTime: e.target.value || null })} />
-                    </label>
-                  )}
-                </div>
-                {times.length > 0 && (
-                  <p className="hint med-times" data-testid="med-times" style={{ margin: 0 }}>
-                    {t('medical.medTimes', { times: times.join(' · ') })}
-                  </p>
-                )}
-                <input className="input" aria-label={t('medical.medSchedule')} placeholder={t('medical.medSchedulePlaceholder')} value={m.schedule} onChange={(e) => setMed(i, { schedule: e.target.value })} />
-                {m.name.trim() && (
-                  <div className="row-end">
-                    <button className="btn" type="button" onClick={() => setOpenMeds((s) => new Set([...s].filter((j) => j !== i)))}>
-                      <Check size={16} /> {t('medical.medDone')}
-                    </button>
-                  </div>
-                )}
-              </fieldset>
-            );
-          })}
+          {[false, true].map((fin) => (
+            <Fragment key={String(fin)}>
+              {fin && draft.medications.some((m) => medFinished(m, todayStr)) && <h3 className="section-title" style={{ margin: 0, fontSize: '1rem' }}>{t('medical.medFinished')}</h3>}
+              {draft.medications.map((m, i) => {
+                if (medFinished(m, todayStr) !== fin) return null;
+                const times = m.times?.length ? m.times : medTimes(m.everyHours, m.firstTime);
+                if (!openMeds.has(i) && m.name.trim()) {
+                  return (
+                    <div key={i} className="med-line" data-testid="med-line">
+                      <span className="med-line-text">{medLine(m, t)}</span>
+                      <button className="icon-btn" type="button" onClick={() => setOpenMeds((s) => new Set(s).add(i))} aria-label={t('medical.editMedication', { name: m.name })}>
+                        <Pencil size={16} />
+                      </button>
+                      <button className="icon-btn" type="button" onClick={() => removeMed(i)} aria-label={t('medical.removeMedication')} title={t('medical.removeMedication')}>
+                        <X size={16} />
+                      </button>
+                    </div>
+                  );
+                }
+                return (
+                  <fieldset key={i} className="fieldset med-row">
+                    <legend>{t('medical.medicationN', { n: i + 1 })}</legend>
+                    <div className="med-head">
+                      <input className="input" aria-label={t('medical.medName')} placeholder={t('medical.medName')} value={m.name} onChange={(e) => setMed(i, { name: e.target.value })} />
+                      <input className="input" aria-label={t('medical.medDose')} placeholder={t('medical.medDosePlaceholder')} value={m.dose} onChange={(e) => setMed(i, { dose: e.target.value })} />
+                      <button className="icon-btn" type="button" onClick={() => removeMed(i)} aria-label={t('medical.removeMedication')} title={t('medical.removeMedication')}>
+                        <X size={18} />
+                      </button>
+                    </div>
+                    <div className="grid-2">
+                      <select
+                        className="select"
+                        aria-label={t('medical.medEvery')}
+                        value={m.everyHours ?? ''}
+                        onChange={(e) => setMed(i, { everyHours: e.target.value === '' ? null : Number(e.target.value) })}
+                      >
+                        <option value="">{t('medical.medEveryUnset')}</option>
+                        {MED_FREQUENCIES.map((h) => (
+                          <option key={h} value={h}>
+                            {t(`medical.freq.${h}`)}
+                          </option>
+                        ))}
+                      </select>
+                      {!!m.everyHours && (
+                        <label className="med-first">
+                          <span>{t('medical.medFirstTime')}</span>
+                          <input className="input" type="time" value={m.firstTime ?? ''} onChange={(e) => setMed(i, { firstTime: e.target.value || null })} />
+                        </label>
+                      )}
+                    </div>
+                    {times.length > 0 && (
+                      <p className="hint med-times" data-testid="med-times" style={{ margin: 0 }}>
+                        {t('medical.medTimes', { times: times.join(' · ') })}
+                      </p>
+                    )}
+                    {isPet && (
+                      <>
+                        <label className="med-first">
+                          <span>{t('medical.medFreeTimes')}</span>
+                          <FreeTimes value={m.times ?? []} onChange={(times) => setMed(i, { times: times.length ? times : undefined })} />
+                        </label>
+                        <div className="grid-2">
+                          <label className="med-first">
+                            <span>{t('medical.medFrom')}</span>
+                            <input className="input" type="date" value={m.from ?? ''} onChange={(e) => setMed(i, { from: e.target.value || null })} />
+                          </label>
+                          <label className="med-first">
+                            <span>{t('medical.medUntil')}</span>
+                            <input className="input" type="date" min={m.from ?? undefined} value={m.until ?? ''} onChange={(e) => setMed(i, { until: e.target.value || null })} />
+                          </label>
+                        </div>
+                      </>
+                    )}
+                    <input className="input" aria-label={t('medical.medSchedule')} placeholder={t('medical.medSchedulePlaceholder')} value={m.schedule} onChange={(e) => setMed(i, { schedule: e.target.value })} />
+                    {m.name.trim() && (
+                      <div className="row-end">
+                        <button className="btn" type="button" onClick={() => setOpenMeds((s) => new Set([...s].filter((j) => j !== i)))}>
+                          <Check size={16} /> {t('medical.medDone')}
+                        </button>
+                      </div>
+                    )}
+                  </fieldset>
+                );
+              })}
+            </Fragment>
+          ))}
           <div className="row-end">
             <button className="btn" type="button" onClick={addMed}>
               <Plus size={18} /> {t('medical.addMedication')}
@@ -1050,5 +1075,25 @@ function BirthInput({ value, onChange }: { value: string | null; onChange: (v: s
         />
       )}
     </div>
+  );
+}
+
+/** Horarios libres («08:00, 14:00»): se escriben en una línea y quedan ordenados al salir del campo. */
+function FreeTimes({ value, onChange }: { value: string[]; onChange: (times: string[]) => void }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState(value.join(', '));
+  return (
+    <input
+      className="input"
+      inputMode="numeric"
+      placeholder={t('medical.medFreeTimesPlaceholder')}
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        const times = parseTimes(text);
+        setText(times.join(', '));
+        onChange(times);
+      }}
+    />
   );
 }
