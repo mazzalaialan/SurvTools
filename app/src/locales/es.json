@@ -2336,7 +2336,7 @@
     "distance": "Distancia",
     "bearing": "Rumbo"
   },
-  "documents": {
+  "documents": { "studyDate": "Fecha del estudio", "openPdf": "Abrir el PDF", "pdfTooBig_one": "Un PDF pesa más de {{mb}} MB y no se agregó.", "pdfTooBig_other": "{{count}} PDF pesan más de {{mb}} MB y no se agregaron.",
     "new": "Nuevo documento",
     "search": "Buscar por título o etiqueta",
     "empty": "Todavía no cargaste documentos. Guardá copias de DNI, pasaportes, escrituras o pólizas: quedan cifradas en el dispositivo.",
@@ -2368,7 +2368,7 @@
     "confirmDelete": "¿Eliminar \"{{name}}\" con todas sus fotos?",
     "photos": "Fotos",
     "noPhotos": "Sin fotos. Agregá el frente, el dorso y todas las páginas que necesites.",
-    "addPhotos": "Agregar fotos",
+    "addPhotos": "Agregar fotos o PDF",
     "photoCount_one": "{{count}} foto",
     "photoCount_other": "{{count}} fotos",
     "photoN": "Foto {{n}}",

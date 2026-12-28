@@ -3660,7 +3660,7 @@
   "distance": "Distância",
   "bearing": "Rumo"
  },
- "documents": {
+ "documents": { "studyDate": "Data do exame", "openPdf": "Abrir o PDF", "pdfTooBig_one": "Um PDF tem mais de {{mb}} MB e não foi adicionado.", "pdfTooBig_other": "{{count}} PDFs têm mais de {{mb}} MB e não foram adicionados.",
   "new": "Novo documento",
   "search": "Buscar por título ou etiqueta",
   "empty": "Você ainda não cadastrou documentos. Guarde cópias de RG, passaportes, escrituras ou apólices: ficam criptografadas no dispositivo.",
@@ -3695,7 +3695,7 @@
   "confirmDelete": "Excluir \"{{name}}\" com todas as suas fotos?",
   "photos": "Fotos",
   "noPhotos": "Sem fotos. Adicione a frente, o verso e todas as páginas de que precisar.",
-  "addPhotos": "Adicionar fotos",
+  "addPhotos": "Adicionar fotos ou PDF",
   "photoCount_one": "{{count}} foto",
   "photoCount_other": "{{count}} fotos",
   "photoN": "Foto {{n}}",

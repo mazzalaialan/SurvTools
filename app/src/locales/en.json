@@ -2336,7 +2336,7 @@
     "distance": "Distance",
     "bearing": "Bearing"
   },
-  "documents": {
+  "documents": { "studyDate": "Date of the test", "openPdf": "Open the PDF", "pdfTooBig_one": "A PDF is larger than {{mb}} MB and was not added.", "pdfTooBig_other": "{{count}} PDFs are larger than {{mb}} MB and were not added.",
     "new": "New document",
     "search": "Search by title or tag",
     "empty": "No documents yet. Keep copies of IDs, passports, deeds or insurance policies: they stay encrypted on this device.",
@@ -2368,7 +2368,7 @@
     "confirmDelete": "Delete \"{{name}}\" and all its photos?",
     "photos": "Photos",
     "noPhotos": "No photos. Add the front, the back and every page you need.",
-    "addPhotos": "Add photos",
+    "addPhotos": "Add photos or PDF",
     "photoCount_one": "{{count}} photo",
     "photoCount_other": "{{count}} photos",
     "photoN": "Photo {{n}}",

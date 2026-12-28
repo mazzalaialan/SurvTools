@@ -1,7 +1,10 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Camera, ChevronLeft, ChevronRight, ImagePlus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, ChevronLeft, ChevronRight, FileText, ImagePlus, Trash2 } from 'lucide-react';
+import { blobStore } from '@/core/db/repository';
+import { MAX_PDF_BYTES, sniffMime } from '@/core/files/sniff';
+import { openFile } from '@/ui/files';
 import { useCapabilities } from '@/core/capabilities/capabilities';
 import { compressImage, type CompressedImage } from '@/core/images/compress';
 import { newEntity } from '@/core/model/entity';
@@ -108,6 +111,12 @@ function DocumentForm({ stored }: { stored: PersonalDocument | undefined }) {
             </select>
           </div>
         </div>
+        {draft.category === 'medical' && (
+          <div className="field">
+            <label htmlFor="study-date">{t('documents.studyDate')}</label>
+            <input id="study-date" className="input" type="date" value={draft.studyDate ?? ''} onChange={(e) => set({ studyDate: e.target.value || null })} />
+          </div>
+        )}
         <div className="field">
           <label htmlFor="expiry">{t('documents.expiry')}</label>
           <input id="expiry" className="input" type="date" value={draft.expiryDate ?? ''} onChange={(e) => set({ expiryDate: e.target.value || null })} />
@@ -157,21 +166,29 @@ function PagesSection({ document }: { document: PersonalDocument }) {
     setError(null);
     const images: CompressedImage[] = [];
     let failed = 0;
+    let tooBig = 0;
     for (const file of files) {
       try {
+        // Un PDF (un estudio, desde 0.195) se guarda tal cual, cifrado igual que las fotos; las fotos se comprimen.
+        const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+        if (sniffMime(head) === 'application/pdf') {
+          if (file.size > MAX_PDF_BYTES) tooBig++;
+          else images.push({ bytes: new Uint8Array(await file.arrayBuffer()), mime: 'application/pdf', width: 0, height: 0 });
+          continue;
+        }
         images.push(await compressImage(file));
       } catch {
         failed++;
       }
     }
     await addPages(document.id, images);
-    if (failed) setError(t('documents.someFailed', { count: failed }));
+    if (failed || tooBig) setError([failed ? t('documents.someFailed', { count: failed }) : '', tooBig ? t('documents.pdfTooBig', { count: tooBig, mb: MAX_PDF_BYTES / 1024 / 1024 }) : ''].filter(Boolean).join(' '));
     setBusy(false);
   }
 
   const inputProps = {
     type: 'file',
-    accept: 'image/*',
+    accept: 'image/*,application/pdf',
     hidden: true,
     onChange: (e: ChangeEvent<HTMLInputElement>) => {
       void handleFiles([...(e.target.files ?? [])]);
@@ -217,10 +234,11 @@ function PagesSection({ document }: { document: PersonalDocument }) {
 }
 
 function PageThumb({ page, label, n, onOpen }: { page: Attachment; label: string; n: number; onOpen: () => void }) {
-  const url = useBlobUrl(page.id, page.mime);
+  const pdf = page.mime === 'application/pdf';
+  const url = useBlobUrl(pdf ? undefined : page.id, page.mime);
   return (
-    <button className="doc-tile" type="button" onClick={onOpen} aria-label={label}>
-      {url && <img src={url} alt="" />}
+    <button className="doc-tile" type="button" onClick={onOpen} aria-label={label} data-testid={pdf ? 'doc-pdf' : undefined}>
+      {pdf ? <FileText size={36} aria-hidden /> : url && <img src={url} alt="" />}
       {/* Número visible para ubicarse al reordenar; el nombre accesible sigue siendo el aria-label. */}
       <span className="doc-tile-n" aria-hidden>{n}</span>
     </button>
@@ -243,7 +261,7 @@ function PageViewer({
   const { t } = useTranslation();
   const { movePage, removePage } = useDocuments();
   const page = pages[index]!;
-  const url = useBlobUrl(page.id, page.mime);
+  const url = useBlobUrl(page.mime === 'application/pdf' ? undefined : page.id, page.mime);
   const last = pages.length - 1;
 
   async function handleRemove() {
@@ -277,7 +295,12 @@ function PageViewer({
       }
     >
       <div className="doc-viewer">
-        {url && (
+        {page.mime === 'application/pdf' && (
+          <button className="btn btn-primary" type="button" onClick={() => void openPdf(page, title)} data-testid="doc-open-pdf">
+            <FileText size={18} aria-hidden /> {t('documents.openPdf')}
+          </button>
+        )}
+        {url && page.mime !== 'application/pdf' && (
           <a href={url} target="_blank" rel="noreferrer" title={t('documents.openFull')}>
             <img src={url} alt={t('documents.photoN', { n: index + 1 })} width={page.width} height={page.height} />
           </a>
@@ -293,4 +316,10 @@ function PageViewer({
       </div>
     </Dialog>
   );
+}
+
+/** Abre el PDF guardado (descifrado en el momento) con el visor del sistema. */
+async function openPdf(page: Attachment, title: string) {
+  const bytes = await blobStore.get(page.id);
+  if (bytes) await openFile(bytes, `${title.trim() || 'estudio'}.pdf`, 'application/pdf');
 }
