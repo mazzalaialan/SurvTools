@@ -13,8 +13,8 @@ import { checkRadar, type RadarCheckDeps } from '../rain/radarCheck.ts';
 
 /**
  * Imágenes de los radares argentinos para el mapa de la app. `GET /api/radar` lista los radares (con su posición y los límites de su imagen);
- * con `?ids=RMA1,RMA10` además dice qué imágenes hay de esos y despierta la tarea que las busca (solo se le pregunta al servicio de radares
- * mientras alguien las mira). `GET /api/radar/:id/:stamp.png` es la imagen. Sin clave: son datos públicos (CC BY 4.0, con atribución).
+ * con `?ids=RMA1,RMA10` además dice qué imágenes hay de esos (la tarea las baja siempre, de todos: radarTick). Sin tope de cantidad: con el país
+ * entero a la vista la app pide los 19, y hasta la 0.194 un tope de 8 dejaba sin imágenes a los últimos (Salta y Jujuy, por ejemplo). `GET /api/radar/:id/:stamp.png` es la imagen. Sin clave: son datos públicos (CC BY 4.0, con atribución).
  */
 export function radarRoutes(app: FastifyInstance, store: RadarStore, enabled = true, check?: RadarCheckDeps): void {
   app.get('/api/radar', async (req, reply) => {
@@ -24,8 +24,7 @@ export function radarRoutes(app: FastifyInstance, store: RadarStore, enabled = t
       String((req.query as { ids?: string }).ids ?? '')
         .split(',')
         .map((s) => s.trim().toUpperCase())
-        .filter((id) => RADARS.some((r) => r.id === id))
-        .slice(0, 8),
+        .filter((id) => RADARS.some((r) => r.id === id)),
     );
     return {
       enabled: true,

@@ -145,6 +145,11 @@ describe('radares argentinos (SINARAME)', () => {
     const r = one.radars.find((x) => x.id === 'RMA10')! as { frames: { at: string; url: string }[] };
     assert.deepEqual(r.frames, [{ at: new Date(NOW).toISOString(), url: '/api/radar/RMA10/20261119101000.png?v=3.0' }]);
 
+    // El país entero a la vista: se piden los 19 y todos traen sus imágenes (antes había un tope de 8).
+    for (const site of all.radars) stateOf(store, site.id).frames.splice(0, Infinity, { stamp: '20261119101000', at: NOW, png });
+    const country = (await app.inject(`/api/radar?ids=${all.radars.map((x) => x.id).join(',')}`)).json() as typeof all;
+    assert.ok(country.radars.every((x) => x.frames.length === 1), 'los 19 con imágenes');
+
     const img = await app.inject('/api/radar/RMA10/20261119101000.png');
     assert.equal(img.statusCode, 200);
     assert.equal(img.headers['content-type'], 'image/png');
