@@ -21,6 +21,7 @@ import type {
   StockMin,
   Waypoint,
 } from '@/core/model/types';
+import { joinText } from '@/core/backup/mergeProfiles';
 import { careKind, careProduct, mergePetLists, PET_CARE, sameRecord as sameCareRecord } from '@/modules/firstAid/petCare';
 import { birthCompatible, emptyInsurance, emptyPetHealth, insurerKey, normalizeProfile } from '@/modules/firstAid/medicalStore';
 import type { InventoryShare, SharePayload } from './package';
@@ -60,6 +61,8 @@ export const CONFLICT_FIELDS = [
   'pet.neutered',
 ] as const;
 export type ConflictField = (typeof CONFLICT_FIELDS)[number];
+/** Datos en los que, si son distintos, por defecto quedan los dos. */
+export const BOTH_FIELDS: readonly ConflictField[] = ['allergies', 'conditions'];
 
 export interface Conflict {
   /** `${id de la ficha que llega}:${campo}`: lo que se marca en `useTheirs`. */
@@ -74,6 +77,8 @@ export interface MergeDecisions {
   separate: Set<Id>;
   /** Conflictos en los que se elige el dato que llega. */
   useTheirs: Set<string>;
+  /** Alergias y enfermedades en las que se elige solo el propio (por defecto quedan las dos). */
+  onlyMine?: Set<string>;
 }
 
 export interface ProfileMatch {
@@ -250,7 +255,8 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
   const taken = new Set<Id>();
   const incomingProfiles = incoming.profiles.map(normalizeProfile);
   for (const p of incomingProfiles) {
-    const byId = local.profiles.find((l) => l.id === p.id);
+    // La misma: igual id, o igual id de intercambio (archivo de mascotas).
+    const byId = local.profiles.find((l) => l.id === p.id || (!!p.pet?.exchangeId && l.pet?.exchangeId === p.pet.exchangeId));
     const similar = byId ?? (decisions.separate.has(p.id) ? undefined : local.profiles.find((l) => !taken.has(l.id) && samePerson(l, p)));
     if (similar && !taken.has(similar.id)) {
       taken.add(similar.id);
@@ -325,6 +331,8 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
       const key = `${p.id}:${f}`;
       conflicts.push({ key, field: f, mine, theirs });
       if (decisions.useTheirs.has(key)) merged = setField(merged, f, theirs);
+      // Alergias y enfermedades: por defecto quedan las dos (nunca se pierde una alergia), salvo que se elija una.
+      else if (BOTH_FIELDS.includes(f) && !decisions.onlyMine?.has(key)) merged = setField(merged, f, joinText(mine, theirs));
     }
     // Vacunas, desparasitación y pipeta: la fecha más reciente.
     if (l.kind === 'pet' && p.pet) {

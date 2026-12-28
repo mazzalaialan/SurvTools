@@ -1,15 +1,22 @@
-import { Fragment, useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Check, FileUp, Share2 } from 'lucide-react';
 import { MIN_PASSWORD_LENGTH } from '@/core/security/vault';
 import { deliverFile } from '@/ui/files';
-import { mergeShare, type Conflict, type LocalData, type MergeDecisions } from './merge';
+import { BOTH_FIELDS, mergeShare, type Conflict, type LocalData, type MergeDecisions } from './merge';
+import { PetsFileSection, petsNoteText } from './PetsFileSection';
+import { fromPetsFile, isPetsFile, PetsFileError, type PetsNote } from './petsFile';
 import { applyMerge, collectShare, decodeShare, encodeShare, loadLocalData, SHARE_EXTENSION, SHARE_SECTIONS, ShareError, shareFileName, type SharePayload, type ShareSelection } from './package';
 
 /** Compartir fichas, contactos y documentos con un familiar, y recibir los suyos sin borrar nada. */
 export function SharePage() {
   const { t } = useTranslation();
+  const { hash } = useLocation();
+  // Desde Ficha médica se llega a «Archivo de mascotas» (#pets).
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
   return (
     <div className="stack">
       <div className="page-head">
@@ -20,6 +27,7 @@ export function SharePage() {
       </p>
       <p className="hint">{t('share.intro')}</p>
       <SendSection />
+      <PetsFileSection />
       <ReceiveSection />
     </div>
   );
@@ -93,7 +101,9 @@ function ReceiveSection() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [opened, setOpened] = useState<{ payload: SharePayload; local: LocalData } | null>(null);
+  const [opened, setOpened] = useState<{ payload: SharePayload; local: LocalData; notes?: PetsNote[] } | null>(null);
+  // El archivo de mascotas (de Mascoteando o de otro VikArg) no tiene contraseña: se reconoce por su contenido.
+  const [pets, setPets] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
   async function handleOpen(e: FormEvent) {
@@ -103,9 +113,16 @@ function ReceiveSection() {
     setError(null);
     setDone(null);
     try {
-      const payload = await decodeShare(new Uint8Array(await file.arrayBuffer()), password);
-      setOpened({ payload, local: await loadLocalData() });
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (isPetsFile(bytes)) {
+        const { payload, notes } = fromPetsFile(bytes);
+        setOpened({ payload, local: await loadLocalData(), notes });
+      } else {
+        const payload = await decodeShare(bytes, password);
+        setOpened({ payload, local: await loadLocalData() });
+      }
     } catch (err) {
+      if (err instanceof PetsFileError) return setError(t(`share.pets.error.${err.code}`, { mb: 50 }));
       if (!(err instanceof ShareError)) throw err;
       setError(t(`share.error.${err.code}`));
     } finally {
@@ -134,16 +151,28 @@ function ReceiveSection() {
               type="file"
               accept={`${SHARE_EXTENSION},application/octet-stream,application/json`}
               data-testid="share-file"
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                const f = e.target.files?.[0] ?? null;
+                setFile(f);
+                setPets(false);
+                setError(null);
+                if (f) void f.slice(0, 4096).arrayBuffer().then((b) => setPets(isPetsFile(new Uint8Array(b))));
+              }}
             />
           </div>
-          <div className="field">
-            <label htmlFor="share-open-password">{t('share.openPassword')}</label>
-            <input id="share-open-password" className="input" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
+          {pets ? (
+            <p className="hint" style={{ margin: 0 }} data-testid="share-pets-file">
+              {t('share.pets.receiving')}
+            </p>
+          ) : (
+            <div className="field">
+              <label htmlFor="share-open-password">{t('share.openPassword')}</label>
+              <input id="share-open-password" className="input" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+          )}
           {error && <p className="error" role="alert">{error}</p>}
           <div className="row-end">
-            <button className="btn btn-primary" type="submit" disabled={!file || !password || busy}>
+            <button className="btn btn-primary" type="submit" disabled={!file || (!password && !pets) || busy}>
               {busy ? t('share.opening') : t('share.open')}
             </button>
           </div>
@@ -152,6 +181,7 @@ function ReceiveSection() {
         <MergePreview
           payload={opened.payload}
           local={opened.local}
+          notes={opened.notes}
           onCancel={() => setOpened(null)}
           onApplied={(summary) => {
             setOpened(null);
@@ -165,15 +195,16 @@ function ReceiveSection() {
   );
 }
 
-function MergePreview({ payload, local, onCancel, onApplied }: { payload: SharePayload; local: LocalData; onCancel: () => void; onApplied: (summary: string) => void }) {
+function MergePreview({ payload, local, notes, onCancel, onApplied }: { payload: SharePayload; local: LocalData; notes?: PetsNote[]; onCancel: () => void; onApplied: (summary: string) => void }) {
   const { t } = useTranslation();
-  const [decisions, setDecisions] = useState<MergeDecisions>({ separate: new Set(), useTheirs: new Set() });
+  const [decisions, setDecisions] = useState<MergeDecisions>({ separate: new Set(), useTheirs: new Set(), onlyMine: new Set() });
   const [busy, setBusy] = useState(false);
+  const [applyError, setApplyError] = useState<string | null>(null);
   const result = useMemo(() => mergeShare(local, payload, decisions), [local, payload, decisions]);
 
-  const toggle = (key: 'separate' | 'useTheirs', value: string, on: boolean) =>
+  const toggle = (key: 'separate' | 'useTheirs' | 'onlyMine', value: string, on: boolean) =>
     setDecisions((d) => {
-      const next = new Set(d[key]);
+      const next = new Set(d[key] ?? []);
       if (on) next.add(value);
       else next.delete(value);
       return { ...d, [key]: next };
@@ -183,6 +214,7 @@ function MergePreview({ payload, local, onCancel, onApplied }: { payload: ShareP
 
   async function apply() {
     setBusy(true);
+    setApplyError(null);
     try {
       await applyMerge(result, payload);
       onApplied(
@@ -193,6 +225,9 @@ function MergePreview({ payload, local, onCancel, onApplied }: { payload: ShareP
           documents: result.newDocuments,
         }),
       );
+    } catch (err) {
+      if (!(err instanceof ShareError)) throw err;
+      setApplyError(t(`share.error.${err.code}`));
     } finally {
       setBusy(false);
     }
@@ -234,7 +269,15 @@ function MergePreview({ payload, local, onCancel, onApplied }: { payload: ShareP
                 {m.additions > 0 ? t('share.additions', { count: m.additions }) : t('share.noAdditions')}
               </p>
               {m.conflicts.map((c) => (
-                <ConflictChoice key={c.key} conflict={c} theirs={decisions.useTheirs.has(c.key)} onChange={(v) => toggle('useTheirs', c.key, v)} />
+                <ConflictChoice
+                  key={c.key}
+                  conflict={c}
+                  choice={decisions.useTheirs.has(c.key) ? 'theirs' : BOTH_FIELDS.includes(c.field) && !decisions.onlyMine?.has(c.key) ? 'both' : 'mine'}
+                  onChange={(v) => {
+                    toggle('useTheirs', c.key, v === 'theirs');
+                    toggle('onlyMine', c.key, v === 'mine');
+                  }}
+                />
               ))}
             </fieldset>
           ))}
@@ -254,7 +297,22 @@ function MergePreview({ payload, local, onCancel, onApplied }: { payload: ShareP
         {result.waypoints && <li data-testid="share-waypoints">{t('share.waypoints', result.waypoints)}</li>}
         {result.garden && <li data-testid="share-garden">{t('share.garden', result.garden)}</li>}
       </ul>
+      {notes && notes.length > 0 && (
+        <div className="stack share-block" data-testid="share-pets-notes">
+          <h3 className="contact-group-title">{t('share.pets.notesTitle')}</h3>
+          <ul className="share-list">
+            {notes.map((n, i) => (
+              <li key={i}>{petsNoteText(n, t)}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="hint" style={{ margin: 0 }}>{t('share.neverDeletes')}</p>
+      {applyError && (
+        <p className="error" role="alert">
+          {applyError}
+        </p>
+      )}
 
       <div className="row-end">
         <button className="btn" type="button" onClick={onCancel} disabled={busy}>
@@ -268,8 +326,8 @@ function MergePreview({ payload, local, onCancel, onApplied }: { payload: ShareP
   );
 }
 
-/** Un dato cargado distinto: el propio (marcado por defecto) o el que llega. */
-function ConflictChoice({ conflict, theirs, onChange }: { conflict: Conflict; theirs: boolean; onChange: (theirs: boolean) => void }) {
+/** Un dato cargado distinto: el propio (marcado por defecto) o el que llega; en alergias y enfermedades, por defecto los dos. */
+function ConflictChoice({ conflict, choice, onChange }: { conflict: Conflict; choice: 'mine' | 'theirs' | 'both'; onChange: (choice: 'mine' | 'theirs' | 'both') => void }) {
   const { t } = useTranslation();
   const show = (v: string) => {
     if (conflict.field === 'pet.species') return t(`medical.pet.speciesOptions.${v}`);
@@ -279,12 +337,18 @@ function ConflictChoice({ conflict, theirs, onChange }: { conflict: Conflict; th
   return (
     <div className="share-conflict" role="radiogroup" aria-label={t(`share.field.${conflict.field.replace('.', '_')}`)}>
       <span className="share-conflict-field">{t(`share.field.${conflict.field.replace('.', '_')}`)}</span>
+      {BOTH_FIELDS.includes(conflict.field) && (
+        <label className="check">
+          <input type="radio" name={conflict.key} checked={choice === 'both'} onChange={() => onChange('both')} />
+          {t('share.keepBoth')}
+        </label>
+      )}
       <label className="check">
-        <input type="radio" name={conflict.key} checked={!theirs} onChange={() => onChange(false)} />
+        <input type="radio" name={conflict.key} checked={choice === 'mine'} onChange={() => onChange('mine')} />
         {t('share.keepMine', { value: show(conflict.mine) })}
       </label>
       <label className="check">
-        <input type="radio" name={conflict.key} checked={theirs} onChange={() => onChange(true)} />
+        <input type="radio" name={conflict.key} checked={choice === 'theirs'} onChange={() => onChange('theirs')} />
         {t('share.useTheirs', { value: show(conflict.theirs) })}
       </label>
     </div>

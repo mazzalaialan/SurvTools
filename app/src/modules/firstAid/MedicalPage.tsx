@@ -105,6 +105,11 @@ export function MedicalPage() {
           )}
         </>
       )}
+      {[...profiles.values()].some((p) => p.kind === 'pet') && (
+        <p className="hint" style={{ marginTop: 16 }} data-testid="medical-pets-file">
+          <Link to="/settings/share#pets">{t('medical.pet.petsFile')}</Link>
+        </p>
+      )}
       <Notice id="medical.privacy" style={{ marginTop: 16 }}>{t('medical.privacy')}</Notice>
     </>
   );

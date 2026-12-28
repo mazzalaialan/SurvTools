@@ -76,7 +76,7 @@ interface ShareFile {
 }
 
 export class ShareError extends Error {
-  constructor(public readonly code: 'invalid-file' | 'newer-version' | 'wrong-password') {
+  constructor(public readonly code: 'invalid-file' | 'newer-version' | 'wrong-password' | 'apply-failed') {
     super(code);
     this.name = 'ShareError';
   }
@@ -202,38 +202,57 @@ export async function loadLocalData(): Promise<LocalData> {
   return { profiles, contacts, documents, attachments, inventory: { categories, locations, items, lots, stockMins }, waypoints, routes, tracks, garden: { beds, plantings } };
 }
 
-/** Guarda la mezcla (solo agrega o completa: nunca borra) y recarga las pantallas. */
+/**
+ * Guarda la mezcla (solo agrega o completa: nunca borra) y recarga las pantallas. Si algo falla a la mitad, deshace lo que ya
+ * escribió (vuelve cada registro a como estaba) y avisa con `ShareError('apply-failed')`: no queda nada a medio importar.
+ */
 export async function applyMerge(result: MergeResult, payload: SharePayload): Promise<void> {
   const w = result.writes;
-  // Primero lo referenciado (waypoints, categorías, ubicaciones) y después lo que lo usa.
-  for (const x of w.waypoints) await repos.waypoints.put(x);
-  for (const x of w.routes) await repos.routes.put(x);
-  for (const x of w.tracks) await repos.tracks.put(x);
-  for (const x of w.categories) await repos.categories.put(x);
-  for (const x of w.locations) await repos.locations.put(x);
-  for (const x of w.items) await repos.items.put(x);
-  for (const x of w.lots) await repos.lots.put(x);
-  for (const x of w.stockMins) await repos.stockMins.put(x);
-  for (const x of w.contacts) await repos.contacts.put(x);
-  for (const x of w.profiles) await repos.medicalProfiles.put(x);
-  for (const x of w.documents) await repos.documents.put(x);
-  for (const x of w.beds) await repos.gardenBeds.put(x);
-  for (const x of w.plantings) await repos.plantings.put(x);
-  for (const { attachment, from } of w.attachments) {
-    const bytes = blobBytes(payload, from);
-    if (!bytes) continue;
-    await blobStore.put(attachment.id, bytes);
-    await repos.attachments.put(attachment);
+  const undo: (() => Promise<void>)[] = [];
+  const put = async <K extends keyof typeof repos>(table: K, x: Parameters<(typeof repos)[K]['put']>[0]) => {
+    const repo = repos[table] as unknown as { get(id: string): Promise<{ id: string } | undefined>; put(e: unknown): Promise<void>; remove(id: string): Promise<void> };
+    const before = await repo.get((x as { id: string }).id);
+    await repo.put(x);
+    undo.push(() => (before ? repo.put(before) : repo.remove((x as { id: string }).id)));
+  };
+  try {
+    // Primero lo referenciado (waypoints, categorías, ubicaciones) y después lo que lo usa.
+    for (const x of w.waypoints) await put('waypoints', x);
+    for (const x of w.routes) await put('routes', x);
+    for (const x of w.tracks) await put('tracks', x);
+    for (const x of w.categories) await put('categories', x);
+    for (const x of w.locations) await put('locations', x);
+    for (const x of w.items) await put('items', x);
+    for (const x of w.lots) await put('lots', x);
+    for (const x of w.stockMins) await put('stockMins', x);
+    for (const x of w.contacts) await put('contacts', x);
+    // Las fotos y los estudios antes que las fichas: una ficha a la vista ya tiene todo lo suyo.
+    for (const { attachment, from } of w.attachments) {
+      const bytes = blobBytes(payload, from);
+      if (!bytes) continue;
+      await blobStore.put(attachment.id, bytes);
+      undo.push(() => blobStore.remove(attachment.id));
+      await put('attachments', attachment);
+    }
+    for (const x of w.documents) await put('documents', x);
+    for (const x of w.beds) await put('gardenBeds', x);
+    for (const x of w.plantings) await put('plantings', x);
+    for (const x of w.profiles) await put('medicalProfiles', x);
+  } catch (err) {
+    for (const u of undo.reverse()) await u().catch(() => undefined);
+    console.error('applyMerge', err);
+    throw new ShareError('apply-failed');
+  } finally {
+    await Promise.all([
+      useContacts.getState().load(),
+      useMedical.getState().load(),
+      useDocuments.getState().load(),
+      useInventory.getState().load(),
+      useWaypoints.getState().load(),
+      useTracks.getState().load(),
+      useGarden.getState().load(),
+    ]);
   }
-  await Promise.all([
-    useContacts.getState().load(),
-    useMedical.getState().load(),
-    useDocuments.getState().load(),
-    useInventory.getState().load(),
-    useWaypoints.getState().load(),
-    useTracks.getState().load(),
-    useGarden.getState().load(),
-  ]);
 }
 
 export function shareFileName(date = new Date()): string {
