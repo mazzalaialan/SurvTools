@@ -4,6 +4,7 @@ import type {
   Attachment,
   Category,
   Doctor,
+  PetCareRecord,
   EmergencyContact,
   EmergencyContactRef,
   GardenBed,
@@ -20,6 +21,7 @@ import type {
   StockMin,
   Waypoint,
 } from '@/core/model/types';
+import { careKind, careProduct, mergePetLists, PET_CARE, sameRecord as sameCareRecord } from '@/modules/firstAid/petCare';
 import { birthCompatible, emptyInsurance, emptyPetHealth, insurerKey, normalizeProfile } from '@/modules/firstAid/medicalStore';
 import type { InventoryShare, SharePayload } from './package';
 
@@ -173,8 +175,7 @@ function metersBetween(a: { lat: number; lon: number }, b: { lat: number; lon: n
   return Math.hypot(dLat, dLon);
 }
 
-const PET_DATES =['lastRabiesVaccine', 'lastSpeciesVaccine', 'lastDeworming', 'lastFleaTreatment'] as const;
-const PET_FILL = ['breed', 'microchip', 'microchipNumber', 'dewormingProduct', 'fleaProduct', 'nextRabiesVaccine', 'nextSpeciesVaccine', 'nextDeworming', 'nextFleaTreatment', 'weightDate'] as const;
+const PET_FILL = ['breed', 'microchip', 'microchipNumber', 'dewormingProduct', 'fleaProduct', 'nextRabiesVaccine', 'nextSpeciesVaccine', 'nextDeworming', 'nextFleaTreatment', 'weightDate', 'deceased', 'exchangeId'] as const;
 
 /** ¿Es la misma persona? Mismo nombre y especie, y la fecha de nacimiento no se contradice. */
 function samePerson(a: MedicalProfile, b: MedicalProfile): boolean {
@@ -328,12 +329,20 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
     // Vacunas, desparasitación y pipeta: la fecha más reciente.
     if (l.kind === 'pet' && p.pet) {
       const pet = { ...(merged.pet ?? emptyPetHealth()) };
-      for (const k of PET_DATES) {
-        if (p.pet[k] && (!pet[k] || p.pet[k]! > pet[k]!)) {
-          pet[k] = p.pet[k];
+      // La más vieja de las dos no se pierde: pasa al historial (desde 0.195).
+      const older: PetCareRecord[] = [];
+      for (const item of PET_CARE) {
+        const k = item.last;
+        const [mine, theirs] = [pet[k], p.pet[k]];
+        if (!theirs || mine === theirs) continue;
+        if (!mine || theirs > mine) {
+          pet[k] = theirs;
           additions++;
         }
+        const old = !mine ? null : theirs > mine ? { date: mine, from: pet } : { date: theirs, from: p.pet };
+        if (old) older.push({ id: uuidv7(), kind: careKind(item.key), care: item.key, title: careProduct(old.from, item.key), date: old.date, note: '' });
       }
+      if (older.length) pet.history = [...(pet.history ?? []), ...older.filter((r) => !(pet.history ?? []).some((h) => sameCareRecord(h, r)))];
       // Raza, chip, productos y próximas fechas (desde 0.189): se completan si acá están vacíos, sin preguntar.
       for (const k of PET_FILL) {
         if (p.pet[k] != null && p.pet[k] !== '' && (pet[k] == null || pet[k] === '')) {
@@ -341,6 +350,11 @@ export function mergeShare(local: LocalData, incoming: SharePayload, decisions: 
           additions++;
         }
       }
+      // Historial de cuidados y pesos (desde 0.195): se suman los que falten.
+      const lists = mergePetLists(pet, p.pet);
+      additions += (lists.history?.length ?? 0) - (pet.history?.length ?? 0) + (lists.weights?.length ?? 0) - (pet.weights?.length ?? 0);
+      if (lists.history?.length || pet.history) pet.history = lists.history;
+      if (lists.weights?.length || pet.weights) pet.weights = lists.weights;
       merged = { ...merged, pet };
     }
     // Listas: se suman los que faltan.

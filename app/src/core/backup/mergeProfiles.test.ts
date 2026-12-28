@@ -86,3 +86,18 @@ describe('médicos y contactos en texto (fichas viejas)', () => {
     expect(out.emergencyContacts).toEqual([{ profileId: null, text: 'Karen (pareja) 11 6675-6524' }]);
   });
 });
+
+describe('mascotas al sumar un backup', () => {
+  it('historiales y pesos se suman sin repetir; de dos «últimas» queda la más nueva y la otra va al historial; «2022» = «2022-03-14»', async () => {
+    const { emptyPetHealth } = await import('@/modules/firstAid/medicalStore');
+    const rec = (id: string, date: string) => ({ id, kind: 'visit' as const, title: 'Control', date, note: '' });
+    const aca = p({ kind: 'pet', name: 'Mora', birthDate: '2022', updatedAt: '2026-12-08T00:00:00.000Z', pet: { ...emptyPetHealth(), lastRabiesVaccine: '2026-03-01', history: [rec('a', '2026-01-10')], weights: [{ date: '2026-01-10', kg: 11 }] } });
+    const viejo = p({ kind: 'pet', name: 'Mora', birthDate: '2022-03-14', updatedAt: '2026-11-01T00:00:00.000Z', pet: { ...emptyPetHealth(), lastRabiesVaccine: '2025-03-01', history: [rec('a', '2026-01-10'), rec('b', '2025-08-01')], weights: [{ date: '2025-08-01', kg: 10 }] } });
+    expect(sameProfile(aca, viejo)).toBe(true);
+    const out = combineProfiles(aca, viejo, aca.id, NOW);
+    expect(out.birthDate).toBe('2022-03-14');
+    expect(out.pet!.lastRabiesVaccine).toBe('2026-03-01');
+    expect(out.pet!.history!.map((h) => h.date)).toEqual(['2026-01-10', '2025-08-01', '2025-03-01']);
+    expect(out.pet!.weights).toEqual([{ date: '2026-01-10', kg: 11 }, { date: '2025-08-01', kg: 10 }]);
+  });
+});

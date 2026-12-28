@@ -107,3 +107,22 @@ export function keepPrevious(before: MedicalProfile, after: MedicalProfile, titl
 
 /** Lo más nuevo primero. */
 export const sortHistory = (h: PetCareRecord[]) => [...h].sort((a, b) => b.date.localeCompare(a.date));
+
+const normTitle = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** ¿El mismo registro? Igual id; si no, misma fecha y mismo cuidado (o mismo tipo y título, si no hay cuidado). */
+export function sameRecord(a: PetCareRecord, b: PetCareRecord): boolean {
+  if (a.id === b.id) return true;
+  if (a.date !== b.date) return false;
+  if (a.care || b.care) return a.care === b.care;
+  return a.kind === b.kind && normTitle(a.title) === normTitle(b.title);
+}
+
+/** Suma historiales y pesos de dos fichas de la misma mascota: queda lo de `base` y se agrega lo que falte de `other`. */
+export function mergePetLists(base: PetHealth, other: PetHealth): Pick<PetHealth, 'history' | 'weights'> {
+  const history = [...(base.history ?? [])];
+  for (const r of other.history ?? []) if (!history.some((h) => sameRecord(h, r))) history.push(r);
+  const weights = [...(base.weights ?? [])];
+  for (const w of other.weights ?? []) if (!weights.some((x) => x.date === w.date)) weights.push(w);
+  return { history: sortHistory(history), weights: weights.sort((a, b) => b.date.localeCompare(a.date)) };
+}

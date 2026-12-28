@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { Doctor, Id, MedicalProfile } from '@/core/model/types';
 import { ageOn, birthLabel, isApproxBirth } from './birth';
-import { doctorLabel, insurancePhones, medLine, resolveEmergencyContacts } from './medText';
+import { doctorLabel, insurancePhones, medFinished, medLine, resolveEmergencyContacts } from './medText';
 import { careDue, PET_CARE } from './petCare';
 
 /**
@@ -77,6 +77,19 @@ export function medicalSheet(p: MedicalProfile, ctx: SheetContext): MedicalSheet
       care.push({ label: labels[item.key]!, value: parts.join(' · ') });
     }
   }
+  // Historial (lo más nuevo primero) y pesos anteriores, desde 0.195.
+  const history: SheetRow[] = (pet?.history ?? []).map((h) => ({
+    label: day(h.date),
+    value: [h.title || t(h.care ? `medical.pet.care.${h.care}` : `medical.pet.history.kinds.${h.kind}`), h.done === false ? t('medical.pet.history.upcomingShort') : '', h.note].filter(Boolean).join(' · '),
+  }));
+  const kg = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+  const weights: SheetRow[] = (pet?.weights ?? []).map((w) => ({ label: day(w.date), value: `${kg.format(w.kg)} kg` }));
+  // Medicación: la terminada, aparte; con «desde» y «hasta» si se cargaron.
+  const medRow = (m: (typeof p.medications)[number]) => ({
+    label: '',
+    value: [medLine(m, t), m.from ? `${t('medical.medFrom')} ${day(m.from)}` : '', m.until ? `${t('medical.medUntil')} ${day(m.until)}` : ''].filter(Boolean).join(' · '),
+  });
+  const meds = p.medications.filter((m) => m.name.trim());
 
   const contacts = resolveEmergencyContacts(p, ctx.profiles).map((c) => ({ label: '', value: [c.label, c.phone && !c.label.includes(c.phone) ? c.phone : ''].filter(Boolean).join(' · ') }));
   const doctors = (p.doctors ?? []).map(ctx.liveDoctor).filter((d) => d.name || d.phone).map((d) => ({ label: '', value: [doctorLabel(d), d.phone].filter(Boolean).join(' · ') }));
@@ -93,8 +106,11 @@ export function medicalSheet(p: MedicalProfile, ctx: SheetContext): MedicalSheet
   const sections: SheetSection[] = [
     { title: t('medical.pdf.data'), rows: data },
     { title: t('medical.conditions'), rows: row('', p.conditions) },
-    { title: t('medical.medications'), rows: p.medications.filter((m) => m.name.trim()).map((m) => ({ label: '', value: medLine(m, t) })) },
+    { title: t('medical.medications'), rows: meds.filter((m) => !medFinished(m, today)).map(medRow) },
+    { title: t('medical.medFinished'), rows: meds.filter((m) => medFinished(m, today)).map(medRow) },
     { title: t('medical.pet.healthTitle'), rows: care },
+    { title: t('medical.pet.history.title'), rows: history },
+    { title: t('medical.pet.weights.title'), rows: weights },
     { title: t('medical.emergencyContacts'), rows: contacts.filter((c) => c.value) },
     { title: t(isPet ? 'medical.pet.doctors.title' : 'medical.doctors.title'), rows: doctors },
     { title: t('medical.insurance.title'), rows: insurance },

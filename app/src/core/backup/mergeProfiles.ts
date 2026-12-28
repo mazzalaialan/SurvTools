@@ -1,6 +1,8 @@
-import type { Doctor, EmergencyContactRef, Id, Medication, MedicalProfile } from '@/core/model/types';
+import type { Doctor, EmergencyContactRef, Id, Medication, MedicalProfile, PetCareRecord, PetHealth } from '@/core/model/types';
 import { birthCompatible, preciserBirth } from '@/modules/firstAid/birth';
 import { withLegacyLists } from '@/modules/firstAid/legacyText';
+import { careKind, careProduct, mergePetLists, PET_CARE, sameRecord, sortHistory } from '@/modules/firstAid/petCare';
+import { v7 as uuidv7 } from 'uuid';
 
 /**
  * Sumar un backup (mergeBackup), fichas médicas (pedido del dueño, 2026-12-09): si la misma persona o mascota tiene ficha en los dos lados,
@@ -80,6 +82,20 @@ export function combineProfiles(a: MedicalProfile, b: MedicalProfile, keepId: Id
     else if (key === 'emergencyContacts') {
       const refs = [...((x as EmergencyContactRef[]) ?? []), ...((y as EmergencyContactRef[]) ?? [])].map((r) => ({ ...r, profileId: r.profileId ? (idMap.get(r.profileId) ?? r.profileId) : null }));
       out[key] = uniqueBy(refs, (r) => r.profileId ?? norm(r.text)).filter((r) => r.profileId !== keepId);
+    } else if (key === 'pet' && x && y) {
+      // Los historiales se suman (fillObject se quedaría con una sola lista).
+      const [bp, op] = [x as PetHealth, y as PetHealth];
+      const pet: PetHealth = { ...fillObject(bp, op), ...mergePetLists(bp, op) };
+      // De dos «últimas» distintas queda la más nueva; la otra pasa al historial.
+      for (const item of PET_CARE) {
+        const [p1, p2] = [bp[item.last], op[item.last]];
+        if (!p1 || !p2 || p1 === p2) continue;
+        const [newer, older, from] = p1 > p2 ? [p1, p2, op] : [p2, p1, bp];
+        pet[item.last] = newer;
+        const r: PetCareRecord = { id: uuidv7(), kind: careKind(item.key), care: item.key, title: careProduct(from, item.key), date: older, note: '' };
+        if (!(pet.history ?? []).some((h) => sameRecord(h, r))) pet.history = sortHistory([...(pet.history ?? []), r]);
+      }
+      out[key] = pet;
     } else if (key === 'insurance' || key === 'pet' || key === 'pregnancy') out[key] = fillObject(x, y);
     else if (key === 'birthDate') out[key] = preciserBirth((x as string | null) ?? null, (y as string | null) ?? null);
     else out[key] = empty(x) ? y : x;

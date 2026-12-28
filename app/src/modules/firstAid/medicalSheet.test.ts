@@ -45,3 +45,26 @@ describe('medicalSheet', () => {
     expect(s.sections[0]!.rows).toEqual([{ label: 'medical.birthDate', value: '20/5/1990 · medical.age:36' }]);
   });
 });
+
+describe('medicalSheet: datos del archivo de mascotas', () => {
+  it('nacimiento aproximado, fallecida, historial, pesos y la medicación terminada aparte', () => {
+    const mora: MedicalProfile = {
+      ...emptyProfile(),
+      kind: 'pet',
+      name: 'Mora',
+      birthDate: '2022-03',
+      medications: [
+        { name: 'Fenobarbital', dose: '', schedule: '', times: ['08:00', '14:00'], from: '2026-12-01' },
+        { name: 'Antibiótico', dose: '', schedule: '', until: '2026-11-10' },
+      ],
+      pet: { ...emptyPetHealth(), deceased: { date: null }, history: [{ id: 'h', kind: 'visit', title: 'Control', date: '2026-05-02', note: 'bien' }], weights: [{ date: '2026-05-02', kg: 11.5 }] },
+    };
+    const s = medicalSheet(mora, ctx);
+    const by = Object.fromEntries(s.sections.map((x) => [x.title, x.rows]));
+    expect(by['medical.pdf.data']).toEqual(expect.arrayContaining([{ label: 'medical.birthDate', value: '3/2022 · medical.ageApprox:4' }, { label: 'medical.pet.deceased', value: 'medical.pet.yes' }]));
+    expect(by['medical.medications']).toEqual([{ label: '', value: 'Fenobarbital · 08:00 · 14:00 · medical.medFrom 1/12/2026' }]);
+    expect(by['medical.medFinished']).toEqual([{ label: '', value: 'Antibiótico · medical.medUntil 10/11/2026' }]);
+    expect(by['medical.pet.history.title']).toEqual([{ label: '2/5/2026', value: 'Control · bien' }]);
+    expect(by['medical.pet.weights.title']).toEqual([{ label: '2/5/2026', value: '11,5 kg' }]);
+  });
+});

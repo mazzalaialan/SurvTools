@@ -146,8 +146,13 @@ describe('compartir con un familiar: mezcla', () => {
     const r = mergeShare({ ...empty, profiles: [mine] }, payload({ profiles: [pet('2026-09-10')] }), none());
     expect(r.matches[0]!.conflicts).toEqual([]);
     expect(r.writes.profiles[0]!.pet!.lastRabiesVaccine).toBe('2026-09-10');
+    // La de acá, más vieja, no se pierde: queda en el historial.
+    expect(r.writes.profiles[0]!.pet!.history).toMatchObject([{ care: 'rabies', kind: 'vaccine', date: '2026-03-01' }]);
+    // La que llega, más vieja: queda la de acá y la otra pasa al historial; importar de nuevo no la repite.
     const older = mergeShare({ ...empty, profiles: [mine] }, payload({ profiles: [pet('2025-01-01')] }), none());
-    expect(older.writes.profiles).toHaveLength(0);
+    expect(older.writes.profiles[0]!.pet).toMatchObject({ lastRabiesVaccine: '2026-03-01', history: [{ care: 'rabies', date: '2025-01-01' }] });
+    const again = mergeShare({ ...empty, profiles: [older.writes.profiles[0]!] }, payload({ profiles: [pet('2025-01-01')] }), none());
+    expect(again.writes.profiles).toHaveLength(0);
   });
 
   it('mascotas: raza, chip y próxima fecha se completan si acá faltan, sin pisar lo cargado', () => {
